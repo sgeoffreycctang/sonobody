@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>SonoBody v1.0.0 — whole-body regional sonoanatomy simulator</title>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <header id="top">
+    <div class="brand">
+      <b>SonoBody</b>
+      <a id="verBadge" class="ver-badge" href="https://github.com/sgeoffreycctang/sonobody/releases/latest" target="_blank" rel="noopener" title="SonoBody v1.0.0 — View Release &amp; Changelog on GitHub">v1.0.0</a>
+      <span class="brand-sub">whole-body sonoanatomy</span>
+    </div>
+    <nav id="regionTabs" class="seg region-tabs" title="Switch body region pod or view whole body"></nav>
+    <button id="sideBtn" type="button" class="chip side-btn" title="Dynamically mirror Right / Left anatomy &amp; 6-DoF calibration">⇄ Right Side</button>
+    <nav id="presets"></nav>
+    <div class="top-right">
+      <span id="offlineBadge" class="offline-badge" title="Live pod streaming + offline Service Worker cache status">⚡ Streaming</span>
+      <button id="phoneBtn" class="chip phone-btn" title="Use smartphone + webcam or 6-DoF ARCore as physical USG probe">📱 Phone Probe</button>
+      <button id="dlHtml" class="chip dl-btn" title="Save complete whole-body offline HTML bundle (sonobody.html)">⬇ Save HTML</button>
+    </div>
+  </header>
+  <main id="layout">
+    <section id="view3d" class="panel">
+      <div class="panel-tools">
+        <div id="viewMode" class="seg" title="Switch 3D pointer interaction [P]"></div>
+        <label class="tool-pill" title="Slice away half the 3D anatomy along the ultrasound scan plane"><input type="checkbox" id="cut" /> ✂ Cross-Section Cut</label>
+        <label class="tool-pill on" title="Show live ultrasound slice embedded inside the 3D model"><input type="checkbox" id="showPlane" checked /> 🖼 Image in 3D</label>
+        <button id="resetCam" title="Reset camera">⟲ View</button>
+      </div>
+      <div id="probeHint" class="probe-hint">Drag probe on body · Right-drag or wheel on probe to rotate · [P] Move Probe mode</div>
+      <div id="layers" class="layers"></div>
+    </section>
+    <section id="viewUS" class="panel">
+      <div class="panel-tools us-tools">
+        <div id="modes" class="seg"></div>
+        <label><input type="checkbox" id="labels" checked /> Labels</label>
+      </div>
+      <canvas id="hud"></canvas>
+      <div id="sweepBar" class="sweep-bar">
+        <button id="sweepPlay" title="Play guided scan sweep">▶</button>
+        <input id="sweepScrub" type="range" min="0" max="1" step="0.005" value="1" />
+        <span id="sweepNote"></span>
+      </div>
+    </section>
+  </main>
+  <aside id="controls">
+    <div id="sideTabs" class="seg side-tabs">
+      <button id="tabControlsBtn" type="button" class="on" data-tab="controls">🎛 Controls</button>
+      <button id="tabPhoneBtn" type="button" data-tab="phone">📱 Phone &amp; Vision</button>
+    </div>
+    <div id="controlsPane">
+      <div id="posBanner" class="pos-banner">
+        <div class="pos-head"><b id="posTitle">Recommended Position</b><span id="posTag" class="pos-pill">Setup</span></div>
+        <p id="posBody"></p>
+        <div id="posCal" class="pos-cal"></div>
+      </div>
+      <div class="group">
+        <h4>Transducer</h4>
+        <div id="probeKind" class="seg"></div>
+        <div id="oriBtns" class="seg ori-btns"></div>
+      </div>
+      <div class="group sliders" id="sliders"></div>
+      <div class="group needle-grp">
+        <div class="grp-head">
+          <h4>Block Needle</h4>
+          <label class="inline-chk"><input type="checkbox" id="needleOn" /> Show</label>
+        </div>
+        <div class="sl"><span>Advance</span><input id="needleAdv" type="range" min="15" max="100" step="1" value="95" /><output id="needleAdvOut">95%</output></div>
+        <div class="sl"><span>Injectate</span><input id="injMl" type="range" min="0" max="20" step="0.5" value="0" /><output id="injMlOut">0mL</output></div>
+      </div>
+      <div class="group caption"><h4 id="capTitle">Interscalene BP (ISB)</h4><p id="caption"></p></div>
+    </div>
+    <div id="phoneDrawer" class="phone-drawer" hidden></div>
+  </aside>
+  <div id="loading"><div class="spinner"></div><p id="loadMsg">Loading SonoBody anatomy…</p></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

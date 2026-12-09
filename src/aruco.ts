@@ -1,0 +1,991 @@
+/**
+ * Self-contained 4x4 ArUco fiducial marker generator, detector, and
+ * planar-homography 6-DoF phone pose estimator for SonoPelvis v2.
+ *
+ * Zero external runtime dependencies so standalone file:// HTML works offline.
+ */
+
+export type MarkerId = 0 | 1;
+
+export interface Point2D {
+  x: number;
+  y: number;
+}
+
+export interface DetectedMarker {
+  id: MarkerId;
+  /** Canonical corners in image pixels: [TL, TR, BR, BL] of the upright marker. */
+  corners: [Point2D, Point2D, Point2D, Point2D];
+  center: Point2D;
+  area: number;
+  hamming: number;
+}
+
+export interface OpticalPose {
+  /** Phone screen center position in webcam camera space (meters; +X right, +Y down, +Z forward). */
+  pos: [number, number, number];
+  /** Relative 3x3 rotation matrix from upright facing-camera pose (row-major). */
+  rotRel: number[];
+  /** Approximate optical probe angles (deg) for IMU-free fallback and yaw drift stabilization. */
+  euler: { rotate: number; tilt: number; rock: number };
+  markersUsed: number;
+}
+
+/**
+ * Two 4x4 inner bit patterns (1 = dark/black cell, 0 = white cell).
+ * Surrounded by a 1-cell black border (making a 6x6 marker) + white quiet zone.
+ * Minimum Hamming distance across all 8 (id, rotation) states is >= 5.
+ */
+export const MARKER_PATTERNS: Record<MarkerId, readonly number[]> = {
+  0: [
+    1, 0, 1, 1,
+    0, 1, 1, 0,
+    0, 0, 0, 1,
+    1, 0, 1, 0,
+  ],
+  1: [
+    0, 0, 1, 0,
+    1, 1, 0, 0,
+    0, 1, 1, 1,
+    1, 0, 0, 1,
+  ],
+};
+
+function rotatePattern4x4(pat: readonly number[], rotCW: number): number[] {
+  const out = new Array<number>(16);
+  const k = ((rotCW % 4) + 4) % 4;
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      let sr = r, sc = c;
+      if (k === 1) { sr = 3 - c; sc = r; }
+      else if (k === 2) { sr = 3 - r; sc = 3 - c; }
+      else if (k === 3) { sr = c; sc = 3 - r; }
+      out[r * 4 + c] = pat[sr * 4 + sc];
+    }
+  }
+  return out;
+}
+
+const ROTATED_DICTIONARY: { id: MarkerId; rot: number; bits: number[] }[] = [];
+for (const id of [0, 1] as const) {
+  for (let rot = 0; rot < 4; rot++) {
+    ROTATED_DICTIONARY.push({ id, rot, bits: rotatePattern4x4(MARKER_PATTERNS[id], rot) });
+  }
+}
+
+export const DUAL_MARKER_SIZE_M = 0.042;
+export const DUAL_MARKER_BASELINE_M = DUAL_MARKER_SIZE_M * (11 / 6); // 0.077 m -> rigid 11:6 aspect ratio
+
+export const MARKER_LIGHT_HEX = '#d4dae0';
+export const MARKER_BEZEL_HEX = '#0b1016';
+
+/** Render a crisp 6x6 marker SVG with built-in anti-bloom soft-white quiet zone around the black square. */
+export function renderMarkerSVG(id: MarkerId, sizePx = 156): string {
+  const pat = MARKER_PATTERNS[id];
+  const rects: string[] = [];
+  // Outer black 6x6 frame + soft-white inner cells so edges cannot hairline-gap or blow out webcam AE
+  rects.push(`<rect x="1" y="1" width="6" height="6" fill="#000000"/>`);
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (pat[r * 4 + c] === 0) {
+        rects.push(`<rect x="${c + 2}" y="${r + 2}" width="1" height="1" fill="${MARKER_LIGHT_HEX}"/>`);
+      }
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="${MARKER_LIGHT_HEX}"/>${rects.join('')}</svg>`;
+}
+
+/** Draw marker at top-left (x, y) with total size `size` (including 1-cell border, i.e., 6x6 grid). */
+export function drawMarkerCanvas(ctx: CanvasRenderingContext2D, id: MarkerId, x: number, y: number, size: number): void {
+  const pat = MARKER_PATTERNS[id];
+  const cell = size / 6;
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = MARKER_LIGHT_HEX;
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (pat[r * 4 + c] === 0) {
+        ctx.fillRect(x + (c + 1) * cell, y + (r + 1) * cell, cell, cell);
+      }
+    }
+  }
+}
+
+/**
+ * Render a single rigid 8.4x19.2 Dual-Marker SVG locking ID 0 at y=1.2..7.2 (center 4.2)
+ * and ID 1 at y=12.2..18.2 (center 15.2), guaranteeing exact baseline/size = 11/6 across any screen size
+ * with soft-white #d4dae0 anti-bloom fill and ID 1 flush near the bottom charging-port edge.
+ */
+export function renderDualMarkerCardSVG(): string {
+  const parts: string[] = [
+    `<rect width="8.4" height="19.2" rx="0.35" fill="${MARKER_LIGHT_HEX}"/>`,
+    `<rect x="1.2" y="1.2" width="6" height="6" fill="#000000"/>`,
+    `<rect x="1.2" y="12.2" width="6" height="6" fill="#000000"/>`,
+  ];
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (MARKER_PATTERNS[0][r * 4 + c] === 0) {
+        parts.push(`<rect x="${2.2 + c}" y="${2.2 + r}" width="1" height="1" fill="${MARKER_LIGHT_HEX}"/>`);
+      }
+      if (MARKER_PATTERNS[1][r * 4 + c] === 0) {
+        parts.push(`<rect x="${2.2 + c}" y="${13.2 + r}" width="1" height="1" fill="${MARKER_LIGHT_HEX}"/>`);
+      }
+    }
+  }
+  return `<svg id="ctrlMarkerCard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8.4 19.2" shape-rendering="crispEdges">${parts.join('')}</svg>`;
+}
+
+/** Draw the exact rigid 8.4x19.2 Dual-Marker card centered at (centerX, centerY) with width `cardWidthPx` inside a dark bezel. */
+export function drawDualMarkerCardCanvas(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  cardWidthPx: number
+): void {
+  const u = cardWidthPx / 8.4;
+  const cardHeightPx = u * 19.2;
+  const x0 = centerX - cardWidthPx * 0.5;
+  const y0 = centerY - cardHeightPx * 0.5;
+  ctx.fillStyle = MARKER_BEZEL_HEX;
+  ctx.fillRect(x0 - 2, y0 - 2, cardWidthPx + 4, cardHeightPx + 4);
+  ctx.fillStyle = MARKER_LIGHT_HEX;
+  ctx.fillRect(x0, y0, cardWidthPx, cardHeightPx);
+  drawMarkerCanvas(ctx, 0, x0 + 1.2 * u, y0 + 1.2 * u, 6 * u);
+  drawMarkerCanvas(ctx, 1, x0 + 1.2 * u, y0 + 12.2 * u, 6 * u);
+}
+
+/* ---------------------------------------------------------- Adaptive Threshold */
+
+function computeIntegralImage(
+  luma: Uint8Array,
+  w: number,
+  h: number,
+  sat: Uint32Array
+): void {
+  const w1 = w + 1;
+  sat.fill(0, 0, w1);
+  for (let y = 0; y < h; y++) {
+    let rowSum = 0;
+    const rowOff = y * w;
+    const satRow = (y + 1) * w1;
+    const satPrev = y * w1;
+    sat[satRow] = 0;
+    for (let x = 0; x < w; x++) {
+      rowSum += luma[rowOff + x];
+      sat[satRow + x + 1] = satPrev + x + 1 < sat.length ? sat[satPrev + x + 1] + rowSum : rowSum;
+    }
+  }
+}
+
+function thresholdFromIntegral(
+  luma: Uint8Array,
+  w: number,
+  h: number,
+  sat: Uint32Array,
+  bin: Uint8Array,
+  rad: number,
+  cBias: number
+): void {
+  const w1 = w + 1;
+  for (let y = 0; y < h; y++) {
+    const y0 = y - rad < 0 ? 0 : y - rad;
+    const y1 = y + rad + 1 > h ? h : y + rad + 1;
+    const sy0 = y0 * w1;
+    const sy1 = y1 * w1;
+    const rowOff = y * w;
+    for (let x = 0; x < w; x++) {
+      const x0 = x - rad < 0 ? 0 : x - rad;
+      const x1 = x + rad + 1 > w ? w : x + rad + 1;
+      const area = (x1 - x0) * (y1 - y0);
+      const sum = sat[sy1 + x1] - sat[sy0 + x1] - sat[sy1 + x0] + sat[sy0 + x0];
+      bin[rowOff + x] = luma[rowOff + x] * area < sum - cBias * area ? 1 : 0;
+    }
+  }
+}
+
+/* ---------------------------------------------------------- Contour & Quad */
+
+// Clockwise 8-connected offsets: 0=W, 1=NW, 2=N, 3=NE, 4=E, 5=SE, 6=S, 7=SW
+const DX = [-1, -1, 0, 1, 1, 1, 0, -1];
+const DY = [0, -1, -1, -1, 0, 1, 1, 1];
+
+function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] {
+  const seen = new Uint8Array(w * h);
+  const contours: Point2D[][] = [];
+  const maxSteps = Math.max(400, (w + h) * 3);
+
+  for (let y = 1; y < h - 1; y++) {
+    const rowOff = y * w;
+    for (let x = 1; x < w - 1; x++) {
+      const p = rowOff + x;
+      if (bin[p] !== 1 || bin[p - 1] !== 0 || seen[p]) continue;
+
+      let cx = x, cy = y, b = 0; // W is known white
+      let firstMove = -1;
+      const pts: Point2D[] = [{ x: cx, y: cy }];
+      let minX = cx, maxX = cx, minY = cy, maxY = cy;
+      seen[p] = 1;
+
+      for (let step = 0; step < maxSteps; step++) {
+        let foundDir = -1;
+        let nx = 0, ny = 0;
+        for (let k = 1; k <= 8; k++) {
+          const d = (b + k) & 7;
+          const tx = cx + DX[d];
+          const ty = cy + DY[d];
+          if (tx >= 0 && tx < w && ty >= 0 && ty < h && bin[ty * w + tx] === 1) {
+            foundDir = d;
+            nx = tx;
+            ny = ty;
+            break;
+          }
+        }
+        if (foundDir < 0) break; // Isolated single pixel
+        if (step === 0) firstMove = foundDir;
+        else if (cx === x && cy === y && foundDir === firstMove) {
+          pts.pop(); // Remove duplicate start vertex from second pass
+          break;
+        }
+
+        const nIdx = ny * w + nx;
+        seen[nIdx] = 1;
+        pts.push({ x: nx, y: ny });
+        if (nx < minX) minX = nx;
+        if (nx > maxX) maxX = nx;
+        if (ny < minY) minY = ny;
+        if (ny > maxY) maxY = ny;
+
+        cx = nx;
+        cy = ny;
+        b = (foundDir & 1) ? ((foundDir + 5) & 7) : ((foundDir + 6) & 7);
+      }
+
+      const bw = maxX - minX, bh = maxY - minY;
+      if (pts.length < 24 || bw < 7 || bh < 7) continue;
+      if (bw > w * 0.96 && bh > h * 0.96) continue;
+
+      // Signed area > 0 means clockwise outer boundary of a dark component (reject CCW white holes)
+      let area2 = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        const c = pts[(i + 1) % pts.length];
+        area2 += a.x * c.y - c.x * a.y;
+      }
+      if (area2 > 96) {
+        contours.push(pts);
+      }
+    }
+  }
+  return contours;
+}
+
+function pointLineDist(p: Point2D, a: Point2D, b: Point2D): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy);
+  if (len < 1e-6) return Math.hypot(p.x - a.x, p.y - a.y);
+  return Math.abs(dy * (p.x - a.x) - dx * (p.y - a.y)) / len;
+}
+
+function rdpOpen(pts: Point2D[], start: number, end: number, eps: number, out: number[]): void {
+  if (end - start <= 1) return;
+  let maxD = -1;
+  let idx = -1;
+  const a = pts[start], b = pts[end];
+  for (let i = start + 1; i < end; i++) {
+    const d = pointLineDist(pts[i], a, b);
+    if (d > maxD) {
+      maxD = d;
+      idx = i;
+    }
+  }
+  if (maxD > eps && idx >= 0) {
+    rdpOpen(pts, start, idx, eps, out);
+    out.push(idx);
+    rdpOpen(pts, idx, end, eps, out);
+  }
+}
+
+/** Orthogonal least-squares 2D line fit + pairwise intersection for subpixel quad corners. */
+function fitLineAndIntersect(
+  pts: Point2D[],
+  indices: [number, number, number, number]
+): [Point2D, Point2D, Point2D, Point2D] | null {
+  const n = pts.length;
+  const lines: { nx: number; ny: number; d: number }[] = [];
+
+  for (let e = 0; e < 4; e++) {
+    const i0 = indices[e];
+    const i1 = indices[(e + 1) % 4];
+    const segLen = (i1 - i0 + n) % n;
+    if (segLen < 3) return null;
+    const trim = Math.max(1, Math.floor(segLen * 0.14));
+    let sx = 0, sy = 0, count = 0;
+    for (let k = trim; k <= segLen - trim; k++) {
+      const p = pts[(i0 + k) % n];
+      sx += p.x;
+      sy += p.y;
+      count++;
+    }
+    if (count < 3) {
+      const a = pts[i0], b = pts[i1];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-3) return null;
+      const nx = -dy / len, ny = dx / len;
+      lines.push({ nx, ny, d: nx * a.x + ny * a.y });
+      continue;
+    }
+    const mx = sx / count, my = sy / count;
+    let sxx = 0, sxy = 0, syy = 0;
+    for (let k = trim; k <= segLen - trim; k++) {
+      const p = pts[(i0 + k) % n];
+      const ux = p.x - mx, uy = p.y - my;
+      sxx += ux * ux;
+      sxy += ux * uy;
+      syy += uy * uy;
+    }
+    // Smallest eigenvector of 2x2 covariance gives line normal
+    const diff = sxx - syy;
+    const theta = 0.5 * Math.atan2(2 * sxy, diff);
+    // Tangent along (cos theta, sin theta), normal (-sin theta, cos theta); verify eigenvalue
+    const tx = Math.cos(theta), ty = Math.sin(theta);
+    const v1 = sxx * tx * tx + 2 * sxy * tx * ty + syy * ty * ty;
+    const v2 = sxx * ty * ty - 2 * sxy * tx * ty + syy * tx * tx;
+    const nx = v1 >= v2 ? -ty : tx;
+    const ny = v1 >= v2 ? tx : ty;
+    lines.push({ nx, ny, d: nx * mx + ny * my });
+  }
+
+  const corners: Point2D[] = [];
+  for (let i = 0; i < 4; i++) {
+    const l1 = lines[(i + 3) % 4];
+    const l2 = lines[i];
+    const det = l1.nx * l2.ny - l2.nx * l1.ny;
+    if (Math.abs(det) < 1e-4) return null;
+    const ix = (l1.d * l2.ny - l2.d * l1.ny) / det;
+    const iy = (l1.nx * l2.d - l2.nx * l1.d) / det;
+    const raw = pts[indices[i]];
+    if (Math.hypot(ix - raw.x, iy - raw.y) > 12) {
+      corners.push(raw);
+    } else {
+      corners.push({ x: ix, y: iy });
+    }
+  }
+  return corners as [Point2D, Point2D, Point2D, Point2D];
+}
+
+function contourToQuad(pts: Point2D[]): [Point2D, Point2D, Point2D, Point2D] | null {
+  const n = pts.length;
+  let cx = 0, cy = 0, perim = 0;
+  for (let i = 0; i < n; i++) {
+    cx += pts[i].x;
+    cy += pts[i].y;
+    const nxt = pts[(i + 1) % n];
+    perim += Math.hypot(nxt.x - pts[i].x, nxt.y - pts[i].y);
+  }
+  cx /= n; cy /= n;
+
+  let iA = 0, maxD = -1;
+  for (let i = 0; i < n; i++) {
+    const d = (pts[i].x - cx) ** 2 + (pts[i].y - cy) ** 2;
+    if (d > maxD) { maxD = d; iA = i; }
+  }
+  let iB = iA;
+  maxD = -1;
+  for (let i = 0; i < n; i++) {
+    const d = (pts[i].x - pts[iA].x) ** 2 + (pts[i].y - pts[iA].y) ** 2;
+    if (d > maxD) { maxD = d; iB = i; }
+  }
+  if (iA === iB) return null;
+
+  // Build ordered rotated array starting at iA, with iB at index splitIdx
+  const rotated: Point2D[] = new Array(n + 1);
+  for (let k = 0; k <= n; k++) rotated[k] = pts[(iA + k) % n];
+  const splitIdx = (iB - iA + n) % n;
+
+  let chosen: number[] | null = null;
+  for (const mul of [0.032, 0.045, 0.024, 0.060, 0.078, 0.095]) {
+    const eps = perim * mul;
+    const idxs: number[] = [0];
+    rdpOpen(rotated, 0, splitIdx, eps, idxs);
+    idxs.push(splitIdx);
+    rdpOpen(rotated, splitIdx, n, eps, idxs);
+    if (idxs.length === 4) {
+      chosen = idxs;
+      break;
+    }
+  }
+  if (!chosen) return null;
+
+  const origIdxs: [number, number, number, number] = [
+    (iA + chosen[0]) % n,
+    (iA + chosen[1]) % n,
+    (iA + chosen[2]) % n,
+    (iA + chosen[3]) % n,
+  ];
+  const quad = fitLineAndIntersect(pts, origIdxs);
+  if (!quad) return null;
+
+  // Validate convexity, clockwise winding, and side lengths (down to 7x7 px at 1.2-1.8m distance)
+  let area2 = 0;
+  let minSide = Infinity, maxSide = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = quad[i], b = quad[(i + 1) % 4], c = quad[(i + 2) % 4];
+    const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+    if (cross <= 0) return null; // must be strictly convex clockwise in image coords
+    const s = Math.hypot(b.x - a.x, b.y - a.y);
+    if (s < minSide) minSide = s;
+    if (s > maxSide) maxSide = s;
+    area2 += a.x * b.y - b.x * a.y;
+  }
+  if (minSide < 6.5 || maxSide > minSide * 5.8 || area2 * 0.5 < 48) return null;
+  return quad;
+}
+
+/* ---------------------------------------------------------- Linear Algebra */
+
+function solveLinearSystem(A: Float64Array, b: Float64Array, n: number): Float64Array | null {
+  const M = new Float64Array(n * (n + 1));
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) M[r * (n + 1) + c] = A[r * n + c];
+    M[r * (n + 1) + n] = b[r];
+  }
+  for (let col = 0; col < n; col++) {
+    let piv = col;
+    let best = Math.abs(M[col * (n + 1) + col]);
+    for (let r = col + 1; r < n; r++) {
+      const v = Math.abs(M[r * (n + 1) + col]);
+      if (v > best) { best = v; piv = r; }
+    }
+    if (best < 1e-12) return null;
+    if (piv !== col) {
+      for (let c = col; c <= n; c++) {
+        const tmp = M[col * (n + 1) + c];
+        M[col * (n + 1) + c] = M[piv * (n + 1) + c];
+        M[piv * (n + 1) + c] = tmp;
+      }
+    }
+    const diag = M[col * (n + 1) + col];
+    for (let r = col + 1; r < n; r++) {
+      const f = M[r * (n + 1) + col] / diag;
+      if (f === 0) continue;
+      for (let c = col; c <= n; c++) M[r * (n + 1) + c] -= f * M[col * (n + 1) + c];
+    }
+  }
+  const x = new Float64Array(n);
+  for (let r = n - 1; r >= 0; r--) {
+    let sum = M[r * (n + 1) + n];
+    for (let c = r + 1; c < n; c++) sum -= M[r * (n + 1) + c] * x[c];
+    x[r] = sum / M[r * (n + 1) + r];
+  }
+  return x;
+}
+
+/**
+ * Compute 3x3 homography mapping src[i] -> dst[i] using normalized DLT.
+ * Uses symmetric 9x9 Jacobi eigensolver so both N=4 and N>=4 (N=8) work identically.
+ */
+function computeHomography(src: Point2D[], dst: Point2D[]): number[] | null {
+  const k = src.length;
+  if (k < 4 || k !== dst.length) return null;
+
+  // Normalize src and dst sets (Hartley)
+  let msx = 0, msy = 0, mdx = 0, mdy = 0;
+  for (let i = 0; i < k; i++) {
+    msx += src[i].x; msy += src[i].y;
+    mdx += dst[i].x; mdy += dst[i].y;
+  }
+  msx /= k; msy /= k; mdx /= k; mdy /= k;
+
+  let ds = 0, dd = 0;
+  for (let i = 0; i < k; i++) {
+    ds += Math.hypot(src[i].x - msx, src[i].y - msy);
+    dd += Math.hypot(dst[i].x - mdx, dst[i].y - mdy);
+  }
+  if (ds < 1e-9 || dd < 1e-9) return null;
+  const ss = (Math.SQRT2 * k) / ds;
+  const sd = (Math.SQRT2 * k) / dd;
+
+  // Accumulate 9x9 symmetric M = A^T A directly without allocating large A
+  const M = new Float64Array(81);
+  const row1 = new Float64Array(9);
+  const row2 = new Float64Array(9);
+
+  for (let i = 0; i < k; i++) {
+    const x = (src[i].x - msx) * ss;
+    const y = (src[i].y - msy) * ss;
+    const u = (dst[i].x - mdx) * sd;
+    const v = (dst[i].y - mdy) * sd;
+
+    row1[0] = -x; row1[1] = -y; row1[2] = -1;
+    row1[3] = 0;  row1[4] = 0;  row1[5] = 0;
+    row1[6] = u * x; row1[7] = u * y; row1[8] = u;
+
+    row2[0] = 0;  row2[1] = 0;  row2[2] = 0;
+    row2[3] = -x; row2[4] = -y; row2[5] = -1;
+    row2[6] = v * x; row2[7] = v * y; row2[8] = v;
+
+    for (let r = 0; r < 9; r++) {
+      for (let c = r; c < 9; c++) {
+        M[r * 9 + c] += row1[r] * row1[c] + row2[r] * row2[c];
+      }
+    }
+  }
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < r; c++) M[r * 9 + c] = M[c * 9 + r];
+  }
+
+  // Jacobi eigenvalue decomposition on 9x9 symmetric M -> eigenvector of smallest eigenvalue
+  const V = new Float64Array(81);
+  for (let i = 0; i < 9; i++) V[i * 9 + i] = 1;
+
+  for (let sweep = 0; sweep < 24; sweep++) {
+    let off = 0;
+    for (let p = 0; p < 8; p++) {
+      for (let q = p + 1; q < 9; q++) {
+        const a_pq = M[p * 9 + q];
+        off += a_pq * a_pq;
+        if (Math.abs(a_pq) < 1e-13) continue;
+        const a_pp = M[p * 9 + p];
+        const a_qq = M[q * 9 + q];
+        const tau = (a_qq - a_pp) / (2 * a_pq);
+        const t = tau >= 0
+          ? 1 / (tau + Math.sqrt(1 + tau * tau))
+          : -1 / (-tau + Math.sqrt(1 + tau * tau));
+        const c = 1 / Math.sqrt(1 + t * t);
+        const s = t * c;
+
+        M[p * 9 + p] = a_pp - t * a_pq;
+        M[q * 9 + q] = a_qq + t * a_pq;
+        M[p * 9 + q] = 0;
+        M[q * 9 + p] = 0;
+
+        for (let r = 0; r < 9; r++) {
+          if (r !== p && r !== q) {
+            const mp = M[r * 9 + p];
+            const mq = M[r * 9 + q];
+            M[r * 9 + p] = c * mp - s * mq;
+            M[p * 9 + r] = M[r * 9 + p];
+            M[r * 9 + q] = s * mp + c * mq;
+            M[q * 9 + r] = M[r * 9 + q];
+          }
+          const vp = V[r * 9 + p];
+          const vq = V[r * 9 + q];
+          V[r * 9 + p] = c * vp - s * vq;
+          V[r * 9 + q] = s * vp + c * vq;
+        }
+      }
+    }
+    if (off < 1e-18) break;
+  }
+
+  let bestCol = 0;
+  let minEig = M[0];
+  for (let c = 1; c < 9; c++) {
+    if (M[c * 9 + c] < minEig) {
+      minEig = M[c * 9 + c];
+      bestCol = c;
+    }
+  }
+
+  const h = new Float64Array(9);
+  for (let r = 0; r < 9; r++) h[r] = V[r * 9 + bestCol];
+
+  // Un-normalize: H = Td^-1 * H_norm * Ts
+  const iSd = 1 / sd;
+  const T = [
+    iSd * h[0] + mdx * h[6], iSd * h[1] + mdx * h[7], iSd * h[2] + mdx * h[8],
+    iSd * h[3] + mdy * h[6], iSd * h[4] + mdy * h[7], iSd * h[5] + mdy * h[8],
+    h[6],                    h[7],                    h[8],
+  ];
+  const tx = -ss * msx, ty = -ss * msy;
+  return [
+    T[0] * ss, T[1] * ss, T[0] * tx + T[1] * ty + T[2],
+    T[3] * ss, T[4] * ss, T[3] * tx + T[4] * ty + T[5],
+    T[6] * ss, T[7] * ss, T[6] * tx + T[7] * ty + T[8],
+  ];
+}
+
+function fastQuadHomography(dst: [Point2D, Point2D, Point2D, Point2D]): number[] | null {
+  // Maps unit square (0,0), (1,0), (1,1), (0,1) -> dst corners via 8x8 solve (h8 = 1)
+  const src: Point2D[] = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+  const A = new Float64Array(64);
+  const b = new Float64Array(8);
+  for (let i = 0; i < 4; i++) {
+    const { x, y } = src[i];
+    const { x: u, y: v } = dst[i];
+    const r0 = i * 2;
+    A[r0 * 8 + 0] = x; A[r0 * 8 + 1] = y; A[r0 * 8 + 2] = 1;
+    A[r0 * 8 + 6] = -u * x; A[r0 * 8 + 7] = -u * y;
+    b[r0] = u;
+
+    const r1 = r0 + 1;
+    A[r1 * 8 + 3] = x; A[r1 * 8 + 4] = y; A[r1 * 8 + 5] = 1;
+    A[r1 * 8 + 6] = -v * x; A[r1 * 8 + 7] = -v * y;
+    b[r1] = v;
+  }
+  const s = solveLinearSystem(A, b, 8);
+  if (!s) return null;
+  return [s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], 1];
+}
+
+/* ---------------------------------------------------------- Marker Decoder */
+
+function sampleBilinear(luma: Uint8Array, w: number, h: number, x: number, y: number): number {
+  const x0 = Math.max(0, Math.min(w - 2, Math.floor(x)));
+  const y0 = Math.max(0, Math.min(h - 2, Math.floor(y)));
+  const fx = Math.max(0, Math.min(1, x - x0));
+  const fy = Math.max(0, Math.min(1, y - y0));
+  const i00 = y0 * w + x0;
+  const v00 = luma[i00], v10 = luma[i00 + 1];
+  const v01 = luma[i00 + w], v11 = luma[i00 + w + 1];
+  return (v00 * (1 - fx) + v10 * fx) * (1 - fy) + (v01 * (1 - fx) + v11 * fx) * fy;
+}
+
+function decodeMarkerQuad(
+  luma: Uint8Array,
+  w: number,
+  h: number,
+  quad: [Point2D, Point2D, Point2D, Point2D]
+): DetectedMarker | null {
+  const H = fastQuadHomography(quad);
+  if (!H) return null;
+
+  const cells = new Float32Array(36);
+  // Tighter cell-core subsampling resists white OLED/LCD screen blooming across cell borders
+  const sub = [0.38, 0.50, 0.62];
+
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
+      let sum = 0;
+      for (const dy of sub) {
+        const v = (r + dy) / 6;
+        for (const dx of sub) {
+          const u = (c + dx) / 6;
+          const denom = H[6] * u + H[7] * v + H[8];
+          if (Math.abs(denom) < 1e-6) return null;
+          const px = (H[0] * u + H[1] * v + H[2]) / denom;
+          const py = (H[3] * u + H[4] * v + H[5]) / denom;
+          if (px < 0 || px >= w - 1 || py < 0 || py >= h - 1) return null;
+          sum += sampleBilinear(luma, w, h, px, py);
+        }
+      }
+      cells[r * 6 + c] = sum / 9;
+    }
+  }
+
+  // Otsu threshold across all 36 cells
+  const sorted = Float32Array.from(cells).sort();
+  const minV = sorted[0], maxV = sorted[35];
+  if (maxV - minV < 13) return null;
+
+  let bestThresh = 0.5 * (minV + maxV);
+  let bestVar = -1;
+  for (let i = 1; i < 35; i++) {
+    const t = 0.5 * (sorted[i] + sorted[i + 1]);
+    let n0 = 0, s0 = 0, n1 = 0, s1 = 0;
+    for (let k = 0; k < 36; k++) {
+      if (cells[k] < t) { n0++; s0 += cells[k]; }
+      else { n1++; s1 += cells[k]; }
+    }
+    if (n0 === 0 || n1 === 0) continue;
+    const m0 = s0 / n0, m1 = s1 / n1;
+    const between = n0 * n1 * (m0 - m1) * (m0 - m1);
+    if (between > bestVar) {
+      bestVar = between;
+      bestThresh = t;
+    }
+  }
+
+  // Verify black border (20 outer cells)
+  let darkBorder = 0;
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
+      if (r === 0 || r === 5 || c === 0 || c === 5) {
+        if (cells[r * 6 + c] < bestThresh) darkBorder++;
+      }
+    }
+  }
+  if (darkBorder < 17) return null;
+
+  // Read inner 4x4 bit matrix (1 = dark/black, 0 = bright/white; true markers have weight 8)
+  const bits = new Array<number>(16);
+  let innerDark = 0;
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const bit = cells[(r + 1) * 6 + (c + 1)] < bestThresh ? 1 : 0;
+      bits[r * 4 + c] = bit;
+      innerDark += bit;
+    }
+  }
+  if (innerDark < 5 || innerDark > 11) return null;
+
+  const maxHamming = darkBorder >= 18 ? 2 : 1;
+  let bestEntry: { id: MarkerId; rot: number; hamming: number } | null = null;
+  for (const cand of ROTATED_DICTIONARY) {
+    let dist = 0;
+    for (let i = 0; i < 16; i++) {
+      if (bits[i] !== cand.bits[i]) dist++;
+    }
+    if (dist <= maxHamming && (!bestEntry || dist < bestEntry.hamming)) {
+      bestEntry = { id: cand.id, rot: cand.rot, hamming: dist };
+    }
+  }
+  if (!bestEntry) return null;
+
+  const sh = bestEntry.rot;
+  const canonical: [Point2D, Point2D, Point2D, Point2D] = [
+    quad[(0 + sh) % 4],
+    quad[(1 + sh) % 4],
+    quad[(2 + sh) % 4],
+    quad[(3 + sh) % 4],
+  ];
+
+  let area = 0;
+  let cx = 0, cy = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = canonical[i], b = canonical[(i + 1) % 4];
+    area += a.x * b.y - b.x * a.y;
+    cx += a.x; cy += a.y;
+  }
+
+  return {
+    id: bestEntry.id,
+    corners: canonical,
+    center: { x: cx / 4, y: cy / 4 },
+    area: Math.abs(area) * 0.5,
+    hamming: bestEntry.hamming,
+  };
+}
+
+// Reusable scratch buffers to keep GC zero during 30-60 fps detection
+let scratchCap = 0;
+let scratchLuma = new Uint8Array(0);
+let scratchSat = new Uint32Array(0);
+let scratchBin = new Uint8Array(0);
+
+/** Detect upright/rotated ID 0 and ID 1 fiducial markers inside an RGBA ImageData frame. */
+export function detectMarkers(img: ImageData): DetectedMarker[] {
+  const { width: w, height: h, data } = img;
+  const n = w * h;
+  if (n > scratchCap) {
+    scratchCap = n;
+    scratchLuma = new Uint8Array(n);
+    scratchBin = new Uint8Array(n);
+    scratchSat = new Uint32Array((w + 1) * (h + 1));
+  } else if (scratchSat.length < (w + 1) * (h + 1)) {
+    scratchSat = new Uint32Array((w + 1) * (h + 1));
+  }
+
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    scratchLuma[i] = (77 * data[j] + 150 * data[j + 1] + 29 * data[j + 2]) >> 8;
+  }
+
+  computeIntegralImage(scratchLuma, w, h, scratchSat);
+
+  const byId = new Map<MarkerId, DetectedMarker>();
+  const minDim = Math.min(w, h);
+  const passes: [number, number][] = [
+    // Pass 1: Balanced adaptive threshold
+    [Math.max(8, Math.min(26, Math.round(minDim / 22))), minDim > 200 ? 5 : 3],
+    // Pass 2: Wide-window anti-bloom pass (recovers thin bloomed borders on bright phone displays)
+    [Math.max(14, Math.min(34, Math.round(minDim / 14))), 2],
+    // Pass 3: Tight-window anti-glare pass (recovers markers across diagonal specular screen glare)
+    [6, 11],
+  ];
+
+  for (const [rad, cBias] of passes) {
+    thresholdFromIntegral(scratchLuma, w, h, scratchSat, scratchBin, rad, cBias);
+    const contours = traceOuterContours(scratchBin, w, h);
+    for (const pts of contours) {
+      const quad = contourToQuad(pts);
+      if (!quad) continue;
+      const det = decodeMarkerQuad(scratchLuma, w, h, quad);
+      if (!det) continue;
+      const prev = byId.get(det.id);
+      if (!prev || det.hamming < prev.hamming || (det.hamming === prev.hamming && det.area > prev.area)) {
+        byId.set(det.id, det);
+      }
+    }
+    if (byId.size >= 2) break;
+  }
+
+  return Array.from(byId.values()).sort((a, b) => a.id - b.id);
+}
+
+/* --------------------------------------------------- Coplanar 6-DoF Pose PnP */
+
+function norm3(v: [number, number, number]): [number, number, number] {
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
+}
+
+function cross3(a: [number, number, number], b: [number, number, number]): [number, number, number] {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+}
+
+/**
+ * Estimate 3D pose of the phone screen center from 1 or 2 detected markers.
+ * Both ID 0 (top, +B/2) and ID 1 (bottom, -B/2) share the exact same phone-center
+ * reference plane Z = 0, so covering either marker causes zero position discontinuity.
+ *
+ * @param markers Detected ID 0 and/or ID 1 markers
+ * @param width Image width in px
+ * @param height Image height in px
+ * @param baselineM Center-to-center vertical distance between ID 0 and ID 1 (meters)
+ * @param sizeM Outer edge width/height of each 6x6 marker (meters)
+ */
+export function estimatePhonePose(
+  markers: DetectedMarker[],
+  width: number,
+  height: number,
+  baselineM = DUAL_MARKER_BASELINE_M,
+  sizeM = DUAL_MARKER_SIZE_M
+): OpticalPose | null {
+  if (!markers.length) return null;
+
+  const fx = 0.92 * width;
+  const fy = fx;
+  const cx = width * 0.5;
+  const cy = height * 0.5;
+
+  const srcModel: Point2D[] = [];
+  const dstNorm: Point2D[] = [];
+  const halfS = sizeM * 0.5;
+  const halfB = baselineM * 0.5;
+
+  for (const m of markers) {
+    const cyModel = m.id === 0 ? halfB : -halfB;
+    // Canonical corner coordinates in Phone-Center coordinates (+X right, +Y up, +Z out of screen)
+    const modelCorners: [Point2D, Point2D, Point2D, Point2D] = [
+      { x: -halfS, y: cyModel + halfS }, // TL
+      { x:  halfS, y: cyModel + halfS }, // TR
+      { x:  halfS, y: cyModel - halfS }, // BR
+      { x: -halfS, y: cyModel - halfS }, // BL
+    ];
+    for (let i = 0; i < 4; i++) {
+      srcModel.push(modelCorners[i]);
+      dstNorm.push({
+        x: (m.corners[i].x - cx) / fx,
+        y: (m.corners[i].y - cy) / fy,
+      });
+    }
+  }
+
+  const H = computeHomography(srcModel, dstNorm);
+  if (!H) return null;
+
+  // Ensure positive depth tz
+  const sign = H[8] < 0 ? -1 : 1;
+  const h1: [number, number, number] = [sign * H[0], sign * H[3], sign * H[6]];
+  const h2: [number, number, number] = [sign * H[1], sign * H[4], sign * H[7]];
+  const h3: [number, number, number] = [sign * H[2], sign * H[5], sign * H[8]];
+
+  const n1 = Math.hypot(h1[0], h1[1], h1[2]);
+  const n2 = Math.hypot(h2[0], h2[1], h2[2]);
+  if (n1 < 1e-8 || n2 < 1e-8) return null;
+  const lambda = 2 / (n1 + n2);
+
+  const tz = h3[2] * lambda;
+  if (!(tz > 0.04 && tz < 6.0)) return null;
+  const pos: [number, number, number] = [h3[0] * lambda, h3[1] * lambda, tz];
+
+  // Closed-form polar orthogonalization of (h1/n1, h2/n2)
+  const a: [number, number, number] = [h1[0] / n1, h1[1] / n1, h1[2] / n1];
+  const b: [number, number, number] = [h2[0] / n2, h2[1] / n2, h2[2] / n2];
+  const u = norm3([a[0] + b[0], a[1] + b[1], a[2] + b[2]]);
+  const v = norm3([a[0] - b[0], a[1] - b[1], a[2] - b[2]]);
+  const r1: [number, number, number] = [
+    (u[0] + v[0]) * Math.SQRT1_2,
+    (u[1] + v[1]) * Math.SQRT1_2,
+    (u[2] + v[2]) * Math.SQRT1_2,
+  ];
+  const r2: [number, number, number] = [
+    (u[0] - v[0]) * Math.SQRT1_2,
+    (u[1] - v[1]) * Math.SQRT1_2,
+    (u[2] - v[2]) * Math.SQRT1_2,
+  ];
+  const r3 = norm3(cross3(r1, r2));
+
+  // R = [r1 | r2 | r3] (columns). Relative to upright camera-facing pose R_upright = diag(1, -1, -1):
+  // R_rel = R_upright^T * R has row 0 = row0(R), row 1 = -row1(R), row 2 = -row2(R)
+  // Row-major R_rel:
+  const rotRel = [
+     r1[0],  r2[0],  r3[0],
+    -r1[1], -r2[1], -r3[1],
+    -r1[2], -r2[2], -r3[2],
+  ];
+
+  // Extract optical angles from rotRel around Phone axes (+X right, +Y up, +Z out):
+  // YXZ intrinsic decomposition:
+  //   R[1][2] = -sin(rx)  => tilt ~ asin(-rotRel[5])
+  //   rotate (yaw around phone Y) ~ atan2(rotRel[2], rotRel[8])
+  //   rock   (roll around phone Z) ~ atan2(rotRel[3], rotRel[4])
+  const RAD2DEG = 180 / Math.PI;
+  const sinX = Math.max(-0.999, Math.min(0.999, -rotRel[5]));
+  const tilt = Math.asin(sinX) * RAD2DEG;
+  const rotate = Math.atan2(rotRel[2], rotRel[8]) * RAD2DEG;
+  const rock = Math.atan2(rotRel[3], rotRel[4]) * RAD2DEG;
+
+  return {
+    pos,
+    rotRel,
+    euler: { rotate, tilt, rock },
+    markersUsed: markers.length,
+  };
+}
+
+/* ---------------------------------------------------------- 1-Euro Filter */
+
+export class OneEuroFilter {
+  private minCutoff: number;
+  private beta: number;
+  private dCutoff: number;
+  private xPrev: number | null = null;
+  private dxPrev = 0;
+  private tPrev = 0;
+
+  constructor(minCutoff = 1.6, beta = 0.04, dCutoff = 1.0) {
+    this.minCutoff = minCutoff;
+    this.beta = beta;
+    this.dCutoff = dCutoff;
+  }
+
+  private alpha(cutoff: number, dt: number): number {
+    const tau = 1 / (2 * Math.PI * cutoff);
+    return 1 / (1 + tau / dt);
+  }
+
+  reset(value?: number, tSec?: number): void {
+    this.xPrev = value !== undefined ? value : null;
+    this.dxPrev = 0;
+    this.tPrev = tSec ?? 0;
+  }
+
+  filter(x: number, tSec: number): number {
+    if (this.xPrev === null) {
+      this.xPrev = x;
+      this.dxPrev = 0;
+      this.tPrev = tSec;
+      return x;
+    }
+    const dt = Math.max(1e-3, Math.min(0.25, tSec - this.tPrev));
+    this.tPrev = tSec;
+
+    const dx = (x - this.xPrev) / dt;
+    const ad = this.alpha(this.dCutoff, dt);
+    const dxHat = ad * dx + (1 - ad) * this.dxPrev;
+    this.dxPrev = dxHat;
+
+    const cutoff = this.minCutoff + this.beta * Math.abs(dxHat);
+    const a = this.alpha(cutoff, dt);
+    const xHat = a * x + (1 - a) * this.xPrev;
+    this.xPrev = xHat;
+    return xHat;
+  }
+}

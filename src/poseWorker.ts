@@ -1,0 +1,362 @@
+/**
+ * Dedicated Off-Main-Thread Web Worker for MediaPipe BlazePose (pose_landmarker_full.task).
+ *
+ * Keeps heavy WASM / WebGL neural inference 100% off the main UI thread (zero frame hangs),
+ * enforces strict biomechanical upright skeleton validation, and automatically applies
+ * top-letterbox head-prior seeding whenever close-up torso/pelvis framing crops the user's head.
+ */
+
+if (typeof (self as any).document === 'undefined') {
+  (self as any).window = self;
+  (self as any).document = {
+    createElement: (tag: string) =>
+      tag === 'canvas'
+        ? new OffscreenCanvas(16, 16)
+        : { setAttribute() {}, style: {}, appendChild() {} },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  };
+}
+
+import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
+
+interface Lm2D {
+  x: number;
+  y: number;
+  z: number;
+  visibility?: number;
+}
+
+const WORK_W = 384;
+const WORK_H = 288;
+
+let lmkrVideo: PoseLandmarker | null = null;
+let lmkrSeeded: PoseLandmarker | null = null;
+let visionFileset: any = null;
+let activeModelUrl = '';
+let activeDelegate: 'CPU' | 'GPU' = 'CPU';
+let lastVideoTs = -1;
+let lastSeededAttemptMs = -9999;
+let lastSeededCache: { lm: Lm2D[]; worldLm: Lm2D[]; tsMs: number } | null = null;
+
+const rawCanvas = new OffscreenCanvas(WORK_W, WORK_H);
+const rawCtx = rawCanvas.getContext('2d', { willReadFrequently: true })!;
+
+const seedCanvas = new OffscreenCanvas(WORK_W, WORK_H);
+const seedCtx = seedCanvas.getContext('2d', { willReadFrequently: true })!;
+
+/** Strict biomechanical check: shoulders MUST sit meaningfully above hips (supports 90° lateral profile & 180° posterior turns). */
+function isBiomUpright(lm: Lm2D[] | undefined | null): boolean {
+  if (!lm || lm.length < 25) return false;
+  const ls = lm[11], rs = lm[12], lh = lm[23], rh = lm[24];
+  if (!ls || !rs || !lh || !rh) return false;
+
+  const lsV = ls.visibility ?? 0;
+  const rsV = rs.visibility ?? 0;
+  const lhV = lh.visibility ?? 0;
+  const rhV = rh.visibility ?? 0;
+  if (Math.max(lsV, rsV) < 0.20) return false;
+  if (Math.min(lsV, rsV) < 0.08 && Math.max(lhV, rhV) < 0.18) return false;
+
+  const shMidY = (lsV >= 0.10 && rsV >= 0.10) ? (ls.y + rs.y) * 0.5 : (lsV >= rsV ? ls.y : rs.y);
+  const hipMidY = (lhV >= 0.10 && rhV >= 0.10) ? (lh.y + rh.y) * 0.5 : (lhV >= rhV ? lh.y : rh.y);
+  const shSpan = Math.hypot(ls.x - rs.x, ls.y - rs.y);
+  const shDx = Math.abs(ls.x - rs.x);
+  const shDy = Math.abs(ls.y - rs.y);
+  const torsoDy = hipMidY - shMidY;
+
+  // Reject upside-down poses (hipMidY <= shMidY), collapsed chest-hips, or tiny miniature arm hallucinations
+  if (shMidY > 0.72 || shMidY < -0.22) return false;
+  if (torsoDy < Math.max(0.14, shSpan * 0.62)) return false;
+
+  // Shoulder line cannot be near-vertical when shoulders are separated horizontally (lateral profile shDx ~ 0 is valid)
+  if (shDx > 0.065 ? (shDy > shDx * 1.85 + 0.05) : (shDy > 0.18)) return false;
+
+  // If knees have high confidence, they cannot sit above the hips
+  const lk = lm[25], rk = lm[26];
+  if (lk && (lk.visibility ?? 0) > 0.48 && lk.y < hipMidY - 0.05) return false;
+  if (rk && (rk.visibility ?? 0) > 0.48 && rk.y < hipMidY - 0.05) return false;
+
+  return true;
+}
+
+/** Estimate horizontal upper-torso centerline [0.24..0.76] from upper-chest image band to anchor headless seeding. */
+function estimateUpperTorsoX(img: ImageData, hintX: number | null): number {
+  const { width: w, height: h, data } = img;
+  const cornerIdxL = (4 * w + 4) * 4;
+  const cornerIdxR = (4 * w + (w - 5)) * 4;
+  const bgL = 0.299 * data[cornerIdxL] + 0.587 * data[cornerIdxL + 1] + 0.114 * data[cornerIdxL + 2];
+  const bgR = 0.299 * data[cornerIdxR] + 0.587 * data[cornerIdxR + 1] + 0.114 * data[cornerIdxR + 2];
+
+  const x0 = Math.floor(w * 0.14);
+  const x1 = Math.ceil(w * 0.86);
+  const y0 = Math.floor(h * 0.06);
+  const y1 = Math.floor(h * 0.44);
+
+  let wSum = 0;
+  let xSum = 0;
+  for (let y = y0; y < y1; y += 3) {
+    const row = y * w;
+    for (let x = x0; x < x1; x += 3) {
+      const i = (row + x) * 4;
+      const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      const bgRef = x < w * 0.5 ? bgL : bgR;
+      const diff = Math.abs(lum - bgRef);
+      const nx = x / w;
+      const centerPrior = 1.0 - 0.55 * Math.abs(nx - 0.5);
+      const wt = (diff > 16 ? diff : 4) * centerPrior;
+      wSum += wt;
+      xSum += wt * nx;
+    }
+  }
+  const imgX = wSum > 1e-3 ? xSum / wSum : 0.5;
+  const blended = hintX !== null && hintX > 0.15 && hintX < 0.85
+    ? hintX * 0.62 + imgX * 0.38
+    : imgX;
+  return Math.max(0.24, Math.min(0.76, blended));
+}
+
+async function ensureSeededLandmarker(modelBuf?: ArrayBuffer | null): Promise<PoseLandmarker | null> {
+  if (lmkrSeeded) return lmkrSeeded;
+  if (!visionFileset || !activeModelUrl) return null;
+  const makeBase = (delegate: 'CPU' | 'GPU') =>
+    modelBuf
+      ? { modelAssetBuffer: new Uint8Array(modelBuf.slice(0)), delegate }
+      : { modelAssetPath: activeModelUrl, delegate };
+  try {
+    lmkrSeeded = await PoseLandmarker.createFromOptions(visionFileset, {
+      baseOptions: makeBase(activeDelegate),
+      runningMode: 'IMAGE',
+      numPoses: 1,
+      minPoseDetectionConfidence: 0.18,
+      minPosePresenceConfidence: 0.18,
+    });
+  } catch {
+    lmkrSeeded = await PoseLandmarker.createFromOptions(visionFileset, {
+      baseOptions: makeBase('CPU'),
+      runningMode: 'IMAGE',
+      numPoses: 1,
+      minPoseDetectionConfidence: 0.18,
+      minPosePresenceConfidence: 0.18,
+    });
+  }
+  return lmkrSeeded;
+}
+
+function pelvicWristConfidence(lm: Lm2D[]): number {
+  let best = 0;
+  for (const idx of [15, 16]) {
+    const w = lm[idx];
+    if (!w) continue;
+    if (w.y >= 0.38 && w.y <= 0.98 && w.x >= 0.06 && w.x <= 0.94) {
+      best = Math.max(best, w.visibility ?? 0);
+    }
+  }
+  return best;
+}
+
+/** Run headless-torso recovery by placing a synthetic upright head/neck cue in the top letterbox margin above the torso. */
+async function detectHeadlessTorso(
+  rawImg: ImageData,
+  hintTorsoX: number | null
+): Promise<{ lm: Lm2D[]; worldLm: Lm2D[] } | null> {
+  const seeded = await ensureSeededLandmarker();
+  if (!seeded) return null;
+
+  const sc = 0.66;
+  const oxNorm = (1 - sc) * 0.5;
+  const oyNorm = 0.27;
+  const ox = oxNorm * WORK_W;
+  const oy = oyNorm * WORK_H;
+  const hxPrimary = estimateUpperTorsoX(rawImg, hintTorsoX);
+
+  const runWithHeadX = (hxNorm: number): { lm: Lm2D[]; worldLm: Lm2D[]; wristVis: number; score: number } | null => {
+    seedCtx.fillStyle = '#d6d2cc';
+    seedCtx.fillRect(0, 0, WORK_W, WORK_H);
+    seedCtx.drawImage(rawCanvas, ox, oy, WORK_W * sc, WORK_H * sc);
+
+    // Draw clean upright head + neck anchor in top letterbox above neckline so BlazePose Stage-1 orients ROI upright (0 deg)
+    const hx = ox + WORK_W * sc * hxNorm;
+    const hy = oy - 22;
+    seedCtx.fillStyle = '#cfa082';
+    seedCtx.fillRect(hx - 10, hy + 12, 20, 18);
+    seedCtx.beginPath();
+    seedCtx.ellipse(hx, hy, 17, 22, 0, 0, Math.PI * 2);
+    seedCtx.fill();
+    seedCtx.fillStyle = '#231c18';
+    seedCtx.beginPath();
+    seedCtx.ellipse(hx, hy - 12, 16, 10, 0, Math.PI, Math.PI * 2);
+    seedCtx.fill();
+    seedCtx.fillStyle = '#2b201a';
+    seedCtx.fillRect(hx - 9, hy - 5.5, 5.5, 1.8);
+    seedCtx.fillRect(hx + 3.5, hy - 5.5, 5.5, 1.8);
+    seedCtx.beginPath();
+    seedCtx.arc(hx - 6, hy - 2, 1.9, 0, Math.PI * 2);
+    seedCtx.fill();
+    seedCtx.beginPath();
+    seedCtx.arc(hx + 6, hy - 2, 1.9, 0, Math.PI * 2);
+    seedCtx.fill();
+    seedCtx.fillStyle = '#8f5348';
+    seedCtx.fillRect(hx - 5, hy + 8.5, 10, 2);
+
+    const seedImg = seedCtx.getImageData(0, 0, WORK_W, WORK_H);
+    const res = seeded.detect(seedImg);
+    const rawLm = res.landmarks?.[0] as Lm2D[] | undefined;
+    if (!rawLm || rawLm.length < 25) return null;
+
+    const unmapped: Lm2D[] = rawLm.map((p, idx) => {
+      const ux = (p.x - oxNorm) / sc;
+      const uy = (p.y - oyNorm) / sc;
+      const vis = idx <= 10 && uy < 0.01 ? 0.02 : (p.visibility ?? 0.5);
+      return { x: ux, y: uy, z: p.z, visibility: vis };
+    });
+
+    if (!isBiomUpright(unmapped)) return null;
+    const worldLm = ((res.worldLandmarks?.[0] as Lm2D[] | undefined) ?? unmapped);
+    const wristVis = pelvicWristConfidence(unmapped);
+    const shHipVis =
+      (unmapped[11]?.visibility ?? 0) +
+      (unmapped[12]?.visibility ?? 0) +
+      (unmapped[23]?.visibility ?? 0) +
+      (unmapped[24]?.visibility ?? 0);
+    return { lm: unmapped, worldLm, wristVis, score: shHipVis + 2.4 * wristVis };
+  };
+
+  const first = runWithHeadX(hxPrimary);
+  if (first && first.wristVis >= 0.35) {
+    return { lm: first.lm, worldLm: first.worldLm };
+  }
+
+  // Evaluate left/center/right collar anchors when a peripheral foreground arm or background split biased hxPrimary
+  let best = first;
+  for (const candHx of [0.55, 0.43, 0.38]) {
+    if (first && Math.abs(candHx - hxPrimary) < 0.018) continue;
+    const alt = runWithHeadX(candHx);
+    if (alt && (!best || alt.score > best.score)) {
+      best = alt;
+      if (best.wristVis >= 0.45) break;
+    }
+  }
+  return best ? { lm: best.lm, worldLm: best.worldLm } : null;
+}
+
+self.onmessage = async (ev: MessageEvent) => {
+  const msg = ev.data;
+  if (!msg || typeof msg !== 'object') return;
+
+  if (msg.type === 'reset') {
+    lastSeededAttemptMs = -9999;
+    lastSeededCache = null;
+    return;
+  }
+
+  if (msg.type === 'init') {
+    try {
+      const { wasmBase, modelUrls, preferCpu } = msg as {
+        wasmBase: string;
+        modelUrls: string[];
+        preferCpu: boolean;
+      };
+      visionFileset = await FilesetResolver.forVisionTasks(wasmBase);
+      let loaded = false;
+      let lastErr: any = null;
+      let loadedBuf: ArrayBuffer | null = null;
+
+      for (const mUrl of modelUrls) {
+        try {
+          const resp = await fetch(mUrl);
+          if (!resp.ok) continue;
+          const buf = await resp.arrayBuffer();
+          const tryMake = async (delegate: 'CPU' | 'GPU') => {
+            const inst = await PoseLandmarker.createFromOptions(visionFileset, {
+              baseOptions: { modelAssetBuffer: new Uint8Array(buf.slice(0)), delegate },
+              runningMode: 'VIDEO',
+              numPoses: 1,
+              minPoseDetectionConfidence: 0.25,
+              minPosePresenceConfidence: 0.25,
+              minTrackingConfidence: 0.25,
+            });
+            activeModelUrl = mUrl;
+            activeDelegate = delegate;
+            loadedBuf = buf;
+            return inst;
+          };
+          if (preferCpu) {
+            lmkrVideo = await tryMake('CPU');
+          } else {
+            try {
+              lmkrVideo = await tryMake('GPU');
+            } catch {
+              lmkrVideo = await tryMake('CPU');
+            }
+          }
+          await ensureSeededLandmarker(loadedBuf);
+          loaded = true;
+          break;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      if (!loaded) throw lastErr || new Error('Failed to load PoseLandmarker model');
+      (self as any).postMessage({ type: 'ready', modelUrl: activeModelUrl, delegate: activeDelegate });
+    } catch (err: any) {
+      (self as any).postMessage({ type: 'error', message: err?.message || String(err) });
+    }
+    return;
+  }
+
+  if (msg.type === 'frame') {
+    const { bitmap, tsMs, hintTorsoX, seq } = msg as {
+      bitmap: ImageBitmap;
+      tsMs: number;
+      hintTorsoX: number | null;
+      seq: number;
+    };
+    try {
+      rawCtx.drawImage(bitmap, 0, 0, WORK_W, WORK_H);
+    } finally {
+      try { bitmap.close(); } catch {}
+    }
+
+    if (!lmkrVideo) {
+      (self as any).postMessage({ type: 'pose', seq, lm: null, worldLm: null, seeded: false });
+      return;
+    }
+
+    try {
+      const rawImg = rawCtx.getImageData(0, 0, WORK_W, WORK_H);
+      const intTs = Math.max(lastVideoTs + 1, Math.round(tsMs));
+      lastVideoTs = intTs;
+
+      const res = lmkrVideo.detectForVideo(rawImg, intTs);
+      const candLm = res.landmarks?.[0] as Lm2D[] | undefined;
+
+      if (candLm && isBiomUpright(candLm)) {
+        lastSeededCache = null;
+        const worldLm = (res.worldLandmarks?.[0] as Lm2D[] | undefined) ?? candLm;
+        (self as any).postMessage({ type: 'pose', seq, lm: candLm, worldLm, seeded: false });
+        return;
+      }
+
+      // Throttled close-up torso/pelvis fallback (head above top of frame or Stage-1 inverted ROI)
+      if (intTs - lastSeededAttemptMs < 420) {
+        if (lastSeededCache && intTs - lastSeededCache.tsMs < 900) {
+          (self as any).postMessage({ type: 'pose', seq, lm: lastSeededCache.lm, worldLm: lastSeededCache.worldLm, seeded: true });
+        } else {
+          (self as any).postMessage({ type: 'pose', seq, lm: null, worldLm: null, seeded: false });
+        }
+        return;
+      }
+      lastSeededAttemptMs = intTs;
+      const rec = await detectHeadlessTorso(rawImg, hintTorsoX);
+      if (rec) {
+        lastSeededCache = { lm: rec.lm, worldLm: rec.worldLm, tsMs: intTs };
+        (self as any).postMessage({ type: 'pose', seq, lm: rec.lm, worldLm: rec.worldLm, seeded: true });
+      } else {
+        (self as any).postMessage({ type: 'pose', seq, lm: null, worldLm: null, seeded: false });
+      }
+    } catch {
+      (self as any).postMessage({ type: 'pose', seq, lm: null, worldLm: null, seeded: false });
+    }
+  }
+};

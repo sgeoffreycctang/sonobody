@@ -1,0 +1,437 @@
+"""Stage 2 (system Python, numpy/scipy/trimesh): anatomy processing + GLB export.
+
+~/.venv-sp/bin/python pipeline/process.py
+
+- converts Blender world coords -> three.js (x, z, -y), centred on the hip
+- harmonic fibre field per muscle / nerve / vessel / ligament (Laplace solve between
+  origin and insertion boundaries) -> per-vertex fibre direction (_FIBER) + coordinate (_FIBERU)
+- smooth tendon / aponeurosis mask from Z-Anatomy tendon material slots (_TENDON)
+- bone cavity shading (_AO) and articular-cartilage split
+- cropping to the region of interest with capped, watertight cuts
+- custom GLB writer (float32 positions, int8 normalized normals/fibre, uint8 masks)
+"""
+import json, os, struct, sys
+import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
+from scipy.spatial import cKDTree
+import trimesh
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CACHE = os.path.join(ROOT, '.cache')
+OUT_DIR = os.path.join(ROOT, 'public', 'models')
+os.makedirs(OUT_DIR, exist_ok=True)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from catalog import Z_MIN, Z_MAX, ATTACH_PREFIX  # noqa: E402
+
+ORIGIN = np.array([-0.082, 0.002, 0.865])
+
+
+def to_three(V):
+    p = V.astype(np.float64) - ORIGIN
+    return np.stack([p[:, 0], p[:, 2], -p[:, 1]], axis=1)
+
+
+# ------------------------------------------------------------------ mesh utils
+def cotan_laplacian(V, F):
+    n = len(V)
+    I, J, W = [], [], []
+    for k in range(3):
+        i, j, o = F[:, k], F[:, (k + 1) % 3], F[:, (k + 2) % 3]
+        u = V[i] - V[o]
+        v = V[j] - V[o]
+        cross = np.linalg.norm(np.cross(u, v), axis=1)
+        cot = np.einsum('ij,ij->i', u, v) / np.maximum(cross, 1e-12)
+        cot = np.clip(cot, -10, 10) * 0.5
+        I += [i, j]; J += [j, i]; W += [cot, cot]
+    I = np.concatenate(I); J = np.concatenate(J); W = np.concatenate(W)
+    W = np.maximum(W, 1e-6)  # keep the system well conditioned on poor triangles
+    A = sp.coo_matrix((W, (I, J)), shape=(n, n)).tocsr()
+    L = sp.diags(np.asarray(A.sum(axis=1)).ravel()) - A
+    return L.tocsr()
+
+
+def harmonic(V, F, a_idx, b_idx):
+    n = len(V)
+    L = cotan_laplacian(V, F)
+    fixed = np.zeros(n, bool); val = np.zeros(n)
+    fixed[a_idx] = True; fixed[b_idx] = True
+    val[b_idx] = 1.0; val[a_idx] = 0.0
+    free = ~fixed
+    if free.sum() == 0:
+        return val
+    Lff = L[free][:, free]
+    rhs = -L[free][:, fixed] @ val[fixed]
+    Lff = Lff + sp.identity(Lff.shape[0]) * 1e-9
+    val[free] = spla.spsolve(Lff.tocsc(), rhs)
+    return np.clip(val, 0, 1)
+
+
+def face_gradient(V, F, u):
+    v0, v1, v2 = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    n = np.cross(v1 - v0, v2 - v0)
+    area2 = np.linalg.norm(n, axis=1, keepdims=True)
+    nn = n / np.maximum(area2, 1e-12)
+    g = (np.cross(nn, v2 - v1) * u[F[:, 0], None] +
+         np.cross(nn, v0 - v2) * u[F[:, 1], None] +
+         np.cross(nn, v1 - v0) * u[F[:, 2], None]) / np.maximum(area2, 1e-12)
+    return g, area2.ravel() * 0.5
+
+
+def vertex_average(n, F, face_vals, w):
+    out = np.zeros((n, face_vals.shape[1]))
+    for k in range(3):
+        np.add.at(out, F[:, k], face_vals * w[:, None])
+    return out
+
+
+def vertex_normals(V, F):
+    fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    vn = np.zeros_like(V)
+    for k in range(3):
+        np.add.at(vn, F[:, k], fn)
+    return vn / np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
+
+
+def adjacency(n, F):
+    I = np.concatenate([F[:, 0], F[:, 1], F[:, 2], F[:, 1], F[:, 2], F[:, 0]])
+    J = np.concatenate([F[:, 1], F[:, 2], F[:, 0], F[:, 0], F[:, 1], F[:, 2]])
+    A = sp.coo_matrix((np.ones(len(I)), (I, J)), shape=(n, n)).tocsr()
+    A.data[:] = 1
+    deg = np.asarray(A.sum(axis=1)).ravel()
+    return sp.diags(1.0 / np.maximum(deg, 1)) @ A
+
+
+def smooth_scalar(n, F, s, iters=6, lam=0.6):
+    P = adjacency(n, F)
+    for _ in range(iters):
+        s = (1 - lam) * s + lam * (P @ s)
+    return s
+
+
+def pca_axis(V):
+    c = V - V.mean(0)
+    w, e = np.linalg.eigh(np.cov(c.T))
+    return e[:, 2], c @ e[:, 2]
+
+
+# Max tendon/aponeurosis length (proximal, distal) in metres, measured from each end of the muscle.
+# Z-Anatomy over-tags tendon on several strap muscles; these follow textbook proportions.
+TENDON_CAP = {
+    'sartorius': (0.025, 0.06), 'pectineus': (0.012, 0.012), 'rectus_fem': (0.07, 0.08),
+    'tfl': (0.015, 0.0), 'gracilis': (0.03, 0.08), 'add_longus': (0.035, 0.01),
+    'add_brevis': (0.015, 0.01), 'iliacus': (0.0, 0.05), 'psoas': (0.0, 0.06),
+    'vastus_lat': (0.02, 0.08), 'vastus_med': (0.01, 0.06), 'vastus_int': (0.01, 0.06),
+}
+
+
+# ------------------------------------------------------------------ fibre field
+def fibre_field(sid, V, F, FL, attach):
+    """Return per-vertex unit fibre direction + harmonic coordinate (both in Blender space)."""
+    n = len(V)
+    tree = cKDTree(V)
+    A, B = set(), set()
+    for name, pts in attach.items():
+        idx = tree.query_ball_point(pts, r=0.004)
+        s = set(i for l in idx for i in l)
+        is_origin = '.o' in name[name.rfind(' '):] or name.split('.')[-1].startswith('o')
+        (A if is_origin else B).update(s)
+    axis, proj = pca_axis(V)
+    lo, hi = np.quantile(proj, [0.04, 0.96])
+    if not A and not B:
+        tv = np.unique(F[FL == 1].ravel()) if (FL == 1).any() else np.array([], int)
+        if len(tv) > 20:
+            mid = np.median(proj)
+            A = set(tv[proj[tv] < mid - 0.25 * (hi - lo)])
+            B = set(tv[proj[tv] > mid + 0.25 * (hi - lo)])
+    if not A:
+        # the end of the PCA axis farthest from B
+        if B:
+            bmean = proj[list(B)].mean()
+            A = set(np.where(proj < lo)[0]) if bmean > np.median(proj) else set(np.where(proj > hi)[0])
+        else:
+            A = set(np.where(proj < lo)[0])
+    if not B:
+        amean = proj[list(A)].mean()
+        B = set(np.where(proj > hi)[0]) if amean < np.median(proj) else set(np.where(proj < lo)[0])
+    B -= A
+    if len(A) < 3 or len(B) < 3:
+        A = set(np.where(proj < lo)[0]); B = set(np.where(proj > hi)[0])
+    u = harmonic(V, F, np.array(sorted(A)), np.array(sorted(B)))
+    g, area = face_gradient(V, F, u)
+    vg = vertex_average(n, F, g, area)
+    norm = np.linalg.norm(vg, axis=1)
+    bad = norm < 1e-9
+    vg[bad] = axis
+    vg /= np.maximum(np.linalg.norm(vg, axis=1, keepdims=True), 1e-12)
+    # project to tangent plane for clean striations
+    vn = vertex_normals(V, F)
+    vg = vg - vn * np.einsum('ij,ij->i', vg, vn)[:, None]
+    vg /= np.maximum(np.linalg.norm(vg, axis=1, keepdims=True), 1e-12)
+    return vg, u
+
+
+def tube_fibre(V, F):
+    """Fibre = local tube axis per connected component (nerves, vessels)."""
+    m = trimesh.Trimesh(V, F, process=False)
+    out = np.zeros_like(V); U = np.zeros(len(V))
+    labels = trimesh.graph.connected_component_labels(m.face_adjacency, len(F))
+    for lab in np.unique(labels):
+        fi = np.where(labels == lab)[0]
+        vi = np.unique(F[fi].ravel())
+        if len(vi) < 12:
+            out[vi] = pca_axis(V)[0]; continue
+        remap = -np.ones(len(V), int); remap[vi] = np.arange(len(vi))
+        sub_F = remap[F[fi]]
+        sub_V = V[vi]
+        axis, proj = pca_axis(sub_V)
+        lo, hi = np.quantile(proj, [0.02, 0.98])
+        a = np.where(proj <= lo)[0]; b = np.where(proj >= hi)[0]
+        try:
+            u = harmonic(sub_V, sub_F, a, b)
+            g, area = face_gradient(sub_V, sub_F, u)
+            vg = vertex_average(len(sub_V), sub_F, g, area)
+            vg /= np.maximum(np.linalg.norm(vg, axis=1, keepdims=True), 1e-12)
+        except Exception:
+            vg = np.tile(axis, (len(sub_V), 1)); u = (proj - lo) / max(hi - lo, 1e-9)
+        out[vi] = vg; U[vi] = u
+    return out, U
+
+
+# ------------------------------------------------------------------ cropping
+def crop(V, F, attrs, watertight):
+    """Crop to Z_MIN..Z_MAX (Blender z). Caps closed meshes; attributes via nearest vertex."""
+    z = V[:, 2]
+    if z.min() >= Z_MIN and z.max() <= Z_MAX:
+        return V, F, attrs
+    m = trimesh.Trimesh(V.astype(np.float64), F, process=False)
+    cap = watertight and m.is_watertight
+    try:
+        if z.min() < Z_MIN:
+            m = trimesh.intersections.slice_mesh_plane(m, [0, 0, 1], [0, 0, Z_MIN], cap=cap)
+        if len(m.faces) and m.vertices[:, 2].max() > Z_MAX:
+            m = trimesh.intersections.slice_mesh_plane(m, [0, 0, -1], [0, 0, Z_MAX], cap=cap)
+    except Exception as e:  # capping can fail on degenerate loops -> crop without caps
+        print('   cap failed, uncapped crop:', e)
+        m = trimesh.Trimesh(V.astype(np.float64), F, process=False)
+        m = trimesh.intersections.slice_mesh_plane(m, [0, 0, 1], [0, 0, Z_MIN], cap=False)
+        if len(m.faces):
+            m = trimesh.intersections.slice_mesh_plane(m, [0, 0, -1], [0, 0, Z_MAX], cap=False)
+    if len(m.faces) == 0:
+        return None, None, None
+    nv = np.asarray(m.vertices); nf = np.asarray(m.faces)
+    _, nn = cKDTree(V).query(nv)
+    return nv, nf, {k: a[nn] for k, a in attrs.items()}
+
+
+# ------------------------------------------------------------------ GLB writer
+class GLB:
+    def __init__(self):
+        self.bin = bytearray(); self.views = []; self.acc = []; self.meshes = []; self.nodes = []
+
+    def _view(self, data, target=None):
+        while len(self.bin) % 4:
+            self.bin += b'\0'
+        off = len(self.bin); self.bin += data
+        v = {'buffer': 0, 'byteOffset': off, 'byteLength': len(data)}
+        if target:
+            v['target'] = target
+        self.views.append(v)
+        return len(self.views) - 1
+
+    def accessor(self, arr, ctype, typ, normalized=False, target=34962, minmax=False):
+        view = self._view(arr.tobytes(), target)
+        a = {'bufferView': view, 'componentType': ctype, 'count': int(arr.shape[0]), 'type': typ}
+        if normalized:
+            a['normalized'] = True
+        if minmax:
+            a['min'] = arr.min(0).tolist(); a['max'] = arr.max(0).tolist()
+        self.acc.append(a)
+        return len(self.acc) - 1
+
+    def add_mesh(self, name, V, F, attrs, extras):
+        def i8(x):
+            return np.clip(np.round(x * 127), -127, 127).astype(np.int8)
+
+        def pad4(x):  # vec3 int8 must be padded to 4 bytes per element
+            return np.concatenate([x, np.zeros((len(x), 1), np.int8)], axis=1)
+        prim = {'attributes': {}, 'mode': 4}
+        prim['attributes']['POSITION'] = self.accessor(V.astype(np.float32), 5126, 'VEC3', minmax=True)
+        prim['attributes']['NORMAL'] = self.accessor(attrs['normal'].astype(np.float32), 5126, 'VEC3')
+        # gltfpack keeps only standard attributes -> pack fibre into TEXCOORD_0/1, masks into COLOR_0
+        fib = attrs.get('fiber', np.zeros((len(V), 3)))
+        fu = attrs.get('fiberu', np.zeros(len(V)))
+        prim['attributes']['TEXCOORD_0'] = self.accessor(fib[:, :2].astype(np.float32), 5126, 'VEC2')
+        prim['attributes']['TEXCOORD_1'] = self.accessor(np.stack([fib[:, 2], fu], 1).astype(np.float32), 5126, 'VEC2')
+        col = np.stack([attrs.get('tendon', np.zeros(len(V))), attrs.get('ao', np.ones(len(V))),
+                        attrs.get('aux', np.zeros(len(V))), np.ones(len(V))], 1)
+        prim['attributes']['COLOR_0'] = self.accessor(np.clip(col, 0, 1).astype(np.float32), 5126, 'VEC4')
+        idx = F.astype(np.uint32 if len(V) > 65535 else np.uint16).ravel()
+        prim['indices'] = self.accessor(idx.reshape(-1, 1), 5125 if idx.dtype == np.uint32 else 5123, 'SCALAR', target=34963)
+        self.acc[prim['indices']]['count'] = int(len(idx))
+        self.meshes.append({'name': name, 'primitives': [prim]})
+        self.nodes.append({'name': name, 'mesh': len(self.meshes) - 1, 'extras': extras})
+
+    def write(self, path):
+        gltf = {'asset': {'version': '2.0', 'generator': 'sonopelvis-v2'}, 'scene': 0,
+                'scenes': [{'nodes': list(range(len(self.nodes)))}], 'nodes': self.nodes,
+                'meshes': self.meshes, 'accessors': self.acc, 'bufferViews': self.views,
+                'buffers': [{'byteLength': len(self.bin)}]}
+        js = json.dumps(gltf, separators=(',', ':')).encode()
+        js += b' ' * ((4 - len(js) % 4) % 4)
+        bn = bytes(self.bin) + b'\0' * ((4 - len(self.bin) % 4) % 4)
+        with open(path, 'wb') as f:
+            f.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(bn)))
+            f.write(struct.pack('<II', len(js), 0x4E4F534A)); f.write(js)
+            f.write(struct.pack('<II', len(bn), 0x004E4942)); f.write(bn)
+
+
+# ------------------------------------------------------------------ main
+def main():
+    raw = np.load(os.path.join(CACHE, 'zanat_raw.npz'))
+    meta = json.load(open(os.path.join(CACHE, 'zanat_raw.json')))
+    att_all = {k[5:]: raw[k] for k in raw.files if k.startswith('att::')}
+    extra = os.path.join(CACHE, 'authored.npz')
+    authored = json.load(open(extra.replace('.npz', '.json'))) if os.path.exists(extra) else {'structures': []}
+    auth_raw = np.load(extra) if os.path.exists(extra) else None
+
+    glb = GLB(); manifest = []; total = 0; collected = []
+    fp = os.path.join(CACHE, 'filled.npz')
+    filled = np.load(fp) if os.path.exists(fp) else None       # compartment-filled muscles (fill.py)
+    items = [(s, raw) for s in meta['structures']] + [(s, auth_raw) for s in authored['structures']]
+    for s, src in items:
+        sid, cat = s['id'], s['category']
+        if filled is not None and f'{sid}__V' in filled.files:
+            src = filled
+        V = src[f'{sid}__V'].astype(np.float64); F = src[f'{sid}__F'].astype(np.int64); FL = src[f'{sid}__FL']
+        m = trimesh.Trimesh(V, F, process=True, validate=False)  # merge duplicate verts
+        if len(m.vertices) != len(V):
+            # keep face flags aligned (process keeps face order unless degenerate faces removed)
+            pass
+        V = np.asarray(m.vertices); F = np.asarray(m.faces)
+        if len(FL) != len(F):
+            FL = np.zeros(len(F), np.uint8)
+        n = len(V)
+        attrs = {}
+        # tendon / cartilage masks
+        if cat in ('muscle',):
+            t = np.zeros(n); c = np.zeros(n)
+            np.add.at(t, F[FL == 1].ravel(), 1.0); np.add.at(c, F.ravel(), 1.0)
+            attrs['tendon'] = np.clip(smooth_scalar(n, F, t / np.maximum(c, 1), iters=8), 0, 1)
+        # fibre field
+        try:
+            if cat == 'muscle':
+                prefs = ATTACH_PREFIX.get(sid, [])
+                att = {k: v for k, v in att_all.items() if any(k.startswith(p) for p in prefs)}
+                fib, u = fibre_field(sid, V, F, FL, att)
+                attrs['fiber'] = fib; attrs['fiberu'] = u
+            elif cat in ('nerve', 'artery', 'vein', 'ligament', 'articular_nerve'):
+                fib, u = tube_fibre(V, F)
+                attrs['fiber'] = fib; attrs['fiberu'] = u
+        except Exception as e:
+            print('   fibre failed', sid, e)
+        # anatomical cap on tendon extent: (proximal, distal) metres from each end along the muscle axis
+        if cat == 'muscle' and sid in TENDON_CAP and 'tendon' in attrs:
+            ax, pr = pca_axis(V)
+            if np.corrcoef(pr, V[:, 2])[0, 1] < 0: pr = -pr        # +pr = proximal (superior)
+            cp, cd = TENDON_CAP[sid]
+            dp, dd = pr.max() - pr, pr - pr.min()
+            win = np.maximum(np.clip((cp - dp) / 0.008 + 1, 0, 1), np.clip((cd - dd) / 0.008 + 1, 0, 1))
+            attrs['tendon'] = attrs['tendon'] * win
+        # bone cavity term + cartilage flag
+        if cat == 'bone':
+            L = cotan_laplacian(V, F)
+            vn = vertex_normals(V, F)
+            hn = -(L @ V)
+            H = np.einsum('ij,ij->i', hn, vn)
+            H = smooth_scalar(n, F, H, iters=4)
+            sc = np.quantile(np.abs(H), 0.95) + 1e-12
+            attrs['ao'] = np.clip(1.0 - 0.55 * np.clip(-H / sc, 0, 1), 0, 1) ** 1.2
+            cart = np.zeros(n); cnt = np.zeros(n)
+            np.add.at(cart, F[FL == 2].ravel(), 1.0); np.add.at(cnt, F.ravel(), 1.0)
+            attrs['aux'] = np.clip(smooth_scalar(n, F, cart / np.maximum(cnt, 1), iters=3), 0, 1)
+        watertight = cat != 'skin'
+        V2, F2, attrs2 = crop(V, F, attrs, watertight)
+        if V2 is None:
+            print('   cropped away', sid); continue
+        if cat == 'skin' and len(F2) > 9000:
+            import fast_simplification
+            red = float(np.clip(1.0 - 8000.0 / len(F2), 0.0, 0.96))
+            Vs, Fs = fast_simplification.simplify(V2.astype(np.float32), F2.astype(np.int32), red)
+            ms = trimesh.Trimesh(Vs, Fs, process=True)
+            trimesh.repair.fix_normals(ms)
+            V2, F2 = np.asarray(ms.vertices), np.asarray(ms.faces)
+            attrs2 = {}
+        if cat != 'skin':
+            mc = trimesh.Trimesh(V2, F2, process=False)
+            if mc.volume < 0:
+                F2 = F2[:, ::-1].copy()
+        Vt = to_three(V2)
+        attrs2 = dict(attrs2)
+        if 'fiber' in attrs2:
+            fb = attrs2['fiber']; attrs2['fiber'] = np.stack([fb[:, 0], fb[:, 2], -fb[:, 1]], 1)
+        attrs2['normal'] = vertex_normals(Vt, F2)
+        collected.append((s, sid, cat, Vt, F2, attrs2))
+        print(f'{sid:22s} {cat:10s} tris={len(F2):7d} fibre={"fiber" in attrs2}')
+
+    bake_ao(collected)
+    for s, sid, cat, Vt, F2, attrs2 in collected:
+        lo, hi = Vt.min(0), Vt.max(0)
+        extras = {'id': sid, 'name': s['name'], 'category': cat}
+        glb.add_mesh(sid, Vt, F2, attrs2, extras)
+        total += len(F2)
+        manifest.append({'id': sid, 'name': s['name'], 'category': cat, 'tris': int(len(F2)),
+                         'center': ((lo + hi) / 2).round(5).tolist(), 'min': lo.round(5).tolist(), 'max': hi.round(5).tolist(),
+                         'note': s.get('note', '')})
+    path = os.path.join(CACHE, 'hip_v2_raw.glb')
+    glb.write(path)
+    pins = {k: to_three(np.array([v]))[0].round(5).tolist() for k, v in meta['pins'].items()}
+    json.dump({'origin_blender': ORIGIN.tolist(), 'structures': manifest, 'landmarks': pins},
+              open(os.path.join(OUT_DIR, 'hip_v2_manifest.json'), 'w'), indent=1)
+    print(f'TOTAL tris {total:,}  -> {path} {os.path.getsize(path)/1e6:.1f} MB')
+
+
+def bake_ao(collected, R=0.014, nray=20):
+    """Ray-traced ambient occlusion over the whole assembly (occluders: opaque structures)."""
+    import time
+    try:
+        from trimesh.ray.ray_pyembree import RayMeshIntersector
+    except Exception as e:
+        print('   AO skipped (no embree):', e); return
+    t0 = time.time()
+    occ = [trimesh.Trimesh(Vt, F2, process=False) for s, sid, cat, Vt, F2, a in collected
+           if cat not in ('skin', 'fascia', 'bursa', 'articular_nerve')]
+    scene = trimesh.util.concatenate(occ)
+    rmi = RayMeshIntersector(scene)
+    rng = np.random.default_rng(7)
+    # cosine-weighted hemisphere directions (local frame, z = normal)
+    u1, u2 = rng.random(nray), rng.random(nray)
+    r = np.sqrt(u1); ph = 2 * np.pi * u2
+    local = np.stack([r * np.cos(ph), r * np.sin(ph), np.sqrt(1 - u1)], 1)
+    for s, sid, cat, Vt, F2, attrs in collected:
+        if cat == 'skin':
+            continue
+        N = attrs['normal']; n = len(Vt)
+        a = np.where(np.abs(N[:, 1:2]) < 0.9, np.array([[0, 1.0, 0]]), np.array([[1.0, 0, 0]]))
+        T = np.cross(N, a); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-12
+        B = np.cross(N, T)
+        occl = np.zeros(n)
+        step = max(1, 400000 // nray)
+        for i0 in range(0, n, step):
+            sl = slice(i0, min(n, i0 + step)); m = sl.stop - sl.start
+            D = (local[None, :, 0:1] * T[sl, None, :] + local[None, :, 1:2] * B[sl, None, :] + local[None, :, 2:3] * N[sl, None, :]).reshape(-1, 3)
+            O = np.repeat(Vt[sl] + N[sl] * 0.00025, nray, axis=0)
+            loc, iray, _ = rmi.intersects_location(O, D, multiple_hits=False)
+            if len(iray):
+                d = np.linalg.norm(loc - O[iray], axis=1)
+                w = np.clip(1 - d / R, 0, 1)
+                np.add.at(occl, sl.start + iray // nray, w)
+        occl /= nray
+        ao = np.clip(1 - 1.15 * occl, 0.12, 1.0)
+        ao = smooth_scalar(n, F2, ao, iters=2)
+        attrs['ao'] = np.minimum(attrs.get('ao', np.ones(n)), ao)
+    print(f'   AO baked in {time.time() - t0:.0f}s')
+
+
+if __name__ == '__main__':
+    main()
