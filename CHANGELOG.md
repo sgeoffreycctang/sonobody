@@ -1,7 +1,27 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v1.1.1`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.1)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v1.1.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.2)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v1.1.2](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.2) — 2026-12-09 *(M2 iPad 60 fps Performance, Frontal Upper-Body CV & Left SCB Fix)*
+
+### Smooth 60 fps Tablet Performance, Reliable Frontal Upper-Body CV & Exact Left SCB Alignment
+
+#### Fixed & Improved
+- **60 fps Tablet & Mobile GPU Performance Overhaul (`src/usSim.ts`, `src/labelmap.ts`, `src/display.ts`, `src/anatomy.ts`, `src/main.ts`):**
+  - Eliminated 60 Hz shadow-map re-renders (`shadowMap.autoUpdate = false` on demand, `1024×1024`), switched opaque pod meshes to `THREE.FrontSide` when cross-section cut is inactive, and converted `body_shell` skin to lightweight `MeshStandardMaterial` (hiding thoracic `shell_lungs` outside Whole Body overview).
+  - Reduced per-slice `LabelMap` overhead (`512×512` `HalfFloatType`, single-attachment shader for bones, tight oriented slice-box culling) and introduced a `SLICE_FS` 2D acoustic cache pass inside [`USSim`](src/usSim.ts) (turning ~132 `RGBA32F` texture fetches/sample in `SCATTER_FS` into a single `sliceAt()` fetch).
+  - Cached the rendered ultrasound panel in [`USDisplay.renderCached`](src/display.ts) so 3D camera orbits blit cached pixels without re-running `anatomyAt()`, separated pleural sliding animation cadence (`>= 220 ms`, paused during active orbit/drag), throttled label readbacks (`90 ms`), and capped touch-tablet `DPR` to `1.5`.
+- **Reliable Frontal Upper-Body Webcam Recognition (`src/poseWorker.ts`, `src/bodyScan.ts`, `src/phoneProbe.ts`):**
+  - Defaulted Safari/iPadOS WebKit to CPU MediaPipe WASM in [`PoseWorkerClient`](src/bodyScan.ts) with runtime `GPU -> CPU` fallback in [`poseWorker.ts`](src/poseWorker.ts) and main-thread CPU fallback if Worker creation fails.
+  - Updated `isBiomUpright` and [`BodyHipMapper.estimate`](src/bodyScan.ts) for close-up frontal head-and-shoulders framing (`maxShY = 0.96`, real-face skip on `detectHeadlessTorso`, head + single-shoulder mirroring across nose/eyes/ears, inter-ear / eye-to-shoulder scale floor, off-screen hip synthesis, `0.034 m` cranial clavicle lift for sternal notch & acromion, and raised-wrist caudal probe-tip estimation).
+  - Replaced the single `#ppModeBtn` toggle with a clear two-button segmented control (`🧍 Body Scan` / `🖥 Desk`) plus telemetry & canvas reminders in [`HostPhoneTracker`](src/phoneProbe.ts) so users never inadvertently flip into Desk mode.
+- **Exact Left `SCB` Supraclavicular Pose & Network-First PWA Updates (`src/probe.ts`, `src/phoneProbe.ts`, `public/sw.js`):**
+  - Added [`ProbePose.resolveAnchorSurface`](src/probe.ts#L533) and guarded IMU-only / `tare()` updates with `hasGoalSurface` in [`HostPhoneTracker`](src/phoneProbe.ts) so `SCB` preserves its oblique supraclavicular beam (`Subclavian a.`, `1st rib`, `Sup. trunk`, `Parietal pleura`) without jumping onto the protruding `5th rib` / chest wall.
+  - Unified Left/Right lateral `horiz.x * sideSign` orientation across `setBodySurfacePose` and `handleXr6Dof`.
+  - Updated [`public/sw.js`](public/sw.js) (`sonobody-v1.1.2`) to serve HTML/JS/CSS/JSON app-shell files network-first so devices receive releases immediately without manual cache clearing.
 
 ---
 

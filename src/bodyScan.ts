@@ -160,6 +160,8 @@ export interface PoseWorkerResult {
 
 export class PoseWorkerClient {
   private worker: Worker | null = null;
+  private directLandmarker: any = null;
+  private directLastTs = 0;
   private ready = false;
   private busy = false;
   private seq = 0;
@@ -199,48 +201,84 @@ export class PoseWorkerClient {
         'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
       );
 
-      const w = new PoseWorker();
-      this.worker = w;
-      const preferCpu = detectSoftwareWebGL();
+      const ua = navigator.userAgent || '';
+      const isSafariWebKit =
+        (/AppleWebKit/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox|FxiOS|CriOS/i.test(ua)) ||
+        /\b(iPad|iPhone|iPod)\b/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints ?? 0) > 1);
+      const preferCpu = detectSoftwareWebGL() || isSafariWebKit;
 
-      await new Promise<void>((resolve, reject) => {
-        w.onmessage = (ev: MessageEvent) => {
-          const d = ev.data;
-          if (!d) return;
-          if (d.type === 'ready') {
-            this.ready = true;
-            resolve();
-          } else if (d.type === 'error' && !this.ready) {
-            reject(new Error(d.message || 'Pose worker init failed'));
-          } else if (d.type === 'pose') {
+      try {
+        const w = new PoseWorker();
+        this.worker = w;
+
+        await new Promise<void>((resolve, reject) => {
+          w.onmessage = (ev: MessageEvent) => {
+            const d = ev.data;
+            if (!d) return;
+            if (d.type === 'ready') {
+              this.ready = true;
+              resolve();
+            } else if (d.type === 'error' && !this.ready) {
+              reject(new Error(d.message || 'Pose worker init failed'));
+            } else if (d.type === 'pose') {
+              this.busy = false;
+              if (typeof d.seq === 'number' && d.seq >= this.minAcceptedSeq) {
+                this.latest = {
+                  lm: d.lm ?? null,
+                  worldLm: d.worldLm ?? d.lm ?? null,
+                  seeded: !!d.seeded,
+                  tsSec: performance.now() / 1000,
+                };
+              }
+              if (this.pendingAfterClear && this.worker) {
+                const p = this.pendingAfterClear;
+                this.pendingAfterClear = null;
+                this.awaitingFreshAfterClear = false;
+                this.busy = true;
+                this.lastSubmitMs = performance.now();
+                this.worker.postMessage(
+                  { type: 'frame', bitmap: p.bitmap, tsMs: p.tsMs, hintTorsoX: p.hintTorsoX, seq: p.seq },
+                  [p.bitmap]
+                );
+              }
+            }
+          };
+          w.onerror = (err) => {
             this.busy = false;
-            if (typeof d.seq === 'number' && d.seq >= this.minAcceptedSeq) {
-              this.latest = {
-                lm: d.lm ?? null,
-                worldLm: d.worldLm ?? d.lm ?? null,
-                seeded: !!d.seeded,
-                tsSec: performance.now() / 1000,
-              };
-            }
-            if (this.pendingAfterClear && this.worker) {
-              const p = this.pendingAfterClear;
-              this.pendingAfterClear = null;
-              this.awaitingFreshAfterClear = false;
-              this.busy = true;
-              this.lastSubmitMs = performance.now();
-              this.worker.postMessage(
-                { type: 'frame', bitmap: p.bitmap, tsMs: p.tsMs, hintTorsoX: p.hintTorsoX, seq: p.seq },
-                [p.bitmap]
-              );
-            }
-          }
-        };
-        w.onerror = (err) => {
-          this.busy = false;
-          if (!this.ready) reject(new Error(err.message || 'Pose worker runtime error'));
-        };
-        w.postMessage({ type: 'init', wasmBase, modelUrls, preferCpu });
-      });
+            if (!this.ready) reject(new Error(err.message || 'Pose worker runtime error'));
+          };
+          w.postMessage({ type: 'init', wasmBase, modelUrls, preferCpu });
+        });
+      } catch (workerErr) {
+        if (this.worker) {
+          try { this.worker.terminate(); } catch {}
+          this.worker = null;
+        }
+        const mp = await import('@mediapipe/tasks-vision');
+        const fileset = await mp.FilesetResolver.forVisionTasks(wasmBase);
+        let created: any = null;
+        for (const mUrl of modelUrls) {
+          try {
+            const resp = await fetch(mUrl);
+            if (!resp.ok) continue;
+            const buf = await resp.arrayBuffer();
+            created = await mp.PoseLandmarker.createFromOptions(fileset, {
+              baseOptions: { modelAssetBuffer: new Uint8Array(buf), delegate: 'CPU' },
+              runningMode: 'VIDEO',
+              numPoses: 1,
+              minPoseDetectionConfidence: 0.25,
+              minPosePresenceConfidence: 0.25,
+              minTrackingConfidence: 0.25,
+            });
+            break;
+          } catch {}
+        }
+        if (!created) throw workerErr;
+        this.directLandmarker = created;
+        this.directLastTs = 0;
+        this.ready = true;
+      }
     })().catch((err) => {
       this.initPromise = null;
       this.dispose();
@@ -260,8 +298,31 @@ export class PoseWorkerClient {
 
   /** Non-blocking frame submission (capped at ~22 Hz with zero backpressure queue buildup). */
   submitFrame(canvas: HTMLCanvasElement, nowMs: number, hintTorsoX: number | null): void {
-    if (!this.ready || !this.worker) return;
-    if (typeof createImageBitmap !== 'function') return;
+    if (!this.ready || (!this.worker && !this.directLandmarker)) return;
+
+    if (this.directLandmarker && !this.worker) {
+      const wallMs = performance.now();
+      if (this.lastSubmitMs > 0 && wallMs - this.lastSubmitMs < 42) return;
+      this.lastSubmitMs = wallMs;
+      const seq = ++this.seq;
+      const intTs = Math.max(this.directLastTs + 1, Math.round(nowMs));
+      this.directLastTs = intTs;
+      try {
+        const res = this.directLandmarker.detectForVideo(canvas, intTs);
+        if (seq >= this.minAcceptedSeq) {
+          const lm = res.landmarks?.[0] ?? null;
+          this.latest = {
+            lm,
+            worldLm: res.worldLandmarks?.[0] ?? lm ?? null,
+            seeded: false,
+            tsSec: performance.now() / 1000,
+          };
+        }
+      } catch {}
+      return;
+    }
+
+    if (typeof createImageBitmap !== 'function' || !this.worker) return;
 
     if (this.busy) {
       if (this.awaitingFreshAfterClear) {
@@ -335,6 +396,11 @@ export class PoseWorkerClient {
       try { this.worker.terminate(); } catch {}
       this.worker = null;
     }
+    if (this.directLandmarker) {
+      try { this.directLandmarker.close(); } catch {}
+      this.directLandmarker = null;
+    }
+    this.directLastTs = 0;
     this.ready = false;
     this.busy = false;
     this.awaitingFreshAfterClear = false;
@@ -895,13 +961,47 @@ export class BodyHipMapper {
         let rw: PoseLandmark2D | undefined = lm[POSE_IDX.R_WRIST];
         let lw: PoseLandmark2D | undefined = lm[POSE_IDX.L_WRIST];
         const nose = lm[POSE_IDX.NOSE];
+        const lEye = lm[POSE_IDX.L_EYE];
+        const rEye = lm[POSE_IDX.R_EYE];
+        const lEar = lm[POSE_IDX.L_EAR];
+        const rEar = lm[POSE_IDX.R_EAR];
 
-        const rsV = rs ? (rs.visibility ?? 1) : 0;
-        const lsV = ls ? (ls.visibility ?? 1) : 0;
+        const noseV = nose ? (nose.visibility ?? 0) : 0;
+        const lEyeV = lEye ? (lEye.visibility ?? 0) : 0;
+        const rEyeV = rEye ? (rEye.visibility ?? 0) : 0;
+        const lEarV = lEar ? (lEar.visibility ?? 0) : 0;
+        const rEarV = rEar ? (rEar.visibility ?? 0) : 0;
+        const headCx =
+          (nose && noseV >= 0.35) ? nose.x :
+          (lEye && rEye && lEyeV >= 0.30 && rEyeV >= 0.30) ? (lEye.x + rEye.x) * 0.5 :
+          (lEar && rEar && lEarV >= 0.30 && rEarV >= 0.30) ? (lEar.x + rEar.x) * 0.5 :
+          null;
+
+        let rsV = rs ? (rs.visibility ?? 1) : 0;
+        let lsV = ls ? (ls.visibility ?? 1) : 0;
         const rhV = rh ? (rh.visibility ?? 1) : 0;
         const lhV = lh ? (lh.visibility ?? 1) : 0;
         const rkV = rk ? (rk.visibility ?? 0) : 0;
         const lkV = lk ? (lk.visibility ?? 0) : 0;
+
+        // Synthesize occluded shoulder across head centerline on close-up frontal/oblique views
+        if (headCx !== null) {
+          if (ls && lsV >= 0.22 && (!rs || rsV < 0.10) && Math.abs(ls.x - headCx) >= 0.055) {
+            rs = { x: clamp(2 * headCx - ls.x, -0.35, 1.35), y: ls.y, z: ls.z, visibility: lsV * 0.85 };
+            rsV = rs.visibility ?? 0.5;
+          } else if (rs && rsV >= 0.22 && (!ls || lsV < 0.10) && Math.abs(rs.x - headCx) >= 0.055) {
+            ls = { x: clamp(2 * headCx - rs.x, -0.35, 1.35), y: rs.y, z: rs.z, visibility: rsV * 0.85 };
+            lsV = ls.visibility ?? 0.5;
+          }
+        }
+
+        const interEarPx = (lEar && rEar && lEarV >= 0.28 && rEarV >= 0.28)
+          ? Math.hypot((lEar.x - rEar.x) * width, (lEar.y - rEar.y) * height)
+          : 0;
+        const eyeMidY =
+          (lEye && rEye && lEyeV >= 0.28 && rEyeV >= 0.28) ? (lEye.y + rEye.y) * 0.5 * height :
+          (nose && noseV >= 0.35) ? (nose.y * height - 10) : null;
+        let faceScaleFloor = 0;
 
         const shouldersOk =
           !!rs && !!ls && Math.max(rsV, lsV) >= 0.20 &&
@@ -1015,9 +1115,13 @@ export class BodyHipMapper {
             ? (Math.hypot(obsHipMid.x - shMid.x, obsHipMid.y - shMid.y) / MODEL_TORSO_M)
             : 0;
           const lockedScaleFloor = this.locked ? this.locked.pxPerMeter * 0.86 : 0;
+          const faceEarScale = (!isLateralProfile && interEarPx > 14) ? interEarPx / 0.155 : 0;
+          const eyeToShScale = (eyeMidY !== null && shMid.y - eyeMidY > 14) ? (shMid.y - eyeMidY) / 0.235 : 0;
+          faceScaleFloor = Math.max(faceEarScale, eyeToShScale);
           const shBasedScale = Math.max(
             shSpanPx / MODEL_SHOULDER_SPAN_M,
             axialScaleHint,
+            faceScaleFloor,
             lockedScaleFloor,
             width * 0.22
           );
@@ -1033,7 +1137,7 @@ export class BodyHipMapper {
           const kinRHip = { x: kinPelvisMid.x - shMed.x * kinHalfHip, y: kinPelvisMid.y - shMed.y * kinHalfHip };
           const kinLHip = { x: kinPelvisMid.x + shMed.x * kinHalfHip, y: kinPelvisMid.y + shMed.y * kinHalfHip };
 
-          // Check whether raw hip landmarks are biomechanically upright & at plausible torso distance below shoulders
+          // Check whether raw hip landmarks are biomechanically upright & visible inside the upper 90% of the frame
           if (rh && lh) {
             const rawRh = { x: rh.x * width, y: rh.y * height };
             const rawLh = { x: lh.x * width, y: lh.y * height };
@@ -1044,17 +1148,20 @@ export class BodyHipMapper {
             const uprightHipsOk =
               torsoDy >= Math.max(height * 0.14, shSpanPx * 0.65) &&
               rawTorsoLen <= Math.max(shSpanPx * 2.85, shBasedScale * MODEL_TORSO_M * 1.65) &&
-              shMid.y < height * 0.72;
+              shMid.y < height * 0.94;
 
-            if (uprightHipsOk && rawRhVis >= 0.16 && rawLhVis >= 0.16) {
+            if (uprightHipsOk && rawRhVis >= 0.28 && rawLhVis >= 0.28 && rawHipMid.y <= height * 0.90) {
               // Coupled Skeleton Fusion: weight observed dual hips (76%) with shoulder-spine kinematic prior (24%)
               candRHipPx = lerpPt(kinRHip, rawRh, 0.76);
               candLHipPx = lerpPt(kinLHip, rawLh, 0.76);
               pelvisSynthesized = isLateralProfile;
-            } else if (uprightHipsOk && (rawRhVis >= 0.16 || rawLhVis >= 0.16)) {
+            } else if (
+              uprightHipsOk &&
+              ((rawRhVis >= 0.28 && rawRh.y <= height * 0.90) || (rawLhVis >= 0.28 && rawLh.y <= height * 0.90))
+            ) {
               // Single-hip occlusion (profile turn or scanning hand over Right Hip)
               const interVec = { x: shMed.x * (kinHalfHip * 2), y: shMed.y * (kinHalfHip * 2) };
-              if (rawLhVis >= rawRhVis) {
+              if (rawLhVis >= rawRhVis && rawLh.y <= height * 0.90) {
                 const fLh = lerpPt(kinLHip, rawLh, 0.72);
                 candLHipPx = fLh;
                 candRHipPx = { x: fLh.x - interVec.x, y: fLh.y - interVec.y };
@@ -1065,14 +1172,9 @@ export class BodyHipMapper {
               }
               pelvisSynthesized = true;
             } else {
-              // Seated desk / clipped lower frame OR collapsed raw hip outlier -> synthesize full pelvis cleanly from shoulder girdle!
-              if (uprightHipsOk) {
-                candRHipPx = lerpPt(kinRHip, rawRh, 0.32);
-                candLHipPx = lerpPt(kinLHip, rawLh, 0.32);
-              } else {
-                candRHipPx = kinRHip;
-                candLHipPx = kinLHip;
-              }
+              // Seated desk / clipped lower frame OR off-edge hip outlier -> synthesize full pelvis cleanly from shoulder girdle!
+              candRHipPx = kinRHip;
+              candLHipPx = kinLHip;
               pelvisSynthesized = true;
             }
           } else {
@@ -1112,7 +1214,7 @@ export class BodyHipMapper {
           const candPelvis = lerpPt(candRHipPx, candLHipPx, 0.5);
           const candTorsoLen = Math.hypot(candSternum.x - candPelvis.x, candSternum.y - candPelvis.y);
 
-          let acceptCandidate = candTorsoLen >= height * 0.16 && candTorsoLen <= height * 1.65;
+          let acceptCandidate = candTorsoLen >= height * 0.16 && candTorsoLen <= height * 2.40;
 
           if (acceptCandidate && this.locked && this.locked.lockCount >= 2 && nowSec - this.locked.ts < 12.0) {
             const refTorso = Math.max(40, this.locked.torsoLenPx);
@@ -1200,6 +1302,7 @@ export class BodyHipMapper {
             const sFem = femurObsPx > 30 ? femurObsPx / MODEL_FEMUR_M : sTorso;
             const fusedScale = Math.max(
               width * 0.18,
+              faceScaleFloor,
               sShEff * 0.38 + sTorso * 0.38 + Math.max(sHip, sTorso * 0.85) * 0.14 + sFem * 0.10
             );
             pxPerMeter = this.fScale.filter(fusedScale, nowSec);
@@ -1266,6 +1369,21 @@ export class BodyHipMapper {
             const bony = this.buildAnatomicalBonyLandmarks(hipCenterPx, leftHipPx, uMedPx, uCranPx, pxPerMeter, BLAZEPOSE_HIP_MODEL_Y);
             const prevLockCount = this.locked ? Math.min(30, this.locked.lockCount + 1) : 1;
 
+            const headDistPx = Math.max(0, (head.x - sternum.x) * uCranPx.x + (head.y - sternum.y) * uCranPx.y);
+            const clavLiftPx = Math.min(0.034 * pxPerMeter, Math.max(0, headDistPx * 0.30));
+            const sternalNotchLift = {
+              x: sternum.x + uCranPx.x * clavLiftPx,
+              y: sternum.y + uCranPx.y * clavLiftPx,
+            };
+            const rAcromionLift = {
+              x: fRSh.x + uCranPx.x * clavLiftPx,
+              y: fRSh.y + uCranPx.y * clavLiftPx,
+            };
+            const lAcromionLift = {
+              x: fLSh.x + uCranPx.x * clavLiftPx,
+              y: fLSh.y + uCranPx.y * clavLiftPx,
+            };
+
             const c6Neck = {
               x: sternum.x + uCranPx.x * 0.065 * pxPerMeter + (this.activeSide === 'left' ? uMedPx.x : -uMedPx.x) * 0.040 * pxPerMeter,
               y: sternum.y + uCranPx.y * 0.065 * pxPerMeter + (this.activeSide === 'left' ? uMedPx.y : -uMedPx.y) * 0.040 * pxPerMeter,
@@ -1277,8 +1395,8 @@ export class BodyHipMapper {
               ? lerpPt(fLSh, lElbow, 0.28)
               : { x: fLSh.x - uCranPx.x * 0.065 * pxPerMeter, y: fLSh.y - uCranPx.y * 0.065 * pxPerMeter };
 
-            sternalNotchPx = sternum;
-            acromionPx = this.activeSide === 'left' ? fLSh : fRSh;
+            sternalNotchPx = sternalNotchLift;
+            acromionPx = this.activeSide === 'left' ? lAcromionLift : rAcromionLift;
             c6NeckPx = c6Neck;
             axillaPx = this.activeSide === 'left' ? lAxilla : rAxilla;
 
@@ -1304,9 +1422,9 @@ export class BodyHipMapper {
               rTrochanter: bony.rTrochanter,
               rKnee: fRKnee,
               lKnee: fLKnee,
-              sternalNotch: sternum,
-              rAcromion: fRSh,
-              lAcromion: fLSh,
+              sternalNotch: sternalNotchLift,
+              rAcromion: rAcromionLift,
+              lAcromion: lAcromionLift,
               c6Neck,
               rAxilla,
               lAxilla,
@@ -1417,14 +1535,27 @@ export class BodyHipMapper {
       for (const c of candidates) {
         const w = lm[c.iw];
         if (!w || (w.visibility ?? 1) < 0.08) continue;
-        const idx = (lm[c.ii] && (lm[c.ii].visibility ?? 1) >= 0.08) ? lm[c.ii] : w;
-        const pnk = (lm[c.ip] && (lm[c.ip].visibility ?? 1) >= 0.08) ? lm[c.ip] : w;
-        const thm = (lm[c.it] && (lm[c.it].visibility ?? 1) >= 0.08) ? lm[c.it] : idx;
+        const hasIdx = !!lm[c.ii] && (lm[c.ii].visibility ?? 1) >= 0.08;
+        const hasPnk = !!lm[c.ip] && (lm[c.ip].visibility ?? 1) >= 0.08;
+        const hasThm = !!lm[c.it] && (lm[c.it].visibility ?? 1) >= 0.08;
+        const idx = hasIdx ? lm[c.ii] : w;
+        const pnk = hasPnk ? lm[c.ip] : w;
+        const thm = hasThm ? lm[c.it] : idx;
 
         const wx = w.x * width, wy = w.y * height;
+        const ix = idx.x * width, iy = idx.y * height;
+        const px = pnk.x * width, py = pnk.y * height;
         const gx = (idx.x * 0.40 + pnk.x * 0.35 + thm.x * 0.25) * width;
         const gy = (idx.y * 0.40 + pnk.y * 0.35 + thm.y * 0.25) * height;
-        const tipCand = { x: gx + (gx - wx) * 0.22, y: gy + (gy - wy) * 0.22 };
+        const medTilt = (gy < acromionPx.y + 0.05 * pxPerMeter) ? 0.024 * pxPerMeter : 0;
+        const tipCand = (!hasIdx && !hasPnk && !hasThm && wy < sternalNotchPx.y - 0.03 * pxPerMeter)
+          ? { x: wx - uCranPx.x * 0.085 * pxPerMeter, y: wy - uCranPx.y * 0.085 * pxPerMeter }
+          : this.activeRegion === 'neck_bp'
+            ? {
+                x: gx + (gx - wx) * 0.72 + (hasIdx && hasPnk ? (ix - px) * 0.45 : 0) + uMedTowardMid.x * medTilt,
+                y: gy + (gy - wy) * 0.72 + (hasIdx && hasPnk ? (iy - py) * 0.45 : 0) + uMedTowardMid.y * medTilt,
+              }
+            : { x: gx + (gx - wx) * 0.22, y: gy + (gy - wy) * 0.22 };
 
         let dM: number;
         if (this.activeRegion === 'neck_bp') {
@@ -1432,7 +1563,7 @@ export class BodyHipMapper {
           const dyPx = tipCand.y - upperTargetAnchorPx.y;
           const yRelM = (dxPx * uCranPx.x + dyPx * uCranPx.y) / pxPerMeter;
           const latRelM = (dxPx * (-uMedTowardMid.x) + dyPx * (-uMedTowardMid.y)) / pxPerMeter;
-          if (yRelM > 0.26 || yRelM < -0.32 || latRelM > 0.32 || latRelM < -0.26) continue;
+          if (yRelM > 0.38 || yRelM < -0.32 || latRelM > 0.34 || latRelM < -0.28) continue;
           dM = Math.hypot(latRelM, yRelM);
         } else {
           const dxPx = tipCand.x - activeHipAnchorPx.x;

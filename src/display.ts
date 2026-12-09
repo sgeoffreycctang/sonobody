@@ -158,6 +158,9 @@ export class USDisplay {
   readonly mat: THREE.RawShaderMaterial;
   private scene = new THREE.Scene();
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private rtCache: THREE.WebGLRenderTarget;
+  private blitScene = new THREE.Scene();
+  private blitMat: THREE.RawShaderMaterial;
   mode = MODES.SONO as number;
   split = 0.5;
   gain = -6;
@@ -179,6 +182,23 @@ export class USDisplay {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
     m.frustumCulled = false;
     this.scene.add(m);
+
+    this.rtCache = new THREE.WebGLRenderTarget(16, 16, {
+      type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false,
+    });
+    this.blitMat = new THREE.RawShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: VS,
+      fragmentShader: /* glsl */ `
+        precision highp float; precision highp sampler2D;
+        uniform sampler2D tCache; in vec2 vUv; out vec4 fragColor;
+        void main(){ fragColor = texture(tCache, vUv); }`,
+      uniforms: { tCache: { value: this.rtCache.texture } },
+      depthTest: false, depthWrite: false,
+    });
+    const bm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.blitMat);
+    bm.frustumCulled = false;
+    this.blitScene.add(bm);
   }
 
   /** Layout: fit the scan geometry inside w x h px. Returns geometry for HUD overlays. */
@@ -207,6 +227,31 @@ export class USDisplay {
     u.uGain.value = this.gain; u.uDR.value = this.dr; u.uAlphaOut.value = 0;
     renderer.setRenderTarget(target);
     renderer.render(this.scene, this.cam);
+  }
+
+  /** Blit cached ultrasound panel on 3D camera orbits; re-shade into rtCache only when US display changed. */
+  renderCached(
+    renderer: THREE.WebGLRenderer,
+    rect: { x: number; y: number; w: number; h: number },
+    dpr: number,
+    redraw: boolean
+  ) {
+    const pw = Math.max(16, Math.round(rect.w * dpr));
+    const ph = Math.max(16, Math.round(rect.h * dpr));
+    if (this.rtCache.width !== pw || this.rtCache.height !== ph) {
+      this.rtCache.setSize(pw, ph);
+      redraw = true;
+    }
+    if (redraw) {
+      renderer.setScissorTest(false);
+      this.render(renderer, this.rtCache, rect.w, rect.h, dpr);
+    }
+    renderer.setRenderTarget(null);
+    renderer.setViewport(rect.x, rect.y, rect.w, rect.h);
+    renderer.setScissor(rect.x, rect.y, rect.w, rect.h);
+    renderer.setScissorTest(true);
+    renderer.render(this.blitScene, this.cam);
+    renderer.setScissorTest(false);
   }
 
   /** Physical plane extents of the image (u across, v down) in metres. */

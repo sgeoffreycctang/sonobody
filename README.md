@@ -2,19 +2,19 @@
 
 **Physics-Based Whole-Body 3D Regional Sonoanatomy Simulator with Dynamic Left/Right Mirroring, Pre-Scan 6-DoF Calibration & Smartphone USG Probe Fusion**
 
-[![Latest Release](https://img.shields.io/badge/release-v1.1.1-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/latest)
+[![Latest Release](https://img.shields.io/badge/release-v1.1.2-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/latest)
 [![Live Simulator](https://img.shields.io/badge/live_simulator-GitHub_Pages-ff8a3d?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/)
 [![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-14.6_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
 [![Changelog](https://img.shields.io/badge/docs-CHANGELOG-8d99a6?style=flat-square)](./CHANGELOG.md)
 
 ---
 
-## Launch Latest Release (`v1.1.1`)
+## Launch Latest Release (`v1.1.2`)
 
-All hosted HTML links always point to the **latest tagged release** ([`v1.1.1`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.1)), while milestone snapshots remain preserved under [**GitHub Tags & Releases**](https://github.com/sgeoffreycctang/sonobody/tags):
+All hosted HTML links always point to the **latest tagged release** ([`v1.1.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.2)), while milestone snapshots remain preserved under [**GitHub Tags & Releases**](https://github.com/sgeoffreycctang/sonobody/tags):
 
 - **Live Streaming Web Simulator (PWA + Offline Cache):** <https://sgeoffreycctang.github.io/sonobody/>
-- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `14.55 MB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
+- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `14.56 MB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
 - **Smartphone USG Probe Companion (`sonobody_phone_probe.html` — WebXR 6-DoF + Gyro + AR):** <https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html>
 - **Release History & Changelog:** [`CHANGELOG.md`](./CHANGELOG.md) · [Tagged Releases](https://github.com/sgeoffreycctang/sonobody/tags)
 
@@ -29,7 +29,7 @@ All hosted HTML links always point to the **latest tagged release** ([`v1.1.1`](
 Why start with **Neck, Brachial Plexus & Shoulder** alongside core anterior **Hip & Pelvis** views?  
 Upper-body webcam CV naturally frames the head, neck, sternum, clavicles, and shoulders right above a laptop screen — giving crisp skeletal lock and easy self-scanning — while core anterior hip blocks work cleanly seated or semi-reclined. Posterior chronic pain and lower-limb procedures (which are harder to capture on a single front-facing webcam) are organized into Phase 3 on the roadmap.
 
-Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geometrically (vertices, normals, fiber orientation UVs, and triangle winding) so you can practice bilateral scanning from a single compact asset bundle — and clicking **`⬇ Save HTML`** downloads the **complete whole-body standalone file (`sonobody.html`, `14.55 MB`)** with all models embedded for zero-internet workshops.
+Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geometrically (vertices, normals, fiber orientation UVs, and triangle winding) so you can practice bilateral scanning from a single compact asset bundle — and clicking **`⬇ Save HTML`** downloads the **complete whole-body standalone file (`sonobody.html`, `14.56 MB`)** with all models embedded for zero-internet workshops.
 
 ---
 
@@ -116,11 +116,11 @@ sonobody/
 ├── public/
 │   ├── models/                    # body_shell.glb (305K), neck_bp_v1.glb (4.9M), hip_v2.glb (7.6M) + JSON
 │   ├── mediapipe/                 # Local WASM runtime + pose_landmarker_full.task & lite.task
-│   ├── sw.js                      # Offline Service Worker cache (sonobody-v1.1.1)
+│   ├── sw.js                      # Offline Service Worker cache (sonobody-v1.1.2, network-first HTML)
 │   └── sonobody_phone_probe.html  # Standalone smartphone companion probe
 ├── scripts/
 │   ├── build_phone_companion.py   # Builds sonobody_phone_probe.html & HTTPS drop zips
-│   └── build_standalone.py        # Packs entire whole-body app + gzipped GLBs into 14.55 MB HTML
+│   └── build_standalone.py        # Packs entire whole-body app + gzipped GLBs into 14.56 MB HTML
 └── serve_https.py                 # Optional local offline LAN Wi-Fi HTTPS relay server
 ```
 
@@ -140,6 +140,6 @@ python3 scripts/build_standalone.py
 
 ## Releases & Changelog
 
-- **Latest Release:** [`v1.1.1`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.1) *(linked directly from the live app badge and `⬇ Save HTML` whole-body export)*
+- **Latest Release:** [`v1.1.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.2) *(linked directly from the live app badge and `⬇ Save HTML` whole-body export)*
 - **All Tags:** <https://github.com/sgeoffreycctang/sonobody/tags>
 - **Detailed Release Notes:** See [**`CHANGELOG.md`**](./CHANGELOG.md)

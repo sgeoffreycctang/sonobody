@@ -121,13 +121,13 @@ uniform float uInjOn, uNeedleOn;
 uniform vec2 uInjC, uInjR, uNeedleA, uNeedleB;
 vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
 struct Hit { float id; float tendon; vec3 fib; };
-// bone-only label map: accept two-sided closed bone unconditionally, or one-sided only within 6 mm of slice plane
+// bone-only label map: accept two-sided closed bone unconditionally, or one-sided only within 6 mm of slice plane (zDist encoded *16)
 float boneAt(vec2 ta, vec2 tb){
   vec4 c = texture(tC0, ta), d = texture(tD0, tb);
   bool bc = c.y > 0.5, bd = d.y > 0.5;
   if (bc && bd && abs(c.x - d.x) < 0.5) return c.x;
-  if (bc && (c.y - 1.0) < 0.006) return c.x;
-  if (bd && (d.y - 1.0) < 0.006) return d.x;
+  if (bc && (c.y - 1.0) < 0.096) return c.x;
+  if (bd && (d.y - 1.0) < 0.096) return d.x;
   return 0.0;
 }
 Hit resolve(vec2 uv){
@@ -142,8 +142,8 @@ Hit resolve(vec2 uv){
   bool ba = a.y > 0.5, bb = b.y > 0.5;
   bool same = ba && bb && abs(a.x - b.x) < 0.5;
   // Two-sided agreement holds at any organ thickness; unmatched one-sided hits must lie within 6 mm of slice plane
-  bool va = ba && (same || (a.y - 1.0) < 0.006);
-  bool vb = bb && (same || (b.y - 1.0) < 0.006);
+  bool va = ba && (same || (a.y - 1.0) < 0.096);
+  bool vb = bb && (same || (b.y - 1.0) < 0.096);
   if (va && vb){
     if (same){
       h.id = a.x; h.tendon = 0.5 * (a.z + b.z);
@@ -155,37 +155,7 @@ Hit resolve(vec2 uv){
   else if (vb){ h.id = b.x; h.tendon = b.z; h.fib = texture(tB1, tb).xyz; }
   return h;
 }
-float idOnly(vec2 uv){
-  float tx = (uv.x - uLM.x) / (uLM.y - uLM.x);
-  float ty = (uv.y - uLM.z) / (uLM.w - uLM.z);
-  if (tx < 0.0 || tx > 1.0 || ty < 0.0 || ty > 1.0) return 0.0;
-  vec2 ta = vec2(1.0 - tx, ty), tb = vec2(tx, ty);
-  float bone = boneAt(ta, tb);
-  if (bone > 0.5) return bone;
-  vec4 a = texture(tA0, ta), b = texture(tB0, tb);
-  bool ba = a.y > 0.5, bb = b.y > 0.5;
-  bool same = ba && bb && abs(a.x - b.x) < 0.5;
-  bool va = ba && (same || (a.y - 1.0) < 0.006);
-  bool vb = bb && (same || (b.y - 1.0) < 0.006);
-  if (va && vb) return (same || a.w >= b.w) ? a.x : b.x;
-  if (va) return a.x; if (vb) return b.x; return 0.0;
-}
 float isNerveModel(float md){ return (abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5) ? 1.0 : 0.0; }
-float isNerveAt(vec2 uv){
-  float tx = (uv.x - uLM.x) / (uLM.y - uLM.x);
-  float ty = (uv.y - uLM.z) / (uLM.w - uLM.z);
-  if (tx < 0.0 || tx > 1.0 || ty < 0.0 || ty > 1.0) return 0.0;
-  vec4 a = texture(tA0, vec2(1.0 - tx, ty)), b = texture(tB0, vec2(tx, ty));
-  bool ba = a.y > 0.5, bb = b.y > 0.5;
-  bool same = ba && bb && abs(a.x - b.x) < 0.5;
-  bool va = ba && (same || (a.y - 1.0) < 0.006);
-  bool vb = bb && (same || (b.y - 1.0) < 0.006);
-  float id = 0.0;
-  if (va && vb) id = (same || a.w >= b.w) ? a.x : b.x;
-  else if (va) id = a.x;
-  else if (vb) id = b.x;
-  return id > 0.5 ? isNerveModel(trow(id, 0).y) : 0.0;
-}
 // muscle -> tendon blend uses the tendon mask; fluid bolus overrides inside ellipsoid
 float impedanceAt(vec2 uv){
   if (uInjOn > 0.5){
@@ -199,8 +169,31 @@ float impedanceAt(vec2 uv){
 }
 `;
 
-const SCATTER_FS = COMMON + NOISE_GLSL + RESOLVE_GLSL + /* glsl */ `
-uniform float uIfGain, uSkinMm, uTime;
+const SLICE_FS = COMMON + RESOLVE_GLSL + /* glsl */ `
+in vec2 vUv;
+layout(location = 0) out vec4 o0; // id, z, isNerve, tendon
+layout(location = 1) out vec4 o1; // fib.xyz, model
+void main(){
+  vec2 uv = vec2(mix(uLM.x, uLM.y, vUv.x), mix(uLM.z, uLM.w, vUv.y));
+  Hit h = resolve(uv);
+  float md = h.id > 0.5 ? trow(h.id, 0).y : 0.0;
+  float z = trow(h.id, 1).y;
+  if (md == 1.0) z = mix(z, 1.92, smoothstep(0.35, 0.7, h.tendon));
+  if (uInjOn > 0.5){
+    vec2 q = (uv - uInjC) / max(uInjR, vec2(1e-4));
+    if (dot(q, q) < 1.0) z = 1.48;
+  }
+  o0 = vec4(h.id, z, isNerveModel(md), h.tendon);
+  o1 = vec4(h.fib, md);
+}`;
+
+const SCATTER_FS = COMMON + NOISE_GLSL + /* glsl */ `
+uniform sampler2D tTissue, tSlice0, tSlice1;
+uniform vec4 uLM;
+uniform float uInjOn, uNeedleOn, uIfGain, uSkinMm, uTime;
+uniform vec2 uInjC, uInjR, uNeedleA, uNeedleB;
+vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
+struct Hit { float id; float tendon; vec3 fib; };
 in vec2 vUv;
 layout(location = 0) out vec4 o0; // re, im, atten(dB/cm/MHz), 0
 layout(location = 1) out vec4 o1; // id, tendon, interface amp, model
@@ -211,6 +204,11 @@ bool insideInj(vec2 uv){
   vec2 q = (uv - uInjC) / max(uInjR, vec2(1e-4));
   return dot(q, q) < 1.0;
 }
+vec4 sliceAt(vec2 uv){
+  vec2 t = (uv - uLM.xz) / (uLM.yw - uLM.xz);
+  if (t.x < 0.0 || t.x > 1.0 || t.y < 0.0 || t.y > 1.0) return vec4(0.0, 1.58, 0.0, 0.0);
+  return texture(tSlice0, t);
+}
 void main(){
   float s = vUv.x, r = vUv.y * uDepth;
   vec2 uv = planeFromBeam(s, r);
@@ -219,7 +217,11 @@ void main(){
   vec3 pw = uO + uv.x * uL + uv.y * uD;      // world position (m)
   vec3 pmm = pw * 1000.0;
 
-  Hit h = resolve(uv);
+  vec2 uvLM = (uv - uLM.xz) / (uLM.yw - uLM.xz);
+  bool inLM = uvLM.x >= 0.0 && uvLM.x <= 1.0 && uvLM.y >= 0.0 && uvLM.y <= 1.0;
+  vec4 sl0 = inLM ? texture(tSlice0, uvLM) : vec4(0.0, 1.58, 0.0, 0.0);
+  vec4 sl1 = inLM ? texture(tSlice1, uvLM) : vec4(0.0, 1.0, 0.0, 0.0);
+  Hit h; h.id = sl0.x; h.tendon = sl0.w; h.fib = sl1.xyz;
   vec4 t0 = trow(h.id, 0), t1 = trow(h.id, 1), t3 = trow(h.id, 3);
   float echo = t0.x, model = t0.y, cell = t0.z, elong = t0.w;
   float atten = t1.x;
@@ -230,21 +232,21 @@ void main(){
 
   // Compute 360-deg outer collagenous epineurial collar weight when inside any nerve/root/trunk
   float epiW = 0.0;
-  if (isNerveModel(model) > 0.5){
+  if (sl0.z > 0.5){
     float c4 = 0.0;
-    if (abs(idOnly(uv + vec2( 0.00024, 0.0)) - h.id) > 0.5) c4 += 1.0;
-    if (abs(idOnly(uv + vec2(-0.00024, 0.0)) - h.id) > 0.5) c4 += 1.0;
-    if (abs(idOnly(uv + vec2(0.0,  0.00024)) - h.id) > 0.5) c4 += 1.0;
-    if (abs(idOnly(uv + vec2(0.0, -0.00024)) - h.id) > 0.5) c4 += 1.0;
+    if (abs(sliceAt(uv + vec2( 0.00024, 0.0)).x - h.id) > 0.5) c4 += 1.0;
+    if (abs(sliceAt(uv + vec2(-0.00024, 0.0)).x - h.id) > 0.5) c4 += 1.0;
+    if (abs(sliceAt(uv + vec2(0.0,  0.00024)).x - h.id) > 0.5) c4 += 1.0;
+    if (abs(sliceAt(uv + vec2(0.0, -0.00024)).x - h.id) > 0.5) c4 += 1.0;
     float c8 = c4;
-    if (abs(idOnly(uv + vec2( 0.00048, 0.0)) - h.id) > 0.5) c8 += 1.0;
-    if (abs(idOnly(uv + vec2(-0.00048, 0.0)) - h.id) > 0.5) c8 += 1.0;
-    if (abs(idOnly(uv + vec2(0.0,  0.00048)) - h.id) > 0.5) c8 += 1.0;
-    if (abs(idOnly(uv + vec2(0.0, -0.00048)) - h.id) > 0.5) c8 += 1.0;
-    if (abs(idOnly(uv + vec2( 0.00034,  0.00034)) - h.id) > 0.5) c8 += 1.0;
-    if (abs(idOnly(uv + vec2(-0.00034,  0.00034)) - h.id) > 0.5) c8 += 1.0;
-    if (abs(idOnly(uv + vec2( 0.00034, -0.00034)) - h.id) > 0.5) c8 += 1.0;
-    if (abs(idOnly(uv + vec2(-0.00034, -0.00034)) - h.id) > 0.5) c8 += 1.0;
+    if (abs(sliceAt(uv + vec2( 0.00048, 0.0)).x - h.id) > 0.5) c8 += 1.0;
+    if (abs(sliceAt(uv + vec2(-0.00048, 0.0)).x - h.id) > 0.5) c8 += 1.0;
+    if (abs(sliceAt(uv + vec2(0.0,  0.00048)).x - h.id) > 0.5) c8 += 1.0;
+    if (abs(sliceAt(uv + vec2(0.0, -0.00048)).x - h.id) > 0.5) c8 += 1.0;
+    if (abs(sliceAt(uv + vec2( 0.00034,  0.00034)).x - h.id) > 0.5) c8 += 1.0;
+    if (abs(sliceAt(uv + vec2(-0.00034,  0.00034)).x - h.id) > 0.5) c8 += 1.0;
+    if (abs(sliceAt(uv + vec2( 0.00034, -0.00034)).x - h.id) > 0.5) c8 += 1.0;
+    if (abs(sliceAt(uv + vec2(-0.00034, -0.00034)).x - h.id) > 0.5) c8 += 1.0;
     float out1 = c4 * 0.25;
     float out2 = c8 / 12.0;
     epiW = clamp(0.55 * smoothstep(0.05, 0.50, out1) + 0.75 * smoothstep(0.08, 0.45, out2), 0.0, 1.0);
@@ -320,12 +322,12 @@ void main(){
 
   // Paraneural / interscalene connective-tissue sheath halo in loose fat or thin perimuscular clefts
   if (model == 0.0 || (model == 1.0 && tw < 0.2)){
-    float n1 = (isNerveAt(uv + vec2(0.00065, 0.0)) + isNerveAt(uv - vec2(0.00065, 0.0))
-              + isNerveAt(uv + vec2(0.0, 0.00065)) + isNerveAt(uv - vec2(0.0, 0.00065))) * 0.25;
-    float n2 = (isNerveAt(uv + vec2(0.00085, 0.00085)) + isNerveAt(uv + vec2(-0.00085, 0.00085))
-              + isNerveAt(uv + vec2(0.00085, -0.00085)) + isNerveAt(uv + vec2(-0.00085, -0.00085))) * 0.25;
-    float pn = 0.62 * n1 + 0.38 * n2;
-    if (pn > 0.01){
+    float n1 = (sliceAt(uv + vec2(0.00065, 0.0)).z + sliceAt(uv - vec2(0.00065, 0.0)).z
+              + sliceAt(uv + vec2(0.0, 0.00065)).z + sliceAt(uv - vec2(0.0, 0.00065)).z) * 0.25;
+    if (n1 > 0.01){
+      float n2 = (sliceAt(uv + vec2(0.00085, 0.00085)).z + sliceAt(uv + vec2(-0.00085, 0.00085)).z
+                + sliceAt(uv + vec2(0.00085, -0.00085)).z + sliceAt(uv + vec2(-0.00085, -0.00085)).z) * 0.25;
+      float pn = 0.62 * n1 + 0.38 * n2;
       float sheathW = smoothstep(0.05, 0.46, pn) * (model == 0.0 ? 0.90 : 0.68);
       float shTex = 0.74 + 0.46 * vnoise3s(warp3(local) * 2.5);
       echo = mix(echo, 0.31, sheathW);
@@ -355,21 +357,22 @@ void main(){
   // ---------- anti-aliased multi-scale specular interfaces ----------
   float dr = uDepth / float(${NS});
   vec2 uvPrev = planeFromBeam(s, max(r - dr, 0.0));
-  float z1 = impedanceAt(uv);
-  float z0 = impedanceAt(uvPrev);
+  vec4 s0Prev = sliceAt(uvPrev);
+  float z1 = sl0.y;
+  float z0 = s0Prev.y;
   float R = (z1 - z0) / (z1 + z0);
   float ifa = 0.0;
   if (abs(R) > 1e-4){
     float h1 = 0.00022, h2 = 0.00052;
-    float zR1 = impedanceAt(uv + vec2(h1, 0.0)), zL1 = impedanceAt(uv - vec2(h1, 0.0));
-    float zU1 = impedanceAt(uv + vec2(0.0, h1)), zD1 = impedanceAt(uv - vec2(0.0, h1));
-    float zPP = impedanceAt(uv + vec2(h2, h2)),  zNP = impedanceAt(uv + vec2(-h2, h2));
-    float zPN = impedanceAt(uv + vec2(h2, -h2)), zNN = impedanceAt(uv + vec2(-h2, -h2));
+    float zR1 = sliceAt(uv + vec2(h1, 0.0)).y, zL1 = sliceAt(uv - vec2(h1, 0.0)).y;
+    float zU1 = sliceAt(uv + vec2(0.0, h1)).y, zD1 = sliceAt(uv - vec2(0.0, h1)).y;
+    float zPP = sliceAt(uv + vec2(h2, h2)).y,  zNP = sliceAt(uv + vec2(-h2, h2)).y;
+    float zPN = sliceAt(uv + vec2(h2, -h2)).y, zNN = sliceAt(uv + vec2(-h2, -h2)).y;
     float gx = (zR1 - zL1) * 1.4 + (zPP + zPN - zNP - zNN) * 0.35;
     float gy = (zU1 - zD1) * 1.4 + (zPP + zNP - zPN - zNN) * 0.35;
     vec2 n = vec2(gx, gy);
     float cosI = length(n) > 1e-6 ? abs(dot(normalize(n), b2)) : 0.35;
-    float idPrev = idOnly(uvPrev);
+    float idPrev = s0Prev.x;
     vec4 ta = trow(h.id, 1), tb = trow(idPrev, 1);
     float bg = max(ta.z, tb.z);
     // Use min diffuse roughness so smooth vessel endothelium drops out on vertical walls instead of forming 360-deg rings
@@ -505,6 +508,7 @@ function quadPass(fs: string, uniforms: Record<string, THREE.IUniform>) {
 export class USSim {
   probe: ProbeSpec = PROBES.convex;
   ifGain = 9.2;
+  readonly rtSlice: THREE.WebGLRenderTarget;
   readonly rtScat: THREE.WebGLRenderTarget;
   readonly rtLabel: THREE.WebGLRenderTarget;
   readonly rtBlock: THREE.WebGLRenderTarget;
@@ -512,17 +516,19 @@ export class USSim {
   readonly rtLat: THREE.WebGLRenderTarget;
   readonly rtEnv: THREE.WebGLRenderTarget;
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private pScat; private pLabel; private pBlock; private pTrans; private pLat; private pAx;
+  private pSlice; private pScat; private pLabel; private pBlock; private pTrans; private pLat; private pAx;
   readonly common: Record<string, THREE.IUniform>;
   readonly tissueTex: THREE.DataTexture;
 
   constructor(tissueTable: Float32Array, private label: LabelMap, boneLabel: LabelMap) {
-    const f = { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false } as const;
-    this.rtScat = new THREE.WebGLRenderTarget(NL, NS, { ...f, count: 3 });
-    this.rtLabel = new THREE.WebGLRenderTarget(LABEL_W, LABEL_H, f);
-    this.rtBlock = new THREE.WebGLRenderTarget(NL, NB, f);
-    this.rtTrans = new THREE.WebGLRenderTarget(NL, NS, f);
-    this.rtLat = new THREE.WebGLRenderTarget(NL, NS, f);
+    const hf = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false } as const;
+    const fl = { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false } as const;
+    this.rtSlice = new THREE.WebGLRenderTarget(512, 512, { ...hf, count: 2 });
+    this.rtScat = new THREE.WebGLRenderTarget(NL, NS, { ...hf, count: 3 });
+    this.rtLabel = new THREE.WebGLRenderTarget(LABEL_W, LABEL_H, fl);
+    this.rtBlock = new THREE.WebGLRenderTarget(NL, NB, hf);
+    this.rtTrans = new THREE.WebGLRenderTarget(NL, NS, hf);
+    this.rtLat = new THREE.WebGLRenderTarget(NL, NS, hf);
     this.rtEnv = new THREE.WebGLRenderTarget(NL, NS, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     this.tissueTex = new THREE.DataTexture(tissueTable, TISSUE_TABLE_W, 4, THREE.RGBAFormat, THREE.FloatType);
     this.tissueTex.needsUpdate = true;
@@ -540,8 +546,11 @@ export class USSim {
       tC0: { value: boneLabel.rtA.textures[0] }, tD0: { value: boneLabel.rtB.textures[0] },
       tTissue: { value: this.tissueTex },
     };
+    this.pSlice = quadPass(SLICE_FS, { ...this.common });
     this.pScat = quadPass(SCATTER_FS, {
       ...this.common,
+      tSlice0: { value: this.rtSlice.textures[0] },
+      tSlice1: { value: this.rtSlice.textures[1] },
       uIfGain: { value: this.ifGain },
       uSkinMm: { value: 1.6 },
       uTime: { value: 0 },
@@ -605,7 +614,7 @@ export class USSim {
 
     const prev = renderer.getRenderTarget();
     const steps: [ReturnType<typeof quadPass>, THREE.WebGLRenderTarget][] = [
-      [this.pScat, this.rtScat], [this.pLabel, this.rtLabel], [this.pBlock, this.rtBlock],
+      [this.pSlice, this.rtSlice], [this.pScat, this.rtScat], [this.pLabel, this.rtLabel], [this.pBlock, this.rtBlock],
       [this.pTrans, this.rtTrans], [this.pLat, this.rtLat], [this.pAx, this.rtEnv],
     ];
     for (const [pass, rt] of steps) {

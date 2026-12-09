@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sonobody-v1.1.1';
+const CACHE_NAME = 'sonobody-v1.1.2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,27 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  const isAppShell =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    /\.(html|js|css|json)$/i.test(url.pathname);
+
+  if (isAppShell) {
+    event.respondWith(
+      fetch(req)
+        .then((resp) => {
+          if (resp && resp.ok && resp.type === 'basic') {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(req).then((cached) => {
       const net = fetch(req).then((resp) => {

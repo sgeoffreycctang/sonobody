@@ -35,6 +35,7 @@ let lmkrSeeded: PoseLandmarker | null = null;
 let visionFileset: any = null;
 let activeModelUrl = '';
 let activeDelegate: 'CPU' | 'GPU' = 'CPU';
+let savedModelBuf: ArrayBuffer | null = null;
 let lastVideoTs = -1;
 let lastSeededAttemptMs = -9999;
 let lastSeededCache: { lm: Lm2D[]; worldLm: Lm2D[]; tsMs: number } | null = null;
@@ -45,32 +46,54 @@ const rawCtx = rawCanvas.getContext('2d', { willReadFrequently: true })!;
 const seedCanvas = new OffscreenCanvas(WORK_W, WORK_H);
 const seedCtx = seedCanvas.getContext('2d', { willReadFrequently: true })!;
 
-/** Strict biomechanical check: shoulders MUST sit meaningfully above hips (supports 90° lateral profile & 180° posterior turns). */
+/** Strict biomechanical check: supports close-up frontal desk head-and-shoulders framing as well as 90 deg lateral and 180 deg posterior turns. */
 function isBiomUpright(lm: Lm2D[] | undefined | null): boolean {
   if (!lm || lm.length < 25) return false;
   const ls = lm[11], rs = lm[12], lh = lm[23], rh = lm[24];
-  if (!ls || !rs || !lh || !rh) return false;
+  if (!ls || !rs) return false;
 
   const lsV = ls.visibility ?? 0;
   const rsV = rs.visibility ?? 0;
-  const lhV = lh.visibility ?? 0;
-  const rhV = rh.visibility ?? 0;
-  if (Math.max(lsV, rsV) < 0.20) return false;
-  if (Math.min(lsV, rsV) < 0.08 && Math.max(lhV, rhV) < 0.18) return false;
+  const lhV = lh ? (lh.visibility ?? 0) : 0;
+  const rhV = rh ? (rh.visibility ?? 0) : 0;
+  if (Math.max(lsV, rsV) < 0.18) return false;
 
   const shMidY = (lsV >= 0.10 && rsV >= 0.10) ? (ls.y + rs.y) * 0.5 : (lsV >= rsV ? ls.y : rs.y);
-  const hipMidY = (lhV >= 0.10 && rhV >= 0.10) ? (lh.y + rh.y) * 0.5 : (lhV >= rhV ? lh.y : rh.y);
+  const facePts = [lm[0], lm[2], lm[5], lm[7], lm[8]].filter((p) => p && (p.visibility ?? 0) >= 0.28);
+  const headVis = facePts.reduce((m, p) => Math.max(m, p.visibility ?? 0), 0);
+  const headY = facePts.length ? facePts.reduce((s, p) => s + p.y, 0) / facePts.length : 1;
+  const hasUprightHead = facePts.length >= 1 && headVis >= 0.30 && headY < shMidY - 0.04 && headY > -0.12 && headY < 0.80;
+
+  if (!hasUprightHead && Math.min(lsV, rsV) < 0.08 && Math.max(lhV, rhV) < 0.18) return false;
+
+  const maxShY = hasUprightHead ? 0.96 : 0.82;
+  if (shMidY > maxShY || shMidY < -0.22) return false;
+
   const shSpan = Math.hypot(ls.x - rs.x, ls.y - rs.y);
   const shDx = Math.abs(ls.x - rs.x);
   const shDy = Math.abs(ls.y - rs.y);
+
+  // Shoulder line cannot be near-vertical when separated horizontally (lateral profile shDx ~ 0 is valid)
+  if (!hasUprightHead || Math.min(lsV, rsV) >= 0.15) {
+    if (shDx > 0.065 ? (shDy > shDx * 1.85 + 0.06) : (shDy > 0.20)) return false;
+  }
+
+  const hasHips = !!lh && !!rh && Math.max(lhV, rhV) >= 0.15;
+  if (!hasHips) {
+    return hasUprightHead;
+  }
+
+  const hipMidY = (lhV >= 0.10 && rhV >= 0.10) ? (lh.y + rh.y) * 0.5 : (lhV >= rhV ? lh.y : rh.y);
   const torsoDy = hipMidY - shMidY;
+  const hipsClearlyVisible = Math.min(lhV, rhV) >= 0.35 && hipMidY <= 0.88;
 
-  // Reject upside-down poses (hipMidY <= shMidY), collapsed chest-hips, or tiny miniature arm hallucinations
-  if (shMidY > 0.72 || shMidY < -0.22) return false;
-  if (torsoDy < Math.max(0.14, shSpan * 0.62)) return false;
-
-  // Shoulder line cannot be near-vertical when shoulders are separated horizontally (lateral profile shDx ~ 0 is valid)
-  if (shDx > 0.065 ? (shDy > shDx * 1.85 + 0.05) : (shDy > 0.18)) return false;
+  if (hipsClearlyVisible) {
+    if (torsoDy < Math.max(0.12, shSpan * 0.52)) return false;
+  } else if (hasUprightHead) {
+    if (hipMidY <= shMidY + 0.03 && hipMidY < 0.96) return false;
+  } else {
+    if (torsoDy < Math.max(0.14, shSpan * 0.58)) return false;
+  }
 
   // If knees have high confidence, they cannot sit above the hips
   const lk = lm[25], rk = lm[26];
@@ -279,6 +302,7 @@ self.onmessage = async (ev: MessageEvent) => {
             activeModelUrl = mUrl;
             activeDelegate = delegate;
             loadedBuf = buf;
+            savedModelBuf = buf;
             return inst;
           };
           if (preferCpu) {
@@ -290,7 +314,7 @@ self.onmessage = async (ev: MessageEvent) => {
               lmkrVideo = await tryMake('CPU');
             }
           }
-          await ensureSeededLandmarker(loadedBuf);
+          await ensureSeededLandmarker(savedModelBuf || loadedBuf);
           loaded = true;
           break;
         } catch (err) {
@@ -328,13 +352,39 @@ self.onmessage = async (ev: MessageEvent) => {
       const intTs = Math.max(lastVideoTs + 1, Math.round(tsMs));
       lastVideoTs = intTs;
 
-      const res = lmkrVideo.detectForVideo(rawImg, intTs);
+      let res: any;
+      try {
+        res = lmkrVideo.detectForVideo(rawImg, intTs);
+      } catch (detErr) {
+        if (activeDelegate === 'GPU' && visionFileset && savedModelBuf) {
+          try { lmkrVideo.close(); } catch {}
+          lmkrVideo = await PoseLandmarker.createFromOptions(visionFileset, {
+            baseOptions: { modelAssetBuffer: new Uint8Array(savedModelBuf.slice(0)), delegate: 'CPU' },
+            runningMode: 'VIDEO',
+            numPoses: 1,
+            minPoseDetectionConfidence: 0.25,
+            minPosePresenceConfidence: 0.25,
+            minTrackingConfidence: 0.25,
+          });
+          activeDelegate = 'CPU';
+          (self as any).postMessage({ type: 'ready', modelUrl: activeModelUrl, delegate: 'CPU' });
+          res = lmkrVideo.detectForVideo(rawImg, intTs);
+        } else {
+          throw detErr;
+        }
+      }
       const candLm = res.landmarks?.[0] as Lm2D[] | undefined;
 
       if (candLm && isBiomUpright(candLm)) {
         lastSeededCache = null;
         const worldLm = (res.worldLandmarks?.[0] as Lm2D[] | undefined) ?? candLm;
         (self as any).postMessage({ type: 'pose', seq, lm: candLm, worldLm, seeded: false });
+        return;
+      }
+
+      // Skip headless torso seeding when a real face/nose is already visible
+      if (candLm && (candLm[0]?.visibility ?? 0) >= 0.45) {
+        (self as any).postMessage({ type: 'pose', seq, lm: null, worldLm: null, seeded: false });
         return;
       }
 

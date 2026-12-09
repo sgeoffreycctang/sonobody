@@ -2,7 +2,7 @@ import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { loadAnatomy, type Structure } from './anatomy';
+import { loadAnatomy, setPodCutSide, type Structure } from './anatomy';
 import { buildTissueTable, tissueFor, type StructureMeta } from './tissues';
 import { LabelMap, type PlaneFrame } from './labelmap';
 import { USSim, PROBES, LABEL_W, LABEL_H, NL, NS, type ProbeSpec } from './usSim';
@@ -164,12 +164,17 @@ async function loadDataSource(
 
 /* ------------------------------------------------------------- renderer */
 const canvas = $<HTMLCanvasElement>('gl');
-const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const IS_TOUCH_TABLET = (navigator.maxTouchPoints || 0) > 1 || /iPad|iPhone|Android/i.test(navigator.userAgent);
+const DPR = Math.min(window.devicePixelRatio || 1, IS_TOUCH_TABLET ? 1.5 : 2);
 let renderer!: THREE.WebGLRenderer;
 let pmrem!: THREE.PMREMGenerator;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, 1, 0.005, 8);
 let controls!: OrbitControls;
+function markShadowDirty() {
+  if (renderer) renderer.shadowMap.needsUpdate = true;
+  dirty3D = true;
+}
 
 function initRenderer() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
@@ -179,6 +184,8 @@ function initRenderer() {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.localClippingEnabled = true;
   renderer.autoClear = false;
@@ -195,7 +202,7 @@ scene.add(new THREE.HemisphereLight(0xf4f1ec, 0x5c4a40, 0.6));
 const key = new THREE.DirectionalLight(0xfff4e6, 2.7);
 key.position.set(-0.35, 0.75, 0.85);
 key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
+key.shadow.mapSize.set(1024, 1024);
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.0015;
 (key.shadow as any).intensity = 0.55;
@@ -273,7 +280,9 @@ injMesh.visible = false;
 injMesh.renderOrder = 6;
 scene.add(injMesh);
 
-let dirty3D = true, dirtySim = true, dirtyUS = true;
+let dirty3D = true, dirtySim = true, dirtyUS = true, dirtyAnim = false;
+let orbitActive = false, lastLabelReadMs = 0;
+let labelTimer: number | null = null;
 let showLabels = true, cutOn = false, camAuto = true;
 let probeMode: 'orbit' | 'probe' = 'orbit';
 let draggingProbe = false, hoveringProbe = false, userMovedProbe = false;
@@ -332,13 +341,12 @@ async function loadBodyShell(): Promise<void> {
     const res = await loadAnatomy(glb, manifest.structures, []);
     shellGroup = res.root;
     shellMeshes = {};
+    for (const m of res.materials.values()) m.dispose();
     for (const s of res.structures) {
       s.mesh.castShadow = false;
       s.mesh.receiveShadow = false;
       s.mesh.renderOrder = s.meta.id === 'shell_skin' ? 2 : 1;
-      const mat = s.mesh.material as THREE.MeshPhysicalMaterial;
-      mat.transparent = true;
-      mat.depthWrite = false;
+      const mat = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false });
       if (s.meta.id === 'shell_skeleton') {
         mat.color.set('#e6dac4');
         mat.roughness = 0.65;
@@ -350,6 +358,7 @@ async function loadBodyShell(): Promise<void> {
         mat.roughness = 0.72;
         mat.side = THREE.FrontSide;
       }
+      s.mesh.material = mat;
       shellMeshes[s.meta.id] = s.mesh;
     }
     scene.add(shellGroup);
@@ -366,15 +375,15 @@ function updateShellAppearance() {
   const skinMesh = shellMeshes['shell_skin'];
   if (sk) {
     sk.visible = true;
-    (sk.material as THREE.MeshPhysicalMaterial).opacity = wholeBodyOverview ? 0.84 : 0.16;
+    (sk.material as THREE.MeshStandardMaterial).opacity = wholeBodyOverview ? 0.84 : 0.16;
   }
   if (lg) {
-    lg.visible = true;
-    (lg.material as THREE.MeshPhysicalMaterial).opacity = wholeBodyOverview ? 0.48 : 0.14;
+    lg.visible = wholeBodyOverview;
+    (lg.material as THREE.MeshStandardMaterial).opacity = wholeBodyOverview ? 0.48 : 0.0;
   }
   if (skinMesh) {
     skinMesh.visible = wholeBodyOverview;
-    (skinMesh.material as THREE.MeshPhysicalMaterial).opacity = wholeBodyOverview ? 0.16 : 0.0;
+    (skinMesh.material as THREE.MeshStandardMaterial).opacity = wholeBodyOverview ? 0.16 : 0.0;
   }
 }
 
@@ -452,16 +461,18 @@ async function boot() {
   skin = pod.skin;
   const [ox, oy, oz] = REGION_DEFS[activeRegion].podWorldOffset;
   pose.setPodCenter(new THREE.Vector3((activeSide === 'left' ? -1 : 1) * ox, oy, oz));
+  pose.setSideSign(activeSide);
 
   LAYERS = REGION_DEFS[activeRegion].layerDefs.map((d) => ({ ...d }));
   DISSECT_HIDE = REGION_DEFS[activeRegion].dissectHide;
   applySkinDisplay();
+  setPodCutSide(anatomy.structures, cutOn);
 
   loadMsg('Building ultrasound simulator…');
-  label = new LabelMap(labelEntriesForPod(pod), 1024);
+  label = new LabelMap(labelEntriesForPod(pod), 512, false);
   label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots');
   label.syncTransforms();
-  boneLabel = new LabelMap(boneEntriesForPod(pod), 1024);
+  boneLabel = new LabelMap(boneEntriesForPod(pod), 512, true);
   boneLabel.syncTransforms();
   sim = new USSim(pod.tissueTex, label, boneLabel);
   display = new USDisplay(sim);
@@ -547,7 +558,10 @@ async function boot() {
   }
   $('loading').style.display = 'none';
   window.addEventListener('resize', () => { renderer.setSize(window.innerWidth, window.innerHeight, false); layoutUS(); dirty3D = dirtyUS = true; });
+  controls.addEventListener('start', () => { orbitActive = true; });
+  controls.addEventListener('end', () => { orbitActive = false; });
   controls.addEventListener('change', () => { dirty3D = true; });
+  markShadowDirty();
 
   initOfflineSupport();
 
@@ -562,7 +576,16 @@ async function boot() {
     setMode: (m: number) => {
       display.mode = m;
       document.querySelectorAll('#modes button').forEach((b, i) => b.classList.toggle('on', i === m));
-      dirtyUS = true; dirtySim = true;
+      if (frame) {
+        display.renderPlane(renderer, rtPlane);
+        if (showLabels) {
+          computeLabels();
+          if (window.__SP_STATE) window.__SP_STATE.labels = labels;
+        }
+        dirtyUS = true; dirty3D = true;
+      } else {
+        dirtySim = true; dirtyUS = true;
+      }
     },
     setProbeMode: (m: 'orbit' | 'probe') => setProbeMode(m),
     setNeedle: (on: boolean, adv = 95, injMl = 0) => {
@@ -587,6 +610,7 @@ function initOfflineSupport() {
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js').then((reg) => {
+      void reg.update();
       const markReady = () => {
         badge.textContent = '✓ Offline Ready';
         badge.classList.add('ok');
@@ -606,7 +630,7 @@ function initOfflineSupport() {
   }
   // Prefetch the secondary pod quietly after initial interactive frame
   const nextPod: BodyRegionId = activeRegion === 'neck_bp' ? 'hip' : 'neck_bp';
-  setTimeout(() => { void ensurePodLoaded(nextPod); }, 800);
+  setTimeout(() => { void ensurePodLoaded(nextPod); }, 4000);
 }
 
 /* -------------------------------------------------------------------- UI */
@@ -636,7 +660,7 @@ function applyLayers() {
     s.mesh.visible = v;
   }
   applySkinDisplay();
-  dirty3D = true;
+  markShadowDirty();
 }
 
 function seg(host: HTMLElement, items: [string, string][], cur: string, on: (v: string) => void) {
@@ -813,6 +837,7 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
     syncPodLaterality(pod, activeSide);
     for (const [rid, p] of pods) p.root.visible = rid === regionId;
     updateShellAppearance();
+    markShadowDirty();
     if (wasOverview || presetToApply) {
       await applyPreset(presetToApply ?? PRESETS.find((x) => x.region === regionId)!);
     }
@@ -837,11 +862,13 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
     skin = pod.skin;
     const [ox, oy, oz] = REGION_DEFS[regionId].podWorldOffset;
     pose.setPodCenter(new THREE.Vector3((activeSide === 'left' ? -1 : 1) * ox, oy, oz));
+    pose.setSideSign(activeSide);
 
     dissect = 0;
     LAYERS = REGION_DEFS[regionId].layerDefs.map((d) => ({ ...d }));
     DISSECT_HIDE = REGION_DEFS[regionId].dissectHide;
     rebuildLayerControls();
+    setPodCutSide(anatomy.structures, cutOn);
     applyLayers();
 
     label.setEntries(labelEntriesForPod(pod));
@@ -876,7 +903,7 @@ function enterWholeBodyOverview() {
   controls.target.set(WHOLE_BODY_CAM.target[0] * s, WHOLE_BODY_CAM.target[1], WHOLE_BODY_CAM.target[2]);
   controls.update();
   camAuto = false;
-  dirty3D = true;
+  markShadowDirty();
   dirtySim = true;
 }
 
@@ -887,8 +914,10 @@ async function setLaterality(side: BodyLaterality): Promise<void> {
   for (const p of pods.values()) syncPodLaterality(p, side);
   const [ox, oy, oz] = REGION_DEFS[activeRegion].podWorldOffset;
   pose.setPodCenter(new THREE.Vector3((side === 'left' ? -1 : 1) * ox, oy, oz));
+  pose.setSideSign(side);
   label.syncTransforms();
   boneLabel.syncTransforms();
+  markShadowDirty();
 
   if (wholeBodyOverview) {
     enterWholeBodyOverview();
@@ -941,7 +970,17 @@ function buildUI() {
 
   seg($('viewMode'), [['orbit', '🔄 Orbit'], ['probe', '✋ Move Probe']], probeMode, (v) => setProbeMode(v as 'orbit' | 'probe'));
   seg($('modes'), [['0', 'SONO'], ['1', 'ANATOMY'], ['2', 'OVERLAY'], ['3', 'SPLIT']], '0', (v) => {
-    display.mode = Number(v); dirtyUS = true; dirtySim = true;
+    display.mode = Number(v);
+    if (frame) {
+      display.renderPlane(renderer, rtPlane);
+      if (showLabels) {
+        computeLabels();
+        if (window.__SP_STATE) window.__SP_STATE.labels = labels;
+      }
+      dirtyUS = true; dirty3D = true;
+    } else {
+      dirtySim = true; dirtyUS = true;
+    }
   });
   seg($('probeKind'), [['convex', 'Curvilinear 2–5'], ['linear', 'Linear 6–13'], ['hockey', 'Hockey 13 MHz']], ui.kind, (v) => {
     ui.kind = v as ProbeKind;
@@ -1019,7 +1058,8 @@ function buildUI() {
   cutEl.onchange = () => {
     cutOn = cutEl.checked;
     cutEl.closest('.tool-pill')?.classList.toggle('on', cutOn);
-    dirty3D = true;
+    if (anatomy) setPodCutSide(anatomy.structures, cutOn);
+    markShadowDirty();
   };
   const showPlaneEl = $('showPlane') as HTMLInputElement;
   showPlaneEl.closest('.tool-pill')?.classList.toggle('on', showPlaneEl.checked);
@@ -1457,49 +1497,80 @@ function planeFromBeam(p: ProbeSpec, s: number, r: number): [number, number] {
   return [(s - 0.5) * p.width, r];
 }
 
-function runSim() {
+function runSim(sliceChanged = true) {
   if (frozen) {
     dirtySim = false;
+    dirtyAnim = false;
     dirtyUS = true;
     return;
   }
-  if (skin) skin.visible = true;
-  frame = pose.frame(skin, sim.planeExtents());
-  applySkinDisplay();
-  placeProbe(probeHolder, frame);
-  if (camAuto) { autoCamera(frame); camAuto = false; }
-  syncNeedle();
-  scene.updateMatrixWorld(true);
-  label.render(renderer, frame);
-  boneLabel.render(renderer, frame);
+  if (sliceChanged || !frame) {
+    if (skin) skin.visible = true;
+    frame = pose.frame(skin, sim.planeExtents());
+    applySkinDisplay();
+    placeProbe(probeHolder, frame);
+    if (camAuto) { autoCamera(frame); camAuto = false; }
+    syncNeedle();
+    scene.updateMatrixWorld(true);
+    label.render(renderer, frame);
+    boneLabel.render(renderer, frame);
+  }
   sim.run(renderer, frame, performance.now() / 1000);
   display.renderPlane(renderer, rtPlane);
-  // 3D scan-plane quad
-  const r = display.planeRect();
-  const w = r.uMax - r.uMin, h = r.vBot - r.vTop;
-  const c = frame.origin.clone().addScaledVector(frame.lat, (r.uMin + r.uMax) / 2).addScaledVector(frame.depth, (r.vTop + r.vBot) / 2);
-  const m = new THREE.Matrix4().makeBasis(frame.lat, frame.depth.clone().negate(), frame.elev).setPosition(c);
-  m.multiply(new THREE.Matrix4().makeScale(w, h, 1));
-  planeMesh.matrix.copy(m); planeMesh.matrixWorldNeedsUpdate = true;
-  // sector outline
-  const pts: THREE.Vector3[] = [];
-  const toW = (u: number, v: number) => frame!.origin.clone().addScaledVector(frame!.lat, u).addScaledVector(frame!.depth, v);
-  const N = 48;
-  for (let i = 0; i <= N; i++) { const [u, v] = planeFromBeam(sim.probe, i / N, 0); pts.push(toW(u, v)); }
-  for (let i = N; i >= 0; i--) { const [u, v] = planeFromBeam(sim.probe, i / N, sim.probe.depth); pts.push(toW(u, v)); }
-  outline.geometry.dispose();
-  outline.geometry = new THREE.BufferGeometry().setFromPoints(pts);
-  if (showLabels) computeLabels();
-  else labels = [];
-  dirtySim = false; dirtyUS = true; dirty3D = true;
-  window.__SP_STATE = {
-    region: activeRegion,
-    side: activeSide,
-    wholeBody: wholeBodyOverview,
-    presetId: preset.id,
-    frame: { o: frame.origin.toArray(), l: frame.lat.toArray(), d: frame.depth.toArray(), e: frame.elev.toArray() },
-    labels,
-  };
+  if (sliceChanged) {
+    // 3D scan-plane quad
+    const r = display.planeRect();
+    const w = r.uMax - r.uMin, h = r.vBot - r.vTop;
+    const c = frame.origin.clone().addScaledVector(frame.lat, (r.uMin + r.uMax) / 2).addScaledVector(frame.depth, (r.vTop + r.vBot) / 2);
+    const m = new THREE.Matrix4().makeBasis(frame.lat, frame.depth.clone().negate(), frame.elev).setPosition(c);
+    m.multiply(new THREE.Matrix4().makeScale(w, h, 1));
+    planeMesh.matrix.copy(m); planeMesh.matrixWorldNeedsUpdate = true;
+    // sector outline
+    const pts: THREE.Vector3[] = [];
+    const toW = (u: number, v: number) => frame!.origin.clone().addScaledVector(frame!.lat, u).addScaledVector(frame!.depth, v);
+    const N = 48;
+    for (let i = 0; i <= N; i++) { const [u, v] = planeFromBeam(sim.probe, i / N, 0); pts.push(toW(u, v)); }
+    for (let i = N; i >= 0; i--) { const [u, v] = planeFromBeam(sim.probe, i / N, sim.probe.depth); pts.push(toW(u, v)); }
+    outline.geometry.dispose();
+    outline.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+
+    if (showLabels) {
+      const now = performance.now();
+      const continuous = draggingProbe || sweepPlaying || (phoneTracker?.isTracking() ?? false);
+      if (!continuous || now - lastLabelReadMs >= 90) {
+        if (labelTimer !== null) { clearTimeout(labelTimer); labelTimer = null; }
+        computeLabels();
+        lastLabelReadMs = now;
+      } else if (labelTimer === null) {
+        labelTimer = window.setTimeout(() => {
+          labelTimer = null;
+          if (showLabels && frame) {
+            computeLabels();
+            lastLabelReadMs = performance.now();
+            dirtyUS = true;
+          }
+        }, 95);
+      }
+    } else {
+      labels = [];
+    }
+    dirty3D = true;
+  } else if (planeMesh.visible) {
+    dirty3D = true;
+  }
+  dirtySim = false;
+  dirtyAnim = false;
+  dirtyUS = true;
+  if (sliceChanged) {
+    window.__SP_STATE = {
+      region: activeRegion,
+      side: activeSide,
+      wholeBody: wholeBodyOverview,
+      presetId: preset.id,
+      frame: { o: frame.origin.toArray(), l: frame.lat.toArray(), d: frame.depth.toArray(), e: frame.elev.toArray() },
+      labels,
+    };
+  }
 }
 
 function computeLabels() {
@@ -1618,7 +1689,7 @@ function computeLabels() {
 /* ------------------------------------------------- calibration statistics */
 (window as any).__spStats = () => {
   const env = new Uint16Array(NL * NS * 4);
-  const fullInfo = new Float32Array(NL * NS * 4);
+  const fullInfo = new Uint16Array(NL * NS * 4);
   renderer.readRenderTargetPixels(sim.rtEnv, 0, 0, NL, NS, env);
   renderer.readRenderTargetPixels(sim.rtScat, 0, 0, NL, NS, fullInfo, undefined, 1);
   const p = sim.probe, groups = new Map<string, number[]>();
@@ -1630,8 +1701,9 @@ function computeLabels() {
       const e = THREE.DataUtils.fromHalfFloat(env[o]) * tgc;
       const db = 20 * Math.log10(Math.max(e, 1e-7)) + display.gain;
       const g = Math.pow(Math.min(1, Math.max(0, (db + display.dr) / display.dr)), 1.42);
-      const id = Math.round(fullInfo[o]);
-      const key = id === 0 ? 'fat(bg)' : structs[id - 1].category + (fullInfo[o + 1] > 0.55 ? '+tendon' : '');
+      const id = Math.round(THREE.DataUtils.fromHalfFloat(fullInfo[o]));
+      const ten = THREE.DataUtils.fromHalfFloat(fullInfo[o + 1]);
+      const key = id === 0 ? 'fat(bg)' : structs[id - 1].category + (ten > 0.55 ? '+tendon' : '');
       (groups.get(key) ?? groups.set(key, []).get(key)!).push(g);
     }
   }
@@ -1776,18 +1848,26 @@ function loop() {
   if (
     !frozen &&
     !wholeBodyOverview &&
+    !orbitActive &&
+    !draggingProbe &&
     activeRegion === 'neck_bp' &&
     (preset.id === 'scb' || preset.id === 'ccb') &&
     simMs > 0 &&
     simMs < 60 &&
-    now - lastLungAnimMs > Math.max(90, simMs * 4)
+    now - lastLungAnimMs > Math.max(220, simMs * 5)
   ) {
     lastLungAnimMs = now;
-    dirtySim = true;
+    dirtyAnim = true;
   }
   controls.update();
   const t0 = performance.now();
-  if (dirtySim) { runSim(); (window as any).__SP_T_SIM = performance.now() - t0; }
+  if (dirtySim) {
+    runSim(true);
+    (window as any).__SP_T_SIM = performance.now() - t0;
+  } else if (dirtyAnim && frame) {
+    runSim(false);
+    (window as any).__SP_T_SIM = performance.now() - t0;
+  }
   if (!dirty3D && !dirtyUS) return;
   const t1 = performance.now();
   const full = { w: window.innerWidth, h: window.innerHeight };
@@ -1805,13 +1885,11 @@ function loop() {
   renderer.setScissor(r3.x, r3.y, r3.w, r3.h);
   renderer.setScissorTest(true);
   renderer.render(scene, camera);
-  // US
+  // US (cached offscreen rtCache when only 3D camera orbits)
   const ru = rectOf($('viewUS'));
-  renderer.setViewport(ru.x, ru.y, ru.w, ru.h);
-  renderer.setScissor(ru.x, ru.y, ru.w, ru.h);
-  display.render(renderer, null, ru.w, ru.h, DPR);
-  renderer.setScissorTest(false);
-  drawHUD();
+  const needUSRedraw = dirtyUS;
+  display.renderCached(renderer, ru, DPR, needUSRedraw);
+  if (needUSRedraw) drawHUD();
   dirty3D = dirtyUS = false;
   (window as any).__SP_T_FRAME = performance.now() - t1;
   (window as any).__SP_FRAMES = ((window as any).__SP_FRAMES ?? 0) + 1;

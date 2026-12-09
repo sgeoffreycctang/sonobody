@@ -763,7 +763,8 @@ export class HostPhoneTracker {
   private roiCanvas: HTMLCanvasElement;
   private roiCtx: CanvasRenderingContext2D;
 
-  private btnMode!: HTMLButtonElement;
+  private btnModeBody!: HTMLButtonElement;
+  private btnModeDesk!: HTMLButtonElement;
   private btnCam!: HTMLButtonElement;
   private btnDemo!: HTMLButtonElement;
   private btnLockSkel!: HTMLButtonElement;
@@ -975,7 +976,10 @@ export class HostPhoneTracker {
           <span class="pp-room">ROOM ${this.room}</span>
         </div>
         <div class="pp-head-tools">
-          <button id="ppModeBtn" class="chip on" title="Switch between scanning on your own body and flat desk mode">🧍 Body Self-Scan</button>
+          <div id="ppModeSeg" class="pp-mode-seg" role="group" aria-label="Tracking Mode">
+            <button id="ppModeBodyBtn" type="button" class="chip on" title="Track your own upper body or hip on webcam">🧍 Body Scan</button>
+            <button id="ppModeDeskBtn" type="button" class="chip" title="Track dual ArUco markers flat above a desk">🖥 Desk</button>
+          </div>
           <button id="ppClose" class="pp-x" title="Switch to Controls tab">✕</button>
         </div>
       </div>
@@ -1023,7 +1027,8 @@ export class HostPhoneTracker {
         </div>
       </div>
     `;
-    this.btnMode = this.drawer.querySelector('#ppModeBtn') as HTMLButtonElement;
+    this.btnModeBody = this.drawer.querySelector('#ppModeBodyBtn') as HTMLButtonElement;
+    this.btnModeDesk = this.drawer.querySelector('#ppModeDeskBtn') as HTMLButtonElement;
     this.btnCam = this.drawer.querySelector('#ppCamBtn') as HTMLButtonElement;
     this.btnDemo = this.drawer.querySelector('#ppDemoBtn') as HTMLButtonElement;
     this.btnLockSkel = this.drawer.querySelector('#ppLockSkelBtn') as HTMLButtonElement;
@@ -1066,8 +1071,8 @@ export class HostPhoneTracker {
 
   private updateModeUI(): void {
     const isBody = this.scanMode === 'body';
-    this.btnMode.textContent = isBody ? '🧍 Body Self-Scan' : '🖥 Desk Marker';
-    this.btnMode.classList.toggle('on', isBody);
+    this.btnModeBody.classList.toggle('on', isBody);
+    this.btnModeDesk.classList.toggle('on', !isBody);
     if (!this.tracking) {
       this.btnCam.textContent = isBody ? '📷 Start Body Cam' : '📷 Start Webcam';
       this.btnDemo.textContent = isBody ? '🧪 Demo Body' : '🧪 Demo Phone';
@@ -1082,9 +1087,8 @@ export class HostPhoneTracker {
     this.drawer.addEventListener('wheel', (e) => e.stopPropagation());
 
     (this.drawer.querySelector('#ppClose') as HTMLButtonElement).onclick = () => this.setOpen(false);
-    this.btnMode.onclick = () => {
-      this.setScanMode(this.scanMode === 'body' ? 'desk' : 'body');
-    };
+    this.btnModeBody.onclick = () => this.setScanMode('body');
+    this.btnModeDesk.onclick = () => this.setScanMode('desk');
     this.btnCam.onclick = () => {
       if (this.tracking && !this.demoMode) this.stopTracking();
       else void this.startWebcam();
@@ -1729,13 +1733,26 @@ export class HostPhoneTracker {
     return this.tracking;
   }
 
-  private raycastSkin(origin: THREE.Vector3, dir: THREE.Vector3): THREE.Intersection | null {
+  private raycastSkin(origin: THREE.Vector3, dir: THREE.Vector3, preferDist?: number): THREE.Intersection | null {
     const prevVis = this.cb.skin.visible;
     this.cb.skin.visible = true;
     this.ray.set(origin, dir);
     const hits = this.ray.intersectObject(this.cb.skin, true);
     this.cb.skin.visible = prevVis;
-    return hits.length ? hits[0] : null;
+    if (!hits.length) return null;
+    if (preferDist !== undefined && hits.length > 1) {
+      let best = hits[0];
+      let bestDiff = Math.abs(best.distance - preferDist);
+      for (let i = 1; i < hits.length; i++) {
+        const diff = Math.abs(hits[i].distance - preferDist);
+        if (diff < bestDiff) {
+          best = hits[i];
+          bestDiff = diff;
+        }
+      }
+      return best;
+    }
+    return hits[0];
   }
 
   /** Re-anchor optical zero to the newly selected anatomical preset without losing IMU tare. */
@@ -1804,17 +1821,9 @@ export class HostPhoneTracker {
   }
 
   private captureCurrentSurfaceAsTare(): void {
-    const { pose } = this.cb;
-    const beam = pose.beam.clone().normalize();
-    const start = pose.anchor.clone().addScaledVector(beam, -0.14);
-    const hit = this.raycastSkin(start, beam);
-    if (hit) {
-      this.tareSurface.copy(hit.point);
-      this.tareNormal.copy(smoothSkinNormal(hit, beam));
-    } else {
-      this.tareSurface.copy(pose.anchor).addScaledVector(beam, -0.04);
-      this.tareNormal.copy(beam).negate();
-    }
+    const surf = this.cb.pose.resolveAnchorSurface(this.cb.skin);
+    this.tareSurface.copy(surf.point);
+    this.tareNormal.copy(surf.normal);
     this.currentSurface.copy(this.tareSurface);
     this.currentNormal.copy(this.tareNormal);
     this.hasTareSurface = true;
@@ -1884,8 +1893,13 @@ export class HostPhoneTracker {
     this.fTilt.reset(0, nowSec);
     this.fRock.reset(0, nowSec);
 
-    if (this.scanMode === 'body') {
+    if (this.scanMode === 'body' && this.hasGoalSurface) {
       this.cb.pose.setBodySurfacePose(this.tareSurface, this.tareNormal, 0, 0, 0, undefined, false);
+    } else if (this.scanMode === 'body') {
+      this.cb.pose.rotate = 0;
+      this.cb.pose.tilt = 0;
+      this.cb.pose.rock = 0;
+      this.cb.pose.apply();
     } else {
       this.cb.pose.rotate = 0;
       this.cb.pose.tilt = 0;
@@ -2081,7 +2095,7 @@ export class HostPhoneTracker {
         )
       : Infinity;
     if (angMoved > 0.14) {
-      if (this.scanMode === 'body' && this.currentNormal.lengthSq() > 0.5) {
+      if (this.scanMode === 'body' && this.hasGoalSurface && this.currentNormal.lengthSq() > 0.5) {
         this.cb.pose.setBodySurfacePose(this.currentSurface, this.currentNormal, r, tl, rk, undefined, false);
       } else {
         this.cb.pose.rotate = r;
@@ -2661,7 +2675,7 @@ export class HostPhoneTracker {
     const baseLat = new THREE.Vector3().crossVectors(baseBeam, new THREE.Vector3(0, 1, 0));
     if (baseLat.lengthSq() < 1e-4) baseLat.set(1, 0, 0);
     baseLat.normalize();
-    if (baseBeam.z > 0.25 && baseLat.x < 0) baseLat.negate();
+    if ((baseBeam.z < -0.15 || baseBeam.z > 0.25) && baseLat.x * sign < 0) baseLat.negate();
     const baseElev = new THREE.Vector3().crossVectors(baseLat, baseBeam).normalize();
 
     const latTang = latModel.clone().addScaledVector(baseBeam, -latModel.dot(baseBeam));
@@ -2982,10 +2996,10 @@ export class HostPhoneTracker {
             .addScaledVector(new THREE.Vector3(0, 1, 0), dVert);
           const rayOrigin = cand.clone().addScaledVector(this.tareNormal, 0.22);
           const rayDir = this.tareNormal.clone().negate();
-          let hit = this.raycastSkin(rayOrigin, rayDir);
+          let hit = this.raycastSkin(rayOrigin, rayDir, 0.22);
           if (!hit) {
             const coreDir = new THREE.Vector3(-0.008, cand.y, -0.010).sub(rayOrigin).normalize();
-            hit = this.raycastSkin(rayOrigin, coreDir);
+            hit = this.raycastSkin(rayOrigin, coreDir, 0.22);
           }
           if (hit) {
             const hitPt = hit.point;
@@ -3065,6 +3079,15 @@ export class HostPhoneTracker {
 
     const optPose = estimatePhonePose(markers, srcW, srcH);
     if (!optPose) {
+      if (markers.length === 0) {
+        this.pCtx.fillStyle = 'rgba(9,13,18,0.80)';
+        this.pCtx.fillRect(0, this.preview.height - 22, this.preview.width, 22);
+        this.pCtx.fillStyle = '#ffd07a';
+        this.pCtx.font = '700 10.5px Inter, system-ui, sans-serif';
+        this.pCtx.textAlign = 'center';
+        this.pCtx.fillText('Desk Marker Mode · Tap "🧍 Body Scan" above to track body', this.preview.width * 0.5, this.preview.height - 8);
+        this.pCtx.textAlign = 'start';
+      }
       this.updateTelemetry(null);
       return null;
     }
@@ -3111,7 +3134,7 @@ export class HostPhoneTracker {
 
     const rayOrigin = cand.clone().addScaledVector(this.tareNormal, 0.16);
     const rayDir = this.tareNormal.clone().negate();
-    const hit = this.raycastSkin(rayOrigin, rayDir);
+    const hit = this.raycastSkin(rayOrigin, rayDir, 0.16);
     if (hit) {
       const hitPt = hit.point;
       const hitN = smoothSkinNormal(hit, rayDir);
@@ -3163,7 +3186,8 @@ export class HostPhoneTracker {
     const posStr = optPose
       ? `(${(optPose.pos[0] * 100).toFixed(1)}, ${(optPose.pos[2] * 100).toFixed(0)}cm)`
       : (this.tracking ? 'searching…' : 'cam off');
-    this.telemetryEl.textContent = `Mk:${mk}/2 · ${modeTag} · R:${p.rotate.toFixed(0)}° T:${p.tilt.toFixed(0)}° Rk:${p.rock.toFixed(0)}° · ${posStr}`;
+    const deskHint = mk === 0 ? ' · Tap 🧍 Body Scan for body tracking' : '';
+    this.telemetryEl.textContent = `Mk:${mk}/2 · ${modeTag} · R:${p.rotate.toFixed(0)}° T:${p.tilt.toFixed(0)}° Rk:${p.rock.toFixed(0)}° · ${posStr}${deskHint}`;
   }
 
   getDebugState() {

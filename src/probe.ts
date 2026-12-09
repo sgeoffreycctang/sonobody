@@ -522,6 +522,7 @@ export class ProbePose {
   lat = new THREE.Vector3(1, 0, 0);
   beam = new THREE.Vector3(0, 0, -1);
   podCenter = new THREE.Vector3(0, 0, 0);
+  private sideSign = 1;
   private base = {
     anchor: new THREE.Vector3(),
     surfacePoint: new THREE.Vector3(),
@@ -534,6 +535,61 @@ export class ProbePose {
 
   setPodCenter(center: THREE.Vector3) {
     this.podCenter.copy(center);
+  }
+
+  setSideSign(side: 'right' | 'left') {
+    this.sideSign = side === 'left' ? -1 : 1;
+  }
+
+  /** Resolve the closest skin entry point and outward normal along the current base beam (prevents far-wall misses). */
+  resolveAnchorSurface(skin: THREE.Object3D | null): { point: THREE.Vector3; normal: THREE.Vector3 } {
+    const usedDir = this.base.beam.clone().normalize();
+    if (this.base.hasSurface) {
+      let normal = usedDir.clone().negate();
+      if (skin) {
+        const rc = new THREE.Raycaster(this.base.surfacePoint.clone().addScaledVector(usedDir, -0.08), usedDir, 0, 0.25);
+        const hits = rc.intersectObject(skin, true);
+        if (hits.length) {
+          let best = hits[0];
+          let bestD = Math.abs(hits[0].distance - 0.08);
+          for (let i = 1; i < hits.length; i++) {
+            const d = Math.abs(hits[i].distance - 0.08);
+            if (d < bestD) { best = hits[i]; bestD = d; }
+          }
+          normal = smoothSkinNormal(best, usedDir);
+        }
+      }
+      return { point: this.base.surfacePoint.clone(), normal };
+    }
+    const p = this.base.anchor.clone();
+    if (skin) {
+      const rayBack = 0.22;
+      const rc = new THREE.Raycaster(p.clone().addScaledVector(usedDir, -rayBack), usedDir, 0, 0.55);
+      const hits = rc.intersectObject(skin, true);
+      if (hits.length) {
+        let best = hits[0];
+        let bestDist = Math.abs(hits[0].distance - rayBack);
+        for (let i = 1; i < hits.length; i++) {
+          const d = Math.abs(hits[i].distance - rayBack);
+          if (d < bestDist) { best = hits[i]; bestDist = d; }
+        }
+        return { point: best.point.clone(), normal: smoothSkinNormal(best, usedDir) };
+      }
+      const outXZ = new THREE.Vector3(p.x - this.podCenter.x, 0, p.z - this.podCenter.z);
+      if (outXZ.lengthSq() > 1e-6) {
+        outXZ.normalize();
+        const inDir = outXZ.clone().negate();
+        const rc2 = new THREE.Raycaster(p.clone().addScaledVector(outXZ, 0.25), inDir, 0, 0.5);
+        const hits2 = rc2.intersectObject(skin, true);
+        if (hits2.length) {
+          return { point: hits2[0].point.clone(), normal: smoothSkinNormal(hits2[0], inDir) };
+        }
+      }
+    }
+    return {
+      point: p.clone().addScaledVector(usedDir, -0.04),
+      normal: usedDir.clone().negate(),
+    };
   }
 
   setBase(anchor: THREE.Vector3, lat: THREE.Vector3, beam: THREE.Vector3, press = 10) {
@@ -597,9 +653,9 @@ export class ProbePose {
   ) {
     const newBeam = outwardNormal.clone().negate().normalize();
     const horiz = new THREE.Vector3().crossVectors(newBeam, new THREE.Vector3(0, 1, 0));
-    if (horiz.lengthSq() < 1e-4) horiz.set(1, 0, 0);
+    if (horiz.lengthSq() < 1e-4) horiz.set(this.sideSign, 0, 0);
     horiz.normalize();
-    if (newBeam.z > 0.25 && horiz.x < 0) horiz.negate();
+    if ((newBeam.z < -0.15 || newBeam.z > 0.25) && horiz.x * this.sideSign < 0) horiz.negate();
     this.base.beam.copy(newBeam);
     this.base.lat.copy(horiz);
     this.base.surfacePoint.copy(point);

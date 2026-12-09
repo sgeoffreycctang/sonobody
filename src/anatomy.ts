@@ -45,16 +45,18 @@ const LOOKS: Record<string, Look> = {
 
 function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMaterial {
   const look = LOOKS[cat] ?? LOOKS.muscle;
+  const isOpaque = (look.opacity ?? 1) >= 1;
   const mat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(look.color), roughness: look.rough, metalness: 0,
     clearcoat: look.clearcoat ?? 0, clearcoatRoughness: 0.35,
     sheen: look.sheen ?? 0, sheenRoughness: 0.6, sheenColor: new THREE.Color('#ffd9d0'),
-    transparent: (look.opacity ?? 1) < 1, opacity: look.opacity ?? 1,
-    depthWrite: (look.opacity ?? 1) >= 1, side: THREE.DoubleSide,
+    transparent: !isOpaque, opacity: look.opacity ?? 1,
+    depthWrite: isOpaque, side: isOpaque ? THREE.FrontSide : THREE.DoubleSide,
     clippingPlanes: clip, clipShadows: true,
     // translucent sheets lie on muscle surfaces: offset toward the camera to avoid depth-fighting blotches
-    polygonOffset: (look.opacity ?? 1) < 1, polygonOffsetFactor: cat === 'fascia' ? -4 : -2, polygonOffsetUnits: cat === 'fascia' ? -1600 : -8,  // fascia sheets interpenetrate muscle by ~1-2 mm
+    polygonOffset: !isOpaque, polygonOffsetFactor: cat === 'fascia' ? -4 : -2, polygonOffsetUnits: cat === 'fascia' ? -1600 : -8,  // fascia sheets interpenetrate muscle by ~1-2 mm
   });
+  (mat as any).userData = { ...(mat as any).userData, isOpaque };
   (mat as any).vertexColors = false;
   const pattern = look.pattern;
   mat.onBeforeCompile = (sh) => {
@@ -184,4 +186,18 @@ export async function loadAnatomy(source: string | ArrayBuffer, structs: Structu
     list.push({ meta: hit.s, mesh: m, index: hit.i + 1 });
   });
   return { root: gltf.scene as THREE.Group, structures: list, materials: mats };
+}
+
+export function setPodCutSide(structures: Structure[], cutOn: boolean) {
+  const seen = new Set<THREE.Material>();
+  for (const s of structures) {
+    const m = s.mesh.material as THREE.MeshPhysicalMaterial;
+    if (!m || seen.has(m)) continue;
+    seen.add(m);
+    const nextSide = (cutOn || !(m as any).userData?.isOpaque) ? THREE.DoubleSide : THREE.FrontSide;
+    if (m.side !== nextSide) {
+      m.side = nextSide;
+      m.needsUpdate = true;
+    }
+  }
 }
