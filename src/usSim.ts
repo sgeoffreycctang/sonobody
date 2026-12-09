@@ -79,21 +79,38 @@ mat3 fibreFrame(vec3 f){
   vec3 a = normalize(cross(f, r)); vec3 b = cross(f, a);
   return mat3(a, b, f);
 }
-// septum strength: 1 at cell walls, 0 inside cells
+float vnoise3s(vec3 p){
+  vec3 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u);
+  float a = hash3(i).x, b = hash3(i + vec3(1,0,0)).x, c = hash3(i + vec3(0,1,0)).x, d = hash3(i + vec3(1,1,0)).x;
+  float e = hash3(i + vec3(0,0,1)).x, g = hash3(i + vec3(1,0,1)).x, h = hash3(i + vec3(0,1,1)).x, k = hash3(i + vec3(1,1,1)).x;
+  return mix(mix(mix(a, b, u.x), mix(c, d, u.x), u.y), mix(mix(e, g, u.x), mix(h, k, u.x), u.y), u.z);
+}
+// 3D organic domain warp bends mathematical Voronoi planes into curved biological fascicle sheaths
+vec3 warp3(vec3 pmm){
+  vec3 q1 = pmm * 0.24;
+  vec3 q2 = pmm * 0.58 + 13.7;
+  vec3 w1 = vec3(vnoise3s(q1), vnoise3s(q1 + 31.7), vnoise3s(q1 + 67.1)) - 0.5;
+  vec3 w2 = vec3(vnoise3s(q2), vnoise3s(q2 + 19.4), vnoise3s(q2 + 43.8)) - 0.5;
+  return pmm + w1 * 2.35 + w2 * 0.82;
+}
+// curved septum strength: 1 at fascicular walls, 0 inside cells
 float septum(vec3 pmm, vec3 f, float cell, float elong, float w){
+  vec3 pw = warp3(pmm);
   mat3 F = fibreFrame(f);
-  vec3 q = vec3(dot(pmm, F[0]), dot(pmm, F[1]), dot(pmm, F[2]) / elong) / cell;
+  vec3 q = vec3(dot(pw, F[0]), dot(pw, F[1]), dot(pw, F[2]) / max(elong, 1.0)) / cell;
   vec3 w2 = worley(q);
   return 1.0 - smoothstep(0.0, w, w2.y - w2.x);
 }
-// irregular septum: only a fraction keep of walls is present, each with random strength
+// discontinuous wavy perimysial septum: curved short fibroadipose arcs & starry-night echoes (never ruler-straight lines)
 float septumR(vec3 pmm, vec3 f, float cell, float elong, float w, float keep){
+  vec3 pw = warp3(pmm);
   mat3 F = fibreFrame(f);
-  vec3 q = vec3(dot(pmm, F[0]), dot(pmm, F[1]), dot(pmm, F[2]) / elong) / cell;
+  vec3 q = vec3(dot(pw, F[0]), dot(pw, F[1]), dot(pw, F[2]) / max(elong, 1.0)) / cell;
   vec3 w2 = worley(q);
   float s = 1.0 - smoothstep(0.0, w, w2.y - w2.x);
-  float k = smoothstep(1.0 - keep, 1.0 - keep + 0.15, w2.z);
-  return s * k * (0.45 + 0.55 * fract(w2.z * 7.31));
+  float k = smoothstep(1.0 - keep, 1.0 - keep + 0.18, w2.z);
+  float brk = smoothstep(0.28, 0.76, vnoise3s(pw * 0.46 + 5.7));
+  return s * k * brk * (0.42 + 0.58 * fract(w2.z * 7.31));
 }
 `;
 
@@ -104,11 +121,13 @@ uniform float uInjOn, uNeedleOn;
 uniform vec2 uInjC, uInjR, uNeedleA, uNeedleB;
 vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
 struct Hit { float id; float tendon; vec3 fib; };
-// bone-only label map: rigid tissue overrides interpenetrating soft-tissue meshes
+// bone-only label map: accept two-sided closed bone unconditionally, or one-sided only within 6 mm of slice plane
 float boneAt(vec2 ta, vec2 tb){
   vec4 c = texture(tC0, ta), d = texture(tD0, tb);
-  if (c.y > 0.5) return c.x;
-  if (d.y > 0.5) return d.x;
+  bool bc = c.y > 0.5, bd = d.y > 0.5;
+  if (bc && bd && abs(c.x - d.x) < 0.5) return c.x;
+  if (bc && (c.y - 1.0) < 0.006) return c.x;
+  if (bd && (d.y - 1.0) < 0.006) return d.x;
   return 0.0;
 }
 Hit resolve(vec2 uv){
@@ -121,15 +140,19 @@ Hit resolve(vec2 uv){
   if (bone > 0.5){ h.id = bone; return h; }
   vec4 a = texture(tA0, ta), b = texture(tB0, tb);
   bool ba = a.y > 0.5, bb = b.y > 0.5;
-  if (ba && bb){
-    if (abs(a.x - b.x) < 0.5){
+  bool same = ba && bb && abs(a.x - b.x) < 0.5;
+  // Two-sided agreement holds at any organ thickness; unmatched one-sided hits must lie within 6 mm of slice plane
+  bool va = ba && (same || (a.y - 1.0) < 0.006);
+  bool vb = bb && (same || (b.y - 1.0) < 0.006);
+  if (va && vb){
+    if (same){
       h.id = a.x; h.tendon = 0.5 * (a.z + b.z);
       vec3 fa = texture(tA1, ta).xyz, fb = texture(tB1, tb).xyz;
       h.fib = normalize(fa + (dot(fa, fb) < 0.0 ? -fb : fb) + 1e-5);
-    } else if (a.w >= b.w){ h.id = a.x; h.tendon = a.z; h.fib = texture(tA1, ta).xyz; }   // w = anatomical rank
+    } else if (a.w >= b.w){ h.id = a.x; h.tendon = a.z; h.fib = texture(tA1, ta).xyz; }
     else { h.id = b.x; h.tendon = b.z; h.fib = texture(tB1, tb).xyz; }
-  } else if (ba){ h.id = a.x; h.tendon = a.z; h.fib = texture(tA1, ta).xyz; }
-  else if (bb){ h.id = b.x; h.tendon = b.z; h.fib = texture(tB1, tb).xyz; }
+  } else if (va){ h.id = a.x; h.tendon = a.z; h.fib = texture(tA1, ta).xyz; }
+  else if (vb){ h.id = b.x; h.tendon = b.z; h.fib = texture(tB1, tb).xyz; }
   return h;
 }
 float idOnly(vec2 uv){
@@ -141,8 +164,11 @@ float idOnly(vec2 uv){
   if (bone > 0.5) return bone;
   vec4 a = texture(tA0, ta), b = texture(tB0, tb);
   bool ba = a.y > 0.5, bb = b.y > 0.5;
-  if (ba && bb) return (abs(a.x - b.x) < 0.5 || a.w >= b.w) ? a.x : b.x;
-  if (ba) return a.x; if (bb) return b.x; return 0.0;
+  bool same = ba && bb && abs(a.x - b.x) < 0.5;
+  bool va = ba && (same || (a.y - 1.0) < 0.006);
+  bool vb = bb && (same || (b.y - 1.0) < 0.006);
+  if (va && vb) return (same || a.w >= b.w) ? a.x : b.x;
+  if (va) return a.x; if (vb) return b.x; return 0.0;
 }
 // muscle -> tendon blend uses the tendon mask; fluid bolus overrides inside ellipsoid
 float impedanceAt(vec2 uv){
@@ -152,7 +178,7 @@ float impedanceAt(vec2 uv){
   }
   Hit h = resolve(uv);
   float z = trow(h.id, 1).y;
-  if (trow(h.id, 0).y == 1.0) z = mix(z, 1.95, smoothstep(0.35, 0.7, h.tendon));
+  if (trow(h.id, 0).y == 1.0) z = mix(z, 1.92, smoothstep(0.35, 0.7, h.tendon));
   return z;
 }
 `;
@@ -186,60 +212,78 @@ void main(){
   vec3 f = normalize(h.fib + 1e-6);
   float perp = 1.0 - abs(dot(beam, f));   // 1 when beam is perpendicular to fibres
 
-  // ---------- microstructure (fixed in body space) ----------
+  // ---------- microstructure (curved organic 3D body space) ----------
   float m = 1.0;
   float tw = (model == 1.0) ? smoothstep(0.35, 0.7, h.tendon) : 0.0;
-  if (model == 0.0){                          // softer subcutaneous lobules + horizontal septa
-    float sp = septumR(local, uL, cell * 1.6, 4.2, 0.030, 0.38);
-    m = 0.30 + 1.05 * sp;
-  } else if (model == 1.0){                   // skeletal muscle: dark fascicles + bright perimysium
-    float s1 = septumR(local, f, cell, elong, 0.05, 0.6);
-    float s2 = septumR(local + 17.0, f, cell * 3.6, elong * 1.4, 0.04, 0.5);
-    float an = mix(0.30, 1.4, perp * perp);
-    m = 0.16 + (1.1 * s1 + 1.7 * s2) * an;
+  if (model == 0.0){                          // loose areolar / adipose tissue (soft curved lobules)
+    float sp = septumR(local, uL, cell * 1.2, 1.7, 0.085, 0.30);
+    m = 0.46 + 0.62 * sp;
+  } else if (model == 1.0){                   // skeletal muscle: dark hypoechoic fascicles + short wavy perimysium
+    float s1 = septumR(local, f, cell, elong, 0.075, 0.44);
+    float s2 = septumR(local + 17.0, f, cell * 2.2, min(elong * 1.1, 4.8), 0.060, 0.34);
+    float punct = smoothstep(0.76, 0.94, vnoise3s(warp3(local) * 0.95));
+    float an = mix(0.32, 1.32, perp * perp);
+    m = 0.24 + (0.85 * s1 + 1.05 * s2 + 0.55 * punct) * an;
     if (tw > 0.0){
-      float sf = septum(local, f, 0.38, 14.0, 0.2);
-      float mt = (0.6 + 1.1 * sf) * mix(0.12, 1.45, pow(perp, 4.0));
-      echo = mix(echo, 1.0, tw); m = mix(m, mt, tw); atten = mix(atten, 1.6, tw);
+      float sf = septum(local, f, 0.42, 9.0, 0.18);
+      float mt = (0.58 + 0.92 * sf) * mix(0.18, 1.35, pow(perp, 3.5));
+      echo = mix(echo, 0.82, tw); m = mix(m, mt, tw); atten = mix(atten, 1.45, tw);
     }
   } else if (model == 2.0){                   // fibrous (tendon / ligament / capsule / fascia / pleura)
-    float sf = septum(local, f, cell, elong, 0.2);
-    m = (0.6 + 1.1 * sf) * mix(0.15, 1.45, pow(perp, 4.0));
-  } else if (model == 3.0){                   // nerve: dark round fascicles inside honeycomb epineurium
+    float sf = septum(local, f, cell, min(elong, 8.0), 0.18);
+    m = (0.55 + 0.85 * sf) * mix(0.22, 1.30, pow(perp, 3.0));
+  } else if (model == 3.0){                   // peripheral nerve: dark fascicles inside honeycomb epineurium
+    vec3 lw = warp3(local);
     mat3 Fn = fibreFrame(f);
-    vec3 qn = vec3(dot(local, Fn[0]), dot(local, Fn[1]), dot(local, Fn[2]) / max(elong, 1.0)) / (cell * 0.85);
+    vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(elong, 1.0)) / (cell * 0.88);
     vec3 w2n = worley(qn);
-    float edge = 1.0 - smoothstep(0.0, 0.16, w2n.y - w2n.x);
-    float rim = smoothstep(0.18, 0.46, w2n.x);
-    m = 0.14 + 0.55 * rim + 1.65 * edge;
+    float edge = 1.0 - smoothstep(0.0, 0.18, w2n.y - w2n.x);
+    float rim = smoothstep(0.22, 0.48, w2n.x);
+    m = 0.16 + 0.45 * rim + 1.35 * edge;
   } else if (model == 7.0){                   // fibrocartilage (labrum)
-    m = 0.75 + 0.5 * septum(local, f, 0.6, 2.0, 0.2);
-  } else if (model == 9.0){                   // lymph node: hypoechoic cortex, echogenic hilum
-    m = 0.8 + 0.6 * septum(local, vec3(0, 1, 0), 0.9, 1.0, 0.15);
+    m = 0.72 + 0.45 * septum(local, f, 0.6, 2.0, 0.2);
+  } else if (model == 9.0){                   // lymph node: hypoechoic outer cortex + subtle central echogenic hilum
+    float dHil = length(local) / 2.8;
+    float hil = exp(-2.0 * dHil * dHil);
+    m = 0.52 + 1.75 * hil * (0.65 + 0.50 * vnoise3s(local * 1.9));
   } else if (model == 10.0){                  // aerated lung: A-line reverberation bands & sliding comet-tail scatter
     float slide = sin(uTime * 1.5) * 2.2;
     vec3 lp = local + uL * slide;
-    float aline = exp(-6.0 * abs(fract(r / 0.0115) - 0.5));
-    float gran = septum(lp, uL, 1.3, 3.0, 0.12);
-    m = 0.28 + 0.85 * gran + 1.35 * aline;
-  } else if (model == 11.0){                  // trachea / airway: reverberant air-mucosal ring
-    float rev = exp(-7.0 * abs(fract(r / 0.0055) - 0.5));
-    m = 0.22 + 1.15 * rev;
-  } else if (model == 12.0){                  // homogeneous fine parenchyma (thyroid gland)
-    m = 0.86 + 0.44 * septum(local, vec3(0, 1, 0), 0.42, 1.2, 0.12);
+    float aline = pow(max(0.0, cos(PI * r / 0.0052)), 10.0);
+    float gran = vnoise3s(lp * 1.4);
+    m = 0.22 + 0.55 * gran + 2.65 * aline;
+  } else if (model == 11.0){                  // trachea / airway: sub-mucosal air reverberation arcs
+    float rev = pow(max(0.0, cos(PI * r / 0.0038)), 8.0);
+    float gran = vnoise3s(local * 1.8);
+    m = 0.20 + 0.45 * gran + 1.65 * rev;
+  } else if (model == 12.0){                  // thyroid gland: homogeneous fine isotropic ground-glass parenchyma
+    float g1 = vnoise3s(local * 2.3);
+    float g2 = vnoise3s(local * 5.1 + 7.4);
+    m = 0.80 + 0.30 * g1 + 0.16 * g2;
+  } else if (model == 13.0){                  // proximal C5-C7 spinal roots & trunks: hypoechoic monofascicular core
+    m = 0.40 + 0.32 * vnoise3s(warp3(local) * 1.45);
   }
-  // dermis under the transducer (skin surface = probe face)
+  // layered epidermis/dermis (0..0.65 mm) + laminar superficial subcutis (0.65..2.0 mm)
   float dist = (uConvex > 0.5) ? r : uv.y;
-  if (dist < uSkinMm * 0.001){ echo = 1.05; m = 0.75 + 0.5 * hash3(pmm * 12.0).x; atten = 1.2; }
+  float dMm = dist * 1000.0;
+  if (dMm < 2.0){
+    float wDerm = 1.0 - smoothstep(0.42, 0.80, dMm);
+    float wSub = (1.0 - wDerm) * (1.0 - smoothstep(1.2, 2.0, dMm));
+    float lam = 0.5 + 0.5 * cos(dMm * 5.2 + 1.8 * vnoise3s(pmm * 0.45));
+    echo = mix(echo, 0.17, wDerm);
+    echo = mix(echo, 0.085 + 0.075 * lam, wSub * 0.75);
+    m = mix(m, 0.82 + 0.34 * vnoise3s(pmm * 2.8), wDerm);
+    atten = mix(atten, 0.88, wDerm);
+  }
   bool inInj = insideInj(uv);
-  if (inInj){ echo = 0.016; m = 1.0; atten = 0.05; model = 8.0; }
+  if (inInj){ echo = 0.001; m = 1.0; atten = 0.05; model = 8.0; }
 
   // ---------- complex scatterer (Rayleigh speckle seed fixed to tissue) ----------
   vec3 hq = hash3(pmm * 25.0);                 // 0.04 mm lattice in body coordinates
   float g = sqrt(-2.0 * log(max(hq.x, 1e-6)));
   vec2 sc = g * vec2(cos(2.0 * PI * hq.y), sin(2.0 * PI * hq.y)) * echo * m;
 
-  // ---------- specular interfaces ----------
+  // ---------- anti-aliased multi-scale specular interfaces ----------
   float dr = uDepth / float(${NS});
   vec2 uvPrev = planeFromBeam(s, max(r - dr, 0.0));
   float z1 = impedanceAt(uv);
@@ -247,17 +291,22 @@ void main(){
   float R = (z1 - z0) / (z1 + z0);
   float ifa = 0.0;
   if (abs(R) > 1e-4){
-    float hstep = 0.00025;
-    vec2 L2 = vec2(1.0, 0.0), D2 = vec2(0.0, 1.0);
-    float gx = impedanceAt(uv + L2 * hstep) - impedanceAt(uv - L2 * hstep);
-    float gy = impedanceAt(uv + D2 * hstep) - impedanceAt(uv - D2 * hstep);
+    float h1 = 0.00022, h2 = 0.00052;
+    float zR1 = impedanceAt(uv + vec2(h1, 0.0)), zL1 = impedanceAt(uv - vec2(h1, 0.0));
+    float zU1 = impedanceAt(uv + vec2(0.0, h1)), zD1 = impedanceAt(uv - vec2(0.0, h1));
+    float zPP = impedanceAt(uv + vec2(h2, h2)),  zNP = impedanceAt(uv + vec2(-h2, h2));
+    float zPN = impedanceAt(uv + vec2(h2, -h2)), zNN = impedanceAt(uv + vec2(-h2, -h2));
+    float gx = (zR1 - zL1) * 1.4 + (zPP + zPN - zNP - zNN) * 0.35;
+    float gy = (zU1 - zD1) * 1.4 + (zPP + zNP - zPN - zNN) * 0.35;
     vec2 n = vec2(gx, gy);
-    float cosI = length(n) > 1e-6 ? abs(dot(normalize(n), b2)) : 1.0;
+    float cosI = length(n) > 1e-6 ? abs(dot(normalize(n), b2)) : 0.35;
     float idPrev = idOnly(uvPrev);
     vec4 ta = trow(h.id, 1), tb = trow(idPrev, 1);
-    float bg = max(ta.z, tb.z), dif = max(ta.w, tb.w);
+    float bg = max(ta.z, tb.z);
+    // Use min diffuse roughness so smooth vessel endothelium drops out on vertical walls instead of forming 360-deg rings
+    float dif = min(ta.w, tb.w);
     float sp = max(trow(h.id, 2).w, trow(idPrev, 2).w);
-    if (inInj || insideInj(uvPrev)){ bg = max(bg, 1.25); dif = max(dif, 0.25); sp = max(sp, 2.0); }
+    if (inInj || insideInj(uvPrev)){ bg = max(bg, 1.25); dif = max(dif, 0.22); sp = max(sp, 2.0); }
     float ang = mix(dif, 1.0, pow(cosI, sp));
     ifa = abs(R) * ang * bg * uIfGain;
     sc += vec2(ifa * (0.85 + 0.3 * hq.z), 0.0);
@@ -362,7 +411,7 @@ void main(){
     a2 += vec2(c.x * h2.x - c.y * h2.y, c.x * h2.y + c.y * h2.x);
     wsum += e * e;
   }
-  float env = 0.5 * (length(a1) + length(a2)) / sqrt(max(wsum, 1e-6));
+  float env = 0.30 * 0.5 * (length(a1) + length(a2)) / sqrt(max(wsum, 1e-6));
   oc = vec4(env, 0.0, 0.0, 1.0);
 }`;
 
@@ -386,7 +435,7 @@ function quadPass(fs: string, uniforms: Record<string, THREE.IUniform>) {
 
 export class USSim {
   probe: ProbeSpec = PROBES.convex;
-  ifGain = 14.0;
+  ifGain = 9.2;
   readonly rtScat: THREE.WebGLRenderTarget;
   readonly rtLabel: THREE.WebGLRenderTarget;
   readonly rtBlock: THREE.WebGLRenderTarget;
@@ -475,14 +524,15 @@ export class USSim {
     c.uLM.value.set(f.uMin, f.uMax, f.vMin, f.vMax);
     this.pScat.mat.uniforms.uIfGain.value = this.ifGain;
     this.pScat.mat.uniforms.uTime.value = timeSec;
-    // PSF from transducer physics: lambda, F-number and focal depth
+    // PSF from transducer physics: lambda, F-number, finite element pitch, and focal depth
     const lam = 1540 / (p.freq * 1e6);
-    const fnum = p.kind === 'convex' ? 2.2 : 2.0;
-    const fwhmFocus = 1.02 * lam * fnum;                  // lateral FWHM at focus
-    this.pLat.mat.uniforms.uSigF.value = fwhmFocus / 2.355;
+    const fnum = p.kind === 'convex' ? 2.2 : 2.1;
+    const fwhmFocus = 1.02 * lam * fnum;                  // diffraction FWHM at focus
+    const sigPitch = p.kind === 'convex' ? 0.00036 : 0.00022; // element pitch & spatial compounding floor
+    this.pLat.mat.uniforms.uSigF.value = Math.max(fwhmFocus / 2.355, sigPitch);
     this.pLat.mat.uniforms.uFocus.value = p.focus;
-    this.pLat.mat.uniforms.uZR.value = (p.kind === 'convex' ? 1.2 : 0.9) * p.focus;  // dynamic receive focus keeps the beam narrow
-    this.pAx.mat.uniforms.uSigZ.value = 0.55 * lam;       // ~2-cycle pulse
+    this.pLat.mat.uniforms.uZR.value = (p.kind === 'convex' ? 1.2 : 0.95) * p.focus;  // dynamic receive focus keeps the beam narrow
+    this.pAx.mat.uniforms.uSigZ.value = 0.52 * lam;       // ~2-cycle broadband pulse
 
     const prev = renderer.getRenderTarget();
     const steps: [ReturnType<typeof quadPass>, THREE.WebGLRenderTarget][] = [

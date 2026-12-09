@@ -51,11 +51,11 @@ float sonoAt(vec3 b, vec2 px){
   float rcm = b.y * uDepth * 100.0;
   env *= pow(10.0, (2.0 * uFreq * uTGC * rcm) / 20.0);      // time-gain compensation
   vec3 h = hash3(vec3(px * 1.0, uSeed));
-  float n = 0.0035 * sqrt(-2.0 * log(max(h.x, 1e-6)));        // electronic noise floor
+  float n = 0.00035 * sqrt(-2.0 * log(max(h.x, 1e-6)));       // electronic noise floor (-69 dB, velvety black lumens)
   env = sqrt(env * env + n * n);
   float db = 20.0 * log(max(env, 1e-7)) / log(10.0) + uGain;
   float g = clamp((db + uDR) / uDR, 0.0, 1.0);
-  return pow(g, 1.45);
+  return pow(g, 1.42);
 }
 
 vec3 anatomyAt(vec3 b, vec2 px){
@@ -69,22 +69,22 @@ vec3 anatomyAt(vec3 b, vec2 px){
   vec3 local = pmm - t3.xyz * 1000.0;
   vec3 col = base;
   if (model == 0.0){
-    float sp = septum(local, vec3(0, 1, 0), 2.6, 1.0, 0.05);
-    col = mix(base, vec3(0.86, 0.74, 0.47), sp * 0.55);
+    float sp = septum(local, vec3(0, 1, 0), 2.4, 1.0, 0.06);
+    col = mix(base, vec3(0.86, 0.74, 0.47), sp * 0.45);
   } else if (model == 1.0){
-    float s1 = septum(local, f, t0.z, t0.w, 0.07);
-    float s2 = septum(local + 17.0, f, t0.z * 2.4, t0.w * 1.4, 0.04);
+    float s1 = septum(local, f, t0.z, t0.w, 0.08);
+    float s2 = septum(local + 17.0, f, t0.z * 2.2, t0.w * 1.2, 0.05);
     col = base * (0.92 + 0.10 * hash3(local * 3.0).x);
-    col = mix(col, vec3(0.86, 0.55, 0.50), s1 * 0.45);
-    col = mix(col, vec3(0.96, 0.88, 0.84), s2 * 0.7);
+    col = mix(col, vec3(0.86, 0.55, 0.50), s1 * 0.42);
+    col = mix(col, vec3(0.96, 0.88, 0.84), s2 * 0.62);
     float tw = smoothstep(0.35, 0.7, tendon);
-    vec3 tc = mix(vec3(0.93, 0.89, 0.80), vec3(0.99, 0.97, 0.92), septum(local, f, 0.38, 14.0, 0.2));
+    vec3 tc = mix(vec3(0.93, 0.89, 0.80), vec3(0.99, 0.97, 0.92), septum(local, f, 0.38, 10.0, 0.2));
     col = mix(col, tc, tw);
   } else if (model == 2.0){
     col = mix(base * 0.94, base * 1.06, septum(local, f, t0.z, t0.w, 0.2));
-  } else if (model == 3.0){
+  } else if (model == 3.0 || model == 13.0){
     float sn = septum(local, f, t0.z, t0.w, 0.12);
-    col = mix(vec3(0.93, 0.70, 0.16), vec3(0.99, 0.93, 0.62), sn);
+    col = mix(vec3(0.93, 0.70, 0.16), vec3(0.99, 0.93, 0.62), model == 13.0 ? 0.35 * sn : sn);
   } else if (model == 4.0){
     col = base * 1.05;
   } else if (model == 5.0){
@@ -104,8 +104,8 @@ vec3 anatomyAt(vec3 b, vec2 px){
   } else if (model == 11.0){
     col = mix(base * 0.85, vec3(0.75, 0.90, 0.98), 0.35);
   } else if (model == 12.0){
-    float par = septum(local, vec3(0, 1, 0), 0.45, 1.1, 0.14);
-    col = mix(base * 0.92, vec3(0.92, 0.58, 0.54), par * 0.45);
+    float par = vnoise3s(local * 1.8);
+    col = mix(base * 0.92, vec3(0.92, 0.58, 0.54), par * 0.42);
   }
   // outlines
   float e = 0.0;
@@ -173,7 +173,7 @@ export class USDisplay {
         ...sim.common,
         tEnv: { value: sim.rtEnv.texture }, tInfo: { value: sim.rtScat.textures[1] }, tFib: { value: sim.rtScat.textures[2] },
         uView: { value: new THREE.Vector4() }, uVTop: { value: 0 }, uMode: { value: 0 },
-        uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uTGC: { value: 0.62 }, uSeed: { value: 1 }, uAlphaOut: { value: 0 },
+        uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uTGC: { value: 0.70 }, uSeed: { value: 1 }, uAlphaOut: { value: 0 },
       },
     });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);

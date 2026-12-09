@@ -72,6 +72,7 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
       { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
       { name: 'Nerves / Plexus', cats: ['nerve'], color: '#efc531', on: true },
+      { name: 'Lymph nodes', cats: ['node'], color: '#c8a3c2', on: true },
       { name: 'Bursae', cats: ['bursa'], color: '#9fd7ee', on: false },
       { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
     ],

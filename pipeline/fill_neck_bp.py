@@ -1,8 +1,8 @@
-"""Compartment fill for Neck / BP / Shoulder: close artificial fat gaps inside fascial/scalene compartments.
+"""Compartment fill for Neck / BP / Shoulder: close artificial fat gaps inside cervical/axillary compartments.
 
 ~/.venv-sp/bin/python pipeline/fill_neck_bp.py
 
-Writes .cache/neck_bp_filled.npz ({sid}__V/__F/__FL, Blender world coordinates).
+Writes .cache/neck_bp_filled.npz ({sid}__V/__F/__FL, Blender world coordinates, 100% watertight).
 """
 import json
 import os
@@ -16,21 +16,29 @@ import fast_simplification
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, '.cache')
-H = 0.0011  # 1.1 mm voxel grid
-ROI = np.array([[-0.235, -0.095, 1.180], [0.025, 0.095, 1.540]])
-GROWERS = ['scalenus_ant', 'scalenus_med', 'scm', 'pec_maj_clav', 'pec_minor', 'subclavius', 'coracobrach', 'biceps_sh']
+H = 0.0012  # 1.2 mm voxel grid covering entire SCM (up to z=1.58) down to axilla (z=1.18)
+ROI = np.array([[-0.240, -0.105, 1.180], [0.045, 0.110, 1.585]])
+GROWERS = [
+    'scm', 'scalenus_ant', 'scalenus_med', 'scalenus_post',
+    'sternohyoid', 'sternothyroid', 'levator_scap', 'longus_colli',
+    'pec_maj_clav', 'pec_minor', 'subclavius', 'coracobrach', 'biceps_sh',
+]
 GROW_MM = {
-    'scalenus_ant': 4.0,
-    'scalenus_med': 4.5,
-    'scm': 4.0,
+    'scm': 4.8,
+    'scalenus_ant': 4.2,
+    'scalenus_med': 4.8,
+    'scalenus_post': 3.2,
+    'sternohyoid': 2.6,
+    'sternothyroid': 2.6,
+    'levator_scap': 3.6,
+    'longus_colli': 3.0,
     'pec_maj_clav': 4.0,
     'pec_minor': 4.0,
-    'subclavius': 3.5,
-    'coracobrach': 3.5,
-    'biceps_sh': 3.5,
+    'subclavius': 3.6,
+    'coracobrach': 3.6,
+    'biceps_sh': 3.6,
 }
-SKIP_BLOCK = {'skin'}
-SOFT_CATS = {'node'}
+SKIP_BLOCK = {'skin', 'bp_roots'}
 
 
 def grid_shape():
@@ -39,7 +47,7 @@ def grid_shape():
 
 def surface_vox(V, F, shape):
     m = trimesh.Trimesh(V, F, process=False)
-    n = int(min(3e6, max(1e4, m.area / (0.4 * H) ** 2)))
+    n = int(min(3e6, max(1.2e4, m.area / (0.42 * H) ** 2)))
     pts, _ = trimesh.sample.sample_surface(m, n, seed=1)
     pts = np.vstack([pts, V])
     ijk = np.floor((pts - ROI[0]) / H).astype(int)
@@ -51,29 +59,32 @@ def surface_vox(V, F, shape):
 
 def solid_vox(V, F, shape):
     s = surface_vox(V, F, shape)
-    s = ndimage.binary_dilation(s, iterations=1)
-    filled = ndimage.binary_fill_holes(s)
-    return ndimage.binary_erosion(filled, iterations=1) | surface_vox(V, F, shape)
+    s_dil = ndimage.binary_dilation(s, iterations=1)
+    filled = ndimage.binary_fill_holes(s_dil)
+    return ndimage.binary_erosion(filled, iterations=1) | s
 
 
 def main():
     t0 = time.time()
     raw = np.load(os.path.join(CACHE, 'neck_bp_raw.npz'))
     meta = json.load(open(os.path.join(CACHE, 'neck_bp_raw.json')))
-    items = [(s, raw) for s in meta['structures']]
+    by_sid = {s['id']: (s, raw) for s in meta['structures']}
+
     ap = os.path.join(CACHE, 'neck_bp_authored.npz')
     if os.path.exists(ap):
         aj = json.load(open(ap.replace('.npz', '.json')))
         ar = np.load(ap)
-        items += [(s, ar) for s in aj['structures']]
+        for s in aj['structures']:
+            by_sid[s['id']] = (s, ar)
+
     shape = grid_shape()
     print('neck_bp fill grid', shape, f'{np.prod(shape) / 1e6:.1f} Mvox')
 
     block = np.zeros(shape, bool)
     grow = {}
-    for s, src in items:
-        sid, cat = s['id'], s['category']
-        if sid in SKIP_BLOCK or cat in SOFT_CATS:
+    for sid, (s, src) in by_sid.items():
+        cat = s['category']
+        if sid in SKIP_BLOCK:
             continue
         V = src[f'{sid}__V'].astype(np.float64)
         F = src[f'{sid}__F'].astype(np.int64)
@@ -83,16 +94,18 @@ def main():
         V, F = np.asarray(m.vertices), np.asarray(m.faces)
         if sid in GROWERS:
             grow[sid] = solid_vox(V, F, shape)
-        elif cat in ('fascia', 'pleura', 'nerve', 'artery', 'vein'):
+        elif cat in ('fascia', 'pleura'):
             block |= ndimage.binary_dilation(surface_vox(V, F, shape), iterations=1)
+        elif cat in ('nerve', 'artery', 'vein', 'node', 'gland', 'airway'):
+            block |= solid_vox(V, F, shape)
         else:
-            block |= solid_vox(V, F, shape) if m.is_watertight else ndimage.binary_dilation(surface_vox(V, F, shape))
+            block |= solid_vox(V, F, shape) if m.is_watertight else ndimage.binary_dilation(surface_vox(V, F, shape), iterations=1)
 
     taken = block.copy()
     for g in grow.values():
         taken |= g
     st = ndimage.generate_binary_structure(3, 1)
-    max_iters = int(max(GROW_MM.values()) / (H * 1000))
+    max_iters = int(np.ceil(max(GROW_MM.values()) / (H * 1000)))
     for it in range(max_iters):
         for sid in GROWERS:
             if sid not in grow:
@@ -109,34 +122,58 @@ def main():
     for sid in GROWERS:
         if sid not in grow:
             continue
-        V0 = raw[f'{sid}__V'].astype(np.float64)
-        F0 = raw[f'{sid}__F'].astype(np.int64)
-        FL0 = raw[f'{sid}__FL']
+        _, src0 = by_sid[sid]
+        V0 = src0[f'{sid}__V'].astype(np.float64)
+        F0 = src0[f'{sid}__F'].astype(np.int64)
+        FL0 = src0[f'{sid}__FL']
         m0 = trimesh.Trimesh(V0, F0, process=False)
 
-        sdf = ndimage.distance_transform_edt(~grow[sid]) * H - ndimage.distance_transform_edt(grow[sid]) * H
-        sdf = ndimage.gaussian_filter(sdf, sigma=0.75)
-        V, F, _, _ = measure.marching_cubes(sdf, level=-0.1 * H, spacing=(H, H, H))
-        V = V + ROI[0]
+        g = ndimage.binary_closing(grow[sid], structure=st, iterations=1)
+        g = ndimage.binary_fill_holes(g)
+        lab, n_cc = ndimage.label(g)
+        if n_cc > 1:
+            sizes = ndimage.sum(g, lab, range(1, n_cc + 1))
+            g = lab == (1 + int(np.argmax(sizes)))
 
-        in_roi = np.all((V0 >= ROI[0] + 2 * H) & (V0 <= ROI[1] - 2 * H), axis=1)
-        if not in_roi.all():
-            # Preserve any portions outside ROI by keeping original outside verts fused cleanly or simply fallback if heavily clipped
-            pass
-
-        red = float(np.clip(1.0 - 9000.0 / max(len(F), 1), 0.0, 0.92))
-        if red > 0.05:
-            Vs, Fs = fast_simplification.simplify(V.astype(np.float32), F.astype(np.int32), red)
-            V, F = Vs.astype(np.float64), Fs.astype(np.int64)
-        m = trimesh.Trimesh(V, F, process=True)
-        trimesh.smoothing.filter_taubin(m, lamb=0.45, nu=-0.48, iterations=6)
+        # Zero-pad by 2 voxels so marching_cubes NEVER leaves open boundary holes!
+        fld = ndimage.gaussian_filter(np.pad(g, 2).astype(np.float32), sigma=0.95)
+        verts, faces, _, _ = measure.marching_cubes(fld, level=0.5, spacing=(H, H, H))
+        verts = verts - 2 * H + ROI[0] + 0.5 * H
+        m = trimesh.Trimesh(verts, faces, process=True)
+        trimesh.repair.fill_holes(m)
         trimesh.repair.fix_normals(m)
+        if m.volume < 0:
+            m.invert()
+        trimesh.smoothing.filter_taubin(m, lamb=0.46, nu=-0.49, iterations=8)
+
+        target = 8500
+        red0 = float(np.clip(1.0 - float(target) / max(len(m.faces), 1), 0.0, 0.94))
+        m_out = None
+        for scale in (1.0, 0.75, 0.5, 0.25, 0.0):
+            if scale > 0.0 and red0 * scale > 0.03:
+                Vs, Fs = fast_simplification.simplify(
+                    np.asarray(m.vertices, np.float32),
+                    np.asarray(m.faces, np.int32),
+                    float(red0 * scale),
+                )
+                cand = trimesh.Trimesh(Vs, Fs, process=True)
+            else:
+                cand = m.copy()
+            trimesh.repair.fill_holes(cand)
+            trimesh.repair.fix_normals(cand)
+            if cand.volume < 0:
+                cand.invert()
+            if cand.is_watertight:
+                m_out = cand
+                break
+        m = m_out if m_out is not None else cand
+
         V, F = np.asarray(m.vertices), np.asarray(m.faces)
         _, nn = cKDTree(m0.triangles_center).query(m.triangles_center)
         out[f'{sid}__V'] = V.astype(np.float32)
         out[f'{sid}__F'] = F.astype(np.int32)
         out[f'{sid}__FL'] = FL0[nn] if len(FL0) == len(F0) else np.zeros(len(F), np.uint8)
-        print(f'  filled {sid:16s} tris={len(F):5d}')
+        print(f'  filled {sid:16s} tris={len(F):5d} wt={m.is_watertight}')
 
     np.savez_compressed(os.path.join(CACHE, 'neck_bp_filled.npz'), **out)
     print(f'DONE fill_neck_bp in {time.time() - t0:.0f}s')

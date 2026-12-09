@@ -50,7 +50,8 @@ layout(location = 0) out vec4 o0;
 layout(location = 1) out vec4 o1;
 void main(){
   if (gl_FrontFacing) discard;          // first hit of this structure is a front face -> outside
-  o0 = vec4(uId, 1.0, vTen, uRank);
+  float zDist = gl_FragCoord.z * 0.45;  // distance (m) from ultrasound slice plane along +-E
+  o0 = vec4(uId, 1.0 + zDist, vTen, uRank);
   float l = length(vFib);
   o1 = vec4(l > 1e-5 ? vFib / l : vec3(0.0, 1.0, 0.0), 1.0);
 }`;

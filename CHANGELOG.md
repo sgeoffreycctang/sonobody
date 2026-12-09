@@ -1,7 +1,37 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v1.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.0.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v1.1.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v1.1.0](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.0) — 2026-12-09 *(Ultrasound Physics & Cervical Sonoanatomy Overhaul)*
+
+### Elimination of Linear/Phantom Artefacts, Clinical Echogenicity Recalibration & 100% Watertight Cervical/Neck 3D Anatomy
+
+Comprehensive acoustic simulation and cervical 3D mesh overhaul validated quantitatively (`__spStats()`) and visually against clinical transverse cervical ultrasound references (`NYSORA` / clinical IJV–CCA–Thyroid–SCM–LN views).
+
+#### Fixed & Improved
+- **Zero Off-Plane Phantom Projections (`src/labelmap.ts`, `src/usSim.ts`, `pipeline/process_neck_bp.py`):**
+  - Encoded out-of-plane ray distance `zDist = gl_FragCoord.z * 0.45` inside `LabelMap` (`o0.y = 1.0 + zDist`) and gated unmatched one-sided back-face hits in `boneAt`, `resolve`, and `idOnly` to `< 6 mm` from the active scan plane — completely eliminating off-plane thoracic `Parietal pleura` bands and open-end `Trachea` polygon silhouettes from projecting onto cervical neck slices.
+  - Enforced **100% closed hole-free watertightness across all 172 non-skin structures** (`non_watertight_non_skin = 0`) in [`public/models/neck_bp_v1.glb`](public/models/neck_bp_v1.glb) (`173` structures, `1.03M` triangles, `4.8 MB`, keeping complete whole-body offline `sonobody.html` compact at `14.44 MB`), replacing Blender `SOLIDIFY` self-intersecting creases on cervical fasciae with clean non-self-intersecting SDF shells (`~1.0 mm` thin for `inv_cerv_fascia` and `clavipect_fascia`) and subdividing `C1–T4` vertebrae so transverse processes render as smooth curved cortical arcs instead of flat polygon facets.
+- **Elimination of Linear Voronoi Grid Lines & 360° Specular Vessel Rings (`src/usSim.ts`):**
+  - Replaced unwarped 3D Euclidean Voronoi plane bisectors (`F2 - F1 = 0`, which slice into 2–4 cm ruler-straight white lines) with 3D multi-frequency organic domain warping (`vnoise3s`, `warp3`) and broken wavy perimysial `septumR` modulation across skeletal muscle and areolar connective tissue.
+  - Replaced `dif = max(ta.w, tb.w)` with `dif = min(ta.w, tb.w)` alongside an 8-tap multi-scale Sobel impedance normal estimator so smooth arterial/venous endothelium exhibits realistic lateral wall dropout instead of 360° white cartoon rings.
+  - Added element-pitch-aware lateral PSF floors (`0.22 mm` linear/hockey, `0.36 mm` convex) for horizontally coherent B-mode speckle and replaced the `0–1.6 mm` solid white top bar with a 2-layer non-clipped epidermis/dermis + laminar subcutis profile.
+- **Complete Cervical & Interscalene 3D Sonoanatomy (`pipeline/catalog_neck_bp.py`, `author_neck_bp.py`, `fill_neck_bp.py`, `src/probe.ts`, `src/regions.ts`):**
+  - **Paratracheal Thyroid Lobes & Tracheal Isthmus (`thyroid_gland`):** Sculpted full C5–C7 paratracheal lobes + anterior tracheal-ring-2–4 isthmus abutting the medial carotid sheath with `0.8 mm` SDF clearance around a closed D-shaped `trachea`.
+  - **Elliptical Anterolateral `IJV` & Jugular Chain Lymph Nodes (`ln_ijv`, `Lymph nodes` layer):** Sculpted compressible oval/teardrop `IJV` anterolateral to round `CCA` beneath `SCM`, plus 8 cervical/supraclavicular/axillary lymph node structures (`Cervical LN`, `Jugular LN`, `Supraclav. LN`, `Axillary LN`) with hypoechoic cortex and subtle central echogenic hilum.
+  - **True Short-Axis "Traffic-Light" `ISB` & Panoramic `L12-5` Sweep (`src/probe.ts`):** Oriented the `ISB` target plane orthogonal to the descending C5–C7 root axis (producing three round hypoechoic C5/C6/C7 root circles stacked between Anterior and Middle scalene beneath thin Prevertebral fascia strictly posterior to the carotid sheath), while Step 1 (`t = 0.0`) frames a pure horizontal transverse C6 cervical view (`SCM`, oval `IJV`, `Cervical LN`, `CCA`, `Thyroid gland`, `Sternohyoid`, `Trachea`). Refined `SCB` to expose both the 1st-rib corner pocket and unshadowed shimmering `Parietal pleura` + `Lung (A-lines)`.
+  - **Z-Anatomy Tendon Over-Tag Capping (`NECK_TENDON_CAP`):** Eliminated false mid-belly white tendon patches inside `SCM` and cervical strap/scalene muscles.
+- **Clinical Echogenicity & RF Envelope Calibration (`src/tissues.ts`, `src/usSim.ts`, `src/display.ts`):**
+  - Normalized RF pulse-energy envelope (`0.30×`), lowered display electronic noise floor from `-49 dB` to `-69 dB` (`0.00035`), raised `uTGC` to `0.70`, added `MODEL.ROOT = 13` for oligofascicular proximal spinal roots/trunks, and calibrated tissue backscatter to clinical grayscale targets:
+    - **Vessels (`IJV`, `CCA`):** `mean = 0.02–0.03, p50 = 0.00` (velvety black anechoic lumen + posterior acoustic enhancement)
+    - **Proximal `C5–C7` Roots:** `p50 = 0.07` hypoechoic core + `p95 = 0.45` thin epineurial rim
+    - **Cervical Lymph Nodes (`LN`):** `mean = 0.14` hypoechoic cortex + subtle hilar echo
+    - **Skeletal Muscle (`SCM`, Scalenes):** `mean = 0.16, p50 = 0.16` dark fascicles + `p95 = 0.36` wavy perimysium
+    - **Thyroid Parenchyma (`GLAND`):** `mean = 0.30, p50 = 0.31` homogeneous fine ground-glass (distinctly brighter than `SCM`, darker than specular fascia)
+    - **Fascia / Carotid Sheath / Tracheal Ring / Bone Cortex:** `mean = 0.33, p95 = 0.56–0.87` angle-dependent specular reflections.
 
 ---
 

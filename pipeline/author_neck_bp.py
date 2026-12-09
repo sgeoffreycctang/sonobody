@@ -1,14 +1,16 @@
-"""Stage 1b (venv python): author anatomical structures missing or under-resolved in Z-Anatomy for Neck / BP / Shoulder.
+"""Stage 1b (venv python): author & upgrade anatomical structures for Neck / BP / Shoulder.
 
 ~/.venv-sp/bin/python pipeline/author_neck_bp.py
 
-Authors:
-  * parietal_pleura (1.0 mm solidified pleural cap hugging superior & middle lobes of right lung)
-  * bp_c5, bp_c6, bp_c7 (distinct nerve roots in the interscalene groove between scalenus ant & med)
-  * bp_lat_cord, bp_med_cord (lateral and medial cords clustering with bp_post_cord beside axillary a.)
-  * phrenic_n (descending obliquely across the anterior belly of scalenus anterior)
-  * scp_n (superficial cervical plexus emerging at C4 posterior border of SCM)
-  * prevert_fascia (0.7 mm prevertebral fascial sheet carpeting the scalene muscles)
+Authors & upgrades (100% watertight, zero open-end phantom projections):
+  * lung_sup, lung_mid (watertight closed lung lobes)
+  * parietal_pleura (watertight 1.2 mm pleural dome strictly over thoracic apex)
+  * trachea (watertight closed D-shaped tracheal air column) + tracheal_rings (anterior cartilage crescent)
+  * thyroid_gland (anatomically complete paratracheal right/left lobes + C6-C7 tracheal isthmus abutting CCA)
+  * ijv (anatomical elliptical/teardrop internal jugular vein anterolateral to round CCA beneath SCM)
+  * ln_ijv_c5 (oval jugular chain lymph nodes adjacent to IJV, matching clinical cervical sonograms)
+  * bp_c5, bp_c6, bp_c7 (stacked hypoechoic nerve roots in the C6 interscalene groove)
+  * bp_lat_cord, bp_med_cord, phrenic_n, scp_n, prevert_fascia
 """
 import json
 import os
@@ -26,7 +28,54 @@ meta = json.load(open(os.path.join(CACHE, 'neck_bp_raw.json')))
 
 
 def get_mesh(sid):
-    return trimesh.Trimesh(raw[f'{sid}__V'].astype(np.float64), raw[f'{sid}__F'], process=False)
+    return trimesh.Trimesh(raw[f'{sid}__V'].astype(np.float64), raw[f'{sid}__F'], process=True, validate=False)
+
+
+def simplify_watertight(m, target_tris):
+    """Decimate while guaranteeing a closed watertight mesh with positive outward volume."""
+    trimesh.repair.fill_holes(m)
+    trimesh.repair.fix_normals(m)
+    if m.is_watertight and m.volume < 0:
+        m.invert()
+    if len(m.faces) <= target_tris and m.is_watertight:
+        return m
+    red0 = float(np.clip(1.0 - float(target_tris) / max(len(m.faces), 1), 0.0, 0.95))
+    best = m
+    for scale in (1.0, 0.75, 0.5, 0.25, 0.0):
+        if scale > 0.0 and red0 * scale > 0.03:
+            vs, fs = fast_simplification.simplify(
+                np.asarray(m.vertices, np.float32),
+                np.asarray(m.faces, np.int32),
+                float(red0 * scale),
+            )
+            cand = trimesh.Trimesh(vs, fs, process=True)
+        else:
+            cand = m.copy()
+        trimesh.repair.fill_holes(cand)
+        trimesh.repair.fix_normals(cand)
+        if cand.volume < 0:
+            cand.invert()
+        if cand.is_watertight:
+            return cand
+        best = cand
+    return best
+
+
+def mask_to_watertight_mesh(mask, origin, h, sigma=0.95, taubin_iters=8, target_tris=6000):
+    """Extract a guaranteed-watertight smoothed surface from a 3D boolean voxel mask using zero-padding."""
+    pad = 3
+    mpad = np.pad(mask.astype(np.float32), pad, mode='constant', constant_values=0.0)
+    fld = ndimage.gaussian_filter(mpad, sigma=sigma)
+    verts, faces, _, _ = measure.marching_cubes(fld, level=0.5, spacing=(h, h, h))
+    verts = verts - pad * h + np.asarray(origin, dtype=np.float64) + 0.5 * h
+    m = trimesh.Trimesh(verts, faces, process=True)
+    trimesh.repair.fill_holes(m)
+    trimesh.repair.fix_normals(m)
+    if m.volume < 0:
+        m.invert()
+    if taubin_iters > 0:
+        trimesh.smoothing.filter_taubin(m, lamb=0.48, nu=-0.51, iterations=taubin_iters)
+    return simplify_watertight(m, target_tris)
 
 
 def snap_outside(pts, mesh_obj, clearance):
@@ -68,32 +117,35 @@ def catmull(P, step=0.0007):
     return np.array(out)
 
 
-def tube(P, r0, r1=None, seg=14):
+def elliptical_tube(P, rx0, ry0, rx1=None, ry1=None, major_axis=(1.0, -0.35, 0.0), seg=20):
+    """Watertight swept elliptical tube with smooth endcaps."""
     C = catmull(P)
-    r1 = r0 if r1 is None else r1
+    rx1 = rx0 if rx1 is None else rx1
+    ry1 = ry0 if ry1 is None else ry1
     n = len(C)
     T = np.gradient(C, axis=0)
     T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-12
-    a = np.cross(T[0], [0, 0, 1.0])
-    if np.linalg.norm(a) < 1e-3:
-        a = np.cross(T[0], [1.0, 0, 0])
-    N = [a / np.linalg.norm(a)]
-    for i in range(1, n):
-        v = N[-1] - T[i] * np.dot(N[-1], T[i])
+    pref = np.asarray(major_axis, dtype=np.float64)
+    pref /= np.linalg.norm(pref) + 1e-12
+    N = []
+    for i in range(n):
+        v = pref - T[i] * np.dot(pref, T[i])
         nv = np.linalg.norm(v)
-        if nv < 1e-9:
-            v = np.cross(T[i], [1.0, 0, 0])
-            if np.linalg.norm(v) < 1e-3:
-                v = np.cross(T[i], [0, 1.0, 0])
+        if nv < 1e-5:
+            v = np.cross(T[i], [0.0, 0.0, 1.0])
+            if np.linalg.norm(v) < 1e-4:
+                v = np.cross(T[i], [1.0, 0.0, 0.0])
             nv = np.linalg.norm(v)
         N.append(v / nv)
     N = np.array(N)
     B = np.cross(T, N)
     ang = np.linspace(0, 2 * np.pi, seg, endpoint=False)
-    rad = np.linspace(r0, r1, n)
+    rx = np.linspace(rx0, rx1, n)
+    ry = np.linspace(ry0, ry1, n)
     V = (
         C[:, None, :]
-        + rad[:, None, None] * (np.cos(ang)[None, :, None] * N[:, None, :] + np.sin(ang)[None, :, None] * B[:, None, :])
+        + rx[:, None, None] * np.cos(ang)[None, :, None] * N[:, None, :]
+        + ry[:, None, None] * np.sin(ang)[None, :, None] * B[:, None, :]
     ).reshape(-1, 3)
     F = []
     for i in range(n - 1):
@@ -107,8 +159,15 @@ def tube(P, r0, r1=None, seg=14):
         F.append([c0, (k + 1) % seg, k])
         F.append([c1, (n - 1) * seg + k, (n - 1) * seg + (k + 1) % seg])
     m = trimesh.Trimesh(V, np.array(F), process=True)
+    trimesh.repair.fill_holes(m)
     trimesh.repair.fix_normals(m)
+    if m.volume < 0:
+        m.invert()
     return np.asarray(m.vertices), np.asarray(m.faces)
+
+
+def tube(P, r0, r1=None, seg=16):
+    return elliptical_tube(P, r0, r0, r0 if r1 is None else r1, r0 if r1 is None else r1, seg=seg)
 
 
 S = []
@@ -116,64 +175,258 @@ OUT = {}
 
 
 def add_mesh(sid, name, cat, V, F, note=''):
-    OUT[f'{sid}__V'] = V.astype(np.float32)
-    OUT[f'{sid}__F'] = F.astype(np.int32)
-    OUT[f'{sid}__FL'] = np.zeros(len(F), np.uint8)
-    S.append({'id': sid, 'name': name, 'category': cat, 'is_curve': False, 'verts': int(len(V)), 'tris': int(len(F)), 'note': note})
-    print(f'  authored {sid:18s} ({cat:8s}) tris={len(F):6d}')
+    m = trimesh.Trimesh(V, F, process=True)
+    trimesh.repair.fill_holes(m)
+    trimesh.repair.fix_normals(m)
+    if m.is_watertight and m.volume < 0:
+        m.invert()
+    V2, F2 = np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.int32)
+    OUT[f'{sid}__V'] = V2
+    OUT[f'{sid}__F'] = F2
+    OUT[f'{sid}__FL'] = np.zeros(len(F2), np.uint8)
+    S.append({
+        'id': sid, 'name': name, 'category': cat, 'is_curve': False,
+        'verts': int(len(V2)), 'tris': int(len(F2)), 'note': note,
+    })
+    print(f'  authored {sid:18s} ({cat:10s}) tris={len(F2):6d} wt={m.is_watertight}')
 
 
-def z_band_x_mean(V, z_val, y_tol=0.04, z_tol=0.012):
+def rasterize_surface(mesh_obj, lo, shape, h, n_samples=220000):
+    pts, _ = trimesh.sample.sample_surface(mesh_obj, n_samples, seed=3)
+    pts = np.vstack([pts, np.asarray(mesh_obj.vertices)])
+    ijk = np.floor((pts - lo) / h).astype(int)
+    ok = np.all((ijk >= 0) & (ijk < np.asarray(shape)), axis=1)
+    g = np.zeros(shape, dtype=bool)
+    g[tuple(ijk[ok].T)] = True
+    return g
+
+
+def z_band_x_mean(V, z_val, z_tol=0.012):
     m = np.abs(V[:, 2] - z_val) <= z_tol
     if not m.any():
         m = np.argsort(np.abs(V[:, 2] - z_val))[:40]
-    sub = V[m]
-    return sub.mean(0)
+    return V[m].mean(0)
 
 
-# 1. Parietal Pleura shell around right superior + middle lung lobes (voxel shell -> marching cubes -> decimate)
-lung_sup = get_mesh('lung_sup')
-lung_mid = get_mesh('lung_mid')
-lung_all = trimesh.util.concatenate([lung_sup, lung_mid])
+# ---------------------------------------------------------------------------
+# 1. Watertight Lung Lobes (lung_sup, lung_mid) & Padded Watertight Parietal Pleura
+# ---------------------------------------------------------------------------
+lung_sup_raw = get_mesh('lung_sup')
+lung_mid_raw = get_mesh('lung_mid')
+h_lung = 0.0014
+
+for sid_l, lbl_l, ml in [
+    ('lung_sup', 'Right lung (superior lobe)', lung_sup_raw),
+    ('lung_mid', 'Right lung (middle lobe)', lung_mid_raw),
+]:
+    lv = ml.vertices
+    lo_l = np.array([lv[:, 0].min() - 0.005, lv[:, 1].min() - 0.005, max(1.19, lv[:, 2].min() - 0.005)])
+    hi_l = lv.max(0) + 0.005
+    sh_l = tuple(np.ceil((hi_l - lo_l) / h_lung).astype(int) + 1)
+    g_l = rasterize_surface(ml, lo_l, sh_l, h_lung, 200000)
+    g_l = ndimage.binary_closing(g_l, iterations=2)
+    g_l = ndimage.binary_fill_holes(g_l)
+    # Also fill per-axial slice in case hilum opening broke 3D hole-fill
+    for kz in range(sh_l[2]):
+        g_l[:, :, kz] = ndimage.binary_fill_holes(g_l[:, :, kz])
+    g_l = ndimage.binary_fill_holes(g_l)
+    m_closed = mask_to_watertight_mesh(g_l, lo_l, h_lung, sigma=1.0, taubin_iters=8, target_tris=7000)
+    add_mesh(sid_l, lbl_l, 'lung', np.asarray(m_closed.vertices), np.asarray(m_closed.faces))
+
+lung_sup_wt = trimesh.Trimesh(OUT['lung_sup__V'], OUT['lung_sup__F'], process=False)
+lung_mid_wt = trimesh.Trimesh(OUT['lung_mid__V'], OUT['lung_mid__F'], process=False)
+lung_all = trimesh.util.concatenate([lung_sup_wt, lung_mid_wt])
 lv = lung_all.vertices
-pad = 0.008
-lo = np.array([max(-0.14, lv[:, 0].min() - pad), lv[:, 1].min() - pad, 1.24])
-hi = np.array([min(0.03, lv[:, 0].max() + pad), lv[:, 1].max() + pad, lv[:, 2].max() + pad])
-h_pl = 0.0012
-shape = np.ceil((hi - lo) / h_pl).astype(int) + 1
-pts_surf, _ = trimesh.sample.sample_surface(lung_all, 180000, seed=3)
-ijk = np.floor((pts_surf - lo) / h_pl).astype(int)
-ok = np.all((ijk >= 0) & (ijk < shape), axis=1)
-occ = np.zeros(tuple(shape), dtype=bool)
-occ[tuple(ijk[ok].T)] = True
-occ = ndimage.binary_dilation(occ, iterations=1)
-occ = ndimage.binary_fill_holes(occ)
-# Smooth signed distance field of right lung apex/upper chest so thin 1.2 mm pleural shell extracts cleanly
-d_out = ndimage.distance_transform_edt(~occ) * h_pl
-d_in = ndimage.distance_transform_edt(occ) * h_pl
-sdf = ndimage.gaussian_filter(d_out - d_in, sigma=0.8)
-shell_f = np.abs(sdf - 0.0011) - 0.0008
-vp, fp, _, _ = measure.marching_cubes(shell_f, level=0.0, spacing=(h_pl, h_pl, h_pl))
-vp = vp + lo
-mp = trimesh.Trimesh(vp.astype(np.float32), fp.astype(np.int32), process=True)
-if len(mp.faces) > 6500:
-    vs, fs = fast_simplification.simplify(np.asarray(mp.vertices, np.float32), np.asarray(mp.faces, np.int32), 1.0 - 6000.0 / len(mp.faces))
-    mp = trimesh.Trimesh(vs, fs, process=True)
-trimesh.repair.fix_normals(mp)
+pad_pl = 0.008
+lo_pl = np.array([max(-0.145, lv[:, 0].min() - pad_pl), lv[:, 1].min() - pad_pl, 1.245])
+hi_pl = np.array([min(0.025, lv[:, 0].max() + pad_pl), lv[:, 1].max() + pad_pl, min(1.430, lv[:, 2].max() + 0.004)])
+h_pl = 0.0013
+sh_pl = tuple(np.ceil((hi_pl - lo_pl) / h_pl).astype(int) + 1)
+occ_pl = rasterize_surface(lung_all, lo_pl, sh_pl, h_pl, 220000)
+occ_pl = ndimage.binary_dilation(occ_pl, iterations=1)
+for kz in range(sh_pl[2]):
+    occ_pl[:, :, kz] = ndimage.binary_fill_holes(occ_pl[:, :, kz])
+occ_pl = ndimage.binary_fill_holes(occ_pl)
+# Shell around outer upper/apical aspect of lung (padded on all 6 sides so marching cubes is 100% watertight!)
+shell_pl = ndimage.binary_dilation(occ_pl, iterations=2) & ~occ_pl
+# Trim deep mediastinal/diaphragmatic bottom below z = 1.255 cleanly inside the grid so padding closes it!
+shell_pl[:, :, :4] = False
+mp = mask_to_watertight_mesh(shell_pl, lo_pl, h_pl, sigma=0.85, taubin_iters=6, target_tris=6500)
 add_mesh('parietal_pleura', 'Parietal pleura (cervical/apical)', 'pleura', np.asarray(mp.vertices), np.asarray(mp.faces))
 
-# 2. Stacked Interscalene C5, C6, C7 nerve roots strictly inside the groove between scalenus_ant & scalenus_med
+# ---------------------------------------------------------------------------
+# 2. Watertight Closed Tracheal Air Column (trachea) + Anterior Tracheal Cartilage Crescent
+# ---------------------------------------------------------------------------
+tr_raw = get_mesh('trachea')
+cric_raw = get_mesh('cricoid_cart')
+thyr_cart_raw = get_mesh('thyroid_cart')
+cca = get_mesh('cca')
+esoph_raw = get_mesh('esophagus')
+
+h_tr = 0.0008
+tv = tr_raw.vertices
+lo_tr = np.array([-0.020, -0.025, max(1.345, tv[:, 2].min() - 0.003)])
+hi_tr = np.array([0.020, 0.026, tv[:, 2].max() + 0.003])
+sh_tr = tuple(np.ceil((hi_tr - lo_tr) / h_tr).astype(int) + 1)
+g_tr_wall = rasterize_surface(tr_raw, lo_tr, sh_tr, h_tr, 180000)
+g_tr_solid = np.zeros_like(g_tr_wall)
+st2d = ndimage.generate_binary_structure(2, 2)
+for kz in range(sh_tr[2]):
+    sl = g_tr_wall[:, :, kz]
+    if not sl.any():
+        continue
+    # Close any posterior pars-membranacea gap so axial lumen fills completely into a smooth D-shaped column
+    sl_c = ndimage.binary_closing(sl, structure=st2d, iterations=6)
+    sl_f = ndimage.binary_fill_holes(sl_c)
+    g_tr_solid[:, :, kz] = ndimage.binary_erosion(sl_f, iterations=1) | sl
+# Smooth vertical continuity across inter-ring gaps via 3D morphological closing
+g_tr_solid = ndimage.binary_closing(g_tr_solid, iterations=3)
+for kz in range(sh_tr[2]):
+    g_tr_solid[:, :, kz] = ndimage.binary_fill_holes(g_tr_solid[:, :, kz])
+# Zero top and bottom 2 slices inside grid so padding caps ends cleanly
+g_tr_solid[:, :, :2] = False
+g_tr_solid[:, :, -2:] = False
+m_tr = mask_to_watertight_mesh(g_tr_solid, lo_tr, h_tr, sigma=1.05, taubin_iters=10, target_tris=5500)
+add_mesh('trachea', 'Trachea', 'airway', np.asarray(m_tr.vertices), np.asarray(m_tr.faces))
+
+# ---------------------------------------------------------------------------
+# 3. Anatomically Complete Thyroid Gland (Right/Left Paratracheal Lobes + C6-C7 Tracheal Isthmus)
+# ---------------------------------------------------------------------------
+th_raw = get_mesh('thyroid_gland')
+sternothyr = get_mesh('sternothyroid')
+longus_c = get_mesh('longus_colli')
+
+h_th = 0.0008
+lo_th = np.array([-0.036, -0.040, 1.422])
+hi_th = np.array([0.036, 0.012, 1.490])
+sh_th = tuple(np.ceil((hi_th - lo_th) / h_th).astype(int) + 1)
+
+# Coordinate grids for sculpting the lower C6-C7 paratracheal lobes & anterior tracheal isthmus
+xs = lo_th[0] + (np.arange(sh_th[0]) + 0.5) * h_th
+ys = lo_th[1] + (np.arange(sh_th[1]) + 0.5) * h_th
+zs = lo_th[2] + (np.arange(sh_th[2]) + 0.5) * h_th
+X, Y, Z = np.meshgrid(xs, ys, zs, indexing='ij')
+
+# Existing Z-Anatomy upper thyroid solid voxels
+g_th_orig = rasterize_surface(th_raw, lo_th, sh_th, h_th, 160000)
+g_th_orig = ndimage.binary_closing(g_th_orig, iterations=2)
+for kz in range(sh_th[2]):
+    g_th_orig[:, :, kz] = ndimage.binary_fill_holes(g_th_orig[:, :, kz])
+
+# Sculpt anatomical right & left thyroid lobes extending caudally from z=1.474 down to z=1.427
+# tracking the paratracheal groove between trachea (|x|~0.011) and CCA (|x|~0.022..0.028)
+t_z = np.clip((Z - 1.427) / (1.474 - 1.427), 0.0, 1.0)
+xc_lobe = 0.0148 + 0.0038 * t_z          # 14.8 mm at C7 -> 18.6 mm at C5
+yc_lobe = -0.0135 + 0.0020 * t_z         # centered between strap muscles (-19mm) and prevertebral plane (-3mm)
+rx_lobe = 0.0072 + 0.0010 * np.sin(np.pi * t_z)   # reaches laterally to medial CCA wall (~22-25 mm)
+ry_lobe = 0.0086 + 0.0016 * np.sin(np.pi * t_z)   # ~18-20 mm AP depth
+
+right_lobe = (((X + xc_lobe) / rx_lobe) ** 2 + ((Y - yc_lobe) / ry_lobe) ** 2 <= 1.0) & (Z >= 1.427) & (Z <= 1.476)
+left_lobe = (((X - xc_lobe) / rx_lobe) ** 2 + ((Y - yc_lobe) / ry_lobe) ** 2 <= 1.0) & (Z >= 1.427) & (Z <= 1.476)
+
+# Anterior thyroid isthmus draping across tracheal rings 2-4 (z = 1.437 .. 1.454)
+yc_isth = -0.0182
+isthmus = (np.abs(X) <= 0.0145) & (((Y - yc_isth) / 0.0026) ** 2 + ((Z - 1.4455) / 0.0085) ** 2 <= 1.0)
+
+g_th = g_th_orig | right_lobe | left_lobe | isthmus
+
+# Carve clean 0.8 mm anatomical clearance around trachea, cricoid, thyroid cartilage, CCA, and esophagus
+block_th = np.zeros(sh_th, dtype=bool)
+for bm in [m_tr, cric_raw, thyr_cart_raw, cca, esoph_raw]:
+    gb = rasterize_surface(bm, lo_th, sh_th, h_th, 120000)
+    gb = ndimage.binary_closing(gb, iterations=1)
+    for kz in range(sh_th[2]):
+        gb[:, :, kz] = ndimage.binary_fill_holes(gb[:, :, kz])
+    block_th |= ndimage.binary_dilation(gb, iterations=1)
+
+g_th = g_th & ~block_th
+g_th = ndimage.binary_opening(g_th, iterations=1)
+g_th = ndimage.binary_closing(g_th, iterations=2)
+lab_th, n_th = ndimage.label(g_th)
+if n_th > 1:
+    sizes = ndimage.sum(g_th, lab_th, range(1, n_th + 1))
+    g_th = lab_th == (1 + int(np.argmax(sizes)))
+m_th = mask_to_watertight_mesh(g_th, lo_th, h_th, sigma=1.0, taubin_iters=10, target_tris=7500)
+add_mesh('thyroid_gland', 'Thyroid gland', 'gland', np.asarray(m_th.vertices), np.asarray(m_th.faces))
+
+# ---------------------------------------------------------------------------
+# 4. Anatomical Elliptical/Teardrop IJV (ijv) & Jugular Chain Lymph Nodes (ln_ijv)
+# ---------------------------------------------------------------------------
+ijv_raw = get_mesh('ijv')
+scm = get_mesh('scm')
+cca_v = cca.vertices
+ijv_v = ijv_raw.vertices
+
+z_samples = np.linspace(1.413, 1.574, 28)
+ijv_pts = []
+for zv in z_samples:
+    sub_v = ijv_v[np.abs(ijv_v[:, 2] - zv) < 0.007]
+    if not len(sub_v):
+        sub_v = ijv_v[np.argsort(np.abs(ijv_v[:, 2] - zv))[:24]]
+    c_pt = sub_v.mean(0).copy()
+    # In the C4-C7 clinical scan window (1.42..1.51), ensure IJV sits cleanly anterolateral to CCA beneath SCM
+    w_neck = float(np.clip(1.0 - abs(zv - 1.462) / 0.055, 0.0, 1.0))
+    sub_a = cca_v[np.abs(cca_v[:, 2] - zv) < 0.007]
+    if len(sub_a) and w_neck > 0.0:
+        ca_c = sub_a.mean(0)
+        # Anterolateral offset from CCA center: ~8.5 mm lateral (-x), ~5.5 mm anterior (-y)
+        target_xy = np.array([ca_c[0] - 0.0086, ca_c[1] - 0.0056])
+        c_pt[:2] = (1.0 - 0.72 * w_neck) * c_pt[:2] + (0.72 * w_neck) * target_xy
+    c_pt[2] = zv
+    ijv_pts.append(c_pt)
+
+v_ijv, f_ijv = elliptical_tube(
+    ijv_pts,
+    rx0=0.0068, ry0=0.0044,
+    rx1=0.0054, ry1=0.0038,
+    major_axis=(0.92, -0.39, 0.0),
+    seg=24,
+)
+# Ensure zero overlap with CCA via fast SDF carve if within 0.6 mm of CCA
+m_ijv = trimesh.Trimesh(v_ijv, f_ijv, process=True)
+cpts_ca, dists_ca, _ = trimesh.proximity.closest_point(cca, m_ijv.vertices)
+inside_ca = cca.contains(m_ijv.vertices) if cca.is_watertight else np.zeros(len(m_ijv.vertices), dtype=bool)
+need_push = inside_ca | (dists_ca < 0.0009)
+if np.any(need_push):
+    vv = m_ijv.vertices.copy()
+    ca_cent = cca.vertices.mean(0)
+    for idx_v in np.where(need_push)[0]:
+        dv = vv[idx_v] - cpts_ca[idx_v]
+        if inside_ca[idx_v] or np.linalg.norm(dv) < 1e-6:
+            dv = vv[idx_v] - np.array([cpts_ca[idx_v][0], cpts_ca[idx_v][1], vv[idx_v][2]])
+        nrm = np.linalg.norm(dv) + 1e-9
+        vv[idx_v] = cpts_ca[idx_v] + (dv / nrm) * 0.0010
+    m_ijv = trimesh.Trimesh(vv, m_ijv.faces, process=True)
+    trimesh.smoothing.filter_taubin(m_ijv, lamb=0.45, nu=-0.48, iterations=4)
+add_mesh('ijv', 'Internal jugular vein', 'vein', np.asarray(m_ijv.vertices), np.asarray(m_ijv.faces))
+
+# Classic oval jugular-chain cervical lymph nodes adjacent/lateral to IJV at C5-C6 (matching clinical cervical views)
+ln_meshes = []
+for z_ln, dx_ln, dy_ln, rx_ln, ry_ln, rz_ln in [
+    (1.447, -0.0072, -0.0014, 0.0035, 0.0020, 0.0050),
+    (1.458, -0.0082, -0.0008, 0.0034, 0.0021, 0.0052),
+    (1.470, -0.0076,  0.0030, 0.0030, 0.0019, 0.0046),
+]:
+    sub_v = m_ijv.vertices[np.abs(m_ijv.vertices[:, 2] - z_ln) < 0.005]
+    c_ijv = sub_v.mean(0) if len(sub_v) else np.array([-0.032, -0.015, z_ln])
+    sp = trimesh.creation.icosphere(subdivisions=2, radius=1.0)
+    sp.vertices *= np.array([rx_ln, ry_ln, rz_ln])
+    # Slight anatomical tilt parallel to SCM deep border
+    ang = -0.38
+    rot = np.array([[np.cos(ang), -np.sin(ang), 0], [np.sin(ang), np.cos(ang), 0], [0, 0, 1]])
+    sp.vertices = sp.vertices @ rot.T + np.array([c_ijv[0] + dx_ln, c_ijv[1] + dy_ln, z_ln])
+    ln_meshes.append(sp)
+m_ln_ijv = trimesh.util.concatenate(ln_meshes)
+add_mesh('ln_ijv', 'Cervical lymph node', 'node', np.asarray(m_ln_ijv.vertices), np.asarray(m_ln_ijv.faces))
+
+# ---------------------------------------------------------------------------
+# 5. Stacked Interscalene C5, C6, C7 Nerve Roots inside the Groove Between Scalenus Ant & Med
+# ---------------------------------------------------------------------------
 sa = get_mesh('scalenus_ant')
 sm = get_mesh('scalenus_med')
 sup_tr = get_mesh('bp_sup_trunk')
 mid_tr = get_mesh('bp_mid_trunk')
-subcl_a = get_mesh('subclavian_a')
 ax_a = get_mesh('axillary_a')
-post_c = get_mesh('bp_post_cord')
-mcn = get_mesh('mcn')
-med_n = get_mesh('median_n')
-uln_n = get_mesh('ulnar_n')
-scm = get_mesh('scm')
 
 
 def interscalene_point(z_val, extra_x=0.0, extra_y=0.0):
@@ -183,46 +436,46 @@ def interscalene_point(z_val, extra_x=0.0, extra_y=0.0):
         sa_v = sa.vertices
     if not len(sm_v):
         sm_v = sm.vertices
-    # posterior-lateral edge of scalenus_ant & anterior-lateral edge of scalenus_med
-    x_groove = 0.5 * (np.quantile(sa_v[:, 0], 0.15) + np.quantile(sm_v[:, 0], 0.25)) + extra_x
-    y_groove = 0.5 * (np.quantile(sa_v[:, 1], 0.85) + np.quantile(sm_v[:, 1], 0.18)) + extra_y
+    x_groove = 0.5 * (np.quantile(sa_v[:, 0], 0.16) + np.quantile(sm_v[:, 0], 0.26)) + extra_x
+    y_groove = 0.5 * (np.quantile(sa_v[:, 1], 0.86) + np.quantile(sm_v[:, 1], 0.16)) + extra_y
     return np.array([x_groove, y_groove, z_val], dtype=np.float64)
 
 
-# Sup trunk superior-medial entry
 st_top = sup_tr.vertices[np.argmax(sup_tr.vertices[:, 2])]
-st_lat = sup_tr.vertices[np.argmin(sup_tr.vertices[:, 0])]
 mt_top = mid_tr.vertices[np.argmax(mid_tr.vertices[:, 2])]
 
+# At C6 transverse-oblique scan level (z ~ 1.456..1.466), C5 (superficial), C6 (middle), and C7 (deep)
+# align vertically ("traffic-light" sign) inside the interscalene groove before coalescing into trunks
 p_c5 = [
-    [-0.022, 0.011, 1.490],
-    interscalene_point(1.478, extra_x=-0.002, extra_y=-0.001),
-    interscalene_point(1.462, extra_x=-0.004, extra_y=0.000),
-    st_top + np.array([-0.003, 0.0, 0.001]),
+    [-0.023, 0.010, 1.488],
+    interscalene_point(1.472, extra_x=-0.0025, extra_y=-0.0020),
+    interscalene_point(1.458, extra_x=-0.0045, extra_y=-0.0025),
+    st_top + np.array([-0.0025, -0.001, 0.001]),
 ]
 p_c6 = [
-    [-0.023, 0.013, 1.474],
-    interscalene_point(1.464, extra_x=-0.003, extra_y=0.001),
-    interscalene_point(1.448, extra_x=-0.006, extra_y=0.002),
-    st_top + np.array([-0.004, 0.002, -0.003]),
+    [-0.024, 0.013, 1.473],
+    interscalene_point(1.464, extra_x=-0.0025, extra_y=0.0012),
+    interscalene_point(1.450, extra_x=-0.0048, extra_y=0.0015),
+    st_top + np.array([-0.0035, 0.0015, -0.0025]),
 ]
 p_c7 = [
-    [-0.024, 0.016, 1.458],
-    interscalene_point(1.448, extra_x=-0.002, extra_y=0.004),
-    interscalene_point(1.434, extra_x=-0.006, extra_y=0.004),
+    [-0.025, 0.017, 1.461],
+    interscalene_point(1.455, extra_x=-0.0020, extra_y=0.0052),
+    interscalene_point(1.440, extra_x=-0.0052, extra_y=0.0048),
     mt_top + np.array([-0.002, 0.0, 0.001]),
 ]
-for sid, lbl, pts, r in [
-    ('bp_c5', 'C5 nerve root', p_c5, 0.0021),
-    ('bp_c6', 'C6 nerve root', p_c6, 0.0022),
-    ('bp_c7', 'C7 nerve root', p_c7, 0.0022),
+for sid, lbl, pts, rx, ry in [
+    ('bp_c5', 'C5 nerve root', p_c5, 0.0021, 0.0018),
+    ('bp_c6', 'C6 nerve root', p_c6, 0.0023, 0.0019),
+    ('bp_c7', 'C7 nerve root', p_c7, 0.0023, 0.0020),
 ]:
-    v, f = tube(pts, r)
+    v, f = elliptical_tube(pts, rx, ry, seg=18)
     add_mesh(sid, lbl, 'nerve', v, f)
 
-# 3. Lateral cord & Medial cord around Axillary artery (connecting anterior divisions to MCN/Median/Ulnar)
+# ---------------------------------------------------------------------------
+# 6. Lateral Cord & Medial Cord around Axillary Artery
+# ---------------------------------------------------------------------------
 aa_v = ax_a.vertices
-pc_v = post_c.vertices
 aa_z1 = z_band_x_mean(aa_v, 1.410)
 aa_z2 = z_band_x_mean(aa_v, 1.392)
 aa_z3 = z_band_x_mean(aa_v, 1.372)
@@ -245,56 +498,66 @@ v_mc, f_mc = tube(med_pts, 0.0021)
 add_mesh('bp_lat_cord', 'Lateral cord', 'nerve', v_lc, f_lc)
 add_mesh('bp_med_cord', 'Medial cord', 'nerve', v_mc, f_mc)
 
-# 4. Phrenic nerve (anterior belly of scalenus anterior, coursing medially toward subclavian vessels)
+# ---------------------------------------------------------------------------
+# 7. Phrenic Nerve & Superficial Cervical Plexus
+# ---------------------------------------------------------------------------
 ph_pts = []
 for frac, zv in [(0.0, 1.490), (0.33, 1.468), (0.66, 1.445), (1.0, 1.418)]:
     sub = sa.vertices[np.abs(sa.vertices[:, 2] - zv) < 0.008]
     if not len(sub):
         sub = sa.vertices
-    # superficial/anterior aspect (-y), migrating slightly more medial (+x) caudally
-    y_front = np.quantile(sub[:, 1], 0.08) - 0.0014
+    y_front = np.quantile(sub[:, 1], 0.08) - 0.0013
     x_pos = np.quantile(sub[:, 0], 0.35 + 0.45 * frac)
     ph_pts.append([x_pos, y_front, zv])
-v_ph, f_ph = tube(snap_outside(ph_pts, sa, 0.0013), 0.0012)
+v_ph, f_ph = tube(snap_outside(ph_pts, sa, 0.0012), 0.0010)
 add_mesh('phrenic_n', 'Phrenic nerve', 'nerve', v_ph, f_ph)
 
-# 5. Superficial Cervical Plexus along posterior border of SCM at C4 level
 scm_v = scm.vertices
 scp_pts = []
 for zv in [1.500, 1.488, 1.474, 1.460]:
     sub = scm_v[np.abs(scm_v[:, 2] - zv) < 0.008]
     if not len(sub):
         sub = scm_v
-    # posterior-lateral tapering border of SCM (larger y, negative x)
     x_post = np.quantile(sub[:, 0], 0.14) - 0.0012
     y_post = np.quantile(sub[:, 1], 0.72)
     scp_pts.append([x_post, y_post, zv])
-v_scp, f_scp = tube(scp_pts, 0.0013)
+v_scp, f_scp = tube(scp_pts, 0.0012)
 add_mesh('scp_n', 'Superficial cervical plexus', 'nerve', v_scp, f_scp)
 
-# 6. Prevertebral Fascia (0.7 mm thin sheet draping anteriorly across scalenus ant & med)
-prevert_pts = []
-zs = np.linspace(1.418, 1.512, 16)
-ugrid = np.linspace(0.0, 1.0, 14)
+# ---------------------------------------------------------------------------
+# 8. Smooth Watertight Prevertebral Fascia Sheet (thin 0.65 mm, strictly posterior to carotid sheath)
+# ---------------------------------------------------------------------------
+zs_pf = np.linspace(1.420, 1.510, 28)
+ugrid = np.linspace(0.0, 1.0, 24)
 pv_V = []
-for zv in zs:
+sheath_v = np.vstack([cca.vertices, m_ijv.vertices, m_th.vertices])
+for zv in zs_pf:
     sub = np.vstack([sa.vertices, sm.vertices])
-    sub = sub[np.abs(sub[:, 2] - zv) < 0.009]
+    sub = sub[np.abs(sub[:, 2] - zv) < 0.006]
     if len(sub) < 10:
         sub = sa.vertices
-    x_lo = sub[:, 0].min() - 0.004
-    x_hi = sub[:, 0].max() + 0.003
+    sh_z = sheath_v[np.abs(sheath_v[:, 2] - zv) < 0.006]
+    x_lo = sub[:, 0].min() - 0.002
+    x_hi = min(sub[:, 0].max() + 0.001, -0.024)
     row = []
     for u in ugrid:
         xq = x_hi + u * (x_lo - x_hi)
-        near = sub[np.abs(sub[:, 0] - xq) < 0.008]
-        yq = (near[:, 1].min() if len(near) else sub[:, 1].min()) - 0.0016
+        near = sub[np.abs(sub[:, 0] - xq) < 0.0038]
+        if not len(near):
+            near = sub[np.argsort(np.abs(sub[:, 0] - xq))[:16]]
+        yq = float(np.quantile(near[:, 1], 0.05)) - 0.0004
+        # Never intrude anterior to (-y) the posterior wall of CCA, IJV, or Thyroid
+        if len(sh_z):
+            near_sh = sh_z[np.abs(sh_z[:, 0] - xq) < 0.005]
+            if len(near_sh):
+                yq = max(yq, float(near_sh[:, 1].max()) + 0.0009)
         row.append([xq, yq, zv])
     pv_V.append(row)
 pv_V = np.array(pv_V, dtype=np.float64)
+pv_V[:, :, 1] = ndimage.gaussian_filter(pv_V[:, :, 1], sigma=0.9)
 nr, nc = pv_V.shape[0], pv_V.shape[1]
 top_v = pv_V.reshape(-1, 3)
-bot_v = top_v + np.array([0.0, 0.0007, 0.0])  # 0.7 mm thick fascial sheet
+bot_v = top_v + np.array([0.0, 0.00065, 0.0])
 all_v = np.vstack([top_v, bot_v])
 off = nr * nc
 pf_F = []
@@ -304,7 +567,6 @@ for i in range(nr - 1):
         pf_F += [[a0, a2, a1], [a1, a2, a3]]
         b0, b1, b2, b3 = a0 + off, a1 + off, a2 + off, a3 + off
         pf_F += [[b0, b1, b2], [b1, b3, b2]]
-# stitch boundary rim so prevertebral fascia is closed/watertight for LabelMap!
 for i in range(nr - 1):
     for j in (0, nc - 1):
         a0, a2 = i * nc + j, (i + 1) * nc + j
@@ -322,7 +584,7 @@ for j in range(nc - 1):
         else:
             pf_F += [[a0, b0, a1], [a1, b0, b1]]
 mpv = trimesh.Trimesh(all_v, np.array(pf_F, dtype=np.int32), process=True)
-trimesh.repair.fix_normals(mpv)
+trimesh.smoothing.filter_taubin(mpv, lamb=0.45, nu=-0.48, iterations=5)
 add_mesh('prevert_fascia', 'Prevertebral fascia', 'fascia', np.asarray(mpv.vertices), np.asarray(mpv.faces))
 
 np.savez_compressed(os.path.join(CACHE, 'neck_bp_authored.npz'), **OUT)

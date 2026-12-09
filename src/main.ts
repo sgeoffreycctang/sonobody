@@ -124,6 +124,9 @@ const SHORT: Record<string, string> = {
   gh_capsule: 'GH capsule', ac_capsule: 'AC capsule',
   stsl: 'Sup. trans. scap. lig.', itsl: 'Spinoglenoid lig.',
   subacromial_bursa: 'Subacromial bursa', subdeltoid_bursa: 'Subdeltoid bursa',
+  ln_ijv: 'Cervical LN', ln_jug_sup: 'Jugular LN', ln_jug_inf: 'Jugular LN',
+  ln_cerv_deep: 'Deep cervical LN', ln_cerv_sup: 'Cervical LN',
+  ln_supraclav: 'Supraclav. LN', ln_pretrach: 'Pretracheal LN', ln_ax_cent: 'Axillary LN',
 };
 
 async function decodeGzB64(b64: string): Promise<ArrayBuffer> {
@@ -1657,12 +1660,12 @@ function computeLabels() {
   const p = sim.probe, groups = new Map<string, number[]>();
   for (let j = 0; j < NS; j += 2) {
     const rcm = (j + 0.5) / NS * p.depth * 100;
-    const tgc = Math.pow(10, (2 * p.freq * 0.62 * rcm) / 20);
+    const tgc = Math.pow(10, (2 * p.freq * 0.70 * rcm) / 20);
     for (let i = 0; i < NL; i += 2) {
       const o = (j * NL + i) * 4;
       const e = THREE.DataUtils.fromHalfFloat(env[o]) * tgc;
       const db = 20 * Math.log10(Math.max(e, 1e-7)) + display.gain;
-      const g = Math.pow(Math.min(1, Math.max(0, (db + display.dr) / display.dr)), 1.45);
+      const g = Math.pow(Math.min(1, Math.max(0, (db + display.dr) / display.dr)), 1.42);
       const id = Math.round(fullInfo[o]);
       const key = id === 0 ? 'fat(bg)' : structs[id - 1].category + (fullInfo[o + 1] > 0.55 ? '+tendon' : '');
       (groups.get(key) ?? groups.set(key, []).get(key)!).push(g);

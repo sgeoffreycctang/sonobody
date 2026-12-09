@@ -2,10 +2,10 @@
 
 BLEND_PATH = '/home/antigravity/hip-3d-sonoanatomy/.cache/z_anatomy/Z-Anatomy/Startup.blend'
 
-# Generous upper-body ROI covering C3..T4, midline thyroid/trachea/sternum, right BP, shoulder, axilla & proximal arm
+# Generous upper-body ROI covering C3..T4, full midline thyroid/trachea/vertebrae, right BP, shoulder, axilla & proximal arm
 Z_MIN = 1.18
 Z_MAX = 1.60
-X_MAX = 0.045
+X_MAX = 0.065
 ORIGIN = [-0.085, 0.005, 1.410]  # Three.js podWorldOffset = [-0.085, 0.410, -0.005]
 
 S = []
@@ -17,34 +17,34 @@ def add(src, sid, name, cat, sub=0):
 
 # ---------------- Bones & Cartilage ----------------
 for src, sid, name, cat, sub in [
-    ('Atlas (C1)', 'c1', 'Atlas (C1)', 'bone', 0),
-    ('Axis (C2)', 'c2', 'Axis (C2)', 'bone', 0),
-    ('Vertebra C3', 'c3', 'C3 vertebra', 'bone', 0),
-    ('Vertebra C4', 'c4', 'C4 vertebra', 'bone', 0),
-    ('Vertebra C5', 'c5', 'C5 vertebra', 'bone', 0),
-    ('Vertebra C6', 'c6', 'C6 vertebra', 'bone', 0),
-    ('Vertebra C7', 'c7', 'C7 vertebra', 'bone', 0),
-    ('Vertebra T1', 't1', 'T1 vertebra', 'bone', 0),
-    ('Vertebra T2', 't2', 'T2 vertebra', 'bone', 0),
-    ('Vertebra T3', 't3', 'T3 vertebra', 'bone', 0),
-    ('Vertebra T4', 't4', 'T4 vertebra', 'bone', 0),
+    ('Atlas (C1)', 'c1', 'Atlas (C1)', 'bone', 1),
+    ('Axis (C2)', 'c2', 'Axis (C2)', 'bone', 1),
+    ('Vertebra C3', 'c3', 'C3 vertebra', 'bone', 2),
+    ('Vertebra C4', 'c4', 'C4 vertebra', 'bone', 2),
+    ('Vertebra C5', 'c5', 'C5 vertebra', 'bone', 2),
+    ('Vertebra C6', 'c6', 'C6 vertebra', 'bone', 2),
+    ('Vertebra C7', 'c7', 'C7 vertebra', 'bone', 2),
+    ('Vertebra T1', 't1', 'T1 vertebra', 'bone', 2),
+    ('Vertebra T2', 't2', 'T2 vertebra', 'bone', 1),
+    ('Vertebra T3', 't3', 'T3 vertebra', 'bone', 1),
+    ('Vertebra T4', 't4', 'T4 vertebra', 'bone', 1),
     ('Intervertebral disc C3-C4', 'disc_c34', 'C3–C4 disc', 'cartilage', 0),
     ('Intervertebral disc C4-C5', 'disc_c45', 'C4–C5 disc', 'cartilage', 0),
     ('Intervertebral disc C5-C6', 'disc_c56', 'C5–C6 disc', 'cartilage', 0),
     ('Intervertebral disc C6-C7', 'disc_c67', 'C6–C7 disc', 'cartilage', 0),
     ('Intervertebral disc C7-T1', 'disc_c7t1', 'C7–T1 disc', 'cartilage', 0),
     ('Intervertebral disc T1-T2', 'disc_t12', 'T1–T2 disc', 'cartilage', 0),
-    ('Hyoid bone', 'hyoid', 'Hyoid bone', 'bone', 0),
+    ('Hyoid bone', 'hyoid', 'Hyoid bone', 'bone', 1),
     ('Thyroid cartilage', 'thyroid_cart', 'Thyroid cartilage', 'cartilage', 1),
     ('Cricoid cartilage', 'cricoid_cart', 'Cricoid cartilage', 'cartilage', 1),
-    ('Manubrium of sternum', 'manubrium', 'Manubrium of sternum', 'bone', 0),
+    ('Manubrium of sternum', 'manubrium', 'Manubrium of sternum', 'bone', 1),
     ('Body of sternum', 'sternum_body', 'Body of sternum', 'bone', 0),
     ('Clavicle.r', 'clavicle', 'Clavicle', 'bone', 1),
-    ('Scapula.r', 'scapula', 'Scapula', 'bone', 0),
+    ('Scapula.r', 'scapula', 'Scapula', 'bone', 1),
     ('Humerus.r', 'humerus', 'Humerus', 'bone', 1),
     ('First rib.r', 'rib1', '1st rib', 'bone', 1),
-    ('Second rib.r', 'rib2', '2nd rib', 'bone', 0),
-    ('Third rib.r', 'rib3', '3rd rib', 'bone', 0),
+    ('Second rib.r', 'rib2', '2nd rib', 'bone', 1),
+    ('Third rib.r', 'rib3', '3rd rib', 'bone', 1),
     ('Fourth rib.r', 'rib4', '4th rib', 'bone', 0),
     ('Fifth rib.r', 'rib5', '5th rib', 'bone', 0),
     ('Costal cartilage of first rib.r', 'cc_rib1', '1st costal cartilage', 'cartilage', 0),
@@ -53,13 +53,20 @@ for src, sid, name, cat, sub in [
 ]:
     add(src, sid, name, cat, sub)
 
-# ---------------- Glands, Airway & Lung ----------------
+# ---------------- Glands, Airway, Lung & Lymph Nodes ----------------
 for src, sid, name, cat, sub in [
     ('Thyroid gland', 'thyroid_gland', 'Thyroid gland', 'gland', 1),
     ('Trachea', 'trachea', 'Trachea', 'airway', 0),
     ('Oesophagus', 'esophagus', 'Esophagus', 'muscle', 0),
     ('Superior lobe of right lung', 'lung_sup', 'Right lung (superior lobe)', 'lung', 0),
     ('Middle lobe of right lung', 'lung_mid', 'Right lung (middle lobe)', 'lung', 0),
+    ('Lateral superior jugular node.r', 'ln_jug_sup', 'Deep cervical lymph node', 'node', 1),
+    ('Anterior inferior jugular nodes.r', 'ln_jug_inf', 'Jugular chain lymph nodes', 'node', 1),
+    ('Inferior deep lateral cervical nodes.r', 'ln_cerv_deep', 'Deep cervical lymph nodes', 'node', 1),
+    ('Superficial lateral cervical nodes.r', 'ln_cerv_sup', 'Superficial cervical nodes', 'node', 1),
+    ('Supraclavicular nodes.r', 'ln_supraclav', 'Supraclavicular lymph nodes', 'node', 1),
+    ('Pretracheal nodes.r', 'ln_pretrach', 'Pretracheal lymph nodes', 'node', 1),
+    ('Central axillary nodes.r', 'ln_ax_cent', 'Axillary lymph nodes', 'node', 1),
 ]:
     add(src, sid, name, cat, sub)
 
@@ -97,12 +104,12 @@ for src, sid, name, sub in [
     ('Scalenus posterior muscle.r', 'scalenus_post', 'Scalenus posterior', 1),
     ('Sternocleidomastoid muscle.r', 'scm', 'Sternocleidomastoid', 1),
     ('Omohyoid muscle.r', 'omohyoid', 'Omohyoid', 1),
-    ('Sternohyoid muscle.r', 'sternohyoid', 'Sternohyoid', 0),
-    ('Sternothyroid muscle.r', 'sternothyroid', 'Sternothyroid', 0),
-    ('Thyrohyoid muscle.r', 'thyrohyoid', 'Thyrohyoid', 0),
-    ('Longus colli muscle.r', 'longus_colli', 'Longus colli', 0),
-    ('Longus capitis muscle.r', 'longus_cap', 'Longus capitis', 0),
-    ('Levator scapulae.r', 'levator_scap', 'Levator scapulae', 0),
+    ('Sternohyoid muscle.r', 'sternohyoid', 'Sternohyoid', 1),
+    ('Sternothyroid muscle.r', 'sternothyroid', 'Sternothyroid', 1),
+    ('Thyrohyoid muscle.r', 'thyrohyoid', 'Thyrohyoid', 1),
+    ('Longus colli muscle.r', 'longus_colli', 'Longus colli', 1),
+    ('Longus capitis muscle.r', 'longus_cap', 'Longus capitis', 1),
+    ('Levator scapulae.r', 'levator_scap', 'Levator scapulae', 1),
     ('Platysma.r', 'platysma', 'Platysma', 0),
     ('Descending part of trapezius muscle.r', 'trapezius_desc', 'Trapezius (descending)', 0),
     ('Transverse part of trapezius muscle.r', 'trapezius_trans', 'Trapezius (transverse)', 0),

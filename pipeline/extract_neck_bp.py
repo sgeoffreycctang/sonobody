@@ -141,10 +141,8 @@ for src, sid, name, cat, sub in S:
     mat_names = [m.name if m else '' for m in o.data.materials] if hasattr(o.data, 'materials') else []
     min_r = MIN_R.get(sid, DEFAULT_MIN_R.get(cat)) if o.type == 'CURVE' else None
     me = bake(o, min_r)
-    if len(me.polygons) > 8000 and sub > 0:
+    if len(me.polygons) > 16000 and sub > 0:
         sub = 0
-    if cat == 'fascia':
-        me = solidify(me, FASCIA_T.get(sid, 0.0007))
     me2 = subdivide(me, sub)
     V, F, FL = to_arrays(me2, mat_names)
     if len(F) == 0:

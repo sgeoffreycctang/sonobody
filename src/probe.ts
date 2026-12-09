@@ -72,22 +72,22 @@ export const PRESETS: Preset[] = [
     region: 'neck_bp',
     name: 'Interscalene brachial plexus',
     short: 'ISB',
-    probe: 'hockey',
-    depth: 0.034,
-    gain: -6,
-    press: 6,
+    probe: 'linear',
+    depth: 0.038,
+    gain: -4,
+    press: 5,
     ready: true,
     pose: () => {
-      const anchor = new THREE.Vector3(0.044, 0.050, -0.003);
-      const beam = new THREE.Vector3(0.74, -0.22, -0.63).normalize();
-      const lat = new THREE.Vector3(0.62, 0.05, 0.78);
+      const anchor = new THREE.Vector3(0.045, 0.049, -0.004);
+      const beam = new THREE.Vector3(0.34, -0.20, -0.919).normalize();
+      const lat = new THREE.Vector3(0.73, -0.57, 0.375);
       lat.addScaledVector(beam, -lat.dot(beam)).normalize();
       return { anchor, lat, beam };
     },
-    caption: 'Transverse-oblique view across the C6 interscalene groove deep to sternocleidomastoid and prevertebral fascia. Hypoechoic stacked C5, C6, and C7 roots lie between anterior scalene (with superficial phrenic nerve) and middle scalene; common carotid artery and compressible IJV sit medially.',
-    labels: ['bp_c5', 'bp_c6', 'bp_c7', 'scalenus_ant', 'scalenus_med', 'phrenic_n', 'scm', 'prevert_fascia', 'cca', 'ijv', 'scp_n', 'c6'],
+    caption: 'Transverse-oblique C6 interscalene & cervical view. Medially (Step 1): sternocleidomastoid overlies compressible oval IJV (with deep cervical LN), round common carotid artery, homogeneous thyroid gland, strap muscles, and trachea. Posterolaterally (Target): stacked round hypoechoic C5–C7 roots ("traffic-light" sign) lie between anterior & middle scalene deep to prevertebral fascia.',
+    labels: ['bp_c5', 'bp_c6', 'bp_c7', 'scalenus_ant', 'scalenus_med', 'phrenic_n', 'scm', 'prevert_fascia', 'cca', 'ijv', 'ln_ijv', 'ln_jug_inf', 'thyroid_gland', 'trachea', 'sternothyroid', 'sternohyoid', 'scp_n', 'c6'],
     boneLabels: ['C6 TP'],
-    camera: { pos: [-0.18, 0.08, 0.25], target: [0.045, 0.050, 0.00] },
+    camera: { pos: [-0.18, 0.08, 0.25], target: [0.045, 0.049, 0.00] },
     positioning: {
       ...calNeckDefault,
       nonNeutral: true,
@@ -95,11 +95,11 @@ export const PRESETS: Preset[] = [
       postureSteps: 'Sit upright or semi-recumbent facing the webcam. Turn your head 30°–45° away from the scanned side and relax that shoulder downward before calibrating 6-DoF ToF.',
     },
     sweep: [
-      { t: 0.0, slide: 0, shift: 26, rotate: 0, tilt: 0, rock: 0, note: '1. Start midline/anteromedially at C6 cricoid level identifying carotid artery and IJV beneath SCM.' },
-      { t: 0.5, slide: 0, shift: 12, rotate: 0, tilt: 0, rock: 0, note: '2. Slide posterolaterally over anterior scalene toward the interscalene groove.' },
-      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target ISB view: stacked C5–C7 roots in the groove between anterior & middle scalene deep to prevertebral fascia.' },
+      { t: 0.0, slide: 13, shift: 29, rotate: -38, tilt: 0, rock: 0, note: '1. Start anteromedially at C6 level framing Trachea, Thyroid gland, Carotid artery, oval IJV & Cervical LN beneath SCM.' },
+      { t: 0.5, slide: 6, shift: 14, rotate: -19, tilt: 0, rock: 0, note: '2. Slide posterolaterally across SCM, IJV & Carotid sheath over Anterior scalene (Phrenic n.).' },
+      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target ISB view: stacked round hypoechoic C5–C7 roots ("traffic-light" sign) between Anterior & Middle scalene.' },
     ],
-    needle: { entry: [-0.014, 0.008], tip: [-0.001, 0.019], injRadii: [0.006, 0.003] },
+    needle: { entry: [-0.015, 0.008], tip: [0.000, 0.020], injRadii: [0.006, 0.003] },
   },
   {
     id: 'stb',
@@ -108,7 +108,7 @@ export const PRESETS: Preset[] = [
     short: 'STB',
     probe: 'linear',
     depth: 0.038,
-    gain: -6,
+    gain: -4,
     press: 6,
     ready: true,
     pose: () => {
@@ -119,7 +119,7 @@ export const PRESETS: Preset[] = [
       return { anchor, lat, beam };
     },
     caption: 'Transverse-oblique view slightly caudal to the interscalene groove where C5 and C6 coalesce into the Superior Trunk deep to omohyoid and prevertebral fascia, proximal to suprascapular nerve takeoff while phrenic nerve separates medially.',
-    labels: ['bp_sup_trunk', 'bp_mid_trunk', 'bp_inf_trunk', 'suprascap_n', 'scalenus_ant', 'scalenus_med', 'omohyoid', 'scm', 'prevert_fascia', 'trans_cerv_a'],
+    labels: ['bp_sup_trunk', 'bp_mid_trunk', 'bp_inf_trunk', 'suprascap_n', 'scalenus_ant', 'scalenus_med', 'omohyoid', 'scm', 'prevert_fascia', 'trans_cerv_a', 'ln_jug_inf'],
     boneLabels: [],
     camera: { pos: [-0.20, 0.07, 0.28], target: [0.020, 0.026, 0.00] },
     positioning: {
@@ -142,18 +142,18 @@ export const PRESETS: Preset[] = [
     short: 'SCB',
     probe: 'linear',
     depth: 0.045,
-    gain: -8,
+    gain: -4,
     press: 8,
     ready: true,
     pose: () => {
-      const anchor = new THREE.Vector3(0.020, 0.012, 0.004);
-      const beam = new THREE.Vector3(0.06, -0.99, -0.10).normalize();
-      const lat = new THREE.Vector3(0.98, 0.05, -0.18);
+      const anchor = new THREE.Vector3(0.020, 0.015, -0.005);
+      const beam = new THREE.Vector3(0.14, -0.96, -0.24).normalize();
+      const lat = new THREE.Vector3(0.80, 0.22, -0.56);
       lat.addScaledVector(beam, -lat.dot(beam)).normalize();
       return { anchor, lat, beam };
     },
     caption: 'Coronal-oblique supraclavicular fossa view looking caudally toward the thoracic apex. Pulsatile subclavian artery rests on the bright hyperechoic 1st rib above the shimmering parietal pleura and aerated lung (A-lines). Target: the "corner pocket" superolateral to subclavian artery on 1st rib.',
-    labels: ['subclavian_a', 'subclavian_v', 'rib1', 'parietal_pleura', 'lung_sup', 'bp_sup_trunk', 'bp_mid_trunk', 'bp_inf_trunk', 'scalenus_ant', 'scalenus_med', 'omohyoid', 'clavicle'],
+    labels: ['subclavian_a', 'subclavian_v', 'rib1', 'parietal_pleura', 'lung_sup', 'bp_sup_trunk', 'bp_mid_trunk', 'bp_inf_trunk', 'scalenus_ant', 'scalenus_med', 'omohyoid', 'ln_supraclav', 'clavicle'],
     boneLabels: ['1st rib', 'Clavicle'],
     camera: { pos: [-0.14, 0.14, 0.30], target: [0.020, 0.008, 0.005] },
     positioning: {
@@ -176,7 +176,7 @@ export const PRESETS: Preset[] = [
     short: 'CCB',
     probe: 'linear',
     depth: 0.050,
-    gain: -8,
+    gain: -5,
     press: 12,
     ready: true,
     pose: () => {
@@ -210,7 +210,7 @@ export const PRESETS: Preset[] = [
     short: 'AXB',
     probe: 'linear',
     depth: 0.045,
-    gain: -8,
+    gain: -5,
     press: 6,
     ready: true,
     pose: () => {
@@ -221,7 +221,7 @@ export const PRESETS: Preset[] = [
       return { anchor, lat, beam };
     },
     caption: 'Short-axis proximal arm / axillary crease view framing the axillary-brachial artery surrounded by median, ulnar, and radial nerves superficial to latissimus dorsi / teres major, while musculocutaneous nerve courses between biceps short head and coracobrachialis.',
-    labels: ['brachial_a', 'axillary_v', 'brachial_v', 'median_n', 'ulnar_n', 'radial_n', 'mcn', 'coracobrach', 'biceps_sh', 'biceps_lh', 'lat_dorsi', 'humerus'],
+    labels: ['brachial_a', 'axillary_v', 'brachial_v', 'median_n', 'ulnar_n', 'radial_n', 'mcn', 'coracobrach', 'biceps_sh', 'biceps_lh', 'lat_dorsi', 'ln_ax_cent', 'humerus'],
     boneLabels: ['Humerus'],
     camera: { pos: [-0.26, -0.06, 0.28], target: [-0.085, -0.110, -0.01] },
     positioning: {
@@ -247,7 +247,7 @@ export const PRESETS: Preset[] = [
     short: 'SCP',
     probe: 'hockey',
     depth: 0.032,
-    gain: -6,
+    gain: -4,
     press: 4,
     ready: true,
     pose: () => {
@@ -258,7 +258,7 @@ export const PRESETS: Preset[] = [
       return { anchor, lat, beam };
     },
     caption: 'High-frequency transverse view at C4 (thyroid cartilage level) over the tapering posterior border of sternocleidomastoid (SCM). Superficial cervical plexus branches emerge deep to investing cervical fascia and superficial to prevertebral fascia over levator scapulae.',
-    labels: ['scp_n', 'scm', 'inv_cerv_fascia', 'prevert_fascia', 'levator_scap', 'scalenus_med', 'ejv', 'cca', 'ijv', 'platysma'],
+    labels: ['scp_n', 'scm', 'inv_cerv_fascia', 'prevert_fascia', 'levator_scap', 'scalenus_med', 'ejv', 'cca', 'ijv', 'ln_ijv', 'ln_jug_sup', 'platysma'],
     boneLabels: [],
     camera: { pos: [-0.18, 0.10, 0.24], target: [0.043, 0.070, 0.01] },
     positioning: {
@@ -281,7 +281,7 @@ export const PRESETS: Preset[] = [
     short: 'SSB',
     probe: 'linear',
     depth: 0.050,
-    gain: -10,
+    gain: -6,
     press: 10,
     ready: true,
     pose: () => {
@@ -317,7 +317,7 @@ export const PRESETS: Preset[] = [
     short: 'PENG',
     probe: 'convex',
     depth: 0.065,
-    gain: -15,
+    gain: -4,
     press: 12,
     ready: true,
     pose: (lm) => {
@@ -354,7 +354,7 @@ export const PRESETS: Preset[] = [
     short: 'I-FICB',
     probe: 'linear',
     depth: 0.045,
-    gain: -8,
+    gain: -3,
     press: 8,
     ready: true,
     pose: () => ({
@@ -386,7 +386,7 @@ export const PRESETS: Preset[] = [
     short: 'S-FICB',
     probe: 'linear',
     depth: 0.055,
-    gain: -8,
+    gain: -3,
     press: 6,
     ready: true,
     pose: (lm) => {
@@ -421,7 +421,7 @@ export const PRESETS: Preset[] = [
     short: 'FEM',
     probe: 'linear',
     depth: 0.042,
-    gain: -8,
+    gain: -3,
     press: 8,
     ready: true,
     pose: () => ({
