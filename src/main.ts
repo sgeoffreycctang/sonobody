@@ -317,47 +317,10 @@ function podVecToWorld(v: THREE.Vector3, side: BodyLaterality = activeSide): THR
 
 function syncPodLaterality(pod: LoadedPod, side: BodyLaterality) {
   const wantMirror = side === 'left';
-  if (pod.mirroredX !== wantMirror) {
-    const seenGeo = new Set<THREE.BufferGeometry>();
-    for (const s of pod.structures) {
-      const geo = s.mesh.geometry;
-      if (!geo || seenGeo.has(geo)) continue;
-      seenGeo.add(geo);
-      // Reflect only triangle winding here; pod.root.scale.x = -1 reflects positions,
-      // meshopt node quantization offsets/scales, normals (via normalMatrix), and fibres (via modelMatrix).
-      const idx = geo.getIndex();
-      if (idx) {
-        const arr = idx.array as Uint16Array | Uint32Array;
-        for (let i = 0; i + 2 < arr.length; i += 3) {
-          const t = arr[i + 1];
-          arr[i + 1] = arr[i + 2];
-          arr[i + 2] = t;
-        }
-        idx.needsUpdate = true;
-      } else {
-        const pos = geo.getAttribute('position');
-        if (pos) {
-          const attrs = Object.values(geo.attributes);
-          for (let i = 0; i + 2 < pos.count; i += 3) {
-            for (const a of attrs) {
-              const isz = a.itemSize;
-              const buf = a.array as Float32Array;
-              for (let k = 0; k < isz; k++) {
-                const i1 = (i + 1) * isz + k;
-                const i2 = (i + 2) * isz + k;
-                const t = buf[i1];
-                buf[i1] = buf[i2];
-                buf[i2] = t;
-              }
-              a.needsUpdate = true;
-            }
-          }
-        }
-      }
-    }
-    pod.mirroredX = wantMirror;
-  }
+  pod.mirroredX = wantMirror;
   const [ox, oy, oz] = REGION_DEFS[pod.region].podWorldOffset;
+  // Three.js WebGLRenderer automatically sets gl.frontFace(gl.CW) when matrixWorld.determinantAffine() < 0,
+  // preserving gl_FrontFacing in both 3D rendering and LabelMap containment without mutating geometry indices.
   pod.root.scale.set(wantMirror ? -1 : 1, 1, 1);
   pod.root.position.set((wantMirror ? -1 : 1) * ox, oy, oz);
   pod.root.updateMatrixWorld(true);
@@ -1123,11 +1086,12 @@ function applySweep(t: number) {
   for (let i = 0; i < keys.length - 1; i++) {
     if (t >= keys[i].t && t <= keys[i + 1].t) { a = keys[i]; b = keys[i + 1]; break; }
   }
+  const s = activeSide === 'left' ? -1 : 1;
   const f = b.t > a.t ? THREE.MathUtils.clamp((t - a.t) / (b.t - a.t), 0, 1) : 1;
-  pose.slide = Math.round(THREE.MathUtils.lerp(a.slide, b.slide, f));
+  pose.slide = Math.round(s * THREE.MathUtils.lerp(a.slide, b.slide, f));
   pose.shift = Math.round(THREE.MathUtils.lerp(a.shift, b.shift, f));
-  pose.rotate = Math.round(THREE.MathUtils.lerp(a.rotate, b.rotate, f));
-  pose.tilt = Number(THREE.MathUtils.lerp(a.tilt, b.tilt, f).toFixed(1));
+  pose.rotate = Math.round(s * THREE.MathUtils.lerp(a.rotate, b.rotate, f));
+  pose.tilt = Number((s * THREE.MathUtils.lerp(a.tilt, b.tilt, f)).toFixed(1));
   pose.rock = Number(THREE.MathUtils.lerp(a.rock, b.rock, f).toFixed(1));
   pose.apply();
   syncSliders();

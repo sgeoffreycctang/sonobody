@@ -876,6 +876,8 @@ export class HostPhoneTracker {
   private xrWebcamFiducialOffsetModel = new THREE.Vector3();
   private xrHybridCamUsed = false;
   private xrHybridLastCamMs = 0;
+  private xrLastRawTip: [number, number, number] | null = null;
+  private xrLastRawQ: [number, number, number, number] | null = null;
 
   // 1280x720 ROI crop & optical yaw-drift fusion state
   private fullFrameCanvas: HTMLCanvasElement;
@@ -1365,6 +1367,8 @@ export class HostPhoneTracker {
     this.xrWebcamFiducialOffsetModel.set(0, 0, 0);
     this.xrHybridCamUsed = false;
     this.xrHybridLastCamMs = 0;
+    this.xrLastRawTip = null;
+    this.xrLastRawQ = null;
     this.qImuFilter.reset();
     this.fx.reset();
     this.fy.reset();
@@ -2047,6 +2051,8 @@ export class HostPhoneTracker {
       this.xrWebcamPelvisShiftModel.set(0, 0, 0);
       this.xrWebcamFiducialOffsetModel.set(0, 0, 0);
       this.xrHybridLastCamMs = 0;
+      this.xrLastRawTip = null;
+      this.xrLastRawQ = null;
     }
 
     // Seamless Clutch Release: adjust qTare / body offsets so pose stays identical -> 0 jump
@@ -2567,6 +2573,27 @@ export class HostPhoneTracker {
     if (this.frozen) return;
 
     const hasCamFusion = this.xrHybridLastCamMs > 0;
+    if (
+      !calChanged &&
+      !releaseClutchNow &&
+      this.hasEmittedPose &&
+      !hasCamFusion &&
+      this.xrLastRawTip &&
+      this.xrLastRawQ
+    ) {
+      const dx = xr.tip[0] - this.xrLastRawTip[0];
+      const dy = xr.tip[1] - this.xrLastRawTip[1];
+      const dz = xr.tip[2] - this.xrLastRawTip[2];
+      const qDot = Math.abs(
+        xr.q[0] * this.xrLastRawQ[0] +
+        xr.q[1] * this.xrLastRawQ[1] +
+        xr.q[2] * this.xrLastRawQ[2] +
+        xr.q[3] * this.xrLastRawQ[3]
+      );
+      if (dx * dx + dy * dy + dz * dz < 2.5e-8 && 1 - qDot < 1e-6) {
+        return;
+      }
+    }
     const camFusionLive = hasCamFusion && (nowMs - this.xrHybridLastCamMs) < 2500;
     const tipModel = rawTipModel.clone().add(this.xrClutchOffsetModel);
     if (xr.mode === 'asis_pubis' && hasCamFusion) {
@@ -2662,6 +2689,9 @@ export class HostPhoneTracker {
     const tiltDeg = THREE.MathUtils.clamp(wrapDeg180(rawPitchDeg - this.xrPitchOffsetDeg), -55, 55);
     const rockDeg = THREE.MathUtils.clamp(rawRockDeg - this.xrRockOffsetDeg, -40, 40);
     const pressRounded = Math.round(this.xrSmoothedPressMm * 10) / 10;
+    this.xrLastRawTip = [xr.tip[0], xr.tip[1], xr.tip[2]];
+    this.xrLastRawQ = [xr.q[0], xr.q[1], xr.q[2], xr.q[3]];
+    const prevPress = this.cb.pose.press;
 
     this.cb.pose.setBodySurfacePose(
       hitPt,
@@ -2677,11 +2707,22 @@ export class HostPhoneTracker {
       tilt: this.cb.pose.tilt,
       rock: this.cb.pose.rock,
     };
-    this.lastEmitPos.copy(hitPt);
-    this.lastEmitAng = { ...this.frozenAngles };
-    this.hasEmittedPose = true;
-    this.cb.onUserMovedProbe();
-    this.cb.onPoseChanged();
+    const distMoved = this.hasEmittedPose ? hitPt.distanceTo(this.lastEmitPos) : Infinity;
+    const angMoved = this.hasEmittedPose
+      ? Math.max(
+          Math.abs(wrapDeg180(this.cb.pose.rotate - this.lastEmitAng.rotate)),
+          Math.abs(this.cb.pose.tilt - this.lastEmitAng.tilt),
+          Math.abs(this.cb.pose.rock - this.lastEmitAng.rock)
+        )
+      : Infinity;
+    const pressMoved = this.hasEmittedPose ? Math.abs(pressRounded - prevPress) : Infinity;
+    if (calChanged || releaseClutchNow || distMoved > 0.00016 || angMoved > 0.12 || pressMoved > 0.15) {
+      this.lastEmitPos.copy(hitPt);
+      this.lastEmitAng = { ...this.frozenAngles };
+      this.hasEmittedPose = true;
+      this.cb.onUserMovedProbe();
+      this.cb.onPoseChanged();
+    }
     const xrSrcTag = hasCamFusion
       ? (xr.mode === 'waist_tag'
           ? '🚀 WebXR+Cam Tag'

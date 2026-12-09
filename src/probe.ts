@@ -78,16 +78,16 @@ export const PRESETS: Preset[] = [
     press: 5,
     ready: true,
     pose: () => {
-      const anchor = new THREE.Vector3(0.045, 0.049, -0.004);
+      const anchor = new THREE.Vector3(0.045, 0.052, -0.004);
       const beam = new THREE.Vector3(0.34, -0.20, -0.919).normalize();
       const lat = new THREE.Vector3(0.73, -0.57, 0.375);
       lat.addScaledVector(beam, -lat.dot(beam)).normalize();
       return { anchor, lat, beam };
     },
     caption: 'Transverse-oblique C6 interscalene & cervical view. Medially (Step 1): sternocleidomastoid overlies compressible oval IJV (with deep cervical LN), round common carotid artery, homogeneous thyroid gland, strap muscles, and trachea. Posterolaterally (Target): stacked round hypoechoic C5–C7 roots ("traffic-light" sign) lie between anterior & middle scalene deep to prevertebral fascia.',
-    labels: ['bp_c5', 'bp_c6', 'bp_c7', 'scalenus_ant', 'scalenus_med', 'phrenic_n', 'scm', 'prevert_fascia', 'cca', 'ijv', 'ln_ijv', 'ln_jug_inf', 'thyroid_gland', 'trachea', 'sternothyroid', 'sternohyoid', 'scp_n', 'c6'],
+    labels: ['bp_c5', 'bp_c6', 'bp_c7', 'scalenus_ant', 'scalenus_med', 'phrenic_n', 'scm', 'prevert_fascia', 'cca', 'ijv', 'ejv', 'ln_ijv', 'ln_jug_inf', 'thyroid_gland', 'trachea', 'sternothyroid', 'sternohyoid', 'scp_n', 'c6'],
     boneLabels: ['C6 TP'],
-    camera: { pos: [-0.18, 0.08, 0.25], target: [0.045, 0.049, 0.00] },
+    camera: { pos: [-0.18, 0.08, 0.25], target: [0.045, 0.052, 0.00] },
     positioning: {
       ...calNeckDefault,
       nonNeutral: true,
@@ -95,8 +95,8 @@ export const PRESETS: Preset[] = [
       postureSteps: 'Sit upright or semi-recumbent facing the webcam. Turn your head 30°–45° away from the scanned side and relax that shoulder downward before calibrating 6-DoF ToF.',
     },
     sweep: [
-      { t: 0.0, slide: 13, shift: 29, rotate: -38, tilt: 0, rock: 0, note: '1. Start anteromedially at C6 level framing Trachea, Thyroid gland, Carotid artery, oval IJV & Cervical LN beneath SCM.' },
-      { t: 0.5, slide: 6, shift: 14, rotate: -19, tilt: 0, rock: 0, note: '2. Slide posterolaterally across SCM, IJV & Carotid sheath over Anterior scalene (Phrenic n.).' },
+      { t: 0.0, slide: 10, shift: 29, rotate: -38, tilt: 0, rock: 0, note: '1. Start anteromedially at C6 level framing Trachea, Thyroid gland, Carotid artery, oval IJV & Cervical LN beneath SCM.' },
+      { t: 0.5, slide: 5, shift: 14, rotate: -19, tilt: 0, rock: 0, note: '2. Slide posterolaterally across SCM, IJV & Carotid sheath over Anterior scalene (Phrenic n.).' },
       { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target ISB view: stacked round hypoechoic C5–C7 roots ("traffic-light" sign) between Anterior & Middle scalene.' },
     ],
     needle: { entry: [-0.015, 0.008], tip: [0.000, 0.020], injRadii: [0.006, 0.003] },
@@ -146,9 +146,9 @@ export const PRESETS: Preset[] = [
     press: 8,
     ready: true,
     pose: () => {
-      const anchor = new THREE.Vector3(0.020, 0.015, -0.005);
-      const beam = new THREE.Vector3(0.14, -0.96, -0.24).normalize();
-      const lat = new THREE.Vector3(0.80, 0.22, -0.56);
+      const anchor = new THREE.Vector3(0.015, 0.0135, -0.006);
+      const beam = new THREE.Vector3(0.08, -0.92, -0.38).normalize();
+      const lat = new THREE.Vector3(0.52, -0.28, 0.80);
       lat.addScaledVector(beam, -lat.dot(beam)).normalize();
       return { anchor, lat, beam };
     },

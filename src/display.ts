@@ -80,7 +80,7 @@ vec3 anatomyAt(vec3 b, vec2 px){
     float tw = smoothstep(0.35, 0.7, tendon);
     vec3 tc = mix(vec3(0.93, 0.89, 0.80), vec3(0.99, 0.97, 0.92), septum(local, f, 0.38, 10.0, 0.2));
     col = mix(col, tc, tw);
-  } else if (model == 2.0){
+  } else if (model == 2.0 || model == 14.0){
     col = mix(base * 0.94, base * 1.06, septum(local, f, t0.z, t0.w, 0.2));
   } else if (model == 3.0 || model == 13.0){
     float sn = septum(local, f, t0.z, t0.w, 0.12);

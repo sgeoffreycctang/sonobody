@@ -1,7 +1,28 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v1.1.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v1.1.1`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.1)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v1.1.1](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.1) — 2026-12-09 *(Nerve Sheath, Epineurium & Honeycomb Fascicle Upgrade)*
+
+### Eliminated Vessel-Like Nerves & Hollow Double-Walled Nerve Sheaths
+
+#### Fixed & Improved
+- **Solid Cross-Woven Collagen Fasciae (`MODEL.FASCIA = 14`, `src/tissues.ts`, `src/usSim.ts`, `src/display.ts`, `pipeline/process_neck_bp.py`):**
+  - Replaced `MODEL.FIBROUS` on sheet fasciae (`inv_cerv_fascia`, `prevert_fascia`, `clavipect_fascia`, `fascia_lata`, `fascia_iliaca`, `brachial_fascia`, `pec_fascia`, `deltoid_fascia`) — whose missing `fiber` attribute had crushed interior backscatter via `pow(perp, 3.0)` into hollow double-walled "tram-track" vessels — with solid `~1.0 mm` watertight SDF shells (`thin_shell=True`), populated vertex tangent vectors (`tube_fibre`), and dedicated isotropic cross-woven collagen scatter (`MODEL.FASCIA`, `mean = 0.50–0.66`).
+- **360° Collagenous Epineurial Collar & Paraneural Sheath Halo (`src/usSim.ts`):**
+  - Added multi-radius `idOnly` boundary sensing (`epiW`) across all nerves, roots, trunks, and cords (`isNerveModel`) to render a continuous **360° bright collagenous epineurial rim** (retaining inter-neural septa between adjacent roots/trunks, without lateral wall dropout).
+  - Added surrounding paraneural / interscalene connective-tissue sheath stroma (`isNerveAt` neighborhood blend outside blood vessels) while keeping `artery`/`vein` lumens velvety black (`p50 = 0.00`).
+- **Solid Hypoechoic `C5–C7` Roots & Oligofascicular "Bunch of Grapes" Trunks (`src/tissues.ts`, `src/usSim.ts`, `src/probe.ts`):**
+  - Raised proximal root core echogenicity (`bp_c5..c7`, `phrenic_n` `MODEL.ROOT` `p50 = 0.38`) with faint endoneurial septation so interscalene roots read immediately as solid neural tissue distinct from adjacent jet-black `IJV`/`EJV` (`p50 = 0.00`).
+  - Converted `bp_sup_trunk`, `bp_mid_trunk`, `bp_inf_trunk`, and divisions to elongated oligofascicular `MODEL.NERVE` honeycomb ("bunch of grapes") and refined `SCB` (`Subclavian a.` + `Sup./Mid./Inf. trunk` on bright `1st rib` over unshadowed `Parietal pleura` & `Lung A-lines`) and `ISB` (`+3 mm` cranial groove slice avoiding tangential `trans_cerv_a` cut; `ejv` labeled).
+- **Crisp Cylindrical Peripheral Nerve Honeycomb (`CCB`, `AXB`, `FEM`):**
+  - Reduced Worley domain warp to `22%` and tightened perineurial septum width (`0.115`) across `Axial`/`Radial`/`Median`/`Ulnar`/`Musculocutaneous`/`Femoral` nerves so dark-gray fascicular dots remain crisp beneath the lateral PSF inside bright epineurial rings (`173` watertight structures, `4.9 MB` `neck_bp_v1.glb`, `14.55 MB` standalone `sonobody.html`).
+- **Exact Bilateral `Right ↔ Left` `LabelMap` & Sweep Mirroring (`src/main.ts`) & WebXR Keepalive Deadband (`src/phoneProbe.ts`):**
+  - Removed the redundant manual triangle index winding swap inside [`syncPodLaterality`](src/main.ts#L318) (since `THREE.WebGLRenderer` already toggles `gl.frontFace(gl.CW)` when `matrixWorld.determinantAffine() < 0`), fixing `Left` `SCB` and 3D lighting normal inversion, and mirrored `slide`/`rotate`/`tilt` sweep signs for `activeSide === 'left'` inside [`applySweep`](src/main.ts#L1083).
+  - Added a motion deadband inside `HostPhoneTracker.handleXr6Dof` (`src/phoneProbe.ts`) matching the IMU & CV deadbands so identical 500 ms companion WebXR keepalive packets refresh connection timestamps without re-triggering redundant GPU `runSim()` frames.
 
 ---
 

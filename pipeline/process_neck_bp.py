@@ -287,7 +287,7 @@ def main():
             if Vc is None or len(Fc) == 0:
                 print('   cropped away', sid)
                 continue
-            V2, F2 = sdf_watertight_shell_or_solid(Vc, Fc, 'fascia', max_t, thin_shell=(sid in ('inv_cerv_fascia', 'clavipect_fascia')))
+            V2, F2 = sdf_watertight_shell_or_solid(Vc, Fc, 'fascia', max_t, thin_shell=True)
         else:
             V2, F2 = crop_roi(V_orig, F_orig, watertight)
             if V2 is None or len(F2) == 0:
@@ -337,7 +337,7 @@ def main():
                 fib, u = fibre_field(sid, V2, F2, np.zeros(len(F2), np.uint8), att)
                 attrs['fiber'] = fib
                 attrs['fiberu'] = u
-            elif cat in ('nerve', 'artery', 'vein', 'ligament'):
+            elif cat in ('nerve', 'artery', 'vein', 'ligament', 'fascia', 'pleura'):
                 fib, u = tube_fibre(V2, F2)
                 attrs['fiber'] = fib
                 attrs['fiberu'] = u

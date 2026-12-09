@@ -2,19 +2,19 @@
 
 **Physics-Based Whole-Body 3D Regional Sonoanatomy Simulator with Dynamic Left/Right Mirroring, Pre-Scan 6-DoF Calibration & Smartphone USG Probe Fusion**
 
-[![Latest Release](https://img.shields.io/badge/release-v1.1.0-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/latest)
+[![Latest Release](https://img.shields.io/badge/release-v1.1.1-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/latest)
 [![Live Simulator](https://img.shields.io/badge/live_simulator-GitHub_Pages-ff8a3d?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/)
-[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-14.4_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
+[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-14.6_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
 [![Changelog](https://img.shields.io/badge/docs-CHANGELOG-8d99a6?style=flat-square)](./CHANGELOG.md)
 
 ---
 
-## Launch Latest Release (`v1.1.0`)
+## Launch Latest Release (`v1.1.1`)
 
-All hosted HTML links always point to the **latest tagged release** ([`v1.1.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.0)), while milestone snapshots remain preserved under [**GitHub Tags & Releases**](https://github.com/sgeoffreycctang/sonobody/tags):
+All hosted HTML links always point to the **latest tagged release** ([`v1.1.1`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.1)), while milestone snapshots remain preserved under [**GitHub Tags & Releases**](https://github.com/sgeoffreycctang/sonobody/tags):
 
 - **Live Streaming Web Simulator (PWA + Offline Cache):** <https://sgeoffreycctang.github.io/sonobody/>
-- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `14.44 MB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
+- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `14.55 MB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
 - **Smartphone USG Probe Companion (`sonobody_phone_probe.html` — WebXR 6-DoF + Gyro + AR):** <https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html>
 - **Release History & Changelog:** [`CHANGELOG.md`](./CHANGELOG.md) · [Tagged Releases](https://github.com/sgeoffreycctang/sonobody/tags)
 
@@ -29,7 +29,7 @@ All hosted HTML links always point to the **latest tagged release** ([`v1.1.0`](
 Why start with **Neck, Brachial Plexus & Shoulder** alongside core anterior **Hip & Pelvis** views?  
 Upper-body webcam CV naturally frames the head, neck, sternum, clavicles, and shoulders right above a laptop screen — giving crisp skeletal lock and easy self-scanning — while core anterior hip blocks work cleanly seated or semi-reclined. Posterior chronic pain and lower-limb procedures (which are harder to capture on a single front-facing webcam) are organized into Phase 3 on the roadmap.
 
-Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geometrically (vertices, normals, fiber orientation UVs, and triangle winding) so you can practice bilateral scanning from a single compact asset bundle — and clicking **`⬇ Save HTML`** downloads the **complete whole-body standalone file (`sonobody.html`, `14.44 MB`)** with all models embedded for zero-internet workshops.
+Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geometrically (vertices, normals, fiber orientation UVs, and triangle winding) so you can practice bilateral scanning from a single compact asset bundle — and clicking **`⬇ Save HTML`** downloads the **complete whole-body standalone file (`sonobody.html`, `14.55 MB`)** with all models embedded for zero-internet workshops.
 
 ---
 
@@ -42,7 +42,7 @@ Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geo
 
 ### 2. Core Regional Block Curriculum (`11` Live Presets — Views First; Needle Optional & Off by Default)
 
-#### Pod 1: Neck, Brachial Plexus & Shoulder (`173` watertight structures, `4.8 MB`)
+#### Pod 1: Neck, Brachial Plexus & Shoulder (`173` watertight structures, `4.9 MB`)
 | Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
 | :--- | :--- | :---: | :--- |
 | **ISB** | Interscalene Brachial Plexus | `L12-5` Linear | Step 1 medial scout (**trachea, thyroid gland & isthmus, round carotid a., oval IJV & cervical LN** beneath **SCM**) → Target stacked round hypoechoic **C5, C6, C7 roots** ("traffic-light" sign) between **anterior & middle scalene** deep to **prevertebral fascia**. |
@@ -66,9 +66,10 @@ Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geo
 - **Phase 3:** Spine, Chronic Pain & Lower Limb (*Lumbar Neuraxial, Facet/MBB, SIJ, Posterior Blocks, Adductor Canal, Popliteal Sciatic, iPACK, Ankle*)
 
 ### 3. Physics-Based WebGL2 B-Mode Ultrasound Engine (`src/usSim.ts`, `src/tissues.ts`, `src/labelmap.ts`, `src/display.ts`)
-- **5-Stage RF Beam-Space Convolution (`448 × 1024`) with Off-Plane Phantom Rejection (`zDist < 6 mm`):** 3D organic domain-warped (`warp3`) wavy perimysial microstructure (free of straight Voronoi grid lines), 8-tap Sobel specular fascial/endothelial reflection weighted by $\cos^n\theta$ (with lateral vessel wall dropout), cumulative two-way attenuation (true bone shadowing + sub-fluid posterior acoustic enhancement), pitch-aware dynamic focal PSF, and normalized Gabor pulse envelope detection (`-69 dB` display noise floor).
+- **5-Stage RF Beam-Space Convolution (`448 × 1024`) with Off-Plane Phantom Rejection (`zDist < 6 mm`):** 3D organic domain-warped (`warp3`) wavy perimysial microstructure, 8-tap Sobel specular reflection with lateral vessel-wall dropout, cumulative two-way attenuation, pitch-aware dynamic focal PSF, and normalized Gabor pulse envelope (`-69 dB` display noise floor).
+- **Nerve, Root & Sheath Fidelity:** Dedicated `MODEL.FASCIA = 14` isotropic cross-woven collagen sheets (zero hollow tram-track fasciae), 360° collagenous epineurial collars (`epiW`) + paraneural stroma halos (`isNerveAt`) around nerves, solid hypoechoic `C5–C7` proximal spinal roots (`MODEL.ROOT = 13`), oligofascicular "bunch of grapes" trunks, and crisp cylindrical honeycomb peripheral nerves.
 - **Triple Transducer Support:** Switch seamlessly between **`C5-2` (`4.0 MHz` Curvilinear)**, **`L12-5` (`10.0 MHz` Linear)**, and **`L15-7` (`13.0 MHz` Hockey-Stick)**.
-- **Clinical Cervical & Thoracic Tissue Physics:** Calibrated echogenicity hierarchy across anechoic `IJV`/`CCA` lumens (`p50 = 0.00`), hypoechoic `C5–C7` oligofascicular spinal roots (`MODEL.ROOT = 13`) and cervical lymph nodes (`LN`), dark hypoechoic `SCM`/scalene muscle fascicles, homogeneous ground-glass `Thyroid gland` + isthmus (`MODEL.GLAND = 12`), semicircular `Trachea` air-mucosa reverberation (`MODEL.AIRWAY = 11`), and pleural **A-line reverberation & sliding shimmer** (`MODEL.LUNG = 10`).
+- **Clinical Cervical & Thoracic Tissue Physics:** Calibrated echogenicity hierarchy across anechoic `IJV`/`CCA` lumens (`p50 = 0.00`), hypoechoic `C5–C7` roots with bright 360° epineurium, cervical lymph nodes (`LN`), dark hypoechoic `SCM`/scalene muscle fascicles, homogeneous ground-glass `Thyroid gland` + isthmus (`MODEL.GLAND = 12`), semicircular `Trachea` air-mucosa reverberation (`MODEL.AIRWAY = 11`), and pleural **A-line reverberation & sliding shimmer** (`MODEL.LUNG = 10`).
 - **4 Synchronized Display Modes:** `SONO`, `ANATOMY`, `OVERLAY`, and `SPLIT`, with real-time anatomical labels, optional **`✂ Cross-Section Cut`**, and optional **`Block Needle` + `Injectate`** (off by default).
 
 ### 4. Pre-Scan Patient Positioning & Smartphone 6-DoF Probe Fusion
@@ -103,8 +104,8 @@ sonobody/
 │   ├── main.ts                    # Multi-pod streaming loader, R↔L geometry mirroring, UI & render loop
 │   ├── regions.ts                 # BodyRegionId registry, pod offsets, layer configs & positioning resolver
 │   ├── probe.ts                   # 11 core regional block presets, L15-7/L12-5/C5-2 geometry & Pose solver
-│   ├── usSim.ts                   # 5-stage WebGL2 B-mode RF simulator + warped speckle + zDist phantom gate
-│   ├── tissues.ts                 # Calibrated clinical tissue table (LUNG=10, AIRWAY=11, GLAND=12, ROOT=13)
+│   ├── usSim.ts                   # 5-stage WebGL2 B-mode RF simulator + 360-deg epineurium + solid fascia
+│   ├── tissues.ts                 # Calibrated tissue table (LUNG=10, AIRWAY=11, GLAND=12, ROOT=13, FASCIA=14)
 │   ├── labelmap.ts / anatomy.ts   # GPU slicer LabelMap (with out-of-plane zDist) & Meshopt GLB loader
 │   ├── bodyScan.ts                # Upper-body neck/clavicle/axilla + bilateral hip skeleton CV mapper
 │   ├── phoneProbe.ts              # Host tracker, region context broadcast & multi-region WebXR 6-DoF
@@ -113,13 +114,13 @@ sonobody/
 │   ├── build_body_shell.py        # Builds full-body mannequin context shell (body_shell.glb)
 │   └── catalog/extract/author/fill/process_neck_bp.py  # Builds 173-structure watertight neck_bp_v1.glb
 ├── public/
-│   ├── models/                    # body_shell.glb (305K), neck_bp_v1.glb (4.8M), hip_v2.glb (7.6M) + JSON
+│   ├── models/                    # body_shell.glb (305K), neck_bp_v1.glb (4.9M), hip_v2.glb (7.6M) + JSON
 │   ├── mediapipe/                 # Local WASM runtime + pose_landmarker_full.task & lite.task
-│   ├── sw.js                      # Offline Service Worker cache (sonobody-v1.1.0)
+│   ├── sw.js                      # Offline Service Worker cache (sonobody-v1.1.1)
 │   └── sonobody_phone_probe.html  # Standalone smartphone companion probe
 ├── scripts/
 │   ├── build_phone_companion.py   # Builds sonobody_phone_probe.html & HTTPS drop zips
-│   └── build_standalone.py        # Packs entire whole-body app + gzipped GLBs into 14.4 MB HTML
+│   └── build_standalone.py        # Packs entire whole-body app + gzipped GLBs into 14.55 MB HTML
 └── serve_https.py                 # Optional local offline LAN Wi-Fi HTTPS relay server
 ```
 
@@ -139,6 +140,6 @@ python3 scripts/build_standalone.py
 
 ## Releases & Changelog
 
-- **Latest Release:** [`v1.1.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.0) *(linked directly from the live app badge and `⬇ Save HTML` whole-body export)*
+- **Latest Release:** [`v1.1.1`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.1) *(linked directly from the live app badge and `⬇ Save HTML` whole-body export)*
 - **All Tags:** <https://github.com/sgeoffreycctang/sonobody/tags>
 - **Detailed Release Notes:** See [**`CHANGELOG.md`**](./CHANGELOG.md)

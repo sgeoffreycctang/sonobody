@@ -170,6 +170,22 @@ float idOnly(vec2 uv){
   if (va && vb) return (same || a.w >= b.w) ? a.x : b.x;
   if (va) return a.x; if (vb) return b.x; return 0.0;
 }
+float isNerveModel(float md){ return (abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5) ? 1.0 : 0.0; }
+float isNerveAt(vec2 uv){
+  float tx = (uv.x - uLM.x) / (uLM.y - uLM.x);
+  float ty = (uv.y - uLM.z) / (uLM.w - uLM.z);
+  if (tx < 0.0 || tx > 1.0 || ty < 0.0 || ty > 1.0) return 0.0;
+  vec4 a = texture(tA0, vec2(1.0 - tx, ty)), b = texture(tB0, vec2(tx, ty));
+  bool ba = a.y > 0.5, bb = b.y > 0.5;
+  bool same = ba && bb && abs(a.x - b.x) < 0.5;
+  bool va = ba && (same || (a.y - 1.0) < 0.006);
+  bool vb = bb && (same || (b.y - 1.0) < 0.006);
+  float id = 0.0;
+  if (va && vb) id = (same || a.w >= b.w) ? a.x : b.x;
+  else if (va) id = a.x;
+  else if (vb) id = b.x;
+  return id > 0.5 ? isNerveModel(trow(id, 0).y) : 0.0;
+}
 // muscle -> tendon blend uses the tendon mask; fluid bolus overrides inside ellipsoid
 float impedanceAt(vec2 uv){
   if (uInjOn > 0.5){
@@ -212,6 +228,28 @@ void main(){
   vec3 f = normalize(h.fib + 1e-6);
   float perp = 1.0 - abs(dot(beam, f));   // 1 when beam is perpendicular to fibres
 
+  // Compute 360-deg outer collagenous epineurial collar weight when inside any nerve/root/trunk
+  float epiW = 0.0;
+  if (isNerveModel(model) > 0.5){
+    float c4 = 0.0;
+    if (abs(idOnly(uv + vec2( 0.00024, 0.0)) - h.id) > 0.5) c4 += 1.0;
+    if (abs(idOnly(uv + vec2(-0.00024, 0.0)) - h.id) > 0.5) c4 += 1.0;
+    if (abs(idOnly(uv + vec2(0.0,  0.00024)) - h.id) > 0.5) c4 += 1.0;
+    if (abs(idOnly(uv + vec2(0.0, -0.00024)) - h.id) > 0.5) c4 += 1.0;
+    float c8 = c4;
+    if (abs(idOnly(uv + vec2( 0.00048, 0.0)) - h.id) > 0.5) c8 += 1.0;
+    if (abs(idOnly(uv + vec2(-0.00048, 0.0)) - h.id) > 0.5) c8 += 1.0;
+    if (abs(idOnly(uv + vec2(0.0,  0.00048)) - h.id) > 0.5) c8 += 1.0;
+    if (abs(idOnly(uv + vec2(0.0, -0.00048)) - h.id) > 0.5) c8 += 1.0;
+    if (abs(idOnly(uv + vec2( 0.00034,  0.00034)) - h.id) > 0.5) c8 += 1.0;
+    if (abs(idOnly(uv + vec2(-0.00034,  0.00034)) - h.id) > 0.5) c8 += 1.0;
+    if (abs(idOnly(uv + vec2( 0.00034, -0.00034)) - h.id) > 0.5) c8 += 1.0;
+    if (abs(idOnly(uv + vec2(-0.00034, -0.00034)) - h.id) > 0.5) c8 += 1.0;
+    float out1 = c4 * 0.25;
+    float out2 = c8 / 12.0;
+    epiW = clamp(0.55 * smoothstep(0.05, 0.50, out1) + 0.75 * smoothstep(0.08, 0.45, out2), 0.0, 1.0);
+  }
+
   // ---------- microstructure (curved organic 3D body space) ----------
   float m = 1.0;
   float tw = (model == 1.0) ? smoothstep(0.35, 0.7, h.tendon) : 0.0;
@@ -229,17 +267,20 @@ void main(){
       float mt = (0.58 + 0.92 * sf) * mix(0.18, 1.35, pow(perp, 3.5));
       echo = mix(echo, 0.82, tw); m = mix(m, mt, tw); atten = mix(atten, 1.45, tw);
     }
-  } else if (model == 2.0){                   // fibrous (tendon / ligament / capsule / fascia / pleura)
+  } else if (model == 2.0){                   // fibrous (tendon / ligament / capsule / pleura)
     float sf = septum(local, f, cell, min(elong, 8.0), 0.18);
     m = (0.55 + 0.85 * sf) * mix(0.22, 1.30, pow(perp, 3.0));
-  } else if (model == 3.0){                   // peripheral nerve: dark fascicles inside honeycomb epineurium
-    vec3 lw = warp3(local);
+  } else if (model == 3.0){                   // peripheral nerve / cord / trunk: cylindrical honeycomb fascicles + 360-deg epineurium
+    vec3 lw = local + 0.22 * (warp3(local) - local);
     mat3 Fn = fibreFrame(f);
-    vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(elong, 1.0)) / (cell * 0.88);
+    vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(elong, 12.0)) / max(cell, 0.75);
     vec3 w2n = worley(qn);
-    float edge = 1.0 - smoothstep(0.0, 0.18, w2n.y - w2n.x);
-    float rim = smoothstep(0.22, 0.48, w2n.x);
-    m = 0.16 + 0.45 * rim + 1.35 * edge;
+    float sept = 1.0 - smoothstep(0.0, 0.115, w2n.y - w2n.x);
+    float core = 0.30 + 0.14 * vnoise3s(local * 2.4);
+    m = core + 1.30 * sept;
+    float epiTex = 0.82 + 0.42 * vnoise3s(warp3(local) * 3.0);
+    echo = mix(echo, 0.48, epiW);
+    m = mix(m, epiTex, epiW);
   } else if (model == 7.0){                   // fibrocartilage (labrum)
     m = 0.72 + 0.45 * septum(local, f, 0.6, 2.0, 0.2);
   } else if (model == 9.0){                   // lymph node: hypoechoic outer cortex + subtle central echogenic hilum
@@ -260,8 +301,36 @@ void main(){
     float g1 = vnoise3s(local * 2.3);
     float g2 = vnoise3s(local * 5.1 + 7.4);
     m = 0.80 + 0.30 * g1 + 0.16 * g2;
-  } else if (model == 13.0){                  // proximal C5-C7 spinal roots & trunks: hypoechoic monofascicular core
-    m = 0.40 + 0.32 * vnoise3s(warp3(local) * 1.45);
+  } else if (model == 13.0){                  // proximal C5-C7 spinal roots & phrenic n.: solid hypoechoic core + 360-deg epineurial collar
+    vec3 lw = local + 0.20 * (warp3(local) - local);
+    mat3 Fn = fibreFrame(f);
+    vec3 qr = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(elong, 12.0)) / max(cell, 1.4);
+    vec3 w2r = worley(qr);
+    float sept = 1.0 - smoothstep(0.0, 0.085, w2r.y - w2r.x);
+    m = 0.78 + 0.32 * vnoise3s(warp3(local) * 1.9) + 0.95 * sept;
+    float epiTex = 0.82 + 0.42 * vnoise3s(warp3(local) * 3.0);
+    echo = mix(echo, 0.46, epiW);
+    m = mix(m, epiTex, epiW);
+  } else if (model == 14.0){                  // sheet fascia / aponeurotic sheath: solid cross-woven collagen lamina
+    float f1 = vnoise3s(warp3(local) * 2.2);
+    float f2 = vnoise3s(local * 4.6 + 5.3);
+    float latAlign = 0.74 + 0.38 * abs(dot(beam, uD));
+    m = (0.80 + 0.40 * f1 + 0.22 * f2) * latAlign;
+  }
+
+  // Paraneural / interscalene connective-tissue sheath halo in loose fat or thin perimuscular clefts
+  if (model == 0.0 || (model == 1.0 && tw < 0.2)){
+    float n1 = (isNerveAt(uv + vec2(0.00065, 0.0)) + isNerveAt(uv - vec2(0.00065, 0.0))
+              + isNerveAt(uv + vec2(0.0, 0.00065)) + isNerveAt(uv - vec2(0.0, 0.00065))) * 0.25;
+    float n2 = (isNerveAt(uv + vec2(0.00085, 0.00085)) + isNerveAt(uv + vec2(-0.00085, 0.00085))
+              + isNerveAt(uv + vec2(0.00085, -0.00085)) + isNerveAt(uv + vec2(-0.00085, -0.00085))) * 0.25;
+    float pn = 0.62 * n1 + 0.38 * n2;
+    if (pn > 0.01){
+      float sheathW = smoothstep(0.05, 0.46, pn) * (model == 0.0 ? 0.90 : 0.68);
+      float shTex = 0.74 + 0.46 * vnoise3s(warp3(local) * 2.5);
+      echo = mix(echo, 0.31, sheathW);
+      m = mix(m, shTex, sheathW);
+    }
   }
   // layered epidermis/dermis (0..0.65 mm) + laminar superficial subcutis (0.65..2.0 mm)
   float dist = (uConvex > 0.5) ? r : uv.y;
