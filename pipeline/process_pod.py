@@ -141,6 +141,8 @@ def main():
     extra = os.path.join(CACHE, f'{POD}_authored.npz')
     authored = json.load(open(extra.replace('.npz', '.json'))) if os.path.exists(extra) else {'structures': []}
     auth_raw = np.load(extra) if os.path.exists(extra) else None
+    fill_path = os.path.join(CACHE, f'{POD}_filled.npz')
+    fill_raw = np.load(fill_path) if os.path.exists(fill_path) else None
 
     glb = GLB()
     manifest = []
@@ -159,6 +161,11 @@ def main():
             if sid not in by_sid:
                 ordered_sids.append(sid)
             by_sid[sid] = (s, auth_raw, True)
+    if fill_raw is not None:
+        for sid in ordered_sids:
+            if f'{sid}__V' in fill_raw.files:
+                s_old, _, _ = by_sid[sid]
+                by_sid[sid] = (s_old, fill_raw, True)
 
     non_wt_count = 0
     for sid in ordered_sids:
@@ -185,12 +192,16 @@ def main():
                 repair_mesh(mc_pre)
                 Vc, Fc = np.asarray(mc_pre.vertices, np.float64), np.asarray(mc_pre.faces, np.int64)
             V2, F2 = simplify_cap_watertight(Vc, Fc, max_t, require_wt=watertight, cat=cat, allow_remesh=watertight, sid=sid)
-        elif cat == 'fascia':
+        elif cat == 'fascia' or (cat == 'capsule' and not m_orig.is_watertight):
             Vc, Fc = crop_roi(V_orig, F_orig, False)
             if Vc is None or len(Fc) < 4:
                 print(f'  [{POD}] cropped away {sid}')
                 continue
-            V2, F2 = sdf_watertight_shell_or_solid(Vc, Fc, 'fascia', max_t, thin_shell=True, sid=sid)
+            from sheet_utils import extrude_surface_to_thin_sheet
+            from process_neck_bp import keep_multi_for
+            V2, F2 = extrude_surface_to_thin_sheet(
+                Vc, Fc, thickness=0.00065, target_tris=max_t, keep_multi=keep_multi_for(sid, cat), sid=sid,
+            )
         else:
             V2, F2 = crop_roi(V_orig, F_orig, watertight)
             if V2 is None or len(F2) < 4:
@@ -200,9 +211,9 @@ def main():
             if watertight:
                 mc = trimesh.Trimesh(V2, F2, process=False)
                 if not is_strictly_manifold_watertight(mc):
-                    V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, sid=sid)
+                    V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura')), sid=sid)
 
-        if watertight and len(F2) > int(max_t * 1.5):
+        if watertight and cat not in ('fascia', 'pleura') and len(F2) > int(max_t * 1.5):
             Vd, Fd = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=False, sid=sid)
             if len(Fd) >= 4 and is_strictly_manifold_watertight(trimesh.Trimesh(Vd, Fd, process=False)):
                 V2, F2 = Vd, Fd
@@ -244,14 +255,24 @@ def main():
                 prefs = ATTACH_PREFIX.get(sid, [])
                 att = {k: v for k, v in att_all.items() if any(k.startswith(p) for p in prefs)}
                 fib, u = fibre_field(sid, V2, F2, np.zeros(len(F2), np.uint8), att)
+                bad = ~np.isfinite(fib).all(axis=1) | (np.linalg.norm(fib, axis=1) < 1e-3)
+                if np.any(bad):
+                    ax, proj_fb = pca_axis(V2)
+                    fib[bad] = ax
+                    u[~np.isfinite(u)] = 0.5
                 attrs['fiber'] = fib
-                attrs['fiberu'] = u
+                attrs['fiberu'] = np.nan_to_num(u, nan=0.5)
             elif cat in ('nerve', 'artery', 'vein', 'ligament', 'fascia', 'pleura', 'capsule'):
                 fib, u = tube_fibre(V2, F2)
-                attrs['fiber'] = fib
-                attrs['fiberu'] = u
+                attrs['fiber'] = np.nan_to_num(fib, nan=0.0)
+                attrs['fiberu'] = np.nan_to_num(u, nan=0.5)
         except Exception as e:
             print(f'  [{POD}] fibre failed {sid}: {e}')
+            if cat == 'muscle':
+                ax, proj_fb = pca_axis(V2)
+                attrs['fiber'] = np.tile(ax, (n, 1))
+                span_fb = max(float(proj_fb.max() - proj_fb.min()), 1e-6)
+                attrs['fiberu'] = (proj_fb - proj_fb.min()) / span_fb
 
         if cat == 'bone':
             L = cotan_laplacian(V2, F2)

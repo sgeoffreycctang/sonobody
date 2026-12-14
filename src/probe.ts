@@ -107,7 +107,7 @@ export const PRESETS: Preset[] = [
     short: 'ISB',
     probe: 'linear',
     depth: 0.042,
-    gain: -4,
+    gain: -5,
     press: 5,
     ready: true,
     pose: () => {
@@ -141,7 +141,7 @@ export const PRESETS: Preset[] = [
     short: 'STB',
     probe: 'linear',
     depth: 0.038,
-    gain: -4,
+    gain: -5,
     press: 6,
     ready: true,
     pose: () => {
@@ -175,7 +175,7 @@ export const PRESETS: Preset[] = [
     short: 'SCB',
     probe: 'linear',
     depth: 0.045,
-    gain: -4,
+    gain: -5,
     press: 8,
     ready: true,
     pose: () => {
@@ -350,7 +350,7 @@ export const PRESETS: Preset[] = [
     short: 'PENG',
     probe: 'convex',
     depth: 0.065,
-    gain: -4,
+    gain: -6,
     press: 12,
     ready: true,
     pose: (lm) => {
@@ -387,7 +387,7 @@ export const PRESETS: Preset[] = [
     short: 'I-FICB',
     probe: 'linear',
     depth: 0.045,
-    gain: -3,
+    gain: -5,
     press: 8,
     ready: true,
     pose: () => ({
@@ -488,7 +488,7 @@ export const PRESETS: Preset[] = [
     short: 'PECS',
     probe: 'linear',
     depth: 0.062,
-    gain: -3,
+    gain: -2,
     press: 6,
     ready: true,
     pose: () => ({
@@ -520,7 +520,7 @@ export const PRESETS: Preset[] = [
     short: 'SAP',
     probe: 'linear',
     depth: 0.064,
-    gain: -3,
+    gain: -2,
     press: 5,
     ready: true,
     pose: () => ({
@@ -552,7 +552,7 @@ export const PRESETS: Preset[] = [
     short: 'ESP',
     probe: 'linear',
     depth: 0.064,
-    gain: -3,
+    gain: -1,
     press: 8,
     ready: true,
     pose: () => ({
@@ -561,7 +561,7 @@ export const PRESETS: Preset[] = [
       beam: new THREE.Vector3(0.0400, 0.0, 0.9992).normalize(),
     }),
     caption: 'Paramidian sagittal scan ~3 cm lateral to the T5 spinous process demonstrating the classic 3-muscle stack (Trapezius, Rhomboid major, Erector spinae / Longissimus) directly overlying the squared hyperechoic T5 transverse process tip and adjacent Parietal pleura.',
-    labels: ['rhomboid_maj', 'rhomboid_min', 'longissimus_t', 't5', 'rib5', 'rib6', 't6', 'parietal_pleura', 'lung_inf', 'intercostal_n'],
+    labels: ['trapezius_desc', 'trapezius_trans', 'trapezius_asc', 'rhomboid_maj', 'rhomboid_min', 'longissimus_t', 't5', 'rib5', 'rib6', 't6', 'parietal_pleura', 'lung_inf', 'intercostal_n'],
     boneLabels: ['T5 TP', '5th rib'],
     camera: { pos: [-0.14, 0.28, -0.44], target: [0.03, 0.20, -0.10] },
     positioning: {
@@ -584,7 +584,7 @@ export const PRESETS: Preset[] = [
     short: 'TAP',
     probe: 'linear',
     depth: 0.055,
-    gain: -3,
+    gain: -2,
     press: 6,
     ready: true,
     pose: () => ({
@@ -616,7 +616,7 @@ export const PRESETS: Preset[] = [
     short: 'RSB',
     probe: 'linear',
     depth: 0.050,
-    gain: -3,
+    gain: -2,
     press: 5,
     ready: true,
     pose: () => ({
@@ -648,7 +648,7 @@ export const PRESETS: Preset[] = [
     short: 'QLB',
     probe: 'convex',
     depth: 0.110,
-    gain: -2,
+    gain: -5,
     press: 8,
     ready: true,
     pose: () => ({
@@ -682,7 +682,7 @@ export const PRESETS: Preset[] = [
     short: 'NEUR',
     probe: 'convex',
     depth: 0.105,
-    gain: -2,
+    gain: -5,
     press: 10,
     ready: true,
     pose: () => ({
@@ -714,7 +714,7 @@ export const PRESETS: Preset[] = [
     short: 'L-MBB',
     probe: 'convex',
     depth: 0.095,
-    gain: -3,
+    gain: -5,
     press: 9,
     ready: true,
     pose: () => ({
@@ -746,7 +746,7 @@ export const PRESETS: Preset[] = [
     short: 'SIJ',
     probe: 'convex',
     depth: 0.088,
-    gain: -3,
+    gain: -5,
     press: 9,
     ready: true,
     pose: () => ({
@@ -778,7 +778,7 @@ export const PRESETS: Preset[] = [
     short: 'CAUDAL',
     probe: 'linear',
     depth: 0.055,
-    gain: -3,
+    gain: -5,
     press: 5,
     ready: true,
     pose: () => ({
@@ -812,7 +812,7 @@ export const PRESETS: Preset[] = [
     short: 'ACB',
     probe: 'linear',
     depth: 0.060,
-    gain: -3,
+    gain: -2,
     press: 6,
     ready: true,
     pose: () => ({
@@ -844,7 +844,7 @@ export const PRESETS: Preset[] = [
     short: 'POP',
     probe: 'linear',
     depth: 0.058,
-    gain: -3,
+    gain: -2,
     press: 7,
     ready: true,
     pose: () => ({
@@ -876,7 +876,7 @@ export const PRESETS: Preset[] = [
     short: 'iPACK',
     probe: 'convex',
     depth: 0.062,
-    gain: -3,
+    gain: -5,
     press: 8,
     ready: true,
     pose: () => ({
@@ -908,7 +908,7 @@ export const PRESETS: Preset[] = [
     short: 'PTN',
     probe: 'hockey',
     depth: 0.036,
-    gain: -4,
+    gain: -5,
     press: 4,
     ready: true,
     pose: () => ({

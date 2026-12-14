@@ -106,11 +106,11 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     ],
     dissectHide: [
       [],
-      ['pec_fascia', 'pec_maj_clav', 'pec_maj_stern', 'ext_obl', 'ant_rectus_sheath', 'lat_dorsi', 'trapezius_trans', 'trapezius_asc'],
+      ['pec_fascia', 'pec_maj_clav', 'pec_maj_stern', 'ext_obl', 'ant_rectus_sheath', 'lat_dorsi', 'trapezius_desc', 'trapezius_trans', 'trapezius_asc'],
       [
         'pec_fascia', 'clavipect_fascia', 'pec_maj_clav', 'pec_maj_stern', 'pec_minor',
         'ext_obl', 'int_obl', 'ant_rectus_sheath', 'rectus_abd', 'lat_dorsi',
-        'trapezius_trans', 'trapezius_asc', 'rhomboid_maj', 'rhomboid_min',
+        'trapezius_desc', 'trapezius_trans', 'trapezius_asc', 'rhomboid_maj', 'rhomboid_min',
       ],
     ],
   },

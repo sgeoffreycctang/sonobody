@@ -12,8 +12,10 @@ CACHE = os.path.join(ROOT, '.cache')
 MODELS = os.path.join(ROOT, 'public', 'models')
 sys.path.insert(0, PIPE_DIR)
 from process_neck_bp import keep_multi_for, mesh_topology_stats  # noqa: E402
+from sheet_utils import mean_sheet_thickness  # noqa: E402
 
 ALL_PODS = ('neck_bp', 'thorax_abd', 'spine_pain', 'lower_limb')
+THICK_RELAXED_SIDS = {'it_tract', 'linea_alba', 'post_si_lig', 'inteross_si_lig'}
 
 
 def check_pod(pod: str) -> int:
@@ -44,6 +46,21 @@ def check_pod(pod: str) -> int:
             bad.append(f'comps={cc}')
         elif allow_multi and cc > 24:
             bad.append(f'comps={cc}>24')
+        if cat in ('fascia', 'pleura') or (cat == 'capsule' and sid != 'thecal_sac'):
+            th = mean_sheet_thickness(m)
+            max_ext = float(m.extents.max())
+            if sid == 'it_tract':
+                max_th = 0.00480
+            elif sid in ('linea_alba', 'post_si_lig', 'inteross_si_lig'):
+                max_th = 0.00300
+            elif cat == 'capsule':
+                max_th = 0.00350
+            else:
+                max_th = 0.00150
+            if th < 0.00025 or th > max_th:
+                bad.append(f'thick={th*1000:.2f}mm')
+            if max_ext < 0.025:
+                bad.append(f'ext={max_ext*1000:.1f}mm<25mm')
         if bad:
             fails.append((sid, cat, len(m.faces), ', '.join(bad)))
     if fails:
@@ -51,7 +68,7 @@ def check_pod(pod: str) -> int:
         for sid, cat, ntri, reason in fails:
             print(f'  {sid:24s} ({cat:10s}) tris={ntri:6d} -> {reason}')
         return 1
-    print(f'[check_topology] PASS {pod} ({checked} non-skin meshes: 0 open, 0 non-manifold, vol>0, clean components)')
+    print(f'[check_topology] PASS {pod} ({checked} non-skin meshes: 0 open, 0 non-manifold, vol>0, thin sheets & extents verified)')
     return 0
 
 

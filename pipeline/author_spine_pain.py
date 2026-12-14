@@ -218,25 +218,31 @@ def main():
         Vsd, Fsd = simplify_cap_watertight(Vsd, Fsd, cat.MAX_TRIS_OVERRIDE.get('spinal_dura', 2400), require_wt=True, cat='fascia', sid='spinal_dura')
         add('spinal_dura', 'Spinal dura mater', 'fascia', Vsd, Fsd)
 
-    # 2. Posterior sacrococcygeal ligament over sacral hiatus (Z ~ 0.855..0.908)
+    # 2. Posterior sacrococcygeal ligament over sacral hiatus (Z ~ 0.855..0.908), thin 0.85 mm sheet
     if 'sacrum' in bones:
+        from sheet_utils import extrude_surface_to_thin_sheet
         sv = np.asarray(bones['sacrum'].vertices)
         hiatus = sv[(sv[:, 2] >= 0.862) & (sv[:, 2] <= 0.912) & (np.abs(sv[:, 0]) < 0.020)]
         y_hiatus = float(np.quantile(hiatus[:, 1], 0.92)) if len(hiatus) else 0.088
-        lo = np.array([-0.017, y_hiatus - 0.004, 0.855])
-        hi = np.array([0.017, y_hiatus + 0.006, 0.908])
-        pitch = 0.0010
-        gx, gy, gz = [np.arange(lo[i], hi[i], pitch) for i in range(3)]
-        X, Y, Z = np.meshgrid(gx, gy, gz, indexing='ij')
-        w = 0.0125 - 0.0025 * ((0.905 - Z) / 0.050)
-        y_arch = y_hiatus + 0.0022 * np.maximum(0.0, 1.0 - (X / w) ** 2)
-        occ = (np.abs(X) <= w) & (Z >= 0.858) & (Z <= 0.904) & (np.abs(Y - y_arch) <= 0.0014)
-        sdf = np.where(occ, -pitch * 0.5, pitch * 0.5)
-        from scipy.ndimage import gaussian_filter
-        sdf = np.pad(gaussian_filter(sdf.astype(np.float32), sigma=0.7), 2, constant_values=pitch)
-        Vscl, Fscl, _, _ = marching_cubes(sdf, level=0.0, spacing=(pitch, pitch, pitch))
-        Vscl = Vscl + lo - 2 * pitch
-        Vscl, Fscl = simplify_cap_watertight(Vscl, Fscl, cat.MAX_TRIS_OVERRIDE.get('sacrococcygeal_lig', 1600), require_wt=True, cat='ligament', sid='sacrococcygeal_lig')
+        nu, nz = 24, 24
+        us = np.linspace(-1.0, 1.0, nu)
+        zs_sc = np.linspace(0.858, 0.904, nz)
+        U, Zg = np.meshgrid(us, zs_sc, indexing='ij')
+        wg = 0.0125 - 0.0025 * ((0.905 - Zg) / 0.050)
+        Xg = U * wg
+        Yg = y_hiatus + 0.0022 * np.maximum(0.0, 1.0 - U * U)
+        V_mid = np.column_stack([Xg.ravel(), Yg.ravel(), Zg.ravel()])
+        F_mid = []
+        for i in range(nu - 1):
+            for j in range(nz - 1):
+                a, b = i * nz + j, (i + 1) * nz + j
+                c, d = a + 1, b + 1
+                F_mid += [[a, b, d], [a, d, c]]
+        Vscl, Fscl = extrude_surface_to_thin_sheet(
+            V_mid, np.asarray(F_mid, dtype=np.int64),
+            thickness=0.00085, target_tris=cat.MAX_TRIS_OVERRIDE.get('sacrococcygeal_lig', 1600),
+            keep_multi=False, sid='sacrococcygeal_lig',
+        )
         add('sacrococcygeal_lig', 'Sacrococcygeal ligament', 'ligament', Vscl, Fscl)
 
     # 3. Mirror Cauda Equina bilaterally (.r + mirrored .l) cleanly inside lower canal

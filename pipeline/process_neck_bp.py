@@ -309,7 +309,7 @@ def simplify_cap_watertight(V, F, max_tris, require_wt=True, cat='muscle', allow
         if allow_remesh:
             return sdf_watertight_shell_or_solid(
                 np.asarray(m0.vertices, np.float64), np.asarray(m0.faces, np.int64),
-                cat, max_tris, thin_shell=(cat == 'fascia'), sid=sid,
+                cat, max_tris, thin_shell=(cat in ('fascia', 'pleura')), sid=sid,
             )
         return np.asarray(m0.vertices, np.float64), np.asarray(m0.faces, np.int64)
 
@@ -373,7 +373,7 @@ def simplify_cap_watertight(V, F, max_tris, require_wt=True, cat='muscle', allow
         return sdf_watertight_shell_or_solid(
             np.asarray(cur.vertices, np.float64), np.asarray(cur.faces, np.int64),
             cat, max_tris, coarse_div=70.0 if cat in ('fascia', 'pleura') else 85.0,
-            thin_shell=(cat == 'fascia'), sid=sid,
+            thin_shell=(cat in ('fascia', 'pleura')), sid=sid,
         )
     return np.asarray(cur.vertices, np.float64), np.asarray(cur.faces, np.int64)
 
@@ -430,7 +430,8 @@ def main():
             if Vc is None or len(Fc) == 0:
                 print('   cropped away', sid)
                 continue
-            V2, F2 = sdf_watertight_shell_or_solid(Vc, Fc, 'fascia', max_t, thin_shell=True, sid=sid)
+            from sheet_utils import extrude_surface_to_thin_sheet
+            V2, F2 = extrude_surface_to_thin_sheet(Vc, Fc, thickness=0.00065, target_tris=max_t, keep_multi=keep_multi_for(sid, cat), sid=sid)
         else:
             V2, F2 = crop_roi(V_orig, F_orig, watertight)
             if V2 is None or len(F2) == 0:

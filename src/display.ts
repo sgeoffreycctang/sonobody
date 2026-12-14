@@ -103,7 +103,7 @@ precision highp float; precision highp int; precision highp sampler2D;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth, uFreq;
 uniform float uInjOn, uNeedleOn;
 uniform vec2 uInjC, uInjR, uNeedleA, uNeedleB;
-uniform sampler2D tEnv, tInfo, tAnat, tSmooth0, tShadow, tScat0;
+uniform sampler2D tEnv, tInfo, tAnat, tSmooth0, tShadow, tScat0, tSlice1, tPlaneField2;
 uniform vec4 uLM;
 uniform vec4 uAnatRect; // uMin, uMax, vTop, vBot
 uniform vec4 uView;     // viewport w, h (px), pxPerM, top padding px
@@ -145,7 +145,10 @@ float sonoAt(vec3 b, vec2 px){
   env = sqrt(env * env + n * n);
   float db = 20.0 * log(max(env, 1e-7)) / log(10.0) + uGain;
   float g = clamp((db + uDR) / uDR, 0.0, 1.0);
-  return pow(g, 1.42);
+  float loToe = smoothstep(0.0, 0.19, g) * 0.09;
+  float sCurve = g * g * (3.0 - 2.0 * g);
+  float lut = mix(pow(g, 1.62), sCurve, 0.38);
+  return clamp(mix(loToe, lut, smoothstep(0.05, 0.25, g)), 0.0, 0.965);
 }
 
 vec3 debugColor(vec3 b, vec2 uv){
@@ -164,6 +167,16 @@ vec3 debugColor(vec3 b, vec2 uv){
     float db = 20.0 * log(max(sp, 1e-4)) / log(10.0);
     float t = clamp((db + 45.0) / 45.0, 0.0, 1.0);
     return mix(vec3(0.03, 0.03, 0.06), mix(vec3(0.75, 0.15, 0.75), vec3(1.0, 0.92, 0.40), clamp((t - 0.5) * 2.0, 0.0, 1.0)), clamp(t * 2.0, 0.0, 1.0));
+  } else if (uDebugMode == 5){
+    vec4 s1 = texture(tSlice1, uvLM);
+    float md = s1.w;
+    if (abs(md - 5.0) < 0.5) return vec3(0.14, 0.14, 0.16);
+    vec3 f = normalize(s1.xyz + vec3(1e-5));
+    return (md > 0.5) ? (0.15 + 0.82 * abs(f)) : vec3(0.08, 0.09, 0.12);
+  } else if (uDebugMode == 6){
+    vec4 p2 = texture(tPlaneField2, uvLM);
+    float a = clamp(p2.x * 3.2, 0.0, 1.0);
+    return vec3(a * (0.5 + 0.5 * abs(p2.y)), a * (0.5 + 0.5 * abs(p2.z)), a * p2.w);
   }
   float id = floor(texture(tInfo, b.xy).x + 0.5);
   if (id < 0.5) return vec3(0.06, 0.07, 0.09);
@@ -276,6 +289,7 @@ export class USDisplay {
         uLM: sim.common.uLM,
         tEnv: { value: sim.rtEnv.texture }, tInfo: { value: sim.rtScat.textures[1] }, tAnat: { value: this.rtAnat.texture },
         tSmooth0: { value: sim.rtSmooth.textures[0] }, tShadow: { value: sim.rtShadow.texture }, tScat0: { value: sim.rtScat.textures[0] },
+        tSlice1: { value: sim.rtSlice.textures[1] }, tPlaneField2: { value: sim.rtPlaneField.textures[2] },
         uAnatRect: { value: anatRect },
         uView: { value: new THREE.Vector4() }, uVTop: { value: 0 }, uMode: { value: 0 }, uDebugMode: { value: 0 },
         uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uSeed: { value: 1 }, uAlphaOut: { value: 0 },

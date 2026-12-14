@@ -19,8 +19,52 @@ sys.path.insert(0, PIPE_DIR)
 import catalog_lower_limb as cat  # noqa: E402
 from process_pod import crop_roi  # noqa: E402
 from process_neck_bp import simplify_cap_watertight, repair_mesh  # noqa: E402
-from author_thorax_abd import patch_to_watertight_sheet  # noqa: E402
+from sheet_utils import extract_submesh_and_extrude  # noqa: E402
 from author_spine_pain import swept_tube  # noqa: E402
+
+
+def hollow_ellipse_sheath(slices, wall_thick=0.00055, n_seg=24):
+    """Build a closed watertight hollow elliptical sheath around aligned nerve slices.
+
+    slices: list of (center3, major_dir2, r_in_major, r_in_minor)
+    """
+    n = len(slices)
+    ang = np.linspace(0.0, 2.0 * np.pi, n_seg, endpoint=False)
+    ca, sa = np.cos(ang), np.sin(ang)
+    rings_in, rings_out = [], []
+    for c, u2, rx_in, ry_in in slices:
+        u = np.array([u2[0], u2[1], 0.0], dtype=np.float64)
+        u /= max(np.linalg.norm(u), 1e-9)
+        v = np.array([-u[1], u[0], 0.0], dtype=np.float64)
+        rx_out = rx_in + wall_thick
+        ry_out = ry_in + wall_thick
+        rings_in.append(c[None, :] + rx_in * ca[:, None] * u[None, :] + ry_in * sa[:, None] * v[None, :])
+        rings_out.append(c[None, :] + rx_out * ca[:, None] * u[None, :] + ry_out * sa[:, None] * v[None, :])
+
+    V_in = np.vstack(rings_in)
+    V_out = np.vstack(rings_out)
+    V = np.vstack([V_out, V_in])
+    off = len(V_out)
+    F = []
+    for i in range(n - 1):
+        for k in range(n_seg):
+            k1 = (k + 1) % n_seg
+            a0, a1 = i * n_seg + k, i * n_seg + k1
+            b0, b1 = (i + 1) * n_seg + k, (i + 1) * n_seg + k1
+            F += [[a0, b0, a1], [a1, b0, b1]]
+            ia0, ia1, ib0, ib1 = a0 + off, a1 + off, b0 + off, b1 + off
+            F += [[ia0, ia1, ib0], [ia1, ib1, ib0]]
+    # Cap both annular ends
+    for k in range(n_seg):
+        k1 = (k + 1) % n_seg
+        F += [[k, k1, off + k1], [k, off + k1, off + k]]
+        r0 = (n - 1) * n_seg
+        F += [[r0 + k, off + r0 + k1, r0 + k1], [r0 + k, off + r0 + k, off + r0 + k1]]
+    m = trimesh.Trimesh(V, np.array(F, dtype=np.int64), process=True, validate=False)
+    repair_mesh(m)
+    if m.is_watertight and m.volume < 0:
+        m.faces = m.faces[:, ::-1].copy()
+    return np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64)
 
 
 def main():
@@ -38,38 +82,34 @@ def main():
         })
         print(f'[author_lower_limb] {sid:22s} ({category}) V={len(V)} F={len(F)}')
 
-    # 1. Vastoadductor membrane: subsartorial aponeurotic roof between sartorius, VM, and adductors (z = 0.56..0.69)
+    # 1. Vastoadductor membrane: subsartorial aponeurotic roof between sartorius, VM, and adductors (z = 0.54..0.71)
     if 'sartorius__V' in raw.files and 'femoral_a__V' in raw.files:
         Vs, Fs = crop_roi(raw['sartorius__V'], raw['sartorius__F'], True, bounds_mod=cat)
-        Vfa, Ffa = crop_roi(raw['femoral_a__V'], raw['femoral_a__F'], True, bounds_mod=cat)
+        Vfa, _ = crop_roi(raw['femoral_a__V'], raw['femoral_a__F'], True, bounds_mod=cat)
         ms = trimesh.Trimesh(Vs, Fs, process=True, validate=False)
-        pts_s, fi_s = trimesh.sample.sample_surface(ms, 18000)
-        fn_s = ms.face_normals[fi_s]
-        # Nearest femoral artery XY per Z band
-        fa_pts = Vfa
-        keep = (pts_s[:, 2] >= 0.555) & (pts_s[:, 2] <= 0.700)
-        p = pts_s[keep]
-        fn = fn_s[keep]
-        # Check which sartorius normals point inward/posterolaterally toward femoral_a (distal mid-thigh core [-0.075, -0.015, z])
-        fa_target = []
-        for pz in p[:, 2]:
-            sub = fa_pts[np.abs(fa_pts[:, 2] - pz) < 0.025]
-            if len(sub):
-                fa_target.append(sub.mean(0))
-            else:
-                fa_target.append([-0.062, -0.015, pz])
-        fa_target = np.array(fa_target)
-        to_fa = fa_target - p
-        to_fa_n = to_fa / np.maximum(np.linalg.norm(to_fa, axis=1, keepdims=True), 1e-6)
-        deep_mask = (np.einsum('ij,ij->i', fn, to_fa_n) > 0.28) & (np.linalg.norm(to_fa[:, :2], axis=1) < 0.032)
-        if deep_mask.sum() >= 30:
-            Vm, Fm = patch_to_watertight_sheet(
-                p[deep_mask], fn[deep_mask],
-                offset=0.0013, half_thick=0.00060, pitch=0.0013,
-            )
-            if Vm is not None:
-                Vm, Fm = simplify_cap_watertight(Vm, Fm, cat.MAX_TRIS_OVERRIDE.get('vasoadductor_mem', 1800), require_wt=True, cat='fascia', sid='vasoadductor_mem')
-                add('vasoadductor_mem', 'Vastoadductor membrane', 'fascia', Vm, Fm)
+        repair_mesh(ms)
+
+        def _vaso_mask(fc, fn):
+            z_ok = (fc[:, 2] >= 0.540) & (fc[:, 2] <= 0.710)
+            fa_t = np.zeros_like(fc)
+            for i in range(len(fc)):
+                sub = Vfa[np.abs(Vfa[:, 2] - fc[i, 2]) < 0.030]
+                fa_t[i] = sub.mean(0) if len(sub) else np.array([-0.062, -0.025, fc[i, 2]])
+            to_fa = fa_t - fc
+            to_fa_n = to_fa / np.maximum(np.linalg.norm(to_fa, axis=1, keepdims=True), 1e-6)
+            return z_ok & (np.einsum('ij,ij->i', fn, to_fa_n) > 0.15) & (np.linalg.norm(to_fa[:, :2], axis=1) < 0.040)
+
+        Vm, Fm = extract_submesh_and_extrude(
+            ms,
+            _vaso_mask,
+            offset=0.0009,
+            thickness=0.00065,
+            target_tris=cat.MAX_TRIS_OVERRIDE.get('vasoadductor_mem', 1800),
+            smooth_iters=3,
+            keep_multi=False,
+            sid='vasoadductor_mem',
+        )
+        add('vasoadductor_mem', 'Vastoadductor membrane', 'fascia', Vm, Fm)
 
     # 2. Nerve to vastus medialis (NVM): runs 8-12 mm anterolateral to femoral artery along VM medial fascial septum
     if 'femoral_a__V' in raw.files and 'vastus_med__V' in raw.files:
@@ -91,37 +131,51 @@ def main():
             Vnv, Fnv = simplify_cap_watertight(Vnv, Fnv, cat.MAX_TRIS_OVERRIDE.get('nvm', 1400), require_wt=True, cat='nerve', sid='nvm')
             add('nvm', 'Nerve to vastus medialis', 'nerve', Vnv, Fnv)
 
-    # 3. Vloka's paraneural sheath enveloping sciatic bifurcation (z = 0.465..0.640)
-    env_meshes = []
+    # 3. Vloka's hollow paraneural sheath enveloping sciatic bifurcation -> tibial & CPN (z = 0.465..0.640)
+    env_verts = []
     for k in ('sciatic_n', 'tibial_n', 'common_fibular_n'):
         if f'{k}__V' in raw.files:
             V, F = crop_roi(raw[f'{k}__V'], raw[f'{k}__F'], True, bounds_mod=cat)
             if V is not None and len(F) >= 4:
-                m = trimesh.Trimesh(V, F, process=True, validate=False)
-                env_meshes.append(m)
-    if env_meshes:
-        comb = trimesh.util.concatenate(env_meshes)
-        pts_all, fi_all = trimesh.sample.sample_surface(comb, 20000)
-        z_mask = (pts_all[:, 2] >= 0.465) & (pts_all[:, 2] <= 0.640)
-        p_env = pts_all[z_mask]
-        if len(p_env) >= 50:
-            pitch = 0.0010
-            lo = p_env.min(0) - 0.006
-            hi = p_env.max(0) + 0.006
-            shape = np.ceil((hi - lo) / pitch).astype(int) + 1
-            while np.prod(shape) > 10_000_000:
-                pitch *= 1.12
-                shape = np.ceil((hi - lo) / pitch).astype(int) + 1
-            occ = np.zeros(shape, dtype=bool)
-            idx = np.clip(np.floor((p_env - lo) / pitch + 0.5).astype(int), 0, shape - 1)
-            occ[idx[:, 0], idx[:, 1], idx[:, 2]] = True
-            dist = distance_transform_edt(~occ) * pitch
-            shell = (dist >= 0.0014) & (dist <= 0.0024)
-            sdf = np.where(shell, -pitch * 0.5, pitch * 0.5).astype(np.float32)
-            sdf = np.pad(gaussian_filter(sdf, sigma=0.7), 2, constant_values=pitch)
-            Vv, Fv, _, _ = marching_cubes(sdf, level=0.0, spacing=(pitch, pitch, pitch))
-            Vv = Vv + lo - 2 * pitch
-            Vv, Fv = simplify_cap_watertight(Vv, Fv, cat.MAX_TRIS_OVERRIDE.get('vl_paraneural', 2200), require_wt=True, cat='fascia', sid='vl_paraneural')
+                env_verts.append(V)
+    if env_verts:
+        p_all = np.vstack(env_verts)
+        zs_vl = np.linspace(0.465, 0.640, 22)
+        raw_slices = []
+        prev_u = np.array([1.0, 0.0])
+        for zv in zs_vl:
+            sub = p_all[np.abs(p_all[:, 2] - zv) < 0.014]
+            if len(sub) < 8:
+                continue
+            xy = sub[:, :2]
+            c2 = xy.mean(0)
+            rel = xy - c2
+            cov = np.cov(rel.T) if len(rel) >= 3 else np.eye(2)
+            vals, vecs = np.linalg.eigh(cov)
+            u = vecs[:, 1]
+            if np.dot(u, prev_u) < 0:
+                u = -u
+            prev_u = u
+            v = np.array([-u[1], u[0]])
+            pu = rel @ u
+            pv = rel @ v
+            rx_in = float(max(0.5 * (pu.max() - pu.min()) + 0.00075, 0.0052))
+            ry_in = float(max(0.5 * (pv.max() - pv.min()) + 0.00075, 0.0040))
+            raw_slices.append([c2[0], c2[1], zv, u[0], u[1], rx_in, ry_in])
+        if len(raw_slices) >= 4:
+            arr = np.asarray(raw_slices, dtype=np.float64)
+            for col in range(arr.shape[1]):
+                arr[:, col] = gaussian_filter(arr[:, col], sigma=0.9)
+            slices = []
+            for row in arr:
+                c3 = row[:3]
+                u2 = row[3:5]
+                slices.append((c3, u2, row[5], row[6]))
+            Vv, Fv = hollow_ellipse_sheath(slices, wall_thick=0.00055, n_seg=26)
+            Vv, Fv = simplify_cap_watertight(
+                Vv, Fv, cat.MAX_TRIS_OVERRIDE.get('vl_paraneural', 2200),
+                require_wt=True, cat='fascia', sid='vl_paraneural',
+            )
             add('vl_paraneural', "Vloka's paraneural sheath", 'fascia', Vv, Fv)
 
     np.savez_compressed(os.path.join(CACHE, 'lower_limb_authored.npz'), **arrays)

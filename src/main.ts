@@ -664,12 +664,12 @@ async function boot() {
     },
     pose, sim, display, presets: PRESETS, phoneTracker,
     debug: {
-      setMode: (mode: 'off' | 'impedance' | 'atten' | 'reflectivity' | 'label') => {
-        const map = { off: 0, impedance: 1, atten: 2, reflectivity: 3, label: 4 } as const;
+      setMode: (mode: 'off' | 'impedance' | 'atten' | 'reflectivity' | 'label' | 'fibre' | 'lamella') => {
+        const map = { off: 0, impedance: 1, atten: 2, reflectivity: 3, label: 4, fibre: 5, lamella: 6 } as const;
         display.debugMode = map[mode] ?? 0;
         dirtyUS = true;
       },
-      getMode: () => (['off', 'impedance', 'atten', 'reflectivity', 'label'] as const)[display.debugMode],
+      getMode: () => (['off', 'impedance', 'atten', 'reflectivity', 'label', 'fibre', 'lamella'] as const)[display.debugMode],
       setCompound: (mode: 'high' | 'medium' | 'off') => {
         sim.compoundMode = mode;
         dirtySim = true;
@@ -1842,7 +1842,11 @@ function computeLabels(readGpu = true) {
       const o = (j * NL + i) * 4;
       const e = THREE.DataUtils.fromHalfFloat(env[o]);
       const db = 20 * Math.log10(Math.max(e, 1e-7)) + display.gain;
-      const g = Math.pow(Math.min(1, Math.max(0, (db + display.dr) / display.dr)), 1.42);
+      const g0 = Math.min(1, Math.max(0, (db + display.dr) / display.dr));
+      const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const loToe = ss(0, 0.19, g0) * 0.09;
+      const lut = Math.pow(g0, 1.62) * 0.62 + g0 * g0 * (3 - 2 * g0) * 0.38;
+      const g = Math.min(0.965, loToe + (lut - loToe) * ss(0.05, 0.25, g0));
       const id = Math.round(THREE.DataUtils.fromHalfFloat(fullInfo[o]));
       const ten = THREE.DataUtils.fromHalfFloat(fullInfo[o + 1]);
       const st = id > 0 ? structs[id - 1] : undefined;

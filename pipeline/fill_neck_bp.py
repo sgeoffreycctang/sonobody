@@ -23,25 +23,33 @@ H = 0.0012  # 1.2 mm voxel grid covering entire SCM (up to z=1.58) down to axill
 ROI = np.array([[-0.240, -0.105, 1.180], [0.045, 0.110, 1.585]])
 GROWERS = [
     'scm', 'scalenus_ant', 'scalenus_med', 'scalenus_post',
-    'sternohyoid', 'sternothyroid', 'levator_scap', 'longus_colli',
-    'pec_maj_clav', 'pec_minor', 'subclavius', 'coracobrach', 'biceps_sh',
+    'sternohyoid', 'sternothyroid', 'omohyoid',
+    'levator_scap', 'longus_colli', 'longus_capitis',
+    'pec_maj_clav', 'pec_minor', 'subclavius', 'coracobrach',
+    'biceps_sh', 'biceps_lh', 'deltoid', 'supraspinatus', 'trapezius_desc',
 ]
 GROW_MM = {
     'scm': 4.8,
     'scalenus_ant': 3.6,
     'scalenus_med': 4.2,
-    'scalenus_post': 3.2,
-    'sternohyoid': 2.6,
-    'sternothyroid': 2.6,
-    'levator_scap': 3.6,
-    'longus_colli': 3.0,
-    'pec_maj_clav': 4.0,
-    'pec_minor': 4.0,
+    'scalenus_post': 3.4,
+    'sternohyoid': 3.0,
+    'sternothyroid': 3.0,
+    'omohyoid': 2.8,
+    'levator_scap': 4.2,
+    'longus_colli': 3.2,
+    'longus_capitis': 3.2,
+    'pec_maj_clav': 4.2,
+    'pec_minor': 4.2,
     'subclavius': 3.6,
     'coracobrach': 3.6,
     'biceps_sh': 3.6,
+    'biceps_lh': 3.6,
+    'deltoid': 4.5,
+    'supraspinatus': 4.2,
+    'trapezius_desc': 4.2,
 }
-SKIP_BLOCK = {'skin', 'bp_roots'}
+SKIP_BLOCK = {'skin', 'bp_roots', 'platysma'}
 
 
 def grid_shape():
@@ -133,7 +141,7 @@ def main():
         if sid in GROWERS:
             grow[sid] = solid_vox(V, F, shape)
         elif sid in ('bp_c5', 'bp_c6', 'bp_c7'):
-            block |= ndimage.binary_dilation(solid_vox(V, F, shape), iterations=2)
+            block |= ndimage.binary_dilation(solid_vox(V, F, shape), iterations=1)
         elif cat in ('fascia', 'pleura'):
             block |= ndimage.binary_dilation(surface_vox(V, F, shape), iterations=1)
         elif cat in ('nerve', 'artery', 'vein', 'node', 'gland', 'airway'):

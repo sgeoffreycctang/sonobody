@@ -26,6 +26,7 @@ ROOT = os.path.dirname(PIPE_DIR)
 CACHE = os.path.join(ROOT, '.cache')
 sys.path.insert(0, PIPE_DIR)
 from process_neck_bp import clean_manifold_components, simplify_cap_watertight  # noqa: E402
+from sheet_utils import extract_submesh_and_extrude  # noqa: E402
 
 raw = np.load(os.path.join(CACHE, 'neck_bp_raw.npz'))
 meta = json.load(open(os.path.join(CACHE, 'neck_bp_raw.json')))
@@ -230,27 +231,17 @@ for sid_l, lbl_l, ml in [
     add_mesh(sid_l, lbl_l, 'lung', np.asarray(m_closed.vertices), np.asarray(m_closed.faces))
 
 lung_sup_wt = trimesh.Trimesh(OUT['lung_sup__V'], OUT['lung_sup__F'], process=False)
-lung_mid_wt = trimesh.Trimesh(OUT['lung_mid__V'], OUT['lung_mid__F'], process=False)
-lung_all = trimesh.util.concatenate([lung_sup_wt, lung_mid_wt])
-lv = lung_all.vertices
-pad_pl = 0.008
-lo_pl = np.array([max(-0.145, lv[:, 0].min() - pad_pl), lv[:, 1].min() - pad_pl, 1.245])
-hi_pl = np.array([min(0.025, lv[:, 0].max() + pad_pl), lv[:, 1].max() + pad_pl, min(1.430, lv[:, 2].max() + 0.004)])
-h_pl = 0.0014
-sh_pl = tuple(np.ceil((hi_pl - lo_pl) / h_pl).astype(int) + 1)
-occ_pl = rasterize_surface(lung_all, lo_pl, sh_pl, h_pl, 220000)
-occ_pl = ndimage.binary_dilation(occ_pl, iterations=1)
-for kz in range(sh_pl[2]):
-    occ_pl[:, :, kz] = ndimage.binary_fill_holes(occ_pl[:, :, kz])
-occ_pl = ndimage.binary_fill_holes(occ_pl)
-shell_pl = ndimage.binary_dilation(occ_pl, iterations=1) & ~occ_pl
-shell_pl[:, :, :4] = False
-lab_p, ncc_p = ndimage.label(shell_pl)
-if ncc_p > 1:
-    sz_p = ndimage.sum(shell_pl, lab_p, range(1, ncc_p + 1))
-    shell_pl = lab_p == (1 + int(np.argmax(sz_p)))
-mp = mask_to_watertight_mesh(shell_pl, lo_pl, h_pl, sigma=0.85, taubin_iters=4, target_tris=4500, sid='parietal_pleura', cat='pleura')
-add_mesh('parietal_pleura', 'Parietal pleura (cervical/apical)', 'pleura', np.asarray(mp.vertices), np.asarray(mp.faces))
+Vp, Fp = extract_submesh_and_extrude(
+    lung_sup_wt,
+    lambda fc, fn: ~((fc[:, 0] > -0.042) & (fc[:, 2] < 1.365)),
+    offset=0.0007,
+    thickness=0.00065,
+    target_tris=3200,
+    smooth_iters=3,
+    keep_multi=False,
+    sid='parietal_pleura',
+)
+add_mesh('parietal_pleura', 'Parietal pleura (cervical/apical)', 'pleura', Vp, Fp)
 
 # ---------------------------------------------------------------------------
 # 2. Watertight Closed Tracheal Air Column (trachea) + Anterior Tracheal Cartilage Crescent
@@ -514,15 +505,30 @@ v_ph, f_ph = tube(snap_outside(ph_pts, sa, 0.0012), 0.0010)
 add_mesh('phrenic_n', 'Phrenic nerve', 'nerve', v_ph, f_ph)
 
 scm_v = scm.vertices
-scp_pts = []
-for zv in [1.500, 1.488, 1.474, 1.460]:
+def _scm_pt(zv, qx=0.14, qy=0.72, dx=0.0005, dy=0.0):
     sub = scm_v[np.abs(scm_v[:, 2] - zv) < 0.008]
     if not len(sub):
         sub = scm_v
-    x_post = np.quantile(sub[:, 0], 0.14) - 0.0012
-    y_post = np.quantile(sub[:, 1], 0.72)
-    scp_pts.append([x_post, y_post, zv])
-v_scp, f_scp = tube(scp_pts, 0.0012)
+    return np.array([float(np.quantile(sub[:, 0], qx)) + dx, float(np.quantile(sub[:, 1], qy)) + dy, zv], dtype=np.float64)
+
+p_erb0 = _scm_pt(1.474, qx=0.22, qy=0.78, dx=0.0018, dy=0.0008)
+p_erb  = _scm_pt(1.478, qx=0.14, qy=0.72, dx=-0.0004, dy=0.0)
+# Twig 1: Great auricular ascending cranially along posterior SCM border
+twig_ga = [p_erb0, p_erb, _scm_pt(1.490, qx=0.12, qy=0.68, dx=-0.0006), _scm_pt(1.504, qx=0.12, qy=0.62, dx=-0.0008)]
+# Twig 2: Transverse cervical curving anteriorly around SCM border deep to investing fascia
+twig_tc = [p_erb0, p_erb, _scm_pt(1.474, qx=0.18, qy=0.45, dx=-0.0012, dy=-0.0010), _scm_pt(1.471, qx=0.35, qy=0.22, dx=-0.0005, dy=-0.0016)]
+# Twig 3: Supraclavicular trunk descending caudally behind SCM
+twig_sc = [p_erb0, p_erb, _scm_pt(1.466, qx=0.12, qy=0.76, dx=-0.0008, dy=0.0008), _scm_pt(1.454, qx=0.10, qy=0.80, dx=-0.0010, dy=0.0015)]
+
+import manifold3d  # noqa: E402
+scp_mf = None
+for tw_pts in (twig_ga, twig_tc, twig_sc):
+    vt, ft = tube(tw_pts, 0.00085, seg=14)
+    mf = manifold3d.Manifold(manifold3d.Mesh(vert_properties=np.asarray(vt, np.float32), tri_verts=np.asarray(ft, np.uint32)))
+    scp_mf = mf if scp_mf is None else (scp_mf + mf)
+scp_mesh_out = scp_mf.to_mesh()
+v_scp = np.asarray(scp_mesh_out.vert_properties[:, :3], dtype=np.float64)
+f_scp = np.asarray(scp_mesh_out.tri_verts, dtype=np.int64)
 add_mesh('scp_n', 'Superficial cervical plexus', 'nerve', v_scp, f_scp)
 
 # ---------------------------------------------------------------------------

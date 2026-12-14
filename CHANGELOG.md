@@ -1,7 +1,23 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v2.1.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v2.1.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v3.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v3.0.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v3.0.0](https://github.com/sgeoffreycctang/sonobody/releases/tag/v3.0.0) — 2026-12-14 *(Ground-Up Ultrasound Simulation Engine & Thin-Fascia / 3D-Fibre Geometry Rebuild)*
+
+### Clinical Sonographic Fidelity, Quantitative Open-Source Corpus Calibration & Thin-Sheet Anatomy
+
+#### Rebuilt & Added
+- **Multi-stage coherent + diffuse WebGL2 ultrasound engine (`src/usSim.ts`, `src/tissues.ts`, `src/display.ts`)**:
+  - Added 3D noise domain-warped tissue resolution (`SLICE_FS`), boundary distance & normal field (`CONTEXT_FS` / `rtContext`), and 3-MRT microstructure field (`TISSUE_FIELD_FS` / `rtPlaneField`) with `worleyGrad` directional lamellae (`o2`: `lamAmp`, `lamN`, `cohW`) for wavy subcutis retinacula cutis, pennate/transverse muscle perimysium, automatic ~0.35 mm epimysium rims, honeycomb peripheral nerves, and laminar aponeuroses.
+  - Added directional lamellar projection + vessel/nerve lateral refractive dropout shadows + near-wall vessel lumen reverberation in `SCATTER_FS`, probe-aware gradient-tensor `SRI_FS` (`rtEnvRaw -> rtEnv`), clinical S-curve LUT in `sonoAt` / `__spStats`, and `'fibre'` / `'lamella'` shader debug modes.
+  - Empirically benchmarked spatial compounding modes (`off`, `medium`, `high`), shipping **3-angle `'medium'` power-mean (`p = 1.35`) compounding** as the clinical default matching both linear (`hv_ratio = 2.15`, `spk_ar = 2.98`, `line_frac = 0.052`, `psd_slope = -2.97`) and convex (`median = 57.9`, `p95 = 145.3`, `skew = 1.27`, `tone_vs_texture = 2.17`) distributions of the 36-image open-source clinical corpus.
+- **Ground-up thin-fascia & 3D-fibre geometry pipeline (`pipeline/sheet_utils.py`, `pipeline/fill_pod.py`, `pipeline/pack_glb_with_fibres.py`)**:
+  - Replaced bloated voxel-SDF fasciae (`2.2–4.5 mm`) and collapsed sheet shards (`5–31 mm`) with manifold mid-surface simplification + normal extrusion across all 4 regional pods (`0.37–0.95 mm`, `0` open / `0` non-manifold edges across all 429 non-skin meshes).
+  - Preserved non-zero `TEXCOORD_0`/`TEXCOORD_1` 3D muscle and nerve fibre fields across all 5 pods via exact 1/32 binary-fraction quantization + `gltfpack -kv` (`414` fibrous primitives).
+  - Added geodesic compartment muscle growth across `thorax_abd`, `spine_pain`, and `lower_limb` (`fill_pod.py`), restored upper-thoracic `trapezius_desc` for the `esp` 3-muscle stack (`src/probe.ts`, `src/regions.ts`), and hollowed the popliteal sciatic paraneural sheath (`vl_paraneural`, `0.52 mm`).
 
 ---
 
