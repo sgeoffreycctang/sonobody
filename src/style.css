@@ -7,8 +7,8 @@
 html, body { margin: 0; height: 100%; color: var(--text); overflow: hidden;
   background: radial-gradient(ellipse 60% 70% at 30% 52%, #3a4450 0%, #232a32 55%, #14181d 100%); }
 #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
-#top { position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 10px;
-  padding: 0 12px; background: rgba(14, 18, 22, 0.94); border-bottom: 1px solid var(--line); z-index: 3; overflow-x: auto; }
+#top { position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 7px;
+  padding: 0 10px; background: rgba(14, 18, 22, 0.94); border-bottom: 1px solid var(--line); z-index: 3; overflow-x: auto; }
 .brand { display: flex; align-items: center; flex-shrink: 0; }
 .brand b { font-size: 16px; letter-spacing: 0.3px; }
 .ver-badge { display: inline-block; margin-left: 7px; padding: 2px 7px; border-radius: 10px;
@@ -16,13 +16,13 @@ html, body { margin: 0; height: 100%; color: var(--text); overflow: hidden;
   font-size: 10.5px; font-weight: 600; text-decoration: none; transition: border-color 0.15s, background 0.15s; }
 .ver-badge:hover { border-color: var(--acc2); background: rgba(73, 182, 255, 0.28); color: #fff; }
 .brand-sub { margin-left: 8px; color: var(--mute); font-size: 11px; }
-@media (max-width: 1380px) { .brand-sub { display: none; } }
+@media (max-width: 1480px) { .brand-sub { display: none; } }
 .region-tabs { flex-shrink: 0; }
-.region-tabs button { padding: 4px 8px; font-size: 11.5px; white-space: nowrap; }
-.side-btn { flex-shrink: 0; font-size: 11.5px; padding: 5px 9px; background: #1c242e; border-color: #36475a; white-space: nowrap; }
+.region-tabs button { padding: 4px 6.5px; font-size: 11px; white-space: nowrap; }
+.side-btn { flex-shrink: 0; font-size: 11px; padding: 4.5px 8px; background: #1c242e; border-color: #36475a; white-space: nowrap; }
 .side-btn.left { background: #1b2d3b; border-color: var(--acc2); color: #bce6ff; font-weight: 600; }
 #presets { display: flex; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; }
-#presets .chip { padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+#presets .chip { padding: 4px 8px; font-size: 11.5px; white-space: nowrap; }
 .chip { border: 1px solid var(--line); background: #1c232b; color: var(--text); padding: 6px 12px; border-radius: 16px;
   font-size: 13px; cursor: pointer; }
 .chip.on { background: var(--acc); border-color: var(--acc); color: #1a1006; font-weight: 600; }

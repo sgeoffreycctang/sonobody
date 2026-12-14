@@ -209,10 +209,27 @@ function thresholdFromIntegral(
 const DX = [-1, -1, 0, 1, 1, 1, 0, -1];
 const DY = [0, -1, -1, -1, 0, 1, 1, 1];
 
+let scratchSeenCap = 0;
+let scratchSeen = new Uint8Array(0);
+let scratchPtsCap = 4096;
+let scratchPtsX = new Int32Array(scratchPtsCap);
+let scratchPtsY = new Int32Array(scratchPtsCap);
+
 function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] {
-  const seen = new Uint8Array(w * h);
+  const total = w * h;
+  if (total > scratchSeenCap) {
+    scratchSeenCap = total;
+    scratchSeen = new Uint8Array(total);
+  }
+  const seen = scratchSeen;
+  seen.fill(0, 0, total);
   const contours: Point2D[][] = [];
   const maxSteps = Math.max(400, (w + h) * 3);
+  if (maxSteps + 2 > scratchPtsCap) {
+    scratchPtsCap = maxSteps + 2;
+    scratchPtsX = new Int32Array(scratchPtsCap);
+    scratchPtsY = new Int32Array(scratchPtsCap);
+  }
 
   for (let y = 1; y < h - 1; y++) {
     const rowOff = y * w;
@@ -222,7 +239,9 @@ function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] 
 
       let cx = x, cy = y, b = 0; // W is known white
       let firstMove = -1;
-      const pts: Point2D[] = [{ x: cx, y: cy }];
+      let ptCount = 1;
+      scratchPtsX[0] = cx;
+      scratchPtsY[0] = cy;
       let minX = cx, maxX = cx, minY = cy, maxY = cy;
       seen[p] = 1;
 
@@ -243,13 +262,15 @@ function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] 
         if (foundDir < 0) break; // Isolated single pixel
         if (step === 0) firstMove = foundDir;
         else if (cx === x && cy === y && foundDir === firstMove) {
-          pts.pop(); // Remove duplicate start vertex from second pass
+          ptCount--; // Remove duplicate start vertex from second pass
           break;
         }
 
         const nIdx = ny * w + nx;
         seen[nIdx] = 1;
-        pts.push({ x: nx, y: ny });
+        scratchPtsX[ptCount] = nx;
+        scratchPtsY[ptCount] = ny;
+        ptCount++;
         if (nx < minX) minX = nx;
         if (nx > maxX) maxX = nx;
         if (ny < minY) minY = ny;
@@ -261,17 +282,21 @@ function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] 
       }
 
       const bw = maxX - minX, bh = maxY - minY;
-      if (pts.length < 24 || bw < 7 || bh < 7) continue;
+      if (ptCount < 24 || bw < 7 || bh < 7) continue;
       if (bw > w * 0.96 && bh > h * 0.96) continue;
+      if (Math.max(bw, bh) > Math.min(bw, bh) * 6.5) continue;
 
       // Signed area > 0 means clockwise outer boundary of a dark component (reject CCW white holes)
       let area2 = 0;
-      for (let i = 0; i < pts.length; i++) {
-        const a = pts[i];
-        const c = pts[(i + 1) % pts.length];
-        area2 += a.x * c.y - c.x * a.y;
+      for (let i = 0; i < ptCount; i++) {
+        const ni = i + 1 < ptCount ? i + 1 : 0;
+        area2 += scratchPtsX[i] * scratchPtsY[ni] - scratchPtsX[ni] * scratchPtsY[i];
       }
       if (area2 > 96) {
+        const pts = new Array<Point2D>(ptCount);
+        for (let i = 0; i < ptCount; i++) {
+          pts[i] = { x: scratchPtsX[i], y: scratchPtsY[i] };
+        }
         contours.push(pts);
       }
     }
@@ -766,7 +791,7 @@ let scratchSat = new Uint32Array(0);
 let scratchBin = new Uint8Array(0);
 
 /** Detect upright/rotated ID 0 and ID 1 fiducial markers inside an RGBA ImageData frame. */
-export function detectMarkers(img: ImageData): DetectedMarker[] {
+export function detectMarkers(img: ImageData, maxPasses = 3): DetectedMarker[] {
   const { width: w, height: h, data } = img;
   const n = w * h;
   if (n > scratchCap) {
@@ -795,7 +820,9 @@ export function detectMarkers(img: ImageData): DetectedMarker[] {
     [6, 11],
   ];
 
-  for (const [rad, cBias] of passes) {
+  const passLimit = Math.min(passes.length, Math.max(1, maxPasses));
+  for (let pi = 0; pi < passLimit; pi++) {
+    const [rad, cBias] = passes[pi];
     thresholdFromIntegral(scratchLuma, w, h, scratchSat, scratchBin, rad, cBias);
     const contours = traceOuterContours(scratchBin, w, h);
     for (const pts of contours) {

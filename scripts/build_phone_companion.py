@@ -909,8 +909,15 @@ HTML_TEMPLATE = """<!doctype html>
         arPosGuide.classList.toggle("warn", !!calGuide.nonNeutral);
       }
       if (footprintTitle) {
+        var rLblMap = {
+          neck_bp: "NECK / SHOULDER",
+          thorax_abd: "THORAX / ABDOMEN",
+          spine_pain: "LUMBAR SPINE / SACRUM",
+          hip: "HIP",
+          lower_limb: "THIGH / KNEE / ANKLE"
+        };
         footprintTitle.textContent = "▼ ACOUSTIC FOOTPRINT · PRESS EDGE ONTO " +
-          (calGuide.region === "neck_bp" ? (calGuide.side.toUpperCase() + " NECK / SHOULDER") : (calGuide.side.toUpperCase() + " HIP")) + " ▼";
+          calGuide.side.toUpperCase() + " " + (rLblMap[calGuide.region] || "BODY") + " ▼";
       }
       if (xrState.calStep === 0) {
         arCalBtn.textContent = "📍 Tap 1: " + calGuide.tap1Label;

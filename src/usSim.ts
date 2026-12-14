@@ -64,15 +64,29 @@ vec3 hash3(vec3 p){ ivec3 i = ivec3(floor(p)) + ivec3(1 << 20); return vec3(pcg3
 // Anisotropic 3D Worley noise -> (F1, F2, wall-hash): wall-hash is a per-wall random value from the two nearest cells
 vec3 worley(vec3 q){
   vec3 c = floor(q); vec3 fr = q - c; float f1 = 9.0, f2 = 9.0;
+  ivec3 ic = ivec3(c) + ivec3(1 << 20);
   vec3 c1 = vec3(0.0), c2 = vec3(0.0);
   for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){
     vec3 o = vec3(float(x), float(y), float(z));
-    vec3 d = o + hash3(c + o) - fr;
+    vec3 rnd = vec3(pcg3d(uvec3(ic + ivec3(x, y, z)))) * (1.0 / 4294967295.0);
+    vec3 d = o + rnd - fr;
     float dd = dot(d, d);
     if (dd < f1){ f2 = f1; c2 = c1; f1 = dd; c1 = c + o; } else if (dd < f2){ f2 = dd; c2 = c + o; }
   }
   vec3 hw = hash3(c1 + c2 * 1.618 + 0.5 * (c1 * c2));
   return vec3(sqrt(f1), sqrt(f2), hw.x);
+}
+float worleyGap(vec3 q){
+  vec3 c = floor(q); vec3 fr = q - c; float f1 = 9.0, f2 = 9.0;
+  ivec3 ic = ivec3(c) + ivec3(1 << 20);
+  for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){
+    vec3 o = vec3(float(x), float(y), float(z));
+    vec3 rnd = vec3(pcg3d(uvec3(ic + ivec3(x, y, z)))) * (1.0 / 4294967295.0);
+    vec3 d = o + rnd - fr;
+    float dd = dot(d, d);
+    if (dd < f1){ f2 = f1; f1 = dd; } else if (dd < f2){ f2 = dd; }
+  }
+  return sqrt(f2) - sqrt(f1);
 }
 mat3 fibreFrame(vec3 f){
   vec3 r = abs(f.y) < 0.85 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
@@ -85,32 +99,37 @@ float vnoise3s(vec3 p){
   float e = hash3(i + vec3(0,0,1)).x, g = hash3(i + vec3(1,0,1)).x, h = hash3(i + vec3(0,1,1)).x, k = hash3(i + vec3(1,1,1)).x;
   return mix(mix(mix(a, b, u.x), mix(c, d, u.x), u.y), mix(mix(e, g, u.x), mix(h, k, u.x), u.y), u.z);
 }
+vec3 vnoise3v(vec3 p){
+  vec3 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u);
+  vec3 a = hash3(i), b = hash3(i + vec3(1,0,0)), c = hash3(i + vec3(0,1,0)), d = hash3(i + vec3(1,1,0));
+  vec3 e = hash3(i + vec3(0,0,1)), g = hash3(i + vec3(1,0,1)), h = hash3(i + vec3(0,1,1)), k = hash3(i + vec3(1,1,1));
+  return mix(mix(mix(a, b, u.x), mix(c, d, u.x), u.y), mix(mix(e, g, u.x), mix(h, k, u.x), u.y), u.z);
+}
 // 3D organic domain warp bends mathematical Voronoi planes into curved biological fascicle sheaths
 vec3 warp3(vec3 pmm){
-  vec3 q1 = pmm * 0.24;
-  vec3 q2 = pmm * 0.58 + 13.7;
-  vec3 w1 = vec3(vnoise3s(q1), vnoise3s(q1 + 31.7), vnoise3s(q1 + 67.1)) - 0.5;
-  vec3 w2 = vec3(vnoise3s(q2), vnoise3s(q2 + 19.4), vnoise3s(q2 + 43.8)) - 0.5;
+  vec3 w1 = vnoise3v(pmm * 0.24) - 0.5;
+  vec3 w2 = vnoise3v(pmm * 0.58 + 13.7) - 0.5;
   return pmm + w1 * 2.35 + w2 * 0.82;
 }
-// curved septum strength: 1 at fascicular walls, 0 inside cells
-float septum(vec3 pmm, vec3 f, float cell, float elong, float w){
-  vec3 pw = warp3(pmm);
-  mat3 F = fibreFrame(f);
+float septumW(vec3 pw, mat3 F, float cell, float elong, float w){
   vec3 q = vec3(dot(pw, F[0]), dot(pw, F[1]), dot(pw, F[2]) / max(elong, 1.0)) / cell;
-  vec3 w2 = worley(q);
-  return 1.0 - smoothstep(0.0, w, w2.y - w2.x);
+  return 1.0 - smoothstep(0.0, w, worleyGap(q));
 }
-// discontinuous wavy perimysial septum: curved short fibroadipose arcs & starry-night echoes (never ruler-straight lines)
-float septumR(vec3 pmm, vec3 f, float cell, float elong, float w, float keep){
-  vec3 pw = warp3(pmm);
-  mat3 F = fibreFrame(f);
+float septumRW(vec3 pw, mat3 F, float cell, float elong, float w, float keep){
   vec3 q = vec3(dot(pw, F[0]), dot(pw, F[1]), dot(pw, F[2]) / max(elong, 1.0)) / cell;
   vec3 w2 = worley(q);
   float s = 1.0 - smoothstep(0.0, w, w2.y - w2.x);
   float k = smoothstep(1.0 - keep, 1.0 - keep + 0.18, w2.z);
   float brk = smoothstep(0.28, 0.76, vnoise3s(pw * 0.46 + 5.7));
   return s * k * brk * (0.42 + 0.58 * fract(w2.z * 7.31));
+}
+// curved septum strength: 1 at fascicular walls, 0 inside cells
+float septum(vec3 pmm, vec3 f, float cell, float elong, float w){
+  return septumW(warp3(pmm), fibreFrame(f), cell, elong, w);
+}
+// discontinuous wavy perimysial septum: curved short fibroadipose arcs & starry-night echoes (never ruler-straight lines)
+float septumR(vec3 pmm, vec3 f, float cell, float elong, float w, float keep){
+  return septumRW(warp3(pmm), fibreFrame(f), cell, elong, w, keep);
 }
 `;
 
@@ -255,17 +274,21 @@ void main(){
   // ---------- microstructure (curved organic 3D body space) ----------
   float m = 1.0;
   float tw = (model == 1.0) ? smoothstep(0.35, 0.7, h.tendon) : 0.0;
+  vec3 pw3 = vec3(0.0);
+  bool hasPw3 = false;
   if (model == 0.0){                          // loose areolar / adipose tissue (soft curved lobules)
     float sp = septumR(local, uL, cell * 1.2, 1.7, 0.085, 0.30);
     m = 0.46 + 0.62 * sp;
   } else if (model == 1.0){                   // skeletal muscle: dark hypoechoic fascicles + short wavy perimysium
-    float s1 = septumR(local, f, cell, elong, 0.075, 0.44);
-    float s2 = septumR(local + 17.0, f, cell * 2.2, min(elong * 1.1, 4.8), 0.060, 0.34);
-    float punct = smoothstep(0.76, 0.94, vnoise3s(warp3(local) * 0.95));
+    pw3 = warp3(local); hasPw3 = true;
+    mat3 Fm = fibreFrame(f);
+    float s1 = septumRW(pw3, Fm, cell, elong, 0.075, 0.44);
+    float s2 = septumRW(pw3 + 17.0, Fm, cell * 2.2, min(elong * 1.1, 4.8), 0.060, 0.34);
+    float punct = smoothstep(0.76, 0.94, vnoise3s(pw3 * 0.95));
     float an = mix(0.32, 1.32, perp * perp);
     m = 0.24 + (0.85 * s1 + 1.05 * s2 + 0.55 * punct) * an;
     if (tw > 0.0){
-      float sf = septum(local, f, 0.42, 9.0, 0.18);
+      float sf = septumW(pw3, Fm, 0.42, 9.0, 0.18);
       float mt = (0.58 + 0.92 * sf) * mix(0.18, 1.35, pow(perp, 3.5));
       echo = mix(echo, 0.82, tw); m = mix(m, mt, tw); atten = mix(atten, 1.45, tw);
     }
@@ -273,16 +296,19 @@ void main(){
     float sf = septum(local, f, cell, min(elong, 8.0), 0.18);
     m = (0.55 + 0.85 * sf) * mix(0.22, 1.30, pow(perp, 3.0));
   } else if (model == 3.0){                   // peripheral nerve / cord / trunk: cylindrical honeycomb fascicles + 360-deg epineurium
-    vec3 lw = local + 0.22 * (warp3(local) - local);
+    pw3 = warp3(local); hasPw3 = true;
+    vec3 lw = local + 0.22 * (pw3 - local);
     mat3 Fn = fibreFrame(f);
     vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(elong, 12.0)) / max(cell, 0.75);
     vec3 w2n = worley(qn);
     float sept = 1.0 - smoothstep(0.0, 0.115, w2n.y - w2n.x);
     float core = 0.30 + 0.14 * vnoise3s(local * 2.4);
     m = core + 1.30 * sept;
-    float epiTex = 0.82 + 0.42 * vnoise3s(warp3(local) * 3.0);
-    echo = mix(echo, 0.48, epiW);
-    m = mix(m, epiTex, epiW);
+    if (epiW > 0.001){
+      float epiTex = 0.82 + 0.42 * vnoise3s(pw3 * 3.0);
+      echo = mix(echo, 0.48, epiW);
+      m = mix(m, epiTex, epiW);
+    }
   } else if (model == 7.0){                   // fibrocartilage (labrum)
     m = 0.72 + 0.45 * septum(local, f, 0.6, 2.0, 0.2);
   } else if (model == 9.0){                   // lymph node: hypoechoic outer cortex + subtle central echogenic hilum
@@ -304,17 +330,21 @@ void main(){
     float g2 = vnoise3s(local * 5.1 + 7.4);
     m = 0.80 + 0.30 * g1 + 0.16 * g2;
   } else if (model == 13.0){                  // proximal C5-C7 spinal roots & phrenic n.: solid hypoechoic core + 360-deg epineurial collar
-    vec3 lw = local + 0.20 * (warp3(local) - local);
+    pw3 = warp3(local); hasPw3 = true;
+    vec3 lw = local + 0.20 * (pw3 - local);
     mat3 Fn = fibreFrame(f);
     vec3 qr = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(elong, 12.0)) / max(cell, 1.4);
     vec3 w2r = worley(qr);
     float sept = 1.0 - smoothstep(0.0, 0.085, w2r.y - w2r.x);
-    m = 0.78 + 0.32 * vnoise3s(warp3(local) * 1.9) + 0.95 * sept;
-    float epiTex = 0.82 + 0.42 * vnoise3s(warp3(local) * 3.0);
-    echo = mix(echo, 0.46, epiW);
-    m = mix(m, epiTex, epiW);
+    m = 0.78 + 0.32 * vnoise3s(pw3 * 1.9) + 0.95 * sept;
+    if (epiW > 0.001){
+      float epiTex = 0.82 + 0.42 * vnoise3s(pw3 * 3.0);
+      echo = mix(echo, 0.46, epiW);
+      m = mix(m, epiTex, epiW);
+    }
   } else if (model == 14.0){                  // sheet fascia / aponeurotic sheath: solid cross-woven collagen lamina
-    float f1 = vnoise3s(warp3(local) * 2.2);
+    pw3 = warp3(local); hasPw3 = true;
+    float f1 = vnoise3s(pw3 * 2.2);
     float f2 = vnoise3s(local * 4.6 + 5.3);
     float latAlign = 0.74 + 0.38 * abs(dot(beam, uD));
     m = (0.80 + 0.40 * f1 + 0.22 * f2) * latAlign;
@@ -329,7 +359,8 @@ void main(){
                 + sliceAt(uv + vec2(0.00085, -0.00085)).z + sliceAt(uv + vec2(-0.00085, -0.00085)).z) * 0.25;
       float pn = 0.62 * n1 + 0.38 * n2;
       float sheathW = smoothstep(0.05, 0.46, pn) * (model == 0.0 ? 0.90 : 0.68);
-      float shTex = 0.74 + 0.46 * vnoise3s(warp3(local) * 2.5);
+      if (!hasPw3) { pw3 = warp3(local); hasPw3 = true; }
+      float shTex = 0.74 + 0.46 * vnoise3s(pw3 * 2.5);
       echo = mix(echo, 0.31, sheathW);
       m = mix(m, shTex, sheathW);
     }
@@ -422,24 +453,35 @@ void main(){
   oc = vec4(sum, 0.0, 0.0, 1.0);
 }`;
 
+const BLOCK_PREFIX_FS = /* glsl */ `
+precision highp float; precision highp sampler2D;
+uniform sampler2D tBlock;
+in vec2 vUv; out vec4 oc;
+void main(){
+  int line = int(gl_FragCoord.x), blk = int(gl_FragCoord.y);
+  float sum = 0.0;
+  for (int b = 0; b < blk; b++) sum += texelFetch(tBlock, ivec2(line, b), 0).x;
+  oc = vec4(min(sum, 200.0), 0.0, 0.0, 1.0);
+}`;
+
 const TRANSMIT_FS = /* glsl */ `
 precision highp float; precision highp sampler2D;
-uniform sampler2D tScat, tBlock; uniform float uDepth, uFreq;
+uniform sampler2D tScat, tBlockPrefix; uniform float uDepth, uFreq;
 in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), j = int(gl_FragCoord.y);
   int blk = j / 8;
   float dzcm = uDepth * 100.0 / float(${NS});
-  float sum = 0.0;
-  for (int b = 0; b < ${NB}; b++){ if (b >= blk) break; sum += texelFetch(tBlock, ivec2(line, b), 0).x; }
+  float sum = texelFetch(tBlockPrefix, ivec2(line, blk), 0).x;
   for (int k = blk * 8; k < j; k++) sum += texelFetch(tScat, ivec2(line, k), 0).z * dzcm;
-  // two-way amplitude attenuation
-  float amp = pow(10.0, -2.0 * uFreq * sum / 20.0);
-  oc = vec4(amp, sum, 0.0, 1.0);
+  // two-way amplitude attenuation pre-multiplied onto complex scatterer
+  float amp = pow(10.0, -2.0 * uFreq * min(sum, 200.0) / 20.0);
+  vec2 sc = texelFetch(tScat, ivec2(line, j), 0).xy;
+  oc = vec4(sc * amp, amp, 1.0);
 }`;
 
 const LATERAL_FS = COMMON + /* glsl */ `
-uniform sampler2D tScat, tTrans; uniform float uSigF, uFocus, uZR;
+uniform sampler2D tTrans; uniform float uSigF, uFocus, uZR;
 in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), j = int(gl_FragCoord.y);
@@ -448,12 +490,14 @@ void main(){
   float spacing = (uConvex > 0.5) ? (uR0 + r) * 2.0 * uTheta / float(${NL}) : uWidth / float(${NL});
   float sl = max(sig / spacing, 0.35);
   int taps = int(min(ceil(3.0 * sl), 24.0));
+  int k0 = max(-taps, -line);
+  int k1 = min(taps, ${NL} - 1 - line);
+  float inv2s2 = -0.5 / (sl * sl);
   vec2 acc = vec2(0.0); float wsum = 0.0;
-  for (int k = -24; k <= 24; k++){
-    if (k < -taps || k > taps) continue;
-    int li = line + k; if (li < 0 || li >= ${NL}) continue;
-    float w = exp(-0.5 * float(k * k) / (sl * sl));
-    vec2 c = texelFetch(tScat, ivec2(li, j), 0).xy * texelFetch(tTrans, ivec2(li, j), 0).x;
+  for (int k = k0; k <= k1; k++){
+    float fk = float(k);
+    float w = exp(fk * fk * inv2s2);
+    vec2 c = texelFetch(tTrans, ivec2(line + k, j), 0).xy;
     acc += c * w; wsum += w * w;
   }
   oc = vec4(acc / sqrt(max(wsum, 1e-6)), 0.0, 1.0);
@@ -470,18 +514,25 @@ void main(){
   float lam = 1540.0 / (uFreq * 1.0e6);
   float sz = 1.5 * uSigZ / dz;
   int taps = int(min(ceil(3.0 * sz), 48.0));
+  int k0 = max(-taps, -j);
+  int k1 = min(taps, ${NS} - 1 - j);
+  float inv2sz2 = -0.5 / (sz * sz);
+  float dph = 6.2831853 * dz * 2.0 / lam;   // round-trip phase step per sample at f0
+  float ph0 = float(k0) * dph;
+  vec2 step1 = vec2(cos(dph * 0.82), sin(dph * 0.82));
+  vec2 step2 = vec2(cos(dph * 1.18), sin(dph * 1.18));
+  vec2 p1 = vec2(cos(ph0 * 0.82), sin(ph0 * 0.82));
+  vec2 p2 = vec2(cos(ph0 * 1.18), sin(ph0 * 1.18));
   vec2 a1 = vec2(0.0), a2 = vec2(0.0); float wsum = 0.0;
-  for (int k = -48; k <= 48; k++){
-    if (k < -taps || k > taps) continue;
-    int jj = j + k; if (jj < 0 || jj >= ${NS}) continue;
-    float e = exp(-0.5 * float(k * k) / (sz * sz));
-    float ph = 6.2831853 * float(k) * dz * 2.0 / lam;   // round-trip phase at f0
-    vec2 c = texelFetch(tLat, ivec2(line, jj), 0).xy;
-    vec2 h1 = e * vec2(cos(ph * 0.82), sin(ph * 0.82));
-    vec2 h2 = e * vec2(cos(ph * 1.18), sin(ph * 1.18));
-    a1 += vec2(c.x * h1.x - c.y * h1.y, c.x * h1.y + c.y * h1.x);
-    a2 += vec2(c.x * h2.x - c.y * h2.y, c.x * h2.y + c.y * h2.x);
+  for (int k = k0; k <= k1; k++){
+    float fk = float(k);
+    float e = exp(fk * fk * inv2sz2);
+    vec2 c = texelFetch(tLat, ivec2(line, j + k), 0).xy * e;
+    a1 += vec2(c.x * p1.x - c.y * p1.y, c.x * p1.y + c.y * p1.x);
+    a2 += vec2(c.x * p2.x - c.y * p2.y, c.x * p2.y + c.y * p2.x);
     wsum += e * e;
+    p1 = vec2(p1.x * step1.x - p1.y * step1.y, p1.x * step1.y + p1.y * step1.x);
+    p2 = vec2(p2.x * step2.x - p2.y * step2.y, p2.x * step2.y + p2.y * step2.x);
   }
   float env = 0.30 * 0.5 * (length(a1) + length(a2)) / sqrt(max(wsum, 1e-6));
   oc = vec4(env, 0.0, 0.0, 1.0);
@@ -491,7 +542,10 @@ const LABEL_FS = /* glsl */ `
 precision highp float; precision highp sampler2D;
 uniform sampler2D tInfo;
 in vec2 vUv; out vec4 oc;
-void main(){ oc = texture(tInfo, vUv); }`;
+void main(){
+  vec4 v = texture(tInfo, vUv);
+  oc = vec4(v.x / 255.0, clamp(v.y, 0.0, 1.0), 0.0, 1.0);
+}`;
 
 function quadPass(fs: string, uniforms: Record<string, THREE.IUniform>) {
   const mat = new THREE.RawShaderMaterial({
@@ -512,21 +566,23 @@ export class USSim {
   readonly rtScat: THREE.WebGLRenderTarget;
   readonly rtLabel: THREE.WebGLRenderTarget;
   readonly rtBlock: THREE.WebGLRenderTarget;
+  readonly rtBlockPrefix: THREE.WebGLRenderTarget;
   readonly rtTrans: THREE.WebGLRenderTarget;
   readonly rtLat: THREE.WebGLRenderTarget;
   readonly rtEnv: THREE.WebGLRenderTarget;
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private pSlice; private pScat; private pLabel; private pBlock; private pTrans; private pLat; private pAx;
+  private pSlice; private pScat; private pLabel; private pBlock; private pBlockPrefix; private pTrans; private pLat; private pAx;
   readonly common: Record<string, THREE.IUniform>;
   readonly tissueTex: THREE.DataTexture;
 
   constructor(tissueTable: Float32Array, private label: LabelMap, boneLabel: LabelMap) {
     const hf = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false } as const;
-    const fl = { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false } as const;
+    const u8 = { type: THREE.UnsignedByteType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false } as const;
     this.rtSlice = new THREE.WebGLRenderTarget(512, 512, { ...hf, count: 2 });
     this.rtScat = new THREE.WebGLRenderTarget(NL, NS, { ...hf, count: 3 });
-    this.rtLabel = new THREE.WebGLRenderTarget(LABEL_W, LABEL_H, fl);
+    this.rtLabel = new THREE.WebGLRenderTarget(LABEL_W, LABEL_H, u8);
     this.rtBlock = new THREE.WebGLRenderTarget(NL, NB, hf);
+    this.rtBlockPrefix = new THREE.WebGLRenderTarget(NL, NB, hf);
     this.rtTrans = new THREE.WebGLRenderTarget(NL, NS, hf);
     this.rtLat = new THREE.WebGLRenderTarget(NL, NS, hf);
     this.rtEnv = new THREE.WebGLRenderTarget(NL, NS, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
@@ -557,12 +613,13 @@ export class USSim {
     });
     this.pLabel = quadPass(LABEL_FS, { tInfo: { value: this.rtScat.textures[1] } });
     this.pBlock = quadPass(BLOCK_FS, { tScat: { value: this.rtScat.textures[0] }, uDepth: this.common.uDepth });
+    this.pBlockPrefix = quadPass(BLOCK_PREFIX_FS, { tBlock: { value: this.rtBlock.texture } });
     this.pTrans = quadPass(TRANSMIT_FS, {
-      tScat: { value: this.rtScat.textures[0] }, tBlock: { value: this.rtBlock.texture },
+      tScat: { value: this.rtScat.textures[0] }, tBlockPrefix: { value: this.rtBlockPrefix.texture },
       uDepth: this.common.uDepth, uFreq: this.common.uFreq,
     });
     this.pLat = quadPass(LATERAL_FS, {
-      ...this.common, tScat: { value: this.rtScat.textures[0] }, tTrans: { value: this.rtTrans.texture },
+      ...this.common, tTrans: { value: this.rtTrans.texture },
       uSigF: { value: 0.0005 }, uFocus: { value: 0.04 }, uZR: { value: 0.02 },
     });
     this.pAx = quadPass(AXIAL_FS, {
@@ -593,7 +650,7 @@ export class USSim {
     return { uMin: -p.width / 2 - 0.001, uMax: p.width / 2 + 0.001, vMin: -0.001, vMax: p.depth + 0.001 };
   }
 
-  run(renderer: THREE.WebGLRenderer, f: PlaneFrame, timeSec = 0) {
+  run(renderer: THREE.WebGLRenderer, f: PlaneFrame, timeSec = 0, sliceChanged = true) {
     const p = this.probe, c = this.common;
     c.uO.value.copy(f.origin); c.uL.value.copy(f.lat); c.uD.value.copy(f.depth); c.uE.value.copy(f.elev);
     c.uConvex.value = p.kind === 'convex' ? 1 : 0;
@@ -613,14 +670,18 @@ export class USSim {
     this.pAx.mat.uniforms.uSigZ.value = 0.52 * lam;       // ~2-cycle broadband pulse
 
     const prev = renderer.getRenderTarget();
-    const steps: [ReturnType<typeof quadPass>, THREE.WebGLRenderTarget][] = [
-      [this.pSlice, this.rtSlice], [this.pScat, this.rtScat], [this.pLabel, this.rtLabel], [this.pBlock, this.rtBlock],
-      [this.pTrans, this.rtTrans], [this.pLat, this.rtLat], [this.pAx, this.rtEnv],
-    ];
-    for (const [pass, rt] of steps) {
+    const runPass = (pass: ReturnType<typeof quadPass>, rt: THREE.WebGLRenderTarget) => {
       renderer.setRenderTarget(rt);
       renderer.render(pass.scene, this.cam);
-    }
+    };
+    if (sliceChanged) runPass(this.pSlice, this.rtSlice);
+    runPass(this.pScat, this.rtScat);
+    if (sliceChanged) runPass(this.pLabel, this.rtLabel);
+    runPass(this.pBlock, this.rtBlock);
+    runPass(this.pBlockPrefix, this.rtBlockPrefix);
+    runPass(this.pTrans, this.rtTrans);
+    runPass(this.pLat, this.rtLat);
+    runPass(this.pAx, this.rtEnv);
     renderer.setRenderTarget(prev);
   }
 }

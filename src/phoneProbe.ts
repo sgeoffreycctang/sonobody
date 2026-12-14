@@ -12,8 +12,7 @@ import {
 import {
   aspectCameraPose,
   BodyHipMapper,
-  classifyNeckBpZone,
-  classifyRightHipZone,
+  classifyRegionZone,
   drawBodyAROverlay,
   ensurePoseWorkerClient,
   MODEL_ACROMION_WORLD_R,
@@ -93,6 +92,8 @@ export interface TrackerCallbacks {
 
 const CAP_W = 640;
 const CAP_H = 480;
+const POSE_W = 384;
+const POSE_H = 288;
 const ROI_SZ = 360;
 
 /** Shortest-arc adaptive unit-quaternion SLERP filter (eliminates +/-180 deg Euler wraparound whip). */
@@ -885,6 +886,17 @@ export class HostPhoneTracker {
   private fullFrameCtx: CanvasRenderingContext2D;
   private lastMarkerCenterNative: PointXY | null = null;
   private roiUsedLastFrame = false;
+  private lastFullArucoSearchMs = 0;
+  private lastRoiArucoSearchMs = 0;
+  private arucoMissStreak = 0;
+  private lastTeleUpdateMs = 0;
+  private lastTeleText = '';
+  private _qRaw = new THREE.Quaternion();
+  private _qRel = new THREE.Quaternion();
+  private _eRel = new THREE.Euler();
+  private _vNegX = new THREE.Vector3();
+  private _vScreen = new THREE.Vector3();
+  private _vBeam = new THREE.Vector3();
   private optYawRef: number | null = null;
   private arTagPrintModal: HTMLElement | null = null;
 
@@ -916,6 +928,15 @@ export class HostPhoneTracker {
   private fRock = new OneEuroFilter(1.25, 0.032);
   private ray = new THREE.Raycaster();
 
+  private setTelemetry(text: string, force = false): void {
+    const now = performance.now();
+    if (text === this.lastTeleText) return;
+    if (!force && now - this.lastTeleUpdateMs < 80) return;
+    this.lastTeleText = text;
+    this.lastTeleUpdateMs = now;
+    this.telemetryEl.textContent = text;
+  }
+
   constructor(drawerEl: HTMLElement, cb: TrackerCallbacks) {
     this.drawer = drawerEl;
     this.cb = cb;
@@ -939,8 +960,8 @@ export class HostPhoneTracker {
     };
 
     this.captureCanvas = document.createElement('canvas');
-    this.captureCanvas.width = CAP_W;
-    this.captureCanvas.height = CAP_H;
+    this.captureCanvas.width = POSE_W;
+    this.captureCanvas.height = POSE_H;
     this.capCtx = this.captureCanvas.getContext('2d', { willReadFrequently: true })!;
 
     this.fullFrameCanvas = document.createElement('canvas');
@@ -1357,6 +1378,9 @@ export class HostPhoneTracker {
     this.lastCvStepMs = 0;
     this.lastMarkerCenterNative = null;
     this.roiUsedLastFrame = false;
+    this.lastFullArucoSearchMs = 0;
+    this.lastRoiArucoSearchMs = 0;
+    this.arucoMissStreak = 0;
     this.optYawRef = null;
     this.xrActive = false;
     this.xrMode = null;
@@ -1785,7 +1809,14 @@ export class HostPhoneTracker {
         `<div>${ctx.postureSteps}</div>` +
         `<div class="pp-cal-guide">🚀 6-DoF ToF Cal: Tap 1 ${ctx.tap1Label} → Tap 2 ${ctx.tap2Label}</div>`;
     }
-    const targetName = `${ctx.side === 'left' ? 'Left' : 'Right'} ${ctx.region === 'neck_bp' ? 'Neck / Shoulder' : 'Hip'}`;
+    const regionLabelMap: Record<BodyRegionId, string> = {
+      neck_bp: 'Neck / Shoulder',
+      thorax_abd: 'Thorax / Abdomen',
+      spine_pain: 'Lumbar Spine / Sacrum',
+      hip: 'Hip',
+      lower_limb: 'Thigh / Knee / Ankle',
+    };
+    const targetName = `${ctx.side === 'left' ? 'Left' : 'Right'} ${regionLabelMap[ctx.region]}`;
     if (this.keysEl) {
       this.keysEl.innerHTML = `Hold phone charging-port against your <b>${targetName}</b> (screen up/out) · <b>L</b> Lock Skeleton · <b>Space</b> Clutch · <b>T</b> Tare`;
     }
@@ -1833,9 +1864,9 @@ export class HostPhoneTracker {
     // Singularity-free full-circle decomposition in Earth ENU (+Z sky Up):
     //   bottom charging port (-Y_p) tilts through +-180 deg via atan2(vBeam.z, vScreen.z)
     //   so upright (~90 deg) phone grips never hit an asin dead-zone or fold backward.
-    const vNegX = new THREE.Vector3(-1, 0, 0).applyQuaternion(q);
-    const vScreen = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
-    const vBeam = new THREE.Vector3(0, -1, 0).applyQuaternion(q);
+    const vNegX = this._vNegX.set(-1, 0, 0).applyQuaternion(q);
+    const vScreen = this._vScreen.set(0, 0, 1).applyQuaternion(q);
+    const vBeam = this._vBeam.set(0, -1, 0).applyQuaternion(q);
     const RAD2DEG = 180 / Math.PI;
     const hx = vBeam.x + vScreen.x;
     const hy = vBeam.y + vScreen.y;
@@ -1978,17 +2009,17 @@ export class HostPhoneTracker {
       return { rotate: rot, tilt, rock };
     }
 
-    const qRel = this.qTare.clone().invert().multiply(this.imuQuat).normalize();
+    const qRel = this._qRel.copy(this.qTare).invert().multiply(this.imuQuat).normalize();
     const RAD2DEG = 180 / Math.PI;
     if (this.grip === 'standing') {
-      const e = new THREE.Euler().setFromQuaternion(qRel, 'YXZ');
+      const e = this._eRel.setFromQuaternion(qRel, 'YXZ');
       return {
         rotate: Math.max(-180, Math.min(180, -e.y * RAD2DEG)),
         tilt: Math.max(-45, Math.min(45, e.x * RAD2DEG)),
         rock: Math.max(-35, Math.min(35, e.z * RAD2DEG)),
       };
     } else {
-      const e = new THREE.Euler().setFromQuaternion(qRel, 'ZXY');
+      const e = this._eRel.setFromQuaternion(qRel, 'ZXY');
       return {
         rotate: Math.max(-180, Math.min(180, -e.z * RAD2DEG)),
         tilt: Math.max(-45, Math.min(45, e.x * RAD2DEG)),
@@ -2005,7 +2036,7 @@ export class HostPhoneTracker {
 
     const incomingGrip: GripMode =
       pkt.grip === 'flat' ? 'flat' : pkt.grip === 'standing' ? 'standing' : 'body';
-    const rawQuat = new THREE.Quaternion(pkt.q[0], pkt.q[1], pkt.q[2], pkt.q[3]).normalize();
+    const rawQuat = this._qRaw.set(pkt.q[0], pkt.q[1], pkt.q[2], pkt.q[3]).normalize();
 
     if (!this.hasImu) {
       this.hasImu = true;
@@ -2153,6 +2184,9 @@ export class HostPhoneTracker {
     this.lastCvStepMs = 0;
     this.lastMarkerCenterNative = null;
     this.roiUsedLastFrame = false;
+    this.lastFullArucoSearchMs = 0;
+    this.lastRoiArucoSearchMs = 0;
+    this.arucoMissStreak = 0;
     this.optYawRef = null;
     this.lastBodyAspect = null;
     this.lastBodyEstimate = null;
@@ -2296,6 +2330,9 @@ export class HostPhoneTracker {
     this.lastCvStepMs = 0;
     this.lastMarkerCenterNative = null;
     this.roiUsedLastFrame = false;
+    this.lastFullArucoSearchMs = 0;
+    this.lastRoiArucoSearchMs = 0;
+    this.arucoMissStreak = 0;
     this.optYawRef = null;
     this.poseWorker?.clearLatest();
     if (resetButtons) {
@@ -2304,9 +2341,12 @@ export class HostPhoneTracker {
       this.btnCam.classList.add('on');
       this.btnDemo.textContent = this.scanMode === 'body' ? '🧪 Demo Body' : '🧪 Demo Phone';
       this.btnDemo.classList.remove('on');
-      this.telemetryEl.textContent = this.scanMode === 'body'
-        ? 'Camera stopped · Aim webcam at your Right Hip'
-        : 'Camera stopped';
+      this.setTelemetry(
+        this.scanMode === 'body'
+          ? 'Camera stopped · Aim webcam at your Right Hip'
+          : 'Camera stopped',
+        true
+      );
     }
     if (wasTracking) this.cb.onTrackingChanged?.(false);
   }
@@ -2330,14 +2370,161 @@ export class HostPhoneTracker {
    * Priority 3: Detect ArUco markers inside a crisp 360x360 native-resolution ROI crop
    * centered on the last detected marker / hand, falling back to decimated full-frame only when lost.
    */
+  private mapRoiMarker(
+    rm: DetectedMarker,
+    sx0: number,
+    sy0: number
+  ): DetectedMarker {
+    return {
+      id: rm.id,
+      corners: rm.corners.map((p) => ({ x: sx0 + p.x, y: sy0 + p.y })) as DetectedMarker['corners'],
+      center: { x: sx0 + rm.center.x, y: sy0 + rm.center.y },
+      area: rm.area,
+      hamming: rm.hamming,
+    };
+  }
+
   private detectMarkersRoiFirst(src: CanvasImageSource, srcW: number, srcH: number): DetectedMarker[] {
-    let searchCenter: PointXY | null = this.lastMarkerCenterNative;
-    if (!searchCenter && this.scanMode === 'body') {
+    const isLiveVideo = typeof HTMLVideoElement !== 'undefined' && src instanceof HTMLVideoElement;
+    const isBodyMode = this.scanMode === 'body';
+    const nowMs = performance.now();
+
+    // 1. Live Body Scan fast paths (ROI lock at 30 Hz, throttled hand crop + full-frame when unlocked)
+    if (isLiveVideo && isBodyMode) {
+      if (this.lastMarkerCenterNative) {
+        if ((nowMs - this.lastRoiArucoSearchMs) < 31) {
+          return this.arucoMissStreak === 0 ? this.markersDetected : [];
+        }
+        this.lastRoiArucoSearchMs = nowMs;
+        if (srcW > ROI_SZ || srcH > ROI_SZ) {
+          const cropW = Math.min(ROI_SZ, srcW);
+          const cropH = Math.min(ROI_SZ, srcH);
+          if (this.roiCanvas.width !== cropW || this.roiCanvas.height !== cropH) {
+            this.roiCanvas.width = cropW;
+            this.roiCanvas.height = cropH;
+          }
+          const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(this.lastMarkerCenterNative.x - cropW * 0.5)));
+          const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(this.lastMarkerCenterNative.y - cropH * 0.5)));
+          this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
+          const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH));
+          if (roiHits.length > 0) {
+            const mapped = roiHits.map((rm) => this.mapRoiMarker(rm, sx0, sy0)).sort((a, b) => a.id - b.id);
+            this.roiUsedLastFrame = true;
+            this.arucoMissStreak = 0;
+            this.lastMarkerCenterNative = {
+              x: mapped.reduce((s, m) => s + m.center.x, 0) / mapped.length,
+              y: mapped.reduce((s, m) => s + m.center.y, 0) / mapped.length,
+            };
+            return mapped;
+          }
+          this.roiUsedLastFrame = false;
+          this.arucoMissStreak++;
+          if (this.arucoMissStreak < 2) {
+            return [];
+          }
+          this.lastMarkerCenterNative = null;
+        }
+      }
+
+      // Unlocked body scan: alternate 320x320 1-pass hand crop (every 110ms) and 640x360 2-pass full-frame (every 420ms)
+      const hint = this.bodyMapper.getProbeSearchCenterPx();
+      if (hint && (nowMs - this.lastRoiArucoSearchMs) >= 110 && (srcW > 320 || srcH > 320)) {
+        this.lastRoiArucoSearchMs = nowMs;
+        const handCrop = 320;
+        const cropW = Math.min(handCrop, srcW);
+        const cropH = Math.min(handCrop, srcH);
+        if (this.roiCanvas.width !== cropW || this.roiCanvas.height !== cropH) {
+          this.roiCanvas.width = cropW;
+          this.roiCanvas.height = cropH;
+        }
+        const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(hint.x - cropW * 0.5)));
+        const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(hint.y - cropH * 0.5)));
+        this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
+        const handHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH), 1);
+        if (handHits.length > 0) {
+          const mapped = handHits.map((rm) => this.mapRoiMarker(rm, sx0, sy0)).sort((a, b) => a.id - b.id);
+          this.roiUsedLastFrame = true;
+          this.arucoMissStreak = 0;
+          this.lastMarkerCenterNative = {
+            x: mapped.reduce((s, m) => s + m.center.x, 0) / mapped.length,
+            y: mapped.reduce((s, m) => s + m.center.y, 0) / mapped.length,
+          };
+          return mapped;
+        }
+      }
+
+      if ((nowMs - this.lastFullArucoSearchMs) < 420) {
+        this.roiUsedLastFrame = false;
+        return [];
+      }
+      this.lastFullArucoSearchMs = nowMs;
+      this.roiUsedLastFrame = false;
+      const decW = Math.min(CAP_W, srcW);
+      const decH = Math.max(1, Math.round(srcH * (decW / srcW)));
+      if (this.fullFrameCanvas.width !== decW || this.fullFrameCanvas.height !== decH) {
+        this.fullFrameCanvas.width = decW;
+        this.fullFrameCanvas.height = decH;
+      }
+      this.fullFrameCtx.drawImage(src, 0, 0, decW, decH);
+      const scaleX = srcW / decW;
+      const scaleY = srcH / decH;
+      let markers = detectMarkers(this.fullFrameCtx.getImageData(0, 0, decW, decH), 2).map((m) => ({
+        id: m.id,
+        corners: m.corners.map((p) => ({ x: p.x * scaleX, y: p.y * scaleY })) as DetectedMarker['corners'],
+        center: { x: m.center.x * scaleX, y: m.center.y * scaleY },
+        area: m.area * scaleX * scaleY,
+        hamming: m.hamming,
+      }));
+      if (markers.length > 0 && (srcW > decW || srcH > decH)) {
+        const refCenter = {
+          x: markers.reduce((s, m) => s + m.center.x, 0) / markers.length,
+          y: markers.reduce((s, m) => s + m.center.y, 0) / markers.length,
+        };
+        const cropW = Math.min(ROI_SZ, srcW);
+        const cropH = Math.min(ROI_SZ, srcH);
+        if (this.roiCanvas.width !== cropW || this.roiCanvas.height !== cropH) {
+          this.roiCanvas.width = cropW;
+          this.roiCanvas.height = cropH;
+        }
+        const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(refCenter.x - cropW * 0.5)));
+        const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(refCenter.y - cropH * 0.5)));
+        this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
+        const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH)).map((rm) => this.mapRoiMarker(rm, sx0, sy0));
+        if (roiHits.length >= markers.length) {
+          markers = roiHits;
+        } else if (roiHits.length > 0) {
+          const byId = new Map<number, DetectedMarker>();
+          for (const m of markers) byId.set(m.id, m);
+          for (const rm of roiHits) {
+            const prev = byId.get(rm.id);
+            if (!prev || rm.area > prev.area) byId.set(rm.id, rm);
+          }
+          markers = Array.from(byId.values());
+        }
+      }
+      markers.sort((a, b) => a.id - b.id);
+      if (markers.length > 0) {
+        this.arucoMissStreak = 0;
+        this.lastMarkerCenterNative = {
+          x: markers.reduce((s, m) => s + m.center.x, 0) / markers.length,
+          y: markers.reduce((s, m) => s + m.center.y, 0) / markers.length,
+        };
+      } else {
+        this.arucoMissStreak++;
+        this.lastMarkerCenterNative = null;
+      }
+      return markers;
+    }
+
+    // 2. Desk mode or non-video still canvas/image path (immediate unthrottled detection for non-video)
+    let searchCenter: PointXY | null =
+      (isLiveVideo && this.arucoMissStreak >= 2) ? null : this.lastMarkerCenterNative;
+    if (!searchCenter && isBodyMode) {
       const hint = this.bodyMapper.getProbeSearchCenterPx();
       if (hint) searchCenter = { x: hint.x, y: hint.y };
     }
 
-    // 1. Native-resolution 360x360 ROI crop fast path (zero full-frame cost when locked!)
+    // 2a. Native-resolution 360x360 ROI crop fast path (zero full-frame cost when locked!)
     if (searchCenter && (srcW > ROI_SZ || srcH > ROI_SZ)) {
       const cropW = Math.min(ROI_SZ, srcW);
       const cropH = Math.min(ROI_SZ, srcH);
@@ -2351,15 +2538,10 @@ export class HostPhoneTracker {
       const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH));
       if (roiHits.length > 0) {
         const mapped = roiHits
-          .map((rm) => ({
-            id: rm.id,
-            corners: rm.corners.map((p) => ({ x: sx0 + p.x, y: sy0 + p.y })) as DetectedMarker['corners'],
-            center: { x: sx0 + rm.center.x, y: sy0 + rm.center.y },
-            area: rm.area,
-            hamming: rm.hamming,
-          }))
+          .map((rm) => this.mapRoiMarker(rm, sx0, sy0))
           .sort((a, b) => a.id - b.id);
         this.roiUsedLastFrame = true;
+        this.arucoMissStreak = 0;
         this.lastMarkerCenterNative = {
           x: mapped.reduce((s, m) => s + m.center.x, 0) / mapped.length,
           y: mapped.reduce((s, m) => s + m.center.y, 0) / mapped.length,
@@ -2368,7 +2550,7 @@ export class HostPhoneTracker {
       }
     }
 
-    // 2. Fallback: aspect-preserving decimated full-frame search (640x360 at 720p, 640x480 at 4:3)
+    // 2b. Fallback: aspect-preserving decimated full-frame search (640x360 at 720p, 640x480 at 4:3)
     this.roiUsedLastFrame = false;
     const decW = Math.min(CAP_W, srcW);
     const decH = Math.max(1, Math.round(srcH * (decW / srcW)));
@@ -2387,7 +2569,7 @@ export class HostPhoneTracker {
       hamming: m.hamming,
     }));
 
-    // 3. One-shot 360x360 native refinement when source > decW (recovers steeply tilted / small markers at 720p)
+    // 2c. One-shot 360x360 native refinement when source > decW (recovers steeply tilted / small markers at 720p)
     if (srcW > decW || srcH > decH) {
       let refCenter: PointXY | null = null;
       if (markers.length > 0) {
@@ -2395,7 +2577,7 @@ export class HostPhoneTracker {
           x: markers.reduce((s, m) => s + m.center.x, 0) / markers.length,
           y: markers.reduce((s, m) => s + m.center.y, 0) / markers.length,
         };
-      } else if (!searchCenter && srcW >= 960) {
+      } else if (!searchCenter && srcW >= 960 && (!isLiveVideo || (this.arucoMissStreak % 3 === 0))) {
         refCenter = { x: srcW * 0.5, y: srcH * 0.5 };
       }
       if (refCenter) {
@@ -2408,13 +2590,7 @@ export class HostPhoneTracker {
         const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(refCenter.x - cropW * 0.5)));
         const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(refCenter.y - cropH * 0.5)));
         this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
-        const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH)).map((rm) => ({
-          id: rm.id,
-          corners: rm.corners.map((p) => ({ x: sx0 + p.x, y: sy0 + p.y })) as DetectedMarker['corners'],
-          center: { x: sx0 + rm.center.x, y: sy0 + rm.center.y },
-          area: rm.area,
-          hamming: rm.hamming,
-        }));
+        const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH)).map((rm) => this.mapRoiMarker(rm, sx0, sy0));
         if (roiHits.length >= markers.length && roiHits.length > 0) {
           markers = roiHits;
         } else if (roiHits.length > 0) {
@@ -2430,12 +2606,18 @@ export class HostPhoneTracker {
     }
 
     markers.sort((a, b) => a.id - b.id);
-    this.lastMarkerCenterNative = markers.length
-      ? {
-          x: markers.reduce((s, m) => s + m.center.x, 0) / markers.length,
-          y: markers.reduce((s, m) => s + m.center.y, 0) / markers.length,
-        }
-      : null;
+    if (markers.length > 0) {
+      this.arucoMissStreak = 0;
+      this.lastMarkerCenterNative = {
+        x: markers.reduce((s, m) => s + m.center.x, 0) / markers.length,
+        y: markers.reduce((s, m) => s + m.center.y, 0) / markers.length,
+      };
+    } else {
+      this.arucoMissStreak++;
+      if (!isLiveVideo || this.arucoMissStreak >= 2) {
+        this.lastMarkerCenterNative = null;
+      }
+    }
     return markers;
   }
 
@@ -2559,9 +2741,10 @@ export class HostPhoneTracker {
       this.xrWebcamFiducialOffsetModel.set(0, 0, 0);
       this.xrHybridLastCamMs = 0;
       if (this.lastBodyEstimate?.valid) {
-        const anchorPx = this.regionCtx.region === 'neck_bp'
-          ? this.lastBodyEstimate.sternalNotchPx
-          : (this.regionCtx.side === 'left' ? this.lastBodyEstimate.leftHipPx : this.lastBodyEstimate.hipCenterPx);
+        const anchorPx =
+          this.regionCtx.region === 'neck_bp' || this.regionCtx.region === 'thorax_abd'
+            ? this.lastBodyEstimate.sternalNotchPx
+            : (this.regionCtx.side === 'left' ? this.lastBodyEstimate.leftHipPx : this.lastBodyEstimate.hipCenterPx);
         this.xrCalWebcamRef = { hipPx: { ...anchorPx }, pxPerM: this.lastBodyEstimate.pxPerMeter, tsSec: nowMs / 1000 };
       } else {
         this.xrCalWebcamRef = null;
@@ -2625,17 +2808,39 @@ export class HostPhoneTracker {
 
     // Radial-first contact raycast anchored on active anatomical region core
     const sign = this.regionCtx.side === 'left' ? -1 : 1;
-    const core = this.regionCtx.region === 'neck_bp'
-      ? new THREE.Vector3(
-          sign * -THREE.MathUtils.clamp(Math.abs(tipModel.x) * 0.65, 0, 0.165),
-          THREE.MathUtils.clamp(tipModel.y, 0.22, 0.56),
-          -0.015
-        )
-      : new THREE.Vector3(
-          this.regionCtx.podCenter.x - sign * 0.008,
-          THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.16, this.regionCtx.podCenter.y + 0.18),
-          this.regionCtx.podCenter.z - 0.010
-        );
+    const reg = this.regionCtx.region;
+    let core: THREE.Vector3;
+    if (reg === 'neck_bp') {
+      core = new THREE.Vector3(
+        sign * -THREE.MathUtils.clamp(Math.abs(tipModel.x) * 0.65, 0, 0.165),
+        THREE.MathUtils.clamp(tipModel.y, 0.22, 0.56),
+        -0.015
+      );
+    } else if (reg === 'thorax_abd') {
+      core = new THREE.Vector3(
+        this.regionCtx.podCenter.x + sign * 0.04,
+        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.24, this.regionCtx.podCenter.y + 0.26),
+        this.regionCtx.podCenter.z - 0.02
+      );
+    } else if (reg === 'spine_pain') {
+      core = new THREE.Vector3(
+        0,
+        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.16, this.regionCtx.podCenter.y + 0.18),
+        this.regionCtx.podCenter.z + 0.02
+      );
+    } else if (reg === 'lower_limb') {
+      core = new THREE.Vector3(
+        this.regionCtx.podCenter.x,
+        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.36, this.regionCtx.podCenter.y + 0.36),
+        this.regionCtx.podCenter.z
+      );
+    } else {
+      core = new THREE.Vector3(
+        this.regionCtx.podCenter.x - sign * 0.008,
+        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.16, this.regionCtx.podCenter.y + 0.18),
+        this.regionCtx.podCenter.z - 0.010
+      );
+    }
     const radialOut = tipModel.clone().sub(core);
     if (radialOut.lengthSq() < 1e-6) radialOut.set(0, 0, 1);
     radialOut.normalize();
@@ -2657,9 +2862,7 @@ export class HostPhoneTracker {
     this.currentNormal.copy(outNormal);
     this.hasTareSurface = true;
 
-    const cls = this.regionCtx.region === 'neck_bp'
-      ? classifyNeckBpZone(hitPt, outNormal, this.regionCtx.side)
-      : classifyRightHipZone(hitPt, outNormal, this.regionCtx.side, this.regionCtx.podWorldOffset);
+    const cls = classifyRegionZone(this.regionCtx.region, hitPt, outNormal, this.regionCtx.side, this.regionCtx.podWorldOffset);
     this.lastBodyZone = cls.zone;
     this.autoPressMm = this.xrSmoothedPressMm;
 
@@ -2742,8 +2945,9 @@ export class HostPhoneTracker {
           ? '🚀 WebXR+Cam Tag'
           : (camFusionLive ? '🚀 WebXR+Cam 6-DoF' : '🚀 WebXR+Cam (Hold)'))
       : (xr.mode === 'waist_tag' ? '🚀 WebXR Tag' : '🚀 WebXR 6-DoF');
-    this.telemetryEl.textContent =
-      `${this.lastBodyZone} · ${xrSrcTag} · Press:${pressRounded.toFixed(0)}mm · R:${this.cb.pose.rotate.toFixed(0)}° T:${this.cb.pose.tilt.toFixed(0)}°`;
+    this.setTelemetry(
+      `${this.lastBodyZone} · ${xrSrcTag} · Press:${pressRounded.toFixed(0)}mm · R:${this.cb.pose.rotate.toFixed(0)}° T:${this.cb.pose.tilt.toFixed(0)}°`
+    );
   }
 
   /** Frame-rate-independent 60/120 Hz damped interpolation of probe surface contact & normal. */
@@ -2846,18 +3050,22 @@ export class HostPhoneTracker {
       !this.bodyMapper.getOverrideLandmarks() &&
       this.poseWorker?.isReady()
     ) {
-      const decW = Math.min(CAP_W, srcW);
-      const decH = Math.max(1, Math.round(srcH * (decW / srcW)));
-      if (this.captureCanvas.width !== decW || this.captureCanvas.height !== decH) {
-        this.captureCanvas.width = decW;
-        this.captureCanvas.height = decH;
+      const nowMs = nowSec * 1000;
+      if (this.poseWorker.canAcceptFrame(nowMs)) {
+        const scale = Math.min(1, POSE_W / srcW, POSE_H / srcH);
+        const decW = Math.max(1, Math.round(srcW * scale));
+        const decH = Math.max(1, Math.round(srcH * scale));
+        if (this.captureCanvas.width !== decW || this.captureCanvas.height !== decH) {
+          this.captureCanvas.width = decW;
+          this.captureCanvas.height = decH;
+        }
+        this.capCtx.drawImage(src, 0, 0, decW, decH);
+        this.poseWorker.submitFrame(
+          this.captureCanvas,
+          nowMs,
+          this.bodyMapper.getTorsoCenterHintNorm(srcW)
+        );
       }
-      this.capCtx.drawImage(src, 0, 0, decW, decH);
-      this.poseWorker.submitFrame(
-        this.captureCanvas,
-        nowSec * 1000,
-        this.bodyMapper.getTorsoCenterHintNorm(srcW)
-      );
       const latest = this.poseWorker.getLatest();
       if (latest && (performance.now() / 1000 - latest.tsSec) < 2.5) {
         lm = latest.lm;
@@ -2885,9 +3093,16 @@ export class HostPhoneTracker {
 
       if (xrLive) {
         if (this.xrMode === 'asis_pubis') {
-          const anchorPx = this.regionCtx.region === 'neck_bp'
-            ? est.sternalNotchPx
-            : (this.regionCtx.side === 'left' ? est.leftHipPx : est.hipCenterPx);
+          const pelvisMid = {
+            x: (est.hipCenterPx.x + est.leftHipPx.x) * 0.5,
+            y: (est.hipCenterPx.y + est.leftHipPx.y) * 0.5,
+          };
+          const anchorPx =
+            this.regionCtx.region === 'neck_bp' || this.regionCtx.region === 'thorax_abd'
+              ? est.sternalNotchPx
+              : this.regionCtx.region === 'spine_pain'
+                ? pelvisMid
+                : (this.regionCtx.side === 'left' ? est.leftHipPx : est.hipCenterPx);
           if (!this.xrCalWebcamRef) {
             this.xrCalWebcamRef = {
               hipPx: { ...anchorPx },
@@ -3047,7 +3262,7 @@ export class HostPhoneTracker {
         : (est?.probeSource === 'hand' ? 'Hand' : (est?.probeSource === 'hold' ? 'Hand(Hold)' : 'NoProbe'));
       const imuTag = this.hasImu ? `IMU ${hz}Hz` : (this.demoMode ? 'Demo' : (this.poseLoading ? 'AI Loading…' : (this.poseError ? 'Lap Cal Only' : 'Cam Only')));
       const zoneTag = target?.zone ?? (markers.length > 0 ? (this.lastBodyZone || 'Optical Fiducial Locked') : (this.lastBodyZone || 'Show torso/hip or phone beacon'));
-      this.telemetryEl.textContent = `${zoneTag} · ${srcTag}+${imuTag} · R:${p.rotate.toFixed(0)}° T:${p.tilt.toFixed(0)}°`;
+      this.setTelemetry(`${zoneTag} · ${srcTag}+${imuTag} · R:${p.rotate.toFixed(0)}° T:${p.tilt.toFixed(0)}°`);
     }
 
     return { aspect: est?.aspect ?? this.lastBodyAspect, zone: target?.zone ?? this.lastBodyZone };
@@ -3180,14 +3395,14 @@ export class HostPhoneTracker {
     const modeTag = isClutch ? 'CLUTCH' : (this.frozen ? 'FROZEN' : (this.hasImu ? `IMU ${hz}Hz` : 'OPTICAL'));
     if (this.scanMode === 'body') {
       const zTag = this.lastBodyZone || 'Body Idle';
-      this.telemetryEl.textContent = `${zTag} · ${modeTag} · R:${p.rotate.toFixed(0)}° T:${p.tilt.toFixed(0)}° Rk:${p.rock.toFixed(0)}°`;
+      this.setTelemetry(`${zTag} · ${modeTag} · R:${p.rotate.toFixed(0)}° T:${p.tilt.toFixed(0)}° Rk:${p.rock.toFixed(0)}°`);
       return;
     }
     const posStr = optPose
       ? `(${(optPose.pos[0] * 100).toFixed(1)}, ${(optPose.pos[2] * 100).toFixed(0)}cm)`
       : (this.tracking ? 'searching…' : 'cam off');
     const deskHint = mk === 0 ? ' · Tap 🧍 Body Scan for body tracking' : '';
-    this.telemetryEl.textContent = `Mk:${mk}/2 · ${modeTag} · R:${p.rotate.toFixed(0)}° T:${p.tilt.toFixed(0)}° Rk:${p.rock.toFixed(0)}° · ${posStr}${deskHint}`;
+    this.setTelemetry(`Mk:${mk}/2 · ${modeTag} · R:${p.rotate.toFixed(0)}° T:${p.tilt.toFixed(0)}° Rk:${p.rock.toFixed(0)}° · ${posStr}${deskHint}`);
   }
 
   getDebugState() {

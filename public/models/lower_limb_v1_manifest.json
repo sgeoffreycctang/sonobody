@@ -1,0 +1,1753 @@
+{
+ "origin_blender": [
+  -0.078,
+  0.025,
+  0.38
+ ],
+ "structures": [
+  {
+   "id": "femur",
+   "name": "Femur",
+   "category": "bone",
+   "tris": 2404,
+   "center": [
+    -0.00283,
+    0.22493,
+    0.00126
+   ],
+   "min": [
+    -0.05173,
+    0.04987,
+    -0.03435
+   ],
+   "max": [
+    0.04606,
+    0.4,
+    0.03687
+   ],
+   "note": ""
+  },
+  {
+   "id": "patella",
+   "name": "Patella",
+   "category": "bone",
+   "tris": 276,
+   "center": [
+    -0.00644,
+    0.06427,
+    0.03229
+   ],
+   "min": [
+    -0.02804,
+    0.04381,
+    0.02091
+   ],
+   "max": [
+    0.01515,
+    0.08473,
+    0.04366
+   ],
+   "note": ""
+  },
+  {
+   "id": "tibia",
+   "name": "Tibia",
+   "category": "bone",
+   "tris": 1670,
+   "center": [
+    0.00143,
+    -0.1258,
+    -0.00395
+   ],
+   "min": [
+    -0.03779,
+    -0.30478,
+    -0.03796
+   ],
+   "max": [
+    0.04066,
+    0.05318,
+    0.03006
+   ],
+   "note": ""
+  },
+  {
+   "id": "fibula",
+   "name": "Fibula",
+   "category": "bone",
+   "tris": 1264,
+   "center": [
+    -0.02874,
+    -0.14354,
+    -0.01822
+   ],
+   "min": [
+    -0.04685,
+    -0.32479,
+    -0.03469
+   ],
+   "max": [
+    -0.01062,
+    0.0377,
+    -0.00176
+   ],
+   "note": ""
+  },
+  {
+   "id": "talus",
+   "name": "Talus",
+   "category": "bone",
+   "tris": 1350,
+   "center": [
+    0.0033,
+    -0.31233,
+    -0.01157
+   ],
+   "min": [
+    -0.01776,
+    -0.33014,
+    -0.0411
+   ],
+   "max": [
+    0.02435,
+    -0.29452,
+    0.01796
+   ],
+   "note": ""
+  },
+  {
+   "id": "calcaneus",
+   "name": "Calcaneus",
+   "category": "bone",
+   "tris": 1448,
+   "center": [
+    -0.00046,
+    -0.343,
+    -0.02871
+   ],
+   "min": [
+    -0.02423,
+    -0.36855,
+    -0.06656
+   ],
+   "max": [
+    0.02331,
+    -0.31744,
+    0.00913
+   ],
+   "note": ""
+  },
+  {
+   "id": "navicular",
+   "name": "Navicular",
+   "category": "bone",
+   "tris": 732,
+   "center": [
+    0.00497,
+    -0.31778,
+    0.02191
+   ],
+   "min": [
+    -0.01538,
+    -0.33154,
+    0.00989
+   ],
+   "max": [
+    0.02531,
+    -0.30402,
+    0.03393
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_meniscus",
+   "name": "Medial meniscus",
+   "category": "cartilage",
+   "tris": 284,
+   "center": [
+    0.02354,
+    0.04668,
+    -0.01393
+   ],
+   "min": [
+    0.01063,
+    0.0392,
+    -0.03627
+   ],
+   "max": [
+    0.03645,
+    0.05415,
+    0.00842
+   ],
+   "note": ""
+  },
+  {
+   "id": "lat_meniscus",
+   "name": "Lateral meniscus",
+   "category": "cartilage",
+   "tris": 468,
+   "center": [
+    -0.01517,
+    0.05197,
+    -0.00435
+   ],
+   "min": [
+    -0.03209,
+    0.04431,
+    -0.02371
+   ],
+   "max": [
+    0.00175,
+    0.05963,
+    0.01501
+   ],
+   "note": ""
+  },
+  {
+   "id": "sartorius",
+   "name": "Sartorius",
+   "category": "muscle",
+   "tris": 3796,
+   "center": [
+    0.01787,
+    0.18438,
+    0.03169
+   ],
+   "min": [
+    -0.02097,
+    -0.03124,
+    -0.0076
+   ],
+   "max": [
+    0.05671,
+    0.4,
+    0.07098
+   ],
+   "note": ""
+  },
+  {
+   "id": "vastus_med",
+   "name": "Vastus medialis",
+   "category": "muscle",
+   "tris": 4320,
+   "center": [
+    0.01003,
+    0.20257,
+    0.03974
+   ],
+   "min": [
+    -0.02432,
+    0.00514,
+    0.00549
+   ],
+   "max": [
+    0.04439,
+    0.4,
+    0.07399
+   ],
+   "note": ""
+  },
+  {
+   "id": "vastus_lat",
+   "name": "Vastus lateralis",
+   "category": "muscle",
+   "tris": 4050,
+   "center": [
+    -0.044,
+    0.20185,
+    0.029
+   ],
+   "min": [
+    -0.08091,
+    0.0037,
+    -0.01048
+   ],
+   "max": [
+    -0.0071,
+    0.4,
+    0.06848
+   ],
+   "note": ""
+  },
+  {
+   "id": "vastus_int",
+   "name": "Vastus intermedius",
+   "category": "muscle",
+   "tris": 3780,
+   "center": [
+    -0.02678,
+    0.20928,
+    0.03932
+   ],
+   "min": [
+    -0.05509,
+    0.01855,
+    0.01532
+   ],
+   "max": [
+    0.00154,
+    0.4,
+    0.06332
+   ],
+   "note": ""
+  },
+  {
+   "id": "rectus_fem",
+   "name": "Rectus femoris",
+   "category": "muscle",
+   "tris": 3780,
+   "center": [
+    -0.02958,
+    0.19529,
+    0.05442
+   ],
+   "min": [
+    -0.07026,
+    -0.00943,
+    0.0233
+   ],
+   "max": [
+    0.01111,
+    0.40001,
+    0.08554
+   ],
+   "note": ""
+  },
+  {
+   "id": "adductor_long",
+   "name": "Adductor longus",
+   "category": "muscle",
+   "tris": 2752,
+   "center": [
+    0.01896,
+    0.2984,
+    0.0439
+   ],
+   "min": [
+    -0.01691,
+    0.1968,
+    0.01813
+   ],
+   "max": [
+    0.05484,
+    0.4,
+    0.06968
+   ],
+   "note": ""
+  },
+  {
+   "id": "adductor_mag",
+   "name": "Adductor magnus",
+   "category": "muscle",
+   "tris": 4320,
+   "center": [
+    0.01657,
+    0.24138,
+    0.01371
+   ],
+   "min": [
+    -0.03209,
+    0.08275,
+    -0.01032
+   ],
+   "max": [
+    0.06523,
+    0.40001,
+    0.03774
+   ],
+   "note": ""
+  },
+  {
+   "id": "gracilis",
+   "name": "Gracilis",
+   "category": "muscle",
+   "tris": 4136,
+   "center": [
+    0.04139,
+    0.18174,
+    0.01744
+   ],
+   "min": [
+    0.01532,
+    -0.03652,
+    -0.02314
+   ],
+   "max": [
+    0.06746,
+    0.4,
+    0.05802
+   ],
+   "note": ""
+  },
+  {
+   "id": "biceps_fem_long",
+   "name": "Biceps femoris (long head)",
+   "category": "muscle",
+   "tris": 3240,
+   "center": [
+    -0.01657,
+    0.20739,
+    -0.02361
+   ],
+   "min": [
+    -0.05057,
+    0.01477,
+    -0.05142
+   ],
+   "max": [
+    0.01743,
+    0.40001,
+    0.00421
+   ],
+   "note": ""
+  },
+  {
+   "id": "biceps_fem_short",
+   "name": "Biceps femoris (short head)",
+   "category": "muscle",
+   "tris": 2476,
+   "center": [
+    -0.0271,
+    0.17388,
+    -0.01015
+   ],
+   "min": [
+    -0.04552,
+    0.0232,
+    -0.03109
+   ],
+   "max": [
+    -0.00868,
+    0.32455,
+    0.01079
+   ],
+   "note": ""
+  },
+  {
+   "id": "semimembranosus",
+   "name": "Semimembranosus",
+   "category": "muscle",
+   "tris": 3510,
+   "center": [
+    0.03126,
+    0.20266,
+    -0.01659
+   ],
+   "min": [
+    -0.00043,
+    0.00532,
+    -0.04439
+   ],
+   "max": [
+    0.06296,
+    0.40001,
+    0.01121
+   ],
+   "note": ""
+  },
+  {
+   "id": "semitendinosus",
+   "name": "Semitendinosus",
+   "category": "muscle",
+   "tris": 3624,
+   "center": [
+    0.02726,
+    0.18573,
+    -0.02141
+   ],
+   "min": [
+    0.00925,
+    -0.02854,
+    -0.05053
+   ],
+   "max": [
+    0.04526,
+    0.4,
+    0.0077
+   ],
+   "note": ""
+  },
+  {
+   "id": "gastroc_med",
+   "name": "Gastrocnemius (medial head)",
+   "category": "muscle",
+   "tris": 2600,
+   "center": [
+    0.01762,
+    -0.02381,
+    -0.03596
+   ],
+   "min": [
+    -0.00789,
+    -0.17376,
+    -0.07884
+   ],
+   "max": [
+    0.04314,
+    0.12613,
+    0.00692
+   ],
+   "note": ""
+  },
+  {
+   "id": "gastroc_lat",
+   "name": "Gastrocnemius (lateral head)",
+   "category": "muscle",
+   "tris": 4908,
+   "center": [
+    -0.02956,
+    -0.02524,
+    -0.04247
+   ],
+   "min": [
+    -0.05661,
+    -0.1599,
+    -0.08142
+   ],
+   "max": [
+    -0.00251,
+    0.10942,
+    -0.00351
+   ],
+   "note": ""
+  },
+  {
+   "id": "soleus",
+   "name": "Soleus",
+   "category": "muscle",
+   "tris": 4050,
+   "center": [
+    -0.00826,
+    -0.10831,
+    -0.02634
+   ],
+   "min": [
+    -0.05079,
+    -0.24612,
+    -0.05393
+   ],
+   "max": [
+    0.03427,
+    0.02951,
+    0.00124
+   ],
+   "note": ""
+  },
+  {
+   "id": "plantaris",
+   "name": "Plantaris",
+   "category": "muscle",
+   "tris": 1890,
+   "center": [
+    0.00094,
+    -0.11063,
+    -0.02048
+   ],
+   "min": [
+    -0.02637,
+    -0.35181,
+    -0.0604
+   ],
+   "max": [
+    0.02824,
+    0.13056,
+    0.01943
+   ],
+   "note": ""
+  },
+  {
+   "id": "popliteus",
+   "name": "Popliteus",
+   "category": "muscle",
+   "tris": 1132,
+   "center": [
+    -0.00947,
+    0.02252,
+    -0.01942
+   ],
+   "min": [
+    -0.03906,
+    -0.04005,
+    -0.03769
+   ],
+   "max": [
+    0.02012,
+    0.08509,
+    -0.00115
+   ],
+   "note": ""
+  },
+  {
+   "id": "tibialis_ant",
+   "name": "Tibialis anterior",
+   "category": "muscle",
+   "tris": 3526,
+   "center": [
+    -0.00908,
+    -0.15331,
+    0.02696
+   ],
+   "min": [
+    -0.03949,
+    -0.33774,
+    -0.00988
+   ],
+   "max": [
+    0.02133,
+    0.03112,
+    0.0638
+   ],
+   "note": ""
+  },
+  {
+   "id": "tibialis_post",
+   "name": "Tibialis posterior",
+   "category": "muscle",
+   "tris": 3240,
+   "center": [
+    -0.00045,
+    -0.16924,
+    0.0076
+   ],
+   "min": [
+    -0.02991,
+    -0.34113,
+    -0.03306
+   ],
+   "max": [
+    0.029,
+    0.00265,
+    0.04827
+   ],
+   "note": ""
+  },
+  {
+   "id": "fibularis_long",
+   "name": "Fibularis longus",
+   "category": "muscle",
+   "tris": 2970,
+   "center": [
+    -0.02761,
+    -0.16151,
+    0.00599
+   ],
+   "min": [
+    -0.05696,
+    -0.35107,
+    -0.03892
+   ],
+   "max": [
+    0.00174,
+    0.02804,
+    0.0509
+   ],
+   "note": ""
+  },
+  {
+   "id": "fibularis_brev",
+   "name": "Fibularis brevis",
+   "category": "muscle",
+   "tris": 3446,
+   "center": [
+    -0.02722,
+    -0.21976,
+    -0.01314
+   ],
+   "min": [
+    -0.04142,
+    -0.35422,
+    -0.04052
+   ],
+   "max": [
+    -0.01302,
+    -0.0853,
+    0.01424
+   ],
+   "note": ""
+  },
+  {
+   "id": "fhl",
+   "name": "Flexor hallucis longus",
+   "category": "muscle",
+   "tris": 2970,
+   "center": [
+    -0.00855,
+    -0.21279,
+    0.05002
+   ],
+   "min": [
+    -0.03697,
+    -0.37144,
+    -0.04239
+   ],
+   "max": [
+    0.01986,
+    -0.05415,
+    0.14243
+   ],
+   "note": ""
+  },
+  {
+   "id": "fdl",
+   "name": "Flexor digitorum longus",
+   "category": "muscle",
+   "tris": 2970,
+   "center": [
+    -0.01805,
+    -0.20041,
+    0.05685
+   ],
+   "min": [
+    -0.06525,
+    -0.37221,
+    -0.03978
+   ],
+   "max": [
+    0.02916,
+    -0.0286,
+    0.15347
+   ],
+   "note": ""
+  },
+  {
+   "id": "ehl",
+   "name": "Extensor hallucis longus",
+   "category": "muscle",
+   "tris": 1800,
+   "center": [
+    -0.01228,
+    -0.2161,
+    0.05443
+   ],
+   "min": [
+    -0.03368,
+    -0.356,
+    -0.0164
+   ],
+   "max": [
+    0.00912,
+    -0.0762,
+    0.12525
+   ],
+   "note": ""
+  },
+  {
+   "id": "edl",
+   "name": "Extensor digitorum longus",
+   "category": "muscle",
+   "tris": 3438,
+   "center": [
+    -0.02516,
+    -0.12625,
+    -0.00426
+   ],
+   "min": [
+    -0.04189,
+    -0.28815,
+    -0.02003
+   ],
+   "max": [
+    -0.00843,
+    0.03565,
+    0.01152
+   ],
+   "note": ""
+  },
+  {
+   "id": "achilles_tendon",
+   "name": "Calcaneal (Achilles) tendon",
+   "category": "ligament",
+   "tris": 2429,
+   "center": [
+    -0.00583,
+    -0.24471,
+    -0.0535
+   ],
+   "min": [
+    -0.03737,
+    -0.3547,
+    -0.06704
+   ],
+   "max": [
+    0.02571,
+    -0.13472,
+    -0.03997
+   ],
+   "note": ""
+  },
+  {
+   "id": "knee_capsule",
+   "name": "Posterior knee joint capsule",
+   "category": "capsule",
+   "tris": 3780,
+   "center": [
+    0.00288,
+    0.07574,
+    -0.00156
+   ],
+   "min": [
+    -0.03645,
+    0.03304,
+    -0.03952
+   ],
+   "max": [
+    0.04222,
+    0.11845,
+    0.03641
+   ],
+   "note": ""
+  },
+  {
+   "id": "pcl",
+   "name": "Posterior cruciate ligament",
+   "category": "ligament",
+   "tris": 788,
+   "center": [
+    0.00512,
+    0.05328,
+    -0.02059
+   ],
+   "min": [
+    -0.00654,
+    0.03431,
+    -0.0299
+   ],
+   "max": [
+    0.01678,
+    0.07225,
+    -0.01128
+   ],
+   "note": ""
+  },
+  {
+   "id": "acl",
+   "name": "Anterior cruciate ligament",
+   "category": "ligament",
+   "tris": 1576,
+   "center": [
+    0.00049,
+    0.0617,
+    -0.00898
+   ],
+   "min": [
+    -0.0101,
+    0.04685,
+    -0.02128
+   ],
+   "max": [
+    0.01108,
+    0.07656,
+    0.00332
+   ],
+   "note": ""
+  },
+  {
+   "id": "mcl",
+   "name": "Medial collateral ligament",
+   "category": "ligament",
+   "tris": 496,
+   "center": [
+    0.02931,
+    0.04358,
+    0.00088
+   ],
+   "min": [
+    0.01285,
+    0.01261,
+    -0.01042
+   ],
+   "max": [
+    0.04577,
+    0.07455,
+    0.01219
+   ],
+   "note": ""
+  },
+  {
+   "id": "lcl",
+   "name": "Lateral collateral ligament",
+   "category": "ligament",
+   "tris": 80,
+   "center": [
+    -0.03789,
+    0.05355,
+    -0.01471
+   ],
+   "min": [
+    -0.04229,
+    0.02729,
+    -0.01881
+   ],
+   "max": [
+    -0.03349,
+    0.07981,
+    -0.01061
+   ],
+   "note": ""
+  },
+  {
+   "id": "fascia_lata",
+   "name": "Fascia lata",
+   "category": "fascia",
+   "tris": 3778,
+   "center": [
+    -0.00619,
+    0.22647,
+    0.0164
+   ],
+   "min": [
+    -0.08124,
+    0.05232,
+    -0.05397
+   ],
+   "max": [
+    0.06887,
+    0.40062,
+    0.08677
+   ],
+   "note": ""
+  },
+  {
+   "id": "it_tract",
+   "name": "Iliotibial tract",
+   "category": "fascia",
+   "tris": 2970,
+   "center": [
+    -0.04745,
+    0.20648,
+    0.01695
+   ],
+   "min": [
+    -0.08374,
+    0.01198,
+    -0.01901
+   ],
+   "max": [
+    -0.01116,
+    0.40098,
+    0.05291
+   ],
+   "note": ""
+  },
+  {
+   "id": "popliteal_fascia",
+   "name": "Popliteal fascia",
+   "category": "fascia",
+   "tris": 2430,
+   "center": [
+    0.00231,
+    0.11258,
+    -0.04493
+   ],
+   "min": [
+    -0.03377,
+    0.06435,
+    -0.05523
+   ],
+   "max": [
+    0.03838,
+    0.1608,
+    -0.03463
+   ],
+   "note": ""
+  },
+  {
+   "id": "crural_fascia",
+   "name": "Crural fascia",
+   "category": "fascia",
+   "tris": 3780,
+   "center": [
+    -0.0087,
+    -0.15244,
+    0.03942
+   ],
+   "min": [
+    -0.0702,
+    -0.37335,
+    -0.08333
+   ],
+   "max": [
+    0.0528,
+    0.06848,
+    0.16217
+   ],
+   "note": ""
+  },
+  {
+   "id": "trans_im_septum",
+   "name": "Deep transverse fascia of leg",
+   "category": "fascia",
+   "tris": 2430,
+   "center": [
+    -0.00335,
+    -0.12428,
+    -0.02438
+   ],
+   "min": [
+    -0.04184,
+    -0.27002,
+    -0.0439
+   ],
+   "max": [
+    0.03513,
+    0.02145,
+    -0.00486
+   ],
+   "note": ""
+  },
+  {
+   "id": "inteross_mem_leg",
+   "name": "Interosseous membrane of leg",
+   "category": "ligament",
+   "tris": 4724,
+   "center": [
+    -0.02121,
+    -0.13066,
+    -0.00682
+   ],
+   "min": [
+    -0.03247,
+    -0.27657,
+    -0.01755
+   ],
+   "max": [
+    -0.00994,
+    0.01525,
+    0.00391
+   ],
+   "note": ""
+  },
+  {
+   "id": "flexor_ret",
+   "name": "Flexor retinaculum (ankle)",
+   "category": "fascia",
+   "tris": 2160,
+   "center": [
+    0.02371,
+    -0.32674,
+    -0.03245
+   ],
+   "min": [
+    0.01544,
+    -0.36655,
+    -0.05944
+   ],
+   "max": [
+    0.03199,
+    -0.28694,
+    -0.00547
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_ext_ret",
+   "name": "Superior extensor retinaculum",
+   "category": "fascia",
+   "tris": 2024,
+   "center": [
+    -0.0098,
+    -0.25382,
+    -0.00459
+   ],
+   "min": [
+    -0.02846,
+    -0.26985,
+    -0.0192
+   ],
+   "max": [
+    0.00886,
+    -0.2378,
+    0.01002
+   ],
+   "note": ""
+  },
+  {
+   "id": "inf_ext_ret",
+   "name": "Inferior extensor retinaculum",
+   "category": "fascia",
+   "tris": 2024,
+   "center": [
+    -0.00166,
+    -0.28762,
+    -0.00013
+   ],
+   "min": [
+    -0.02821,
+    -0.30217,
+    -0.01865
+   ],
+   "max": [
+    0.0249,
+    -0.27308,
+    0.01839
+   ],
+   "note": ""
+  },
+  {
+   "id": "femoral_a",
+   "name": "Femoral artery",
+   "category": "artery",
+   "tris": 1798,
+   "center": [
+    0.01665,
+    0.2898,
+    0.03737
+   ],
+   "min": [
+    0.00261,
+    0.1796,
+    0.00656
+   ],
+   "max": [
+    0.03068,
+    0.4,
+    0.06818
+   ],
+   "note": ""
+  },
+  {
+   "id": "femoral_v",
+   "name": "Femoral vein",
+   "category": "vein",
+   "tris": 1798,
+   "center": [
+    0.0142,
+    0.29247,
+    0.03727
+   ],
+   "min": [
+    0.00284,
+    0.18495,
+    0.00572
+   ],
+   "max": [
+    0.02557,
+    0.4,
+    0.06883
+   ],
+   "note": ""
+  },
+  {
+   "id": "deep_femoral_a",
+   "name": "Deep femoral artery",
+   "category": "artery",
+   "tris": 2972,
+   "center": [
+    -0.00582,
+    0.30495,
+    0.01585
+   ],
+   "min": [
+    -0.01671,
+    0.20989,
+    -0.00614
+   ],
+   "max": [
+    0.00507,
+    0.4,
+    0.03784
+   ],
+   "note": ""
+  },
+  {
+   "id": "gsv",
+   "name": "Great saphenous vein",
+   "category": "vein",
+   "tris": 3000,
+   "center": [
+    0.03237,
+    0.03909,
+    0.01692
+   ],
+   "min": [
+    0.00588,
+    -0.32182,
+    -0.03764
+   ],
+   "max": [
+    0.05886,
+    0.4,
+    0.07148
+   ],
+   "note": ""
+  },
+  {
+   "id": "ssv",
+   "name": "Small saphenous vein",
+   "category": "vein",
+   "tris": 3000,
+   "center": [
+    -0.01286,
+    -0.11791,
+    -0.04121
+   ],
+   "min": [
+    -0.03058,
+    -0.34637,
+    -0.07921
+   ],
+   "max": [
+    0.00486,
+    0.11054,
+    -0.0032
+   ],
+   "note": ""
+  },
+  {
+   "id": "popliteal_a",
+   "name": "Popliteal artery",
+   "category": "artery",
+   "tris": 1800,
+   "center": [
+    -0.00015,
+    0.08961,
+    -0.015
+   ],
+   "min": [
+    -0.01787,
+    -0.00639,
+    -0.04377
+   ],
+   "max": [
+    0.01756,
+    0.18561,
+    0.01377
+   ],
+   "note": ""
+  },
+  {
+   "id": "popliteal_v",
+   "name": "Popliteal vein",
+   "category": "vein",
+   "tris": 1800,
+   "center": [
+    -0.00189,
+    0.10969,
+    -0.01646
+   ],
+   "min": [
+    -0.01616,
+    0.0274,
+    -0.04618
+   ],
+   "max": [
+    0.01238,
+    0.19199,
+    0.01325
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_med_gen_a",
+   "name": "Superior medial genicular artery",
+   "category": "artery",
+   "tris": 3024,
+   "center": [
+    0.01852,
+    0.11728,
+    0.01288
+   ],
+   "min": [
+    0.00013,
+    0.04471,
+    -0.01356
+   ],
+   "max": [
+    0.03691,
+    0.18985,
+    0.03933
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_lat_gen_a",
+   "name": "Superior lateral genicular artery",
+   "category": "artery",
+   "tris": 3048,
+   "center": [
+    -0.01802,
+    0.12319,
+    0.00964
+   ],
+   "min": [
+    -0.04203,
+    0.09798,
+    -0.0106
+   ],
+   "max": [
+    0.00599,
+    0.1484,
+    0.02988
+   ],
+   "note": ""
+  },
+  {
+   "id": "ant_tibial_a",
+   "name": "Anterior tibial artery",
+   "category": "artery",
+   "tris": 1600,
+   "center": [
+    -0.01126,
+    -0.14357,
+    -0.00653
+   ],
+   "min": [
+    -0.03038,
+    -0.29532,
+    -0.03005
+   ],
+   "max": [
+    0.00786,
+    0.00817,
+    0.01699
+   ],
+   "note": ""
+  },
+  {
+   "id": "post_tibial_a",
+   "name": "Posterior tibial artery",
+   "category": "artery",
+   "tris": 1600,
+   "center": [
+    0.00384,
+    -0.17355,
+    -0.02095
+   ],
+   "min": [
+    -0.01854,
+    -0.34213,
+    -0.0368
+   ],
+   "max": [
+    0.02621,
+    -0.00497,
+    -0.0051
+   ],
+   "note": ""
+  },
+  {
+   "id": "ant_tibial_v",
+   "name": "Anterior tibial vein",
+   "category": "vein",
+   "tris": 3000,
+   "center": [
+    -0.02372,
+    -0.11519,
+    -0.01182
+   ],
+   "min": [
+    -0.03702,
+    -0.26095,
+    -0.03568
+   ],
+   "max": [
+    -0.01041,
+    0.03056,
+    0.01203
+   ],
+   "note": ""
+  },
+  {
+   "id": "post_tibial_v",
+   "name": "Posterior tibial vein",
+   "category": "vein",
+   "tris": 3006,
+   "center": [
+    0.0032,
+    -0.17535,
+    -0.02184
+   ],
+   "min": [
+    -0.02354,
+    -0.34635,
+    -0.03799
+   ],
+   "max": [
+    0.02993,
+    -0.00434,
+    -0.0057
+   ],
+   "note": ""
+  },
+  {
+   "id": "fibular_a",
+   "name": "Fibular artery",
+   "category": "artery",
+   "tris": 3000,
+   "center": [
+    -0.02311,
+    -0.16526,
+    -0.03767
+   ],
+   "min": [
+    -0.03514,
+    -0.32564,
+    -0.05283
+   ],
+   "max": [
+    -0.01109,
+    -0.00488,
+    -0.0225
+   ],
+   "note": ""
+  },
+  {
+   "id": "fibular_v",
+   "name": "Fibular vein",
+   "category": "vein",
+   "tris": 3000,
+   "center": [
+    -0.01743,
+    -0.18678,
+    -0.03209
+   ],
+   "min": [
+    -0.02923,
+    -0.34803,
+    -0.04851
+   ],
+   "max": [
+    -0.00563,
+    -0.02553,
+    -0.01567
+   ],
+   "note": ""
+  },
+  {
+   "id": "dorsalis_pedis_a",
+   "name": "Dorsalis pedis artery",
+   "category": "artery",
+   "tris": 1400,
+   "center": [
+    0.00085,
+    -0.31174,
+    0.04173
+   ],
+   "min": [
+    -0.00619,
+    -0.32875,
+    0.00885
+   ],
+   "max": [
+    0.00788,
+    -0.29472,
+    0.07461
+   ],
+   "note": ""
+  },
+  {
+   "id": "sciatic_n",
+   "name": "Sciatic nerve",
+   "category": "nerve",
+   "tris": 1872,
+   "center": [
+    0.00662,
+    0.27971,
+    -0.02259
+   ],
+   "min": [
+    -0.00314,
+    0.15941,
+    -0.03772
+   ],
+   "max": [
+    0.01637,
+    0.4,
+    -0.00745
+   ],
+   "note": ""
+  },
+  {
+   "id": "tibial_n",
+   "name": "Tibial nerve",
+   "category": "nerve",
+   "tris": 2198,
+   "center": [
+    0.00187,
+    -0.08135,
+    -0.02742
+   ],
+   "min": [
+    -0.01982,
+    -0.32321,
+    -0.04244
+   ],
+   "max": [
+    0.02356,
+    0.16051,
+    -0.01241
+   ],
+   "note": ""
+  },
+  {
+   "id": "common_fibular_n",
+   "name": "Common fibular (peroneal) nerve",
+   "category": "nerve",
+   "tris": 1800,
+   "center": [
+    -0.0217,
+    0.0823,
+    -0.02547
+   ],
+   "min": [
+    -0.04687,
+    0.0041,
+    -0.03813
+   ],
+   "max": [
+    0.00347,
+    0.16051,
+    -0.0128
+   ],
+   "note": ""
+  },
+  {
+   "id": "saphenous_n",
+   "name": "Saphenous nerve",
+   "category": "nerve",
+   "tris": 2430,
+   "center": [
+    0.02607,
+    0.06192,
+    -0.00637
+   ],
+   "min": [
+    0.00399,
+    -0.27616,
+    -0.08145
+   ],
+   "max": [
+    0.04816,
+    0.4,
+    0.0687
+   ],
+   "note": ""
+  },
+  {
+   "id": "deep_fibular_n",
+   "name": "Deep fibular (peroneal) nerve",
+   "category": "nerve",
+   "tris": 1600,
+   "center": [
+    -0.01797,
+    -0.16546,
+    0.02976
+   ],
+   "min": [
+    -0.04615,
+    -0.33728,
+    -0.02234
+   ],
+   "max": [
+    0.01022,
+    0.00636,
+    0.08186
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_fibular_n",
+   "name": "Superficial fibular nerve",
+   "category": "nerve",
+   "tris": 1400,
+   "center": [
+    -0.035,
+    -0.13973,
+    -0.01419
+   ],
+   "min": [
+    -0.046,
+    -0.28534,
+    -0.02304
+   ],
+   "max": [
+    -0.02399,
+    0.00589,
+    -0.00535
+   ],
+   "note": ""
+  },
+  {
+   "id": "sural_n",
+   "name": "Sural nerve",
+   "category": "nerve",
+   "tris": 2494,
+   "center": [
+    -0.0296,
+    -0.16864,
+    0.01302
+   ],
+   "min": [
+    -0.06768,
+    -0.36785,
+    -0.07857
+   ],
+   "max": [
+    0.00848,
+    0.03057,
+    0.10461
+   ],
+   "note": ""
+  },
+  {
+   "id": "skin",
+   "name": "Skin",
+   "category": "skin",
+   "tris": 6800,
+   "center": [
+    -0.01364,
+    0.0125,
+    0.00815
+   ],
+   "min": [
+    -0.10379,
+    -0.375,
+    -0.09346
+   ],
+   "max": [
+    0.0765,
+    0.4,
+    0.10976
+   ],
+   "note": ""
+  },
+  {
+   "id": "vasoadductor_mem",
+   "name": "Vastoadductor membrane",
+   "category": "fascia",
+   "tris": 2428,
+   "center": [
+    0.03018,
+    0.24761,
+    0.03928
+   ],
+   "min": [
+    0.00888,
+    0.17469,
+    0.01631
+   ],
+   "max": [
+    0.05148,
+    0.32053,
+    0.06226
+   ],
+   "note": ""
+  },
+  {
+   "id": "nvm",
+   "name": "Nerve to vastus medialis",
+   "category": "nerve",
+   "tris": 392,
+   "center": [
+    0.01091,
+    0.26734,
+    0.04395
+   ],
+   "min": [
+    -0.00011,
+    0.17445,
+    0.01893
+   ],
+   "max": [
+    0.02193,
+    0.36024,
+    0.06896
+   ],
+   "note": ""
+  },
+  {
+   "id": "vl_paraneural",
+   "name": "Vloka's paraneural sheath",
+   "category": "fascia",
+   "tris": 3106,
+   "center": [
+    -0.00554,
+    0.17257,
+    -0.02357
+   ],
+   "min": [
+    -0.02302,
+    0.08212,
+    -0.04246
+   ],
+   "max": [
+    0.01194,
+    0.26302,
+    -0.00467
+   ],
+   "note": ""
+  }
+ ],
+ "landmarks": {
+  "Medial epicondyle of femur": [
+   0.04431,
+   0.07182,
+   -0.00987
+  ],
+  "Lateral epicondyle of femur": [
+   -0.03763,
+   0.07927,
+   -0.00447
+  ],
+  "Head of fibula": [
+   -0.11818,
+   0.01883,
+   -0.01521
+  ],
+  "Tibial tuberosity": [
+   -0.0102,
+   0.01795,
+   0.02939
+  ],
+  "Medial malleolus": [
+   0.05188,
+   -0.29042,
+   -0.01223
+  ],
+  "Lateral malleolus": [
+   -0.11384,
+   -0.31101,
+   -0.02458
+  ],
+  "med_fem_condyle": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "lat_fem_condyle": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "patella": [
+   -0.00829,
+   0.06345,
+   0.03245
+  ],
+  "fibular_head": [
+   -0.03453,
+   0.02743,
+   -0.01908
+  ],
+  "tibial_tub": [
+   -0.00949,
+   0.01285,
+   0.02579
+  ],
+  "med_malleolus": [
+   0.0196,
+   -0.29531,
+   -0.01312
+  ],
+  "lat_malleolus": [
+   -0.02145,
+   -0.31455,
+   -0.02461
+  ],
+  "popliteal_crease": [
+   0.01239,
+   0.06605,
+   -0.02974
+  ]
+ }
+}

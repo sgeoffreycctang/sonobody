@@ -73,15 +73,24 @@ void main(){
 }`;
 
 type Entry = { mesh: THREE.Mesh; index: number; rank?: number };
+type LabelItem = {
+  depth: THREE.Mesh;
+  color: THREE.Mesh;
+  src: THREE.Mesh;
+  index: number;
+  rank: number;
+  wCenter: THREE.Vector3;
+  wHalf: THREE.Vector3;
+};
 
 export class LabelMap {
   readonly size: number;
   readonly singleAttachment: boolean;
   readonly rtA: THREE.WebGLRenderTarget;
   readonly rtB: THREE.WebGLRenderTarget;
-  private scene = new THREE.Scene();
+  private singleScene = new THREE.Scene();
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 0.5);
-  private items: { depth: THREE.Mesh; color: THREE.Mesh; src: THREE.Mesh }[] = [];
+  private items: LabelItem[] = [];
   frame: PlaneFrame | null = null;
 
   constructor(entries: Entry[], size = 512, singleAttachment = false) {
@@ -97,18 +106,16 @@ export class LabelMap {
     } as const;
     this.rtA = new THREE.WebGLRenderTarget(size, size, opts);
     this.rtB = new THREE.WebGLRenderTarget(size, size, opts);
-    this.scene.matrixWorldAutoUpdate = false;
+    this.singleScene.matrixWorldAutoUpdate = false;
     this.cam.matrixAutoUpdate = false;
     this.cam.matrixWorldAutoUpdate = false;
     this.setEntries(entries);
   }
 
   private depthMat: THREE.RawShaderMaterial | null = null;
+  private colorMat: THREE.RawShaderMaterial | null = null;
   setEntries(entries: Entry[]) {
-    for (const it of this.items) {
-      this.scene.remove(it.depth, it.color);
-      (it.color.material as THREE.Material).dispose();
-    }
+    this.singleScene.children.length = 0;
     this.items = [];
     this.enabled.clear();
     if (!this.depthMat) {
@@ -118,32 +125,44 @@ export class LabelMap {
         side: THREE.DoubleSide, colorWrite: false, depthWrite: true, depthFunc: THREE.LessDepth,
       });
     }
-    const sorted = [...entries].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
-    const fsColor = this.singleAttachment ? FS_SINGLE : FS;
-    for (const { mesh, index, rank } of sorted) {
-      const colorMat = new THREE.RawShaderMaterial({
+    if (!this.colorMat) {
+      const fsColor = this.singleAttachment ? FS_SINGLE : FS;
+      this.colorMat = new THREE.RawShaderMaterial({
         glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: fsColor,
-        uniforms: { uId: { value: index }, uRank: { value: rank ?? 0 } },
+        uniforms: { uId: { value: 0 }, uRank: { value: 0 } },
         side: THREE.DoubleSide, depthWrite: false, depthFunc: THREE.EqualDepth,
       });
+    }
+    const sorted = [...entries].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
+    for (const { mesh, index, rank } of sorted) {
       const mk = (mat: THREE.Material) => {
         const m = new THREE.Mesh(mesh.geometry, mat);
         m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false;
-        m.frustumCulled = false; m.visible = false;
-        this.scene.add(m);
+        m.frustumCulled = false; m.visible = true;
         return m;
       };
       if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      this.items.push({ depth: mk(this.depthMat), color: mk(colorMat), src: mesh });
+      this.items.push({
+        depth: mk(this.depthMat),
+        color: mk(this.colorMat),
+        src: mesh,
+        index,
+        rank: rank ?? 0,
+        wCenter: new THREE.Vector3(),
+        wHalf: new THREE.Vector3(),
+      });
     }
   }
 
-  /** Keep label meshes in sync with display mesh transforms (call after scene update). */
+  /** Keep label meshes & cached world AABBs in sync with display mesh transforms (call after scene update). */
   syncTransforms() {
     for (const it of this.items) {
       it.depth.matrixWorld.copy(it.src.matrixWorld);
       it.color.matrixWorld.copy(it.src.matrixWorld);
+      this._boxW.copy(it.src.geometry.boundingBox!).applyMatrix4(it.src.matrixWorld);
+      this._boxW.getCenter(it.wCenter);
+      this._boxW.getSize(it.wHalf).multiplyScalar(0.5);
     }
   }
 
@@ -155,21 +174,24 @@ export class LabelMap {
 
   private _boxW = new THREE.Box3();
   private _c = new THREE.Vector3();
-  private _he = new THREE.Vector3();
-  private _pass0Items: { depth: THREE.Mesh; color: THREE.Mesh; src: THREE.Mesh }[] = [];
-  private _pass1Items: { depth: THREE.Mesh; color: THREE.Mesh; src: THREE.Mesh }[] = [];
+  private _prevClear = new THREE.Color();
+  private _cx = new THREE.Vector3();
+  private _cy = new THREE.Vector3();
+  private _cz = new THREE.Vector3();
+  private _pass0Items: LabelItem[] = [];
+  private _pass1Items: LabelItem[] = [];
 
   render(renderer: THREE.WebGLRenderer, f: PlaneFrame) {
     this.frame = f;
     const prevRT = renderer.getRenderTarget();
-    const prevClear = renderer.getClearColor(new THREE.Color());
+    const prevClear = renderer.getClearColor(this._prevClear);
     const prevAlpha = renderer.getClearAlpha();
     const prevAuto = renderer.autoClear;
     renderer.autoClear = false;
     renderer.setClearColor(0x000000, 0);
     const useAll = this.enabled.size === 0;
 
-    // Tight oriented slice-box culling eliminates ~75-85% of off-slice anatomy draw calls
+    // Lossless +-8 mm plane-slab + oriented slice-box culling eliminates off-plane draw calls
     const p0 = this._pass0Items;
     const p1 = this._pass1Items;
     p0.length = 0;
@@ -177,28 +199,29 @@ export class LabelMap {
     const fx = Math.abs(f.lat.x), fy = Math.abs(f.lat.y), fz = Math.abs(f.lat.z);
     const dx = Math.abs(f.depth.x), dy = Math.abs(f.depth.y), dz = Math.abs(f.depth.z);
     const ex = Math.abs(f.elev.x), ey = Math.abs(f.elev.y), ez = Math.abs(f.elev.z);
-    const boxW = this._boxW, c = this._c, he = this._he;
+    const c = this._c;
 
     for (const it of this.items) {
       if (!useAll && !this.enabled.has(it.src)) continue;
-      boxW.copy(it.src.geometry.boundingBox!).applyMatrix4(it.src.matrixWorld);
-      boxW.getCenter(c).sub(f.origin);
-      boxW.getSize(he).multiplyScalar(0.5);
+      c.copy(it.wCenter).sub(f.origin);
+      const he = it.wHalf;
       const uC = c.dot(f.lat), uR = fx * he.x + fy * he.y + fz * he.z;
       if (uC + uR < f.uMin - 0.002 || uC - uR > f.uMax + 0.002) continue;
       const vC = c.dot(f.depth), vR = dx * he.x + dy * he.y + dz * he.z;
       if (vC + vR < f.vMin - 0.002 || vC - vR > f.vMax + 0.002) continue;
       const eC = c.dot(f.elev), eR = ex * he.x + ey * he.y + ez * he.z;
-      if (!(eC + eR < -0.001 || eC - eR > 0.45)) p0.push(it);
-      if (!(eC - eR > 0.001 || eC + eR < -0.45)) p1.push(it);
+      if (eC - eR > 0.008 || eC + eR < -0.008) continue;
+      if (eC + eR >= -0.001) p0.push(it);
+      if (eC - eR <= 0.001) p1.push(it);
     }
 
+    const colorUniforms = this.colorMat!.uniforms;
     for (const pass of [0, 1]) {
       // pass 0 looks along +E (camera axes x=-L, y=D, z=-E); pass 1 looks along -E (x=L, y=D, z=E)
       const sx = pass === 0 ? -1 : 1;
-      const cx = f.lat.clone().multiplyScalar(sx);
-      const cy = f.depth.clone();
-      const cz = new THREE.Vector3().crossVectors(cx, cy);
+      const cx = this._cx.copy(f.lat).multiplyScalar(sx);
+      const cy = this._cy.copy(f.depth);
+      const cz = this._cz.crossVectors(cx, cy);
       this.cam.matrixWorld.makeBasis(cx, cy, cz).setPosition(f.origin);
       this.cam.matrixWorldInverse.copy(this.cam.matrixWorld).invert();
       if (pass === 0) { this.cam.left = -f.uMax; this.cam.right = -f.uMin; }
@@ -211,10 +234,16 @@ export class LabelMap {
       const activeList = pass === 0 ? p0 : p1;
       for (const it of activeList) {
         renderer.clear(false, true, false);            // per-structure depth: nearest hit of THIS mesh
-        it.depth.visible = true; renderer.render(this.scene, this.cam); it.depth.visible = false;
-        it.color.visible = true; renderer.render(this.scene, this.cam); it.color.visible = false;
+        this.singleScene.children.length = 1;
+        this.singleScene.children[0] = it.depth;
+        renderer.render(this.singleScene, this.cam);
+        colorUniforms.uId.value = it.index;
+        colorUniforms.uRank.value = it.rank;
+        this.singleScene.children[0] = it.color;
+        renderer.render(this.singleScene, this.cam);
       }
     }
+    this.singleScene.children.length = 0;
     renderer.autoClear = prevAuto;
     renderer.setRenderTarget(prevRT);
     renderer.setClearColor(prevClear, prevAlpha);

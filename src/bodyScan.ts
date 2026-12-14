@@ -296,6 +296,13 @@ export class PoseWorkerClient {
     return this.ready;
   }
 
+  canAcceptFrame(wallMs = performance.now()): boolean {
+    if (!this.ready || (!this.worker && !this.directLandmarker)) return false;
+    if (this.awaitingFreshAfterClear) return true;
+    if (this.busy) return false;
+    return this.lastSubmitMs === 0 || wallMs - this.lastSubmitMs >= 42;
+  }
+
   /** Non-blocking frame submission (capped at ~22 Hz with zero backpressure queue buildup). */
   submitFrame(canvas: HTMLCanvasElement, nowMs: number, hintTorsoX: number | null): void {
     if (!this.ready || (!this.worker && !this.directLandmarker)) return;
@@ -457,13 +464,14 @@ export function aspectCameraPose(
     }
     return { pos: [s * -0.18, ty + 0.07, 0.44], target: [tx, ty, 0.02] };
   }
+  const d = region === 'thorax_abd' || region === 'lower_limb' ? 0.58 : 0.46;
   if (aspect === 'POSTERIOR') {
-    return { pos: [ox + s * -0.18, oy + 0.08, oz - 0.46], target: [ox, oy - 0.02, oz - 0.02] };
+    return { pos: [ox + s * -0.18, oy + 0.08, oz - d], target: [ox, oy - 0.02, oz - 0.02] };
   }
   if (aspect === 'LATERAL') {
-    return { pos: [ox + s * -0.46, oy + 0.08, oz + 0.04], target: [ox + s * -0.01, oy, oz] };
+    return { pos: [ox + s * -d, oy + 0.08, oz + 0.04], target: [ox + s * -0.01, oy, oz] };
   }
-  return { pos: [ox + s * -0.15, oy + 0.10, oz + 0.43], target: [ox, oy + 0.005, oz + 0.02] };
+  return { pos: [ox + s * -0.15, oy + 0.10, oz + (d - 0.03)], target: [ox, oy + 0.005, oz + 0.02] };
 }
 
 export function classifyRightHipZone(
@@ -530,6 +538,98 @@ export function classifyNeckBpZone(
     return { zone: 'Infraclavicular (Coracoid) · CCB', autoPressMm: 9 };
   }
   return { zone: 'Cervicobrachial · Brachial Plexus', autoPressMm: 6 };
+}
+
+export function classifyThoraxAbdZone(
+  hitPt: THREE.Vector3,
+  outNormal: THREE.Vector3,
+  side: BodyLaterality = 'right',
+  podWorldOffset?: THREE.Vector3
+): { zone: string; autoPressMm: number } {
+  const s = side === 'left' ? -1 : 1;
+  const lx = podWorldOffset ? (hitPt.x * s - podWorldOffset.x) : hitPt.x * s;
+  const ly = podWorldOffset ? (hitPt.y - podWorldOffset.y) : hitPt.y;
+  const nx = outNormal.x * s;
+  const nz = outNormal.z;
+
+  if (nz < -0.35 && ly > 0.05) {
+    return { zone: 'Posterior Thoracic · ESP (T5 TP)', autoPressMm: 8 };
+  }
+  if (nx < -0.62 && ly > 0.02) {
+    return { zone: 'Mid-Axillary Chest · SAP (5th–6th Rib)', autoPressMm: 5 };
+  }
+  if (ly > 0.04 && nz >= -0.35) {
+    return { zone: 'Infraclavicular Fold · PECS I / II', autoPressMm: 6 };
+  }
+  if (nx < -0.56 || nz < -0.35) {
+    return { zone: 'Posterolateral Flank · QLB / Shamrock', autoPressMm: 8 };
+  }
+  if (ly <= 0.04 && lx > -0.02) {
+    return { zone: 'Paramedian Abdomen · RSB (Rectus Sheath)', autoPressMm: 5 };
+  }
+  return { zone: 'Lateral Flank · TAP (Abdominal Wall)', autoPressMm: 6 };
+}
+
+export function classifySpinePainZone(
+  hitPt: THREE.Vector3,
+  _outNormal: THREE.Vector3,
+  side: BodyLaterality = 'right',
+  podWorldOffset?: THREE.Vector3
+): { zone: string; autoPressMm: number } {
+  const s = side === 'left' ? -1 : 1;
+  const lx = podWorldOffset ? (hitPt.x * s - podWorldOffset.x) : hitPt.x * s;
+  const ly = podWorldOffset ? (hitPt.y - podWorldOffset.y) : hitPt.y;
+
+  if (ly < -0.055) {
+    return { zone: 'Sacral Hiatus · Caudal Epidural', autoPressMm: 5 };
+  }
+  if (lx < -0.024 && ly < 0.015) {
+    return { zone: 'Posterior PSIS–Sacrum · SIJ Injection', autoPressMm: 9 };
+  }
+  if (Math.abs(lx) < 0.022 && ly >= 0.02) {
+    return { zone: 'Paramedian L3–L4 · Lumbar Neuraxial (PSO)', autoPressMm: 10 };
+  }
+  return { zone: 'L5 SAP–TP Groove · Lumbar MBB / Facet', autoPressMm: 9 };
+}
+
+export function classifyLowerLimbZone(
+  hitPt: THREE.Vector3,
+  outNormal: THREE.Vector3,
+  side: BodyLaterality = 'right',
+  podWorldOffset?: THREE.Vector3
+): { zone: string; autoPressMm: number } {
+  const s = side === 'left' ? -1 : 1;
+  const ly = podWorldOffset ? (hitPt.y - podWorldOffset.y) : hitPt.y;
+  const nx = outNormal.x * s;
+  const nz = outNormal.z;
+
+  if (ly > 0.16) {
+    return { zone: 'Anteromedial Thigh · Adductor Canal (ACB)', autoPressMm: 6 };
+  }
+  if (ly >= 0.03) {
+    if (nz < -0.25) {
+      return { zone: 'Distal Posterior Thigh · Popliteal Sciatic (POP)', autoPressMm: 7 };
+    }
+    return { zone: 'Posteromedial Condyle · iPACK Knee', autoPressMm: 8 };
+  }
+  if (ly < -0.12 && nx > 0.35) {
+    return { zone: 'Medial Retromalleolar · Ankle PTN', autoPressMm: 4 };
+  }
+  return { zone: 'Anterior Ankle Crease · Ankle DPN', autoPressMm: 4 };
+}
+
+export function classifyRegionZone(
+  region: BodyRegionId,
+  hitPt: THREE.Vector3,
+  outNormal: THREE.Vector3,
+  side: BodyLaterality = 'right',
+  podWorldOffset?: THREE.Vector3
+): { zone: string; autoPressMm: number } {
+  if (region === 'neck_bp') return classifyNeckBpZone(hitPt, outNormal, side);
+  if (region === 'thorax_abd') return classifyThoraxAbdZone(hitPt, outNormal, side, podWorldOffset);
+  if (region === 'spine_pain') return classifySpinePainZone(hitPt, outNormal, side, podWorldOffset);
+  if (region === 'lower_limb') return classifyLowerLimbZone(hitPt, outNormal, side, podWorldOffset);
+  return classifyRightHipZone(hitPt, outNormal, side, podWorldOffset);
 }
 
 /* ------------------------------------------------------------------ Whole-Skeleton Biomechanical Mapper */
@@ -707,10 +807,21 @@ export class BodyHipMapper {
   getProbeSearchCenterPx(): PointXY | null {
     if (this.lastValidProbePx) return this.lastValidProbePx.pt;
     if (this.locked) {
+      const sk = this.locked.skeleton;
       if (this.activeRegion === 'neck_bp') {
-        const sk = this.locked.skeleton;
         const ac = this.activeSide === 'left' ? sk.lAcromion : sk.rAcromion;
         return lerpPt(sk.sternalNotch, ac, 0.55);
+      }
+      const pelvisMid = lerpPt(this.locked.hipCenterPx, this.locked.leftHipPx, 0.5);
+      if (this.activeRegion === 'thorax_abd') {
+        return lerpPt(sk.sternalNotch, pelvisMid, 0.55);
+      }
+      if (this.activeRegion === 'spine_pain') {
+        return pelvisMid;
+      }
+      if (this.activeRegion === 'lower_limb') {
+        const knee = this.activeSide === 'left' ? sk.lKnee : sk.rKnee;
+        return knee ?? (this.activeSide === 'left' ? this.locked.leftHipPx : this.locked.hipCenterPx);
       }
       return this.activeSide === 'left' ? this.locked.leftHipPx : this.locked.hipCenterPx;
     }
@@ -1710,6 +1821,63 @@ export class BodyHipMapper {
         : new THREE.Vector3(s * (-0.36 + sinP * 0.65), 0.14, cosP >= 0 ? 0.88 : -0.88).normalize();
       coreBaseX = s * -clamp(Math.abs(rx) * 0.65, 0.0, 0.165);
       coreBaseZ = -0.015;
+    } else if (est.region === 'thorax_abd') {
+      const pelvisMid = lerpPt(est.hipCenterPx, est.leftHipPx, 0.5);
+      const refChestPx = lerpPt(pelvisMid, est.sternalNotchPx, 0.56);
+      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
+      const dxPx = est.probeTipPx.x - refChestPx.x;
+      const dyPx = est.probeTipPx.y - refChestPx.y;
+      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
+      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
+
+      const rawLocalY = clamp(yRelM + this.tareOffsetM.y, -0.22, 0.25);
+      const rawLocalX = clamp(sMedM * Math.abs(cosP) + (-0.065) * Math.abs(sinP) + s * this.tareOffsetM.x, -0.13, 0.09);
+      const rawLocalZ = 0.09 * cosP + sMedM * (-sinP) + this.tareOffsetM.z;
+
+      rawModelX = s * (this.podWorldOffset.x + rawLocalX);
+      rawModelY = this.podWorldOffset.y + rawLocalY;
+      rawModelZ = this.podWorldOffset.z + rawLocalZ;
+      outDir = new THREE.Vector3(s * sinP * 0.94, 0, cosP).normalize();
+      coreBaseX = s * (this.podWorldOffset.x + 0.04);
+      coreBaseZ = this.podWorldOffset.z - 0.02;
+    } else if (est.region === 'spine_pain') {
+      const pelvisMid = lerpPt(est.hipCenterPx, est.leftHipPx, 0.5);
+      const refSpinePx = lerpPt(pelvisMid, est.sternalNotchPx, 0.16);
+      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
+      const dxPx = est.probeTipPx.x - refSpinePx.x;
+      const dyPx = est.probeTipPx.y - refSpinePx.y;
+      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
+      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
+
+      const rawLocalY = clamp(yRelM + this.tareOffsetM.y, -0.14, 0.16);
+      const rawLocalX = clamp(sMedM + s * this.tareOffsetM.x, -0.16, 0.16);
+      const postSign = cosP <= 0.15 ? -1 : 1;
+      rawModelX = s * (this.podWorldOffset.x + rawLocalX);
+      rawModelY = this.podWorldOffset.y + rawLocalY;
+      rawModelZ = this.podWorldOffset.z + postSign * 0.075 + this.tareOffsetM.z;
+      outDir = new THREE.Vector3(s * sinP * 0.85, 0, postSign).normalize();
+      coreBaseX = 0.0;
+      coreBaseZ = this.podWorldOffset.z + 0.02;
+    } else if (est.region === 'lower_limb') {
+      const activeHipPx = est.side === 'left' ? est.leftHipPx : est.hipCenterPx;
+      const rawKnee = est.side === 'left' ? est.skeleton?.lKnee : est.skeleton?.rKnee;
+      const kneePx = rawKnee
+        ? rawKnee
+        : { x: activeHipPx.x - est.uCranPx.x * 0.42 * est.pxPerMeter, y: activeHipPx.y - est.uCranPx.y * 0.42 * est.pxPerMeter };
+      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
+      const dxPx = est.probeTipPx.x - kneePx.x;
+      const dyPx = est.probeTipPx.y - kneePx.y;
+      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
+      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
+
+      const rawLocalY = clamp(0.06 + yRelM + this.tareOffsetM.y, -0.34, 0.34);
+      const rawLocalX = clamp(sMedM + s * this.tareOffsetM.x, -0.09, 0.09);
+      rawModelX = s * (this.podWorldOffset.x + rawLocalX);
+      rawModelY = this.podWorldOffset.y + rawLocalY;
+      rawModelZ = this.podWorldOffset.z + 0.06 * cosP + this.tareOffsetM.z;
+      outDir = new THREE.Vector3(s * sinP * 0.94, 0, cosP).normalize();
+      coreBaseX = s * this.podWorldOffset.x;
+      coreBaseZ = this.podWorldOffset.z;
     } else {
       const activeHipPx = est.side === 'left' ? est.leftHipPx : est.hipCenterPx;
       const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
@@ -1784,9 +1952,7 @@ export class BodyHipMapper {
       this.fNormZ.filter(rawNormal.z, nowSec)
     ).normalize();
 
-    const cls = est.region === 'neck_bp'
-      ? classifyNeckBpZone(hitPt, outNormal, est.side)
-      : classifyRightHipZone(hitPt, outNormal, est.side, this.podWorldOffset);
+    const cls = classifyRegionZone(est.region, hitPt, outNormal, est.side, this.podWorldOffset);
 
     return {
       point: hitPt,
@@ -1961,6 +2127,46 @@ export function drawBodyAROverlay(
       drawDot(acro, '#ff8a3d', sideTag + 'Acromion');
       drawDot(c6, '#ffd84a', 'C6/ISB');
       drawDot(axil, '#4ce69e', 'Axilla');
+    } else if (est.region === 'thorax_abd') {
+      const pelvisMid = lerpPt(rh, lh, 0.5);
+      const xiphPt = lerpPt(stern, pelvisMid, 0.36);
+      ctx.strokeStyle = 'rgba(73, 182, 255, 0.85)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(stern.x, stern.y);
+      ctx.lineTo(xiphPt.x, xiphPt.y);
+      ctx.lineTo(pelvisMid.x, pelvisMid.y);
+      ctx.stroke();
+      drawDot(stern, '#49b6ff', 'Sternum');
+      drawDot(xiphPt, '#ffd84a', 'Xiphoid');
+      drawDot(asis, '#ff8a3d', est.side === 'left' ? 'L.ASIS' : 'ASIS');
+    } else if (est.region === 'spine_pain') {
+      const psis = mapPt(est.side === 'left' ? est.leftHipPx : est.hipCenterPx);
+      const pelvisMid = lerpPt(rh, lh, 0.5);
+      const l3Pt = lerpPt(pelvisMid, stern, 0.18);
+      ctx.strokeStyle = 'rgba(255, 198, 92, 0.90)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(l3Pt.x, l3Pt.y);
+      ctx.lineTo(pelvisMid.x, pelvisMid.y);
+      ctx.stroke();
+      drawDot(l3Pt, '#ffd84a', 'L3/L4');
+      drawDot(psis, '#ff8a3d', est.side === 'left' ? 'L.PSIS' : 'PSIS');
+    } else if (est.region === 'lower_limb') {
+      const activeHip = est.side === 'left' ? lh : rh;
+      const rawKnee = est.side === 'left' ? est.skeleton?.lKnee : est.skeleton?.rKnee;
+      const kneePt = rawKnee ? mapPt(rawKnee) : { x: activeHip.x, y: activeHip.y + 72 };
+      const anklePt = { x: kneePt.x, y: Math.min(outH - 12, kneePt.y + 68) };
+      ctx.strokeStyle = 'rgba(73, 182, 255, 0.85)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(activeHip.x, activeHip.y);
+      ctx.lineTo(kneePt.x, kneePt.y);
+      ctx.lineTo(anklePt.x, anklePt.y);
+      ctx.stroke();
+      drawDot(activeHip, '#49b6ff', est.side === 'left' ? 'L.Thigh' : 'R.Thigh');
+      drawDot(kneePt, '#ff8a3d', 'Knee');
+      drawDot(anklePt, '#ffd84a', 'Ankle');
     } else {
       // Pelvic baseline bar
       ctx.strokeStyle = 'rgba(73, 182, 255, 0.85)';
@@ -2099,7 +2305,14 @@ export function renderSyntheticBodyScanFrame(
   let relDy = 0.015;
   let rotDeg = 0;
   let tiltDeg = 0;
-  let phaseName = region === 'neck_bp' ? 'Interscalene ISB' : 'PENG';
+  const synthNames: Record<BodyRegionId, string> = {
+    neck_bp: 'Interscalene ISB',
+    thorax_abd: 'PECS II / TAP',
+    spine_pain: 'Lumbar PSO / Caudal',
+    hip: 'PENG',
+    lower_limb: 'Adductor Canal / POP',
+  };
+  let phaseName = synthNames[region] ?? 'Scan';
   let elbowAbducted = false;
 
   if (region === 'neck_bp') {

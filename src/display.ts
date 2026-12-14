@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { NOISE_GLSL, RESOLVE_GLSL, type USSim } from './usSim';
+import { NOISE_GLSL, type USSim } from './usSim';
 
 /**
- * Display stage: scan conversion of the simulated envelope (SONO), co-registered
+ * Display stage: scan conversion of the simulated envelope (SONO), cached co-registered
  * ANATOMY illustration generated from the same tissue map + fibre field, OVERLAY and SPLIT.
  */
 export const MODES = { SONO: 0, ANATOMY: 1, OVERLAY: 2, SPLIT: 3 } as const;
@@ -12,16 +12,112 @@ precision highp float;
 in vec3 position; out vec2 vUv;
 void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
+const DISPLAY_HASH_GLSL = /* glsl */ `
+uvec3 pcg3d(uvec3 v){
+  v = v * 1664525u + 1013904223u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  v ^= v >> 16u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  return v;
+}
+vec3 hash3(vec3 p){ ivec3 i = ivec3(floor(p)) + ivec3(1 << 20); return vec3(pcg3d(uvec3(i))) * (1.0 / 4294967295.0); }
+`;
+
+const ANAT_FS = /* glsl */ `
+precision highp float; precision highp int; precision highp sampler2D;
+uniform vec3 uO, uL, uD;
+uniform float uConvex, uR0, uTheta, uWidth, uDepth;
+uniform sampler2D tInfo, tFib, tTissue;
+uniform vec4 uAnatRect; // uMin, uMax, vTop, vBot
+` + NOISE_GLSL + /* glsl */ `
+in vec2 vUv;
+out vec4 fragColor;
+
+vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
+vec3 planeToBeam(vec2 uv){
+  float s, t;
+  if (uConvex > 0.5){
+    float th = atan(uv.x, uv.y + uR0);
+    float rr = length(vec2(uv.x, uv.y + uR0)) - uR0;
+    s = th / (2.0 * uTheta) + 0.5; t = rr / uDepth;
+  } else { s = uv.x / uWidth + 0.5; t = uv.y / uDepth; }
+  float inside = (s >= 0.0 && s <= 1.0 && t >= 0.0 && t <= 1.0) ? 1.0 : 0.0;
+  return vec3(s, t, inside);
+}
+
+void main(){
+  vec2 uv = vec2(mix(uAnatRect.x, uAnatRect.y, vUv.x), mix(uAnatRect.z, uAnatRect.w, vUv.y));
+  vec3 b = planeToBeam(uv);
+  if (b.z < 0.5){ fragColor = vec4(0.035, 0.037, 0.04, 1.0); return; }
+
+  vec4 info = texture(tInfo, b.xy);
+  float id = info.x; float tendon = info.y; float model = info.w;
+  vec3 f = normalize(texture(tFib, b.xy).xyz + 1e-6);
+  vec3 pmm = (uO + uv.x * uL + uv.y * uD) * 1000.0;
+  vec4 t0 = trow(id, 0), t2 = trow(id, 2), t3 = trow(id, 3);
+  vec3 base = t2.rgb;
+  vec3 local = pmm - t3.xyz * 1000.0;
+  vec3 col = base;
+
+  if (model == 0.0){
+    float sp = septumW(warp3(local), mat3(1.0), 2.4, 1.0, 0.06);
+    col = mix(base, vec3(0.86, 0.74, 0.47), sp * 0.45);
+  } else if (model == 1.0){
+    vec3 pw = warp3(local);
+    mat3 F = fibreFrame(f);
+    float s1 = septumW(pw, F, t0.z, t0.w, 0.08);
+    float s2 = septumW(pw + 17.0, F, t0.z * 2.2, t0.w * 1.2, 0.05);
+    col = base * (0.92 + 0.10 * hash3(local * 3.0).x);
+    col = mix(col, vec3(0.86, 0.55, 0.50), s1 * 0.42);
+    col = mix(col, vec3(0.96, 0.88, 0.84), s2 * 0.62);
+    float tw = smoothstep(0.35, 0.7, tendon);
+    if (tw > 0.001){
+      vec3 tc = mix(vec3(0.93, 0.89, 0.80), vec3(0.99, 0.97, 0.92), septumW(pw, F, 0.38, 10.0, 0.2));
+      col = mix(col, tc, tw);
+    }
+  } else if (model == 2.0 || model == 14.0){
+    col = mix(base * 0.94, base * 1.06, septumW(warp3(local), fibreFrame(f), t0.z, t0.w, 0.2));
+  } else if (model == 3.0 || model == 13.0){
+    float sn = septumW(warp3(local), fibreFrame(f), t0.z, t0.w, 0.12);
+    col = mix(vec3(0.93, 0.70, 0.16), vec3(0.99, 0.93, 0.62), model == 13.0 ? 0.35 * sn : sn);
+  } else if (model == 4.0){
+    col = base * 1.05;
+  } else if (model == 5.0){
+    // cortex vs cancellous bone from physical 1.1 mm distance to non-bone
+    float edge = 0.0;
+    for (int k = 0; k < 8; k++){
+      float a = float(k) * 0.785398;
+      vec3 bn = planeToBeam(uv + 0.0011 * vec2(cos(a), sin(a)));
+      float nid = bn.z < 0.5 ? -1.0 : texture(tInfo, bn.xy).x;
+      if (abs(nid - id) > 0.5) edge = 1.0;
+    }
+    float tr = septumW(warp3(local), mat3(1.0), 1.3, 1.0, 0.16);
+    vec3 canc = mix(vec3(0.93, 0.84, 0.70), vec3(0.80, 0.62, 0.48), tr * 0.8);
+    col = mix(canc, vec3(0.97, 0.95, 0.89), edge);
+  } else if (model == 10.0){
+    float alv = septumW(warp3(local), mat3(1.0), 1.4, 1.0, 0.12);
+    col = mix(base * 0.88, vec3(0.94, 0.74, 0.82), alv * 0.55);
+  } else if (model == 11.0){
+    col = mix(base * 0.85, vec3(0.75, 0.90, 0.98), 0.35);
+  } else if (model == 12.0){
+    float par = vnoise3s(local * 1.8);
+    col = mix(base * 0.92, vec3(0.92, 0.58, 0.54), par * 0.42);
+  }
+  fragColor = vec4(col, 1.0);
+}`;
+
 const FS = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
-uniform vec3 uO, uL, uD, uE;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth, uFreq;
-uniform sampler2D tEnv, tInfo, tFib;
+uniform float uInjOn, uNeedleOn;
+uniform vec2 uInjC, uInjR, uNeedleA, uNeedleB;
+uniform sampler2D tEnv, tInfo, tAnat;
+uniform vec4 uAnatRect; // uMin, uMax, vTop, vBot
 uniform vec4 uView;     // viewport w, h (px), pxPerM, top padding px
 uniform float uVTop;    // plane v at top of image (m)
 uniform int uMode;
 uniform float uSplit, uGain, uDR, uTGC, uSeed, uAlphaOut;
-` + NOISE_GLSL + RESOLVE_GLSL + /* glsl */ `
+` + DISPLAY_HASH_GLSL + /* glsl */ `
 in vec2 vUv;
 out vec4 fragColor;
 
@@ -58,56 +154,11 @@ float sonoAt(vec3 b, vec2 px){
   return pow(g, 1.42);
 }
 
-vec3 anatomyAt(vec3 b, vec2 px){
-  vec4 info = texture(tInfo, b.xy);
-  float id = info.x; float tendon = info.y; float model = info.w;
-  vec3 f = normalize(texture(tFib, b.xy).xyz + 1e-6);
-  vec2 uv = pxToPlane(px);
-  vec3 pmm = (uO + uv.x * uL + uv.y * uD) * 1000.0;
-  vec4 t0 = trow(id, 0), t2 = trow(id, 2), t3 = trow(id, 3);
-  vec3 base = t2.rgb;
-  vec3 local = pmm - t3.xyz * 1000.0;
-  vec3 col = base;
-  if (model == 0.0){
-    float sp = septum(local, vec3(0, 1, 0), 2.4, 1.0, 0.06);
-    col = mix(base, vec3(0.86, 0.74, 0.47), sp * 0.45);
-  } else if (model == 1.0){
-    float s1 = septum(local, f, t0.z, t0.w, 0.08);
-    float s2 = septum(local + 17.0, f, t0.z * 2.2, t0.w * 1.2, 0.05);
-    col = base * (0.92 + 0.10 * hash3(local * 3.0).x);
-    col = mix(col, vec3(0.86, 0.55, 0.50), s1 * 0.42);
-    col = mix(col, vec3(0.96, 0.88, 0.84), s2 * 0.62);
-    float tw = smoothstep(0.35, 0.7, tendon);
-    vec3 tc = mix(vec3(0.93, 0.89, 0.80), vec3(0.99, 0.97, 0.92), septum(local, f, 0.38, 10.0, 0.2));
-    col = mix(col, tc, tw);
-  } else if (model == 2.0 || model == 14.0){
-    col = mix(base * 0.94, base * 1.06, septum(local, f, t0.z, t0.w, 0.2));
-  } else if (model == 3.0 || model == 13.0){
-    float sn = septum(local, f, t0.z, t0.w, 0.12);
-    col = mix(vec3(0.93, 0.70, 0.16), vec3(0.99, 0.93, 0.62), model == 13.0 ? 0.35 * sn : sn);
-  } else if (model == 4.0){
-    col = base * 1.05;
-  } else if (model == 5.0){
-    // cortex vs cancellous bone from distance to non-bone
-    float edge = 0.0;
-    for (int k = 0; k < 8; k++){
-      float a = float(k) * 0.785398;
-      float rpx = 1.1 * uView.z * 0.001;                     // ~1.1 mm
-      if (abs(idAtPx(px + rpx * vec2(cos(a), sin(a))) - id) > 0.5) edge = 1.0;
-    }
-    float tr = septum(local, vec3(0, 1, 0), 1.3, 1.0, 0.16);
-    vec3 canc = mix(vec3(0.93, 0.84, 0.70), vec3(0.80, 0.62, 0.48), tr * 0.8);
-    col = mix(canc, vec3(0.97, 0.95, 0.89), edge);
-  } else if (model == 10.0){
-    float alv = septum(local, vec3(0, 1, 0), 1.4, 1.0, 0.12);
-    col = mix(base * 0.88, vec3(0.94, 0.74, 0.82), alv * 0.55);
-  } else if (model == 11.0){
-    col = mix(base * 0.85, vec3(0.75, 0.90, 0.98), 0.35);
-  } else if (model == 12.0){
-    float par = vnoise3s(local * 1.8);
-    col = mix(base * 0.92, vec3(0.92, 0.58, 0.54), par * 0.42);
-  }
-  // outlines
+vec3 anatomyAt(vec3 b, vec2 px, vec2 uv){
+  vec2 anatUv = (uv - uAnatRect.xz) / max(uAnatRect.yw - uAnatRect.xz, vec2(1e-5));
+  vec3 col = texture(tAnat, anatUv).rgb;
+  float id = texture(tInfo, b.xy).x;
+  // crisp native-DPR structure outlines
   float e = 0.0;
   for (int k = 0; k < 4; k++){
     vec2 o = vec2(k == 0 ? 1.0 : (k == 1 ? -1.0 : 0.0), k == 2 ? 1.0 : (k == 3 ? -1.0 : 0.0)) * 1.25;
@@ -132,8 +183,7 @@ vec3 anatomyAt(vec3 b, vec2 px){
 }
 
 void main(){
-  vec2 px = gl_FragCoord.xy - vec2(0.0); // viewport-relative (viewport origin handled by caller)
-  px = vUv * uView.xy;
+  vec2 px = vUv * uView.xy;
   vec2 uv = pxToPlane(px);
   vec3 b = planeToBeam(uv);
   vec3 bg = vec3(0.035, 0.037, 0.04);
@@ -142,13 +192,13 @@ void main(){
   vec3 sono = vec3(g);
   vec3 col;
   if (uMode == 0) col = sono;
-  else if (uMode == 1) col = anatomyAt(b, px);
+  else if (uMode == 1) col = anatomyAt(b, px, uv);
   else if (uMode == 2){
-    vec3 an = anatomyAt(b, px);
+    vec3 an = anatomyAt(b, px, uv);
     col = mix(sono, an * (0.55 + 0.6 * g), 0.42);
   } else {
     float xs = uSplit * uView.x;
-    col = px.x < xs ? anatomyAt(b, px) : sono;
+    col = px.x < xs ? anatomyAt(b, px, uv) : sono;
     if (abs(px.x - xs) < 1.2) col = vec3(0.95, 0.55, 0.2);
   }
   fragColor = vec4(col, 1.0);
@@ -158,6 +208,10 @@ export class USDisplay {
   readonly mat: THREE.RawShaderMaterial;
   private scene = new THREE.Scene();
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  private rtAnat: THREE.WebGLRenderTarget;
+  private anatScene = new THREE.Scene();
+  private anatMat: THREE.RawShaderMaterial;
+  private anatDirty = true;
   private rtCache: THREE.WebGLRenderTarget;
   private blitScene = new THREE.Scene();
   private blitMat: THREE.RawShaderMaterial;
@@ -170,11 +224,34 @@ export class USDisplay {
   padTop = 0;
 
   constructor(private sim: USSim) {
+    this.rtAnat = new THREE.WebGLRenderTarget(512, 512, {
+      type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false,
+    });
+    const anatRect = new THREE.Vector4(-0.025, 0.025, 0, 0.045);
+    this.anatMat = new THREE.RawShaderMaterial({
+      glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: ANAT_FS, depthTest: false, depthWrite: false,
+      uniforms: {
+        uO: sim.common.uO, uL: sim.common.uL, uD: sim.common.uD,
+        uConvex: sim.common.uConvex, uR0: sim.common.uR0, uTheta: sim.common.uTheta,
+        uWidth: sim.common.uWidth, uDepth: sim.common.uDepth,
+        tTissue: sim.common.tTissue,
+        tInfo: { value: sim.rtScat.textures[1] }, tFib: { value: sim.rtScat.textures[2] },
+        uAnatRect: { value: anatRect },
+      },
+    });
+    const am = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.anatMat);
+    am.frustumCulled = false;
+    this.anatScene.add(am);
+
     this.mat = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, depthTest: false, depthWrite: false,
       uniforms: {
-        ...sim.common,
-        tEnv: { value: sim.rtEnv.texture }, tInfo: { value: sim.rtScat.textures[1] }, tFib: { value: sim.rtScat.textures[2] },
+        uConvex: sim.common.uConvex, uR0: sim.common.uR0, uTheta: sim.common.uTheta,
+        uWidth: sim.common.uWidth, uDepth: sim.common.uDepth, uFreq: sim.common.uFreq,
+        uInjOn: sim.common.uInjOn, uInjC: sim.common.uInjC, uInjR: sim.common.uInjR,
+        uNeedleOn: sim.common.uNeedleOn, uNeedleA: sim.common.uNeedleA, uNeedleB: sim.common.uNeedleB,
+        tEnv: { value: sim.rtEnv.texture }, tInfo: { value: sim.rtScat.textures[1] }, tAnat: { value: this.rtAnat.texture },
+        uAnatRect: { value: anatRect },
         uView: { value: new THREE.Vector4() }, uVTop: { value: 0 }, uMode: { value: 0 },
         uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uTGC: { value: 0.70 }, uSeed: { value: 1 }, uAlphaOut: { value: 0 },
       },
@@ -201,6 +278,22 @@ export class USDisplay {
     this.blitScene.add(bm);
   }
 
+  invalidateAnatomy() {
+    this.anatDirty = true;
+  }
+
+  private ensureAnatomy(renderer: THREE.WebGLRenderer) {
+    if (this.mode === MODES.SONO || !this.anatDirty) return;
+    const r = this.planeRect();
+    (this.anatMat.uniforms.uAnatRect.value as THREE.Vector4).set(r.uMin, r.uMax, r.vTop, r.vBot);
+    const prev = renderer.getRenderTarget();
+    renderer.setScissorTest(false);
+    renderer.setRenderTarget(this.rtAnat);
+    renderer.render(this.anatScene, this.cam);
+    renderer.setRenderTarget(prev);
+    this.anatDirty = false;
+  }
+
   /** Layout: fit the scan geometry inside w x h px. Returns geometry for HUD overlays. */
   layout(w: number, h: number) {
     const p = this.sim.probe;
@@ -221,6 +314,7 @@ export class USDisplay {
   }
 
   render(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget | null, w: number, h: number, dpr = 1) {
+    this.ensureAnatomy(renderer);
     const u = this.mat.uniforms;
     u.uView.value.set(w * dpr, h * dpr, this.pxPerM * dpr, this.padTop * dpr);
     u.uVTop.value = this.vTop; u.uMode.value = this.mode; u.uSplit.value = this.split;
@@ -264,6 +358,7 @@ export class USDisplay {
 
   /** Render into a texture whose pixels map exactly onto planeRect() (transparent outside the sector). */
   renderPlane(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget) {
+    this.ensureAnatomy(renderer);
     const r = this.planeRect();
     const w = target.width, h = target.height;
     const u = this.mat.uniforms;
@@ -272,9 +367,12 @@ export class USDisplay {
     u.uView.value.set(w, h, ppm, h - (r.vBot - r.vTop) * ppm);
     u.uVTop.value = r.vTop; u.uMode.value = this.mode === MODES.SPLIT ? MODES.OVERLAY : this.mode;
     u.uGain.value = this.gain; u.uDR.value = this.dr; u.uAlphaOut.value = 1;
+    const prev = renderer.getRenderTarget();
+    renderer.setScissorTest(false);
     renderer.setRenderTarget(target);
     renderer.setClearColor(0x000000, 0); renderer.clear();
     renderer.render(this.scene, this.cam);
+    renderer.setRenderTarget(prev);
     Object.assign(this, save);
     return { ppm, r };
   }

@@ -2,19 +2,19 @@
 
 **Physics-Based Whole-Body 3D Regional Sonoanatomy Simulator with Dynamic Left/Right Mirroring, Pre-Scan 6-DoF Calibration & Smartphone USG Probe Fusion**
 
-[![Latest Release](https://img.shields.io/badge/release-v1.1.2-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/latest)
+[![Latest Release](https://img.shields.io/badge/release-v2.0.0-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/latest)
 [![Live Simulator](https://img.shields.io/badge/live_simulator-GitHub_Pages-ff8a3d?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/)
-[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-14.6_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
+[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-18.1_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
 [![Changelog](https://img.shields.io/badge/docs-CHANGELOG-8d99a6?style=flat-square)](./CHANGELOG.md)
 
 ---
 
-## Launch Latest Release (`v1.1.2`)
+## Launch Latest Release (`v2.0.0`)
 
-All hosted HTML links always point to the **latest tagged release** ([`v1.1.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.2)), while milestone snapshots remain preserved under [**GitHub Tags & Releases**](https://github.com/sgeoffreycctang/sonobody/tags):
+All hosted HTML links always point to the **latest tagged release** ([`v2.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v2.0.0)), while milestone snapshots remain preserved under [**GitHub Tags & Releases**](https://github.com/sgeoffreycctang/sonobody/tags):
 
 - **Live Streaming Web Simulator (PWA + Offline Cache):** <https://sgeoffreycctang.github.io/sonobody/>
-- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `14.56 MB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
+- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `18.09 MB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
 - **Smartphone USG Probe Companion (`sonobody_phone_probe.html` — WebXR 6-DoF + Gyro + AR):** <https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html>
 - **Release History & Changelog:** [`CHANGELOG.md`](./CHANGELOG.md) · [Tagged Releases](https://github.com/sgeoffreycctang/sonobody/tags)
 
@@ -24,36 +24,53 @@ All hosted HTML links always point to the **latest tagged release** ([`v1.1.2`](
 
 ## Overview
 
-**SonoBody** expands our GPU-accelerated 3D sonoanatomy & ultrasound physics engine from a single joint (`sonopelvis-v2`) into a **modular whole-body regional anesthesia training platform** built from full-body Z-Anatomy (`Startup.blend`).
+**SonoBody** is a complete **GPU-accelerated Whole-Body 3D Regional & Chronic Pain Sonoanatomy Simulator** spanning **5 watertight regional anatomical pods** and **26 clinically calibrated ultrasound block protocols** built from full-body Z-Anatomy (`Startup.blend`).
 
-Why start with **Neck, Brachial Plexus & Shoulder** alongside core anterior **Hip & Pelvis** views?  
-Upper-body webcam CV naturally frames the head, neck, sternum, clavicles, and shoulders right above a laptop screen — giving crisp skeletal lock and easy self-scanning — while core anterior hip blocks work cleanly seated or semi-reclined. Posterior chronic pain and lower-limb procedures (which are harder to capture on a single front-facing webcam) are organized into Phase 3 on the roadmap.
+Every anatomical structure across all five pods — bones, ribs, vertebrae, discs, muscles, fasciae, rectus sheaths, parietal pleura, lung lobes, peritoneum, thecal sac (CSF), spinal dura, paraneural sheaths, vessels, and peripheral nerves — is processed into **zero-open-boundary watertight meshes** (`non_watertight_non_skin = 0`) for artefact-free WebGL2 RF ultrasound slicing.
 
-Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geometrically (vertices, normals, fiber orientation UVs, and triangle winding) so you can practice bilateral scanning from a single compact asset bundle — and clicking **`⬇ Save HTML`** downloads the **complete whole-body standalone file (`sonobody.html`, `14.56 MB`)** with all models embedded for zero-internet workshops.
+Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geometrically (vertices, normals, fiber orientation UVs, and triangle winding) so you can practice bilateral scanning from a single compact asset bundle — and clicking **`⬇ Save HTML`** downloads the **complete 5-pod whole-body standalone file (`sonobody.html`, `18.09 MB`)** with all six embedded models (`body_shell.glb` + all 5 regional GLBs) for zero-internet workshops.
 
 ---
 
 ## Core Capabilities
 
-### 1. Whole-Body Modular Pod Architecture & Offline Streaming (`src/regions.ts`, `public/sw.js`)
-- **`🧍 Whole Body` Overview (`body_shell.glb`, `305 KB`):** Displays the full Z-Anatomy skeleton (`34,999` tris), translucent lungs (`5,999` tris), and skin silhouette (`28,000` tris) with live mounted regional pods.
-- **On-Demand Pod Streaming + `ServiceWorker` PWA Cache (`sw.js`):** Boots rapidly onto **Neck · BP** while caching all 3 GLBs (`body_shell.glb`, `neck_bp_v1.glb`, `hip_v2.glb`), MediaPipe models, and phone companion files for full offline repeatability (`✓ Offline Ready`).
-- **Dynamic `⇄ Right Side` / `⇄ Left Side` Mirroring:** Mirrors mesh vertices, surface normals, muscle/nerve fiber directions, triangle winding (preserving GPU `LabelMap` interior tests), camera vectors, and ultrasound lateral markers dynamically with zero extra disk footprint.
+### 1. Whole-Body 5-Pod Architecture & Offline Streaming (`src/regions.ts`, `public/sw.js`)
+- **`🧍 Body` Overview (`body_shell.glb`, `312 KB`):** Displays the full Z-Anatomy skeleton (`34,999` tris), translucent lungs (`5,999` tris), and skin silhouette (`28,000` tris) with live mounted regional pods across Neck/BP, Thorax/Abdomen, Lumbar Spine/Sacrum, Hip/Pelvis, and Lower Limb.
+- **On-Demand Pod Streaming + `ServiceWorker` PWA Cache (`sw.js`, `sonobody-v2.0.0`):** Boots rapidly onto **Neck · BP** while caching `body_shell.glb`, all 5 regional GLBs, MediaPipe models, and smartphone companion files for offline use (`✓ Offline Ready`).
+- **Dynamic `⇄ Right Side` / `⇄ Left Side` Mirroring:** Mirrors mesh vertices, surface normals, muscle/nerve fiber directions, GPU `LabelMap` winding, camera vectors, and ultrasound lateral markers dynamically with zero duplicate geometry.
 
-### 2. Core Regional Block Curriculum (`11` Live Presets — Views First; Needle Optional & Off by Default)
+### 2. Complete Whole-Body Regional & Pain Curriculum (`26` Live Presets — Views First; Needle Optional & Off by Default)
 
-#### Pod 1: Neck, Brachial Plexus & Shoulder (`173` watertight structures, `4.9 MB`)
+#### Pod 1: Neck, Brachial Plexus & Shoulder (`173` watertight structures, `5.08 MB`)
 | Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
 | :--- | :--- | :---: | :--- |
-| **ISB** | Interscalene Brachial Plexus | `L12-5` Linear | Step 1 medial scout (**trachea, thyroid gland & isthmus, round carotid a., oval IJV & cervical LN** beneath **SCM**) → Target stacked round hypoechoic **C5, C6, C7 roots** ("traffic-light" sign) between **anterior & middle scalene** deep to **prevertebral fascia**. |
-| **STB** | Superior Trunk Block | `L12-5` Linear | **Superior trunk** coalescence beneath **omohyoid** and prevertebral fascia just proximal to **suprascapular nerve** takeoff. |
+| **ISB** | Interscalene Brachial Plexus | `L12-5` Linear | Step 1 medial scout (**trachea, thyroid gland, carotid a., oval IJV & cervical LN** beneath **SCM**) → Target stacked hypoechoic **C5–C7 roots** ("traffic-light" sign) between **anterior & middle scalene** deep to **prevertebral fascia**. |
+| **STB** | Superior Trunk Block | `L12-5` Linear | **Superior trunk** coalescence beneath **omohyoid** and prevertebral fascia proximal to **suprascapular nerve** takeoff. |
 | **SCB** | Supraclavicular Brachial Plexus | `L12-5` Linear | Pulsatile **subclavian artery** resting beside bright **1st rib** above shimmering **parietal pleura** & **aerated lung (A-lines)**; target "corner pocket" superolateral to artery. |
-| **CCB** | Costoclavicular / Infraclavicular BP | `L12-5` Linear | **Lateral, posterior & medial cords** tightly grouped lateral to **axillary artery & vein** deep to **subclavius** & **clavipectoral fascia** above **2nd rib & pleura**. |
+| **CCB** | Costoclavicular / Infraclavicular BP | `L12-5` Linear | **Lateral, posterior & medial cords** grouped lateral to **axillary artery & vein** deep to **subclavius** & **clavipectoral fascia** above **2nd rib & pleura**. |
 | **AXB** | Axillary Brachial Plexus | `L12-5` Linear | **Brachial artery** & veins surrounded by **median, ulnar, radial nerves** plus **musculocutaneous nerve** between **biceps** and **coracobrachialis**. |
 | **SCP** | Superficial Cervical Plexus | `L15-7` Hockey | Posterior border of **SCM** at C4 level where superficial cervical plexus emerges beneath **investing cervical fascia** over **levator scapulae**. |
 | **SSB** | Suprascapular Nerve (Superior Fossa) | `L12-5` Linear | **Suprascapular nerve & artery** on the concave **scapular** floor deep to **trapezius** and **supraspinatus** beneath superior transverse scapular ligament. |
 
-#### Pod 2: Hip & Pelvis — Core Supine / Anterior Blocks (`154` structures, `7.6 MB`)
+#### Pod 2: Thorax & Abdomen (`110` watertight structures, `1.53 MB`)
+| Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
+| :--- | :--- | :---: | :--- |
+| **PECS** | PECS I & II Pectoral Plane Block | `L12-5` Linear | **Pectoralis major**, **clavipectoral fascia**, **pectoral branch a.** (PECS I interface), **pectoralis minor**, and **serratus anterior** over **4th rib & parietal pleura** (PECS II deep plane). |
+| **SAP** | Serratus Anterior Plane Block | `L12-5` Linear | Mid-axillary oblique scan showing **latissimus dorsi** tapering over **serratus anterior**, **thoracodorsal n.**, **5th–6th ribs**, intercostals, and sliding **parietal pleura**. |
+| **ESP** | Thoracic Erector Spinae Plane (T5) | `L12-5` Linear | **Trapezius**, **rhomboid major**, and **erector spinae** overlying the flat squared **T5 transverse process** and **5th rib** above **parietal pleura**. |
+| **TAP** | Transversus Abdominis Plane | `L12-5` Linear | Mid-axillary 3-muscle abdominal triad: **external oblique**, **internal oblique**, and **transversus abdominis** (with intercostal nerves) above **transversalis fascia & peritoneum**. |
+| **RSB** | Rectus Sheath Block | `L12-5` Linear | Biconvex **rectus abdominis** bounded by **anterior rectus sheath**, **linea alba**, **superior epigastric a./v.**, and bright **posterior rectus sheath & peritoneum**. |
+| **QLB** | Quadratus Lumborum ("Shamrock") | `C5-2` Convex | L3 flank **"Shamrock sign"**: hyperechoic **L3 transverse process** surrounded by **quadratus lumborum** (lat), **erector spinae** (post), and **psoas major** (ant) wrapped in **thoracolumbar fascia**. |
+
+#### Pod 3: Lumbar Spine & Chronic Pain (`73` watertight structures, `0.75 MB`)
+| Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
+| :--- | :--- | :---: | :--- |
+| **NEUR** | Lumbar Neuraxial (PSO) Scan | `C5-2` Convex | Paramedian sagittal oblique **"sawtooth" L3–L4 laminae** opening to hyperechoic **ligamentum flavum + spinal dura (Posterior Complex)**, anechoic **thecal sac (CSF)** containing **cauda equina**, and **anterior complex (PLL)**. |
+| **L-MBB** | Lumbar Medial Branch Block | `C5-2` Convex | Transverse **"step-down" groove** between **L5 superior articular process** & **L5 TP** housing the **L4 medial branch** deep to **multifidus**. |
+| **SIJ** | Sacroiliac Joint Injection | `C5-2` Convex | **Posterior sacroiliac & interosseous ligaments** bridging the cleft between **PSIS (ilium)** and **dorsal sacrum** beneath **gluteus maximus**. |
+| **CAUDAL** | Caudal Epidural Sacral Hiatus | `L12-5` Linear | Classic **"frog sign"**: twin sacral cornua bridged superficially by taut **sacrococcygeal ligament** above **cauda equina** and hyperechoic dorsal **sacral floor**. |
+
+#### Pod 4: Hip & Pelvis (`154` structures, `7.93 MB`)
 | Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
 | :--- | :--- | :---: | :--- |
 | **PENG** | Pericapsular Nerve Group Block | `C5-2` Convex | Superior pubic ramus from **AIIS** to **iliopubic eminence (IPE)** with **psoas tendon** deep to iliopsoas, lateral to **femoral nerve & vessels**. |
@@ -61,24 +78,30 @@ Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geo
 | **S-FICB** | Supra-Inguinal Fascia Iliaca | `L12-5` Linear | Classic **"bowtie" sign**: **internal oblique** (cranially), **sartorius** (caudally), and **DCIA** superficial to **fascia iliaca** over **iliacus** medial to **ASIS**. |
 | **FEM** | Femoral Nerve Block | `L12-5` Linear | Crisp wedge-shaped **femoral nerve** lateral to pulsatile **femoral artery** beneath fascia lata & fascia iliaca in the inguinal crease. |
 
-#### Upcoming Modules Roadmap (`UPCOMING_REGIONS`)
-- **Phase 2:** Thorax & Abdomen (*PECS I/II, SAP, ESP, TAP, Rectus Sheath, Quadratus Lumborum*)
-- **Phase 3:** Spine, Chronic Pain & Lower Limb (*Lumbar Neuraxial, Facet/MBB, SIJ, Posterior Blocks, Adductor Canal, Popliteal Sciatic, iPACK, Ankle*)
+#### Pod 5: Lower Limb — Thigh, Knee & Ankle (`76` watertight structures, `0.99 MB`)
+| Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
+| :--- | :--- | :---: | :--- |
+| **ACB** | Adductor Canal Block | `L12-5` Linear | Boat-shaped **sartorius** above **vastoadductor membrane** between **vastus medialis** & **adductors**, enclosing **saphenous nerve**, **nerve to VM**, and **femoral a./v.** |
+| **POP** | Popliteal Sciatic Nerve | `L12-5` Linear | **Tibial** & **common fibular nerves** bifurcating inside shared **Vloka paraneural sheath** between **biceps femoris** and **semimembranosus** superficial to **popliteal a./v.** |
+| **iPACK** | Posterior Knee Capsule (iPACK) | `C5-2` Convex | Interspace between **distal femur cortex / posterior knee capsule** deeply and **popliteal artery, vein & tibial nerve** superficially. |
+| **PTN** | Ankle Posterior Tibial Nerve | `L15-7` Hockey | Posteromedial retromalleolar groove beneath **flexor retinaculum**: **tibial nerve** right behind **posterior tibial artery/veins** ("Tom, Dick And Very Nervous Harry"). |
+| **DPN** | Ankle Deep Peroneal Nerve | `L15-7` Hockey | Anterior ankle crease beneath **extensor retinaculum** between **tibialis anterior** & **EHL**, showing **deep fibular nerve** beside **anterior tibial artery** atop **distal tibia & talus**. |
 
 ### 3. Physics-Based WebGL2 B-Mode Ultrasound Engine (`src/usSim.ts`, `src/tissues.ts`, `src/labelmap.ts`, `src/display.ts`)
 - **5-Stage RF Beam-Space Convolution (`448 × 1024`) with Off-Plane Phantom Rejection (`zDist < 6 mm`):** 3D organic domain-warped (`warp3`) wavy perimysial microstructure, 8-tap Sobel specular reflection with lateral vessel-wall dropout, cumulative two-way attenuation, pitch-aware dynamic focal PSF, and normalized Gabor pulse envelope (`-69 dB` display noise floor).
-- **Nerve, Root & Sheath Fidelity:** Dedicated `MODEL.FASCIA = 14` isotropic cross-woven collagen sheets (zero hollow tram-track fasciae), 360° collagenous epineurial collars (`epiW`) + paraneural stroma halos (`isNerveAt`) around nerves, solid hypoechoic `C5–C7` proximal spinal roots (`MODEL.ROOT = 13`), oligofascicular "bunch of grapes" trunks, and crisp cylindrical honeycomb peripheral nerves.
+- **Multi-Region Tissue Acoustics:** Dedicated `MODEL.FASCIA = 14` cross-woven sheets (rectus sheaths, vastoadductor & Vloka paraneural sheaths, TLF, spinal dura), `MODEL.FLUID = 8` anechoic intrathecal CSF (`thecal_sac`), `MODEL.GLAND = 12` hepatic/renal/thyroid parenchyma, `MODEL.LUNG = 10` pleural A-lines with respiratory sliding shimmer (`SCB`, `CCB`, `PECS`, `SAP`, `ESP`), and 360° collagenous epineurial rings around honeycomb nerves.
 - **Triple Transducer Support:** Switch seamlessly between **`C5-2` (`4.0 MHz` Curvilinear)**, **`L12-5` (`10.0 MHz` Linear)**, and **`L15-7` (`13.0 MHz` Hockey-Stick)**.
-- **Clinical Cervical & Thoracic Tissue Physics:** Calibrated echogenicity hierarchy across anechoic `IJV`/`CCA` lumens (`p50 = 0.00`), hypoechoic `C5–C7` roots with bright 360° epineurium, cervical lymph nodes (`LN`), dark hypoechoic `SCM`/scalene muscle fascicles, homogeneous ground-glass `Thyroid gland` + isthmus (`MODEL.GLAND = 12`), semicircular `Trachea` air-mucosa reverberation (`MODEL.AIRWAY = 11`), and pleural **A-line reverberation & sliding shimmer** (`MODEL.LUNG = 10`).
 - **4 Synchronized Display Modes:** `SONO`, `ANATOMY`, `OVERLAY`, and `SPLIT`, with real-time anatomical labels, optional **`✂ Cross-Section Cut`**, and optional **`Block Needle` + `Injectate`** (off by default).
 
 ### 4. Pre-Scan Patient Positioning & Smartphone 6-DoF Probe Fusion
-- **Position-First Workflow (`#posBanner`, `.pp-pos-box`, `#arPosGuide`):** Non-neutral procedures automatically display positioning warnings **before** 6-DoF ToF calibration on both desktop and paired smartphone (`e.g., AXB: Abduct Arm 90° + Flex Elbow 90° BEFORE Tap 1 → Tap 2`, `ISB: Turn Head 35° Contralaterally`, `SSB: Place Scanned Hand on Opposite Shoulder`).
+- **Position-First Workflow (`#posBanner`, `.pp-pos-box`, `#arPosGuide`):** Non-neutral procedures automatically display positioning warnings **before** 6-DoF ToF calibration on both desktop and paired smartphone across all 5 pods.
 - **Dynamic 2-Point 6-DoF ToF Calibration (`host_cal_guide`):**
-  - *Neck/BP/Shoulder:* **`Tap 1: Sternal Notch → Tap 2: Right/Left Acromion`** (or **`Coracoid Process`** for `AXB`).
-  - *Hip/Pelvis:* **`Tap 1: Right/Left ASIS → Tap 2: Pubic Symphysis`**.
+  - *Neck / BP / Shoulder:* **`Tap 1: Sternal Notch → Tap 2: Right/Left Acromion`** (or **`Coracoid Process`** for `AXB`).
+  - *Thorax & Abdomen:* **`Tap 1: Xiphoid → Tap 2: Right/Left ASIS`**.
+  - *Spine & Chronic Pain:* **`Tap 1: Right/Left PSIS → Tap 2: L3 Spinous`**.
+  - *Hip & Pelvis:* **`Tap 1: Right/Left ASIS → Tap 2: Pubic Symphysis`**.
+  - *Lower Limb:* **`Tap 1: Right/Left Med. Fem. Condyle → Tap 2: Right/Left Med. Malleolus`**.
 - **Flipped Anti-Bloom Smartphone Companion (`sonobody_phone_probe.html`):** Thumb controls on top, soft-white `#d4dae0` ArUco markers flush at the bottom charging-port contact edge, `60 Hz` `RelativeOrientationSensor` + quaternion SLERP, WebXR ARCore 6-DoF Modes A & B, wake lock, and 1.2s hold-to-unlock shield.
-- **Upper-Body & Pelvic Webcam CV (`src/bodyScan.ts`):** Off-main-thread MediaPipe Full Worker (`src/poseWorker.ts`) with `1280×720` webcam capture (`360×360` native ArUco ROI cropping), synthesized neck/clavicle/axilla overlays for `neck_bp`, pelvic/inguinal bars for `hip`, and **`🔒 Lock Skeleton` (`[L]`)**.
 
 ---
 
@@ -101,38 +124,38 @@ Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geo
 sonobody/
 ├── index.html                     # Whole-body desktop UI shell (#regionTabs, #sideBtn, #posBanner)
 ├── src/
-│   ├── main.ts                    # Multi-pod streaming loader, R↔L geometry mirroring, UI & render loop
-│   ├── regions.ts                 # BodyRegionId registry, pod offsets, layer configs & positioning resolver
-│   ├── probe.ts                   # 11 core regional block presets, L15-7/L12-5/C5-2 geometry & Pose solver
+│   ├── main.ts                    # 5-pod streaming loader, R↔L geometry mirroring, UI & render loop
+│   ├── regions.ts                 # 5-pod BodyRegionId registry, pod offsets, layer configs & positioning
+│   ├── probe.ts                   # 26 core regional block presets, L15-7/L12-5/C5-2 geometry & Pose solver
 │   ├── usSim.ts                   # 5-stage WebGL2 B-mode RF simulator + 360-deg epineurium + solid fascia
-│   ├── tissues.ts                 # Calibrated tissue table (LUNG=10, AIRWAY=11, GLAND=12, ROOT=13, FASCIA=14)
+│   ├── tissues.ts                 # Calibrated tissue table across neck, thorax, spine, hip & lower limb
 │   ├── labelmap.ts / anatomy.ts   # GPU slicer LabelMap (with out-of-plane zDist) & Meshopt GLB loader
-│   ├── bodyScan.ts                # Upper-body neck/clavicle/axilla + bilateral hip skeleton CV mapper
-│   ├── phoneProbe.ts              # Host tracker, region context broadcast & multi-region WebXR 6-DoF
-│   └── ...                        # poseWorker.ts, aruco.ts, display.ts, qr.ts
-├── pipeline/                      # Z-Anatomy extraction, sculpting, fibre fields & AO bake scripts
+│   ├── bodyScan.ts                # 5-region body skeleton CV mapper & clinical zone classifier
+│   └── phoneProbe.ts              # Host tracker, region context broadcast & multi-region WebXR 6-DoF
+├── pipeline/                      # Parameterized Z-Anatomy extraction, authoring & calibration suite
 │   ├── build_body_shell.py        # Builds full-body mannequin context shell (body_shell.glb)
-│   └── catalog/extract/author/fill/process_neck_bp.py  # Builds 173-structure watertight neck_bp_v1.glb
+│   ├── catalog/extract/author/process_pod.py  # Parameterized Stage 1 & 2 pod builder + gltfpack driver
+│   └── calibrate_presets.py       # Geometric skin-anchor & slice-hit verifier for all new presets
 ├── public/
-│   ├── models/                    # body_shell.glb (305K), neck_bp_v1.glb (4.9M), hip_v2.glb (7.6M) + JSON
+│   ├── models/                    # body_shell.glb + all 5 compressed regional GLBs & JSON manifests
 │   ├── mediapipe/                 # Local WASM runtime + pose_landmarker_full.task & lite.task
-│   ├── sw.js                      # Offline Service Worker cache (sonobody-v1.1.2, network-first HTML)
+│   ├── sw.js                      # Offline Service Worker cache (sonobody-v2.0.0, network-first HTML)
 │   └── sonobody_phone_probe.html  # Standalone smartphone companion probe
 ├── scripts/
 │   ├── build_phone_companion.py   # Builds sonobody_phone_probe.html & HTTPS drop zips
-│   └── build_standalone.py        # Packs entire whole-body app + gzipped GLBs into 14.56 MB HTML
+│   └── build_standalone.py        # Packs entire 5-pod whole-body app into 18.09 MB HTML
 └── serve_https.py                 # Optional local offline LAN Wi-Fi HTTPS relay server
 ```
 
 ### Build From Source
 ```bash
 npm install
-npm run build
+npx tsc --noEmit && npm run build
 
 # Rebuild smartphone USG probe companion HTML + HTTPS drop zip
 python3 scripts/build_phone_companion.py
 
-# Rebuild complete whole-body single-file offline bundle (dist/sonobody.html)
+# Rebuild complete 5-pod whole-body single-file offline bundle (dist/sonobody.html)
 python3 scripts/build_standalone.py
 ```
 
@@ -140,6 +163,6 @@ python3 scripts/build_standalone.py
 
 ## Releases & Changelog
 
-- **Latest Release:** [`v1.1.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.2) *(linked directly from the live app badge and `⬇ Save HTML` whole-body export)*
+- **Latest Release:** [`v2.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v2.0.0) *(linked directly from the live app badge and `⬇ Save HTML` whole-body export)*
 - **All Tags:** <https://github.com/sgeoffreycctang/sonobody/tags>
 - **Detailed Release Notes:** See [**`CHANGELOG.md`**](./CHANGELOG.md)

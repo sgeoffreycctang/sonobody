@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type BodyRegionId = 'neck_bp' | 'hip';
+export type BodyRegionId = 'neck_bp' | 'thorax_abd' | 'spine_pain' | 'hip' | 'lower_limb';
 export type BodyLaterality = 'right' | 'left';
 
 export interface PresetPositioning {
@@ -45,11 +45,7 @@ export const WHOLE_BODY_CAM: { pos: [number, number, number]; target: [number, n
   target: [-0.03, 0.04, 0.0],
 };
 
-export const UPCOMING_REGIONS = [
-  { id: 'thorax_abd', label: 'Thorax & Abdomen', note: 'PECS I/II, SAP, ESP, TAP, Rectus, QL (Phase 2)' },
-  { id: 'spine_pain', label: 'Spine & Chronic Pain', note: 'Lumbar Neuraxial, Facet/MBB, SIJ, Posterior Blocks (Phase 3)' },
-  { id: 'lower_limb', label: 'Lower Limb', note: 'Adductor Canal, Popliteal Sciatic, iPACK, Ankle (Phase 3)' },
-] as const;
+export const UPCOMING_REGIONS: ReadonlyArray<{ id: string; label: string; note: string }> = [];
 
 export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
   neck_bp: {
@@ -83,6 +79,69 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
         'platysma', 'inv_cerv_fascia', 'pec_fascia', 'deltoid_fascia', 'scm', 'pec_maj_clav', 'pec_maj_stern',
         'deltoid_clav', 'deltoid_acrom', 'deltoid_spin', 'omohyoid', 'sternohyoid', 'sternothyroid',
         'pec_minor', 'subclavius', 'clavipect_fascia', 'trapezius_asc', 'trapezius_trans', 'trapezius_desc',
+      ],
+    ],
+  },
+  thorax_abd: {
+    id: 'thorax_abd',
+    label: 'Thorax & Abdomen',
+    shortLabel: 'Thorax · Abd',
+    ready: true,
+    manifestPath: 'models/thorax_abd_v1_manifest.json',
+    glbPath: 'models/thorax_abd_v1.glb',
+    podOriginBlender: [-0.065, -0.020, 1.150],
+    podWorldOffset: [-0.065, 0.150, 0.020],
+    overviewCam: { pos: [-0.30, 0.22, 0.72], target: [-0.065, 0.14, 0.02] },
+    layerDefs: [
+      { name: 'Bone & Rib', cats: ['bone', 'cartilage'], color: '#ece1c8', on: true },
+      { name: 'Muscle', cats: ['muscle'], color: '#b8473f', on: true },
+      { name: 'Fasciae & Sheaths', cats: ['fascia'], color: '#dfe8ef', on: false },
+      { name: 'Pleura & Lung', cats: ['pleura', 'lung'], color: '#9ee6ff', on: true },
+      { name: 'Liver & Kidney', cats: ['gland'], color: '#c46b64', on: true },
+      { name: 'Ligaments', cats: ['ligament'], color: '#e3dac4', on: true },
+      { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
+      { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
+      { name: 'Nerves', cats: ['nerve'], color: '#efc531', on: true },
+      { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
+    ],
+    dissectHide: [
+      [],
+      ['pec_fascia', 'pec_maj_clav', 'pec_maj_stern', 'ext_obl', 'ant_rectus_sheath', 'lat_dorsi', 'trapezius_trans', 'trapezius_asc'],
+      [
+        'pec_fascia', 'clavipect_fascia', 'pec_maj_clav', 'pec_maj_stern', 'pec_minor',
+        'ext_obl', 'int_obl', 'ant_rectus_sheath', 'rectus_abd', 'lat_dorsi',
+        'trapezius_trans', 'trapezius_asc', 'rhomboid_maj', 'rhomboid_min',
+      ],
+    ],
+  },
+  spine_pain: {
+    id: 'spine_pain',
+    label: 'Spine & Chronic Pain',
+    shortLabel: 'Spine · Pain',
+    ready: true,
+    manifestPath: 'models/spine_pain_v1_manifest.json',
+    glbPath: 'models/spine_pain_v1.glb',
+    podOriginBlender: [0.0, 0.040, 0.960],
+    podWorldOffset: [0.0, -0.040, -0.040],
+    overviewCam: { pos: [-0.22, 0.06, -0.58], target: [0.0, -0.04, -0.04] },
+    layerDefs: [
+      { name: 'Vertebrae & Sacrum', cats: ['bone'], color: '#ece1c8', on: true },
+      { name: 'Discs & Symphysis', cats: ['cartilage'], color: '#a9d2e6', on: true },
+      { name: 'Muscle', cats: ['muscle'], color: '#b8473f', on: true },
+      { name: 'Dura & Fascia', cats: ['fascia'], color: '#dfe8ef', on: false },
+      { name: 'Thecal Sac (CSF)', cats: ['capsule'], color: '#73c6ea', on: true },
+      { name: 'Ligaments', cats: ['ligament'], color: '#e3dac4', on: true },
+      { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
+      { name: 'Nerves & Cauda', cats: ['nerve'], color: '#efc531', on: true },
+      { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
+    ],
+    dissectHide: [
+      [],
+      ['glut_max_r', 'glut_max_l', 'tlf_post_r', 'tlf_post_l', 'iliocostalis_r', 'iliocostalis_l'],
+      [
+        'glut_max_r', 'glut_max_l', 'glut_med_r', 'glut_med_l', 'tlf_post_r', 'tlf_post_l',
+        'tlf_mid_r', 'tlf_mid_l', 'iliocostalis_r', 'iliocostalis_l', 'longissimus_r', 'longissimus_l',
+        'multifidus_r', 'multifidus_l',
       ],
     ],
   },
@@ -122,6 +181,36 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       [
         'sartorius', 'rectus_fem', 'tfl', 'gracilis', 'add_longus', 'fascia_iliaca', 'iliopect_arch',
         'iliacus', 'psoas', 'psoas_tendon', 'pectineus', 'add_brevis', 'vastus_med', 'vastus_int', 'inguinal_lig',
+      ],
+    ],
+  },
+  lower_limb: {
+    id: 'lower_limb',
+    label: 'Lower Limb',
+    shortLabel: 'Lower Limb',
+    ready: true,
+    manifestPath: 'models/lower_limb_v1_manifest.json',
+    glbPath: 'models/lower_limb_v1.glb',
+    podOriginBlender: [-0.078, 0.025, 0.380],
+    podWorldOffset: [-0.078, -0.620, -0.025],
+    overviewCam: { pos: [-0.34, -0.56, 0.92], target: [-0.078, -0.60, -0.025] },
+    layerDefs: [
+      { name: 'Bone', cats: ['bone'], color: '#ece1c8', on: true },
+      { name: 'Menisci', cats: ['cartilage'], color: '#a9d2e6', on: true },
+      { name: 'Muscle', cats: ['muscle'], color: '#b8473f', on: true },
+      { name: 'Fasciae & Sheaths', cats: ['fascia'], color: '#dfe8ef', on: false },
+      { name: 'Capsule / Ligament', cats: ['capsule', 'ligament'], color: '#e3dac4', on: true },
+      { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
+      { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
+      { name: 'Nerves', cats: ['nerve'], color: '#efc531', on: true },
+      { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
+    ],
+    dissectHide: [
+      [],
+      ['fascia_lata', 'crural_fascia', 'popliteal_fascia', 'sartorius', 'gastroc_med', 'gastroc_lat'],
+      [
+        'fascia_lata', 'it_tract', 'crural_fascia', 'popliteal_fascia', 'vasoadductor_mem',
+        'sartorius', 'rectus_fem', 'gracilis', 'biceps_fem_long', 'semitendinosus', 'gastroc_med', 'gastroc_lat', 'soleus',
       ],
     ],
   },

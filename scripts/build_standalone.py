@@ -37,7 +37,10 @@ models = ROOT / 'public' / 'models'
 pod_files = {
     'shell': ('body_shell_manifest.json', 'body_shell.glb'),
     'neck_bp': ('neck_bp_v1_manifest.json', 'neck_bp_v1.glb'),
+    'thorax_abd': ('thorax_abd_v1_manifest.json', 'thorax_abd_v1.glb'),
+    'spine_pain': ('spine_pain_v1_manifest.json', 'spine_pain_v1.glb'),
     'hip': ('hip_v2_manifest.json', 'hip_v2.glb'),
+    'lower_limb': ('lower_limb_v1_manifest.json', 'lower_limb_v1.glb'),
 }
 
 manifests = {}

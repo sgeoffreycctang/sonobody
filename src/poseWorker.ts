@@ -183,7 +183,7 @@ async function detectHeadlessTorso(
   rawImg: ImageData,
   hintTorsoX: number | null
 ): Promise<{ lm: Lm2D[]; worldLm: Lm2D[] } | null> {
-  const seeded = await ensureSeededLandmarker();
+  const seeded = await ensureSeededLandmarker(savedModelBuf);
   if (!seeded) return null;
 
   const sc = 0.66;
@@ -314,7 +314,6 @@ self.onmessage = async (ev: MessageEvent) => {
               lmkrVideo = await tryMake('CPU');
             }
           }
-          await ensureSeededLandmarker(savedModelBuf || loadedBuf);
           loaded = true;
           break;
         } catch (err) {

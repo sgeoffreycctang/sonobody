@@ -1,7 +1,6 @@
 import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadAnatomy, setPodCutSide, type Structure } from './anatomy';
 import { buildTissueTable, tissueFor, type StructureMeta } from './tissues';
 import { LabelMap, type PlaneFrame } from './labelmap';
@@ -11,7 +10,6 @@ import { PRESETS, ProbePose, buildProbe, placeProbe, smoothSkinNormal, type Pres
 import { isControllerMode, bootControllerUI, HostPhoneTracker } from './phoneProbe';
 import {
   REGION_DEFS,
-  UPCOMING_REGIONS,
   WHOLE_BODY_CAM,
   resolvePositioning,
   type BodyLaterality,
@@ -113,6 +111,48 @@ const SHORT: Record<string, string> = {
   subclavian_v: 'Subclavian v.', brachioceph_v: 'Brachiocephalic v.', suprascap_v: 'Suprascapular v.',
   axillary_v: 'Axillary v.', brachial_v: 'Brachial v.', cephalic_v: 'Cephalic v.', basilic_v: 'Basilic v.',
   parietal_pleura: 'Parietal pleura', lung_sup: 'Lung (A-lines)', lung_mid: 'Lung',
+  // Thorax & Abdomen
+  lung_inf: 'Lung (A-lines)', sternum_manubrium: 'Manubrium', sternum_body: 'Sternum', xiphoid: 'Xiphoid',
+  rib4: '4th rib', rib5: '5th rib', rib6: '6th rib', rib7: '7th rib', t4: 'T4', t5: 'T5 TP', t6: 'T6',
+  l1: 'L1', l2: 'L2', l3: 'L3 TP', l4: 'L4', l5: 'L5', sacrum: 'Sacrum', coccyx: 'Coccyx', ilium_r: 'Ilium',
+  rhomboid_maj: 'Rhomboid maj.', rhomboid_min: 'Rhomboid min.',
+  iliocostalis_t: 'Erector spinae', iliocostalis_l: 'Erector spinae', longissimus_t: 'Erector spinae',
+  ext_intercostal: 'Ext. intercostal', int_intercostal: 'Int. intercostal', inner_intercostal: 'Inner intercostal',
+  ext_obl: 'Ext. oblique', int_obl: 'Int. oblique', trans_abd: 'Transv. abd.', rectus_abd: 'Rectus abd.',
+  quad_lumb: 'Quad. lumborum', psoas_major: 'Psoas major', diaphragm: 'Diaphragm',
+  liver: 'Liver', kidney: 'Right kidney', linea_alba: 'Linea alba',
+  ant_rectus_sheath: 'Ant. rectus sheath', post_rectus_sheath: 'Post. rectus sheath',
+  transversalis_fascia: 'Transversalis f.', peritoneum: 'Peritoneum',
+  tlf_ant: 'Ant. TLF', tlf_mid: 'Mid. TLF', tlf_post: 'Post. TLF',
+  costotransverse_lig: 'Costotrans. lig.', pectoral_branch_a: 'Pectoral br. a.',
+  lat_pectoral_n: 'Lat. pectoral n.', med_pectoral_n: 'Med. pectoral n.',
+  lat_thoracic_a: 'Lat. thoracic a.', lat_thoracic_v: 'Lat. thoracic v.',
+  thoracodorsal_a: 'Thoracodorsal a.',
+  long_thoracic_n: 'Long thoracic n.', sup_epigastric_a: 'Sup. epigastric a.', sup_epigastric_v: 'Sup. epigastric v.',
+  inf_epigastric_a: 'Inf. epigastric a.', inf_epigastric_v: 'Inf. epigastric v.',
+  intercostal_n: 'Intercostal n.', iliohypogastric_n: 'Iliohypogastric n.', ilioinguinal_n: 'Ilioinguinal n.',
+  // Lumbar Spine & Chronic Pain
+  thecal_sac: 'Thecal sac (CSF)', spinal_dura: 'Spinal dura', lig_flavum: 'Lig. flavum',
+  post_long_lig: 'Ant. complex (PLL)', sacrococcygeal_lig: 'Sacrococcygeal lig.',
+  post_si_lig: 'Post. SI lig.', post_si_lig_l: 'Post. SI lig.', inteross_si_lig: 'Inteross. SI lig.',
+  cauda_equina: 'Cauda equina', l4_medial_branch: 'L4 medial branch', l5_dorsal_ramus: 'L5 dorsal ramus',
+  multifidus_r: 'Multifidus', longissimus_r: 'Longissimus', iliocostalis_r: 'Iliocostalis',
+  glut_max_r: 'Gluteus max.', glut_max_l: 'Gluteus max.', tlf_post_r: 'Post. TLF', median_sacral_a: 'Med. sacral a.',
+  disc_l34: 'L3–L4 disc', disc_l45: 'L4–L5 disc', disc_l5s1: 'L5–S1 disc',
+  // Lower Limb
+  tibia: 'Tibia', fibula: 'Fibula', talus: 'Talus', calcaneus: 'Calcaneus', patella: 'Patella',
+  adductor_long: 'Add. longus', adductor_mag: 'Add. magnus', vasoadductor_mem: 'Vastoadductor m.',
+  nvm: 'Nerve to VM', saphenous_n: 'Saphenous n.', femoral_a: 'Femoral a.', femoral_v: 'Femoral v.', ssv: 'SSV',
+  sciatic_n: 'Sciatic n.', tibial_n: 'Tibial n.', common_fibular_n: 'Common fibular n.',
+  vl_paraneural: 'Paraneural sheath', popliteal_a: 'Popliteal a.', popliteal_v: 'Popliteal v.',
+  popliteal_fascia: 'Popliteal fascia', biceps_fem_long: 'Biceps fem. (L)', biceps_fem_short: 'Biceps fem. (S)',
+  semimembranosus: 'Semimembranosus', semitendinosus: 'Semitendinosus',
+  gastroc_med: 'Gastroc. (med.)', gastroc_lat: 'Gastroc. (lat.)', soleus: 'Soleus', plantaris: 'Plantaris',
+  knee_capsule: 'Post. capsule', achilles_tendon: 'Achilles tendon', crural_fascia: 'Crural fascia',
+  flexor_ret: 'Flexor retinac.', sup_ext_ret: 'Sup. ext. retinac.', inf_ext_ret: 'Inf. ext. retinac.',
+  post_tibial_a: 'Post. tibial a.', post_tibial_v: 'Post. tibial v.', ant_tibial_a: 'Ant. tibial a.',
+  dorsalis_pedis_a: 'Dorsalis pedis a.', deep_fibular_n: 'Deep fibular n.', sup_fibular_n: 'Sup. fibular n.', sural_n: 'Sural n.',
+  tibialis_ant: 'Tibialis ant.', tibialis_post: 'Tibialis post.', fdl: 'FDL tendon', fhl: 'FHL tendon', ehl: 'EHL tendon', edl: 'EDL tendon',
   trachea: 'Trachea', esophagus: 'Esophagus', thyroid_gland: 'Thyroid gland',
   thyroid_cart: 'Thyroid cart.', cricoid_cart: 'Cricoid cart.', hyoid: 'Hyoid',
   c5: 'C5 TP', c6: 'C6 TP (Chassaignac)', c7: 'C7 TP', t1: 'T1',
@@ -167,7 +207,6 @@ const canvas = $<HTMLCanvasElement>('gl');
 const IS_TOUCH_TABLET = (navigator.maxTouchPoints || 0) > 1 || /iPad|iPhone|Android/i.test(navigator.userAgent);
 const DPR = Math.min(window.devicePixelRatio || 1, IS_TOUCH_TABLET ? 1.5 : 2);
 let renderer!: THREE.WebGLRenderer;
-let pmrem!: THREE.PMREMGenerator;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, 1, 0.005, 8);
 let controls!: OrbitControls;
@@ -177,7 +216,7 @@ function markShadowDirty() {
 }
 
 function initRenderer() {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: DPR < 1.5, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setPixelRatio(DPR);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -186,19 +225,16 @@ function initRenderer() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.BasicShadowMap;
   renderer.localClippingEnabled = true;
   renderer.autoClear = false;
-  pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.3;
   controls = new OrbitControls(camera, $('view3d'));
   controls.enableDamping = true;
-  controls.dampingFactor = 0.12;
+  controls.dampingFactor = 0.22;
   controls.zoomSpeed = 0.8;
 }
 
-scene.add(new THREE.HemisphereLight(0xf4f1ec, 0x5c4a40, 0.6));
+scene.add(new THREE.HemisphereLight(0xf4f1ec, 0x5c4a40, 0.85));
 const key = new THREE.DirectionalLight(0xfff4e6, 2.7);
 key.position.set(-0.35, 0.75, 0.85);
 key.castShadow = true;
@@ -208,10 +244,10 @@ key.shadow.normalBias = 0.0015;
 (key.shadow as any).intensity = 0.55;
 Object.assign(key.shadow.camera, { left: -0.45, right: 0.45, top: 0.55, bottom: -0.45, near: 0.05, far: 3.2 });
 scene.add(key, key.target);
-const fill = new THREE.DirectionalLight(0xdfe8ff, 0.6);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.78);
 fill.position.set(0.5, 0.2, 0.5);
 scene.add(fill);
-const rim = new THREE.DirectionalLight(0xffffff, 0.7);
+const rim = new THREE.DirectionalLight(0xffffff, 0.85);
 rim.position.set(0.1, 0.5, -0.7);
 scene.add(rim);
 
@@ -236,10 +272,24 @@ const pose = new ProbePose();
 let preset: Preset = PRESETS[0];
 let frame: PlaneFrame | null = null;
 let probeGroup = new THREE.Group();
+let builtProbeKind: ProbeKind | null = null;
 const probeHolder = new THREE.Group();
 scene.add(probeHolder);
 
-let rtPlane = new THREE.WebGLRenderTarget(16, 16);
+function disposeObject3D(root: THREE.Object3D) {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.geometry) m.geometry.dispose();
+    if (m.material) {
+      if (Array.isArray(m.material)) m.material.forEach((mt) => mt.dispose());
+      else m.material.dispose();
+    }
+  });
+}
+
+let rtPlane = new THREE.WebGLRenderTarget(16, 16, {
+  minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false,
+});
 const planeMat = new THREE.RawShaderMaterial({
   glslVersion: THREE.GLSL3,
   uniforms: { tMap: { value: rtPlane.texture } },
@@ -260,13 +310,20 @@ planeMesh.matrixAutoUpdate = false;
 planeMesh.renderOrder = 5;
 scene.add(planeMesh);
 
-const outline = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xff8a3d, transparent: true, opacity: 0.85 }));
+const OUTLINE_N = 48;
+const outlinePos = new Float32Array((OUTLINE_N + 1) * 2 * 3);
+const outlineAttr = new THREE.BufferAttribute(outlinePos, 3);
+outlineAttr.setUsage(THREE.DynamicDrawUsage);
+const outlineGeo = new THREE.BufferGeometry();
+outlineGeo.setAttribute('position', outlineAttr);
+const outline = new THREE.LineLoop(outlineGeo, new THREE.LineBasicMaterial({ color: 0xff8a3d, transparent: true, opacity: 0.85 }));
 outline.matrixAutoUpdate = false;
+outline.frustumCulled = false;
 scene.add(outline);
 
 // 3D needle + local anaesthetic fluid bolus meshes
 const needleGeo = new THREE.CylinderGeometry(0.00055, 0.00055, 1, 12);
-const needleMesh = new THREE.Mesh(needleGeo, new THREE.MeshStandardMaterial({ color: '#eef3f7', metalness: 0.85, roughness: 0.22 }));
+const needleMesh = new THREE.Mesh(needleGeo, new THREE.MeshStandardMaterial({ color: '#eef3f7', metalness: 0.30, roughness: 0.22 }));
 const needleHub = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0018, 0.012, 14), new THREE.MeshStandardMaterial({ color: '#2ea86f', roughness: 0.35 }));
 needleMesh.add(needleHub);
 needleMesh.visible = false;
@@ -291,7 +348,14 @@ let phoneTracker: HostPhoneTracker | null = null;
 let frozen = false;
 const ui = { depthCm: 3.4, gain: -6, kind: 'hockey' as ProbeKind };
 const needleState = { on: false, adv: 95, injMl: 0 };
-let infoBuf = new Float32Array(LABEL_W * LABEL_H * 4);
+let infoBuf = new Uint8Array(LABEL_W * LABEL_H * 4);
+let hasLabelBuf = false;
+let structIdxMap = new Map<string, number>();
+const seenBone = new Uint8Array(LABEL_W);
+const labelWidthCache = new Map<string, number>();
+function rebuildStructIdxMap() {
+  structIdxMap = new Map(structs.map((s, i) => [s.id, i + 1]));
+}
 type Lab = { text: string; ax: number; ay: number; color: string; pri: number };
 let labels: Lab[] = [];
 const prevLabelState = new Map<string, { ax: number; ay: number; dirIdx: number; dist: number }>();
@@ -445,7 +509,7 @@ async function boot() {
   let startWholeBody = false;
   if (qRegion === 'whole_body') {
     startWholeBody = true;
-  } else if (!qPresetId && (qRegion === 'hip' || qRegion === 'neck_bp')) {
+  } else if (!qPresetId && qRegion && qRegion in REGION_DEFS) {
     initPreset = PRESETS.find((x) => x.region === qRegion) ?? initPreset;
   }
   activeRegion = initPreset.region;
@@ -456,6 +520,7 @@ async function boot() {
   syncPodLaterality(pod, activeSide);
   pod.root.visible = true;
   structs = pod.structs;
+  rebuildStructIdxMap();
   landmarks = pod.landmarks;
   anatomy = { root: pod.root, structures: pod.structures };
   skin = pod.skin;
@@ -577,9 +642,9 @@ async function boot() {
       display.mode = m;
       document.querySelectorAll('#modes button').forEach((b, i) => b.classList.toggle('on', i === m));
       if (frame) {
-        display.renderPlane(renderer, rtPlane);
+        if (planeMesh.visible) display.renderPlane(renderer, rtPlane);
         if (showLabels) {
-          computeLabels();
+          computeLabels(false);
           if (window.__SP_STATE) window.__SP_STATE.labels = labels;
         }
         dirtyUS = true; dirty3D = true;
@@ -597,6 +662,7 @@ async function boot() {
     },
     pose, display, presets: PRESETS, phoneTracker,
   };
+  updateViewportRects();
   requestAnimationFrame(loop);
 }
 
@@ -628,9 +694,6 @@ function initOfflineSupport() {
       }
     }).catch(() => {});
   }
-  // Prefetch the secondary pod quietly after initial interactive frame
-  const nextPod: BodyRegionId = activeRegion === 'neck_bp' ? 'hip' : 'neck_bp';
-  setTimeout(() => { void ensurePodLoaded(nextPod); }, 4000);
 }
 
 /* -------------------------------------------------------------------- UI */
@@ -730,7 +793,14 @@ function rebuildPresetChips() {
     const b = document.createElement('button');
     b.className = 'chip';
     b.dataset.id = p.id;
-    b.textContent = wholeBodyOverview ? `${p.region === 'neck_bp' ? '🦴' : '🩺'} ${p.short}` : p.short;
+    const rIcon: Record<BodyRegionId, string> = {
+      neck_bp: '🦴',
+      thorax_abd: '🫁',
+      spine_pain: '⚡',
+      hip: '🩺',
+      lower_limb: '🦵',
+    };
+    b.textContent = wholeBodyOverview ? `${rIcon[p.region]} ${p.short}` : p.short;
     b.title = `${p.name} (${REGION_DEFS[p.region].shortLabel})`;
     if (!wholeBodyOverview && p.id === preset.id) b.classList.add('on');
     b.onclick = () => void applyPreset(p);
@@ -811,10 +881,10 @@ function updatePosBanner(p: Preset) {
 
   if (wholeBodyOverview) {
     banner.className = 'pos-banner';
-    titleEl.textContent = 'Whole-Body Regional Block Atlas';
-    tagEl.textContent = '11 Core Blocks Live';
-    bodyEl.textContent = 'Select a body region tab or click any preset chip to zoom into high-resolution 3D sonoanatomy & pre-scan setup.';
-    calEl.textContent = 'Roadmap: ' + UPCOMING_REGIONS.map((u) => u.label).join(' · ');
+    titleEl.textContent = 'Whole-Body Sonoanatomy — 26 Core Blocks Live (5 Pods)';
+    tagEl.textContent = '26 Core Blocks Live';
+    bodyEl.textContent = 'Full 5-pod anatomical atlas spanning Neck & BP, Thorax & Abdomen, Lumbar Spine & Pain, Hip & Pelvis, and Lower Limb.';
+    calEl.textContent = 'Click any region pod tab above (or preset chip) to enter high-resolution 3D & B-mode scanning.';
     return;
   }
 
@@ -835,6 +905,7 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
   if (regionId === activeRegion && pods.has(regionId)) {
     const pod = pods.get(regionId)!;
     syncPodLaterality(pod, activeSide);
+    if (wasOverview) setPodCutSide(pod.structures, cutOn);
     for (const [rid, p] of pods) p.root.visible = rid === regionId;
     updateShellAppearance();
     markShadowDirty();
@@ -857,6 +928,8 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
     updateShellAppearance();
 
     structs = pod.structs;
+    rebuildStructIdxMap();
+    hasLabelBuf = false;
     landmarks = pod.landmarks;
     anatomy = { root: pod.root, structures: pod.structures };
     skin = pod.skin;
@@ -892,6 +965,7 @@ function enterWholeBodyOverview() {
   updateRegionTabsUI();
   for (const p of pods.values()) {
     syncPodLaterality(p, activeSide);
+    setPodCutSide(p.structures, false);
     p.root.visible = true;
   }
   updateShellAppearance();
@@ -904,7 +978,6 @@ function enterWholeBodyOverview() {
   controls.update();
   camAuto = false;
   markShadowDirty();
-  dirtySim = true;
 }
 
 async function setLaterality(side: BodyLaterality): Promise<void> {
@@ -953,9 +1026,12 @@ function buildUI() {
   seg(
     $('regionTabs'),
     [
-      ['whole_body', '🧍 Whole Body'],
-      ['neck_bp', 'Neck · BP'],
-      ['hip', 'Hip · Pelvis'],
+      ['whole_body', '🧍 Body'],
+      ['neck_bp', 'Neck·BP'],
+      ['thorax_abd', 'Thorax·Abd'],
+      ['spine_pain', 'Spine·Pain'],
+      ['hip', 'Hip'],
+      ['lower_limb', 'Lower Limb'],
     ],
     wholeBodyOverview ? 'whole_body' : activeRegion,
     (v) => {
@@ -972,9 +1048,9 @@ function buildUI() {
   seg($('modes'), [['0', 'SONO'], ['1', 'ANATOMY'], ['2', 'OVERLAY'], ['3', 'SPLIT']], '0', (v) => {
     display.mode = Number(v);
     if (frame) {
-      display.renderPlane(renderer, rtPlane);
+      if (planeMesh.visible) display.renderPlane(renderer, rtPlane);
       if (showLabels) {
-        computeLabels();
+        computeLabels(false);
         if (window.__SP_STATE) window.__SP_STATE.labels = labels;
       }
       dirtyUS = true; dirty3D = true;
@@ -1066,11 +1142,15 @@ function buildUI() {
   showPlaneEl.onchange = () => {
     planeMesh.visible = showPlaneEl.checked;
     showPlaneEl.closest('.tool-pill')?.classList.toggle('on', planeMesh.visible);
+    if (planeMesh.visible && frame) display.renderPlane(renderer, rtPlane);
     dirty3D = true;
   };
   ($('labels') as HTMLInputElement).onchange = (e) => {
     showLabels = (e.target as HTMLInputElement).checked;
-    if (showLabels && frame) computeLabels();
+    if (showLabels && frame) {
+      computeLabels(false);
+      if (window.__SP_STATE) window.__SP_STATE.labels = labels;
+    }
     dirtyUS = true;
   };
   $('resetCam').onclick = () => {
@@ -1235,6 +1315,7 @@ function initProbeDrag() {
       if (hoveringProbe) { hoveringProbe = false; view3d.classList.remove('probe-hover'); setProbeGlow(false); }
       return;
     }
+    if (orbitActive || e.buttons !== 0) return;
     setRay(e.clientX, e.clientY);
     const over = probeHolder.visible && rc.intersectObject(probeHolder, true).length > 0;
     if (over !== hoveringProbe) {
@@ -1387,16 +1468,17 @@ function autoCamera(f: PlaneFrame) {
   const s = activeSide === 'left' ? -1 : 1;
   const tgt = f.origin.clone().addScaledVector(f.depth, 0.036);
   const pos = tgt.clone();
+  const scale = preset.probe === 'hockey' ? 0.56 : 1.0;
   if (activeRegion === 'neck_bp' && preset.id === 'ssb') {
     pos.addScaledVector(f.elev, 0.24).addScaledVector(f.depth, -0.34).add(new THREE.Vector3(s * -0.14, 0.14, -0.18));
   } else if (Math.abs(f.elev.y) > 0.5) {
     const upElev = f.elev.y >= 0 ? f.elev : f.elev.clone().negate();
     const latSide = f.lat.x * s >= 0 ? f.lat.clone().negate() : f.lat;
-    pos.addScaledVector(upElev, 0.34).addScaledVector(f.depth, -0.46).addScaledVector(latSide, 0.32);
+    pos.addScaledVector(upElev, 0.34 * scale).addScaledVector(f.depth, -0.46 * scale).addScaledVector(latSide, 0.32 * scale);
   } else {
     const latNorm = f.elev.x * s <= 0 ? f.elev : f.elev.clone().negate();
     const cran = f.lat.y >= 0 ? f.lat : f.lat.clone().negate();
-    pos.addScaledVector(latNorm, 0.38).addScaledVector(cran, 0.22).addScaledVector(f.depth, -0.46);
+    pos.addScaledVector(latNorm, 0.38 * scale).addScaledVector(cran, 0.22 * scale).addScaledVector(f.depth, -0.46 * scale);
   }
   camera.position.copy(pos);
   controls.target.copy(tgt);
@@ -1408,15 +1490,20 @@ function setProbe() {
   const spec: ProbeSpec = { ...PROBES[ui.kind], depth: ui.depthCm / 100 };
   spec.focus = Math.min(spec.depth * 0.68, PROBES[ui.kind].focus * 1.4);
   sim.probe = spec;
-  probeHolder.remove(probeGroup);
-  probeGroup = buildProbe(spec);
-  probeHolder.add(probeGroup);
+  if (builtProbeKind !== ui.kind) {
+    disposeObject3D(probeGroup);
+    probeHolder.remove(probeGroup);
+    probeGroup = buildProbe(spec);
+    probeHolder.add(probeGroup);
+    builtProbeKind = ui.kind;
+  }
   setProbeGlow(hoveringProbe || draggingProbe);
   const r = display.planeRect();
-  const W = 1024, H = Math.round(W * (r.vBot - r.vTop) / (r.uMax - r.uMin));
-  rtPlane.dispose();
-  rtPlane = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
-  planeMat.uniforms.tMap.value = rtPlane.texture;
+  const W = 512, H = Math.max(16, Math.round(W * (r.vBot - r.vTop) / (r.uMax - r.uMin)));
+  if (rtPlane.width !== W || rtPlane.height !== H) {
+    rtPlane.setSize(W, H);
+  }
+  display.invalidateAnatomy();
   layoutUS();
   dirtySim = true;
 }
@@ -1482,9 +1569,16 @@ function rectOf(el: HTMLElement) {
   const r = el.getBoundingClientRect();
   return { x: r.left, y: window.innerHeight - r.bottom, w: r.width, h: r.height, top: r.top, left: r.left };
 }
+let cachedR3 = { x: 0, y: 0, w: 640, h: 740, top: 52, left: 0 };
+let cachedRU = { x: 640, y: 0, w: 640, h: 740, top: 52, left: 640 };
+function updateViewportRects() {
+  cachedR3 = rectOf($('view3d'));
+  cachedRU = rectOf($('viewUS'));
+}
 function layoutUS() {
   if (!display) return;
-  const r = rectOf($('viewUS'));
+  updateViewportRects();
+  const r = cachedRU;
   display.layout(r.w, r.h - 30);
   display.padTop += 30;
   const hud = $<HTMLCanvasElement>('hud');
@@ -1492,6 +1586,10 @@ function layoutUS() {
 }
 
 /* --------------------------------------------------------- simulation run */
+const _planeCenter = new THREE.Vector3();
+const _planeNegD = new THREE.Vector3();
+const _planeMat4 = new THREE.Matrix4();
+const _planeScale = new THREE.Matrix4();
 function planeFromBeam(p: ProbeSpec, s: number, r: number): [number, number] {
   if (p.kind === 'convex') { const th = (s - 0.5) * 2 * p.thetaMax; return [(p.radius + r) * Math.sin(th), (p.radius + r) * Math.cos(th) - p.radius]; }
   return [(s - 0.5) * p.width, r];
@@ -1511,41 +1609,56 @@ function runSim(sliceChanged = true) {
     placeProbe(probeHolder, frame);
     if (camAuto) { autoCamera(frame); camAuto = false; }
     syncNeedle();
-    scene.updateMatrixWorld(true);
+    probeHolder.updateMatrixWorld(true);
+    if (needleMesh.visible) needleMesh.updateMatrixWorld(true);
+    if (injMesh.visible) injMesh.updateMatrixWorld(true);
     label.render(renderer, frame);
     boneLabel.render(renderer, frame);
+    display.invalidateAnatomy();
   }
-  sim.run(renderer, frame, performance.now() / 1000);
-  display.renderPlane(renderer, rtPlane);
+  sim.run(renderer, frame, performance.now() / 1000, sliceChanged);
+  if (planeMesh.visible) display.renderPlane(renderer, rtPlane);
   if (sliceChanged) {
     // 3D scan-plane quad
     const r = display.planeRect();
     const w = r.uMax - r.uMin, h = r.vBot - r.vTop;
-    const c = frame.origin.clone().addScaledVector(frame.lat, (r.uMin + r.uMax) / 2).addScaledVector(frame.depth, (r.vTop + r.vBot) / 2);
-    const m = new THREE.Matrix4().makeBasis(frame.lat, frame.depth.clone().negate(), frame.elev).setPosition(c);
-    m.multiply(new THREE.Matrix4().makeScale(w, h, 1));
-    planeMesh.matrix.copy(m); planeMesh.matrixWorldNeedsUpdate = true;
-    // sector outline
-    const pts: THREE.Vector3[] = [];
-    const toW = (u: number, v: number) => frame!.origin.clone().addScaledVector(frame!.lat, u).addScaledVector(frame!.depth, v);
-    const N = 48;
-    for (let i = 0; i <= N; i++) { const [u, v] = planeFromBeam(sim.probe, i / N, 0); pts.push(toW(u, v)); }
-    for (let i = N; i >= 0; i--) { const [u, v] = planeFromBeam(sim.probe, i / N, sim.probe.depth); pts.push(toW(u, v)); }
-    outline.geometry.dispose();
-    outline.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+    _planeCenter.copy(frame.origin).addScaledVector(frame.lat, (r.uMin + r.uMax) / 2).addScaledVector(frame.depth, (r.vTop + r.vBot) / 2);
+    _planeNegD.copy(frame.depth).negate();
+    _planeMat4.makeBasis(frame.lat, _planeNegD, frame.elev).setPosition(_planeCenter);
+    _planeScale.makeScale(w, h, 1);
+    planeMesh.matrix.copy(_planeMat4).multiply(_planeScale);
+    planeMesh.matrixWorldNeedsUpdate = true;
+    // sector outline in pre-allocated VBO
+    const ox = frame.origin.x, oy = frame.origin.y, oz = frame.origin.z;
+    const lx = frame.lat.x, ly = frame.lat.y, lz = frame.lat.z;
+    const dx = frame.depth.x, dy = frame.depth.y, dz = frame.depth.z;
+    let ptr = 0;
+    for (let i = 0; i <= OUTLINE_N; i++) {
+      const [u, v] = planeFromBeam(sim.probe, i / OUTLINE_N, 0);
+      outlinePos[ptr++] = ox + lx * u + dx * v;
+      outlinePos[ptr++] = oy + ly * u + dy * v;
+      outlinePos[ptr++] = oz + lz * u + dz * v;
+    }
+    for (let i = OUTLINE_N; i >= 0; i--) {
+      const [u, v] = planeFromBeam(sim.probe, i / OUTLINE_N, sim.probe.depth);
+      outlinePos[ptr++] = ox + lx * u + dx * v;
+      outlinePos[ptr++] = oy + ly * u + dy * v;
+      outlinePos[ptr++] = oz + lz * u + dz * v;
+    }
+    outlineAttr.needsUpdate = true;
 
     if (showLabels) {
       const now = performance.now();
       const continuous = draggingProbe || sweepPlaying || (phoneTracker?.isTracking() ?? false);
       if (!continuous || now - lastLabelReadMs >= 90) {
         if (labelTimer !== null) { clearTimeout(labelTimer); labelTimer = null; }
-        computeLabels();
+        computeLabels(true);
         lastLabelReadMs = now;
       } else if (labelTimer === null) {
         labelTimer = window.setTimeout(() => {
           labelTimer = null;
           if (showLabels && frame) {
-            computeLabels();
+            computeLabels(true);
             lastLabelReadMs = performance.now();
             dirtyUS = true;
           }
@@ -1573,16 +1686,19 @@ function runSim(sliceChanged = true) {
   }
 }
 
-function computeLabels() {
-  renderer.readRenderTargetPixels(sim.rtLabel, 0, 0, LABEL_W, LABEL_H, infoBuf);
+function computeLabels(readGpu = true) {
+  if (readGpu || !hasLabelBuf) {
+    renderer.readRenderTargetPixels(sim.rtLabel, 0, 0, LABEL_W, LABEL_H, infoBuf);
+    hasLabelBuf = true;
+  }
   const p = sim.probe;
-  const idx = new Map(structs.map((s, i) => [s.id, i + 1]));
+  const idx = structIdxMap;
   const wantSet = new Set(preset.labels);
   const psoasK = idx.get('psoas') ?? -9, boneK = idx.get('hip_bone') ?? -9, femurK = idx.get('femur') ?? -9;
   type Acc = { su: number; sv: number; n: number; pts: number[] };
   const acc = new Map<string, Acc>();
   const bonePts: number[] = [];
-  const seenBone = new Uint8Array(LABEL_W);
+  seenBone.fill(0);
   const add = (key: string, u: number, v: number) => {
     let a = acc.get(key); if (!a) { a = { su: 0, sv: 0, n: 0, pts: [] }; acc.set(key, a); }
     a.su += u; a.sv += v; a.n++; a.pts.push(u, v);
@@ -1591,13 +1707,13 @@ function computeLabels() {
     const r = (j + 0.5) / LABEL_H * p.depth;
     for (let i = 0; i < LABEL_W; i++) {
       const o = (j * LABEL_W + i) * 4;
-      const id = Math.round(infoBuf[o]);
+      const id = infoBuf[o];
       if (!id) continue;
       const s = structs[id - 1];
       if (!s || s.category === 'skin') continue;
       const [u, v] = planeFromBeam(p, (i + 0.5) / LABEL_W, r);
       if ((id === boneK || id === femurK) && !seenBone[i]) { bonePts.push(u, v); seenBone[i] = 1; }
-      if (id === psoasK && infoBuf[o + 1] > 0.55 && (preset.labels.includes('psoas_tendon') || userMovedProbe)) {
+      if (id === psoasK && infoBuf[o + 1] > 140 && (preset.labels.includes('psoas_tendon') || userMovedProbe)) {
         add('psoas_tendon', u, v);
       }
       add(s.id, u, v);
@@ -1788,7 +1904,12 @@ function drawLabels(g: CanvasRenderingContext2D, W: number, H: number) {
   const dirs = [[1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]];
   labels.forEach((l, i) => {
     const a = anchors[i];
-    const tw = g.measureText(l.text).width + 10, th = 18;
+    let tw = labelWidthCache.get(l.text);
+    if (tw === undefined) {
+      tw = g.measureText(l.text).width + 10;
+      labelWidthCache.set(l.text, tw);
+    }
+    const th = 18;
     const makeBox = (di: number, dist: number) => {
       const [dx, dy] = dirs[di];
       const cx = a.x + dx * dist, cy = a.y + dy * dist * 0.7;
@@ -1827,11 +1948,20 @@ function drawLabels(g: CanvasRenderingContext2D, W: number, H: number) {
 }
 
 /* ------------------------------------------------------------------ loop */
+const _clipDefaultN = new THREE.Vector3(0, 1, 0);
+const _clipDelta = new THREE.Vector3();
+const _clipNorm = new THREE.Vector3();
+const _clipPt = new THREE.Vector3();
 function updateClip() {
-  if (!frame || !cutOn || wholeBodyOverview) { clipPlane.set(new THREE.Vector3(0, 1, 0), 1e3); return; }
-  const s = Math.sign(camera.position.clone().sub(frame.origin).dot(frame.elev)) || 1;
-  const n = frame.elev.clone().multiplyScalar(-s);
-  clipPlane.setFromNormalAndCoplanarPoint(n, frame.origin.clone().addScaledVector(n, -0.0004));
+  const wantClip = !!frame && cutOn && !wholeBodyOverview;
+  if (renderer.localClippingEnabled !== wantClip) {
+    renderer.localClippingEnabled = wantClip;
+  }
+  if (!wantClip || !frame) { clipPlane.set(_clipDefaultN, 1e3); return; }
+  const s = Math.sign(_clipDelta.subVectors(camera.position, frame.origin).dot(frame.elev)) || 1;
+  _clipNorm.copy(frame.elev).multiplyScalar(-s);
+  _clipPt.copy(frame.origin).addScaledVector(_clipNorm, -0.0004);
+  clipPlane.setFromNormalAndCoplanarPoint(_clipNorm, _clipPt);
 }
 
 function loop() {
@@ -1850,11 +1980,12 @@ function loop() {
     !wholeBodyOverview &&
     !orbitActive &&
     !draggingProbe &&
-    activeRegion === 'neck_bp' &&
-    (preset.id === 'scb' || preset.id === 'ccb') &&
+    !(phoneTracker?.isTracking() ?? false) &&
+    ((activeRegion === 'neck_bp' && (preset.id === 'scb' || preset.id === 'ccb')) ||
+      (activeRegion === 'thorax_abd' && (preset.id === 'pecs' || preset.id === 'sap' || preset.id === 'esp'))) &&
     simMs > 0 &&
-    simMs < 60 &&
-    now - lastLungAnimMs > Math.max(220, simMs * 5)
+    simMs < 40 &&
+    now - lastLungAnimMs > Math.max(260, simMs * 6)
   ) {
     lastLungAnimMs = now;
     dirtyAnim = true;
@@ -1877,16 +2008,20 @@ function loop() {
   renderer.setClearColor(0x000000, 0);
   renderer.clear();
   // 3D
-  const r3 = rectOf($('view3d'));
+  const r3 = cachedR3;
   updateClip();
-  camera.aspect = r3.w / r3.h; camera.updateProjectionMatrix();
+  const nextAspect = r3.w / Math.max(1, r3.h);
+  if (Math.abs(camera.aspect - nextAspect) > 1e-5) {
+    camera.aspect = nextAspect;
+    camera.updateProjectionMatrix();
+  }
   key.target.position.copy(controls.target);
   renderer.setViewport(r3.x, r3.y, r3.w, r3.h);
   renderer.setScissor(r3.x, r3.y, r3.w, r3.h);
   renderer.setScissorTest(true);
   renderer.render(scene, camera);
   // US (cached offscreen rtCache when only 3D camera orbits)
-  const ru = rectOf($('viewUS'));
+  const ru = cachedRU;
   const needUSRedraw = dirtyUS;
   display.renderCached(renderer, ru, DPR, needUSRedraw);
   if (needUSRedraw) drawHUD();

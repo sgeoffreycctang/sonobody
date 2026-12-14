@@ -1,7 +1,25 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v1.1.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v1.1.2)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v2.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v2.0.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v2.0.0](https://github.com/sgeoffreycctang/sonobody/releases/tag/v2.0.0) — 2026-12-14 *(Complete 5-Pod Whole-Body Atlas — 26 Live Regional & Pain Blocks)*
+
+### Thorax & Abdomen, Lumbar Spine & Chronic Pain, and Lower Limb Pods
+
+#### Added
+- **3 New Zero-Open-Boundary Z-Anatomy Pods (`non_watertight_non_skin = 0` across all structures):**
+  - **`thorax_abd_v1.glb`** (`110` structures, `293,079` tris, `1.53 MB` gltfpack): sternum/ribs 1–12/T3–L5 vertebrae, chest & abdominal wall muscles, liver, right kidney, watertight `lung_sup`/`lung_mid`/`lung_inf`, conformal `parietal_pleura`, synthesized `ant_rectus_sheath`, `post_rectus_sheath`, `peritoneum`, thoracolumbar fasciae, intercostal & abdominal wall nerves/vessels.
+  - **`spine_pain_v1.glb`** (`73` structures, `138,289` tris, `0.75 MB` gltfpack): bilateral lumbar–sacral anatomy (`T12–L5`, sacrum, coccyx, bilateral ilia, SI & spinal ligaments, paraspinal & gluteal musculature) plus authored CSF `thecal_sac`, outer hyperechoic `spinal_dura`, dorsal hiatus `sacrococcygeal_lig`, bilateral `cauda_equina`, `l4_medial_branch`, and `l5_dorsal_ramus`.
+  - **`lower_limb_v1.glb`** (`76` structures, `193,455` tris, `0.99 MB` gltfpack): femur, patella, tibia, fibula, talus, calcaneus, thigh/calf/ankle muscles, knee capsule & menisci, ankle retinacula, authored `vasoadductor_mem` (adductor canal roof), `nvm` (nerve to vastus medialis), and `vl_paraneural` (Vloka figure-8 paraneural sheath).
+- **15 Newly Calibrated Core Regional & Pain Presets (`src/probe.ts`, `src/tissues.ts`, `26` total presets):**
+  - *Thorax & Abdomen (`6`):* **`PECS`** (PECS I & II over 4th rib & pleura), **`SAP`** (Mid-axillary latissimus/serratus over ribs 5–6 & pleura), **`ESP`** (T5 TP thoracic erector spinae), **`TAP`** (3-muscle abdominal wall triad), **`RSB`** (Rectus abdominis + anterior/posterior sheaths + linea alba), **`QLB`** (L3 Shamrock sign with thoracolumbar fasciae & psoas).
+  - *Spine & Chronic Pain (`4`):* **`NEUR`** (Paramedian sagittal oblique L3–L4 interlaminar window showing `Lig. flavum` + `Spinal dura` Posterior Complex over anechoic `Thecal sac (CSF)` & `Cauda equina`), **`L-MBB`** (L5 SAP–TP groove), **`SIJ`** (Posterior PSIS–sacrum cleft & ligament), **`CAUDAL`** (Sacral cornua "frog sign" & `Sacrococcygeal lig.`).
+  - *Lower Limb (`5`):* **`ACB`** (Adductor canal with `Vastoadductor m.`, `Saphenous n.`, `NVM` & `Femoral a./v.`), **`POP`** (Popliteal sciatic bifurcation inside `Vloka's paraneural sheath`), **`iPACK`** (Distal femur / posterior capsule–popliteal interspace), **`PTN`** (Medial malleolus tibial nerve + posterior tibial a./v.), **`DPN`** (Anterior ankle crease deep fibular nerve + anterior tibial a.).
+- **5-Pod UI, CV, WebXR & Offline Standalone Bundle:**
+  - Expanded `#regionTabs` (`src/main.ts`, `src/regions.ts`, `src/style.css`) with all 5 region pods + Whole Body Overview (`26 Core Blocks Live`), added `classifyRegionZone` across all 5 pods in `src/bodyScan.ts` + `src/phoneProbe.ts`, updated `scripts/build_phone_companion.py`, updated `public/sw.js` (`sonobody-v2.0.0`), and packed all 6 models into offline [`sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html) (`18.09 MB`).
 
 ---
 

@@ -1,18 +1,20 @@
-const CACHE_NAME = 'sonobody-v1.1.2';
+const CACHE_NAME = 'sonobody-v2.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
   './sonobody_phone_probe.html',
-  './sonopelvis_phone_probe.html',
   './models/body_shell_manifest.json',
   './models/body_shell.glb',
   './models/neck_bp_v1_manifest.json',
   './models/neck_bp_v1.glb',
+  './models/thorax_abd_v1_manifest.json',
+  './models/thorax_abd_v1.glb',
+  './models/spine_pain_v1_manifest.json',
+  './models/spine_pain_v1.glb',
   './models/hip_v2_manifest.json',
   './models/hip_v2.glb',
-  './mediapipe/vision_wasm_internal.js',
-  './mediapipe/vision_wasm_internal.wasm',
-  './mediapipe/pose_landmarker_full.task',
+  './models/lower_limb_v1_manifest.json',
+  './models/lower_limb_v1.glb',
 ];
 
 self.addEventListener('install', (event) => {
@@ -31,42 +33,40 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-first for HTML/JS/CSS/JSON app-shell so new releases load immediately offline-ready;
+// cache-first for static 3D GLB binaries.
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  const p = url.pathname;
+  const isGlb = p.endsWith('.glb');
 
-  const isAppShell =
-    req.mode === 'navigate' ||
-    url.pathname.endsWith('/') ||
-    /\.(html|js|css|json)$/i.test(url.pathname);
-
-  if (isAppShell) {
+  if (isGlb) {
     event.respondWith(
-      fetch(req)
-        .then((resp) => {
+      caches.match(event.request).then((hit) => {
+        if (hit) return hit;
+        return fetch(event.request).then((resp) => {
           if (resp && resp.ok && resp.type === 'basic') {
             const copy = resp.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
           return resp;
-        })
-        .catch(() => caches.match(req))
+        });
+      })
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const net = fetch(req).then((resp) => {
+    fetch(event.request)
+      .then((resp) => {
         if (resp && resp.ok && resp.type === 'basic') {
           const copy = resp.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return resp;
-      }).catch(() => cached);
-      return cached || net;
-    })
+      })
+      .catch(() => caches.match(event.request))
   );
 });
