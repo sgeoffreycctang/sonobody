@@ -14,14 +14,18 @@ Authors & upgrades (100% watertight, zero open-end phantom projections):
 """
 import json
 import os
+import sys
 import numpy as np
 import trimesh
 from scipy import ndimage
 from skimage import measure
 import fast_simplification
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PIPE_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(PIPE_DIR)
 CACHE = os.path.join(ROOT, '.cache')
+sys.path.insert(0, PIPE_DIR)
+from process_neck_bp import clean_manifold_components, simplify_cap_watertight  # noqa: E402
 
 raw = np.load(os.path.join(CACHE, 'neck_bp_raw.npz'))
 meta = json.load(open(os.path.join(CACHE, 'neck_bp_raw.json')))
@@ -31,38 +35,25 @@ def get_mesh(sid):
     return trimesh.Trimesh(raw[f'{sid}__V'].astype(np.float64), raw[f'{sid}__F'], process=True, validate=False)
 
 
-def simplify_watertight(m, target_tris):
-    """Decimate while guaranteeing a closed watertight mesh with positive outward volume."""
-    trimesh.repair.fill_holes(m)
-    trimesh.repair.fix_normals(m)
-    if m.is_watertight and m.volume < 0:
-        m.invert()
-    if len(m.faces) <= target_tris and m.is_watertight:
-        return m
-    red0 = float(np.clip(1.0 - float(target_tris) / max(len(m.faces), 1), 0.0, 0.95))
-    best = m
-    for scale in (1.0, 0.75, 0.5, 0.25, 0.0):
-        if scale > 0.0 and red0 * scale > 0.03:
-            vs, fs = fast_simplification.simplify(
-                np.asarray(m.vertices, np.float32),
-                np.asarray(m.faces, np.int32),
-                float(red0 * scale),
-            )
-            cand = trimesh.Trimesh(vs, fs, process=True)
-        else:
-            cand = m.copy()
-        trimesh.repair.fill_holes(cand)
-        trimesh.repair.fix_normals(cand)
-        if cand.volume < 0:
-            cand.invert()
-        if cand.is_watertight:
-            return cand
-        best = cand
-    return best
+def simplify_watertight(m, target_tris, sid='', cat='muscle'):
+    """Decimate while guaranteeing a strictly manifold single/clean watertight mesh."""
+    V, F = simplify_cap_watertight(
+        np.asarray(m.vertices, np.float64),
+        np.asarray(m.faces, np.int64),
+        target_tris,
+        require_wt=True,
+        cat=cat,
+        allow_remesh=True,
+        sid=sid,
+    )
+    out = trimesh.Trimesh(V, F, process=False)
+    if out.volume < 0:
+        out.faces = out.faces[:, ::-1].copy()
+    return out
 
 
-def mask_to_watertight_mesh(mask, origin, h, sigma=0.95, taubin_iters=8, target_tris=6000):
-    """Extract a guaranteed-watertight smoothed surface from a 3D boolean voxel mask using zero-padding."""
+def mask_to_watertight_mesh(mask, origin, h, sigma=0.95, taubin_iters=8, target_tris=6000, sid='', cat='muscle'):
+    """Extract a guaranteed strictly manifold surface from a 3D boolean voxel mask using zero-padding."""
     pad = 3
     mpad = np.pad(mask.astype(np.float32), pad, mode='constant', constant_values=0.0)
     fld = ndimage.gaussian_filter(mpad, sigma=sigma)
@@ -73,9 +64,10 @@ def mask_to_watertight_mesh(mask, origin, h, sigma=0.95, taubin_iters=8, target_
     trimesh.repair.fix_normals(m)
     if m.volume < 0:
         m.invert()
+    m = clean_manifold_components(m, keep_multi=False)
     if taubin_iters > 0:
-        trimesh.smoothing.filter_taubin(m, lamb=0.48, nu=-0.51, iterations=taubin_iters)
-    return simplify_watertight(m, target_tris)
+        trimesh.smoothing.filter_taubin(m, lamb=0.48, nu=-0.51, iterations=min(taubin_iters, 5))
+    return simplify_watertight(m, target_tris, sid=sid, cat=cat)
 
 
 def snap_outside(pts, mesh_obj, clearance):
@@ -230,7 +222,11 @@ for sid_l, lbl_l, ml in [
     for kz in range(sh_l[2]):
         g_l[:, :, kz] = ndimage.binary_fill_holes(g_l[:, :, kz])
     g_l = ndimage.binary_fill_holes(g_l)
-    m_closed = mask_to_watertight_mesh(g_l, lo_l, h_lung, sigma=1.0, taubin_iters=8, target_tris=7000)
+    lab_l, ncc_l = ndimage.label(g_l)
+    if ncc_l > 1:
+        sz_l = ndimage.sum(g_l, lab_l, range(1, ncc_l + 1))
+        g_l = lab_l == (1 + int(np.argmax(sz_l)))
+    m_closed = mask_to_watertight_mesh(g_l, lo_l, h_lung, sigma=1.0, taubin_iters=5, target_tris=4500, sid=sid_l, cat='lung')
     add_mesh(sid_l, lbl_l, 'lung', np.asarray(m_closed.vertices), np.asarray(m_closed.faces))
 
 lung_sup_wt = trimesh.Trimesh(OUT['lung_sup__V'], OUT['lung_sup__F'], process=False)
@@ -240,18 +236,20 @@ lv = lung_all.vertices
 pad_pl = 0.008
 lo_pl = np.array([max(-0.145, lv[:, 0].min() - pad_pl), lv[:, 1].min() - pad_pl, 1.245])
 hi_pl = np.array([min(0.025, lv[:, 0].max() + pad_pl), lv[:, 1].max() + pad_pl, min(1.430, lv[:, 2].max() + 0.004)])
-h_pl = 0.0013
+h_pl = 0.0014
 sh_pl = tuple(np.ceil((hi_pl - lo_pl) / h_pl).astype(int) + 1)
 occ_pl = rasterize_surface(lung_all, lo_pl, sh_pl, h_pl, 220000)
 occ_pl = ndimage.binary_dilation(occ_pl, iterations=1)
 for kz in range(sh_pl[2]):
     occ_pl[:, :, kz] = ndimage.binary_fill_holes(occ_pl[:, :, kz])
 occ_pl = ndimage.binary_fill_holes(occ_pl)
-# Shell around outer upper/apical aspect of lung (padded on all 6 sides so marching cubes is 100% watertight!)
-shell_pl = ndimage.binary_dilation(occ_pl, iterations=2) & ~occ_pl
-# Trim deep mediastinal/diaphragmatic bottom below z = 1.255 cleanly inside the grid so padding closes it!
+shell_pl = ndimage.binary_dilation(occ_pl, iterations=1) & ~occ_pl
 shell_pl[:, :, :4] = False
-mp = mask_to_watertight_mesh(shell_pl, lo_pl, h_pl, sigma=0.85, taubin_iters=6, target_tris=6500)
+lab_p, ncc_p = ndimage.label(shell_pl)
+if ncc_p > 1:
+    sz_p = ndimage.sum(shell_pl, lab_p, range(1, ncc_p + 1))
+    shell_pl = lab_p == (1 + int(np.argmax(sz_p)))
+mp = mask_to_watertight_mesh(shell_pl, lo_pl, h_pl, sigma=0.85, taubin_iters=4, target_tris=4500, sid='parietal_pleura', cat='pleura')
 add_mesh('parietal_pleura', 'Parietal pleura (cervical/apical)', 'pleura', np.asarray(mp.vertices), np.asarray(mp.faces))
 
 # ---------------------------------------------------------------------------
@@ -286,7 +284,7 @@ for kz in range(sh_tr[2]):
 # Zero top and bottom 2 slices inside grid so padding caps ends cleanly
 g_tr_solid[:, :, :2] = False
 g_tr_solid[:, :, -2:] = False
-m_tr = mask_to_watertight_mesh(g_tr_solid, lo_tr, h_tr, sigma=1.05, taubin_iters=10, target_tris=5500)
+m_tr = mask_to_watertight_mesh(g_tr_solid, lo_tr, h_tr, sigma=1.05, taubin_iters=5, target_tris=4500, sid='trachea', cat='airway')
 add_mesh('trachea', 'Trachea', 'airway', np.asarray(m_tr.vertices), np.asarray(m_tr.faces))
 
 # ---------------------------------------------------------------------------
@@ -346,7 +344,7 @@ lab_th, n_th = ndimage.label(g_th)
 if n_th > 1:
     sizes = ndimage.sum(g_th, lab_th, range(1, n_th + 1))
     g_th = lab_th == (1 + int(np.argmax(sizes)))
-m_th = mask_to_watertight_mesh(g_th, lo_th, h_th, sigma=1.0, taubin_iters=10, target_tris=7500)
+m_th = mask_to_watertight_mesh(g_th, lo_th, h_th, sigma=1.0, taubin_iters=5, target_tris=5500, sid='thyroid_gland', cat='gland')
 add_mesh('thyroid_gland', 'Thyroid gland', 'gland', np.asarray(m_th.vertices), np.asarray(m_th.faces))
 
 # ---------------------------------------------------------------------------
@@ -444,30 +442,33 @@ def interscalene_point(z_val, extra_x=0.0, extra_y=0.0):
 st_top = sup_tr.vertices[np.argmax(sup_tr.vertices[:, 2])]
 mt_top = mid_tr.vertices[np.argmax(mid_tr.vertices[:, 2])]
 
-# At C6 transverse-oblique scan level (z ~ 1.456..1.466), C5 (superficial), C6 (middle), and C7 (deep)
-# align vertically ("traffic-light" sign) inside the interscalene groove before coalescing into trunks
+# At C6 transverse-oblique scan level (z ~ 1.458..1.463), C5 (superficial), C6 (middle), and C7 (deep)
+# align compactly within ~8 mm inside the fat interscalene groove between anterior & middle scalene
 p_c5 = [
-    [-0.023, 0.010, 1.488],
-    interscalene_point(1.472, extra_x=-0.0025, extra_y=-0.0020),
-    interscalene_point(1.458, extra_x=-0.0045, extra_y=-0.0025),
-    st_top + np.array([-0.0025, -0.001, 0.001]),
+    [-0.0230, 0.0090, 1.4880],
+    [-0.0315, 0.0040, 1.4720],
+    [-0.0388, 0.0010, 1.4610],
+    [-0.0470, 0.0055, 1.4580],
+    st_top + np.array([-0.0025, -0.0010, 0.0010]),
 ]
 p_c6 = [
-    [-0.024, 0.013, 1.473],
-    interscalene_point(1.464, extra_x=-0.0025, extra_y=0.0012),
-    interscalene_point(1.450, extra_x=-0.0048, extra_y=0.0015),
+    [-0.0240, 0.0120, 1.4740],
+    [-0.0305, 0.0070, 1.4670],
+    [-0.0363, 0.0032, 1.4600],
+    [-0.0455, 0.0085, 1.4565],
     st_top + np.array([-0.0035, 0.0015, -0.0025]),
 ]
 p_c7 = [
-    [-0.025, 0.017, 1.461],
-    interscalene_point(1.455, extra_x=-0.0020, extra_y=0.0052),
-    interscalene_point(1.440, extra_x=-0.0052, extra_y=0.0048),
-    mt_top + np.array([-0.002, 0.0, 0.001]),
+    [-0.0250, 0.0150, 1.4640],
+    [-0.0290, 0.0100, 1.4620],
+    [-0.0334, 0.0060, 1.4588],
+    [-0.0440, 0.0135, 1.4525],
+    mt_top + np.array([-0.0020, 0.0000, 0.0010]),
 ]
 for sid, lbl, pts, rx, ry in [
-    ('bp_c5', 'C5 nerve root', p_c5, 0.0021, 0.0018),
-    ('bp_c6', 'C6 nerve root', p_c6, 0.0023, 0.0019),
-    ('bp_c7', 'C7 nerve root', p_c7, 0.0023, 0.0020),
+    ('bp_c5', 'C5 nerve root', p_c5, 0.00145, 0.00128),
+    ('bp_c6', 'C6 nerve root', p_c6, 0.00150, 0.00135),
+    ('bp_c7', 'C7 nerve root', p_c7, 0.00150, 0.00135),
 ]:
     v, f = elliptical_tube(pts, rx, ry, seg=18)
     add_mesh(sid, lbl, 'nerve', v, f)
@@ -557,7 +558,7 @@ pv_V = np.array(pv_V, dtype=np.float64)
 pv_V[:, :, 1] = ndimage.gaussian_filter(pv_V[:, :, 1], sigma=0.9)
 nr, nc = pv_V.shape[0], pv_V.shape[1]
 top_v = pv_V.reshape(-1, 3)
-bot_v = top_v + np.array([0.0, 0.00065, 0.0])
+bot_v = top_v + np.array([0.0, 0.00050, 0.0])
 all_v = np.vstack([top_v, bot_v])
 off = nr * nc
 pf_F = []

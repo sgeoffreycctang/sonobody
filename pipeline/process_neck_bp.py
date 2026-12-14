@@ -1,5 +1,6 @@
 """Stage 2 (venv python): process Neck / BP / Shoulder meshes -> .cache/neck_bp_v1_raw.glb + public/models/neck_bp_v1_manifest.json."""
 import json
+import math
 import os
 import sys
 import numpy as np
@@ -8,6 +9,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 from skimage import measure
 import fast_simplification
+import manifold3d
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, '.cache')
@@ -57,6 +59,34 @@ def to_three(V):
     return np.stack([p[:, 0], p[:, 2], -p[:, 1]], axis=1)
 
 
+MULTI_COMPONENT_SIDS = {
+    'cauda_equina', 'bp_roots', 'vagus_n', 'accessory_n', 'suprascap_n',
+    'lat_pec_n', 'intercostal_n', 'int_intercostal', 'ext_intercostal',
+    'inner_intercostal', 'clavipect_fascia', 'saphenous_n',
+}
+
+
+def keep_multi_for(sid, cat=''):
+    return sid in MULTI_COMPONENT_SIDS or cat == 'node' or sid.startswith('ln_') or sid.startswith('disc_')
+
+
+def mesh_topology_stats(m, count_comps=True):
+    if len(m.faces) < 4:
+        return (len(m.faces), 0, 0, 0.0)
+    e = np.sort(m.edges, axis=1)
+    views = np.ascontiguousarray(e).view(np.dtype((np.void, e.dtype.itemsize * 2)))
+    _, c = np.unique(views, return_counts=True)
+    open_e = int((c == 1).sum())
+    nonman_e = int((c > 2).sum())
+    comps = len(m.split(only_watertight=False)) if count_comps else 1
+    return (open_e, nonman_e, comps, float(m.volume))
+
+
+def is_strictly_manifold_watertight(m):
+    op, nm, _, vol = mesh_topology_stats(m, count_comps=False)
+    return len(m.faces) >= 4 and op == 0 and nm == 0 and vol > 0
+
+
 def repair_mesh(m):
     trimesh.repair.fill_holes(m)
     trimesh.repair.fix_normals(m)
@@ -65,27 +95,117 @@ def repair_mesh(m):
     return m
 
 
-def sdf_watertight_shell_or_solid(V, F, cat, target_tris, coarse_div=None, thin_shell=False):
-    """Convert non-watertight or single-layer sheet meshes into 100% watertight self-intersection-free solids."""
-    m0 = trimesh.Trimesh(V.astype(np.float64), F, process=False)
+def clean_manifold_components(m, keep_multi=False):
+    parts = [c for c in m.split(only_watertight=False) if len(c.faces) >= 12]
+    if not parts:
+        return m
+    good = []
+    for c in parts:
+        c2 = trimesh.Trimesh(np.asarray(c.vertices, np.float64), np.asarray(c.faces, np.int64), process=False, validate=False)
+        op, nm, _, vol = mesh_topology_stats(c2, count_comps=False)
+        if op > 0:
+            c2p = trimesh.Trimesh(np.asarray(c.vertices, np.float64), np.asarray(c.faces, np.int64), process=True, validate=False)
+            op2, nm2, _, vol2 = mesh_topology_stats(c2p, count_comps=False)
+            if op2 == 0 and nm2 == 0:
+                c2, op, nm, vol = c2p, op2, nm2, vol2
+        if op == 0 and nm == 0 and abs(vol) > 1e-11:
+            if vol < 0:
+                c2.faces = c2.faces[:, ::-1].copy()
+            good.append(c2)
+    if not good:
+        parts.sort(key=lambda x: len(x.faces), reverse=True)
+        return parts[0]
+    good.sort(key=lambda x: x.volume, reverse=True)
+    max_vol = good[0].volume
+    if not keep_multi:
+        keep = [good[0]]
+    else:
+        keep = [c for c in good if c.volume > 0.005 * max_vol]
+    if not keep:
+        keep = [good[0]]
+    if len(keep) == 1:
+        return keep[0]
+    mfs = []
+    for c in keep:
+        mm = manifold3d.Manifold(manifold3d.Mesh(np.asarray(c.vertices, np.float32), np.asarray(c.faces, np.uint32)))
+        if mm.status() == manifold3d.Error.NoError and mm.num_tri() >= 4:
+            mfs.append(mm)
+    if not mfs:
+        return keep[0]
+    try:
+        comb = mfs[0] if len(mfs) == 1 else manifold3d.Manifold.batch_boolean(mfs, manifold3d.OpType.Add)
+        if comb.status() != manifold3d.Error.NoError or comb.num_tri() < 4:
+            return keep[0]
+        om = comb.to_mesh()
+        res = trimesh.Trimesh(om.vert_properties[:, :3], om.tri_verts, process=False)
+        if res.volume < 0:
+            res.faces = res.faces[:, ::-1].copy()
+        if is_strictly_manifold_watertight(res):
+            return res
+    except Exception:
+        pass
+    return keep[0]
+
+
+def manifold_simplify(m, target_tris, keep_multi=False):
+    mm = manifold3d.Manifold(manifold3d.Mesh(np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32)))
+    if mm.status() != manifold3d.Error.NoError:
+        return None
+    if mm.num_tri() <= target_tris:
+        return m
+    orig_vol = abs(float(m.volume))
+    span = float(np.max(m.extents)) if len(m.vertices) else 0.1
+    tols = [1e-4, 3e-4, 7e-4, 1.5e-3, 3e-3, 6e-3, 1.2e-2, 2.5e-2]
+    max_tol = max(0.004, span * 0.22)
+    floor_tris = max(48, min(mm.num_tri() // 4, target_tris // 3))
+    best_res = None
+    best_tris = mm.num_tri()
+    for tol in tols:
+        if tol > max_tol:
+            break
+        cand = mm.simplify(tol)
+        nt = cand.num_tri()
+        if nt < floor_tris or nt >= best_tris:
+            continue
+        om = cand.to_mesh()
+        res = trimesh.Trimesh(om.vert_properties[:, :3], om.tri_verts, process=False)
+        res = clean_manifold_components(res, keep_multi=keep_multi)
+        if is_strictly_manifold_watertight(res) and abs(float(res.volume)) >= 0.45 * orig_vol and len(res.faces) < best_tris:
+            best_res = res
+            best_tris = len(res.faces)
+            if best_tris <= int(target_tris * 1.1):
+                break
+    return best_res
+
+
+def sdf_watertight_shell_or_solid(V, F, cat, target_tris, coarse_div=None, thin_shell=False, sid=''):
+    """Convert non-watertight or single-layer sheet meshes into 100% strictly manifold watertight solids."""
+    m0 = trimesh.Trimesh(V.astype(np.float64), F, process=True)
     span = float(np.max(V.max(0) - V.min(0)))
+    keep_m = keep_multi_for(sid, cat)
     if cat in ('fascia', 'pleura', 'capsule'):
         if thin_shell:
-            h = float(np.clip(span / 185.0, 0.00085, 0.00125))
+            h = float(np.clip(span / 95.0, 0.0013, 0.0021))
         else:
             div = coarse_div or 95.0
-            h = float(np.clip(span / div, 0.0014, 0.0028))
+            h = float(np.clip(span / div, 0.0012, 0.0024))
     elif cat in ('nerve', 'artery', 'vein', 'cartilage', 'node'):
-        div = coarse_div or 190.0
-        h = float(np.clip(span / div, 0.0006, 0.0012))
-    else:
         div = coarse_div or 160.0
-        h = float(np.clip(span / div, 0.0009, 0.0020))
+        h = float(np.clip(span / div, 0.00065, 0.0014))
+    else:
+        div = coarse_div or 95.0
+        h = float(np.clip(span / div, 0.0011, 0.0032))
 
     lo = V.min(0) - 3 * h
     hi = V.max(0) + 3 * h
-    shape = tuple(np.ceil((hi - lo) / h).astype(int) + 1)
-    n_samp = int(min(9e5, max(2.5e4, m0.area / (0.40 * h) ** 2)))
+    shape = np.ceil((hi - lo) / h).astype(int) + 1
+    while np.prod(shape) > 12_000_000:
+        h *= 1.12
+        lo = V.min(0) - 3 * h
+        hi = V.max(0) + 3 * h
+        shape = np.ceil((hi - lo) / h).astype(int) + 1
+    shape = tuple(shape)
+    n_samp = int(min(6e5, max(2.5e4, m0.area / (0.42 * h) ** 2)))
     pts, _ = trimesh.sample.sample_surface(m0, n_samp, seed=2)
     pts = np.vstack([pts, V])
     ijk = np.floor((pts - lo) / h).astype(int)
@@ -94,17 +214,15 @@ def sdf_watertight_shell_or_solid(V, F, cat, target_tris, coarse_div=None, thin_
     g[tuple(ijk[ok].T)] = True
 
     if cat in ('fascia', 'pleura'):
-        # Clean non-self-intersecting thin sheet
         edt = ndimage.distance_transform_edt(~g) * h
         pad_edt = np.pad(edt, 2, mode='constant', constant_values=1.0)
-        half_t = max(0.00050 if thin_shell else 0.00075, (0.58 if thin_shell else 0.68) * h)
+        half_t = max(0.00052 if thin_shell else 0.00065, (0.58 if thin_shell else 0.62) * h)
         verts, faces, _, _ = measure.marching_cubes(pad_edt, level=half_t, spacing=(h, h, h))
         verts = verts - 2 * h + lo + 0.5 * h
         ms = trimesh.Trimesh(verts, faces, process=True)
     else:
         g_c = ndimage.binary_closing(g, iterations=1)
         g_f = ndimage.binary_fill_holes(g_c)
-        # Per-slice hole fill for open-ended cropped tubes/bones/muscles
         for axis in (2, 0, 1):
             if g_f.sum() > g.sum() * 1.15:
                 break
@@ -116,6 +234,11 @@ def sdf_watertight_shell_or_solid(V, F, cat, target_tris, coarse_div=None, thin_
                 else:
                     g_f[:, k, :] = ndimage.binary_fill_holes(g_c[:, k, :])
         g_f = ndimage.binary_fill_holes(g_f) | g
+        if not keep_m:
+            lab, ncc = ndimage.label(g_f)
+            if ncc > 1:
+                sz = ndimage.sum(g_f, lab, range(1, ncc + 1))
+                g_f = lab == (1 + int(np.argmax(sz)))
         mpad = np.pad(g_f.astype(np.float32), 2, mode='constant', constant_values=0.0)
         fld = ndimage.gaussian_filter(mpad, sigma=0.85)
         verts, faces, _, _ = measure.marching_cubes(fld, level=0.45, spacing=(h, h, h))
@@ -123,8 +246,12 @@ def sdf_watertight_shell_or_solid(V, F, cat, target_tris, coarse_div=None, thin_
         ms = trimesh.Trimesh(verts, faces, process=True)
 
     repair_mesh(ms)
-    trimesh.smoothing.filter_taubin(ms, lamb=0.45, nu=-0.48, iterations=5)
-    return simplify_cap_watertight(np.asarray(ms.vertices, np.float64), np.asarray(ms.faces, np.int64), target_tris, cat=cat, allow_remesh=False)
+    ms = clean_manifold_components(ms, keep_multi=keep_m)
+    trimesh.smoothing.filter_taubin(ms, lamb=0.45, nu=-0.48, iterations=3)
+    return simplify_cap_watertight(
+        np.asarray(ms.vertices, np.float64), np.asarray(ms.faces, np.int64),
+        target_tris, cat=cat, allow_remesh=False, sid=sid,
+    )
 
 
 def crop_roi(V, F, watertight):
@@ -159,78 +286,94 @@ def crop_roi(V, F, watertight):
 
 
 def has_zero_open_boundaries(m):
-    if len(m.faces) < 4:
-        return False
-    if m.is_watertight:
-        return True
-    e = np.sort(m.edges, axis=1)
-    views = np.ascontiguousarray(e).view(np.dtype((np.void, e.dtype.itemsize * 2)))
-    _, counts = np.unique(views, return_counts=True)
-    return int((counts == 1).sum()) == 0
+    return is_strictly_manifold_watertight(m)
 
 
-def simplify_cap_watertight(V, F, max_tris, require_wt=True, cat='muscle', allow_remesh=True):
+def simplify_cap_watertight(V, F, max_tris, require_wt=True, cat='muscle', allow_remesh=True, sid=''):
+    keep_m = keep_multi_for(sid, cat)
     m0 = trimesh.Trimesh(V.astype(np.float64), F.astype(np.int64), process=True, validate=False)
-    if require_wt:
-        repair_mesh(m0)
-    if len(m0.faces) <= max_tris and (not require_wt or has_zero_open_boundaries(m0)):
-        return np.asarray(m0.vertices, np.float64), np.asarray(m0.faces, np.int64)
-    red0 = float(np.clip(1.0 - float(max_tris) / max(len(m0.faces), 1), 0.0, 0.96))
-    if not require_wt or not has_zero_open_boundaries(m0):
-        Vs, Fs = fast_simplification.simplify(
-            np.asarray(m0.vertices, np.float32),
-            np.asarray(m0.faces, np.int32),
-            red0,
-        )
+    if not require_wt:
+        if len(m0.faces) <= max_tris:
+            return np.asarray(m0.vertices, np.float64), np.asarray(m0.faces, np.int64)
+        red0 = float(np.clip(1.0 - float(max_tris) / max(len(m0.faces), 1), 0.0, 0.96))
+        Vs, Fs = fast_simplification.simplify(np.asarray(m0.vertices, np.float32), np.asarray(m0.faces, np.int32), red0)
         ms = trimesh.Trimesh(Vs, Fs, process=True, validate=False)
         return np.asarray(ms.vertices, np.float64), np.asarray(ms.faces, np.int64)
 
-    # Multi-pass progressive watertight simplification (prevents single-jump collapses on thin shells/scapula)
-    cur = m0
-    for _pass in range(5):
-        if len(cur.faces) <= max_tris * 1.12:
-            break
-        want = float(np.clip(1.0 - float(max_tris) / max(len(cur.faces), 1), 0.0, 0.65))
-        if want < 0.04:
-            break
-        advanced = False
-        for step_red in (want, want * 0.72, want * 0.45):
-            if step_red < 0.04:
-                continue
-            Vs, Fs = fast_simplification.simplify(
-                np.asarray(cur.vertices, np.float32),
-                np.asarray(cur.faces, np.int32),
-                float(step_red),
+    repair_mesh(m0)
+    m0 = clean_manifold_components(m0, keep_multi=keep_m)
+    if len(m0.faces) <= max_tris and is_strictly_manifold_watertight(m0):
+        return np.asarray(m0.vertices, np.float64), np.asarray(m0.faces, np.int64)
+
+    if not is_strictly_manifold_watertight(m0):
+        if allow_remesh:
+            return sdf_watertight_shell_or_solid(
+                np.asarray(m0.vertices, np.float64), np.asarray(m0.faces, np.int64),
+                cat, max_tris, thin_shell=(cat == 'fascia'), sid=sid,
             )
-            cand = trimesh.Trimesh(Vs, Fs, process=True, validate=False)
-            repair_mesh(cand)
-            if cand.is_watertight and len(cand.faces) < len(cur.faces):
-                cur = cand
-                advanced = True
+        return np.asarray(m0.vertices, np.float64), np.asarray(m0.faces, np.int64)
+
+    cur = m0
+    orig_vol = abs(float(cur.volume))
+    orig_comps = mesh_topology_stats(cur)[2]
+    min_tris = max(48, min(len(cur.faces) // 4, max_tris // 6))
+
+    # 1. For heavy meshes (>25k tris), run manifold3d simplification first to drop rapidly & stay manifold
+    if len(cur.faces) > 25000:
+        ms = manifold_simplify(cur, max_tris, keep_multi=keep_m)
+        if ms is not None and is_strictly_manifold_watertight(ms) and len(ms.faces) >= min_tris and abs(float(ms.volume)) >= 0.45 * orig_vol and len(ms.faces) < len(cur.faces):
+            cur = ms
+
+    # 2. Try trimesh QEM directly if it stays single-component / clean manifold & preserves volume
+    try:
+        for _ in range(4):
+            if len(cur.faces) <= int(max_tris * 1.15):
                 break
-        if not advanced:
-            break
+            step_tgt = max(max_tris, len(cur.faces) // 2)
+            cand = cur.simplify_quadric_decimation(face_count=step_tgt)
+            cand = clean_manifold_components(cand, keep_multi=keep_m)
+            op, nm, cc, vol = mesh_topology_stats(cand, count_comps=not keep_m)
+            if op == 0 and nm == 0 and vol >= 0.45 * orig_vol and len(cand.faces) >= min_tris and (keep_m or cc <= max(1, orig_comps)) and len(cand.faces) < len(cur.faces):
+                cur = cand
+            else:
+                break
+    except Exception:
+        pass
 
-    # If still > 2x budget (e.g. large thin fascia/pleura shells or scapula), accept hole-free closed QEM decimation
-    if len(cur.faces) > max_tris * 2.0:
-        want_closed = float(np.clip(1.0 - float(max_tris * 1.35) / max(len(cur.faces), 1), 0.0, 0.92))
-        Vs, Fs = fast_simplification.simplify(
-            np.asarray(cur.vertices, np.float32),
-            np.asarray(cur.faces, np.int32),
-            want_closed,
-        )
-        cand = trimesh.Trimesh(Vs, Fs, process=True, validate=False)
-        repair_mesh(cand)
-        if has_zero_open_boundaries(cand):
-            cur = cand
+    # 3. If still over budget, try manifold3d simplification again
+    if len(cur.faces) > int(max_tris * 1.25):
+        ms = manifold_simplify(cur, max_tris, keep_multi=keep_m)
+        if ms is not None and is_strictly_manifold_watertight(ms) and len(ms.faces) >= min_tris and abs(float(ms.volume)) >= 0.45 * orig_vol and len(ms.faces) < len(cur.faces):
+            cur = ms
 
-    if allow_remesh and len(cur.faces) > max_tris * 3.2:
+    # 4. Progressive fast_simplification loop strictly gated by is_strictly_manifold_watertight & volume
+    if len(cur.faces) > int(max_tris * 1.25):
+        for _pass in range(5):
+            if len(cur.faces) <= int(max_tris * 1.15):
+                break
+            want = float(np.clip(1.0 - float(max_tris) / max(len(cur.faces), 1), 0.0, 0.60))
+            if want < 0.04:
+                break
+            advanced = False
+            for step_red in (want, want * 0.65, want * 0.35):
+                if step_red < 0.04:
+                    continue
+                Vs, Fs = fast_simplification.simplify(np.asarray(cur.vertices, np.float32), np.asarray(cur.faces, np.int32), float(step_red))
+                cand = trimesh.Trimesh(Vs, Fs, process=True, validate=False)
+                cand = clean_manifold_components(cand, keep_multi=keep_m)
+                if is_strictly_manifold_watertight(cand) and abs(float(cand.volume)) >= 0.45 * orig_vol and len(cand.faces) >= min_tris and len(cand.faces) < len(cur.faces):
+                    cur = cand
+                    advanced = True
+                    break
+            if not advanced:
+                break
+
+    # 5. If still much heavier than budget, coarse SDF remesh + clean
+    if allow_remesh and len(cur.faces) > int(max_tris * 2.5):
         return sdf_watertight_shell_or_solid(
-            np.asarray(cur.vertices, np.float64),
-            np.asarray(cur.faces, np.int64),
-            cat,
-            max_tris,
-            coarse_div=75.0 if cat in ('fascia', 'pleura') else 115.0,
+            np.asarray(cur.vertices, np.float64), np.asarray(cur.faces, np.int64),
+            cat, max_tris, coarse_div=70.0 if cat in ('fascia', 'pleura') else 85.0,
+            thin_shell=(cat == 'fascia'), sid=sid,
         )
     return np.asarray(cur.vertices, np.float64), np.asarray(cur.faces, np.int64)
 
@@ -287,17 +430,17 @@ def main():
             if Vc is None or len(Fc) == 0:
                 print('   cropped away', sid)
                 continue
-            V2, F2 = sdf_watertight_shell_or_solid(Vc, Fc, 'fascia', max_t, thin_shell=True)
+            V2, F2 = sdf_watertight_shell_or_solid(Vc, Fc, 'fascia', max_t, thin_shell=True, sid=sid)
         else:
             V2, F2 = crop_roi(V_orig, F_orig, watertight)
             if V2 is None or len(F2) == 0:
                 print('   cropped away', sid)
                 continue
-            V2, F2 = simplify_cap_watertight(V2, F2, max_t, require_wt=watertight, cat=cat)
+            V2, F2 = simplify_cap_watertight(V2, F2, max_t, require_wt=watertight, cat=cat, sid=sid)
             if watertight:
                 mc = trimesh.Trimesh(V2, F2, process=False)
-                if not has_zero_open_boundaries(mc):
-                    V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t)
+                if not is_strictly_manifold_watertight(mc):
+                    V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, sid=sid)
 
         if len(F2) == 0:
             continue
@@ -305,9 +448,11 @@ def main():
         mc_check = trimesh.Trimesh(V2, F2, process=False)
         if watertight and mc_check.is_watertight and mc_check.volume < 0:
             F2 = F2[:, ::-1].copy()
-        if watertight and not has_zero_open_boundaries(mc_check):
+            mc_check = trimesh.Trimesh(V2, F2, process=False)
+        if watertight and not is_strictly_manifold_watertight(mc_check):
             non_wt_count += 1
-            print(f'   WARN non-watertight: {sid} ({cat})')
+            op, nm, cc, vol = mesh_topology_stats(mc_check)
+            print(f'   WARN non-manifold/non-wt: {sid} ({cat}) open={op} nonman={nm} comps={cc} vol={vol:.2e}')
 
         n = len(V2)
         attrs = {}

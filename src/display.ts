@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { NOISE_GLSL, type USSim } from './usSim';
+import { HASH_GLSL, NOISE_GLSL, type USSim } from './usSim';
 
 /**
  * Display stage: scan conversion of the simulated envelope (SONO), cached co-registered
- * ANATOMY illustration generated from the same tissue map + fibre field, OVERLAY and SPLIT.
+ * ANATOMY illustration generated from the same tissue map + fibre field, OVERLAY, SPLIT,
+ * and diagnostic debug visualizations (impedance, attenuation, reflectivity, labels).
  */
 export const MODES = { SONO: 0, ANATOMY: 1, OVERLAY: 2, SPLIT: 3 } as const;
 
@@ -12,22 +13,12 @@ precision highp float;
 in vec3 position; out vec2 vUv;
 void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-const DISPLAY_HASH_GLSL = /* glsl */ `
-uvec3 pcg3d(uvec3 v){
-  v = v * 1664525u + 1013904223u;
-  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-  v ^= v >> 16u;
-  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-  return v;
-}
-vec3 hash3(vec3 p){ ivec3 i = ivec3(floor(p)) + ivec3(1 << 20); return vec3(pcg3d(uvec3(i))) * (1.0 / 4294967295.0); }
-`;
-
 const ANAT_FS = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
 uniform vec3 uO, uL, uD;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth;
 uniform sampler2D tInfo, tFib, tTissue;
+uniform vec4 uLM;
 uniform vec4 uAnatRect; // uMin, uMax, vTop, vBot
 ` + NOISE_GLSL + /* glsl */ `
 in vec2 vUv;
@@ -52,7 +43,8 @@ void main(){
 
   vec4 info = texture(tInfo, b.xy);
   float id = info.x; float tendon = info.y; float model = info.w;
-  vec3 f = normalize(texture(tFib, b.xy).xyz + 1e-6);
+  vec2 uvLM = clamp((uv - uLM.xz) / max(uLM.yw - uLM.xz, vec2(1e-5)), 0.0, 1.0);
+  vec3 f = normalize(texture(tFib, uvLM).xyz + 1e-6);
   vec3 pmm = (uO + uv.x * uL + uv.y * uD) * 1000.0;
   vec4 t0 = trow(id, 0), t2 = trow(id, 2), t3 = trow(id, 3);
   vec3 base = t2.rgb;
@@ -111,13 +103,14 @@ precision highp float; precision highp int; precision highp sampler2D;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth, uFreq;
 uniform float uInjOn, uNeedleOn;
 uniform vec2 uInjC, uInjR, uNeedleA, uNeedleB;
-uniform sampler2D tEnv, tInfo, tAnat;
+uniform sampler2D tEnv, tInfo, tAnat, tSmooth0, tShadow, tScat0;
+uniform vec4 uLM;
 uniform vec4 uAnatRect; // uMin, uMax, vTop, vBot
 uniform vec4 uView;     // viewport w, h (px), pxPerM, top padding px
 uniform float uVTop;    // plane v at top of image (m)
-uniform int uMode;
-uniform float uSplit, uGain, uDR, uTGC, uSeed, uAlphaOut;
-` + DISPLAY_HASH_GLSL + /* glsl */ `
+uniform int uMode, uDebugMode;
+uniform float uSplit, uGain, uDR, uSeed, uAlphaOut;
+` + HASH_GLSL + /* glsl */ `
 in vec2 vUv;
 out vec4 fragColor;
 
@@ -145,13 +138,36 @@ float idAtPx(vec2 px){
 float sonoAt(vec3 b, vec2 px){
   float env = texture(tEnv, b.xy).x;
   float rcm = b.y * uDepth * 100.0;
-  env *= pow(10.0, (2.0 * uFreq * uTGC * rcm) / 20.0);      // time-gain compensation
-  vec3 h = hash3(vec3(px * 1.0, uSeed));
-  float n = 0.00035 * sqrt(-2.0 * log(max(h.x, 1e-6)));       // electronic noise floor (-69 dB, velvety black lumens)
+  // TGC is already applied inside TRANSMIT_FS; add depth-dependent receiver thermal floor
+  float nDb = -74.0 + min(2.0 * uFreq * 0.16 * rcm, 18.0);
+  vec3 h = hash3(vec3(px, uSeed));
+  float n = pow(10.0, nDb / 20.0) * sqrt(-2.0 * log(max(h.x, 1e-6)));
   env = sqrt(env * env + n * n);
   float db = 20.0 * log(max(env, 1e-7)) / log(10.0) + uGain;
   float g = clamp((db + uDR) / uDR, 0.0, 1.0);
   return pow(g, 1.42);
+}
+
+vec3 debugColor(vec3 b, vec2 uv){
+  vec2 uvLM = clamp((uv - uLM.xz) / max(uLM.yw - uLM.xz, vec2(1e-5)), 0.0, 1.0);
+  if (uDebugMode == 1){
+    float lnZ = texture(tSmooth0, uvLM).x;
+    float t = clamp((lnZ + 3.8) / 5.9, 0.0, 1.0);
+    return mix(vec3(0.05, 0.12, 0.45), mix(vec3(0.10, 0.78, 0.72), vec3(1.0, 0.96, 0.85), clamp((t - 0.5) * 2.0, 0.0, 1.0)), clamp(t * 2.0, 0.0, 1.0));
+  } else if (uDebugMode == 2){
+    float amp = max(texture(tShadow, b.xy).w, 1e-4);
+    float db = 20.0 * log(amp) / log(10.0);
+    float t = clamp((db + 40.0) / 52.0, 0.0, 1.0);
+    return mix(vec3(0.06, 0.02, 0.08), mix(vec3(0.85, 0.25, 0.08), vec3(1.0, 0.97, 0.72), clamp((t - 0.5) * 2.0, 0.0, 1.0)), clamp(t * 2.0, 0.0, 1.0));
+  } else if (uDebugMode == 3){
+    float sp = abs(texture(tScat0, b.xy).w);
+    float db = 20.0 * log(max(sp, 1e-4)) / log(10.0);
+    float t = clamp((db + 45.0) / 45.0, 0.0, 1.0);
+    return mix(vec3(0.03, 0.03, 0.06), mix(vec3(0.75, 0.15, 0.75), vec3(1.0, 0.92, 0.40), clamp((t - 0.5) * 2.0, 0.0, 1.0)), clamp(t * 2.0, 0.0, 1.0));
+  }
+  float id = floor(texture(tInfo, b.xy).x + 0.5);
+  if (id < 0.5) return vec3(0.06, 0.07, 0.09);
+  return 0.22 + 0.74 * hash3(vec3(id * 1.37, id * 2.71, id * 0.53));
 }
 
 vec3 anatomyAt(vec3 b, vec2 px, vec2 uv){
@@ -188,6 +204,10 @@ void main(){
   vec3 b = planeToBeam(uv);
   vec3 bg = vec3(0.035, 0.037, 0.04);
   if (b.z < 0.5){ fragColor = vec4(bg, uAlphaOut > 0.5 ? 0.0 : 1.0); return; }
+  if (uDebugMode > 0){
+    fragColor = vec4(debugColor(b, uv), 1.0);
+    return;
+  }
   float g = sonoAt(b, px);
   vec3 sono = vec3(g);
   vec3 col;
@@ -215,7 +235,9 @@ export class USDisplay {
   private rtCache: THREE.WebGLRenderTarget;
   private blitScene = new THREE.Scene();
   private blitMat: THREE.RawShaderMaterial;
+  private seed = 1;
   mode = MODES.SONO as number;
+  debugMode = 0;
   split = 0.5;
   gain = -6;
   dr = 60;
@@ -234,8 +256,9 @@ export class USDisplay {
         uO: sim.common.uO, uL: sim.common.uL, uD: sim.common.uD,
         uConvex: sim.common.uConvex, uR0: sim.common.uR0, uTheta: sim.common.uTheta,
         uWidth: sim.common.uWidth, uDepth: sim.common.uDepth,
+        uLM: sim.common.uLM,
         tTissue: sim.common.tTissue,
-        tInfo: { value: sim.rtScat.textures[1] }, tFib: { value: sim.rtScat.textures[2] },
+        tInfo: { value: sim.rtScat.textures[1] }, tFib: { value: sim.rtSlice.textures[1] },
         uAnatRect: { value: anatRect },
       },
     });
@@ -250,10 +273,12 @@ export class USDisplay {
         uWidth: sim.common.uWidth, uDepth: sim.common.uDepth, uFreq: sim.common.uFreq,
         uInjOn: sim.common.uInjOn, uInjC: sim.common.uInjC, uInjR: sim.common.uInjR,
         uNeedleOn: sim.common.uNeedleOn, uNeedleA: sim.common.uNeedleA, uNeedleB: sim.common.uNeedleB,
+        uLM: sim.common.uLM,
         tEnv: { value: sim.rtEnv.texture }, tInfo: { value: sim.rtScat.textures[1] }, tAnat: { value: this.rtAnat.texture },
+        tSmooth0: { value: sim.rtSmooth.textures[0] }, tShadow: { value: sim.rtShadow.texture }, tScat0: { value: sim.rtScat.textures[0] },
         uAnatRect: { value: anatRect },
-        uView: { value: new THREE.Vector4() }, uVTop: { value: 0 }, uMode: { value: 0 },
-        uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uTGC: { value: 0.70 }, uSeed: { value: 1 }, uAlphaOut: { value: 0 },
+        uView: { value: new THREE.Vector4() }, uVTop: { value: 0 }, uMode: { value: 0 }, uDebugMode: { value: 0 },
+        uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uSeed: { value: 1 }, uAlphaOut: { value: 0 },
       },
     });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
@@ -276,6 +301,11 @@ export class USDisplay {
     const bm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.blitMat);
     bm.frustumCulled = false;
     this.blitScene.add(bm);
+  }
+
+  bumpSeed() {
+    this.seed = (this.seed % 10000) + 1;
+    this.mat.uniforms.uSeed.value = this.seed;
   }
 
   invalidateAnatomy() {
@@ -317,8 +347,8 @@ export class USDisplay {
     this.ensureAnatomy(renderer);
     const u = this.mat.uniforms;
     u.uView.value.set(w * dpr, h * dpr, this.pxPerM * dpr, this.padTop * dpr);
-    u.uVTop.value = this.vTop; u.uMode.value = this.mode; u.uSplit.value = this.split;
-    u.uGain.value = this.gain; u.uDR.value = this.dr; u.uAlphaOut.value = 0;
+    u.uVTop.value = this.vTop; u.uMode.value = this.mode; u.uDebugMode.value = this.debugMode;
+    u.uSplit.value = this.split; u.uGain.value = this.gain; u.uDR.value = this.dr; u.uAlphaOut.value = 0;
     renderer.setRenderTarget(target);
     renderer.render(this.scene, this.cam);
   }
@@ -366,6 +396,7 @@ export class USDisplay {
     const ppm = Math.min(w / (r.uMax - r.uMin), h / (r.vBot - r.vTop));
     u.uView.value.set(w, h, ppm, h - (r.vBot - r.vTop) * ppm);
     u.uVTop.value = r.vTop; u.uMode.value = this.mode === MODES.SPLIT ? MODES.OVERLAY : this.mode;
+    u.uDebugMode.value = this.debugMode;
     u.uGain.value = this.gain; u.uDR.value = this.dr; u.uAlphaOut.value = 1;
     const prev = renderer.getRenderTarget();
     renderer.setScissorTest(false);

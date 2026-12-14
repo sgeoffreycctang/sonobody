@@ -352,6 +352,8 @@ let infoBuf = new Uint8Array(LABEL_W * LABEL_H * 4);
 let hasLabelBuf = false;
 let structIdxMap = new Map<string, number>();
 const seenBone = new Uint8Array(LABEL_W);
+const seenBoneCol = new Uint8Array(LABEL_W);
+const seenLung = new Uint8Array(LABEL_W);
 const labelWidthCache = new Map<string, number>();
 function rebuildStructIdxMap() {
   structIdxMap = new Map(structs.map((s, i) => [s.id, i + 1]));
@@ -535,7 +537,7 @@ async function boot() {
 
   loadMsg('Building ultrasound simulator…');
   label = new LabelMap(labelEntriesForPod(pod), 512, false);
-  label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots');
+  label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.category !== 'pleura');
   label.syncTransforms();
   boneLabel = new LabelMap(boneEntriesForPod(pod), 512, true);
   boneLabel.syncTransforms();
@@ -660,7 +662,24 @@ async function boot() {
       ($('injMl') as HTMLInputElement).value = String(injMl); $('injMlOut').textContent = `${injMl}mL`;
       syncNeedle(); dirtySim = true; dirtyUS = true; dirty3D = true;
     },
-    pose, display, presets: PRESETS, phoneTracker,
+    pose, sim, display, presets: PRESETS, phoneTracker,
+    debug: {
+      setMode: (mode: 'off' | 'impedance' | 'atten' | 'reflectivity' | 'label') => {
+        const map = { off: 0, impedance: 1, atten: 2, reflectivity: 3, label: 4 } as const;
+        display.debugMode = map[mode] ?? 0;
+        dirtyUS = true;
+      },
+      getMode: () => (['off', 'impedance', 'atten', 'reflectivity', 'label'] as const)[display.debugMode],
+      setCompound: (mode: 'high' | 'medium' | 'off') => {
+        sim.compoundMode = mode;
+        dirtySim = true;
+      },
+      getCompound: () => sim.compoundMode,
+      setElevSlices: (n: 1 | 3) => {
+        sim.elevSlices = n;
+        dirtySim = true;
+      },
+    },
   };
   updateViewportRects();
   requestAnimationFrame(loop);
@@ -945,7 +964,7 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
     applyLayers();
 
     label.setEntries(labelEntriesForPod(pod));
-    label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots');
+    label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.category !== 'pleura');
     label.syncTransforms();
     boneLabel.setEntries(boneEntriesForPod(pod));
     boneLabel.syncTransforms();
@@ -1612,11 +1631,10 @@ function runSim(sliceChanged = true) {
     probeHolder.updateMatrixWorld(true);
     if (needleMesh.visible) needleMesh.updateMatrixWorld(true);
     if (injMesh.visible) injMesh.updateMatrixWorld(true);
-    label.render(renderer, frame);
-    boneLabel.render(renderer, frame);
     display.invalidateAnatomy();
   }
   sim.run(renderer, frame, performance.now() / 1000, sliceChanged);
+  display.bumpSeed();
   if (planeMesh.visible) display.renderPlane(renderer, rtPlane);
   if (sliceChanged) {
     // 3D scan-plane quad
@@ -1695,10 +1713,13 @@ function computeLabels(readGpu = true) {
   const idx = structIdxMap;
   const wantSet = new Set(preset.labels);
   const psoasK = idx.get('psoas') ?? -9, boneK = idx.get('hip_bone') ?? -9, femurK = idx.get('femur') ?? -9;
+  const pleuraK = idx.get('parietal_pleura') ?? -9;
   type Acc = { su: number; sv: number; n: number; pts: number[] };
   const acc = new Map<string, Acc>();
   const bonePts: number[] = [];
   seenBone.fill(0);
+  seenBoneCol.fill(0);
+  seenLung.fill(0);
   const add = (key: string, u: number, v: number) => {
     let a = acc.get(key); if (!a) { a = { su: 0, sv: 0, n: 0, pts: [] }; acc.set(key, a); }
     a.su += u; a.sv += v; a.n++; a.pts.push(u, v);
@@ -1707,13 +1728,18 @@ function computeLabels(readGpu = true) {
     const r = (j + 0.5) / LABEL_H * p.depth;
     for (let i = 0; i < LABEL_W; i++) {
       const o = (j * LABEL_W + i) * 4;
-      const id = infoBuf[o];
+      const id = infoBuf[o] + (infoBuf[o + 1] << 8);
       if (!id) continue;
       const s = structs[id - 1];
       if (!s || s.category === 'skin') continue;
       const [u, v] = planeFromBeam(p, (i + 0.5) / LABEL_W, r);
+      if (s.category === 'bone') seenBoneCol[i] = 1;
+      if (s.category === 'lung' && pleuraK > 0 && !seenBoneCol[i] && !seenLung[i]) {
+        seenLung[i] = 1;
+        add('parietal_pleura', u, v);
+      }
       if ((id === boneK || id === femurK) && !seenBone[i]) { bonePts.push(u, v); seenBone[i] = 1; }
-      if (id === psoasK && infoBuf[o + 1] > 140 && (preset.labels.includes('psoas_tendon') || userMovedProbe)) {
+      if (id === psoasK && infoBuf[o + 2] > 140 && (preset.labels.includes('psoas_tendon') || userMovedProbe)) {
         add('psoas_tendon', u, v);
       }
       add(s.id, u, v);
@@ -1742,7 +1768,9 @@ function computeLabels(readGpu = true) {
     const q = nearest(a.pts, a.su / a.n, a.sv / a.n)!;
     const t = tissueFor(meta);
     const basePri = key === 'psoas_tendon' ? 9.5 : (t.priority ?? 1);
-    const pri = basePri + (inPreset && !userMovedProbe ? 3.0 : (inPreset ? 1.0 : 0)) + Math.min(1.5, a.n / 120);
+    const labelIdx = preset.labels.indexOf(key);
+    const orderBoost = labelIdx >= 0 && !userMovedProbe ? Math.max(0, 1.8 - labelIdx * 0.14) : 0;
+    const pri = basePri + (inPreset && !userMovedProbe ? 3.0 : (inPreset ? 1.0 : 0)) + orderBoost + Math.min(1.5, a.n / 120);
     soft.push({
       text: SHORT[key] ?? meta.name,
       ax: q[0], ay: q[1],
@@ -1808,18 +1836,17 @@ function computeLabels(readGpu = true) {
   const fullInfo = new Uint16Array(NL * NS * 4);
   renderer.readRenderTargetPixels(sim.rtEnv, 0, 0, NL, NS, env);
   renderer.readRenderTargetPixels(sim.rtScat, 0, 0, NL, NS, fullInfo, undefined, 1);
-  const p = sim.probe, groups = new Map<string, number[]>();
+  const groups = new Map<string, number[]>();
   for (let j = 0; j < NS; j += 2) {
-    const rcm = (j + 0.5) / NS * p.depth * 100;
-    const tgc = Math.pow(10, (2 * p.freq * 0.70 * rcm) / 20);
     for (let i = 0; i < NL; i += 2) {
       const o = (j * NL + i) * 4;
-      const e = THREE.DataUtils.fromHalfFloat(env[o]) * tgc;
+      const e = THREE.DataUtils.fromHalfFloat(env[o]);
       const db = 20 * Math.log10(Math.max(e, 1e-7)) + display.gain;
       const g = Math.pow(Math.min(1, Math.max(0, (db + display.dr) / display.dr)), 1.42);
       const id = Math.round(THREE.DataUtils.fromHalfFloat(fullInfo[o]));
       const ten = THREE.DataUtils.fromHalfFloat(fullInfo[o + 1]);
-      const key = id === 0 ? 'fat(bg)' : structs[id - 1].category + (ten > 0.55 ? '+tendon' : '');
+      const st = id > 0 ? structs[id - 1] : undefined;
+      const key = st ? st.category + (ten > 0.55 ? '+tendon' : '') : 'fat(bg)';
       (groups.get(key) ?? groups.set(key, []).get(key)!).push(g);
     }
   }

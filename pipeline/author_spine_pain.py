@@ -21,7 +21,62 @@ sys.path.insert(0, PIPE_DIR)
 
 import catalog_spine_pain as cat  # noqa: E402
 from process_pod import crop_roi  # noqa: E402
-from process_neck_bp import simplify_cap_watertight, repair_mesh  # noqa: E402
+from process_neck_bp import simplify_cap_watertight, repair_mesh, clean_manifold_components  # noqa: E402
+
+
+def swept_hollow_tube(pts, r_in, r_out, n_seg=24):
+    """Build 100% closed strictly manifold hollow elliptical annulus tube along polyline pts."""
+    pts = np.asarray(pts, dtype=np.float64)
+    ri = np.asarray(r_in, dtype=np.float64)
+    ro = np.asarray(r_out, dtype=np.float64)
+    tang = np.zeros_like(pts)
+    tang[0] = pts[1] - pts[0]
+    tang[-1] = pts[-1] - pts[-2]
+    if len(pts) > 2:
+        tang[1:-1] = pts[2:] - pts[:-2]
+    tang /= np.maximum(np.linalg.norm(tang, axis=1, keepdims=True), 1e-9)
+
+    thetas = np.linspace(0, 2 * np.pi, n_seg, endpoint=False)
+    rings_out, rings_in = [], []
+    for i, (p, t) in enumerate(zip(pts, tang)):
+        ref_u = np.array([1.0, 0.0, 0.0]) if abs(t[0]) < 0.7 else np.array([0.0, 1.0, 0.0])
+        u = ref_u - np.dot(ref_u, t) * t
+        u /= np.linalg.norm(u)
+        v = np.cross(t, u)
+        v /= np.linalg.norm(v)
+        c, s = np.cos(thetas)[:, None], np.sin(thetas)[:, None]
+        rings_out.append(p[None, :] + ro[i, 0] * c * u[None, :] + ro[i, 1] * s * v[None, :])
+        rings_in.append(p[None, :] + ri[i, 0] * c * u[None, :] + ri[i, 1] * s * v[None, :])
+
+    n_rings = len(pts)
+    V_out = np.vstack(rings_out)
+    V_in = np.vstack(rings_in)
+    off = len(V_out)
+    V = np.vstack([V_out, V_in])
+    faces = []
+    for r in range(n_rings - 1):
+        b0, b1 = r * n_seg, (r + 1) * n_seg
+        i0, i1 = off + b0, off + b1
+        for j in range(n_seg):
+            jn = (j + 1) % n_seg
+            faces.append([b0 + j, b1 + j, b1 + jn])
+            faces.append([b0 + j, b1 + jn, b0 + jn])
+            faces.append([i0 + j, i1 + jn, i1 + j])
+            faces.append([i0 + j, i0 + jn, i1 + jn])
+    top_o = (n_rings - 1) * n_seg
+    top_i = off + top_o
+    for j in range(n_seg):
+        jn = (j + 1) % n_seg
+        faces.append([j, jn, off + jn])
+        faces.append([j, off + jn, off + j])
+        faces.append([top_o + j, top_i + j, top_i + jn])
+        faces.append([top_o + j, top_i + jn, top_o + jn])
+
+    m = trimesh.Trimesh(V, np.array(faces, dtype=np.int64), process=True, validate=False)
+    repair_mesh(m)
+    if m.volume < 0:
+        m.faces = m.faces[:, ::-1].copy()
+    return np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64)
 
 
 def swept_tube(pts, radii, n_seg=18):
@@ -50,7 +105,6 @@ def swept_tube(pts, radii, n_seg=18):
             ref_u = np.array([0.0, 1.0, 0.0])
         else:
             ref_u = ref
-        u = np.cross(np.array([0.0, 1.0, 0.0]) if abs(t[1]) < 0.9 else np.array([1.0, 0.0, 0.0]), t)
         if abs(t[0]) < 0.7:
             u = np.array([1.0, 0.0, 0.0]) - np.dot([1.0, 0.0, 0.0], t) * t
         else:
@@ -83,7 +137,7 @@ def swept_tube(pts, radii, n_seg=18):
     m = trimesh.Trimesh(V, np.array(faces, dtype=np.int64), process=True, validate=False)
     repair_mesh(m)
     if m.volume < 0:
-        m.faces = m.faces[:, ::-1]
+        m.faces = m.faces[:, ::-1].copy()
     return np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64)
 
 
@@ -144,56 +198,29 @@ def main():
     if vert_verts:
         zs = np.linspace(0.918, 1.148, 28)
         ys = canal_center_y(raw, zs)
-        # Smooth Y gently to follow lumbar lordosis & sacral kyphosis
         for _ in range(3):
             ys[1:-1] = 0.25 * ys[:-2] + 0.5 * ys[1:-1] + 0.25 * ys[2:]
         pts = np.column_stack([np.zeros_like(zs), ys, zs])
 
-        # Elliptical semi-axes tapering smoothly toward S2 conus/dural cul-de-sac
         t = (zs - 0.918) / (1.148 - 0.918)
         rx_in = 0.0038 + 0.0044 * np.clip(t * 2.2, 0.0, 1.0)
         ry_in = 0.0030 + 0.0032 * np.clip(t * 2.2, 0.0, 1.0)
         r_in = np.column_stack([rx_in, ry_in])
 
         Vt, Ft = swept_tube(pts, r_in, n_seg=20)
-        Vt, Ft = simplify_cap_watertight(Vt, Ft, cat.MAX_TRIS_OVERRIDE.get('thecal_sac', 2400), require_wt=True, cat='capsule')
+        Vt, Ft = simplify_cap_watertight(Vt, Ft, cat.MAX_TRIS_OVERRIDE.get('thecal_sac', 2400), require_wt=True, cat='capsule', sid='thecal_sac')
         add('thecal_sac', 'Thecal sac (CSF)', 'capsule', Vt, Ft)
 
-        # Outer spinal dura shell (+1.8 mm thickness wrapping thecal_sac)
-        r_out = np.column_stack([rx_in + 0.0018, ry_in + 0.0018])
-        Vdo, Fdo = swept_tube(pts, r_out, n_seg=20)
-        m_out = trimesh.Trimesh(Vdo, Fdo, process=True, validate=False)
-        m_in = trimesh.Trimesh(Vt, Ft, process=True, validate=False)
-        # Watertight hollow cylindrical tube wall between r_in+0.2mm and r_out via SDF annular band
-        lo = m_out.vertices.min(0) - 0.004
-        hi = m_out.vertices.max(0) + 0.004
-        pitch = 0.0011
-        shape = np.ceil((hi - lo) / pitch).astype(int) + 1
-        gx, gy, gz = [np.linspace(lo[i], hi[i], shape[i]) for i in range(3)]
-        X, Y, Z = np.meshgrid(gx, gy, gz, indexing='ij')
-        # Analytic elliptical annulus distance to centerline spline for crisp sub-millimeter dura tube
-        z_idx = np.clip((Z - 0.918) / (1.148 - 0.918) * (len(zs) - 1), 0, len(zs) - 1.0001)
-        zi = np.floor(z_idx).astype(int)
-        zf = z_idx - zi
-        yc_v = ys[zi] * (1 - zf) + ys[zi + 1] * zf
-        rxi = rx_in[zi] * (1 - zf) + rx_in[zi + 1] * zf
-        ryi = ry_in[zi] * (1 - zf) + ry_in[zi + 1] * zf
-        norm_r = np.sqrt((X / rxi) ** 2 + ((Y - yc_v) / ryi) ** 2)
-        in_z = (Z >= 0.918) & (Z <= 1.148)
-        shell_occ = in_z & (norm_r >= 1.02) & (norm_r <= 1.24)
-        sdf = np.where(shell_occ, -pitch * 0.5, pitch * 0.5)
-        from scipy.ndimage import gaussian_filter
-        sdf = gaussian_filter(sdf.astype(np.float32), sigma=0.7)
-        sdf = np.pad(sdf, 2, constant_values=pitch)
-        Vsd, Fsd, _, _ = marching_cubes(sdf, level=0.0, spacing=(gx[1]-gx[0], gy[1]-gy[0], gz[1]-gz[0]))
-        Vsd = Vsd + lo - 2 * np.array([gx[1]-gx[0], gy[1]-gy[0], gz[1]-gz[0]])
-        Vsd, Fsd = simplify_cap_watertight(Vsd, Fsd, cat.MAX_TRIS_OVERRIDE.get('spinal_dura', 2400), require_wt=True, cat='fascia')
+        # Analytic strictly manifold hollow dural tube (+0.15 mm .. +0.85 mm outside thecal_sac)
+        r_d_in = np.column_stack([rx_in + 0.00015, ry_in + 0.00015])
+        r_d_out = np.column_stack([rx_in + 0.00085, ry_in + 0.00085])
+        Vsd, Fsd = swept_hollow_tube(pts, r_d_in, r_d_out, n_seg=24)
+        Vsd, Fsd = simplify_cap_watertight(Vsd, Fsd, cat.MAX_TRIS_OVERRIDE.get('spinal_dura', 2400), require_wt=True, cat='fascia', sid='spinal_dura')
         add('spinal_dura', 'Spinal dura mater', 'fascia', Vsd, Fsd)
 
     # 2. Posterior sacrococcygeal ligament over sacral hiatus (Z ~ 0.855..0.908)
     if 'sacrum' in bones:
         sv = np.asarray(bones['sacrum'].vertices)
-        # Sacral cornua sit near inferior lateral margins of hiatus (~z=0.865..0.905, |x| ~ 0.008..0.015, max Y)
         hiatus = sv[(sv[:, 2] >= 0.862) & (sv[:, 2] <= 0.912) & (np.abs(sv[:, 0]) < 0.020)]
         y_hiatus = float(np.quantile(hiatus[:, 1], 0.92)) if len(hiatus) else 0.088
         lo = np.array([-0.017, y_hiatus - 0.004, 0.855])
@@ -201,7 +228,6 @@ def main():
         pitch = 0.0010
         gx, gy, gz = [np.arange(lo[i], hi[i], pitch) for i in range(3)]
         X, Y, Z = np.meshgrid(gx, gy, gz, indexing='ij')
-        # Mild dorsal arch dome across sacral hiatus
         w = 0.0125 - 0.0025 * ((0.905 - Z) / 0.050)
         y_arch = y_hiatus + 0.0022 * np.maximum(0.0, 1.0 - (X / w) ** 2)
         occ = (np.abs(X) <= w) & (Z >= 0.858) & (Z <= 0.904) & (np.abs(Y - y_arch) <= 0.0014)
@@ -210,23 +236,25 @@ def main():
         sdf = np.pad(gaussian_filter(sdf.astype(np.float32), sigma=0.7), 2, constant_values=pitch)
         Vscl, Fscl, _, _ = marching_cubes(sdf, level=0.0, spacing=(pitch, pitch, pitch))
         Vscl = Vscl + lo - 2 * pitch
-        Vscl, Fscl = simplify_cap_watertight(Vscl, Fscl, cat.MAX_TRIS_OVERRIDE.get('sacrococcygeal_lig', 1600), require_wt=True, cat='ligament')
+        Vscl, Fscl = simplify_cap_watertight(Vscl, Fscl, cat.MAX_TRIS_OVERRIDE.get('sacrococcygeal_lig', 1600), require_wt=True, cat='ligament', sid='sacrococcygeal_lig')
         add('sacrococcygeal_lig', 'Sacrococcygeal ligament', 'ligament', Vscl, Fscl)
 
     # 3. Mirror Cauda Equina bilaterally (.r + mirrored .l) cleanly inside lower canal
     if 'cauda_equina__V' in raw.files:
         Vc, Fc = crop_roi(raw['cauda_equina__V'], raw['cauda_equina__F'], True, bounds_mod=cat)
         if Vc is not None and len(Fc) >= 4:
-            Vc_l = Vc.copy()
+            mc_r = clean_manifold_components(trimesh.Trimesh(Vc, Fc, process=True, validate=False), keep_multi=True)
+            Vr, Fr = np.asarray(mc_r.vertices, np.float64), np.asarray(mc_r.faces, np.int64)
+            Vc_l = Vr.copy()
             Vc_l[:, 0] = -Vc_l[:, 0]
-            Fc_l = Fc[:, ::-1].copy()
+            Fc_l = Fr[:, ::-1].copy()
             m_both = trimesh.util.concatenate([
-                trimesh.Trimesh(Vc, Fc, process=False),
+                trimesh.Trimesh(Vr, Fr, process=False),
                 trimesh.Trimesh(Vc_l, Fc_l, process=False),
             ])
             Vce, Fce = simplify_cap_watertight(
                 np.asarray(m_both.vertices), np.asarray(m_both.faces),
-                cat.MAX_TRIS_OVERRIDE.get('cauda_equina', 2200), require_wt=True, cat='nerve',
+                cat.MAX_TRIS_OVERRIDE.get('cauda_equina', 2200), require_wt=True, cat='nerve', sid='cauda_equina',
             )
             add('cauda_equina', 'Cauda equina', 'nerve', Vce, Fce)
 
@@ -245,7 +273,7 @@ def main():
             [-0.018, y_tp + 0.010, z_tp - 0.015],
         ])
         Vmb, Fmb = swept_tube(p_mbb, [0.0014] * len(p_mbb), n_seg=14)
-        Vmb, Fmb = simplify_cap_watertight(Vmb, Fmb, cat.MAX_TRIS_OVERRIDE.get('l4_medial_branch', 1400), require_wt=True, cat='nerve')
+        Vmb, Fmb = simplify_cap_watertight(Vmb, Fmb, cat.MAX_TRIS_OVERRIDE.get('l4_medial_branch', 1400), require_wt=True, cat='nerve', sid='l4_medial_branch')
         add('l4_medial_branch', 'L4 medial branch', 'nerve', Vmb, Fmb)
 
     # 5. L5 Dorsal Ramus (right side: S1 SAP / sacral ala groove)
@@ -262,7 +290,7 @@ def main():
             [-0.019, y_ala + 0.010, z_ala - 0.018],
         ])
         Vl5, Fl5 = swept_tube(p_l5, [0.0014] * len(p_l5), n_seg=14)
-        Vl5, Fl5 = simplify_cap_watertight(Vl5, Fl5, cat.MAX_TRIS_OVERRIDE.get('l5_dorsal_ramus', 1400), require_wt=True, cat='nerve')
+        Vl5, Fl5 = simplify_cap_watertight(Vl5, Fl5, cat.MAX_TRIS_OVERRIDE.get('l5_dorsal_ramus', 1400), require_wt=True, cat='nerve', sid='l5_dorsal_ramus')
         add('l5_dorsal_ramus', 'L5 dorsal ramus', 'nerve', Vl5, Fl5)
 
     np.savez_compressed(os.path.join(CACHE, 'spine_pain_authored.npz'), **arrays)

@@ -17,10 +17,10 @@ sys.path.insert(0, PIPE_DIR)
 
 import catalog_thorax_abd as cat  # noqa: E402
 from process_pod import crop_roi  # noqa: E402
-from process_neck_bp import sdf_watertight_shell_or_solid, simplify_cap_watertight, repair_mesh  # noqa: E402
+from process_neck_bp import sdf_watertight_shell_or_solid, simplify_cap_watertight, repair_mesh, clean_manifold_components  # noqa: E402
 
 
-def patch_to_watertight_sheet(pts, nrms, offset=0.0012, half_thick=0.0011, pitch=0.0018):
+def patch_to_watertight_sheet(pts, nrms, offset=0.0012, half_thick=0.00060, pitch=0.0013):
     """Turn oriented surface samples into a crisp watertight thin fascial sheet via SDF."""
     if len(pts) < 16:
         return None, None
@@ -28,7 +28,6 @@ def patch_to_watertight_sheet(pts, nrms, offset=0.0012, half_thick=0.0011, pitch
     lo = c_pts.min(0) - half_thick - 3 * pitch
     hi = c_pts.max(0) + half_thick + 3 * pitch
     shape = np.ceil((hi - lo) / pitch).astype(int) + 1
-    # Cap resolution for speed while keeping <= 2.2 mm accuracy
     while np.prod(shape) > 14_000_000:
         pitch *= 1.15
         shape = np.ceil((hi - lo) / pitch).astype(int) + 1
@@ -44,11 +43,12 @@ def patch_to_watertight_sheet(pts, nrms, offset=0.0012, half_thick=0.0011, pitch
     m = trimesh.Trimesh(V, F, process=True, validate=False)
     repair_mesh(m)
     if m.volume < 0:
-        m.faces = m.faces[:, ::-1]
+        m.faces = m.faces[:, ::-1].copy()
+    m = clean_manifold_components(m, keep_multi=False)
     return np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64)
 
 
-def mesh_shell_outside(meshes, gap=0.0012, thick=0.0022, pitch=0.0020):
+def mesh_shell_outside(meshes, gap=0.0012, thick=0.0016, pitch=0.0020):
     """Build an outer conformal watertight shell enclosing the union of solid meshes."""
     comb = trimesh.util.concatenate(meshes)
     lo = comb.vertices.min(0) - gap - thick - 4 * pitch
@@ -57,27 +57,12 @@ def mesh_shell_outside(meshes, gap=0.0012, thick=0.0022, pitch=0.0020):
     while np.prod(shape) > 12_000_000:
         pitch *= 1.15
         shape = np.ceil((hi - lo) / pitch).astype(int) + 1
-    pts_list = []
-    for m in meshes:
-        pts, _ = trimesh.sample.sample_surface(m, max(4000, len(m.faces) * 2))
-        pts_list.append(pts)
-    all_pts = np.vstack(pts_list)
-    occ = np.zeros(shape, dtype=bool)
-    idx = np.clip(np.floor((all_pts - lo) / pitch + 0.5).astype(int), 0, shape - 1)
-    occ[idx[:, 0], idx[:, 1], idx[:, 2]] = True
-    # Fill interior per-Z slice by convex/watertight check or sample containment
-    # Using surface distance shell directly around cropped solid lung surface:
-    d_surf = distance_transform_edt(~occ) * pitch
-    # Evaluate inside vs outside for voxels near lung using signed proximity to nearest combined mesh
-    near_mask = d_surf <= (gap + thick + pitch * 2.5)
-    # Offset surface points outward along local normals so the shell sits strictly outside ribs-facing side too
     pts_out = []
     for m in meshes:
         p, fi = trimesh.sample.sample_surface(m, max(5000, len(m.faces) * 2))
         fn = m.face_normals[fi]
         pts_out.append(p + (gap + 0.5 * thick) * fn)
     s_pts = np.vstack(pts_out)
-    # Keep right side + inferiorly above diaphragm dome
     s_pts = s_pts[s_pts[:, 0] <= 0.006]
     s_occ = np.zeros(shape, dtype=bool)
     s_idx = np.clip(np.floor((s_pts - lo) / pitch + 0.5).astype(int), 0, shape - 1)
@@ -90,7 +75,8 @@ def mesh_shell_outside(meshes, gap=0.0012, thick=0.0022, pitch=0.0020):
     m = trimesh.Trimesh(V, F, process=True, validate=False)
     repair_mesh(m)
     if m.volume < 0:
-        m.faces = m.faces[:, ::-1]
+        m.faces = m.faces[:, ::-1].copy()
+    m = clean_manifold_components(m, keep_multi=False)
     return np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64)
 
 
@@ -124,14 +110,13 @@ def main():
         V, F = crop_roi(raw[f'{sid}__V'], raw[f'{sid}__F'], True, bounds_mod=cat)
         if V is None or len(F) < 4:
             continue
-        # Ensure capped & strictly right side (X <= 0.008)
         m = trimesh.Trimesh(V, F, process=True, validate=False)
         if m.vertices[:, 0].max() > 0.008:
             m = trimesh.intersections.slice_mesh_plane(m, [-1, 0, 0], [0.008, 0, 0], cap=True)
         repair_mesh(m)
         V2, F2 = sdf_watertight_shell_or_solid(
             np.asarray(m.vertices), np.asarray(m.faces), 'lung',
-            cat.MAX_TRIS_OVERRIDE.get(sid, 2000), thin_shell=False,
+            cat.MAX_TRIS_OVERRIDE.get(sid, 2600), thin_shell=False, sid=sid,
         )
         m2 = trimesh.Trimesh(V2, F2, process=False)
         lung_meshes.append(m2)
@@ -139,8 +124,8 @@ def main():
 
     # 2. Parietal pleura outer conformal hyperechoic shell around right lung
     if lung_meshes:
-        Vp, Fp = mesh_shell_outside(lung_meshes, gap=0.0014, thick=0.0020, pitch=0.0020)
-        Vp, Fp = simplify_cap_watertight(Vp, Fp, cat.MAX_TRIS_OVERRIDE.get('parietal_pleura', 2800), require_wt=True, cat='pleura')
+        Vp, Fp = mesh_shell_outside(lung_meshes, gap=0.0012, thick=0.0014, pitch=0.0018)
+        Vp, Fp = simplify_cap_watertight(Vp, Fp, cat.MAX_TRIS_OVERRIDE.get('parietal_pleura', 2800), require_wt=True, cat='pleura', sid='parietal_pleura')
         add('parietal_pleura', 'Parietal pleura', 'pleura', Vp, Fp)
 
     # 3. Anterior & posterior rectus sheaths synthesized from Rectus abdominis + Linea alba
@@ -150,22 +135,20 @@ def main():
         pts_r, fi_r = trimesh.sample.sample_surface(mr, 18000)
         fn_r = mr.face_normals[fi_r]
 
-        # Anterior rectus sheath: anterior aspect of rectus_abd (Blender -Y normal)
         ant_mask = (fn_r[:, 1] < -0.22) & (pts_r[:, 2] >= cat.Z_MIN + 0.005) & (pts_r[:, 2] <= 1.245)
         pts_ant = pts_r[ant_mask]
         nrm_ant = fn_r[ant_mask]
-        Va, Fa = patch_to_watertight_sheet(pts_ant, nrm_ant, offset=0.0014, half_thick=0.0010, pitch=0.0016)
+        Va, Fa = patch_to_watertight_sheet(pts_ant, nrm_ant, offset=0.0012, half_thick=0.00058, pitch=0.0012)
         if Va is not None:
-            Va, Fa = simplify_cap_watertight(Va, Fa, cat.MAX_TRIS_OVERRIDE.get('ant_rectus_sheath', 1800), require_wt=True, cat='fascia')
+            Va, Fa = simplify_cap_watertight(Va, Fa, cat.MAX_TRIS_OVERRIDE.get('ant_rectus_sheath', 1800), require_wt=True, cat='fascia', sid='ant_rectus_sheath')
             add('ant_rectus_sheath', 'Anterior rectus sheath', 'fascia', Va, Fa)
 
-        # Posterior rectus sheath: posterior aspect of rectus_abd above arcuate line (z >= 1.00)
         post_mask = (fn_r[:, 1] > 0.22) & (pts_r[:, 2] >= 1.000) & (pts_r[:, 2] <= 1.245)
         pts_post = pts_r[post_mask]
         nrm_post = fn_r[post_mask]
-        Vpr, Fpr = patch_to_watertight_sheet(pts_post, nrm_post, offset=0.0014, half_thick=0.0010, pitch=0.0016)
+        Vpr, Fpr = patch_to_watertight_sheet(pts_post, nrm_post, offset=0.0012, half_thick=0.00058, pitch=0.0012)
         if Vpr is not None:
-            Vpr, Fpr = simplify_cap_watertight(Vpr, Fpr, cat.MAX_TRIS_OVERRIDE.get('post_rectus_sheath', 1800), require_wt=True, cat='fascia')
+            Vpr, Fpr = simplify_cap_watertight(Vpr, Fpr, cat.MAX_TRIS_OVERRIDE.get('post_rectus_sheath', 1800), require_wt=True, cat='fascia', sid='post_rectus_sheath')
             add('post_rectus_sheath', 'Posterior rectus sheath', 'fascia', Vpr, Fpr)
 
     # 4. Parietal peritoneum synthesized inside transversalis fascia + deep rectus aspect
@@ -176,8 +159,6 @@ def main():
         if Vt is not None and len(Ft) >= 4:
             mt = trimesh.Trimesh(Vt, Ft, process=True, validate=False)
             pt_t, fi_t = trimesh.sample.sample_surface(mt, 18000)
-            fn_t = mt.face_normals[fi_t]
-            # Direct inward normal toward midline abdominal core (0, 0.01, z)
             inward = np.column_stack([-pt_t[:, 0], 0.01 - pt_t[:, 1], np.zeros(len(pt_t))])
             inward /= np.maximum(np.linalg.norm(inward, axis=1, keepdims=True), 1e-6)
             keep = (pt_t[:, 0] <= 0.025) & (pt_t[:, 2] >= cat.Z_MIN + 0.008) & (pt_t[:, 2] <= 1.21)
@@ -186,10 +167,10 @@ def main():
     if peri_pts:
         Vpe, Fpe = patch_to_watertight_sheet(
             np.vstack(peri_pts), np.vstack(peri_nrms),
-            offset=0.0026, half_thick=0.0009, pitch=0.0019,
+            offset=0.0024, half_thick=0.00055, pitch=0.0013,
         )
         if Vpe is not None:
-            Vpe, Fpe = simplify_cap_watertight(Vpe, Fpe, cat.MAX_TRIS_OVERRIDE.get('peritoneum', 2600), require_wt=True, cat='fascia')
+            Vpe, Fpe = simplify_cap_watertight(Vpe, Fpe, cat.MAX_TRIS_OVERRIDE.get('peritoneum', 2600), require_wt=True, cat='fascia', sid='peritoneum')
             add('peritoneum', 'Parietal peritoneum', 'fascia', Vpe, Fpe)
 
     np.savez_compressed(os.path.join(CACHE, 'thorax_abd_authored.npz'), **arrays)

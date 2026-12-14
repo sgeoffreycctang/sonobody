@@ -106,18 +106,18 @@ export const PRESETS: Preset[] = [
     name: 'Interscalene brachial plexus',
     short: 'ISB',
     probe: 'linear',
-    depth: 0.038,
+    depth: 0.042,
     gain: -4,
     press: 5,
     ready: true,
     pose: () => {
-      const anchor = new THREE.Vector3(0.045, 0.052, -0.004);
-      const beam = new THREE.Vector3(0.34, -0.20, -0.919).normalize();
-      const lat = new THREE.Vector3(0.73, -0.57, 0.375);
+      const anchor = new THREE.Vector3(0.0335, 0.0541, 0.0228);
+      const beam = new THREE.Vector3(0.62, -0.15, -0.77).normalize();
+      const lat = new THREE.Vector3(-0.84, 0.14, -0.52);
       lat.addScaledVector(beam, -lat.dot(beam)).normalize();
       return { anchor, lat, beam };
     },
-    caption: 'Transverse-oblique C6 interscalene & cervical view. Medially (Step 1): sternocleidomastoid overlies compressible oval IJV (with deep cervical LN), round common carotid artery, homogeneous thyroid gland, strap muscles, and trachea. Posterolaterally (Target): stacked round hypoechoic C5–C7 roots ("traffic-light" sign) lie between anterior & middle scalene deep to prevertebral fascia.',
+    caption: 'Transverse-oblique C6 interscalene & cervical view (Medial left, Lateral right). Medially: sternocleidomastoid overlies compressible oval IJV (with cervical LN) and round common carotid artery. Centrally in the groove between anterior & middle scalene deep to prevertebral fascia: stacked hypoechoic C5–C7 roots ("traffic-light" sign) over C6 TP.',
     labels: ['bp_c5', 'bp_c6', 'bp_c7', 'scalenus_ant', 'scalenus_med', 'phrenic_n', 'scm', 'prevert_fascia', 'cca', 'ijv', 'ejv', 'ln_ijv', 'ln_jug_inf', 'thyroid_gland', 'trachea', 'sternothyroid', 'sternohyoid', 'scp_n', 'c6'],
     boneLabels: ['C6 TP'],
     camera: { pos: [-0.18, 0.08, 0.25], target: [0.045, 0.052, 0.00] },
@@ -128,11 +128,11 @@ export const PRESETS: Preset[] = [
       postureSteps: 'Sit upright or semi-recumbent facing the webcam. Turn your head 30°–45° away from the scanned side and relax that shoulder downward before calibrating 6-DoF ToF.',
     },
     sweep: [
-      { t: 0.0, slide: 10, shift: 29, rotate: -38, tilt: 0, rock: 0, note: '1. Start anteromedially at C6 level framing Trachea, Thyroid gland, Carotid artery, oval IJV & Cervical LN beneath SCM.' },
-      { t: 0.5, slide: 5, shift: 14, rotate: -19, tilt: 0, rock: 0, note: '2. Slide posterolaterally across SCM, IJV & Carotid sheath over Anterior scalene (Phrenic n.).' },
+      { t: 0.0, slide: 0, shift: -26, rotate: 28, tilt: 0, rock: 0, note: '1. Start anteromedially at C6 level framing Trachea, Thyroid gland, Carotid artery, oval IJV & Cervical LN beneath SCM.' },
+      { t: 0.5, slide: 0, shift: -13, rotate: 14, tilt: 0, rock: 0, note: '2. Slide posterolaterally across SCM, IJV & Carotid sheath over Anterior scalene (Phrenic n.).' },
       { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target ISB view: stacked round hypoechoic C5–C7 roots ("traffic-light" sign) between Anterior & Middle scalene.' },
     ],
-    needle: { entry: [-0.015, 0.008], tip: [0.000, 0.020], injRadii: [0.006, 0.003] },
+    needle: { entry: [0.017, 0.009], tip: [0.002, 0.020], injRadii: [0.006, 0.003] },
   },
   {
     id: 'stb',

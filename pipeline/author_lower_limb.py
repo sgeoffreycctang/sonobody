@@ -65,10 +65,10 @@ def main():
         if deep_mask.sum() >= 30:
             Vm, Fm = patch_to_watertight_sheet(
                 p[deep_mask], fn[deep_mask],
-                offset=0.0014, half_thick=0.0009, pitch=0.0014,
+                offset=0.0013, half_thick=0.00060, pitch=0.0013,
             )
             if Vm is not None:
-                Vm, Fm = simplify_cap_watertight(Vm, Fm, cat.MAX_TRIS_OVERRIDE.get('vasoadductor_mem', 1800), require_wt=True, cat='fascia')
+                Vm, Fm = simplify_cap_watertight(Vm, Fm, cat.MAX_TRIS_OVERRIDE.get('vasoadductor_mem', 1800), require_wt=True, cat='fascia', sid='vasoadductor_mem')
                 add('vasoadductor_mem', 'Vastoadductor membrane', 'fascia', Vm, Fm)
 
     # 2. Nerve to vastus medialis (NVM): runs 8-12 mm anterolateral to femoral artery along VM medial fascial septum
@@ -82,15 +82,13 @@ def main():
             vm_z = Vvm[np.abs(Vvm[:, 2] - z) < 0.016]
             if len(fa_z) and len(vm_z):
                 cf = fa_z.mean(0)
-                # Shift 9 mm lateral (-X in R thigh) and 6 mm anterior (-Y in Blender) onto VM medial face
                 p_n = np.array([cf[0] - 0.009, cf[1] - 0.006, z])
-                # Clamp softly toward VM medial edge if needed
                 vm_near = vm_z[np.argmin(np.linalg.norm(vm_z[:, :2] - p_n[:2], axis=1))]
                 p_n[:2] = 0.6 * p_n[:2] + 0.4 * (vm_near[:2] + np.array([0.004, -0.002]))
                 nvm_pts.append(p_n)
         if len(nvm_pts) >= 4:
             Vnv, Fnv = swept_tube(nvm_pts, [0.0014] * len(nvm_pts), n_seg=14)
-            Vnv, Fnv = simplify_cap_watertight(Vnv, Fnv, cat.MAX_TRIS_OVERRIDE.get('nvm', 1400), require_wt=True, cat='nerve')
+            Vnv, Fnv = simplify_cap_watertight(Vnv, Fnv, cat.MAX_TRIS_OVERRIDE.get('nvm', 1400), require_wt=True, cat='nerve', sid='nvm')
             add('nvm', 'Nerve to vastus medialis', 'nerve', Vnv, Fnv)
 
     # 3. Vloka's paraneural sheath enveloping sciatic bifurcation (z = 0.465..0.640)
@@ -107,7 +105,7 @@ def main():
         z_mask = (pts_all[:, 2] >= 0.465) & (pts_all[:, 2] <= 0.640)
         p_env = pts_all[z_mask]
         if len(p_env) >= 50:
-            pitch = 0.0011
+            pitch = 0.0010
             lo = p_env.min(0) - 0.006
             hi = p_env.max(0) + 0.006
             shape = np.ceil((hi - lo) / pitch).astype(int) + 1
@@ -118,13 +116,12 @@ def main():
             idx = np.clip(np.floor((p_env - lo) / pitch + 0.5).astype(int), 0, shape - 1)
             occ[idx[:, 0], idx[:, 1], idx[:, 2]] = True
             dist = distance_transform_edt(~occ) * pitch
-            # Hollow paraneural figure-8 envelope between 1.6 mm and 3.1 mm from enclosed nerve surfaces
-            shell = (dist >= 0.0016) & (dist <= 0.0031)
+            shell = (dist >= 0.0014) & (dist <= 0.0024)
             sdf = np.where(shell, -pitch * 0.5, pitch * 0.5).astype(np.float32)
             sdf = np.pad(gaussian_filter(sdf, sigma=0.7), 2, constant_values=pitch)
             Vv, Fv, _, _ = marching_cubes(sdf, level=0.0, spacing=(pitch, pitch, pitch))
             Vv = Vv + lo - 2 * pitch
-            Vv, Fv = simplify_cap_watertight(Vv, Fv, cat.MAX_TRIS_OVERRIDE.get('vl_paraneural', 2200), require_wt=True, cat='fascia')
+            Vv, Fv = simplify_cap_watertight(Vv, Fv, cat.MAX_TRIS_OVERRIDE.get('vl_paraneural', 2200), require_wt=True, cat='fascia', sid='vl_paraneural')
             add('vl_paraneural', "Vloka's paraneural sheath", 'fascia', Vv, Fv)
 
     np.savez_compressed(os.path.join(CACHE, 'lower_limb_authored.npz'), **arrays)

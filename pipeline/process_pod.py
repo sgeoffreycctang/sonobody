@@ -44,6 +44,8 @@ from process_neck_bp import (  # noqa: E402
     repair_mesh,
     sdf_watertight_shell_or_solid,
     has_zero_open_boundaries,
+    is_strictly_manifold_watertight,
+    mesh_topology_stats,
     simplify_cap_watertight,
 )
 
@@ -182,27 +184,27 @@ def main():
                 mc_pre = trimesh.Trimesh(Vc, Fc, process=True, validate=False)
                 repair_mesh(mc_pre)
                 Vc, Fc = np.asarray(mc_pre.vertices, np.float64), np.asarray(mc_pre.faces, np.int64)
-            V2, F2 = simplify_cap_watertight(Vc, Fc, max_t, require_wt=watertight, cat=cat, allow_remesh=watertight)
+            V2, F2 = simplify_cap_watertight(Vc, Fc, max_t, require_wt=watertight, cat=cat, allow_remesh=watertight, sid=sid)
         elif cat == 'fascia':
             Vc, Fc = crop_roi(V_orig, F_orig, False)
             if Vc is None or len(Fc) < 4:
                 print(f'  [{POD}] cropped away {sid}')
                 continue
-            V2, F2 = sdf_watertight_shell_or_solid(Vc, Fc, 'fascia', max_t, thin_shell=True)
+            V2, F2 = sdf_watertight_shell_or_solid(Vc, Fc, 'fascia', max_t, thin_shell=True, sid=sid)
         else:
             V2, F2 = crop_roi(V_orig, F_orig, watertight)
             if V2 is None or len(F2) < 4:
                 print(f'  [{POD}] cropped away {sid}')
                 continue
-            V2, F2 = simplify_cap_watertight(V2, F2, max_t, require_wt=watertight, cat=cat)
+            V2, F2 = simplify_cap_watertight(V2, F2, max_t, require_wt=watertight, cat=cat, sid=sid)
             if watertight:
                 mc = trimesh.Trimesh(V2, F2, process=False)
-                if not has_zero_open_boundaries(mc):
-                    V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t)
+                if not is_strictly_manifold_watertight(mc):
+                    V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, sid=sid)
 
         if watertight and len(F2) > int(max_t * 1.5):
-            Vd, Fd = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=False)
-            if len(Fd) >= 4 and has_zero_open_boundaries(trimesh.Trimesh(Vd, Fd, process=False)):
+            Vd, Fd = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=False, sid=sid)
+            if len(Fd) >= 4 and is_strictly_manifold_watertight(trimesh.Trimesh(Vd, Fd, process=False)):
                 V2, F2 = Vd, Fd
 
         if len(F2) < 4:
@@ -211,9 +213,11 @@ def main():
         mc_check = trimesh.Trimesh(V2, F2, process=False)
         if watertight and mc_check.is_watertight and mc_check.volume < 0:
             F2 = F2[:, ::-1].copy()
-        if watertight and not has_zero_open_boundaries(mc_check):
+            mc_check = trimesh.Trimesh(V2, F2, process=False)
+        if watertight and not is_strictly_manifold_watertight(mc_check):
             non_wt_count += 1
-            print(f'  [{POD}] WARN non-watertight: {sid} ({cat})')
+            op, nm, cc, vol = mesh_topology_stats(mc_check)
+            print(f'  [{POD}] WARN non-manifold/non-wt: {sid} ({cat}) open={op} nonman={nm} comps={cc} vol={vol:.2e}')
 
         n = len(V2)
         attrs = {}

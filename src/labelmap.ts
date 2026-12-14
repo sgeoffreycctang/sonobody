@@ -1,19 +1,17 @@
 import * as THREE from 'three';
 
 /**
- * GPU label-map slicer (per-structure containment).
+ * GPU label-map slicer (per-structure nonzero-winding stencil containment).
  *
- * An orthographic camera sits exactly on the ultrasound plane and looks once along +E and once
- * along -E (E = plane normal). For a closed mesh S, a slice point P is inside S iff the FIRST
- * surface of S met along the ray is a back face. Testing this per structure (instead of using the
- * first surface of *any* mesh) is essential: Z-Anatomy sheets and nerves run inside/along muscles,
- * and a global nearest-surface rule misclassifies the muscle interior as fat.
- *
- * Per structure: (1) depth-only pass -> nearest hit of S; (2) EQUAL-depth pass that writes only if
- * that hit is back-facing. Structures are drawn in ascending anatomical rank so that, where meshes
- * overlap, the more specific tissue wins (muscle < capsule < fascia < nerve < vessel < bone).
- * Output MRT0 = (id, inside, tendon, rank), MRT1 = fibre direction. Each direction is stored
- * separately (rtA: +E, rtB: -E); resolve() combines them (open tubes may only close on one side).
+ * An orthographic camera sits on the ultrasound plane and looks along +E and -E.
+ * For each closed mesh S:
+ *   1. Clear depth=1.0 and stencil=128 (masked only to stencil write mask 0xff).
+ *   2. Render back faces -> IncrementWrapStencilOp (back counts).
+ *   3. Render front faces -> DecrementWrapStencilOp (front subtracts).
+ *   4. Render color pass (DoubleSide, LessDepth, gl_FrontFacing discard, LessStencilFunc ref=128)
+ *      -> fragments with (back - front > 0) write the closest back face's zDist, tendon, and fibre!
+ * Works identically on Right side and X-mirrored Left side (Three.js flips gl.frontFace to CW
+ * automatically when determinantAffine() < 0) and tolerates multi-component / overlapping meshes.
  */
 export interface PlaneFrame {
   origin: THREE.Vector3;   // probe face centre (m)
@@ -36,16 +34,18 @@ void main(){
   gl_Position = projectionMatrix * (viewMatrix * wp);
 }`;
 
-const FS_DEPTH = /* glsl */ `
+const VS_STENCIL = /* glsl */ `
 precision highp float;
-layout(location = 0) out vec4 o0;
-layout(location = 1) out vec4 o1;
-void main(){ o0 = vec4(0.0); o1 = vec4(0.0); }`;
+invariant gl_Position;
+uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix;
+in vec3 position;
+void main(){
+  gl_Position = projectionMatrix * (viewMatrix * (modelMatrix * vec4(position, 1.0)));
+}`;
 
-const FS_DEPTH_SINGLE = /* glsl */ `
+const FS_STENCIL = /* glsl */ `
 precision highp float;
-layout(location = 0) out vec4 o0;
-void main(){ o0 = vec4(0.0); }`;
+void main(){}`;
 
 const FS = /* glsl */ `
 precision highp float;
@@ -54,7 +54,6 @@ in vec3 vFib; in float vTen;
 layout(location = 0) out vec4 o0;
 layout(location = 1) out vec4 o1;
 void main(){
-  if (gl_FrontFacing) discard;          // first hit of this structure is a front face -> outside
   float zDist = gl_FragCoord.z * 0.45;  // distance (m) from ultrasound slice plane along +-E
   o0 = vec4(uId, 1.0 + zDist * 16.0, vTen, uRank);
   float l = length(vFib);
@@ -67,14 +66,14 @@ uniform float uId, uRank;
 in vec3 vFib; in float vTen;
 layout(location = 0) out vec4 o0;
 void main(){
-  if (gl_FrontFacing) discard;
   float zDist = gl_FragCoord.z * 0.45;
   o0 = vec4(uId, 1.0 + zDist * 16.0, vTen, uRank);
 }`;
 
 type Entry = { mesh: THREE.Mesh; index: number; rank?: number };
 type LabelItem = {
-  depth: THREE.Mesh;
+  stencilBack: THREE.Mesh;
+  stencilFront: THREE.Mesh;
   color: THREE.Mesh;
   src: THREE.Mesh;
   index: number;
@@ -103,6 +102,7 @@ export class LabelMap {
       minFilter: THREE.NearestFilter,
       magFilter: THREE.NearestFilter,
       depthBuffer: true,
+      stencilBuffer: true,
     } as const;
     this.rtA = new THREE.WebGLRenderTarget(size, size, opts);
     this.rtB = new THREE.WebGLRenderTarget(size, size, opts);
@@ -112,17 +112,30 @@ export class LabelMap {
     this.setEntries(entries);
   }
 
-  private depthMat: THREE.RawShaderMaterial | null = null;
+  private stencilBackMat: THREE.RawShaderMaterial | null = null;
+  private stencilFrontMat: THREE.RawShaderMaterial | null = null;
   private colorMat: THREE.RawShaderMaterial | null = null;
+
   setEntries(entries: Entry[]) {
     this.singleScene.children.length = 0;
     this.items = [];
     this.enabled.clear();
-    if (!this.depthMat) {
-      this.depthMat = new THREE.RawShaderMaterial({
-        glslVersion: THREE.GLSL3, vertexShader: VS,
-        fragmentShader: this.singleAttachment ? FS_DEPTH_SINGLE : FS_DEPTH,
-        side: THREE.DoubleSide, colorWrite: false, depthWrite: true, depthFunc: THREE.LessDepth,
+    if (!this.stencilBackMat) {
+      this.stencilBackMat = new THREE.RawShaderMaterial({
+        glslVersion: THREE.GLSL3, vertexShader: VS_STENCIL, fragmentShader: FS_STENCIL,
+        side: THREE.BackSide, colorWrite: false, depthTest: false, depthWrite: false,
+        stencilWrite: true, stencilWriteMask: 0xff,
+        stencilFunc: THREE.AlwaysStencilFunc, stencilRef: 0, stencilFuncMask: 0xff,
+        stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.IncrementWrapStencilOp,
+      });
+    }
+    if (!this.stencilFrontMat) {
+      this.stencilFrontMat = new THREE.RawShaderMaterial({
+        glslVersion: THREE.GLSL3, vertexShader: VS_STENCIL, fragmentShader: FS_STENCIL,
+        side: THREE.FrontSide, colorWrite: false, depthTest: false, depthWrite: false,
+        stencilWrite: true, stencilWriteMask: 0xff,
+        stencilFunc: THREE.AlwaysStencilFunc, stencilRef: 0, stencilFuncMask: 0xff,
+        stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.DecrementWrapStencilOp,
       });
     }
     if (!this.colorMat) {
@@ -130,7 +143,10 @@ export class LabelMap {
       this.colorMat = new THREE.RawShaderMaterial({
         glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: fsColor,
         uniforms: { uId: { value: 0 }, uRank: { value: 0 } },
-        side: THREE.DoubleSide, depthWrite: false, depthFunc: THREE.EqualDepth,
+        side: THREE.BackSide, depthTest: true, depthWrite: true, depthFunc: THREE.LessDepth,
+        stencilWrite: true, stencilWriteMask: 0x00,
+        stencilFunc: THREE.LessStencilFunc, stencilRef: 128, stencilFuncMask: 0xff,
+        stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp,
       });
     }
     const sorted = [...entries].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
@@ -144,7 +160,8 @@ export class LabelMap {
       if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
       this.items.push({
-        depth: mk(this.depthMat),
+        stencilBack: mk(this.stencilBackMat),
+        stencilFront: mk(this.stencilFrontMat),
         color: mk(this.colorMat),
         src: mesh,
         index,
@@ -158,7 +175,8 @@ export class LabelMap {
   /** Keep label meshes & cached world AABBs in sync with display mesh transforms (call after scene update). */
   syncTransforms() {
     for (const it of this.items) {
-      it.depth.matrixWorld.copy(it.src.matrixWorld);
+      it.stencilBack.matrixWorld.copy(it.src.matrixWorld);
+      it.stencilFront.matrixWorld.copy(it.src.matrixWorld);
       it.color.matrixWorld.copy(it.src.matrixWorld);
       this._boxW.copy(it.src.geometry.boundingBox!).applyMatrix4(it.src.matrixWorld);
       this._boxW.getCenter(it.wCenter);
@@ -188,6 +206,7 @@ export class LabelMap {
     const prevAlpha = renderer.getClearAlpha();
     const prevAuto = renderer.autoClear;
     renderer.autoClear = false;
+    renderer.setScissorTest(false);
     renderer.setClearColor(0x000000, 0);
     const useAll = this.enabled.size === 0;
 
@@ -216,6 +235,9 @@ export class LabelMap {
     }
 
     const colorUniforms = this.colorMat!.uniforms;
+    const colorState = renderer.state.buffers.color;
+    const depthState = renderer.state.buffers.depth;
+    const stencilState = renderer.state.buffers.stencil;
     for (const pass of [0, 1]) {
       // pass 0 looks along +E (camera axes x=-L, y=D, z=-E); pass 1 looks along -E (x=L, y=D, z=E)
       const sx = pass === 0 ? -1 : 1;
@@ -230,12 +252,21 @@ export class LabelMap {
       this.cam.near = 0.0; this.cam.far = 0.45;
       this.cam.updateProjectionMatrix();
       renderer.setRenderTarget(pass === 0 ? this.rtA : this.rtB);
-      renderer.clear(true, true, false);
+      colorState.setMask(true);
+      depthState.setMask(true);
+      stencilState.setMask(0xff);
+      stencilState.setClear(128);
+      renderer.clear(true, true, true);
       const activeList = pass === 0 ? p0 : p1;
       for (const it of activeList) {
-        renderer.clear(false, true, false);            // per-structure depth: nearest hit of THIS mesh
+        depthState.setMask(true);
+        stencilState.setMask(0xff);
+        stencilState.setClear(128);
+        renderer.clear(false, true, true); // clears depth=1 and stencil=128 (color kept!)
         this.singleScene.children.length = 1;
-        this.singleScene.children[0] = it.depth;
+        this.singleScene.children[0] = it.stencilBack;
+        renderer.render(this.singleScene, this.cam);
+        this.singleScene.children[0] = it.stencilFront;
         renderer.render(this.singleScene, this.cam);
         colorUniforms.uId.value = it.index;
         colorUniforms.uRank.value = it.rank;
@@ -243,6 +274,10 @@ export class LabelMap {
         renderer.render(this.singleScene, this.cam);
       }
     }
+    colorState.setMask(true);
+    depthState.setMask(true);
+    stencilState.setMask(0xff);
+    stencilState.setClear(0);
     this.singleScene.children.length = 0;
     renderer.autoClear = prevAuto;
     renderer.setRenderTarget(prevRT);

@@ -1,7 +1,25 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v2.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v2.0.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v2.1.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v2.1.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v2.1.0](https://github.com/sgeoffreycctang/sonobody/releases/tag/v2.1.0) — 2026-12-14 *(Ultrasound Physics Overhaul, Spatial Compounding, Manifold Topology Gate & Code Review Fixes)*
+
+### Realistic Ultrasound Acoustics, Zero Foramen/Pleura Aliasing & Manifold CI Gate
+
+#### Fixed & Improved
+- **Ultrasound Simulation Physics (`src/usSim.ts`, `src/tissues.ts`, `src/display.ts`, `src/labelmap.ts`, `src/main.ts`, `src/probe.ts`):**
+  - **Nonzero-Winding Stencil Slicer & Two-Stage Plane-Space Pipeline:** Replaced first-hit containment with nonzero-winding stencil (`BackSide` color pass) in `LabelMap` and introduced 3-slice elevation partial-volume averaging (`-dE, +dE, 0`) smoothed via separable 7×7 Gaussian passes (`SMOOTH_H`/`V`) into `TISSUE_FIELD_FS`, eliminating spinal foramen blowout streaks and multi-component holes.
+  - **High-Fidelity Multi-Angle Spatial Compounding (`compoundMode = 'high'` default):** Added beam-steered spatial compounding (`[-10°, +10°, -5°, +5°, 0°]` on linear/hockey probes, `[-6°, +6°, 0°]` on convex probes with aperture feathering, cleanly parameterized for future Settings toggles), cutting homogeneous thyroid speckle variance by ~35% (`var_ratio = 0.655`) and softening bone/needle off-axis speculars.
+  - **Analytic Pleural Reflector & Interface Loss:** Added dedicated 1D `PLEURA_FS` first-crossing search gated by bone shadows to eliminate pleural staircase aliasing and render sharp sliding pleural lines, depth-relative `k·d_p` A-lines, delayed interface transmission loss (`-20·log10(1-R²)`), curved convex pitch/focus diffraction scaling, and laterally blurred `SHADOW_BLUR_FS` beam shadows.
+  - **Calibrated Tissue Contrast & Continuous Probe-Coherent Speckle:** Calibrated acoustic gains (`ifGain = 1.0`) yielding `8.4 dB` fat–muscle contrast (`fat_mean = 0.310`, `mus_mean = 0.180`), `-11` to `-16 dB` hypoechoic `C5–C7` roots, non-clipping fascia (`p95 = 0.520`), separated baseband speckle vs. zero-phase Gaussian specular PSFs, continuous `cnoise3` probe-coherent speckle (`NCC = 0.916` over `0.2 mm` probe translation), and depth-dependent receiver thermal noise floor.
+  - **Clinical ISB Orientation & GPU Debug Views:** Calibrated default **ISB** to clinical **MEDIAL Left / LATERAL Right** with crisp `C5–C7` roots, `Ant. scalene` / `Mid. scalene` (`orderBoost` label tie-breaking), and lateral-to-medial needle path; exposed GPU diagnostic views (`impedance`, `atten`, `reflectivity`, `label`) via `window.__SP_APP.debug`.
+- **Manifold 3D Mesh Topology Gate (`pipeline/check_topology.py`, `pipeline/process_neck_bp.py`, `pipeline/process_pod.py`, `pipeline/author_*.py`):**
+  - Enforced zero open boundaries (`open = 0`), zero non-manifold edges (`nonman = 0`), positive signed volume, and clean component bounds across all 428 rebuilt non-skin structures across `neck_bp_v1.glb` (`3.73 MB`), `thorax_abd_v1.glb` (`1.44 MB`), `spine_pain_v1.glb` (`0.61 MB`), and `lower_limb_v1.glb` (`0.82 MB`), shrinking the offline whole-body standalone [`sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html) from `18.09 MB` to `16.24 MB`.
+- **Code Review Fixes & Quality Regression Gate (`scripts/verify_us_quality.py`):**
+  - Unified `HASH_GLSL` (`pcg3d`/`hash3`) across `usSim.ts` and `display.ts`, removed redundant per-frame `LabelMap` slice renders and double TGC, encoded 16-bit structure IDs (`id & 255`, `id >> 8`) + synthesized `parietal_pleura` HUD anchor, reset GL color/depth/stencil masks around clears, and added automated P2-14 image-quality verification (`scripts/verify_us_quality.py`).
 
 ---
 
