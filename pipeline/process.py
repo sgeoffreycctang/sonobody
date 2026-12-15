@@ -414,7 +414,15 @@ def main():
 
         if watertight:
             mc0 = trimesh.Trimesh(V2, F2, process=True, validate=False)
-            repair_mesh(mc0)
+            if not is_strictly_manifold_watertight(mc0):
+                repair_mesh(mc0)
+                if is_strictly_manifold_watertight(mc0):
+                    V2_r = np.asarray(mc0.vertices, np.float64)
+                    F2_r = np.asarray(mc0.faces, np.int64)
+                    if attrs2:
+                        _, nn = cKDTree(V2).query(V2_r)
+                        attrs2 = {k: a[nn] for k, a in attrs2.items()}
+                    V2, F2 = V2_r, F2_r
             if not is_strictly_manifold_watertight(mc0):
                 if cat in ('fascia', 'capsule') and not mc0.is_watertight:
                     thick = 0.0012 if cat == 'capsule' else (0.0022 if sid == 'it_tract' else 0.0007)

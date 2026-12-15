@@ -1,0 +1,721 @@
+import type { BodyLaterality, BodyRegionId } from '../core/contracts';
+import { blenderToThree, type Vec3Tuple } from '../core/coordinateFrames';
+import { REGION_POD_SPECS } from './anatomyRegistry';
+import { resolveModelsUrl } from './anatomyLoader';
+
+export type Vec3Like =
+  | readonly [number, number, number]
+  | { readonly x: number; readonly y: number; readonly z: number };
+
+export interface NeurovascularCurveRecord {
+  id: string;
+  masterId?: string;
+  region: BodyRegionId;
+  name: string;
+  category: string;
+  splineIndex?: number;
+  pointsM: Vec3Tuple[];
+  radiiMm: number[];
+  sNorm: number[];
+  totalLengthM: number;
+  minM: Vec3Tuple;
+  maxM: Vec3Tuple;
+  coordinateSpace: 'pod_local_m' | 'whole_body_m';
+  reviewedCalibreSource?: string;
+  subResolutionCandidate?: boolean;
+}
+
+export interface NeurovascularCurvesDataset {
+  schemaVersion: string;
+  units: 'm' | 'mm';
+  curvesByRegion: Partial<Record<BodyRegionId, NeurovascularCurveRecord[]>>;
+  allCurves: NeurovascularCurveRecord[];
+  sourceUrl?: string;
+}
+
+export interface LocalCurveCalibreSample {
+  sNorm: number;
+  positionM: Vec3Tuple;
+  tangent: Vec3Tuple;
+  radiusMm: number;
+  diameterMm: number;
+}
+
+export interface AcousticResolutionThresholds {
+  freqMHz: number;
+  wavelengthMm: number;
+  lateralResMm: number;
+  axialResMm: number;
+  thresholdMm: number;
+}
+
+export interface AcousticResolutionResult extends AcousticResolutionThresholds {
+  diameterMm: number;
+  resolvedOnBMode: boolean;
+  subResolutionAnatomical: boolean;
+}
+
+export interface SubResolutionQueryFrame {
+  origin: Vec3Like;
+  lat: Vec3Like;
+  depth: Vec3Like;
+  elev?: Vec3Like;
+}
+
+export interface SubResolutionBranchHit {
+  id: string;
+  name: string;
+  category: string;
+  region: BodyRegionId;
+  sNorm: number;
+  radiusMm: number;
+  radiiMm: readonly number[];
+  diameterMm: number;
+  worldPosM: Vec3Tuple;
+  planeUvM: [number, number];
+  elevOffsetM: number;
+  distanceToPlaneMm: number;
+  resolvedOnBMode: boolean;
+  subResolutionAnatomical: boolean;
+  thresholdMm: number;
+  lateralResMm: number;
+  axialResMm: number;
+}
+
+export const EMPTY_NEUROVASCULAR_CURVES: NeurovascularCurvesDataset = Object.freeze({
+  schemaVersion: 'empty',
+  units: 'm',
+  curvesByRegion: Object.freeze({}),
+  allCurves: Object.freeze([]) as unknown as NeurovascularCurveRecord[],
+});
+
+let cachedDataset: NeurovascularCurvesDataset = EMPTY_NEUROVASCULAR_CURVES;
+
+function toVec3Tuple(v: Vec3Like): Vec3Tuple {
+  if (Array.isArray(v)) {
+    return [Number(v[0]) || 0, Number(v[1]) || 0, Number(v[2]) || 0];
+  }
+  const obj = v as { readonly x: number; readonly y: number; readonly z: number };
+  return [Number(obj.x) || 0, Number(obj.y) || 0, Number(obj.z) || 0];
+}
+
+function sub3(a: readonly [number, number, number], b: readonly [number, number, number]): Vec3Tuple {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+}
+
+function dot3(a: readonly [number, number, number], b: readonly [number, number, number]): number {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function cross3(a: readonly [number, number, number], b: readonly [number, number, number]): Vec3Tuple {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+}
+
+function normalize3(v: readonly [number, number, number], fallback: Vec3Tuple = [0, 1, 0]): Vec3Tuple {
+  const len = Math.hypot(v[0], v[1], v[2]);
+  if (!Number.isFinite(len) || len < 1e-12) return [...fallback];
+  return [v[0] / len, v[1] / len, v[2] / len];
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  if (!Number.isFinite(v)) return lo;
+  return Math.min(hi, Math.max(lo, v));
+}
+
+export function computeArcLengthParams(pointsM: readonly Vec3Tuple[]): { sNorm: number[]; totalLengthM: number } {
+  const n = pointsM.length;
+  if (n === 0) return { sNorm: [], totalLengthM: 0 };
+  if (n === 1) return { sNorm: [0], totalLengthM: 0 };
+
+  const cum = new Array<number>(n);
+  cum[0] = 0;
+  for (let i = 1; i < n; i++) {
+    const d = Math.hypot(
+      pointsM[i][0] - pointsM[i - 1][0],
+      pointsM[i][1] - pointsM[i - 1][1],
+      pointsM[i][2] - pointsM[i - 1][2],
+    );
+    cum[i] = cum[i - 1] + Math.max(d, 1e-7);
+  }
+  const totalLengthM = cum[n - 1];
+  const sNorm = cum.map((s) => (totalLengthM > 1e-9 ? s / totalLengthM : 0));
+  sNorm[n - 1] = 1;
+  return { sNorm, totalLengthM };
+}
+
+function computeBounds(pointsM: readonly Vec3Tuple[]): { minM: Vec3Tuple; maxM: Vec3Tuple } {
+  if (pointsM.length === 0) {
+    return { minM: [0, 0, 0], maxM: [0, 0, 0] };
+  }
+  const minM: Vec3Tuple = [Infinity, Infinity, Infinity];
+  const maxM: Vec3Tuple = [-Infinity, -Infinity, -Infinity];
+  for (const p of pointsM) {
+    if (p[0] < minM[0]) minM[0] = p[0];
+    if (p[1] < minM[1]) minM[1] = p[1];
+    if (p[2] < minM[2]) minM[2] = p[2];
+    if (p[0] > maxM[0]) maxM[0] = p[0];
+    if (p[1] > maxM[1]) maxM[1] = p[1];
+    if (p[2] > maxM[2]) maxM[2] = p[2];
+  }
+  return { minM, maxM };
+}
+
+function makeCurveRecordFromPoints(
+  id: string,
+  region: BodyRegionId,
+  name: string,
+  category: string,
+  coordSpace: 'pod_local_m' | 'whole_body_m',
+  pointsM: Vec3Tuple[],
+  radiiMm: number[],
+  raw: any,
+  splineIndex?: number,
+): NeurovascularCurveRecord | null {
+  if (pointsM.length < 2 || radiiMm.length !== pointsM.length) return null;
+
+  const arc = computeArcLengthParams(pointsM);
+  const sNorm =
+    Array.isArray(raw?.sNorm) && raw.sNorm.length === pointsM.length
+      ? raw.sNorm.map((v: any) => clamp(Number(v), 0, 1))
+      : arc.sNorm;
+  const bounds = computeBounds(pointsM);
+
+  return {
+    id,
+    masterId: raw?.masterId ? String(raw.masterId) : undefined,
+    region,
+    name,
+    category,
+    splineIndex,
+    pointsM,
+    radiiMm,
+    sNorm,
+    totalLengthM: Number.isFinite(raw?.totalLengthM) ? Number(raw.totalLengthM) : arc.totalLengthM,
+    minM: Array.isArray(raw?.minM) && raw.minM.length >= 3 ? [raw.minM[0], raw.minM[1], raw.minM[2]] : bounds.minM,
+    maxM: Array.isArray(raw?.maxM) && raw.maxM.length >= 3 ? [raw.maxM[0], raw.maxM[1], raw.maxM[2]] : bounds.maxM,
+    coordinateSpace: coordSpace,
+    reviewedCalibreSource: raw?.reviewedCalibreSource ? String(raw.reviewedCalibreSource) : undefined,
+    subResolutionCandidate: raw?.subResolutionCandidate !== undefined ? Boolean(raw.subResolutionCandidate) : undefined,
+  };
+}
+
+function normalizeCurveRecords(raw: any, fallbackRegion?: BodyRegionId): NeurovascularCurveRecord[] {
+  if (!raw || typeof raw !== 'object') return [];
+  const region = (raw.region ?? raw.pod ?? fallbackRegion) as BodyRegionId | undefined;
+  if (!region || !(region in REGION_POD_SPECS)) return [];
+
+  const id = String(raw.id ?? raw.structureId ?? raw.name ?? '');
+  if (!id) return [];
+  const name = String(raw.name ?? id);
+  const category = String(raw.category ?? raw.keyword_group ?? 'nerve');
+  const coordSpace: 'pod_local_m' | 'whole_body_m' =
+    raw.coordinateSpace === 'whole_body_m' ? 'whole_body_m' : 'pod_local_m';
+
+  const out: NeurovascularCurveRecord[] = [];
+
+  if (Array.isArray(raw.pointsM) && raw.pointsM.length >= 2) {
+    const pointsM: Vec3Tuple[] = raw.pointsM.map((p: any) => [Number(p[0]) || 0, Number(p[1]) || 0, Number(p[2]) || 0]);
+    let radiiMm: number[];
+    if (Array.isArray(raw.radiiMm) && raw.radiiMm.length === pointsM.length) {
+      radiiMm = raw.radiiMm.map((r: any) => Math.max(0.02, Number(r) || 0.25));
+    } else if (Array.isArray(raw.radiiM) && raw.radiiM.length === pointsM.length) {
+      radiiMm = raw.radiiM.map((r: any) => Math.max(0.02, (Number(r) || 0.00025) * 1000));
+    } else {
+      const defR = Math.max(0.02, Number(raw.radiusMm ?? raw.raw_r_min_mm ?? 0.25));
+      radiiMm = new Array(pointsM.length).fill(defR);
+    }
+    const rec = makeCurveRecordFromPoints(id, region, name, category, coordSpace, pointsM, radiiMm, raw);
+    if (rec) out.push(rec);
+    return out;
+  }
+
+  if (Array.isArray(raw.points) && raw.points.length >= 2) {
+    const pointsM: Vec3Tuple[] = [];
+    const radiiMm: number[] = [];
+    for (const pt of raw.points) {
+      if (Array.isArray(pt.posM)) {
+        pointsM.push([Number(pt.posM[0]) || 0, Number(pt.posM[1]) || 0, Number(pt.posM[2]) || 0]);
+      } else if (Array.isArray(pt.co_mm)) {
+        const bM: Vec3Tuple = [Number(pt.co_mm[0]) * 0.001, Number(pt.co_mm[1]) * 0.001, Number(pt.co_mm[2]) * 0.001];
+        pointsM.push(blenderToThree(bM, REGION_POD_SPECS[region].originBlender));
+      } else if (Array.isArray(pt.pos)) {
+        pointsM.push([Number(pt.pos[0]) || 0, Number(pt.pos[1]) || 0, Number(pt.pos[2]) || 0]);
+      }
+      const rVal = pt.radiusMm ?? pt.rMm ?? pt.raw_r_mm ?? (pt.radiusM !== undefined ? Number(pt.radiusM) * 1000 : 0.25);
+      radiiMm.push(Math.max(0.02, Number(rVal) || 0.25));
+    }
+    const rec = makeCurveRecordFromPoints(id, region, name, category, coordSpace, pointsM, radiiMm, raw);
+    if (rec) out.push(rec);
+    return out;
+  }
+
+  if (Array.isArray(raw.splines) && raw.splines.length > 0) {
+    for (let sIdx = 0; sIdx < raw.splines.length; sIdx++) {
+      const sp = raw.splines[sIdx];
+      if (!sp || typeof sp !== 'object') continue;
+      const spIdx = Number.isFinite(sp.splineIndex) ? Number(sp.splineIndex) : sIdx;
+      const pointsM: Vec3Tuple[] = [];
+      let radiiMm: number[] = [];
+
+      if (Array.isArray(sp.pointsLocalM) && sp.pointsLocalM.length >= 2) {
+        for (const pt of sp.pointsLocalM) {
+          pointsM.push([Number(pt[0]) || 0, Number(pt[1]) || 0, Number(pt[2]) || 0]);
+        }
+        if (Array.isArray(sp.radiiMm) && sp.radiiMm.length === pointsM.length) {
+          radiiMm = sp.radiiMm.map((r: any) => Math.max(0.02, Number(r) || 0.25));
+        } else {
+          const defR = Math.max(0.02, Number(raw.minRadiusMm ?? raw.raw_r_min_mm ?? 0.25));
+          radiiMm = new Array(pointsM.length).fill(defR);
+        }
+      } else if (Array.isArray(sp.points) && sp.points.length >= 2) {
+        for (const pt of sp.points) {
+          if (Array.isArray(pt.co_mm)) {
+            const bM: Vec3Tuple = [Number(pt.co_mm[0]) * 0.001, Number(pt.co_mm[1]) * 0.001, Number(pt.co_mm[2]) * 0.001];
+            pointsM.push(blenderToThree(bM, REGION_POD_SPECS[region].originBlender));
+            radiiMm.push(Math.max(0.02, Number(pt.raw_r_mm ?? raw.raw_r_min_mm ?? 0.25)));
+          }
+        }
+      }
+      const rec = makeCurveRecordFromPoints(id, region, name, category, 'pod_local_m', pointsM, radiiMm, raw, spIdx);
+      if (rec) out.push(rec);
+    }
+  }
+
+  return out;
+}
+
+export function parseNeurovascularCurvesPayload(
+  raw: unknown,
+  sourceUrl?: string,
+): NeurovascularCurvesDataset {
+  if (!raw || typeof raw !== 'object') {
+    return EMPTY_NEUROVASCULAR_CURVES;
+  }
+  const obj = raw as Record<string, any>;
+  const curvesByRegion: Partial<Record<BodyRegionId, NeurovascularCurveRecord[]>> = {};
+  const allCurves: NeurovascularCurveRecord[] = [];
+
+  const addRecord = (rec: NeurovascularCurveRecord | null) => {
+    if (!rec) return;
+    allCurves.push(rec);
+    const arr = curvesByRegion[rec.region] ?? [];
+    arr.push(rec);
+    curvesByRegion[rec.region] = arr;
+  };
+  const addRecords = (recs: NeurovascularCurveRecord[]) => {
+    for (const rec of recs) addRecord(rec);
+  };
+
+  if (obj.pods && typeof obj.pods === 'object') {
+    for (const [podId, podData] of Object.entries(obj.pods)) {
+      const structs = (podData as any)?.structures;
+      if (!Array.isArray(structs)) continue;
+      for (const item of structs) {
+        addRecords(normalizeCurveRecords(item, podId as BodyRegionId));
+      }
+    }
+  } else if (Array.isArray(obj.curves)) {
+    for (const item of obj.curves) {
+      addRecords(normalizeCurveRecords(item));
+    }
+  } else if (obj.curvesByRegion && typeof obj.curvesByRegion === 'object') {
+    for (const [reg, list] of Object.entries(obj.curvesByRegion)) {
+      if (!Array.isArray(list)) continue;
+      for (const item of list) {
+        addRecords(normalizeCurveRecords(item, reg as BodyRegionId));
+      }
+    }
+  } else if (obj.regions && typeof obj.regions === 'object') {
+    for (const [reg, list] of Object.entries(obj.regions)) {
+      if (!Array.isArray(list)) continue;
+      for (const item of list) {
+        addRecords(normalizeCurveRecords(item, reg as BodyRegionId));
+      }
+    }
+  } else if (obj.curves && typeof obj.curves === 'object') {
+    for (const item of Object.values(obj.curves)) {
+      const matches = Array.isArray((item as any)?.catalog_matches) ? (item as any).catalog_matches : [];
+      if (matches.length > 0) {
+        for (const m of matches) {
+          addRecords(normalizeCurveRecords({ ...(item as any), id: m.id, category: m.category, region: m.pod }, m.pod));
+        }
+      } else {
+        addRecords(normalizeCurveRecords(item));
+      }
+    }
+  }
+
+  return {
+    schemaVersion: String(obj.schemaVersion ?? obj.version ?? '5.0.0'),
+    units: obj.units === 'mm' ? 'mm' : 'm',
+    curvesByRegion,
+    allCurves,
+    sourceUrl,
+  };
+}
+
+export function getCachedNeurovascularCurves(): NeurovascularCurvesDataset {
+  return cachedDataset;
+}
+
+export function setCachedNeurovascularCurves(dataset: NeurovascularCurvesDataset): void {
+  cachedDataset = dataset;
+}
+
+export function clearNeurovascularCurvesCache(): void {
+  cachedDataset = EMPTY_NEUROVASCULAR_CURVES;
+}
+
+/**
+ * Load `public/models/neurovascular_curves_v5.json` asynchronously, honoring `?modelsBase=`
+ * or an explicit `modelsBase` override. Gracefully degrades to EMPTY_NEUROVASCULAR_CURVES on HTTP 404
+ * (for example when `?modelsBase=/baseline_v4_models` is active).
+ */
+export async function loadNeurovascularCurves(
+  modelsBase?: string | null,
+  fetcher: typeof fetch = fetch,
+): Promise<NeurovascularCurvesDataset> {
+  const url = resolveModelsUrl('models/neurovascular_curves_v5.json', modelsBase);
+  try {
+    const resp = await fetcher(url);
+    if (!resp.ok) {
+      cachedDataset = EMPTY_NEUROVASCULAR_CURVES;
+      return cachedDataset;
+    }
+    const json = await resp.json();
+    cachedDataset = parseNeurovascularCurvesPayload(json, url);
+    return cachedDataset;
+  } catch {
+    cachedDataset = EMPTY_NEUROVASCULAR_CURVES;
+    return cachedDataset;
+  }
+}
+
+/**
+ * Smooth Catmull-Rom spline & linear calibre interpolation along normalized arc-length `sNorm` in [0, 1].
+ */
+export function evalLocalCurveCalibre(
+  curve: Pick<NeurovascularCurveRecord, 'pointsM' | 'radiiMm'> & { sNorm?: readonly number[] },
+  sNormInput: number,
+): LocalCurveCalibreSample {
+  const pts = curve.pointsM;
+  const radii = curve.radiiMm;
+  const n = pts.length;
+  if (n === 0) {
+    return { sNorm: 0, positionM: [0, 0, 0], tangent: [0, 1, 0], radiusMm: 0, diameterMm: 0 };
+  }
+  if (n === 1) {
+    const r = Math.max(0.02, radii[0] ?? 0.25);
+    return { sNorm: 0, positionM: [...pts[0]], tangent: [0, 1, 0], radiusMm: r, diameterMm: 2 * r };
+  }
+
+  const sNormArr =
+    curve.sNorm && curve.sNorm.length === n ? curve.sNorm : computeArcLengthParams(pts).sNorm;
+  const s = clamp(sNormInput, 0, 1);
+
+  let seg = 0;
+  for (let i = 0; i < n - 1; i++) {
+    if (s <= sNormArr[i + 1] || i === n - 2) {
+      seg = i;
+      break;
+    }
+  }
+
+  const s0 = sNormArr[seg];
+  const s1 = sNormArr[seg + 1];
+  const u = s1 - s0 > 1e-9 ? clamp((s - s0) / (s1 - s0), 0, 1) : 0;
+
+  const p0 = pts[Math.max(0, seg - 1)];
+  const p1 = pts[seg];
+  const p2 = pts[seg + 1];
+  const p3 = pts[Math.min(n - 1, seg + 2)];
+
+  let pos: Vec3Tuple;
+  let tan: Vec3Tuple;
+  if (n === 2) {
+    pos = [
+      p1[0] + (p2[0] - p1[0]) * u,
+      p1[1] + (p2[1] - p1[1]) * u,
+      p1[2] + (p2[2] - p1[2]) * u,
+    ];
+    tan = normalize3(sub3(p2, p1));
+  } else {
+    const u2 = u * u;
+    const u3 = u2 * u;
+    const catmull = (a: number, b: number, c: number, d: number) =>
+      0.5 * (
+        2 * b
+        + (-a + c) * u
+        + (2 * a - 5 * b + 4 * c - d) * u2
+        + (-a + 3 * b - 3 * c + d) * u3
+      );
+    const dCatmull = (a: number, b: number, c: number, d: number) =>
+      0.5 * (
+        (-a + c)
+        + 2 * (2 * a - 5 * b + 4 * c - d) * u
+        + 3 * (-a + 3 * b - 3 * c + d) * u2
+      );
+    pos = [
+      catmull(p0[0], p1[0], p2[0], p3[0]),
+      catmull(p0[1], p1[1], p2[1], p3[1]),
+      catmull(p0[2], p1[2], p2[2], p3[2]),
+    ];
+    tan = normalize3(
+      [
+        dCatmull(p0[0], p1[0], p2[0], p3[0]),
+        dCatmull(p0[1], p1[1], p2[1], p3[1]),
+        dCatmull(p0[2], p1[2], p2[2], p3[2]),
+      ],
+      sub3(p2, p1),
+    );
+  }
+
+  const rA = Math.max(0.02, radii[seg] ?? 0.25);
+  const rB = Math.max(0.02, radii[seg + 1] ?? rA);
+  const radiusMm = rA + (rB - rA) * u;
+  return {
+    sNorm: s,
+    positionM: pos,
+    tangent: tan,
+    radiusMm,
+    diameterMm: 2 * radiusMm,
+  };
+}
+
+/**
+ * Compute diffraction-limited transverse and axial ultrasound resolution thresholds in mm:
+ *   - lambdaMm = c / f
+ *   - lateralResMm ~ fNumber * lambdaMm
+ *   - axialResMm ~ 0.5 * c / bandwidth (~0.30-0.45 mm at typical clinical frequencies)
+ */
+export function computeAcousticResolutionThresholds(
+  freqMHz: number,
+  opts: {
+    fNumber?: number;
+    bandwidthFrac?: number;
+    pulseCycles?: number;
+    speedOfSoundM_s?: number;
+  } = {},
+): AcousticResolutionThresholds {
+  const f = Math.max(0.5, freqMHz);
+  const c = opts.speedOfSoundM_s ?? 1540;
+  const fNumber = opts.fNumber ?? (f <= 6 ? 1.95 : f >= 12 ? 2.90 : 3.25);
+  const bandwidthFrac = opts.bandwidthFrac ?? (f <= 6 ? 0.62 : f >= 12 ? 0.70 : 0.66);
+  const pulseCycles = opts.pulseCycles ?? 2.0;
+
+  const wavelengthMm = (c / (f * 1e6)) * 1000;
+  const lateralResMm = fNumber * wavelengthMm;
+  const bandwidthHz = Math.max(0.2, bandwidthFrac) * f * 1e6;
+  const axialResMm = Math.max(
+    (0.5 * c * 1000) / bandwidthHz,
+    0.5 * pulseCycles * wavelengthMm * 0.5,
+  );
+  const thresholdMm = Math.max(lateralResMm, axialResMm);
+
+  return {
+    freqMHz: f,
+    wavelengthMm,
+    lateralResMm,
+    axialResMm,
+    thresholdMm,
+  };
+}
+
+export function isAcousticallyResolved(
+  diameterMm: number,
+  freqMHz: number,
+  opts: {
+    fNumber?: number;
+    bandwidthFrac?: number;
+    pulseCycles?: number;
+    speedOfSoundM_s?: number;
+  } = {},
+): AcousticResolutionResult {
+  const thresholds = computeAcousticResolutionThresholds(freqMHz, opts);
+  const d = Math.max(0, Number.isFinite(diameterMm) ? diameterMm : 0);
+  const resolvedOnBMode = d >= thresholds.thresholdMm;
+  return {
+    ...thresholds,
+    diameterMm: d,
+    resolvedOnBMode,
+    subResolutionAnatomical: !resolvedOnBMode,
+  };
+}
+
+function toQueryPointM(
+  pt: Vec3Tuple,
+  regionId: BodyRegionId,
+  coordinateSpace: 'pod_local_m' | 'whole_body_m',
+  side: BodyLaterality,
+  frameInPodLocal: boolean,
+): Vec3Tuple {
+  const sign = side === 'left' ? -1 : 1;
+  if (frameInPodLocal) {
+    if (coordinateSpace === 'pod_local_m') {
+      return [sign * pt[0], pt[1], pt[2]];
+    }
+    const [, oy, oz] = REGION_POD_SPECS[regionId].podWorldOffset;
+    const ox = REGION_POD_SPECS[regionId].podWorldOffset[0];
+    return [sign * (pt[0] - ox), pt[1] - oy, pt[2] - oz];
+  }
+  if (coordinateSpace === 'pod_local_m') {
+    const [ox, oy, oz] = REGION_POD_SPECS[regionId].podWorldOffset;
+    return [sign * (pt[0] + ox), pt[1] + oy, pt[2] + oz];
+  }
+  return [sign * pt[0], pt[1], pt[2]];
+}
+
+/**
+ * Fast probe-vicinity query intersecting local high-resolution neurovascular splines
+ * against the active ultrasound scan plane. Returns each intersecting branch classified
+ * as `resolvedOnBMode` vs `subResolutionAnatomical` alongside its true anatomical `radiiMm`.
+ */
+export function querySubResolutionBranches(
+  regionId: BodyRegionId,
+  probeFrame: SubResolutionQueryFrame,
+  maxLateralM: number,
+  maxDepthM: number,
+  freqMHz: number,
+  opts: {
+    side?: BodyLaterality;
+    frameInPodLocal?: boolean;
+    elevToleranceM?: number;
+    fNumber?: number;
+    bandwidthFrac?: number;
+    dataset?: NeurovascularCurvesDataset;
+  } = {},
+): SubResolutionBranchHit[] {
+  const dataset = opts.dataset ?? cachedDataset;
+  const curves = dataset.curvesByRegion[regionId] ?? [];
+  if (curves.length === 0) return [];
+
+  const origin = toVec3Tuple(probeFrame.origin);
+  const latRaw = toVec3Tuple(probeFrame.lat);
+  const depth = normalize3(toVec3Tuple(probeFrame.depth), [0, 0, -1]);
+  const latProj: Vec3Tuple = [
+    latRaw[0] - dot3(latRaw, depth) * depth[0],
+    latRaw[1] - dot3(latRaw, depth) * depth[1],
+    latRaw[2] - dot3(latRaw, depth) * depth[2],
+  ];
+  const lat = normalize3(latProj, [1, 0, 0]);
+  const elev = probeFrame.elev
+    ? normalize3(toVec3Tuple(probeFrame.elev), cross3(lat, depth))
+    : normalize3(cross3(lat, depth), [0, 1, 0]);
+
+  const side: BodyLaterality = opts.side ?? 'right';
+  const frameInPodLocal = opts.frameInPodLocal ?? false;
+  const thresholds = computeAcousticResolutionThresholds(freqMHz, {
+    fNumber: opts.fNumber,
+    bandwidthFrac: opts.bandwidthFrac,
+  });
+  const elevSlabM = opts.elevToleranceM ?? Math.max(0.0014, thresholds.lateralResMm * 0.001 + 0.00075);
+  const hits: SubResolutionBranchHit[] = [];
+
+  for (const curve of curves) {
+    const worldPts = curve.pointsM.map((pt) =>
+      toQueryPointM(pt, regionId, curve.coordinateSpace, side, frameInPodLocal),
+    );
+    const n = worldPts.length;
+    if (n < 2) continue;
+
+    // Fast bounding sphere / AABB reject along plane axes
+    let minE = Infinity;
+    let maxE = -Infinity;
+    const eVals = new Array<number>(n);
+    for (let i = 0; i < n; i++) {
+      const e = dot3(sub3(worldPts[i], origin), elev);
+      eVals[i] = e;
+      if (e < minE) minE = e;
+      if (e > maxE) maxE = e;
+    }
+    const maxCurveRadiusM = Math.max(...curve.radiiMm) * 0.001;
+    if (minE > elevSlabM + maxCurveRadiusM || maxE < -(elevSlabM + maxCurveRadiusM)) {
+      continue;
+    }
+
+    let bestHit: {
+      sNorm: number;
+      u: number;
+      v: number;
+      e: number;
+      worldPosM: Vec3Tuple;
+      absE: number;
+      centerDist: number;
+    } | null = null;
+
+    const midDepthM = maxDepthM * 0.5;
+    for (let i = 0; i < n - 1; i++) {
+      const e0 = eVals[i];
+      const e1 = eVals[i + 1];
+      const crossesZero = (e0 <= 0 && e1 >= 0) || (e0 >= 0 && e1 <= 0);
+      const de = e0 - e1;
+      const tList: number[] = [];
+      if (crossesZero && Math.abs(de) > 1e-6) {
+        tList.push(clamp(e0 / de, 0, 1));
+      } else if (Math.abs(e0) <= elevSlabM + maxCurveRadiusM && Math.abs(e1) <= elevSlabM + maxCurveRadiusM && Math.abs(de) <= 1e-5) {
+        tList.push(0, 0.25, 0.5, 0.75, 1.0);
+      } else {
+        tList.push(Math.abs(e0) <= Math.abs(e1) ? 0 : 1);
+      }
+
+      for (const tCand of tList) {
+        const sLocal = curve.sNorm[i] + (curve.sNorm[i + 1] - curve.sNorm[i]) * tCand;
+        const sampleLocal = evalLocalCurveCalibre(curve, sLocal);
+        const pCand = toQueryPointM(sampleLocal.positionM, regionId, curve.coordinateSpace, side, frameInPodLocal);
+        const rel = sub3(pCand, origin);
+        const u = dot3(rel, lat);
+        const v = dot3(rel, depth);
+        const e = dot3(rel, elev);
+        const rM = sampleLocal.radiusMm * 0.001;
+        const absE = Math.max(0, Math.abs(e) - rM);
+
+        if (absE > elevSlabM) continue;
+        if (Math.abs(u) > maxLateralM + rM) continue;
+        if (v < -rM || v > maxDepthM + rM) continue;
+
+        const centerDist = Math.hypot(u, v - midDepthM);
+        if (
+          !bestHit ||
+          absE < bestHit.absE - 1e-6 ||
+          (Math.abs(absE - bestHit.absE) <= 1e-6 && centerDist < bestHit.centerDist)
+        ) {
+          bestHit = { sNorm: sLocal, u, v, e, worldPosM: pCand, absE, centerDist };
+        }
+      }
+    }
+
+    if (!bestHit) continue;
+    const calibre = evalLocalCurveCalibre(curve, bestHit.sNorm);
+    const resolution = isAcousticallyResolved(calibre.diameterMm, freqMHz, {
+      fNumber: opts.fNumber,
+      bandwidthFrac: opts.bandwidthFrac,
+    });
+
+    hits.push({
+      id: curve.id,
+      name: curve.name,
+      category: curve.category,
+      region: curve.region,
+      sNorm: bestHit.sNorm,
+      radiusMm: calibre.radiusMm,
+      radiiMm: [calibre.radiusMm],
+      diameterMm: calibre.diameterMm,
+      worldPosM: bestHit.worldPosM,
+      planeUvM: [bestHit.u, bestHit.v],
+      elevOffsetM: bestHit.e,
+      distanceToPlaneMm: Math.abs(bestHit.e) * 1000,
+      resolvedOnBMode: resolution.resolvedOnBMode,
+      subResolutionAnatomical: resolution.subResolutionAnatomical,
+      thresholdMm: resolution.thresholdMm,
+      lateralResMm: resolution.lateralResMm,
+      axialResMm: resolution.axialResMm,
+    });
+  }
+
+  hits.sort((a, b) => a.distanceToPlaneMm - b.distanceToPlaneMm || b.diameterMm - a.diameterMm);
+  return hits;
+}

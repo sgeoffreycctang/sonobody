@@ -13,6 +13,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog_neck_bp import S, SKIN_REGIONS, PIN_NAMES, ATTACH_PREFIX, BLEND_PATH
+from config import MIN_MESH_R_M, REVIEWED_CALIBRE_PATH
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '.cache')
@@ -36,21 +37,10 @@ for o in dt.objects:
     bpy.context.collection.objects.link(o)
     objs[o.name] = o
 
-# Minimum tube radii (metres) for curve-based nerves & vessels
-MIN_R = {
-    'bp_roots': 0.0020, 'bp_sup_trunk': 0.0023, 'bp_mid_trunk': 0.0021, 'bp_inf_trunk': 0.0021,
-    'bp_ant_div_sup': 0.0016, 'bp_ant_div_mid': 0.0016, 'bp_ant_div_inf': 0.0016,
-    'bp_post_div_sup': 0.0016, 'bp_post_div_mid': 0.0016, 'bp_post_div_inf': 0.0016,
-    'bp_post_cord': 0.0022, 'suprascap_n': 0.0014, 'dorsal_scap_n': 0.0010, 'long_thor_n': 0.0011,
-    'axillary_n': 0.0017, 'mcn': 0.0017, 'median_n': 0.0021, 'ulnar_n': 0.0019, 'radial_n': 0.0022,
-    'vagus_n': 0.0014, 'symp_trunk': 0.0011, 'symp_ganglia': 0.0014,
-    'glossophar_n': 0.0013, 'hypoglossal_n': 0.0014, 'sup_lat_brach_cut_n': 0.0013,
-    'cca': 0.0036, 'ica': 0.0026, 'eca': 0.0022, 'vert_a': 0.0018, 'subclavian_a': 0.0038,
-    'axillary_a': 0.0035, 'brachial_a': 0.0028, 'suprascap_a': 0.0013, 'thoracoacrom_a': 0.0015,
-    'ijv': 0.0048, 'ejv': 0.0020, 'subclavian_v': 0.0044, 'axillary_v': 0.0042, 'brachial_v': 0.0024,
-    'cephalic_v': 0.0020, 'basilic_v': 0.0024,
-}
-DEFAULT_MIN_R = {'nerve': 0.0012, 'artery': 0.0010, 'vein': 0.0011}
+REVIEWED_PROFILES = (
+    json.load(open(str(REVIEWED_CALIBRE_PATH))).get('profiles', {})
+    if os.path.exists(str(REVIEWED_CALIBRE_PATH)) else {}
+)
 
 FASCIA_T = {
     'inv_cerv_fascia': 0.0007,
@@ -61,21 +51,33 @@ FASCIA_T = {
 }
 
 
-def bake(obj, min_r=None):
+def bake(obj, src_name=''):
     if obj.type == 'CURVE':
         c = obj.data
         c.use_fill_caps = True
         c.resolution_u = max(c.resolution_u, 18)
         c.bevel_resolution = max(c.bevel_resolution, 5)
-        if min_r and c.bevel_depth <= 0:
-            c.bevel_depth = min_r
-        if min_r and c.bevel_depth > 0:
-            rmin = min_r / c.bevel_depth
+        if c.bevel_depth <= 0:
+            c.bevel_depth = MIN_MESH_R_M
+        prof = REVIEWED_PROFILES.get(src_name or obj.name)
+        r_surv = MIN_MESH_R_M / c.bevel_depth
+        if prof and len(prof.get('splines', [])) == len(c.splines):
+            for sp, sp_prof in zip(c.splines, prof['splines']):
+                pts = sp.bezier_points if sp.type == 'BEZIER' else sp.points
+                rads = sp_prof.get('radiiMm', [])
+                if len(rads) == len(pts):
+                    for p, r_mm in zip(pts, rads):
+                        p.radius = max(float(r_mm) * 0.001, MIN_MESH_R_M) / c.bevel_depth
+                else:
+                    for p in pts:
+                        if p.radius < r_surv:
+                            p.radius = r_surv
+        else:
             for sp in c.splines:
                 pts = sp.bezier_points if sp.type == 'BEZIER' else sp.points
                 for p in pts:
-                    if p.radius < rmin:
-                        p.radius = rmin
+                    if p.radius < r_surv:
+                        p.radius = r_surv
     dg = bpy.context.evaluated_depsgraph_get()
     eo = obj.evaluated_get(dg)
     me = bpy.data.meshes.new_from_object(eo)
@@ -142,8 +144,7 @@ for src, sid, name, cat, sub in S:
     if o is None:
         continue
     mat_names = [m.name if m else '' for m in o.data.materials] if hasattr(o.data, 'materials') else []
-    min_r = MIN_R.get(sid, DEFAULT_MIN_R.get(cat)) if o.type == 'CURVE' else None
-    me = bake(o, min_r)
+    me = bake(o, src)
     if len(me.polygons) > 16000 and sub > 0:
         sub = 0
     me2 = subdivide(me, sub)

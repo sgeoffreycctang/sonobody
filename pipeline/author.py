@@ -113,6 +113,25 @@ def tube(P, r0, r1=None, seg=12):
 
 S = []          # structure metadata
 OUT = {}
+AUTHORED_CURVES = {}
+
+
+def _record_curve(sid, cat, pts_list, r_list, source='reviewed_clinical_profile'):
+    splines = []
+    for sp_i, (pts, rads) in enumerate(zip(pts_list, r_list)):
+        pts_a = np.asarray(pts, dtype=np.float64)
+        r_a = np.asarray(rads, dtype=np.float64)
+        splines.append({
+            'splineIndex': sp_i,
+            'pointsMasterMm': [[round(float(v) * 1000.0, 4) for v in p] for p in pts_a],
+            'radiiMm': [round(float(r) * 1000.0, 4) for r in r_a],
+        })
+    AUTHORED_CURVES[sid] = {
+        'id': sid,
+        'category': cat,
+        'reviewedCalibreSource': source,
+        'splines': splines,
+    }
 
 
 def add(sid, name, cat, P, r0, r1=None, note=''):
@@ -122,6 +141,8 @@ def add(sid, name, cat, P, r0, r1=None, note=''):
     S.append({'id': sid, 'name': name, 'category': cat, 'note': note})
     L = np.linalg.norm(np.diff(catmull(P), axis=0), axis=1).sum()
     print(f'{sid:12s} {cat:16s} pts={len(P)} length={L*1000:.0f} mm  tris={len(F)}')
+    r_end = r0 if r1 is None else r1
+    _record_curve(sid, cat, [P], [np.linspace(r0, r_end, len(P))])
 
 
 import sys
@@ -212,6 +233,7 @@ OUT['fn__F'] = F_fn.astype(np.int32)
 OUT['fn__FL'] = np.zeros(len(F_fn), np.uint8)
 S.append({'id': 'fn', 'name': 'Femoral nerve', 'category': 'nerve',
           'note': 'Flat-oval nerve trunk lateral to femoral artery inside the fascia iliaca / iliopsoas groove.'})
+_record_curve('fn', 'nerve', [fn_c_pts], [np.full(len(fn_c_pts), np.sqrt(0.0042 * 0.0024))])
 print(f'{"fn":12s} {"nerve":16s} tris={len(F_fn)} wt={is_strictly_manifold_watertight(trimesh.Trimesh(V_fn, F_fn, process=False))}')
 
 
@@ -399,6 +421,38 @@ pt5 = snap(LT + ANT * 0.01, FEMUR, 0.002)
 add('psoas_tendon', 'Psoas major tendon', 'ligament', [pt0, pt1, pt2, pt3, pt4, pt5], 0.0026, 0.0038,
     'Intramuscular tendon on the posterolateral psoas; lies on bone in the groove lateral to the IPE (PENG landmark).')
 
+# ---------------------------------------------------------------- Seam-aligned Saphenous nerve in proximal adductor canal (z=0.66..0.81)
+if 'saphenous__V' in raw.files and 'fa__V' in raw.files:
+    V_sn = raw['saphenous__V'].astype(np.float64).copy()
+    F_sn = raw['saphenous__F'].astype(np.int64)
+    V_fa_s = raw['fa__V'].astype(np.float64)
+    z_bins = np.linspace(0.51, 0.81, 31)
+    deltas = np.zeros((len(z_bins), 2), dtype=np.float64)
+    for i_zb, zb in enumerate(z_bins):
+        sn_z = V_sn[np.abs(V_sn[:, 2] - zb) < 0.015]
+        fa_z = V_fa_s[np.abs(V_fa_s[:, 2] - zb) < 0.016]
+        if len(sn_z) >= 3 and len(fa_z) >= 3:
+            w_lo = np.clip((zb - 0.53) / 0.04, 0.0, 1.0)
+            w_hi = np.clip((0.79 - zb) / 0.04, 0.0, 1.0)
+            w = 0.5 * (1.0 - np.cos(np.pi * min(w_lo, w_hi))) if min(w_lo, w_hi) < 1.0 else 1.0
+            target_xy = fa_z[:, :2].mean(0) + np.array([-0.0060, -0.0062])
+            cur_xy = sn_z[:, :2].mean(0)
+            deltas[i_zb] = w * (target_xy - cur_xy)
+    deltas[:, 0] = gaussian_filter(deltas[:, 0], sigma=1.1)
+    deltas[:, 1] = gaussian_filter(deltas[:, 1], sigma=1.1)
+    for vi in range(len(V_sn)):
+        zv = V_sn[vi, 2]
+        if 0.51 <= zv <= 0.81:
+            V_sn[vi, 0] += float(np.interp(zv, z_bins, deltas[:, 0]))
+            V_sn[vi, 1] += float(np.interp(zv, z_bins, deltas[:, 1]))
+    V_sn, F_sn = simplify_cap_watertight(V_sn, F_sn, 2200, require_wt=True, cat='nerve', sid='saphenous')
+    OUT['saphenous__V'] = V_sn.astype(np.float32)
+    OUT['saphenous__F'] = F_sn.astype(np.int32)
+    OUT['saphenous__FL'] = np.zeros(len(F_sn), np.uint8)
+    S.append({'id': 'saphenous', 'name': 'Saphenous nerve', 'category': 'nerve',
+              'note': 'Saphenous nerve descending into proximal adductor canal seam-aligned with lower_limb.'})
+
 np.savez_compressed(os.path.join(CACHE, 'authored.npz'), **OUT)
 json.dump({'structures': S}, open(os.path.join(CACHE, 'authored.json'), 'w'), indent=1)
+json.dump({'curves': AUTHORED_CURVES}, open(os.path.join(CACHE, 'hip_authored_curves.json'), 'w'), indent=1)
 print('authored', len(S), 'structures')

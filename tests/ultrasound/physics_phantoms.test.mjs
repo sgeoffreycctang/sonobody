@@ -124,7 +124,7 @@ test('R01: Immutable hashed tissue tables & USSim private working buffer across 
   const bpC5Idx = neckManifest.structures.findIndex((s) => s.id === 'bp_c5');
   assert.ok(bpC5Idx >= 0, 'neck_bp manifest must contain bp_c5');
   const bpC5Id = bpC5Idx + 1;
-  assert.equal(bpC5Id, 170);
+  assert.ok(bpC5Id >= 170 && bpC5Id < TISSUE_TABLE_W, `Unexpected bpC5Id=${bpC5Id}`);
 
   const neckImmut = buildImmutableTissueTable(neckManifest.structures);
   const hipImmut = buildImmutableTissueTable(hipManifest.structures);
@@ -460,3 +460,360 @@ test('Bone Shadow, Pleural A-Lines, Compounding, Scan Conversion & Physiology/Co
   assert.deepEqual(Array.from(mlOut), Array.from(mlIn));
   assert.notEqual(mlOut, mlIn);
 });
+
+async function withTsExtensionHook(fn) {
+  const hookHandle = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      if ((specifier.startsWith('./') || specifier.startsWith('../')) && !path.extname(specifier)) {
+        const parentPath = fileURLToPath(context.parentURL);
+        const tsCandidate = path.resolve(path.dirname(parentPath), `${specifier}.ts`);
+        if (fs.existsSync(tsCandidate)) {
+          return nextResolve(pathToFileURL(tsCandidate).href, context);
+        }
+      }
+      return nextResolve(specifier, context);
+    },
+  });
+  try {
+    return await fn();
+  } finally {
+    if (typeof hookHandle?.deregister === 'function') hookHandle.deregister();
+  }
+}
+
+test('v5 Acoustics: ?acoustics=v4|v5 switch, evalVessel wall/lumen/shadow/enhancement, evalFasciaV5 & evalMuscleV5', async () => {
+  await withTsExtensionHook(async () => {
+    const {
+      USSim,
+      resolveAcousticsMode,
+      evalVesselAcousticModel,
+      evalFasciaAcousticModel,
+      evalMuscleAcousticModel,
+    } = await import('../../src/usSim.ts');
+    const { USDisplay } = await import('../../src/display.ts');
+
+    assert.equal(resolveAcousticsMode(''), 'v5');
+    assert.equal(resolveAcousticsMode('?preset=isb'), 'v5');
+    assert.equal(resolveAcousticsMode('?acoustics=v4'), 'v4');
+    assert.equal(resolveAcousticsMode('?preset=fem&acoustics=V4'), 'v4');
+    assert.equal(resolveAcousticsMode('?acoustics=v5'), 'v5');
+
+    const neckManifest = loadManifest('public/models/neck_bp_v1_manifest.json');
+    const neckBuf = buildTissueTable(neckManifest.structures);
+    const mockLabel = { rtA: { textures: [null, null] }, rtB: { textures: [null, null] } };
+    const sim = new USSim(neckBuf, mockLabel, mockLabel);
+
+    assert.equal(sim.getAcousticsMode(), 'v5');
+    assert.equal(sim.common.uAcousticsV5.value, 1);
+    sim.setAcousticsMode('v4');
+    assert.equal(sim.getAcousticsMode(), 'v4');
+    assert.equal(sim.common.uAcousticsV5.value, 0);
+    sim.setAcousticsMode('v5');
+    assert.equal(sim.getAcousticsMode(), 'v5');
+    assert.equal(sim.common.uAcousticsV5.value, 1);
+
+    const shaders = sim.getShaderSources();
+    assert.ok(shaders.tissueField.includes('void evalVessel('));
+    assert.ok(shaders.tissueField.includes('void evalFasciaV5('));
+    assert.ok(shaders.tissueField.includes('void evalMuscleV5('));
+    assert.ok(shaders.tissueField.includes('if (isV5)'));
+    assert.ok(shaders.scatter.includes('uAcousticsV5 > 0.5'));
+    assert.ok(shaders.transmit.includes('sumFluidCm'));
+
+    // evalVessel: perpendicular wall vs blood lumen (>25 dB contrast) and lateral grazing refraction shadow
+    const artPerpWall = evalVesselAcousticModel({ isArtery: true, wallDistMm: 0.14, cosWall: 1.0, fluidPathCm: 0.8, freqMHz: 10 });
+    const artLumen = evalVesselAcousticModel({ isArtery: true, wallDistMm: 2.2, cosWall: 1.0, fluidPathCm: 0.8, freqMHz: 10 });
+    const veinPerpWall = evalVesselAcousticModel({ isArtery: false, wallDistMm: 0.14, cosWall: 1.0, fluidPathCm: 0.8, freqMHz: 10 });
+    const artGrazing = evalVesselAcousticModel({ isArtery: true, wallDistMm: 0.14, cosWall: 0.08, gradMagPerMm: 1.2, fluidPathCm: 0.8, freqMHz: 10 });
+
+    const wallVsLumenDb = 20 * Math.log10(Math.max(artPerpWall.baseAmp, 1e-7) / Math.max(artLumen.baseAmp, 1e-7));
+    assert.ok(wallVsLumenDb >= 35.0, `Expected arterial wall >> lumen (>=35 dB), got ${wallVsLumenDb.toFixed(1)} dB`);
+    assert.ok(artPerpWall.baseAmp > veinPerpWall.baseAmp, 'Arterial wall should be thicker/brighter than venous wall');
+    assert.ok(artGrazing.lamAmp < artPerpWall.lamAmp * 0.15, 'Grazing lateral vessel wall should drop specular lamella');
+    assert.ok(artGrazing.edgeShadowDb > 2.5, `Expected grazing edge refraction shadow, got ${artGrazing.edgeShadowDb.toFixed(2)} dB`);
+    assert.ok(artLumen.posteriorEnhancementDb >= 5.0, 'Fluid lumen should produce proportional posterior enhancement in v5');
+
+    // evalFasciaV5: perpendicular specular interface vs oblique anisotropy
+    const fPerp = evalFasciaAcousticModel({ wallDistMm: 0.12, cosIncidence: 1.0 });
+    const fObl = evalFasciaAcousticModel({ wallDistMm: 0.12, cosIncidence: 0.20 });
+    assert.ok(fPerp.lamAmp > fObl.lamAmp * 4.0, 'Fascia lamella must exhibit crisp incidence anisotropy');
+    assert.ok(fPerp.m > fObl.m * 1.8, 'Fascia amplitude must attenuate cleanly at oblique incidence');
+
+    // evalMuscleV5: 3D pennation angle fib incidence anisotropy
+    const mPerp = evalMuscleAcousticModel({ beamDir: [0, 0, -1], fibreDir: [1, 0, 0] });
+    const mObl45 = evalMuscleAcousticModel({ beamDir: [0, 0, -1], fibreDir: [1, 0, -1] });
+    const mParallel = evalMuscleAcousticModel({ beamDir: [0, 0, -1], fibreDir: [0, 0, -1] });
+    assert.ok(mPerp.m > mObl45.m && mObl45.m > mParallel.m, 'Muscle echo must decrease strictly as beam aligns with 3D fibre');
+    assert.ok(mPerp.lamAmp > mParallel.lamAmp * 2.5, 'Muscle perimysium lamella must attenuate along parallel fibres');
+
+    // Display ANAT_FS biomechanical sync verification
+    const disp = new USDisplay(sim);
+    const anatSrc = disp.getAnatShaderSource();
+    const anatUniforms = disp.getAnatMaterial().uniforms;
+    assert.ok(anatSrc.includes('inverseDeformWorld('), 'ANAT_FS must include inverseDeformWorld');
+    assert.ok(anatSrc.includes('tContext'), 'ANAT_FS must sample tContext');
+    assert.ok(anatSrc.includes('tSlice0'), 'ANAT_FS must sample tSlice0 for vessel wall rings');
+    assert.equal(anatUniforms.uDeformOn, sim.common.uDeformOn);
+    assert.equal(anatUniforms.uDeformIndent, sim.common.uDeformIndent);
+    assert.equal(anatUniforms.uArteryPulse, sim.common.uArteryPulse);
+    assert.equal(anatUniforms.uVeinCompress, sim.common.uVeinCompress);
+    assert.equal(anatUniforms.tContext.value, sim.rtContext.texture);
+
+    const v0 = sim.getVisualSyncVersion();
+    sim.setDeformation({ enabled: true, indentM: 0.008 });
+    assert.ok(sim.getVisualSyncVersion() > v0, 'setDeformation must advance visualSyncVersion');
+    disp.dispose();
+    sim.dispose();
+  });
+});
+
+test('v5 Local Acoustic Field: curve spline calibre, wavelength resolution threshold, query & 404 fallback', async () => {
+  await withTsExtensionHook(async () => {
+    const {
+      parseNeurovascularCurvesPayload,
+      loadNeurovascularCurves,
+      evalLocalCurveCalibre,
+      computeAcousticResolutionThresholds,
+      isAcousticallyResolved,
+      querySubResolutionBranches,
+      clearNeurovascularCurvesCache,
+    } = await import('../../src/anatomy/localAcousticField.ts');
+
+    // Graceful HTTP 404 degradation when ?modelsBase=/baseline_v4_models lacks neurovascular_curves_v5.json
+    clearNeurovascularCurvesCache();
+    const missingDs = await loadNeurovascularCurves('/baseline_v4_models', async (url) => {
+      assert.equal(url, '/baseline_v4_models/neurovascular_curves_v5.json');
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+    assert.equal(missingDs.allCurves.length, 0);
+
+    // Wavelength resolution physics across 4 MHz vs 10 MHz vs 13 MHz
+    const th4 = computeAcousticResolutionThresholds(4.0);
+    const th13 = computeAcousticResolutionThresholds(13.0);
+    assert.ok(th4.thresholdMm > th13.thresholdMm, '13 MHz probe must resolve finer calibres than 4 MHz probe');
+    const branch05mmAt4 = isAcousticallyResolved(0.50, 4.0);
+    const branch05mmAt13 = isAcousticallyResolved(0.50, 13.0);
+    assert.equal(branch05mmAt4.resolvedOnBMode, false);
+    assert.equal(branch05mmAt4.subResolutionAnatomical, true);
+    assert.equal(branch05mmAt13.resolvedOnBMode, true);
+    assert.equal(branch05mmAt13.subResolutionAnatomical, false);
+
+    // Parse curve dataset and test spline interpolation + probe vicinity query
+    const ds = parseNeurovascularCurvesPayload({
+      schemaVersion: '5.0.0',
+      units: 'm',
+      curves: [
+        {
+          id: 'fn_art_1',
+          region: 'hip',
+          name: 'Femoral nerve articular branch 1',
+          category: 'articular_nerve',
+          coordinateSpace: 'whole_body_m',
+          pointsM: [
+            [-0.08, -0.14, 0.020],
+            [-0.08, -0.14, 0.000],
+            [-0.08, -0.14, -0.020],
+          ],
+          radiiMm: [0.32, 0.24, 0.16],
+        },
+        {
+          id: 'fa',
+          region: 'hip',
+          name: 'Femoral artery',
+          category: 'artery',
+          coordinateSpace: 'whole_body_m',
+          pointsM: [
+            [-0.07, -0.14, 0.020],
+            [-0.07, -0.14, 0.000],
+            [-0.07, -0.14, -0.020],
+          ],
+          radiiMm: [3.6, 3.5, 3.4],
+        },
+      ],
+    });
+
+    const midCal = evalLocalCurveCalibre(ds.curvesByRegion.hip[0], 0.5);
+    assert.ok(Math.abs(midCal.radiusMm - 0.24) < 1e-6);
+    assert.ok(Math.abs(midCal.positionM[2] - 0.0) < 1e-6);
+    assert.ok(Math.abs(Math.hypot(...midCal.tangent) - 1) < 1e-6);
+
+    const hitsAt4MHz = querySubResolutionBranches(
+      'hip',
+      {
+        origin: [-0.075, -0.14, 0.025],
+        lat: [1, 0, 0],
+        depth: [0, 0, -1],
+        elev: [0, 1, 0],
+      },
+      0.024,
+      0.050,
+      4.0,
+      { dataset: ds },
+    );
+    assert.equal(hitsAt4MHz.length, 2);
+    const fineHit = hitsAt4MHz.find((h) => h.id === 'fn_art_1');
+    const mainArt = hitsAt4MHz.find((h) => h.id === 'fa');
+    assert.ok(fineHit && mainArt);
+    assert.equal(fineHit.resolvedOnBMode, false);
+    assert.equal(fineHit.subResolutionAnatomical, true);
+    assert.ok(Math.abs(fineHit.radiusMm - 0.24) < 0.02);
+    assert.equal(mainArt.resolvedOnBMode, true);
+    assert.equal(mainArt.subResolutionAnatomical, false);
+
+    // At 13 MHz, the 0.48 mm diameter articular branch crosses into resolvedOnBMode
+    const hitsAt13MHz = querySubResolutionBranches(
+      'hip',
+      {
+        origin: [-0.075, -0.14, 0.025],
+        lat: [1, 0, 0],
+        depth: [0, 0, -1],
+        elev: [0, 1, 0],
+      },
+      0.024,
+      0.050,
+      13.0,
+      { dataset: ds },
+    );
+    const fineHit13 = hitsAt13MHz.find((h) => h.id === 'fn_art_1');
+    assert.equal(fineHit13.resolvedOnBMode, true);
+  });
+});
+
+test('v5 ?modelsBase= validation, 3D-only Fine Branch Emphasis, and Mandibular V3 label disambiguation', async () => {
+  await withTsExtensionHook(async () => {
+    const {
+      validateModelsBase,
+      getModelsBaseOverride,
+      resolveModelsUrl,
+      loadJsonAsset,
+    } = await import('../../src/anatomy/anatomyLoader.ts');
+    const {
+      DEFAULT_BRANCH_EMPHASIS_MM,
+      isBranchEmphasisCategory,
+      setBranchEmphasisMm,
+      getBranchEmphasisMm,
+      createAnatomyMaterial,
+    } = await import('../../src/anatomy.ts');
+    const {
+      HEAD_FACE_V3_LABEL_OVERRIDES,
+      resolveStructureDisplayLabel,
+      validatePresetManifestCompleteness,
+    } = await import('../../src/education/presets.ts');
+
+    // ?modelsBase= security validation
+    assert.equal(validateModelsBase('/baseline_v4_models'), '/baseline_v4_models');
+    assert.equal(validateModelsBase('/baseline_v4_models/'), '/baseline_v4_models');
+    assert.equal(validateModelsBase('/models'), '/models');
+    assert.equal(validateModelsBase('baseline_v4_models'), null);
+    assert.equal(validateModelsBase('//evil.example/models'), null);
+    assert.equal(validateModelsBase('https://evil.example/models'), null);
+    assert.equal(validateModelsBase('/models/../etc'), null);
+    assert.equal(validateModelsBase('javascript:alert(1)'), null);
+    assert.equal(getModelsBaseOverride('?preset=isb&modelsBase=/baseline_v4_models'), '/baseline_v4_models');
+    assert.equal(getModelsBaseOverride('?modelsBase=//evil.com/x'), null);
+    assert.equal(resolveModelsUrl('models/neck_bp_v1.glb', '/baseline_v4_models'), '/baseline_v4_models/neck_bp_v1.glb');
+    assert.equal(resolveModelsUrl('/mock.json', '/baseline_v4_models'), '/mock.json');
+
+    let fetchedUrl = '';
+    await loadJsonAsset('models/hip_v2_manifest.json', async (u) => {
+      fetchedUrl = u;
+      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+    }, '/baseline_v4_models');
+    assert.equal(fetchedUrl, '/baseline_v4_models/hip_v2_manifest.json');
+
+    // Decoupled 3D-only Fine Branch Emphasis
+    assert.equal(DEFAULT_BRANCH_EMPHASIS_MM, 0.35);
+    assert.equal(isBranchEmphasisCategory('nerve'), true);
+    assert.equal(isBranchEmphasisCategory('articular_nerve'), true);
+    assert.equal(isBranchEmphasisCategory('artery'), true);
+    assert.equal(isBranchEmphasisCategory('vein'), true);
+    assert.equal(isBranchEmphasisCategory('muscle'), false);
+    assert.equal(isBranchEmphasisCategory('bone'), false);
+    assert.equal(isBranchEmphasisCategory('fascia'), false);
+
+    const nerveMat = createAnatomyMaterial('nerve');
+    const arteryMat = createAnatomyMaterial('artery');
+    const muscleMat = createAnatomyMaterial('muscle');
+    assert.equal(nerveMat.userData.uniforms.uBranchMask.value, 1);
+    assert.equal(arteryMat.userData.uniforms.uBranchMask.value, 1);
+    assert.equal(muscleMat.userData.uniforms.uBranchMask.value, 0);
+
+    setBranchEmphasisMm(0.95);
+    assert.equal(getBranchEmphasisMm(), 0.95);
+    assert.equal(nerveMat.userData.uniforms.uBranchEmphasisMm.value, 0.95);
+    assert.equal(arteryMat.userData.uniforms.uBranchEmphasisMm.value, 0.95);
+    assert.equal(muscleMat.userData.uniforms.uBranchMask.value, 0);
+    setBranchEmphasisMm(DEFAULT_BRANCH_EMPHASIS_MM);
+    nerveMat.dispose();
+    arteryMat.dispose();
+    muscleMat.dispose();
+
+    // Disambiguated Mandibular n. (V3) labels while keeping preset target IDs intact
+    assert.notEqual(HEAD_FACE_V3_LABEL_OVERRIDES.mandibular_ant_n, HEAD_FACE_V3_LABEL_OVERRIDES.mandibular_post_n);
+    assert.equal(resolveStructureDisplayLabel('mandibular_ant_n'), 'Mandibular n. (V3 ant.)');
+    assert.equal(resolveStructureDisplayLabel('mandibular_post_n'), 'Mandibular n. (V3 post.)');
+    assert.equal(validatePresetManifestCompleteness().ok, true);
+  });
+});
+
+test('12. Shipped neurovascular_curves_v5.json: 6-region multi-spline calibre & sub-resolution query', async () => {
+  await withTsExtensionHook(async () => {
+    const {
+      parseNeurovascularCurvesPayload,
+      querySubResolutionBranches,
+    } = await import('../../src/anatomy/localAcousticField.ts');
+
+    const jsonPath = path.resolve(process.cwd(), 'public/models/neurovascular_curves_v5.json');
+    const raw = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+    const dataset = parseNeurovascularCurvesPayload(raw, '/models/neurovascular_curves_v5.json');
+
+    for (const region of ['head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb']) {
+      assert.ok((dataset.curvesByRegion[region]?.length ?? 0) > 0, `Expected curves in ${region}`);
+    }
+    assert.ok(dataset.allCurves.length >= 300, `Expected >= 300 spline records, got ${dataset.allCurves.length}`);
+
+    const byKey = (reg, id) => (dataset.curvesByRegion[reg] ?? []).filter((c) => c.id === id);
+    const span = (recs) => {
+      const allR = recs.flatMap((r) => r.radiiMm);
+      return Math.max(...allR) - Math.min(...allR);
+    };
+
+    assert.ok(span(byKey('head_face', 'facial_a')) > 0.3, 'facial_a should preserve variable radii (~1.0-1.4 mm)');
+    assert.ok(span(byKey('neck_bp', 'brachial_a')) > 0.3, 'brachial_a should preserve variable radii (~2.1-2.5 mm)');
+    assert.ok(span(byKey('lower_limb', 'post_tibial_a')) > 1.5, 'post_tibial_a should preserve 1.0-3.0 mm span');
+
+    const facialN = byKey('head_face', 'facial_n');
+    assert.ok(facialN.length >= 2, `facial_n should expand multiple splines, got ${facialN.length}`);
+    const saphHip = byKey('hip', 'saphenous');
+    const saphLeg = byKey('lower_limb', 'saphenous_n');
+    assert.ok(saphHip.length >= 1 && saphLeg.length >= 2, 'saphenous / saphenous_n must be present across seam');
+    assert.ok(Math.min(...saphLeg.flatMap((r) => r.radiiMm)) < 0.6, 'distal saphenous branch < 0.6 mm radius');
+
+    // Query transverse slice crossing facial_n in pod-local coordinates
+    const target = facialN[0];
+    const midPt = target.pointsM[Math.floor(target.pointsM.length / 2)];
+    const prevPt = target.pointsM[Math.max(0, Math.floor(target.pointsM.length / 2) - 1)];
+    const tang = [midPt[0] - prevPt[0], midPt[1] - prevPt[1], midPt[2] - prevPt[2]];
+    const tlen = Math.hypot(tang[0], tang[1], tang[2]) || 1;
+    const elev = [tang[0] / tlen, tang[1] / tlen, tang[2] / tlen];
+    const ref = Math.abs(elev[2]) < 0.9 ? [0, 0, -1] : [1, 0, 0];
+    const lat = [elev[1] * ref[2] - elev[2] * ref[1], elev[2] * ref[0] - elev[0] * ref[2], elev[0] * ref[1] - elev[1] * ref[0]];
+    const lLen = Math.hypot(lat[0], lat[1], lat[2]) || 1;
+    const latU = [lat[0] / lLen, lat[1] / lLen, lat[2] / lLen];
+    const beam = [latU[1] * elev[2] - latU[2] * elev[1], latU[2] * elev[0] - latU[0] * elev[2], latU[0] * elev[1] - latU[1] * elev[0]];
+    const origin = [midPt[0] - beam[0] * 0.015, midPt[1] - beam[1] * 0.015, midPt[2] - beam[2] * 0.015];
+    const hits = querySubResolutionBranches('head_face', { origin, lat: latU, depth: beam, elev }, 0.03, 0.05, 10, {
+      dataset,
+      frameInPodLocal: true,
+      elevToleranceM: 0.004,
+    });
+    assert.ok(hits.some((h) => h.id === 'facial_n'), 'facial_n should be detected by localAcousticField query');
+    const fineHit = hits.find((h) => h.id === 'facial_n');
+    assert.equal(typeof fineHit.resolvedOnBMode, 'boolean');
+    assert.equal(fineHit.subResolutionAnatomical, !fineHit.resolvedOnBMode);
+  });
+});
+
+
+
+

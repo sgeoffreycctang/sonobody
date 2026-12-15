@@ -375,12 +375,162 @@ def calibrate_pod(pod):
             print(f'   {mark} {sid:22s}: n={cnt:4d} depth=[{d0:5.1f},{d1:5.1f}]mm u=[{u0:+5.1f},{u1:+5.1f}]mm')
 
 
+def verify_and_write_presets_manifest() -> int:
+    from config import POD_PRESETS_MANIFEST_PATH, POD_SPECS, pod_manifest_path, pod_raw_glb_path
+
+    if not os.path.exists(str(PRESETS_MANIFEST_PATH)):
+        print('Missing src/education/presets_manifest.json', file=sys.stderr)
+        return 1
+
+    pm = json.loads(open(str(PRESETS_MANIFEST_PATH)).read())
+    out_pm = json.loads(json.dumps(pm))
+    out_pm['schemaVersion'] = '5.0.0'
+    out_pm['generatedFrom'] = 'pipeline/calibrate_presets.py + public/models/*_manifest.json'
+
+    meshes_by_region = {}
+    cats_by_region = {}
+    for r in POD_SPECS:
+        man = json.loads(pod_manifest_path(r).read_text())
+        cats_by_region[r] = {s['id']: s['category'] for s in man['structures']}
+        sc = trimesh.load(str(pod_raw_glb_path(r)), force='scene', process=False)
+        meshes_by_region[r] = {sid: m for sid, m in sc.geometry.items() if isinstance(m, trimesh.Trimesh)}
+
+    # Enrichments for newly recovered/authored v5 structures when genuinely visible inside slice
+    CANDIDATE_ENRICH = {
+        'gon': ['trapezius_desc', 'suboccipital_fascia', 'semispinalis_colli', 'third_occipital_n', 'occipital_a'],
+        'son': ['angular_v'],
+        'ion': ['angular_a'],
+        'mn': ['mylohyoid_n', 'submental_a', 'submental_v'],
+        'max_ppf': ['trans_facial_a', 'angular_v'],
+        'parotid': ['parotid_duct', 'trans_facial_a', 'retromandibular_post_v', 'occipital_v', 'occipital_a'],
+        'submand': ['mylohyoid_n', 'submental_a', 'submental_v', 'common_facial_v'],
+        'isb': ['trans_cerv_deep_a', 'deep_cervical_a', 'semispinalis_colli'],
+        'stb': ['trans_cerv_deep_a', 'trans_cerv_sup_a'],
+        'axb': ['lat_im_septum_arm', 'med_im_septum_arm', 'axillary_musc_n', 'subscapular_a', 'subscapular_v'],
+        'pecs': ['ext_intercostal_mem', 'int_intercostal_mem', 'sup_intercostal_v'],
+        'sap': ['ext_intercostal_mem', 'int_intercostal_mem'],
+        'esp': ['semispinalis_thoracis', 'ext_intercostal_mem', 'int_intercostal_mem'],
+        'tap': ['diaphragmatic_fascia', 'musculophrenic_a', 'musculophrenic_v'],
+        'rsb': ['musculophrenic_a', 'musculophrenic_v'],
+        'qlb': ['kidney', 'lumbar_a', 'lumbar_v', 'asc_lumbar_v'],
+        'l_mbb': ['intermuscular_septum_lumbar_r', 'l1_medial_branch', 'lumbar_a', 'lumbar_v'],
+        'l_neur': ['intermuscular_septum_lumbar_r', 'l1_medial_branch'],
+        'ipack': ['oblique_popliteal_lig', 'genicular_v'],
+        'pop': ['genicular_v', 'post_im_septum_leg'],
+        'ankle_ptn': ['sup_fibular_ret', 'post_im_septum_leg'],
+        'ankle_dpn': ['ant_im_septum_leg', 'sup_fibular_ret', 'inf_fibular_ret'],
+    }
+
+    errors = []
+    for p in out_pm['presets']:
+        pid = p['id']
+        r = p['region']
+        meshes = meshes_by_region[r]
+        cats = cats_by_region[r]
+        pose = p['rightLocalPose']
+        anchor = np.asarray(pose['anchor'], dtype=np.float64)
+        lat = np.asarray(pose['lat'], dtype=np.float64)
+        beam = np.asarray(pose['beam'], dtype=np.float64)
+        press_mm = float(p.get('pressMm', 0.0))
+
+        skin = meshes['skin']
+        # Match runtime ProbePose.frame() skin raycast + pressMm advance
+        b = beam / np.linalg.norm(beam)
+        ray_back = 0.22
+        ray_orig = anchor - b * ray_back
+        locs, _, _ = skin.ray.intersects_location(ray_origins=ray_orig[None, :], ray_directions=b[None, :])
+        if len(locs) > 0:
+            dists = np.linalg.norm(locs - ray_orig[None, :], axis=1)
+            best = locs[int(np.argmin(np.abs(dists - ray_back)))]
+            origin = best + b * (press_mm / 1000.0)
+        else:
+            origin = anchor + b * (press_mm / 1000.0)
+
+        w = float(p.get('apertureWidthM', p.get('transducerWidthM', 0.048)))
+        d = float(p['depthM'])
+        req = p.get('requiredTargets', [])
+        hits, miss = slice_check(meshes, {'structures': [{'id': k} for k in cats]}, origin, lat, beam, w, d, req, press_mm=0.0, probe_kind=p['probe'])
+        # Use convex fan check if convex probe (matching validate_graph_and_presets)
+        if p['probe'] == 'convex':
+            from math import atan2
+            theta_max = float(p.get('thetaMaxRad', 0.5))
+            radius_m = float(p.get('radiusM', 0.05))
+            l_n = lat - b * np.dot(lat, b)
+            l_n /= np.linalg.norm(l_n)
+            elev = np.cross(l_n, b)
+            elev /= np.linalg.norm(elev)
+            tol = 0.0014
+            hits = {}
+            for sid, m in meshes.items():
+                if sid == 'skin' or cats.get(sid) == 'skin':
+                    continue
+                V, F = m.vertices, m.faces
+                e = (V - origin[None, :]) @ elev
+                ef = e[F]
+                cross = (ef.min(axis=1) <= tol) & (ef.max(axis=1) >= -tol)
+                if not np.any(cross):
+                    continue
+                Fc = F[cross]
+                pts_list = []
+                near_v = Fc[np.abs(ef[cross]) <= tol]
+                if len(near_v):
+                    pts_list.append(V[near_v])
+                for i0, i1 in ((0, 1), (1, 2), (2, 0)):
+                    ea, eb = e[Fc[:, i0]], e[Fc[:, i1]]
+                    me = ((ea <= 0) & (eb >= 0)) | ((ea >= 0) & (eb <= 0))
+                    if np.any(me):
+                        dn = ea[me] - eb[me]
+                        t = np.where(np.abs(dn) > 1e-12, ea[me] / np.where(np.abs(dn) > 1e-12, dn, 1.0), 0.5)
+                        pts_list.append(V[Fc[me, i0]] + t[:, None] * (V[Fc[me, i1]] - V[Fc[me, i0]]))
+                if not pts_list:
+                    continue
+                pts = np.vstack(pts_list)
+                rp = pts - origin[None, :]
+                u = rp @ l_n
+                dv = rp @ b
+                r_tot = dv + radius_m
+                r_rad = np.hypot(u, r_tot)
+                th = np.arctan2(u, r_tot)
+                r_depth = r_rad - radius_m
+                in_fov = (np.abs(th) <= theta_max + 0.02) & (r_depth >= 0.0) & (r_depth <= d + tol)
+                if np.any(in_fov):
+                    dh = r_depth[in_fov] * 1000.0
+                    uh = u[in_fov] * 1000.0
+                    hits[sid] = (int(in_fov.sum()), float(dh.min()), float(dh.max()), float(uh.min()), float(uh.max()))
+            miss = [t for t in req if t not in hits]
+
+        if miss:
+            errors.append(f'{r}:{pid} missing required targets: {miss}')
+
+        # Add genuinely hit new structures into conditionalTargets & labels in public/models/presets_manifest.json
+        for cand in CANDIDATE_ENRICH.get(pid, []):
+            if cand in hits and cand in cats:
+                if cand not in p['conditionalTargets'] and cand not in p['requiredTargets']:
+                    p['conditionalTargets'].append(cand)
+                if cand not in p['labels']:
+                    p['labels'].append(cand)
+
+        status = 'PASS' if not miss else f'FAIL miss={miss}'
+        extra_hits = [c for c in CANDIDATE_ENRICH.get(pid, []) if c in hits]
+        print(f'  [{r:10s}] {pid:10s} ({p["probe"]:6s}) hits={len(hits):2d} {status} new_hits={extra_hits}')
+
+    POD_PRESETS_MANIFEST_PATH.write_text(json.dumps(out_pm, indent=2))
+    print(f'[calibrate_presets] Wrote {POD_PRESETS_MANIFEST_PATH} ({len(out_pm["presets"])} presets)')
+    if errors:
+        for e in errors:
+            print('  ERROR:', e, file=sys.stderr)
+        return 1
+    return 0
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--pod', required=False, choices=['head_face', 'neck_bp', 'hip', 'thorax_abd', 'spine_pain', 'lower_limb'])
     ap.add_argument('--all', action='store_true')
     args = ap.parse_args()
-    pods = ['head_face', 'neck_bp', 'hip', 'thorax_abd', 'spine_pain', 'lower_limb'] if args.all else [args.pod]
-    for p in pods:
-        if p:
+    if args.all:
+        for p in ['head_face', 'neck_bp', 'hip', 'thorax_abd', 'spine_pain', 'lower_limb']:
             calibrate_pod(p)
+        sys.exit(verify_and_write_presets_manifest())
+    elif args.pod:
+        calibrate_pod(args.pod)

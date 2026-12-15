@@ -97,6 +97,12 @@ for src, sid, name in [
 ]:
     add(src, sid, name, 'fascia', 0)
 
+for src, sid, name in [
+    ('Lateral intermuscular septum of arm.r', 'lat_im_septum_arm', 'Lateral intermuscular septum of arm'),
+    ('Medial intermuscular septum of arm.r', 'med_im_septum_arm', 'Medial intermuscular septum of arm'),
+]:
+    add(src, sid, name, 'fascia', 1)
+
 # ---------------- Muscles ----------------
 for src, sid, name, sub in [
     ('Scalenus anterior muscle.r', 'scalenus_ant', 'Scalenus anterior', 1),
@@ -109,6 +115,7 @@ for src, sid, name, sub in [
     ('Thyrohyoid muscle.r', 'thyrohyoid', 'Thyrohyoid', 1),
     ('Longus colli muscle.r', 'longus_colli', 'Longus colli', 1),
     ('Longus capitis muscle.r', 'longus_cap', 'Longus capitis', 1),
+    ('Semispinalis colli muscle.r', 'semispinalis_colli', 'Semispinalis colli', 0),
     ('Levator scapulae.r', 'levator_scap', 'Levator scapulae', 1),
     ('Platysma.r', 'platysma', 'Platysma', 0),
     ('Descending part of trapezius muscle.r', 'trapezius_desc', 'Trapezius (descending)', 0),
@@ -149,12 +156,16 @@ for src, sid, name in [
     ('Thyrocervical trunk.r', 'thyrocerv_t', 'Thyrocervical trunk'),
     ('Inferior thyroid artery.r', 'inf_thyroid_a', 'Inferior thyroid artery'),
     ('Transverse cervical artery.r', 'trans_cerv_a', 'Transverse cervical artery'),
+    ('(Deep branch of transverse cervical artery).r', 'trans_cerv_deep_a', 'Transverse cervical a. (deep / dorsal scapular br.)'),
+    ('(Superficial branch of transverse cervical artery).r', 'trans_cerv_sup_a', 'Transverse cervical a. (superficial br.)'),
+    ('Deep cervical artery.r', 'deep_cervical_a', 'Deep cervical artery'),
     ('Suprascapular artery.r', 'suprascap_a', 'Suprascapular artery'),
     ('Axillary artery.r', 'axillary_a', 'Axillary artery'),
     ('Thoraco-acromial artery.r', 'thoracoacrom_a', 'Thoracoacromial artery'),
     ('Pectoral branches of thoraco-acromial artery.r', 'taa_pec', 'Thoracoacromial a. (pec. br.)'),
     ('Lateral thoracic artery.r', 'lat_thor_a', 'Lateral thoracic artery'),
     ('Internal thoracic artery.r', 'int_thor_a', 'Internal thoracic artery'),
+    ('Subscapular artery.r', 'subscapular_a', 'Subscapular artery'),
     ('Posterior circumflex humeral artery.r', 'pcha', 'Post. circumflex humeral a.'),
     ('Anterior circumflex humeral artery.r', 'acha', 'Ant. circumflex humeral a.'),
     ('Brachial artery.r', 'brachial_a', 'Brachial artery'),
@@ -174,6 +185,8 @@ for src, sid, name in [
     ('Axillary vein.r', 'axillary_v', 'Axillary vein'),
     ('Lateral thoracic vein.r', 'lat_thor_v', 'Lateral thoracic vein'),
     ('Internal thoracic veins.r', 'int_thor_v', 'Internal thoracic veins'),
+    ('Subscapular vein.r', 'subscapular_v', 'Subscapular vein'),
+    ('Anterior circumflex humeral vein.r', 'achv', 'Ant. circumflex humeral v.'),
     ('Posterior circumflex humeral vein.r', 'pchv', 'Post. circumflex humeral v.'),
     ('Brachial veins.r', 'brachial_v', 'Brachial veins'),
     ('Cephalic vein.r', 'cephalic_v', 'Cephalic vein'),
@@ -204,6 +217,7 @@ for src, sid, name in [
     ('Inferior subscapular nerve.r', 'inf_subscap_n', 'Inf. subscapular nerve'),
     ('Thoracodorsal nerve.r', 'thoracodorsal_n', 'Thoracodorsal nerve'),
     ('Axillary nerve.r', 'axillary_n', 'Axillary nerve'),
+    ('Muscular branches of axillary nerve.r', 'axillary_musc_n', 'Axillary n. (muscular br.)'),
     ('Musculocutaneous nerve.r', 'mcn', 'Musculocutaneous nerve'),
     ('Median nerve.r', 'median_n', 'Median nerve'),
     ('Ulnar nerve.r', 'ulnar_n', 'Ulnar nerve'),
@@ -214,9 +228,11 @@ for src, sid, name in [
     ('Accessory nerve (XI).r', 'accessory_n', 'Spinal accessory n. (XI)'),
     ('Sympathetic trunk.r', 'symp_trunk', 'Cervical sympathetic trunk'),
     ('Ganglia of sympathetic trunk.r', 'symp_ganglia', 'Cervical sympathetic ganglia'),
+    ('Sympathetic nerves.r', 'symp_nerves', 'Cervicothoracic sympathetic branches'),
     ('Glossopharyngeal nerve (IX).r', 'glossophar_n', 'Glossopharyngeal nerve (IX)'),
     ('Hypoglossal nerve (XII).r', 'hypoglossal_n', 'Hypoglossal nerve (XII)'),
     ('Superior lateral brachial cutaneous nerve.r', 'sup_lat_brach_cut_n', 'Superior lateral brachial cutaneous nerve'),
+    ('Inferior lateral brachial cutaneous nerve.r', 'inf_lat_brach_cut_n', 'Inferior lateral brachial cutaneous nerve'),
     ('Intercostal nerves.r', 'intercostal_n', 'Intercostal nerves'),
 ]:
     add(src, sid, name, 'nerve', 0)
@@ -264,6 +280,18 @@ MAX_TRIS_OVERRIDE = {
     'glossophar_n': 1200,
     'hypoglossal_n': 1200,
     'sup_lat_brach_cut_n': 1200,
+    'inf_lat_brach_cut_n': 1100,
+    'axillary_musc_n': 1100,
+    'symp_nerves': 1800,
+    'trans_cerv_deep_a': 1400,
+    'trans_cerv_sup_a': 1200,
+    'deep_cervical_a': 1200,
+    'subscapular_a': 1100,
+    'subscapular_v': 1200,
+    'achv': 1200,
+    'lat_im_septum_arm': 1400,
+    'med_im_septum_arm': 1400,
+    'semispinalis_colli': 1800,
     'bp_c8': 1400,
     'bp_t1': 1400,
     'rec_laryngeal_n': 1200,

@@ -156,10 +156,13 @@ def build_manifest(
             add_entry(g_path, g_url, "graph", precache=g_precache)
             break
 
-    # 5. Education presets manifest (source metadata)
+    # 5. Education presets manifest (source metadata) & v5 local neurovascular curves
     presets_man = root / "src" / "education" / "presets_manifest.json"
     if presets_man.is_file():
         add_entry(presets_man, None, "manifest", precache=False)
+    curves_v5 = models_dir / "neurovascular_curves_v5.json"
+    if curves_v5.is_file():
+        add_entry(curves_v5, "./models/neurovascular_curves_v5.json", "curves", precache=True)
 
     # 6. MediaPipe runtime assets (large optional webcam-vision WASM/model files)
     mediapipe_dir = public_dir / "mediapipe"

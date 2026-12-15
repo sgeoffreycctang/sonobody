@@ -1,0 +1,1333 @@
+{
+  "version": "5.0.0",
+  "units": "mm",
+  "description": "Reviewed non-constant proximal-to-distal clinical calibre profiles applied ONLY to Z-Anatomy curves whose source control-point radii were uniform. Varying source curves remain unflattened.",
+  "profiles": {
+    "Anterior branch of obturator nerve.r": {
+      "blenderName": "Anterior branch of obturator nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.85,
+      "maxRadiusMm": 1.25,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Posterior/distal thigh obturator anterior branch US taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.25,
+            1.2178,
+            1.1929,
+            1.1013,
+            1.0196,
+            0.9279,
+            0.85
+          ]
+        }
+      ]
+    },
+    "Anterior cutaneous branches of femoral nerve.r": {
+      "blenderName": "Anterior cutaneous branches of femoral nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.7,
+      "maxRadiusMm": 1.2,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Anterior femoral cutaneous nerve proximal-to-distal taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.2,
+            1.0266,
+            0.9242,
+            0.8773,
+            0.7601,
+            0.7
+          ]
+        }
+      ]
+    },
+    "Anterior division of retromandibular vein.r": {
+      "blenderName": "Anterior division of retromandibular vein.r",
+      "category": "vein",
+      "sourceUniformRadiusMm": 1.2,
+      "minRadiusMm": 1.1,
+      "maxRadiusMm": 1.25,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Retromandibular anterior division widening toward common facial vein",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.1,
+            1.2097,
+            1.25
+          ]
+        }
+      ]
+    },
+    "Anterior tibial artery.r": {
+      "blenderName": "Anterior tibial artery.r",
+      "category": "artery",
+      "sourceUniformRadiusMm": 1.5,
+      "minRadiusMm": 1.45,
+      "maxRadiusMm": 1.75,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Distal ankle (p0) to proximal trifurcation (pN) arterial calibre",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.45,
+            1.4748,
+            1.5094,
+            1.5397,
+            1.5597,
+            1.5785,
+            1.6,
+            1.6177,
+            1.6366,
+            1.6527,
+            1.6696,
+            1.6827,
+            1.695,
+            1.7282,
+            1.7414,
+            1.75
+          ]
+        }
+      ]
+    },
+    "Axillary artery.r": {
+      "blenderName": "Axillary artery.r",
+      "category": "artery",
+      "sourceUniformRadiusMm": 2.5,
+      "minRadiusMm": 2.5,
+      "maxRadiusMm": 2.85,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "First rib to teres major axillary artery physiological taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            2.85,
+            2.7729,
+            2.7021,
+            2.619,
+            2.5
+          ]
+        }
+      ]
+    },
+    "Common fibular nerve.r": {
+      "blenderName": "Common fibular nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 1.55,
+      "maxRadiusMm": 2.05,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Sciatic bifurcation to fibular neck common fibular nerve taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            2.05,
+            1.9712,
+            1.9239,
+            1.8944,
+            1.8084,
+            1.7119,
+            1.5961,
+            1.55
+          ]
+        }
+      ]
+    },
+    "Deep external pudendal artery.r": {
+      "blenderName": "Deep external pudendal artery.r",
+      "category": "artery",
+      "sourceUniformRadiusMm": 0.7,
+      "minRadiusMm": 0.65,
+      "maxRadiusMm": 0.85,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Femoral takeoff to medial perineal taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            0.85,
+            0.7811,
+            0.726,
+            0.6869,
+            0.65
+          ]
+        }
+      ]
+    },
+    "Deep fibular nerve.r": {
+      "blenderName": "Deep fibular nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.85,
+      "maxRadiusMm": 1.45,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Fibular neck to anterior ankle crease taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.45,
+            1.4306,
+            1.4113,
+            1.3855,
+            1.3443,
+            1.286,
+            1.1943,
+            1.1256,
+            1.0549,
+            1.0049,
+            0.9767,
+            0.9589,
+            0.9396,
+            0.9178,
+            0.8866,
+            0.85
+          ]
+        }
+      ]
+    },
+    "Femoral artery.r": {
+      "blenderName": "Femoral artery.r",
+      "category": "artery",
+      "sourceUniformRadiusMm": 4.65,
+      "minRadiusMm": 4.35,
+      "maxRadiusMm": 4.65,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Common femoral artery to adductor hiatus superficial femoral taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            4.65,
+            4.6372,
+            4.6172,
+            4.6069,
+            4.5951,
+            4.5758,
+            4.5605,
+            4.5454,
+            4.5277,
+            4.5123,
+            4.497,
+            4.466,
+            4.4424,
+            4.4189,
+            4.3808,
+            4.35
+          ]
+        }
+      ]
+    },
+    "Femoral vein.r": {
+      "blenderName": "Femoral vein.r",
+      "category": "vein",
+      "sourceUniformRadiusMm": 5.0,
+      "minRadiusMm": 4.5,
+      "maxRadiusMm": 5.0,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Adductor hiatus (p0) widening to femoral triangle (pN)",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            4.5,
+            4.5755,
+            4.6064,
+            4.6372,
+            4.6701,
+            4.7028,
+            4.7345,
+            4.7662,
+            4.8249,
+            4.8547,
+            4.8848,
+            4.9341,
+            4.9541,
+            4.9726,
+            5.0
+          ]
+        }
+      ]
+    },
+    "Genital branch of genitofemoral nerve.r": {
+      "blenderName": "Genital branch of genitofemoral nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.65,
+      "maxRadiusMm": 0.95,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Inguinal canal genital branch taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            0.95,
+            0.9221,
+            0.8442,
+            0.7558,
+            0.7356,
+            0.6926,
+            0.65
+          ]
+        }
+      ]
+    },
+    "Genitofemoral nerve.r": {
+      "blenderName": "Genitofemoral nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.85,
+      "maxRadiusMm": 1.25,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Lumbar plexus emergence on psoas to bifurcation taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.25,
+            1.1782,
+            0.95
+          ]
+        },
+        {
+          "splineIndex": 1,
+          "radiiMm": [
+            1.1,
+            0.85
+          ]
+        }
+      ]
+    },
+    "Ilio-inguinal nerve.r": {
+      "blenderName": "Ilio-inguinal nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.85,
+      "maxRadiusMm": 1.35,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "L1 emergence through transversus abdominis/internal oblique to groin",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.35,
+            1.2775,
+            1.2337,
+            1.174,
+            1.116,
+            1.0781,
+            1.0602,
+            1.0413,
+            1.007,
+            0.9655,
+            0.9174,
+            0.8787,
+            0.8578,
+            0.85
+          ]
+        }
+      ]
+    },
+    "Inferior trunk of brachial plexus.r": {
+      "blenderName": "Inferior trunk of brachial plexus.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 1.5,
+      "minRadiusMm": 1.9,
+      "maxRadiusMm": 2.2,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "C8-T1 confluence to divisions oligofascicular trunk taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            2.2,
+            2.1038,
+            1.9
+          ]
+        }
+      ]
+    },
+    "Infrapatellar branch of saphenous nerve.r": {
+      "blenderName": "Infrapatellar branch of saphenous nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.65,
+      "maxRadiusMm": 0.95,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Medial knee cutaneous branch taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            0.95,
+            0.8056,
+            0.65
+          ]
+        }
+      ]
+    },
+    "Lateral femoral cutaneous nerve.r": {
+      "blenderName": "Lateral femoral cutaneous nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.65,
+      "maxRadiusMm": 1.65,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Psoas border through ASIS fascia lata tunnel to lateral thigh",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.65,
+            1.5854,
+            1.4903,
+            1.4104,
+            1.3239,
+            1.2403,
+            1.1248,
+            1.0377,
+            0.95
+          ]
+        },
+        {
+          "splineIndex": 1,
+          "radiiMm": [
+            1.1,
+            1.0201,
+            0.9643,
+            0.8914,
+            0.8448,
+            0.75
+          ]
+        },
+        {
+          "splineIndex": 2,
+          "radiiMm": [
+            0.95,
+            0.7819,
+            0.7069,
+            0.65
+          ]
+        }
+      ]
+    },
+    "Lateral plantar nerve.r": {
+      "blenderName": "Lateral plantar nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.95,
+      "maxRadiusMm": 1.4,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Tarsal tunnel tibial bifurcation to plantar arch taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.4,
+            1.2344,
+            1.1649,
+            1.1221,
+            0.95
+          ]
+        }
+      ]
+    },
+    "Medial crural cutaneous branches of saphenous nerve.r": {
+      "blenderName": "Medial crural cutaneous branches of saphenous nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.6,
+      "maxRadiusMm": 0.9,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Medial thigh/leg cutaneous branch taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            0.9,
+            0.7371,
+            0.6
+          ]
+        }
+      ]
+    },
+    "Medial plantar nerve.r": {
+      "blenderName": "Medial plantar nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.85,
+      "maxRadiusMm": 1.5,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Tarsal tunnel tibial bifurcation to medial plantar branches",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.5,
+            1.3355,
+            1.2213,
+            1.05
+          ]
+        },
+        {
+          "splineIndex": 1,
+          "radiiMm": [
+            1.25
+          ]
+        },
+        {
+          "splineIndex": 2,
+          "radiiMm": [
+            1.15,
+            0.85
+          ]
+        }
+      ]
+    },
+    "Medial sural cutaneous nerve.r": {
+      "blenderName": "Medial sural cutaneous nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.85,
+      "maxRadiusMm": 1.15,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Popliteal tibial nerve origin descending between gastrocnemius heads",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.15,
+            0.85
+          ]
+        }
+      ]
+    },
+    "Middle trunk of brachial plexus.r": {
+      "blenderName": "Middle trunk of brachial plexus.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 1.5,
+      "minRadiusMm": 1.85,
+      "maxRadiusMm": 2.15,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "C7 continuation to anterior/posterior divisions trunk taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            2.15,
+            1.85
+          ]
+        }
+      ]
+    },
+    "Muscular branches of axillary nerve.r": {
+      "blenderName": "Muscular branches of axillary nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.55,
+      "maxRadiusMm": 0.9,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Deltoid/teres minor muscular branch taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            0.9,
+            0.8156,
+            0.7256,
+            0.625,
+            0.55
+          ]
+        }
+      ]
+    },
+    "Obturator nerve.r": {
+      "blenderName": "Obturator nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 1.2,
+      "maxRadiusMm": 1.95,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Pelvic brim through obturator canal taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.85,
+            1.35
+          ]
+        },
+        {
+          "splineIndex": 1,
+          "radiiMm": [
+            1.95,
+            1.7615,
+            1.6986,
+            1.608,
+            1.5448,
+            1.4785,
+            1.3766,
+            1.35
+          ]
+        },
+        {
+          "splineIndex": 2,
+          "radiiMm": [
+            1.65,
+            1.5313,
+            1.4443,
+            1.3539,
+            1.2
+          ]
+        }
+      ]
+    },
+    "Parotid duct.r": {
+      "blenderName": "Parotid duct.r",
+      "category": "gland",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.9,
+      "maxRadiusMm": 1.15,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Stensen parotid duct outer calibre tapering from parotid hilum to buccinator",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.15,
+            1.0774,
+            1.0053,
+            0.9699,
+            0.9
+          ]
+        }
+      ]
+    },
+    "Posterior branch of obturator nerve.r": {
+      "blenderName": "Posterior branch of obturator nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.8,
+      "maxRadiusMm": 1.15,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Obturator externus/adductor brevis-magnus plane taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.15,
+            1.0845,
+            0.9878,
+            0.9007,
+            0.8
+          ]
+        }
+      ]
+    },
+    "Posterior root of posterior femoral cutaneous nerve.r": {
+      "blenderName": "Posterior root of posterior femoral cutaneous nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.75,
+      "maxRadiusMm": 1.15,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Sacral plexus rootlet convergence taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.15,
+            0.9554,
+            0.75
+          ]
+        },
+        {
+          "splineIndex": 1,
+          "radiiMm": [
+            1.15,
+            0.99,
+            0.8239,
+            0.75
+          ]
+        },
+        {
+          "splineIndex": 2,
+          "radiiMm": [
+            1.15,
+            1.1025,
+            1.0648,
+            1.0311,
+            0.9837,
+            0.9508,
+            0.9123,
+            0.8798,
+            0.8165,
+            0.75
+          ]
+        }
+      ]
+    },
+    "Pudendal nerve.r": {
+      "blenderName": "Pudendal nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.85,
+      "maxRadiusMm": 1.65,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "S2-S4 sacral root origin through Alcock canal taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.65,
+            1.6025,
+            1.5653,
+            1.5184,
+            1.4843,
+            1.4269,
+            1.3191,
+            1.1733,
+            1.0443,
+            1.0
+          ]
+        },
+        {
+          "splineIndex": 1,
+          "radiiMm": [
+            1.65
+          ]
+        },
+        {
+          "splineIndex": 2,
+          "radiiMm": [
+            1.2,
+            0.9658,
+            0.85
+          ]
+        },
+        {
+          "splineIndex": 3,
+          "radiiMm": [
+            1.35,
+            1.2248,
+            0.95
+          ]
+        }
+      ]
+    },
+    "Saphenous nerve.r": {
+      "blenderName": "Saphenous nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.48,
+      "maxRadiusMm": 1.55,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Unified femoral triangle -> adductor canal -> medial knee/ankle taper (continuous across hip<->lower_limb seam)",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.55,
+            1.497,
+            1.4247,
+            1.3665,
+            1.281,
+            1.1505,
+            1.0317,
+            0.9903,
+            0.95
+          ]
+        },
+        {
+          "splineIndex": 1,
+          "radiiMm": [
+            0.95,
+            0.9067,
+            0.8424,
+            0.7536,
+            0.6572,
+            0.6172,
+            0.58
+          ]
+        },
+        {
+          "splineIndex": 2,
+          "radiiMm": [
+            0.95,
+            0.826,
+            0.767,
+            0.7068,
+            0.6298,
+            0.55
+          ]
+        },
+        {
+          "splineIndex": 3,
+          "radiiMm": [
+            0.72,
+            0.6526,
+            0.6137,
+            0.5745,
+            0.48
+          ]
+        }
+      ]
+    },
+    "Subclavian nerve.r": {
+      "blenderName": "Subclavian nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.65,
+      "maxRadiusMm": 0.95,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Superior trunk Erb point to subclavius taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            0.95,
+            0.8313,
+            0.7569,
+            0.65
+          ]
+        }
+      ]
+    },
+    "Superficial fibular nerve.r": {
+      "blenderName": "Superficial fibular nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.9,
+      "maxRadiusMm": 1.45,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Lateral leg compartment to ankle dorsum cutaneous taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.45,
+            1.4071,
+            1.3692,
+            1.331,
+            1.2912,
+            1.2261,
+            1.1691,
+            1.1187,
+            1.0604,
+            1.0145,
+            0.9651,
+            0.9
+          ]
+        }
+      ]
+    },
+    "Superior lateral brachial cutaneous nerve.r": {
+      "blenderName": "Superior lateral brachial cutaneous nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.7,
+      "maxRadiusMm": 1.1,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Axillary nerve termination over posterior deltoid taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.1,
+            1.0399,
+            0.9908,
+            0.9251,
+            0.9038,
+            0.829,
+            0.7727,
+            0.7
+          ]
+        }
+      ]
+    },
+    "Superior trunk of brachial plexus.r": {
+      "blenderName": "Superior trunk of brachial plexus.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 1.5,
+      "minRadiusMm": 2.05,
+      "maxRadiusMm": 2.35,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "C5-C6 confluence to divisions oligofascicular trunk taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            2.35,
+            2.05
+          ]
+        }
+      ]
+    },
+    "Suprascapular nerve.r": {
+      "blenderName": "Suprascapular nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.55,
+      "maxRadiusMm": 1.55,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Superior trunk takeoff through suprascapular notch to spinoglenoid fossa",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.55,
+            1.4911,
+            1.3801,
+            1.221,
+            1.1544,
+            1.1016,
+            1.0351,
+            0.95
+          ]
+        },
+        {
+          "splineIndex": 1,
+          "radiiMm": [
+            0.95,
+            0.8516,
+            0.7533,
+            0.6
+          ]
+        },
+        {
+          "splineIndex": 2,
+          "radiiMm": [
+            0.95,
+            0.8651,
+            0.7151,
+            0.6
+          ]
+        },
+        {
+          "splineIndex": 3,
+          "radiiMm": [
+            0.85,
+            0.6949,
+            0.55
+          ]
+        },
+        {
+          "splineIndex": 4,
+          "radiiMm": [
+            0.85,
+            0.7147,
+            0.55
+          ]
+        }
+      ]
+    },
+    "Sural communicating branch of common fibular nerve.r": {
+      "blenderName": "Sural communicating branch of common fibular nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.7,
+      "maxRadiusMm": 0.95,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Lateral calf communicating ramus taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            0.95,
+            0.9107,
+            0.8642,
+            0.8158,
+            0.7
+          ]
+        }
+      ]
+    },
+    "Sural nerve.r": {
+      "blenderName": "Sural nerve.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.5,
+      "minRadiusMm": 0.55,
+      "maxRadiusMm": 1.3,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Mid-calf sural confluence to lateral retromalleolar groove taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            1.3,
+            1.2398,
+            1.192,
+            1.1398,
+            1.0648,
+            1.0095,
+            0.9373,
+            0.9125,
+            0.8719,
+            0.85
+          ]
+        },
+        {
+          "splineIndex": 1,
+          "radiiMm": [
+            0.85,
+            0.7916,
+            0.7182,
+            0.6
+          ]
+        },
+        {
+          "splineIndex": 2,
+          "radiiMm": [
+            0.75,
+            0.71,
+            0.55
+          ]
+        }
+      ]
+    },
+    "Sympathetic nerves.r": {
+      "blenderName": "Sympathetic nerves.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.3,
+      "minRadiusMm": 0.35,
+      "maxRadiusMm": 0.55,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Cervicothoracic sympathetic rami communicantes taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            0.55,
+            0.5008,
+            0.4619,
+            0.3967,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 1,
+          "radiiMm": [
+            0.55,
+            0.5245,
+            0.4743,
+            0.4566,
+            0.4421,
+            0.4268,
+            0.398,
+            0.3686,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 2,
+          "radiiMm": [
+            0.55,
+            0.5306,
+            0.488,
+            0.4371,
+            0.3992,
+            0.3607,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 3,
+          "radiiMm": [
+            0.55,
+            0.4943,
+            0.4706,
+            0.4355,
+            0.3865,
+            0.3726,
+            0.362,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 4,
+          "radiiMm": [
+            0.55,
+            0.5036,
+            0.4847,
+            0.4504,
+            0.4244,
+            0.3937,
+            0.3564,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 5,
+          "radiiMm": [
+            0.55,
+            0.4973,
+            0.4507,
+            0.4152,
+            0.3614,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 6,
+          "radiiMm": [
+            0.55,
+            0.5199,
+            0.4406,
+            0.3844,
+            0.3609,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 7,
+          "radiiMm": [
+            0.55,
+            0.529,
+            0.4838,
+            0.3967,
+            0.3686,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 8,
+          "radiiMm": [
+            0.55,
+            0.4831,
+            0.3954,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 9,
+          "radiiMm": [
+            0.55,
+            0.5129,
+            0.4599,
+            0.4077,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 10,
+          "radiiMm": [
+            0.55,
+            0.5233,
+            0.4922,
+            0.4575,
+            0.4303,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 11,
+          "radiiMm": [
+            0.55,
+            0.5228,
+            0.4758,
+            0.4649,
+            0.4368,
+            0.423,
+            0.4103,
+            0.381,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 12,
+          "radiiMm": [
+            0.55,
+            0.5179,
+            0.4921,
+            0.4734,
+            0.4341,
+            0.371,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 13,
+          "radiiMm": [
+            0.55,
+            0.5089,
+            0.4346,
+            0.4053,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 14,
+          "radiiMm": [
+            0.55,
+            0.4883,
+            0.4362,
+            0.3942,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 15,
+          "radiiMm": [
+            0.55,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 16,
+          "radiiMm": [
+            0.55,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 17,
+          "radiiMm": [
+            0.55,
+            0.35
+          ]
+        },
+        {
+          "splineIndex": 18,
+          "radiiMm": [
+            0.55,
+            0.35
+          ]
+        }
+      ]
+    },
+    "Sympathetic trunk.r": {
+      "blenderName": "Sympathetic trunk.r",
+      "category": "nerve",
+      "sourceUniformRadiusMm": 0.3,
+      "minRadiusMm": 0.75,
+      "maxRadiusMm": 0.95,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Cervical-thoracic-lumbar prevertebral sympathetic chain taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            0.95,
+            0.9492,
+            0.9461,
+            0.9447,
+            0.9435,
+            0.9421,
+            0.9418,
+            0.9415,
+            0.9394,
+            0.937,
+            0.9345,
+            0.9327,
+            0.9316,
+            0.9293,
+            0.9268,
+            0.9249,
+            0.9239,
+            0.9229,
+            0.9213,
+            0.92,
+            0.9186,
+            0.9164,
+            0.9146,
+            0.9133,
+            0.9114,
+            0.9084,
+            0.9063,
+            0.9037,
+            0.9017,
+            0.9004,
+            0.8994,
+            0.8985,
+            0.8974,
+            0.8951,
+            0.8936,
+            0.8893,
+            0.8875,
+            0.8852,
+            0.8826,
+            0.881,
+            0.8777,
+            0.8745,
+            0.8717,
+            0.8705,
+            0.8688,
+            0.865,
+            0.8611,
+            0.8589,
+            0.8569,
+            0.8539,
+            0.8456,
+            0.8439,
+            0.8419,
+            0.84,
+            0.8374,
+            0.8355,
+            0.8332,
+            0.8317,
+            0.8289,
+            0.8269,
+            0.8243,
+            0.8226,
+            0.8205,
+            0.8182,
+            0.8158,
+            0.8126,
+            0.8104,
+            0.8085,
+            0.8056,
+            0.8015,
+            0.7981,
+            0.7963,
+            0.7935,
+            0.7905,
+            0.7878,
+            0.7856,
+            0.7843,
+            0.7821,
+            0.78,
+            0.7785,
+            0.7767,
+            0.7749,
+            0.7724,
+            0.769,
+            0.7659,
+            0.7623,
+            0.7572,
+            0.7542,
+            0.75
+          ]
+        }
+      ]
+    },
+    "Thoraco-acromial artery.r": {
+      "blenderName": "Thoraco-acromial artery.r",
+      "category": "artery",
+      "sourceUniformRadiusMm": 2.0,
+      "minRadiusMm": 1.95,
+      "maxRadiusMm": 2.15,
+      "reviewedCalibreSource": "reviewed_clinical_profile",
+      "clinicalBasis": "Axillary artery origin through clavipectoral fascia taper",
+      "splines": [
+        {
+          "splineIndex": 0,
+          "radiiMm": [
+            2.15,
+            1.95
+          ]
+        }
+      ]
+    }
+  }
+}

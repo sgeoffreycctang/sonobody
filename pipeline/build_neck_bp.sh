@@ -5,7 +5,7 @@ PY_BIN="${SONOBODY_PYTHON:-python3}"
 BLENDER_BIN="${SONOBODY_BLENDER:-blender}"
 
 if [ "${SKIP_EXTRACT:-0}" != "1" ]; then
-  "$BLENDER_BIN" --background --python pipeline/extract_neck_bp.py 2>&1 | sed -n '/MISSING\|DONE\|EMPTY\|Error\|Traceback/p'
+  "$BLENDER_BIN" --background --python-exit-code 1 --python pipeline/extract_neck_bp.py 2>&1 | sed -n '/MISSING\|DONE\|EMPTY\|Error\|Traceback/p'
 fi
 "$PY_BIN" pipeline/author_neck_bp.py | tail -n 16
 if [ "${SKIP_FILL:-0}" != "1" ]; then

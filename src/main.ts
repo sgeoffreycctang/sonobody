@@ -1,7 +1,20 @@
 import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { loadAnatomy, setPodCutSide, type Structure } from './anatomy';
+import {
+  loadAnatomy,
+  setPodCutSide,
+  bindBranchEmphasisControl,
+  setBranchEmphasisMm,
+  getBranchEmphasisMm,
+  type Structure,
+} from './anatomy';
+import { getModelsBaseOverride, resolveModelsUrl } from './anatomy/anatomyLoader';
+import {
+  loadNeurovascularCurves,
+  getCachedNeurovascularCurves,
+  querySubResolutionBranches,
+} from './anatomy/localAcousticField';
 import { tissueFor, type StructureMeta } from './tissues';
 import {
   buildImmutableTissueTable,
@@ -13,8 +26,8 @@ import {
   type AnatomicalVariantId,
 } from './anatomy/anatomicalVariants';
 import { LabelMap, type PlaneFrame } from './labelmap';
-import { USSim, PROBES, LABEL_W, LABEL_H, NL, NS, type ProbeSpec } from './usSim';
-import { USDisplay, MODES, type DebugModeName } from './display';
+import { USSim, PROBES, LABEL_W, LABEL_H, NL, NS, type AcousticsMode, type ProbeSpec } from './usSim';
+import { USDisplay, MODES, HEAD_FACE_V3_LABEL_OVERRIDES, type DebugModeName } from './display';
 import { PRESETS, ProbePose, buildProbe, placeProbe, smoothSkinNormal, type Preset } from './probe';
 import { isControllerMode, bootControllerUI, HostPhoneTracker } from './phoneProbe';
 import {
@@ -262,11 +275,37 @@ const SHORT: Record<string, string> = {
   supratrochlear_a: 'Supratrochlear a.', retromandibular_v: 'Retromandibular v.', facial_v: 'Facial v.',
   sup_temp_v: 'Sup. temporal v.', facial_n: 'Facial n. (VII)', trigeminal_n: 'Trigeminal n. (V)',
   ophthalmic_n: 'Ophthalmic n. (V1)', maxillary_n: 'Maxillary n. (V2)',
-  mandibular_ant_n: 'Mandibular n. (V3)', mandibular_post_n: 'Mandibular n. (V3)',
+  ...HEAD_FACE_V3_LABEL_OVERRIDES,
   inf_alveolar_n: 'Inf. alveolar n.', lingual_n: 'Lingual n.', mental_n: 'Mental n.', buccal_n: 'Buccal n.',
   supraorbital_n: 'Supraorbital n.', supratrochlear_n: 'Supratrochlear n.', infraorbital_n: 'Infraorbital n.',
   auriculotemporal_n: 'Auriculotemporal n.', greater_occipital_n: 'Greater occipital n.',
   lesser_occipital_n: 'Lesser occipital n.', great_auricular_n: 'Great auricular n.',
+  // v5.0 Recovered Structures
+  parotid_duct: 'Parotid duct (Stensen)', suboccipital_fascia: 'Suboccipital fascia',
+  epicranial_aponeurosis: 'Epicranial aponeurosis', semispinalis_colli: 'Semispinalis cervicis',
+  third_occipital_n: 'Third occipital n. (TON)', mylohyoid_n: 'Mylohyoid n.',
+  trans_facial_a: 'Trans. facial a.', angular_a: 'Angular a.', angular_v: 'Angular v.',
+  common_facial_v: 'Common facial v.', occipital_v: 'Occipital v.',
+  submental_a: 'Submental a.', submental_v: 'Submental v.',
+  retromandibular_ant_v: 'Retromandib. v. (ant.)', retromandibular_post_v: 'Retromandib. v. (post.)',
+  trans_cerv_deep_a: 'Trans. cervical a. (deep)', trans_cerv_sup_a: 'Trans. cervical a. (sup.)',
+  deep_cervical_a: 'Deep cervical a.', subscapular_a: 'Subscapular a.', subscapular_v: 'Subscapular v.',
+  achv: 'Ant. circumflex hum. v.', lat_im_septum_arm: 'Lat. IM septum (arm)', med_im_septum_arm: 'Med. IM septum (arm)',
+  symp_nerves: 'Sympathetic branches', axillary_musc_n: 'Axillary muscular br.',
+  inf_lat_brach_cut_n: 'Inf. lat. brach. cut. n.', sup_intercostal_v: 'Sup. intercostal v.',
+  ext_intercostal_mem: 'Ext. intercostal memb.', int_intercostal_mem: 'Int. intercostal memb.',
+  diaphragmatic_fascia: 'Diaphragmatic fascia', musculophrenic_a: 'Musculophrenic a.',
+  musculophrenic_v: 'Musculophrenic v.', lumbar_a: 'Lumbar a.', lumbar_v: 'Lumbar v.',
+  asc_lumbar_v: 'Ascending lumbar v.', semispinalis_thoracis: 'Semispinalis thoracis',
+  l1_medial_branch: 'L1 medial branch', intermuscular_septum_lumbar_r: 'Lumbar IM septum',
+  lat_sacral_v: 'Lat. sacral v.', iliolumbar_lumbar_a: 'Iliolumbar a. (lumbar br.)',
+  iliolumbar_spinal_a: 'Iliolumbar a. (spinal br.)', pfcn_ant_root: 'PFCN ant. root',
+  pfcn_post_root: 'PFCN post. root', iia_ant: 'Int. iliac a. (ant. div.)',
+  iia_post: 'Int. iliac a. (post. div.)', genicular_v: 'Genicular vv.',
+  lat_patellar_ret: 'Lat. patellar retinac.', med_patellar_ret: 'Med. patellar retinac.',
+  sup_fibular_ret: 'Sup. fibular retinac.', inf_fibular_ret: 'Inf. fibular retinac.',
+  ant_im_septum_leg: 'Ant. IM septum (leg)', post_im_septum_leg: 'Post. IM septum (leg)',
+  oblique_popliteal_lig: 'Oblique popliteal lig.',
 };
 
 async function decodeGzB64(b64: string): Promise<ArrayBuffer> {
@@ -282,24 +321,29 @@ async function loadDataSource(
   manifestPath: string,
   glbPath: string
 ): Promise<{ manifest: Manifest; glb: string | ArrayBuffer }> {
-  const sb = window.__SB_BUNDLE;
-  if (sb?.manifests?.[bundleKey] && sb?.glbsGzB64?.[bundleKey]) {
-    return {
-      manifest: sb.manifests[bundleKey],
-      glb: await decodeGzB64(sb.glbsGzB64[bundleKey]),
-    };
+  const baseOverride = getModelsBaseOverride();
+  if (!baseOverride) {
+    const sb = window.__SB_BUNDLE;
+    if (sb?.manifests?.[bundleKey] && sb?.glbsGzB64?.[bundleKey]) {
+      return {
+        manifest: sb.manifests[bundleKey],
+        glb: await decodeGzB64(sb.glbsGzB64[bundleKey]),
+      };
+    }
+    if (bundleKey === 'hip' && window.__SP_GLB_GZ_B64 && window.__SP_MANIFEST) {
+      return { manifest: window.__SP_MANIFEST, glb: await decodeGzB64(window.__SP_GLB_GZ_B64) };
+    }
+    if (bundleKey === 'hip' && window.__SP_GLB_B64 && window.__SP_MANIFEST) {
+      const bin = atob(window.__SP_GLB_B64);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      return { manifest: window.__SP_MANIFEST, glb: buf.buffer };
+    }
   }
-  if (bundleKey === 'hip' && window.__SP_GLB_GZ_B64 && window.__SP_MANIFEST) {
-    return { manifest: window.__SP_MANIFEST, glb: await decodeGzB64(window.__SP_GLB_GZ_B64) };
-  }
-  if (bundleKey === 'hip' && window.__SP_GLB_B64 && window.__SP_MANIFEST) {
-    const bin = atob(window.__SP_GLB_B64);
-    const buf = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-    return { manifest: window.__SP_MANIFEST, glb: buf.buffer };
-  }
-  const manifest = await (await fetch(manifestPath)).json();
-  return { manifest, glb: glbPath };
+  const resolvedManifest = resolveModelsUrl(manifestPath, baseOverride);
+  const resolvedGlb = resolveModelsUrl(glbPath, baseOverride);
+  const manifest = await (await fetch(resolvedManifest)).json();
+  return { manifest, glb: resolvedGlb };
 }
 
 /* ------------------------------------------------------------- renderer */
@@ -751,6 +795,7 @@ async function boot() {
   ultrasoundRenderer = new UltrasoundRenderer(sim, display);
 
   buildUI();
+  void loadNeurovascularCurves();
   initProbeDrag();
   initSplitDrag();
 
@@ -1006,6 +1051,31 @@ async function boot() {
         sim.elevSlices = n;
         dirtySim = true;
       },
+    },
+    setAcousticsMode: (mode: AcousticsMode) => {
+      sim.setAcousticsMode(mode);
+      dirtySim = true;
+      dirtyUS = true;
+    },
+    getAcousticsMode: () => sim.getAcousticsMode(),
+    setBranchEmphasisMm: (mm: number) => {
+      const val = setBranchEmphasisMm(mm);
+      dirty3D = true;
+      return val;
+    },
+    getBranchEmphasisMm: () => getBranchEmphasisMm(),
+    getLoadedCurveCount: () => getCachedNeurovascularCurves().allCurves.length,
+    querySubResolutionBranches: () => {
+      if (!frame) return [];
+      const ext = sim.planeExtents();
+      return querySubResolutionBranches(
+        activeRegion,
+        { origin: frame.origin, lat: frame.lat, depth: frame.depth, elev: frame.elev },
+        Math.max(0.02, ext.uMax - ext.uMin),
+        Math.max(0.02, ext.vMax - ext.vMin),
+        sim.probe.freq,
+        { side: activeSide, frameInPodLocal: false },
+      );
     },
   };
   updateViewportRects();
@@ -1963,6 +2033,7 @@ function buildUI() {
   if (varSel) {
     varSel.onchange = () => applyActiveVariant(varSel.value as AnatomicalVariantId);
   }
+  bindBranchEmphasisControl(() => { dirty3D = true; });
 
   // Needle & injectate controls (optional, OFF by default)
   ($('needleOn') as HTMLInputElement).onchange = (e) => {

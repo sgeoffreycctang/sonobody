@@ -12,6 +12,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog import S, SKIN_REGIONS, PIN_NAMES, ATTACH_PREFIX, BLEND_PATH
+from config import MIN_MESH_R_M, REVIEWED_CALIBRE_PATH
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '.cache')
@@ -36,29 +37,39 @@ for o in dt.objects:
     bpy.context.collection.objects.link(o)
     objs[o.name] = o
 
-# Minimum tube radii (metres) for curve-based nerves/vessels so they are anatomically sized
-MIN_R = {
-    'fn': 0.0024, 'sciatic': 0.0045, 'obn': 0.0014, 'obn_ant': 0.0011, 'obn_post': 0.0010,
-    'lfcn': 0.0010, 'nqf': 0.0009, 'sgn': 0.0012, 'pfcn': 0.0010, 'pudendal': 0.0012,
-    'fa': 0.0040, 'fv': 0.0046, 'dfa': 0.0025, 'dfv': 0.0030, 'eia': 0.0042, 'eiv': 0.0050,
-    'gsv': 0.0022, 'lcfa': 0.0016, 'mcfa': 0.0016, 'lcfv': 0.0016, 'mcfv': 0.0016,
-}
-DEFAULT_MIN_R = {'nerve': 0.0006, 'artery': 0.0008, 'vein': 0.0009}
+REVIEWED_PROFILES = (
+    json.load(open(str(REVIEWED_CALIBRE_PATH))).get('profiles', {})
+    if os.path.exists(str(REVIEWED_CALIBRE_PATH)) else {}
+)
 
 
-def bake(obj, min_r=None):
+def bake(obj, src_name=''):
     if obj.type == 'CURVE':
         c = obj.data
         c.use_fill_caps = True
         c.resolution_u = max(c.resolution_u, 18)
         c.bevel_resolution = max(c.bevel_resolution, 5)
-        if min_r and c.bevel_depth > 0:
-            rmin = min_r / c.bevel_depth
+        if c.bevel_depth <= 0:
+            c.bevel_depth = MIN_MESH_R_M
+        prof = REVIEWED_PROFILES.get(src_name or obj.name)
+        r_surv = MIN_MESH_R_M / c.bevel_depth
+        if prof and len(prof.get('splines', [])) == len(c.splines):
+            for sp, sp_prof in zip(c.splines, prof['splines']):
+                pts = sp.bezier_points if sp.type == 'BEZIER' else sp.points
+                rads = sp_prof.get('radiiMm', [])
+                if len(rads) == len(pts):
+                    for p, r_mm in zip(pts, rads):
+                        p.radius = max(float(r_mm) * 0.001, MIN_MESH_R_M) / c.bevel_depth
+                else:
+                    for p in pts:
+                        if p.radius < r_surv:
+                            p.radius = r_surv
+        else:
             for sp in c.splines:
                 pts = sp.bezier_points if sp.type == 'BEZIER' else sp.points
                 for p in pts:
-                    if p.radius < rmin:
-                        p.radius = rmin
+                    if p.radius < r_surv:
+                        p.radius = r_surv
     dg = bpy.context.evaluated_depsgraph_get()
     eo = obj.evaluated_get(dg)
     me = bpy.data.meshes.new_from_object(eo)
@@ -132,8 +143,7 @@ for src, sid, name, cat, sub in S:
     if o is None:
         continue
     mat_names = [m.name if m else '' for m in o.data.materials]
-    min_r = MIN_R.get(sid, DEFAULT_MIN_R.get(cat)) if o.type == 'CURVE' else None
-    me = bake(o, min_r)
+    me = bake(o, src)
     # avoid exploding very dense meshes
     if len(me.polygons) > 9000 and sub > 1:
         sub = 1

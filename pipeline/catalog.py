@@ -134,6 +134,8 @@ for src, sid, name in [
     ('Iliolumbar artery.r', 'ila', 'Iliolumbar artery'),
     ('Iliacus branch of iliolumbar artery.r', 'ila_iliac', 'Iliac branch of iliolumbar artery'),
     ('Perforating femoral arteries.r', 'perf_a', 'Perforating arteries'),
+    ('Anterior division of internal iliac artery.r', 'iia_ant', 'Internal iliac a. (ant. div.)'),
+    ('Posterior division of internal iliac artery.r', 'iia_post', 'Internal iliac a. (post. div.)'),
 ]:
     add(src, sid, name, 'artery', 0)
 
@@ -177,6 +179,8 @@ for src, sid, name in [
     ('Nerve to quadratus femoris muscle.r', 'nqf', 'Nerve to quadratus femoris'),
     ('Nerve to piriformis muscle.r', 'n_piriformis', 'Nerve to piriformis'),
     ('Posterior femoral cutaneous nerve.r', 'pfcn', 'Posterior femoral cutaneous nerve'),
+    ('Anterior root of posterior femoral cutaneous nerve.r', 'pfcn_ant_root', 'PFCN anterior root'),
+    ('Posterior root of posterior femoral cutaneous nerve.r', 'pfcn_post_root', 'PFCN posterior root'),
     ('Pudendal nerve.r', 'pudendal', 'Pudendal nerve'),
 ]:
     add(src, sid, name, 'nerve', 0)

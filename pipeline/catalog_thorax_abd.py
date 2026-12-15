@@ -69,6 +69,7 @@ S = [
     ('Iliocostalis lumborum muscle.r', 'iliocostalis_l', 'Erector spinae (iliocostalis lumborum)', 'muscle', 0),
     ('Longissimus thoracis muscle.r', 'longissimus_t', 'Erector spinae (longissimus)', 'muscle', 0),
     ('Spinalis thoracis muscle.r', 'spinalis_t', 'Erector spinae (spinalis)', 'muscle', 0),
+    ('Semispinalis thoracis muscle.r', 'semispinalis_thoracis', 'Semispinalis thoracis', 'muscle', 0),
     ('External intercostal muscles.r', 'ext_intercostal', 'External intercostal', 'muscle', 0),
     ('Internal intercostal muscles.r', 'int_intercostal', 'Internal intercostal', 'muscle', 0),
     ('Innermost intercostal muscles.r', 'inner_intercostal', 'Innermost intercostal', 'muscle', 0),
@@ -80,17 +81,19 @@ S = [
     ('Psoas major.r', 'psoas_major', 'Psoas major', 'muscle', 0),
     ('Diaphragm', 'diaphragm', 'Diaphragm', 'muscle', 0),
 
-    # Organs & lung lobes (lungs authored cleanly to right hemithorax + parietal pleura)
+    # Organs & lung lobes (lungs & VH-referenced procedural kidney authored cleanly in author_thorax_abd.py)
     ('Superior lobe of right lung', 'lung_sup', 'Right lung (superior lobe)', 'lung', 0),
     ('Middle lobe of right lung', 'lung_mid', 'Right lung (middle lobe)', 'lung', 0),
     ('Inferior lobe of right lung', 'lung_inf', 'Right lung (inferior lobe)', 'lung', 0),
     ('Liver', 'liver', 'Liver', 'gland', 0),
-    ('Kidney.r', 'kidney', 'Right kidney', 'gland', 0),
 
-    # Fasciae & ligaments
+    # Fasciae, membranes & ligaments
     ('Linea alba', 'linea_alba', 'Linea alba', 'fascia', 0),
     ('Pectoral fascia.r', 'pec_fascia', 'Pectoral fascia', 'fascia', 0),
     ('Clavipectoral fascia.r', 'clavipect_fascia', 'Clavipectoral fascia', 'fascia', 0),
+    ('External intercostal membrane.r', 'ext_intercostal_mem', 'External intercostal membrane', 'fascia', 0),
+    ('Internal intercostal membrane.r', 'int_intercostal_mem', 'Internal intercostal membrane', 'fascia', 0),
+    ('Diaphragmatic fascia', 'diaphragmatic_fascia', 'Diaphragmatic fascia', 'fascia', 0),
     ('Anterior layer of thoracolumbar fascia.r', 'tlf_ant', 'Anterior thoracolumbar fascia', 'fascia', 0),
     ('Middle layer of thoracolumbar fascia.r', 'tlf_mid', 'Middle thoracolumbar fascia', 'fascia', 0),
     ('Posterior layer of thoracolumbar fascia.r', 'tlf_post', 'Posterior thoracolumbar fascia', 'fascia', 0),
@@ -110,11 +113,14 @@ S = [
     ('Medial pectoral nerve.r', 'med_pectoral_n', 'Medial pectoral nerve', 'nerve', 0),
     ('Internal thoracic artery.r', 'int_thoracic_a', 'Internal thoracic artery', 'artery', 0),
     ('Internal thoracic veins.r', 'int_thoracic_v', 'Internal thoracic vein', 'vein', 0),
+    ('Musculophrenic artery.r', 'musculophrenic_a', 'Musculophrenic artery', 'artery', 0),
+    ('Musculophrenic veins.r', 'musculophrenic_v', 'Musculophrenic veins', 'vein', 0),
     ('Superior epigastric artery.r', 'sup_epigastric_a', 'Superior epigastric artery', 'artery', 0),
     ('Inferior epigastric artery.r', 'inf_epigastric_a', 'Inferior epigastric artery', 'artery', 0),
     ('Superior epigastric veins.r', 'sup_epigastric_v', 'Superior epigastric vein', 'vein', 0),
     ('Inferior epigastric vein.r', 'inf_epigastric_v', 'Inferior epigastric vein', 'vein', 0),
     ('Intercostal nerves.r', 'intercostal_n', 'Intercostal nerves', 'nerve', 0),
+    ('Right superior intercostal vein', 'sup_intercostal_v', 'Right superior intercostal vein', 'vein', 0),
     ('Subcostal artery.r', 'subcostal_a', 'Subcostal artery', 'artery', 0),
     ('Right subcostal vein', 'subcostal_v', 'Subcostal vein', 'vein', 0),
     ('Iliohypogastric nerve.r', 'iliohypogastric_n', 'Iliohypogastric nerve', 'nerve', 0),
@@ -124,6 +130,9 @@ S = [
     ('Ganglia of sympathetic trunk.r', 'symp_ganglia', 'Sympathetic ganglia', 'nerve', 0),
     ('Vagus nerve (X).r', 'vagus_n', 'Vagus nerve (X)', 'nerve', 0),
     ('Posterior intercostal arteries.r', 'post_intercostal_a', 'Posterior intercostal arteries', 'artery', 0),
+    ('Lumbar arteries.r', 'lumbar_a', 'Lumbar arteries', 'artery', 0),
+    ('Lumbar veins.r', 'lumbar_v', 'Lumbar veins', 'vein', 0),
+    ('Right ascending lumbar vein', 'asc_lumbar_v', 'Ascending lumbar vein (R)', 'vein', 0),
     ('Abdominal aorta', 'abd_aorta', 'Abdominal aorta', 'artery', 0),
     ('Inferior vena cava (abdominal part)', 'ivc', 'Inferior vena cava', 'vein', 0),
 ]
@@ -160,26 +169,7 @@ TENDON_CAP = {
     'psoas_major': (0.016, 0.016),
 }
 
-DEFAULT_MIN_R = {'nerve': 0.0014, 'artery': 0.0013, 'vein': 0.0015}
-MIN_R = {
-    'long_thoracic_n': 0.0015,
-    'thoracodorsal_n': 0.0015,
-    'lat_pectoral_n': 0.0015,
-    'med_pectoral_n': 0.0015,
-    'intercostal_n': 0.0015,
-    'iliohypogastric_n': 0.0015,
-    'ilioinguinal_n': 0.0015,
-    'genitofemoral_n': 0.0015,
-    'symp_trunk': 0.0014,
-    'symp_ganglia': 0.0015,
-    'vagus_n': 0.0015,
-    'post_intercostal_a': 0.0013,
-    'pectoral_branch_a': 0.0015,
-    'sup_epigastric_a': 0.0015,
-    'inf_epigastric_a': 0.0016,
-    'abd_aorta': 0.0070,
-    'ivc': 0.0075,
-}
+# Source curve radii preserved without blanket floors (see pipeline/reviewed_calibre_profiles.json)
 
 MAX_TRIS_OVERRIDE = {
     'skin': 6500,
@@ -193,6 +183,7 @@ MAX_TRIS_OVERRIDE = {
     'pec_maj_clav': 2600,
     'lat_dorsi': 3200,
     'quad_lumb': 2800,
+    'semispinalis_thoracis': 2200,
     'liver': 3000,
     'kidney': 2200,
     'diaphragm': 2800,
@@ -203,6 +194,9 @@ MAX_TRIS_OVERRIDE = {
     'ant_rectus_sheath': 1800,
     'post_rectus_sheath': 1800,
     'peritoneum': 2600,
+    'ext_intercostal_mem': 2200,
+    'int_intercostal_mem': 2000,
+    'diaphragmatic_fascia': 2400,
     'rib1': 2000, 'rib2': 2200, 'rib3': 2400, 'rib4': 2600, 'rib5': 2600, 'rib6': 2600,
     'rib7': 2400, 'rib8': 2400, 'rib9': 2200, 'rib10': 2000, 'rib11': 1600, 'rib12': 1600,
     't3': 2400, 't4': 2400, 't5': 2600, 't6': 2400, 't7': 2200, 't8': 2200,
@@ -217,6 +211,8 @@ MAX_TRIS_OVERRIDE = {
     'lat_thoracic_a': 1500, 'lat_thoracic_v': 1500,
     'thoracodorsal_a': 1500, 'thoracodorsal_v': 1500, 'thoracodorsal_n': 1600,
     'long_thoracic_n': 1600, 'lat_pectoral_n': 1400, 'med_pectoral_n': 1400,
+    'musculophrenic_a': 1200, 'musculophrenic_v': 1200,
+    'sup_intercostal_v': 2200, 'lumbar_a': 1600, 'lumbar_v': 1600, 'asc_lumbar_v': 1500,
     'sup_epigastric_a': 1600, 'sup_epigastric_v': 1600,
     'inf_epigastric_a': 1600, 'inf_epigastric_v': 1600,
     'intercostal_n': 2200, 'post_intercostal_a': 2200, 'subcostal_a': 1400, 'subcostal_v': 1400,

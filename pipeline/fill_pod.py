@@ -148,7 +148,10 @@ def main():
         if sid not in by_sid or len(F0) < 4:
             continue
         # Crop to ROI cleanly so non-local long bones/nerves don't spill outside
-        Vc, Fc = crop_roi(V0, F0, watertight, bounds_mod=cat_mod)
+        if pod == 'head_face' and sid == 'trapezius_desc':
+            Vc, Fc = V0, F0
+        else:
+            Vc, Fc = crop_roi(V0, F0, watertight, bounds_mod=cat_mod)
         if Vc is None or len(Fc) < 4:
             continue
         m = trimesh.Trimesh(Vc, Fc, process=True, validate=False)

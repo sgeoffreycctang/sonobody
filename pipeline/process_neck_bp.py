@@ -69,6 +69,7 @@ MULTI_COMPONENT_SIDS = {
     'cauda_equina', 'bp_roots', 'vagus_n', 'accessory_n', 'suprascap_n',
     'lat_pec_n', 'intercostal_n', 'int_intercostal', 'ext_intercostal',
     'inner_intercostal', 'clavipect_fascia', 'saphenous_n', 'iliolumbar_lig',
+    'ext_intercostal_mem', 'int_intercostal_mem', 'diaphragmatic_fascia',
 }
 
 
@@ -117,7 +118,6 @@ def repair_mesh(m):
 
 def clean_manifold_components(m, keep_multi=False, aggressive_repair=True):
     mw = trimesh.Trimesh(np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64), process=True, validate=False)
-    mw.update_faces(mw.nondegenerate_faces(height=1e-10))
     mw.merge_vertices()
     mw.update_faces(mw.unique_faces())
     mw.remove_unreferenced_vertices()
@@ -128,13 +128,18 @@ def clean_manifold_components(m, keep_multi=False, aggressive_repair=True):
     for c in parts:
         c2 = trimesh.Trimesh(np.asarray(c.vertices, np.float64), np.asarray(c.faces, np.int64), process=True, validate=False)
         dup_v, degen_f, op, nm, _, vol = welded_topology_stats(c2.vertices, c2.faces, count_comps=False)
-        if aggressive_repair and (op > 0 or nm > 0 or degen_f > 0 or dup_v > 0):
-            c2 = strip_nonmanifold_and_repair(c2)
-            dup_v, degen_f, op, nm, _, vol = welded_topology_stats(c2.vertices, c2.faces, count_comps=False)
         if op == 0 and nm == 0 and degen_f == 0 and dup_v == 0 and abs(vol) > 1e-11:
             if vol < 0:
                 c2.faces = c2.faces[:, ::-1].copy()
             good.append(c2)
+            continue
+        if aggressive_repair:
+            c2 = strip_nonmanifold_and_repair(c2)
+            dup_v, degen_f, op, nm, _, vol = welded_topology_stats(c2.vertices, c2.faces, count_comps=False)
+            if op == 0 and nm == 0 and degen_f == 0 and dup_v == 0 and abs(vol) > 1e-11:
+                if vol < 0:
+                    c2.faces = c2.faces[:, ::-1].copy()
+                good.append(c2)
     if not good:
         parts.sort(key=lambda x: len(x.faces), reverse=True)
         return parts[0]

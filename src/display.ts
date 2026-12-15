@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { HASH_GLSL, NOISE_GLSL, type USSim } from './usSim';
+import { HEAD_FACE_V3_LABEL_OVERRIDES, resolveStructureDisplayLabel } from './education/presets';
+
+export { HEAD_FACE_V3_LABEL_OVERRIDES, resolveStructureDisplayLabel };
 
 /**
  * Display stage: scan conversion of the simulated envelope (SONO), cached co-registered
@@ -30,14 +33,39 @@ const ANAT_FS = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
 uniform vec3 uO, uL, uD;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth;
-uniform sampler2D tInfo, tFib, tTissue;
+uniform float uDeformOn, uDeformIndent, uDeformRadius, uVeinCompress, uArteryPulse, uRespPhase;
+uniform vec3 uDeformOrigin, uDeformDir;
+uniform sampler2D tInfo, tFib, tTissue, tContext, tSlice0;
 uniform vec4 uLM;
 uniform vec4 uAnatRect; // uMin, uMax, vTop, vBot
 ` + NOISE_GLSL + /* glsl */ `
 in vec2 vUv;
 out vec4 fragColor;
 
+float deformShiftAt(vec3 pw){
+  if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return 0.0;
+  vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
+  vec3 rel = pw - uDeformOrigin;
+  float depthAlong = dot(rel, dDir);
+  vec3 latVec = rel - depthAlong * dDir;
+  float rLat = length(latVec);
+  float latEnv = exp(-0.5 * pow(rLat / max(uDeformRadius, 0.005), 2.0));
+  float depthEnv = exp(-max(depthAlong, 0.0) / max(uDepth * 0.65, 0.025)) * smoothstep(-0.002, 0.003, depthAlong);
+  return uDeformIndent * latEnv * depthEnv;
+}
+vec3 inverseDeformWorld(vec3 pw){
+  if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return pw;
+  vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
+  return pw + dDir * deformShiftAt(pw);
+}
+
 vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
+bool isExternalVesselWall(float idN, float idC, bool isArtery){
+  if (abs(idN - idC) <= 0.5) return false;
+  if (idN < 0.5) return true;
+  if (abs(trow(idN, 0).y - 4.0) < 0.5 && (trow(idN, 1).z >= 1.20) == isArtery) return false;
+  return true;
+}
 vec3 planeToBeam(vec2 uv){
   float s, t;
   if (uConvex > 0.5){
@@ -56,57 +84,145 @@ void main(){
 
   vec4 info = texture(tInfo, b.xy);
   float id = info.x; float tendon = info.y; float model = info.w;
-  vec2 uvLM = clamp((uv - uLM.xz) / max(uLM.yw - uLM.xz, vec2(1e-5)), 0.0, 1.0);
+  vec2 span = max(uLM.yw - uLM.xz, vec2(1e-5));
+  vec2 uvLM = clamp((uv - uLM.xz) / span, 0.0, 1.0);
   vec3 f = normalize(texture(tFib, uvLM).xyz + 1e-6);
-  vec3 pmm = (uO + uv.x * uL + uv.y * uD) * 1000.0;
-  vec4 t0 = trow(id, 0), t2 = trow(id, 2), t3 = trow(id, 3);
+  vec4 ctx = texture(tContext, uvLM);
+  float dEdge = ctx.x;
+  float subW = ctx.w;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+
+  // Exact biomechanical coordinate sync matching USSim FS / TISSUE_FIELD_FS / SCATTER_FS
+  vec3 pw = (abs(model - 5.0) > 0.5) ? inverseDeformWorld(uO + uv.x * uL + uv.y * uD) : (uO + uv.x * uL + uv.y * uD);
+  vec3 pmm = pw * 1000.0;
+  vec4 t0 = trow(id, 0), t1 = trow(id, 1), t2 = trow(id, 2), t3 = trow(id, 3);
   vec3 base = t2.rgb;
-  vec3 local = pmm - t3.xyz * 1000.0;
+  bool isArtNerve = (id > 0.5 && model == 0.0 && t1.z == 0.0);
+  vec3 local = isArtNerve ? pmm : (pmm - t3.xyz * 1000.0);
   vec3 col = base;
 
   if (model == 0.0){
-    float sp = septumW(warp3(local), mat3(1.0), 2.4, 1.0, 0.06);
-    col = mix(base, vec3(0.86, 0.74, 0.47), sp * 0.45);
+    if (isArtNerve){
+      vec3 lw = warp3(local);
+      mat3 Fn = fibreFrame(f);
+      vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / 14.0) / 0.42;
+      vec3 wn = worley(qn);
+      float sept = 1.0 - smoothstep(0.0, 0.18, wn.y - wn.x);
+      float epiRim = exp(-pow(dEdge / 0.22, 2.0));
+      col = mix(vec3(0.92, 0.74, 0.26), vec3(0.98, 0.94, 0.80), clamp(max(sept * 0.75, epiRim * 0.85), 0.0, 1.0));
+    } else {
+      // Visible Human subcutis golden-amber adipose lobules + retinacula cutis septa vs deep areolar fat
+      vec3 pw3 = warp3(local);
+      float lob1 = septumW(pw3, mat3(1.0), 2.3, 1.3, 0.075);
+      float lob2 = septumW(pw3 + 9.4, mat3(1.0), 1.35, 1.1, 0.055);
+      vec3 subCol = mix(vec3(0.94, 0.84, 0.54), vec3(0.84, 0.68, 0.36), 0.35 * vnoise3s(pw3 * 0.65));
+      subCol = mix(subCol, vec3(0.96, 0.93, 0.84), clamp(lob1 * 0.62 + lob2 * 0.35, 0.0, 0.88));
+      vec3 deepCol = mix(vec3(0.86, 0.74, 0.48), vec3(0.78, 0.63, 0.38), 0.4 * vnoise3s(pw3 * 0.5));
+      deepCol = mix(deepCol, vec3(0.93, 0.89, 0.78), lob1 * 0.48);
+      col = mix(deepCol, subCol, subW);
+    }
   } else if (model == 1.0){
-    vec3 pw = warp3(local);
+    // Cryosection skeletal muscle: rich myoglobin crimson marbled with perimysial fibroadipose septa + epimysium rim
+    vec3 pw3 = warp3(local);
     mat3 F = fibreFrame(f);
-    float s1 = septumW(pw, F, t0.z, t0.w, 0.08);
-    float s2 = septumW(pw + 17.0, F, t0.z * 2.2, t0.w * 1.2, 0.05);
-    col = base * (0.92 + 0.10 * hash3(local * 3.0).x);
-    col = mix(col, vec3(0.86, 0.55, 0.50), s1 * 0.42);
-    col = mix(col, vec3(0.96, 0.88, 0.84), s2 * 0.62);
+    float s1 = septumW(pw3, F, t0.z, t0.w, 0.085);
+    float s2 = septumW(pw3 + 17.0, F, t0.z * 2.1, t0.w * 1.2, 0.055);
+    float marb = smoothstep(0.62, 0.90, vnoise3s(pw3 * 0.85));
+    float epiRim = exp(-pow(dEdge / 0.24, 2.0));
+    vec3 musCore = mix(vec3(0.56, 0.16, 0.14), vec3(0.72, 0.24, 0.21), 0.45 + 0.55 * hash3(local * 2.6).x);
+    col = mix(musCore, vec3(0.86, 0.52, 0.46), s1 * 0.48);
+    col = mix(col, vec3(0.94, 0.84, 0.76), clamp(s2 * 0.65 + marb * 0.32, 0.0, 0.88));
+    col = mix(col, vec3(0.95, 0.92, 0.88), epiRim * 0.60);
     float tw = smoothstep(0.35, 0.7, tendon);
     if (tw > 0.001){
-      vec3 tc = mix(vec3(0.93, 0.89, 0.80), vec3(0.99, 0.97, 0.92), septumW(pw, F, 0.38, 10.0, 0.2));
+      vec3 tc = mix(vec3(0.91, 0.87, 0.78), vec3(0.98, 0.96, 0.91), septumW(pw3, F, 0.38, 10.0, 0.2));
       col = mix(col, tc, tw);
     }
   } else if (model == 2.0 || model == 14.0){
-    col = mix(base * 0.94, base * 1.06, septumW(warp3(local), fibreFrame(f), t0.z, t0.w, 0.2));
+    // Stratified pearlescent white-cream collagen fascia / aponeurosis / ligament
+    vec3 pw3 = warp3(local);
+    float sf = septumW(pw3, fibreFrame(f), max(t0.z, 0.35), max(t0.w, 4.0), 0.2);
+    float strata = 0.5 + 0.5 * cos(dEdge * 12.0 + 1.5 * vnoise3s(pw3 * 1.6));
+    float border = exp(-pow(dEdge / 0.24, 2.0));
+    col = mix(base * 0.88, vec3(0.97, 0.97, 0.94), clamp(0.45 * sf + 0.35 * strata + 0.40 * border, 0.0, 1.0));
   } else if (model == 3.0 || model == 13.0){
-    float sn = septumW(warp3(local), fibreFrame(f), t0.z, t0.w, 0.12);
-    col = mix(vec3(0.93, 0.70, 0.16), vec3(0.99, 0.93, 0.62), model == 13.0 ? 0.35 * sn : sn);
+    // Per-fascicle yellow-cream nerve internal bundles vs pale buff interfascicular stroma & epineurium
+    vec3 lw = local + 0.18 * (warp3(local) - local);
+    mat3 Fn = fibreFrame(f);
+    float cSz = model == 13.0 ? max(t0.z, 0.75) : clamp(t0.z, 0.38, 0.70);
+    vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(t0.w, 12.0)) / cSz;
+    vec3 wn = worley(qn);
+    float sept = 1.0 - smoothstep(0.0, model == 13.0 ? 0.11 : 0.19, wn.y - wn.x);
+    float epiRim = exp(-pow(dEdge / 0.26, 2.0));
+    vec3 fascicleCore = model == 13.0
+      ? mix(vec3(0.84, 0.73, 0.40), vec3(0.93, 0.84, 0.54), 0.4 + 0.6 * vnoise3s(local * 2.0))
+      : mix(vec3(0.90, 0.69, 0.20), vec3(0.96, 0.81, 0.36), 0.4 + 0.6 * vnoise3s(local * 2.4));
+    vec3 epineurium = mix(vec3(0.97, 0.93, 0.78), vec3(0.97, 0.95, 0.90), epiRim);
+    col = mix(fascicleCore, epineurium, clamp(max(sept * 0.78, epiRim * 0.88), 0.0, 1.0));
   } else if (model == 4.0){
-    col = base * 1.05;
+    // Cryosection vessel wall rings (tunica media + adventitia) vs deep arterial/venous luminal blood
+    float idC = texture(tSlice0, uvLM).x;
+    bool isArtery = t1.z >= 1.20;
+    float rInnerMm = isArtery ? 0.24 : 0.16;
+    float rOuterMm = isArtery ? 0.44 : 0.27;
+    vec2 stepIn = (nEdge * rInnerMm * 0.001) / span;
+    vec2 stepOut = (nEdge * rOuterMm * 0.001) / span;
+    vec2 stepPerp = (vec2(-nEdge.y, nEdge.x) * rInnerMm * 0.001) / span;
+    float hitIn = (isExternalVesselWall(texture(tSlice0, clamp(uvLM + stepIn, 0.0, 1.0)).x, idC, isArtery) ||
+                   isExternalVesselWall(texture(tSlice0, clamp(uvLM - stepIn, 0.0, 1.0)).x, idC, isArtery) ||
+                   isExternalVesselWall(texture(tSlice0, clamp(uvLM + stepPerp, 0.0, 1.0)).x, idC, isArtery) ||
+                   isExternalVesselWall(texture(tSlice0, clamp(uvLM - stepPerp, 0.0, 1.0)).x, idC, isArtery)) ? 1.0 : 0.0;
+    float hitOut = (isExternalVesselWall(texture(tSlice0, clamp(uvLM + stepOut, 0.0, 1.0)).x, idC, isArtery) ||
+                    isExternalVesselWall(texture(tSlice0, clamp(uvLM - stepOut, 0.0, 1.0)).x, idC, isArtery)) ? 1.0 : 0.0;
+    float ctxBand = exp(-pow(max(dEdge - 0.18, 0.0) / (isArtery ? 0.32 : 0.19), 2.0));
+    float wallW = clamp(max(max(hitIn, 0.58 * hitOut), ctxBand * 0.65), 0.0, 1.0);
+    vec3 lumenCol = isArtery
+      ? mix(vec3(0.46, 0.07, 0.09), vec3(0.64, 0.11, 0.13), 0.4 + 0.6 * vnoise3s(local * 1.8))
+      : mix(vec3(0.14, 0.18, 0.36), vec3(0.22, 0.28, 0.48), 0.4 + 0.6 * vnoise3s(local * 1.6));
+    vec3 wallCol = isArtery
+      ? mix(vec3(0.84, 0.58, 0.54), vec3(0.95, 0.85, 0.78), 0.4 + 0.6 * vnoise3s(local * 3.5))
+      : mix(vec3(0.56, 0.62, 0.76), vec3(0.76, 0.80, 0.88), 0.4 + 0.6 * vnoise3s(local * 3.2));
+    col = mix(lumenCol, wallCol, wallW);
   } else if (model == 5.0){
-    // cortex vs cancellous bone from physical 1.1 mm distance to non-bone
+    // Dense ivory cortical bone collar (~1.15 mm) vs vascularized cancellous trabecular marrow
     float edge = 0.0;
     for (int k = 0; k < 8; k++){
       float a = float(k) * 0.785398;
-      vec3 bn = planeToBeam(uv + 0.0011 * vec2(cos(a), sin(a)));
+      vec3 bn = planeToBeam(uv + 0.00115 * vec2(cos(a), sin(a)));
       float nid = bn.z < 0.5 ? -1.0 : texture(tInfo, bn.xy).x;
       if (abs(nid - id) > 0.5) edge = 1.0;
     }
-    float tr = septumW(warp3(local), mat3(1.0), 1.3, 1.0, 0.16);
-    vec3 canc = mix(vec3(0.93, 0.84, 0.70), vec3(0.80, 0.62, 0.48), tr * 0.8);
-    col = mix(canc, vec3(0.97, 0.95, 0.89), edge);
+    float tr = septumW(warp3(local), mat3(1.0), 1.25, 1.0, 0.17);
+    float marNoise = vnoise3s(local * 1.6);
+    vec3 marrow = mix(vec3(0.72, 0.38, 0.32), vec3(0.88, 0.64, 0.52), 0.5 * marNoise);
+    vec3 canc = mix(marrow, vec3(0.93, 0.84, 0.70), clamp(tr * 0.85 + 0.25, 0.0, 1.0));
+    col = mix(canc, vec3(0.97, 0.94, 0.86), edge);
+  } else if (model == 6.0){
+    float ch = vnoise3s(local * 2.2);
+    float rim = exp(-pow(dEdge / 0.25, 2.0));
+    col = mix(mix(vec3(0.72, 0.86, 0.93), vec3(0.82, 0.92, 0.96), ch * 0.45), vec3(0.92, 0.96, 0.98), rim * 0.55);
+  } else if (model == 7.0){
+    float fc = septumW(warp3(local), fibreFrame(f), 0.6, 2.0, 0.18);
+    col = mix(vec3(0.78, 0.87, 0.91), vec3(0.94, 0.96, 0.97), fc * 0.55);
+  } else if (model == 8.0){
+    float rim = exp(-pow(dEdge / 0.24, 2.0));
+    col = mix(vec3(0.42, 0.76, 0.90), vec3(0.86, 0.94, 0.97), rim * 0.65);
+  } else if (model == 9.0){
+    float dHil = length(local) / 2.8;
+    float hil = exp(-2.0 * dHil * dHil);
+    float capRim = exp(-pow(dEdge / 0.24, 2.0));
+    col = mix(vec3(0.68, 0.48, 0.66), vec3(0.92, 0.82, 0.54), hil * 0.75);
+    col = mix(col, vec3(0.92, 0.88, 0.90), capRim * 0.55);
   } else if (model == 10.0){
     float alv = septumW(warp3(local), mat3(1.0), 1.4, 1.0, 0.12);
-    col = mix(base * 0.88, vec3(0.94, 0.74, 0.82), alv * 0.55);
+    col = mix(base * 0.86, vec3(0.94, 0.74, 0.82), alv * 0.58);
   } else if (model == 11.0){
-    col = mix(base * 0.85, vec3(0.75, 0.90, 0.98), 0.35);
+    col = mix(vec3(0.14, 0.20, 0.28), vec3(0.75, 0.90, 0.98), 0.25 * exp(-pow(dEdge / 0.30, 2.0)));
   } else if (model == 12.0){
     float par = vnoise3s(local * 1.8);
-    col = mix(base * 0.92, vec3(0.92, 0.58, 0.54), par * 0.42);
+    float lob = septumW(warp3(local), mat3(1.0), 1.6, 1.1, 0.10);
+    col = mix(base * 0.90, vec3(0.92, 0.60, 0.56), par * 0.40);
+    col = mix(col, vec3(0.94, 0.84, 0.80), lob * 0.35);
   }
   fragColor = vec4(col, 1.0);
 }`;
@@ -293,6 +409,7 @@ export class USDisplay {
   private mainGeo: THREE.PlaneGeometry;
   private blitGeo: THREE.PlaneGeometry;
   private anatDirty = true;
+  private lastSyncedSimVersion = -1;
   private rtCache: THREE.WebGLRenderTarget;
   private blitScene = new THREE.Scene();
   private blitMat: THREE.RawShaderMaterial;
@@ -321,9 +438,18 @@ export class USDisplay {
         uO: sim.common.uO, uL: sim.common.uL, uD: sim.common.uD,
         uConvex: sim.common.uConvex, uR0: sim.common.uR0, uTheta: sim.common.uTheta,
         uWidth: sim.common.uWidth, uDepth: sim.common.uDepth,
+        uDeformOn: sim.common.uDeformOn,
+        uDeformOrigin: sim.common.uDeformOrigin,
+        uDeformDir: sim.common.uDeformDir,
+        uDeformIndent: sim.common.uDeformIndent,
+        uDeformRadius: sim.common.uDeformRadius,
+        uVeinCompress: sim.common.uVeinCompress,
+        uArteryPulse: sim.common.uArteryPulse,
+        uRespPhase: sim.common.uRespPhase,
         uLM: sim.common.uLM,
         tTissue: sim.common.tTissue,
         tInfo: { value: sim.rtScat.textures[1] }, tFib: { value: sim.rtSlice.textures[1] },
+        tContext: { value: sim.rtContext.texture }, tSlice0: { value: sim.rtSlice.textures[0] },
         uAnatRect: { value: anatRect },
       },
     });
@@ -403,8 +529,20 @@ export class USDisplay {
     this.anatDirty = true;
   }
 
+  getAnatMaterial(): THREE.RawShaderMaterial {
+    return this.anatMat;
+  }
+
+  getAnatShaderSource(): string {
+    return ANAT_FS;
+  }
+
   private ensureAnatomy(renderer: THREE.WebGLRenderer) {
-    if (this.mode === MODES.SONO || !this.anatDirty) return;
+    if (this.mode === MODES.SONO) return;
+    const simVer = typeof (this.sim as any).getVisualSyncVersion === 'function'
+      ? (this.sim as any).getVisualSyncVersion()
+      : 0;
+    if (!this.anatDirty && this.lastSyncedSimVersion === simVer) return;
     const r = this.planeRect();
     (this.anatMat.uniforms.uAnatRect.value as THREE.Vector4).set(r.uMin, r.uMax, r.vTop, r.vBot);
     const prev = renderer.getRenderTarget();
@@ -413,6 +551,7 @@ export class USDisplay {
     renderer.render(this.anatScene, this.cam);
     renderer.setRenderTarget(prev);
     this.anatDirty = false;
+    this.lastSyncedSimVersion = simVer;
   }
 
   /** Layout: fit the scan geometry inside w x h px. Returns geometry for HUD overlays. */

@@ -1,49 +1,49 @@
 {
- "schemaVersion": "4.0.0",
- "generatedAt": "2026-12-15T08:12:20Z",
+ "schemaVersion": "5.0.0",
+ "generatedAt": "2026-12-15T13:55:06Z",
  "sourceAsset": {
   "name": "Startup.blend",
   "attribution": "Z-Anatomy (Startup.blend, CC-BY-SA-4.0 / GPLv3 source asset)",
-  "license": "GPLv3 (Z-Anatomy Startup.blend) / CC-BY-SA-4.0 (mesh & derivative anatomical data)",
+  "license": "GPLv3 (Z-Anatomy Startup.blend) / CC-BY-SA-4.0 (mesh & derivative anatomical data); CC-BY-NC assets excluded",
   "sha256": "9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513ea35afcd",
   "sizeBytes": 306838281
  },
- "totalStructures": 717,
+ "totalStructures": 777,
  "regions": {
   "head_face": {
    "stem": "head_face_v1",
-   "structureCount": 78,
-   "nonSkinCount": 77,
+   "structureCount": 94,
+   "nonSkinCount": 93,
    "manifest": "public/models/head_face_v1_manifest.json"
   },
   "neck_bp": {
    "stem": "neck_bp_v1",
-   "structureCount": 180,
-   "nonSkinCount": 179,
+   "structureCount": 192,
+   "nonSkinCount": 191,
    "manifest": "public/models/neck_bp_v1_manifest.json"
   },
   "thorax_abd": {
    "stem": "thorax_abd_v1",
-   "structureCount": 120,
-   "nonSkinCount": 119,
+   "structureCount": 130,
+   "nonSkinCount": 129,
    "manifest": "public/models/thorax_abd_v1_manifest.json"
   },
   "spine_pain": {
    "stem": "spine_pain_v1",
-   "structureCount": 91,
-   "nonSkinCount": 90,
+   "structureCount": 101,
+   "nonSkinCount": 100,
    "manifest": "public/models/spine_pain_v1_manifest.json"
   },
   "hip": {
    "stem": "hip_v2",
-   "structureCount": 154,
-   "nonSkinCount": 153,
+   "structureCount": 158,
+   "nonSkinCount": 157,
    "manifest": "public/models/hip_v2_manifest.json"
   },
   "lower_limb": {
    "stem": "lower_limb_v1",
-   "structureCount": 94,
-   "nonSkinCount": 93,
+   "structureCount": 102,
+   "nonSkinCount": 101,
    "manifest": "public/models/lower_limb_v1_manifest.json"
   }
  },
@@ -51,6 +51,7 @@
   {
    "region": "head_face",
    "id": "mandible",
+   "masterId": "mandible",
    "name": "Mandible",
    "category": "bone",
    "tris": 3792,
@@ -61,6 +62,7 @@
   {
    "region": "head_face",
    "id": "maxilla",
+   "masterId": "maxilla",
    "name": "Maxilla",
    "category": "bone",
    "tris": 2998,
@@ -71,6 +73,7 @@
   {
    "region": "head_face",
    "id": "zygomatic_bone",
+   "masterId": "zygomatic_bone",
    "name": "Zygomatic bone / arch",
    "category": "bone",
    "tris": 1328,
@@ -81,6 +84,7 @@
   {
    "region": "head_face",
    "id": "frontal_bone",
+   "masterId": "frontal_bone",
    "name": "Frontal bone",
    "category": "bone",
    "tris": 12686,
@@ -91,6 +95,7 @@
   {
    "region": "head_face",
    "id": "sphenoid_bone",
+   "masterId": "sphenoid_bone",
    "name": "Sphenoid bone",
    "category": "bone",
    "tris": 14286,
@@ -101,6 +106,7 @@
   {
    "region": "head_face",
    "id": "temporal_bone",
+   "masterId": "temporal_bone",
    "name": "Temporal bone",
    "category": "bone",
    "tris": 3660,
@@ -111,6 +117,7 @@
   {
    "region": "head_face",
    "id": "occipital_bone",
+   "masterId": "occipital_bone",
    "name": "Occipital bone",
    "category": "bone",
    "tris": 3458,
@@ -121,6 +128,7 @@
   {
    "region": "head_face",
    "id": "parietal_bone",
+   "masterId": "parietal_bone",
    "name": "Parietal bone",
    "category": "bone",
    "tris": 1500,
@@ -131,6 +139,7 @@
   {
    "region": "head_face",
    "id": "nasal_bone",
+   "masterId": "nasal_bone",
    "name": "Nasal bone",
    "category": "bone",
    "tris": 292,
@@ -141,6 +150,7 @@
   {
    "region": "head_face",
    "id": "hyoid_bone",
+   "masterId": "hyoid",
    "name": "Hyoid bone",
    "category": "bone",
    "tris": 1324,
@@ -151,6 +161,7 @@
   {
    "region": "head_face",
    "id": "c1_atlas",
+   "masterId": "c1",
    "name": "Atlas (C1)",
    "category": "bone",
    "tris": 2190,
@@ -161,6 +172,7 @@
   {
    "region": "head_face",
    "id": "c2_axis",
+   "masterId": "c2",
    "name": "Axis (C2)",
    "category": "bone",
    "tris": 2334,
@@ -171,6 +183,7 @@
   {
    "region": "head_face",
    "id": "c3_vert",
+   "masterId": "c3",
    "name": "C3 vertebra",
    "category": "bone",
    "tris": 2000,
@@ -181,6 +194,7 @@
   {
    "region": "head_face",
    "id": "tmj_capsule",
+   "masterId": "tmj_capsule",
    "name": "TMJ articular capsule",
    "category": "capsule",
    "tris": 1396,
@@ -191,6 +205,7 @@
   {
    "region": "head_face",
    "id": "tmj_disc",
+   "masterId": "tmj_disc",
    "name": "TMJ articular disc",
    "category": "cartilage",
    "tris": 288,
@@ -201,6 +216,7 @@
   {
    "region": "head_face",
    "id": "parotid_gland",
+   "masterId": "parotid_gland",
    "name": "Parotid gland",
    "category": "gland",
    "tris": 1704,
@@ -210,7 +226,19 @@
   },
   {
    "region": "head_face",
+   "id": "parotid_duct",
+   "masterId": "parotid_duct",
+   "name": "Parotid duct (Stensen)",
+   "category": "gland",
+   "tris": 1020,
+   "zAnatomyObject": "Parotid duct.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
    "id": "submand_gland",
+   "masterId": "submand_gland",
    "name": "Submandibular gland",
    "category": "gland",
    "tris": 392,
@@ -221,6 +249,7 @@
   {
    "region": "head_face",
    "id": "sublingual_gland",
+   "masterId": "sublingual_gland",
    "name": "Sublingual gland",
    "category": "gland",
    "tris": 324,
@@ -231,6 +260,7 @@
   {
    "region": "head_face",
    "id": "masseter_sup",
+   "masterId": "masseter_sup",
    "name": "Masseter (superficial)",
    "category": "muscle",
    "tris": 1998,
@@ -241,9 +271,10 @@
   {
    "region": "head_face",
    "id": "masseter_deep",
+   "masterId": "masseter_deep",
    "name": "Masseter (deep)",
    "category": "muscle",
-   "tris": 1798,
+   "tris": 1800,
    "zAnatomyObject": "Deep part of masseter.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -251,9 +282,10 @@
   {
    "region": "head_face",
    "id": "temporalis",
+   "masterId": "temporalis",
    "name": "Temporalis",
    "category": "muscle",
-   "tris": 2034,
+   "tris": 1828,
    "zAnatomyObject": "Temporalis muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -261,6 +293,7 @@
   {
    "region": "head_face",
    "id": "lat_pterygoid_sup",
+   "masterId": "lat_pterygoid_sup",
    "name": "Lateral pterygoid (sup. head)",
    "category": "muscle",
    "tris": 226,
@@ -271,9 +304,10 @@
   {
    "region": "head_face",
    "id": "lat_pterygoid_inf",
+   "masterId": "lat_pterygoid_inf",
    "name": "Lateral pterygoid (inf. head)",
    "category": "muscle",
-   "tris": 1532,
+   "tris": 1636,
    "zAnatomyObject": "Inferior head of lateral pterygoid muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -281,6 +315,7 @@
   {
    "region": "head_face",
    "id": "med_pterygoid",
+   "masterId": "med_pterygoid",
    "name": "Medial pterygoid",
    "category": "muscle",
    "tris": 1800,
@@ -291,6 +326,7 @@
   {
    "region": "head_face",
    "id": "scm",
+   "masterId": "scm",
    "name": "Sternocleidomastoid",
    "category": "muscle",
    "tris": 2000,
@@ -300,7 +336,19 @@
   },
   {
    "region": "head_face",
+   "id": "trapezius_desc",
+   "masterId": "trapezius_desc_r",
+   "name": "Trapezius (descending)",
+   "category": "muscle",
+   "tris": 1982,
+   "zAnatomyObject": "Descending part of trapezius muscle.r",
+   "provenanceClass": "reconstructed_from_references",
+   "validationStatus": "reconstructed_from_references"
+  },
+  {
+   "region": "head_face",
    "id": "splenius_cap",
+   "masterId": "splenius_cap",
    "name": "Splenius capitis",
    "category": "muscle",
    "tris": 1798,
@@ -310,7 +358,19 @@
   },
   {
    "region": "head_face",
+   "id": "semispinalis_colli",
+   "masterId": "semispinalis_colli",
+   "name": "Semispinalis colli",
+   "category": "muscle",
+   "tris": 1750,
+   "zAnatomyObject": "Semispinalis colli muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
    "id": "obliquus_inf_cap",
+   "masterId": "obliquus_inf_cap",
    "name": "Obliquus capitis inferior",
    "category": "muscle",
    "tris": 1600,
@@ -321,6 +381,7 @@
   {
    "region": "head_face",
    "id": "obliquus_sup_cap",
+   "masterId": "obliquus_sup_cap",
    "name": "Obliquus capitis superior",
    "category": "muscle",
    "tris": 654,
@@ -331,6 +392,7 @@
   {
    "region": "head_face",
    "id": "rectus_cap_post_maj",
+   "masterId": "rectus_cap_post_maj",
    "name": "Rectus capitis post. major",
    "category": "muscle",
    "tris": 788,
@@ -341,6 +403,7 @@
   {
    "region": "head_face",
    "id": "rectus_cap_post_min",
+   "masterId": "rectus_cap_post_min",
    "name": "Rectus capitis post. minor",
    "category": "muscle",
    "tris": 432,
@@ -351,6 +414,7 @@
   {
    "region": "head_face",
    "id": "digastric_ant",
+   "masterId": "digastric_ant",
    "name": "Digastric (anterior belly)",
    "category": "muscle",
    "tris": 392,
@@ -361,6 +425,7 @@
   {
    "region": "head_face",
    "id": "digastric_post",
+   "masterId": "digastric_post",
    "name": "Digastric (posterior belly)",
    "category": "muscle",
    "tris": 1276,
@@ -371,6 +436,7 @@
   {
    "region": "head_face",
    "id": "mylohyoid",
+   "masterId": "mylohyoid",
    "name": "Mylohyoid",
    "category": "muscle",
    "tris": 1122,
@@ -381,6 +447,7 @@
   {
    "region": "head_face",
    "id": "frontalis",
+   "masterId": "frontalis",
    "name": "Frontalis",
    "category": "muscle",
    "tris": 1022,
@@ -391,6 +458,7 @@
   {
    "region": "head_face",
    "id": "orbicularis_oculi",
+   "masterId": "orbicularis_oculi",
    "name": "Orbicularis oculi",
    "category": "muscle",
    "tris": 1198,
@@ -401,6 +469,7 @@
   {
    "region": "head_face",
    "id": "orbicularis_oris",
+   "masterId": "orbicularis_oris",
    "name": "Orbicularis oris",
    "category": "muscle",
    "tris": 1194,
@@ -411,6 +480,7 @@
   {
    "region": "head_face",
    "id": "zygomaticus_maj",
+   "masterId": "zygomaticus_maj",
    "name": "Zygomaticus major",
    "category": "muscle",
    "tris": 798,
@@ -421,6 +491,7 @@
   {
    "region": "head_face",
    "id": "zygomaticus_min",
+   "masterId": "zygomaticus_min",
    "name": "Zygomaticus minor",
    "category": "muscle",
    "tris": 432,
@@ -431,6 +502,7 @@
   {
    "region": "head_face",
    "id": "levator_labii_sup",
+   "masterId": "levator_labii_sup",
    "name": "Levator labii superioris",
    "category": "muscle",
    "tris": 540,
@@ -441,6 +513,7 @@
   {
    "region": "head_face",
    "id": "levator_labii_alae",
+   "masterId": "levator_labii_alae",
    "name": "Levator labii sup. alaeque nasi",
    "category": "muscle",
    "tris": 172,
@@ -451,6 +524,7 @@
   {
    "region": "head_face",
    "id": "platysma",
+   "masterId": "platysma",
    "name": "Platysma",
    "category": "muscle",
    "tris": 1584,
@@ -460,7 +534,19 @@
   },
   {
    "region": "head_face",
+   "id": "epicranial_aponeurosis",
+   "masterId": "epicranial_aponeurosis",
+   "name": "Epicranial aponeurosis (galea)",
+   "category": "fascia",
+   "tris": 1756,
+   "zAnatomyObject": "Epicranial aponeurosis.r",
+   "provenanceClass": "procedural_sheet",
+   "validationStatus": "procedural_sheet"
+  },
+  {
+   "region": "head_face",
    "id": "masseteric_fascia",
+   "masterId": "masseteric_fascia",
    "name": "Masseteric fascia",
    "category": "fascia",
    "tris": 900,
@@ -471,6 +557,7 @@
   {
    "region": "head_face",
    "id": "temp_fascia_sup",
+   "masterId": "temp_fascia_sup",
    "name": "Temporal fascia (superficial)",
    "category": "fascia",
    "tris": 1508,
@@ -481,6 +568,7 @@
   {
    "region": "head_face",
    "id": "inv_cerv_fascia",
+   "masterId": "inv_cerv_fascia",
    "name": "Investing cervical fascia",
    "category": "fascia",
    "tris": 1640,
@@ -491,6 +579,7 @@
   {
    "region": "head_face",
    "id": "eca",
+   "masterId": "external_carotid_a",
    "name": "External carotid artery",
    "category": "artery",
    "tris": 1524,
@@ -501,6 +590,7 @@
   {
    "region": "head_face",
    "id": "ica",
+   "masterId": "internal_carotid_a",
    "name": "Internal carotid artery",
    "category": "artery",
    "tris": 1400,
@@ -511,19 +601,54 @@
   {
    "region": "head_face",
    "id": "facial_a",
+   "masterId": "facial_a",
    "name": "Facial artery",
    "category": "artery",
-   "tris": 1400,
+   "tris": 1398,
    "zAnatomyObject": "Facial artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
   },
   {
    "region": "head_face",
+   "id": "trans_facial_a",
+   "masterId": "trans_facial_a",
+   "name": "Transverse facial artery",
+   "category": "artery",
+   "tris": 1100,
+   "zAnatomyObject": "Transverse facial artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
+   "id": "angular_a",
+   "masterId": "angular_a",
+   "name": "Angular artery",
+   "category": "artery",
+   "tris": 1102,
+   "zAnatomyObject": "Angular artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
+   "id": "submental_a",
+   "masterId": "submental_a",
+   "name": "Submental artery",
+   "category": "artery",
+   "tris": 518,
+   "zAnatomyObject": "Submental artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
    "id": "maxillary_a",
+   "masterId": "maxillary_a",
    "name": "Maxillary artery",
    "category": "artery",
-   "tris": 1280,
+   "tris": 1096,
    "zAnatomyObject": "Maxillary artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -531,9 +656,10 @@
   {
    "region": "head_face",
    "id": "sup_temp_a",
+   "masterId": "sup_temp_a",
    "name": "Superficial temporal artery",
    "category": "artery",
-   "tris": 1410,
+   "tris": 1270,
    "zAnatomyObject": "Superficial temporal artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -541,16 +667,18 @@
   {
    "region": "head_face",
    "id": "occipital_a",
+   "masterId": "occipital_a",
    "name": "Occipital artery",
    "category": "artery",
-   "tris": 1240,
+   "tris": 2010,
    "zAnatomyObject": "Occipital artery.r",
-   "provenanceClass": "z_anatomy_direct",
-   "validationStatus": "z_anatomy_measured"
+   "provenanceClass": "reconstructed_from_references",
+   "validationStatus": "reconstructed_from_references"
   },
   {
    "region": "head_face",
    "id": "infraorbital_a",
+   "masterId": "infraorbital_a",
    "name": "Infraorbital artery",
    "category": "artery",
    "tris": 1020,
@@ -561,9 +689,10 @@
   {
    "region": "head_face",
    "id": "supraorbital_a",
+   "masterId": "supraorbital_a",
    "name": "Supraorbital artery",
    "category": "artery",
-   "tris": 542,
+   "tris": 874,
    "zAnatomyObject": "Supra-orbital artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -571,9 +700,10 @@
   {
    "region": "head_face",
    "id": "supratrochlear_a",
+   "masterId": "supratrochlear_a",
    "name": "Supratrochlear artery",
    "category": "artery",
-   "tris": 466,
+   "tris": 910,
    "zAnatomyObject": "Supratrochlear artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -581,6 +711,7 @@
   {
    "region": "head_face",
    "id": "retromandibular_v",
+   "masterId": "retromandibular_v",
    "name": "Retromandibular vein",
    "category": "vein",
    "tris": 1032,
@@ -590,17 +721,74 @@
   },
   {
    "region": "head_face",
+   "id": "retromandibular_ant_v",
+   "masterId": "retromandibular_ant_v",
+   "name": "Retromandibular vein (ant. div.)",
+   "category": "vein",
+   "tris": 1032,
+   "zAnatomyObject": "Anterior division of retromandibular vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
+   "id": "retromandibular_post_v",
+   "masterId": "retromandibular_post_v",
+   "name": "Retromandibular vein (post. div.)",
+   "category": "vein",
+   "tris": 1032,
+   "zAnatomyObject": "Posterior division of retromandibular vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
+   "id": "common_facial_v",
+   "masterId": "common_facial_v",
+   "name": "Common facial vein",
+   "category": "vein",
+   "tris": 1032,
+   "zAnatomyObject": "Common facial vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
    "id": "facial_v",
+   "masterId": "facial_v",
    "name": "Facial vein",
    "category": "vein",
-   "tris": 1514,
+   "tris": 1518,
    "zAnatomyObject": "Facial vein.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
   },
   {
    "region": "head_face",
+   "id": "angular_v",
+   "masterId": "angular_v",
+   "name": "Angular vein",
+   "category": "vein",
+   "tris": 1098,
+   "zAnatomyObject": "Angular vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
+   "id": "submental_v",
+   "masterId": "submental_v",
+   "name": "Submental vein",
+   "category": "vein",
+   "tris": 1014,
+   "zAnatomyObject": "Submental vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
    "id": "ejv",
+   "masterId": "ejv",
    "name": "External jugular vein",
    "category": "vein",
    "tris": 1392,
@@ -611,6 +799,7 @@
   {
    "region": "head_face",
    "id": "sup_temp_v",
+   "masterId": "sup_temp_v",
    "name": "Superficial temporal vein",
    "category": "vein",
    "tris": 1198,
@@ -620,10 +809,22 @@
   },
   {
    "region": "head_face",
+   "id": "occipital_v",
+   "masterId": "occipital_v",
+   "name": "Occipital vein",
+   "category": "vein",
+   "tris": 924,
+   "zAnatomyObject": "Occipital vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
    "id": "facial_n",
+   "masterId": "facial_n",
    "name": "Facial nerve (VII)",
    "category": "nerve",
-   "tris": 1138,
+   "tris": 3370,
    "zAnatomyObject": "Facial nerve (VII).r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -631,6 +832,7 @@
   {
    "region": "head_face",
    "id": "trigeminal_n",
+   "masterId": "trigeminal_n",
    "name": "Trigeminal nerve (V)",
    "category": "nerve",
    "tris": 1398,
@@ -641,9 +843,10 @@
   {
    "region": "head_face",
    "id": "ophthalmic_n",
+   "masterId": "ophthalmic_n",
    "name": "Ophthalmic nerve (V1)",
    "category": "nerve",
-   "tris": 1192,
+   "tris": 2668,
    "zAnatomyObject": "Ophthalmic nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -651,9 +854,10 @@
   {
    "region": "head_face",
    "id": "maxillary_n",
+   "masterId": "maxillary_n",
    "name": "Maxillary nerve (V2)",
    "category": "nerve",
-   "tris": 1192,
+   "tris": 1066,
    "zAnatomyObject": "Maxillary nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -661,6 +865,7 @@
   {
    "region": "head_face",
    "id": "mandibular_ant_n",
+   "masterId": "mandibular_ant_n",
    "name": "Mandibular nerve (V3 ant.)",
    "category": "nerve",
    "tris": 1032,
@@ -671,6 +876,7 @@
   {
    "region": "head_face",
    "id": "mandibular_post_n",
+   "masterId": "mandibular_post_n",
    "name": "Mandibular nerve (V3 post.)",
    "category": "nerve",
    "tris": 1200,
@@ -681,19 +887,32 @@
   {
    "region": "head_face",
    "id": "inf_alveolar_n",
+   "masterId": "inf_alveolar_n",
    "name": "Inferior alveolar nerve",
    "category": "nerve",
-   "tris": 1184,
+   "tris": 2528,
    "zAnatomyObject": "Inferior alveolar nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
   },
   {
    "region": "head_face",
+   "id": "mylohyoid_n",
+   "masterId": "mylohyoid_n",
+   "name": "Nerve to mylohyoid",
+   "category": "nerve",
+   "tris": 1000,
+   "zAnatomyObject": "Nerve to mylohyoid muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "head_face",
    "id": "lingual_n",
+   "masterId": "lingual_n",
    "name": "Lingual nerve",
    "category": "nerve",
-   "tris": 1140,
+   "tris": 1136,
    "zAnatomyObject": "Lingual nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -701,9 +920,10 @@
   {
    "region": "head_face",
    "id": "mental_n",
+   "masterId": "mental_n",
    "name": "Mental nerve",
    "category": "nerve",
-   "tris": 548,
+   "tris": 352,
    "zAnatomyObject": "Mental nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -711,9 +931,10 @@
   {
    "region": "head_face",
    "id": "buccal_n",
+   "masterId": "buccal_n",
    "name": "Buccal nerve",
    "category": "nerve",
-   "tris": 1000,
+   "tris": 998,
    "zAnatomyObject": "Buccal nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -721,6 +942,7 @@
   {
    "region": "head_face",
    "id": "skin",
+   "masterId": "skin_head_face",
    "name": "Skin",
    "category": "skin",
    "tris": 6500,
@@ -730,10 +952,22 @@
   },
   {
    "region": "head_face",
+   "id": "suboccipital_fascia",
+   "masterId": "suboccipital_fascia",
+   "name": "Suboccipital intermuscular fascia",
+   "category": "fascia",
+   "tris": 1500,
+   "zAnatomyObject": null,
+   "provenanceClass": "procedural_sheet",
+   "validationStatus": "procedural_sheet"
+  },
+  {
+   "region": "head_face",
    "id": "semispinalis_cap",
+   "masterId": "semispinalis_cap",
    "name": "Semispinalis capitis",
    "category": "muscle",
-   "tris": 1998,
+   "tris": 2196,
    "zAnatomyObject": null,
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -741,6 +975,7 @@
   {
    "region": "head_face",
    "id": "greater_occipital_n",
+   "masterId": "greater_occipital_n",
    "name": "Greater occipital nerve",
    "category": "nerve",
    "tris": 140,
@@ -750,7 +985,19 @@
   },
   {
    "region": "head_face",
+   "id": "third_occipital_n",
+   "masterId": "third_occipital_n",
+   "name": "Third occipital nerve",
+   "category": "nerve",
+   "tris": 120,
+   "zAnatomyObject": null,
+   "provenanceClass": "reconstructed_from_references",
+   "validationStatus": "reconstructed_from_references"
+  },
+  {
+   "region": "head_face",
    "id": "lesser_occipital_n",
+   "masterId": "lesser_occipital_n",
    "name": "Lesser occipital nerve",
    "category": "nerve",
    "tris": 144,
@@ -761,6 +1008,7 @@
   {
    "region": "head_face",
    "id": "great_auricular_n",
+   "masterId": "great_auricular_n",
    "name": "Great auricular nerve",
    "category": "nerve",
    "tris": 144,
@@ -771,6 +1019,7 @@
   {
    "region": "head_face",
    "id": "supraorbital_n",
+   "masterId": "supraorbital_n",
    "name": "Supraorbital nerve",
    "category": "nerve",
    "tris": 216,
@@ -781,6 +1030,7 @@
   {
    "region": "head_face",
    "id": "supratrochlear_n",
+   "masterId": "supratrochlear_n",
    "name": "Supratrochlear nerve",
    "category": "nerve",
    "tris": 216,
@@ -791,6 +1041,7 @@
   {
    "region": "head_face",
    "id": "infraorbital_n",
+   "masterId": "infraorbital_n",
    "name": "Infraorbital nerve",
    "category": "nerve",
    "tris": 216,
@@ -801,6 +1052,7 @@
   {
    "region": "head_face",
    "id": "auriculotemporal_n",
+   "masterId": "auriculotemporal_n",
    "name": "Auriculotemporal nerve",
    "category": "nerve",
    "tris": 216,
@@ -811,6 +1063,7 @@
   {
    "region": "head_face",
    "id": "smas_fascia",
+   "masterId": "smas_fascia",
    "name": "SMAS / parotidomasseteric fascia",
    "category": "fascia",
    "tris": 1784,
@@ -821,6 +1074,7 @@
   {
    "region": "head_face",
    "id": "deep_temp_fascia",
+   "masterId": "deep_temp_fascia",
    "name": "Deep temporal fascia",
    "category": "fascia",
    "tris": 1524,
@@ -831,6 +1085,7 @@
   {
    "region": "neck_bp",
    "id": "c1",
+   "masterId": "c1",
    "name": "Atlas (C1)",
    "category": "bone",
    "tris": 12972,
@@ -841,6 +1096,7 @@
   {
    "region": "neck_bp",
    "id": "c2",
+   "masterId": "c2",
    "name": "Axis (C2)",
    "category": "bone",
    "tris": 13644,
@@ -851,6 +1107,7 @@
   {
    "region": "neck_bp",
    "id": "c3",
+   "masterId": "c3",
    "name": "C3 vertebra",
    "category": "bone",
    "tris": 5242,
@@ -861,6 +1118,7 @@
   {
    "region": "neck_bp",
    "id": "c4",
+   "masterId": "c4",
    "name": "C4 vertebra",
    "category": "bone",
    "tris": 4744,
@@ -871,6 +1129,7 @@
   {
    "region": "neck_bp",
    "id": "c5",
+   "masterId": "c5",
    "name": "C5 vertebra",
    "category": "bone",
    "tris": 6798,
@@ -881,6 +1140,7 @@
   {
    "region": "neck_bp",
    "id": "c6",
+   "masterId": "c6",
    "name": "C6 vertebra",
    "category": "bone",
    "tris": 6552,
@@ -891,6 +1151,7 @@
   {
    "region": "neck_bp",
    "id": "c7",
+   "masterId": "c7",
    "name": "C7 vertebra",
    "category": "bone",
    "tris": 4678,
@@ -901,6 +1162,7 @@
   {
    "region": "neck_bp",
    "id": "t1",
+   "masterId": "t1",
    "name": "T1 vertebra",
    "category": "bone",
    "tris": 4648,
@@ -911,6 +1173,7 @@
   {
    "region": "neck_bp",
    "id": "t2",
+   "masterId": "t2",
    "name": "T2 vertebra",
    "category": "bone",
    "tris": 12652,
@@ -921,6 +1184,7 @@
   {
    "region": "neck_bp",
    "id": "t3",
+   "masterId": "t3",
    "name": "T3 vertebra",
    "category": "bone",
    "tris": 14056,
@@ -931,6 +1195,7 @@
   {
    "region": "neck_bp",
    "id": "t4",
+   "masterId": "t4",
    "name": "T4 vertebra",
    "category": "bone",
    "tris": 13288,
@@ -941,6 +1206,7 @@
   {
    "region": "neck_bp",
    "id": "disc_c34",
+   "masterId": "disc_c34",
    "name": "C3\u2013C4 disc",
    "category": "cartilage",
    "tris": 688,
@@ -951,6 +1217,7 @@
   {
    "region": "neck_bp",
    "id": "disc_c45",
+   "masterId": "disc_c45",
    "name": "C4\u2013C5 disc",
    "category": "cartilage",
    "tris": 856,
@@ -961,6 +1228,7 @@
   {
    "region": "neck_bp",
    "id": "disc_c56",
+   "masterId": "disc_c56",
    "name": "C5\u2013C6 disc",
    "category": "cartilage",
    "tris": 968,
@@ -971,6 +1239,7 @@
   {
    "region": "neck_bp",
    "id": "disc_c67",
+   "masterId": "disc_c67",
    "name": "C6\u2013C7 disc",
    "category": "cartilage",
    "tris": 834,
@@ -981,6 +1250,7 @@
   {
    "region": "neck_bp",
    "id": "disc_c7t1",
+   "masterId": "disc_c7t1",
    "name": "C7\u2013T1 disc",
    "category": "cartilage",
    "tris": 1168,
@@ -991,6 +1261,7 @@
   {
    "region": "neck_bp",
    "id": "disc_t12",
+   "masterId": "disc_t12",
    "name": "T1\u2013T2 disc",
    "category": "cartilage",
    "tris": 1252,
@@ -1001,6 +1272,7 @@
   {
    "region": "neck_bp",
    "id": "hyoid",
+   "masterId": "hyoid",
    "name": "Hyoid bone",
    "category": "bone",
    "tris": 7888,
@@ -1011,6 +1283,7 @@
   {
    "region": "neck_bp",
    "id": "thyroid_cart",
+   "masterId": "thyroid_cart",
    "name": "Thyroid cartilage",
    "category": "cartilage",
    "tris": 6834,
@@ -1021,6 +1294,7 @@
   {
    "region": "neck_bp",
    "id": "cricoid_cart",
+   "masterId": "cricoid_cart",
    "name": "Cricoid cartilage",
    "category": "cartilage",
    "tris": 8498,
@@ -1031,6 +1305,7 @@
   {
    "region": "neck_bp",
    "id": "manubrium",
+   "masterId": "sternum_manubrium",
    "name": "Manubrium of sternum",
    "category": "bone",
    "tris": 13500,
@@ -1041,6 +1316,7 @@
   {
    "region": "neck_bp",
    "id": "sternum_body",
+   "masterId": "sternum_body",
    "name": "Body of sternum",
    "category": "bone",
    "tris": 4462,
@@ -1051,6 +1327,7 @@
   {
    "region": "neck_bp",
    "id": "clavicle",
+   "masterId": "clavicle",
    "name": "Clavicle",
    "category": "bone",
    "tris": 9292,
@@ -1061,6 +1338,7 @@
   {
    "region": "neck_bp",
    "id": "scapula",
+   "masterId": "scapula",
    "name": "Scapula",
    "category": "bone",
    "tris": 7464,
@@ -1071,6 +1349,7 @@
   {
    "region": "neck_bp",
    "id": "humerus",
+   "masterId": "humerus",
    "name": "Humerus",
    "category": "bone",
    "tris": 9380,
@@ -1081,6 +1360,7 @@
   {
    "region": "neck_bp",
    "id": "rib1",
+   "masterId": "rib1",
    "name": "1st rib",
    "category": "bone",
    "tris": 13492,
@@ -1091,6 +1371,7 @@
   {
    "region": "neck_bp",
    "id": "rib2",
+   "masterId": "rib2",
    "name": "2nd rib",
    "category": "bone",
    "tris": 5676,
@@ -1101,6 +1382,7 @@
   {
    "region": "neck_bp",
    "id": "rib3",
+   "masterId": "rib3",
    "name": "3rd rib",
    "category": "bone",
    "tris": 4764,
@@ -1111,6 +1393,7 @@
   {
    "region": "neck_bp",
    "id": "rib4",
+   "masterId": "rib4",
    "name": "4th rib",
    "category": "bone",
    "tris": 8646,
@@ -1121,6 +1404,7 @@
   {
    "region": "neck_bp",
    "id": "rib5",
+   "masterId": "rib5",
    "name": "5th rib",
    "category": "bone",
    "tris": 9376,
@@ -1131,6 +1415,7 @@
   {
    "region": "neck_bp",
    "id": "cc_rib1",
+   "masterId": "cc_rib1",
    "name": "1st costal cartilage",
    "category": "cartilage",
    "tris": 2772,
@@ -1141,6 +1426,7 @@
   {
    "region": "neck_bp",
    "id": "cc_rib2",
+   "masterId": "cc_rib2",
    "name": "2nd costal cartilage",
    "category": "cartilage",
    "tris": 3408,
@@ -1151,6 +1437,7 @@
   {
    "region": "neck_bp",
    "id": "cc_rib3",
+   "masterId": "cc_rib3",
    "name": "3rd costal cartilage",
    "category": "cartilage",
    "tris": 3600,
@@ -1161,9 +1448,10 @@
   {
    "region": "neck_bp",
    "id": "thyroid_gland",
+   "masterId": "thyroid_gland",
    "name": "Thyroid gland",
    "category": "gland",
-   "tris": 3134,
+   "tris": 4812,
    "zAnatomyObject": "Thyroid gland",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -1171,9 +1459,10 @@
   {
    "region": "neck_bp",
    "id": "trachea",
+   "masterId": "trachea",
    "name": "Trachea",
    "category": "airway",
-   "tris": 2042,
+   "tris": 3418,
    "zAnatomyObject": "Trachea",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -1181,6 +1470,7 @@
   {
    "region": "neck_bp",
    "id": "esophagus",
+   "masterId": "esophagus",
    "name": "Esophagus",
    "category": "muscle",
    "tris": 3876,
@@ -1191,9 +1481,10 @@
   {
    "region": "neck_bp",
    "id": "lung_sup",
+   "masterId": "lung_sup_r",
    "name": "Right lung (superior lobe)",
    "category": "lung",
-   "tris": 2908,
+   "tris": 4144,
    "zAnatomyObject": "Superior lobe of right lung",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -1201,9 +1492,10 @@
   {
    "region": "neck_bp",
    "id": "lung_mid",
+   "masterId": "lung_mid_r",
    "name": "Right lung (middle lobe)",
    "category": "lung",
-   "tris": 2400,
+   "tris": 2572,
    "zAnatomyObject": "Middle lobe of right lung",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -1211,6 +1503,7 @@
   {
    "region": "neck_bp",
    "id": "ln_jug_sup",
+   "masterId": "ln_jug_sup",
    "name": "Deep cervical lymph node",
    "category": "node",
    "tris": 3600,
@@ -1221,6 +1514,7 @@
   {
    "region": "neck_bp",
    "id": "ln_jug_inf",
+   "masterId": "ln_jug_inf",
    "name": "Jugular chain lymph nodes",
    "category": "node",
    "tris": 4320,
@@ -1231,6 +1525,7 @@
   {
    "region": "neck_bp",
    "id": "ln_cerv_deep",
+   "masterId": "ln_cerv_deep",
    "name": "Deep cervical lymph nodes",
    "category": "node",
    "tris": 2880,
@@ -1241,6 +1536,7 @@
   {
    "region": "neck_bp",
    "id": "ln_cerv_sup",
+   "masterId": "ln_cerv_sup",
    "name": "Superficial cervical nodes",
    "category": "node",
    "tris": 4320,
@@ -1251,6 +1547,7 @@
   {
    "region": "neck_bp",
    "id": "ln_supraclav",
+   "masterId": "ln_supraclav",
    "name": "Supraclavicular lymph nodes",
    "category": "node",
    "tris": 2880,
@@ -1261,6 +1558,7 @@
   {
    "region": "neck_bp",
    "id": "ln_pretrach",
+   "masterId": "ln_pretrach",
    "name": "Pretracheal lymph nodes",
    "category": "node",
    "tris": 2160,
@@ -1271,6 +1569,7 @@
   {
    "region": "neck_bp",
    "id": "ln_ax_cent",
+   "masterId": "ln_ax_cent",
    "name": "Axillary lymph nodes",
    "category": "node",
    "tris": 1440,
@@ -1281,6 +1580,7 @@
   {
    "region": "neck_bp",
    "id": "gh_capsule",
+   "masterId": "gh_capsule",
    "name": "Glenohumeral capsule",
    "category": "capsule",
    "tris": 8496,
@@ -1291,6 +1591,7 @@
   {
    "region": "neck_bp",
    "id": "sghl",
+   "masterId": "sghl",
    "name": "Superior glenohumeral lig.",
    "category": "ligament",
    "tris": 200,
@@ -1301,6 +1602,7 @@
   {
    "region": "neck_bp",
    "id": "mghl",
+   "masterId": "mghl",
    "name": "Middle glenohumeral lig.",
    "category": "ligament",
    "tris": 280,
@@ -1311,6 +1613,7 @@
   {
    "region": "neck_bp",
    "id": "ighl",
+   "masterId": "ighl",
    "name": "Inferior glenohumeral lig.",
    "category": "ligament",
    "tris": 320,
@@ -1321,6 +1624,7 @@
   {
    "region": "neck_bp",
    "id": "ac_capsule",
+   "masterId": "ac_capsule",
    "name": "AC joint capsule",
    "category": "capsule",
    "tris": 1152,
@@ -1331,6 +1635,7 @@
   {
    "region": "neck_bp",
    "id": "ac_lig",
+   "masterId": "ac_lig",
    "name": "Acromioclavicular lig.",
    "category": "ligament",
    "tris": 320,
@@ -1341,6 +1646,7 @@
   {
    "region": "neck_bp",
    "id": "sc_capsule",
+   "masterId": "sc_capsule",
    "name": "SC joint capsule",
    "category": "capsule",
    "tris": 1008,
@@ -1351,6 +1657,7 @@
   {
    "region": "neck_bp",
    "id": "cc_lig",
+   "masterId": "cc_lig",
    "name": "Costoclavicular lig.",
    "category": "ligament",
    "tris": 12,
@@ -1361,6 +1668,7 @@
   {
    "region": "neck_bp",
    "id": "stsl",
+   "masterId": "stsl",
    "name": "Sup. transverse scapular lig.",
    "category": "ligament",
    "tris": 48,
@@ -1371,6 +1679,7 @@
   {
    "region": "neck_bp",
    "id": "itsl",
+   "masterId": "itsl",
    "name": "Spinoglenoid lig.",
    "category": "ligament",
    "tris": 12,
@@ -1381,6 +1690,7 @@
   {
    "region": "neck_bp",
    "id": "subacromial_bursa",
+   "masterId": "subacromial_bursa",
    "name": "Subacromial bursa",
    "category": "bursa",
    "tris": 1472,
@@ -1391,6 +1701,7 @@
   {
    "region": "neck_bp",
    "id": "subdeltoid_bursa",
+   "masterId": "subdeltoid_bursa",
    "name": "Subdeltoid bursa",
    "category": "bursa",
    "tris": 1472,
@@ -1401,6 +1712,7 @@
   {
    "region": "neck_bp",
    "id": "inv_cerv_fascia",
+   "masterId": "inv_cerv_fascia",
    "name": "Investing cervical fascia",
    "category": "fascia",
    "tris": 7076,
@@ -1411,6 +1723,7 @@
   {
    "region": "neck_bp",
    "id": "pec_fascia",
+   "masterId": "pec_fascia",
    "name": "Pectoral fascia",
    "category": "fascia",
    "tris": 5692,
@@ -1421,6 +1734,7 @@
   {
    "region": "neck_bp",
    "id": "clavipect_fascia",
+   "masterId": "clavipect_fascia",
    "name": "Clavipectoral fascia",
    "category": "fascia",
    "tris": 2850,
@@ -1431,6 +1745,7 @@
   {
    "region": "neck_bp",
    "id": "deltoid_fascia",
+   "masterId": "deltoid_fascia",
    "name": "Deltoid fascia",
    "category": "fascia",
    "tris": 6100,
@@ -1441,6 +1756,7 @@
   {
    "region": "neck_bp",
    "id": "brachial_fascia",
+   "masterId": "brachial_fascia",
    "name": "Brachial fascia",
    "category": "fascia",
    "tris": 4712,
@@ -1450,7 +1766,30 @@
   },
   {
    "region": "neck_bp",
+   "id": "lat_im_septum_arm",
+   "masterId": "lat_im_septum_arm",
+   "name": "Lateral intermuscular septum of arm",
+   "category": "fascia",
+   "tris": 1168,
+   "zAnatomyObject": "Lateral intermuscular septum of arm.r",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
+   "id": "med_im_septum_arm",
+   "masterId": "med_im_septum_arm",
+   "name": "Medial intermuscular septum of arm",
+   "category": "fascia",
+   "tris": 1416,
+   "zAnatomyObject": "Medial intermuscular septum of arm.r",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
    "id": "scalenus_ant",
+   "masterId": "scalenus_ant",
    "name": "Scalenus anterior",
    "category": "muscle",
    "tris": 6016,
@@ -1461,6 +1800,7 @@
   {
    "region": "neck_bp",
    "id": "scalenus_med",
+   "masterId": "scalenus_med",
    "name": "Scalenus medius",
    "category": "muscle",
    "tris": 6500,
@@ -1471,9 +1811,10 @@
   {
    "region": "neck_bp",
    "id": "scalenus_post",
+   "masterId": "scalenus_post",
    "name": "Scalenus posterior",
    "category": "muscle",
-   "tris": 6336,
+   "tris": 6300,
    "zAnatomyObject": "Scalenus posterior muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1481,9 +1822,10 @@
   {
    "region": "neck_bp",
    "id": "scm",
+   "masterId": "scm",
    "name": "Sternocleidomastoid",
    "category": "muscle",
-   "tris": 6440,
+   "tris": 6512,
    "zAnatomyObject": "Sternocleidomastoid muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1491,9 +1833,10 @@
   {
    "region": "neck_bp",
    "id": "omohyoid",
+   "masterId": "omohyoid",
    "name": "Omohyoid",
    "category": "muscle",
-   "tris": 6498,
+   "tris": 6500,
    "zAnatomyObject": "Omohyoid muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1501,6 +1844,7 @@
   {
    "region": "neck_bp",
    "id": "sternohyoid",
+   "masterId": "sternohyoid",
    "name": "Sternohyoid",
    "category": "muscle",
    "tris": 6500,
@@ -1511,6 +1855,7 @@
   {
    "region": "neck_bp",
    "id": "sternothyroid",
+   "masterId": "sternothyroid",
    "name": "Sternothyroid",
    "category": "muscle",
    "tris": 6500,
@@ -1521,6 +1866,7 @@
   {
    "region": "neck_bp",
    "id": "thyrohyoid",
+   "masterId": "thyrohyoid",
    "name": "Thyrohyoid",
    "category": "muscle",
    "tris": 4168,
@@ -1531,9 +1877,10 @@
   {
    "region": "neck_bp",
    "id": "longus_colli",
+   "masterId": "longus_colli",
    "name": "Longus colli",
    "category": "muscle",
-   "tris": 6496,
+   "tris": 6500,
    "zAnatomyObject": "Longus colli muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1541,6 +1888,7 @@
   {
    "region": "neck_bp",
    "id": "longus_cap",
+   "masterId": "longus_cap",
    "name": "Longus capitis",
    "category": "muscle",
    "tris": 8494,
@@ -1550,10 +1898,22 @@
   },
   {
    "region": "neck_bp",
+   "id": "semispinalis_colli",
+   "masterId": "semispinalis_colli",
+   "name": "Semispinalis colli",
+   "category": "muscle",
+   "tris": 1086,
+   "zAnatomyObject": "Semispinalis colli muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
    "id": "levator_scap",
+   "masterId": "levator_scap",
    "name": "Levator scapulae",
    "category": "muscle",
-   "tris": 5408,
+   "tris": 5748,
    "zAnatomyObject": "Levator scapulae.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1561,6 +1921,7 @@
   {
    "region": "neck_bp",
    "id": "platysma",
+   "masterId": "platysma",
    "name": "Platysma",
    "category": "muscle",
    "tris": 6548,
@@ -1571,9 +1932,10 @@
   {
    "region": "neck_bp",
    "id": "trapezius_desc",
+   "masterId": "trapezius_desc_r",
    "name": "Trapezius (descending)",
    "category": "muscle",
-   "tris": 7040,
+   "tris": 7324,
    "zAnatomyObject": "Descending part of trapezius muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1581,6 +1943,7 @@
   {
    "region": "neck_bp",
    "id": "trapezius_trans",
+   "masterId": "trapezius_trans_r",
    "name": "Trapezius (transverse)",
    "category": "muscle",
    "tris": 2992,
@@ -1591,6 +1954,7 @@
   {
    "region": "neck_bp",
    "id": "trapezius_asc",
+   "masterId": "trapezius_asc_r",
    "name": "Trapezius (ascending)",
    "category": "muscle",
    "tris": 4596,
@@ -1601,9 +1965,10 @@
   {
    "region": "neck_bp",
    "id": "pec_maj_clav",
+   "masterId": "pec_maj_clav",
    "name": "Pectoralis major (clavicular)",
    "category": "muscle",
-   "tris": 6152,
+   "tris": 6328,
    "zAnatomyObject": "Clavicular head of pectoralis major muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1611,6 +1976,7 @@
   {
    "region": "neck_bp",
    "id": "pec_maj_stern",
+   "masterId": "pec_maj_stern",
    "name": "Pectoralis major (sternocostal)",
    "category": "muscle",
    "tris": 3222,
@@ -1621,9 +1987,10 @@
   {
    "region": "neck_bp",
    "id": "pec_minor",
+   "masterId": "pec_minor",
    "name": "Pectoralis minor",
    "category": "muscle",
-   "tris": 4658,
+   "tris": 4688,
    "zAnatomyObject": "Pectoralis minor muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1631,9 +1998,10 @@
   {
    "region": "neck_bp",
    "id": "subclavius",
+   "masterId": "subclavius",
    "name": "Subclavius",
    "category": "muscle",
-   "tris": 5420,
+   "tris": 5468,
    "zAnatomyObject": "Subclavius muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1641,6 +2009,7 @@
   {
    "region": "neck_bp",
    "id": "serratus_ant",
+   "masterId": "serratus_ant",
    "name": "Serratus anterior",
    "category": "muscle",
    "tris": 6266,
@@ -1651,6 +2020,7 @@
   {
    "region": "neck_bp",
    "id": "deltoid_clav",
+   "masterId": "deltoid_clav",
    "name": "Deltoid (clavicular)",
    "category": "muscle",
    "tris": 2902,
@@ -1661,6 +2031,7 @@
   {
    "region": "neck_bp",
    "id": "deltoid_acrom",
+   "masterId": "deltoid_acrom",
    "name": "Deltoid (acromial)",
    "category": "muscle",
    "tris": 2964,
@@ -1671,6 +2042,7 @@
   {
    "region": "neck_bp",
    "id": "deltoid_spin",
+   "masterId": "deltoid_spin",
    "name": "Deltoid (spinal)",
    "category": "muscle",
    "tris": 4378,
@@ -1681,9 +2053,10 @@
   {
    "region": "neck_bp",
    "id": "supraspinatus",
+   "masterId": "supraspinatus",
    "name": "Supraspinatus",
    "category": "muscle",
-   "tris": 6494,
+   "tris": 6492,
    "zAnatomyObject": "Supraspinatus muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1691,6 +2064,7 @@
   {
    "region": "neck_bp",
    "id": "infraspinatus",
+   "masterId": "infraspinatus",
    "name": "Infraspinatus",
    "category": "muscle",
    "tris": 3166,
@@ -1701,6 +2075,7 @@
   {
    "region": "neck_bp",
    "id": "teres_minor",
+   "masterId": "teres_minor",
    "name": "Teres minor",
    "category": "muscle",
    "tris": 1522,
@@ -1711,6 +2086,7 @@
   {
    "region": "neck_bp",
    "id": "teres_major",
+   "masterId": "teres_major",
    "name": "Teres major",
    "category": "muscle",
    "tris": 1154,
@@ -1721,6 +2097,7 @@
   {
    "region": "neck_bp",
    "id": "subscapularis",
+   "masterId": "subscapularis",
    "name": "Subscapularis",
    "category": "muscle",
    "tris": 2954,
@@ -1731,9 +2108,10 @@
   {
    "region": "neck_bp",
    "id": "coracobrach",
+   "masterId": "coracobrach",
    "name": "Coracobrachialis",
    "category": "muscle",
-   "tris": 6498,
+   "tris": 6496,
    "zAnatomyObject": "Coracobrachialis muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1741,9 +2119,10 @@
   {
    "region": "neck_bp",
    "id": "biceps_sh",
+   "masterId": "biceps_sh",
    "name": "Biceps brachii (short head)",
    "category": "muscle",
-   "tris": 3814,
+   "tris": 3266,
    "zAnatomyObject": "Short head of biceps brachii.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1751,9 +2130,10 @@
   {
    "region": "neck_bp",
    "id": "biceps_lh",
+   "masterId": "biceps_brachii_lh",
    "name": "Biceps brachii (long head)",
    "category": "muscle",
-   "tris": 3122,
+   "tris": 4862,
    "zAnatomyObject": "Long head of biceps brachii.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -1761,6 +2141,7 @@
   {
    "region": "neck_bp",
    "id": "triceps_lh",
+   "masterId": "triceps_lh",
    "name": "Triceps (long head)",
    "category": "muscle",
    "tris": 3092,
@@ -1771,6 +2152,7 @@
   {
    "region": "neck_bp",
    "id": "triceps_lat",
+   "masterId": "triceps_lat",
    "name": "Triceps (lateral head)",
    "category": "muscle",
    "tris": 2890,
@@ -1781,6 +2163,7 @@
   {
    "region": "neck_bp",
    "id": "triceps_med",
+   "masterId": "triceps_med",
    "name": "Triceps (medial head)",
    "category": "muscle",
    "tris": 1322,
@@ -1791,6 +2174,7 @@
   {
    "region": "neck_bp",
    "id": "lat_dorsi",
+   "masterId": "lat_dorsi",
    "name": "Latissimus dorsi",
    "category": "muscle",
    "tris": 6266,
@@ -1801,6 +2185,7 @@
   {
    "region": "neck_bp",
    "id": "ext_intercostal",
+   "masterId": "ext_intercostal",
    "name": "External intercostal m.",
    "category": "muscle",
    "tris": 5306,
@@ -1811,6 +2196,7 @@
   {
    "region": "neck_bp",
    "id": "int_intercostal",
+   "masterId": "int_intercostal",
    "name": "Internal intercostal m.",
    "category": "muscle",
    "tris": 5538,
@@ -1821,6 +2207,7 @@
   {
    "region": "neck_bp",
    "id": "cca",
+   "masterId": "common_carotid_a",
    "name": "Common carotid artery",
    "category": "artery",
    "tris": 1536,
@@ -1831,9 +2218,10 @@
   {
    "region": "neck_bp",
    "id": "ica",
+   "masterId": "internal_carotid_a",
    "name": "Internal carotid artery",
    "category": "artery",
-   "tris": 4810,
+   "tris": 4760,
    "zAnatomyObject": "Internal carotid artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -1841,6 +2229,7 @@
   {
    "region": "neck_bp",
    "id": "eca",
+   "masterId": "external_carotid_a",
    "name": "External carotid artery",
    "category": "artery",
    "tris": 3048,
@@ -1851,6 +2240,7 @@
   {
    "region": "neck_bp",
    "id": "vert_a",
+   "masterId": "vert_a",
    "name": "Vertebral artery",
    "category": "artery",
    "tris": 8592,
@@ -1861,6 +2251,7 @@
   {
    "region": "neck_bp",
    "id": "subclavian_a",
+   "masterId": "subclavian_a",
    "name": "Subclavian artery",
    "category": "artery",
    "tris": 1536,
@@ -1871,6 +2262,7 @@
   {
    "region": "neck_bp",
    "id": "thyrocerv_t",
+   "masterId": "thyrocerv_t",
    "name": "Thyrocervical trunk",
    "category": "artery",
    "tris": 528,
@@ -1881,9 +2273,10 @@
   {
    "region": "neck_bp",
    "id": "inf_thyroid_a",
+   "masterId": "inf_thyroid_a",
    "name": "Inferior thyroid artery",
    "category": "artery",
-   "tris": 2618,
+   "tris": 2616,
    "zAnatomyObject": "Inferior thyroid artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -1891,19 +2284,54 @@
   {
    "region": "neck_bp",
    "id": "trans_cerv_a",
+   "masterId": "trans_cerv_a",
    "name": "Transverse cervical artery",
    "category": "artery",
-   "tris": 5814,
+   "tris": 5792,
    "zAnatomyObject": "Transverse cervical artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
   },
   {
    "region": "neck_bp",
+   "id": "trans_cerv_deep_a",
+   "masterId": "trans_cerv_deep_a",
+   "name": "Transverse cervical a. (deep / dorsal scapular br.)",
+   "category": "artery",
+   "tris": 1636,
+   "zAnatomyObject": "(Deep branch of transverse cervical artery).r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
+   "id": "trans_cerv_sup_a",
+   "masterId": "trans_cerv_sup_a",
+   "name": "Transverse cervical a. (superficial br.)",
+   "category": "artery",
+   "tris": 1200,
+   "zAnatomyObject": "(Superficial branch of transverse cervical artery).r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
+   "id": "deep_cervical_a",
+   "masterId": "deep_cervical_a",
+   "name": "Deep cervical artery",
+   "category": "artery",
+   "tris": 1200,
+   "zAnatomyObject": "Deep cervical artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
    "id": "suprascap_a",
+   "masterId": "suprascapular_a",
    "name": "Suprascapular artery",
    "category": "artery",
-   "tris": 5652,
+   "tris": 5670,
    "zAnatomyObject": "Suprascapular artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -1911,6 +2339,7 @@
   {
    "region": "neck_bp",
    "id": "axillary_a",
+   "masterId": "axillary_a",
    "name": "Axillary artery",
    "category": "artery",
    "tris": 2040,
@@ -1921,6 +2350,7 @@
   {
    "region": "neck_bp",
    "id": "thoracoacrom_a",
+   "masterId": "thoracoacromial_a",
    "name": "Thoracoacromial artery",
    "category": "artery",
    "tris": 528,
@@ -1931,6 +2361,7 @@
   {
    "region": "neck_bp",
    "id": "taa_pec",
+   "masterId": "pectoral_branch_a",
    "name": "Thoracoacromial a. (pec. br.)",
    "category": "artery",
    "tris": 3048,
@@ -1941,9 +2372,10 @@
   {
    "region": "neck_bp",
    "id": "lat_thor_a",
+   "masterId": "lat_thoracic_a",
    "name": "Lateral thoracic artery",
    "category": "artery",
-   "tris": 5168,
+   "tris": 5158,
    "zAnatomyObject": "Lateral thoracic artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -1951,6 +2383,7 @@
   {
    "region": "neck_bp",
    "id": "int_thor_a",
+   "masterId": "int_thoracic_a",
    "name": "Internal thoracic artery",
    "category": "artery",
    "tris": 4560,
@@ -1960,7 +2393,19 @@
   },
   {
    "region": "neck_bp",
+   "id": "subscapular_a",
+   "masterId": "subscapular_a",
+   "name": "Subscapular artery",
+   "category": "artery",
+   "tris": 528,
+   "zAnatomyObject": "Subscapular artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
    "id": "pcha",
+   "masterId": "pcha",
    "name": "Post. circumflex humeral a.",
    "category": "artery",
    "tris": 2040,
@@ -1971,9 +2416,10 @@
   {
    "region": "neck_bp",
    "id": "acha",
+   "masterId": "acha",
    "name": "Ant. circumflex humeral a.",
    "category": "artery",
-   "tris": 4616,
+   "tris": 4622,
    "zAnatomyObject": "Anterior circumflex humeral artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -1981,6 +2427,7 @@
   {
    "region": "neck_bp",
    "id": "brachial_a",
+   "masterId": "brachial_a",
    "name": "Brachial artery",
    "category": "artery",
    "tris": 3398,
@@ -1991,6 +2438,7 @@
   {
    "region": "neck_bp",
    "id": "prof_brach_a",
+   "masterId": "prof_brach_a",
    "name": "Profunda brachii artery",
    "category": "artery",
    "tris": 1536,
@@ -2001,6 +2449,7 @@
   {
    "region": "neck_bp",
    "id": "ijv",
+   "masterId": "ijv",
    "name": "Internal jugular vein",
    "category": "vein",
    "tris": 8500,
@@ -2011,6 +2460,7 @@
   {
    "region": "neck_bp",
    "id": "ejv",
+   "masterId": "ejv",
    "name": "External jugular vein",
    "category": "vein",
    "tris": 3552,
@@ -2021,6 +2471,7 @@
   {
    "region": "neck_bp",
    "id": "ajv",
+   "masterId": "ajv",
    "name": "Anterior jugular vein",
    "category": "vein",
    "tris": 3048,
@@ -2031,6 +2482,7 @@
   {
    "region": "neck_bp",
    "id": "vert_v",
+   "masterId": "vert_v",
    "name": "Vertebral vein",
    "category": "vein",
    "tris": 6072,
@@ -2041,6 +2493,7 @@
   {
    "region": "neck_bp",
    "id": "subclavian_v",
+   "masterId": "subclavian_v",
    "name": "Subclavian vein",
    "category": "vein",
    "tris": 1536,
@@ -2051,6 +2504,7 @@
   {
    "region": "neck_bp",
    "id": "brachioceph_v",
+   "masterId": "brachioceph_v",
    "name": "Brachiocephalic vein",
    "category": "vein",
    "tris": 1032,
@@ -2061,6 +2515,7 @@
   {
    "region": "neck_bp",
    "id": "suprascap_v",
+   "masterId": "suprascap_v",
    "name": "Suprascapular vein",
    "category": "vein",
    "tris": 4560,
@@ -2071,6 +2526,7 @@
   {
    "region": "neck_bp",
    "id": "axillary_v",
+   "masterId": "axillary_v",
    "name": "Axillary vein",
    "category": "vein",
    "tris": 3048,
@@ -2081,9 +2537,10 @@
   {
    "region": "neck_bp",
    "id": "lat_thor_v",
+   "masterId": "lat_thoracic_v",
    "name": "Lateral thoracic vein",
    "category": "vein",
-   "tris": 7130,
+   "tris": 7124,
    "zAnatomyObject": "Lateral thoracic vein.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -2091,6 +2548,7 @@
   {
    "region": "neck_bp",
    "id": "int_thor_v",
+   "masterId": "int_thoracic_v",
    "name": "Internal thoracic veins",
    "category": "vein",
    "tris": 6064,
@@ -2100,7 +2558,30 @@
   },
   {
    "region": "neck_bp",
+   "id": "subscapular_v",
+   "masterId": "subscapular_v",
+   "name": "Subscapular vein",
+   "category": "vein",
+   "tris": 1194,
+   "zAnatomyObject": "Subscapular vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
+   "id": "achv",
+   "masterId": "achv",
+   "name": "Ant. circumflex humeral v.",
+   "category": "vein",
+   "tris": 1200,
+   "zAnatomyObject": "Anterior circumflex humeral vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
    "id": "pchv",
+   "masterId": "pchv",
    "name": "Post. circumflex humeral v.",
    "category": "vein",
    "tris": 3552,
@@ -2111,6 +2592,7 @@
   {
    "region": "neck_bp",
    "id": "brachial_v",
+   "masterId": "brachial_v",
    "name": "Brachial veins",
    "category": "vein",
    "tris": 2094,
@@ -2121,6 +2603,7 @@
   {
    "region": "neck_bp",
    "id": "cephalic_v",
+   "masterId": "cephalic_v",
    "name": "Cephalic vein",
    "category": "vein",
    "tris": 5540,
@@ -2131,6 +2614,7 @@
   {
    "region": "neck_bp",
    "id": "basilic_v",
+   "masterId": "basilic_v",
    "name": "Basilic vein",
    "category": "vein",
    "tris": 2058,
@@ -2141,9 +2625,10 @@
   {
    "region": "neck_bp",
    "id": "bp_roots",
+   "masterId": "bp_roots",
    "name": "Brachial plexus roots (Z-Anat)",
    "category": "nerve",
-   "tris": 8420,
+   "tris": 8470,
    "zAnatomyObject": "Roots of brachial plexus.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -2151,6 +2636,7 @@
   {
    "region": "neck_bp",
    "id": "bp_sup_trunk",
+   "masterId": "bp_sup_trunk",
    "name": "Superior trunk",
    "category": "nerve",
    "tris": 528,
@@ -2161,6 +2647,7 @@
   {
    "region": "neck_bp",
    "id": "bp_mid_trunk",
+   "masterId": "bp_mid_trunk",
    "name": "Middle trunk",
    "category": "nerve",
    "tris": 528,
@@ -2171,6 +2658,7 @@
   {
    "region": "neck_bp",
    "id": "bp_inf_trunk",
+   "masterId": "bp_inf_trunk",
    "name": "Inferior trunk",
    "category": "nerve",
    "tris": 1032,
@@ -2181,6 +2669,7 @@
   {
    "region": "neck_bp",
    "id": "bp_ant_div_sup",
+   "masterId": "bp_ant_div_sup",
    "name": "Ant. division (sup. trunk)",
    "category": "nerve",
    "tris": 1800,
@@ -2191,6 +2680,7 @@
   {
    "region": "neck_bp",
    "id": "bp_ant_div_mid",
+   "masterId": "bp_ant_div_mid",
    "name": "Ant. division (mid. trunk)",
    "category": "nerve",
    "tris": 1764,
@@ -2201,6 +2691,7 @@
   {
    "region": "neck_bp",
    "id": "bp_ant_div_inf",
+   "masterId": "bp_ant_div_inf",
    "name": "Ant. division (inf. trunk)",
    "category": "nerve",
    "tris": 1404,
@@ -2211,6 +2702,7 @@
   {
    "region": "neck_bp",
    "id": "bp_post_div_sup",
+   "masterId": "bp_post_div_sup",
    "name": "Post. division (sup. trunk)",
    "category": "nerve",
    "tris": 1548,
@@ -2221,6 +2713,7 @@
   {
    "region": "neck_bp",
    "id": "bp_post_div_mid",
+   "masterId": "bp_post_div_mid",
    "name": "Post. division (mid. trunk)",
    "category": "nerve",
    "tris": 1548,
@@ -2231,6 +2724,7 @@
   {
    "region": "neck_bp",
    "id": "bp_post_div_inf",
+   "masterId": "bp_post_div_inf",
    "name": "Post. division (inf. trunk)",
    "category": "nerve",
    "tris": 1368,
@@ -2241,6 +2735,7 @@
   {
    "region": "neck_bp",
    "id": "bp_post_cord",
+   "masterId": "bp_post_cord",
    "name": "Posterior cord",
    "category": "nerve",
    "tris": 2844,
@@ -2251,9 +2746,10 @@
   {
    "region": "neck_bp",
    "id": "suprascap_n",
+   "masterId": "suprascapular_n",
    "name": "Suprascapular nerve",
    "category": "nerve",
-   "tris": 9186,
+   "tris": 8988,
    "zAnatomyObject": "Suprascapular nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -2261,6 +2757,7 @@
   {
    "region": "neck_bp",
    "id": "n_subclavius",
+   "masterId": "n_subclavius",
    "name": "Nerve to subclavius",
    "category": "nerve",
    "tris": 1536,
@@ -2271,9 +2768,10 @@
   {
    "region": "neck_bp",
    "id": "dorsal_scap_n",
+   "masterId": "dorsal_scap_n",
    "name": "Dorsal scapular nerve",
    "category": "nerve",
-   "tris": 1792,
+   "tris": 1796,
    "zAnatomyObject": "Dorsal scapular nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2281,9 +2779,10 @@
   {
    "region": "neck_bp",
    "id": "long_thor_n",
+   "masterId": "long_thoracic_n",
    "name": "Long thoracic nerve",
    "category": "nerve",
-   "tris": 3192,
+   "tris": 3188,
    "zAnatomyObject": "Long thoracic nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2291,9 +2790,10 @@
   {
    "region": "neck_bp",
    "id": "lat_pec_n",
+   "masterId": "lat_pectoral_n",
    "name": "Lateral pectoral nerve",
    "category": "nerve",
-   "tris": 2596,
+   "tris": 2594,
    "zAnatomyObject": "Lateral pectoral nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2301,9 +2801,10 @@
   {
    "region": "neck_bp",
    "id": "med_pec_n",
+   "masterId": "med_pectoral_n",
    "name": "Medial pectoral nerve",
    "category": "nerve",
-   "tris": 2216,
+   "tris": 2240,
    "zAnatomyObject": "Medial pectoral nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2311,9 +2812,10 @@
   {
    "region": "neck_bp",
    "id": "sup_subscap_n",
+   "masterId": "sup_subscap_n",
    "name": "Sup. subscapular nerve",
    "category": "nerve",
-   "tris": 1600,
+   "tris": 1596,
    "zAnatomyObject": "Superior subscapular nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2321,9 +2823,10 @@
   {
    "region": "neck_bp",
    "id": "inf_subscap_n",
+   "masterId": "inf_subscap_n",
    "name": "Inf. subscapular nerve",
    "category": "nerve",
-   "tris": 1794,
+   "tris": 1788,
    "zAnatomyObject": "Inferior subscapular nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2331,9 +2834,10 @@
   {
    "region": "neck_bp",
    "id": "thoracodorsal_n",
+   "masterId": "thoracodorsal_n",
    "name": "Thoracodorsal nerve",
    "category": "nerve",
-   "tris": 2226,
+   "tris": 2258,
    "zAnatomyObject": "Thoracodorsal nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2341,19 +2845,32 @@
   {
    "region": "neck_bp",
    "id": "axillary_n",
+   "masterId": "axillary_n",
    "name": "Axillary nerve",
    "category": "nerve",
-   "tris": 1726,
+   "tris": 1552,
    "zAnatomyObject": "Axillary nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
   },
   {
    "region": "neck_bp",
+   "id": "axillary_musc_n",
+   "masterId": "axillary_musc_n",
+   "name": "Axillary n. (muscular br.)",
+   "category": "nerve",
+   "tris": 1100,
+   "zAnatomyObject": "Muscular branches of axillary nerve.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
    "id": "mcn",
+   "masterId": "mcn",
    "name": "Musculocutaneous nerve",
    "category": "nerve",
-   "tris": 2404,
+   "tris": 2216,
    "zAnatomyObject": "Musculocutaneous nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2361,9 +2878,10 @@
   {
    "region": "neck_bp",
    "id": "median_n",
+   "masterId": "median_n",
    "name": "Median nerve",
    "category": "nerve",
-   "tris": 1718,
+   "tris": 1786,
    "zAnatomyObject": "Median nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2371,9 +2889,10 @@
   {
    "region": "neck_bp",
    "id": "ulnar_n",
+   "masterId": "ulnar_n",
    "name": "Ulnar nerve",
    "category": "nerve",
-   "tris": 1358,
+   "tris": 1408,
    "zAnatomyObject": "Ulnar nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2381,9 +2900,10 @@
   {
    "region": "neck_bp",
    "id": "radial_n",
+   "masterId": "radial_n",
    "name": "Radial nerve",
    "category": "nerve",
-   "tris": 1826,
+   "tris": 1890,
    "zAnatomyObject": "Radial nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2391,9 +2911,10 @@
   {
    "region": "neck_bp",
    "id": "mbcn",
+   "masterId": "mbcn",
    "name": "Medial brachial cut. nerve",
    "category": "nerve",
-   "tris": 1790,
+   "tris": 1804,
    "zAnatomyObject": "Medial brachial cutaneous nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2401,9 +2922,10 @@
   {
    "region": "neck_bp",
    "id": "mabcn",
+   "masterId": "mabcn",
    "name": "Medial antebrachial cut. n.",
    "category": "nerve",
-   "tris": 1832,
+   "tris": 1852,
    "zAnatomyObject": "Medial antebrachial cutaneous nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2411,9 +2933,10 @@
   {
    "region": "neck_bp",
    "id": "vagus_n",
+   "masterId": "vagus_n",
    "name": "Vagus nerve (X)",
    "category": "nerve",
-   "tris": 7218,
+   "tris": 6430,
    "zAnatomyObject": "Vagus nerve (X).r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -2421,9 +2944,10 @@
   {
    "region": "neck_bp",
    "id": "accessory_n",
+   "masterId": "accessory_n",
    "name": "Spinal accessory n. (XI)",
    "category": "nerve",
-   "tris": 3656,
+   "tris": 5894,
    "zAnatomyObject": "Accessory nerve (XI).r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -2431,9 +2955,10 @@
   {
    "region": "neck_bp",
    "id": "symp_trunk",
+   "masterId": "symp_trunk",
    "name": "Cervical sympathetic trunk",
    "category": "nerve",
-   "tris": 6092,
+   "tris": 8068,
    "zAnatomyObject": "Sympathetic trunk.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -2441,6 +2966,7 @@
   {
    "region": "neck_bp",
    "id": "symp_ganglia",
+   "masterId": "symp_ganglia",
    "name": "Cervical sympathetic ganglia",
    "category": "nerve",
    "tris": 1404,
@@ -2450,10 +2976,22 @@
   },
   {
    "region": "neck_bp",
+   "id": "symp_nerves",
+   "masterId": "symp_nerves",
+   "name": "Cervicothoracic sympathetic branches",
+   "category": "nerve",
+   "tris": 2036,
+   "zAnatomyObject": "Sympathetic nerves.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
    "id": "glossophar_n",
+   "masterId": "glossophar_n",
    "name": "Glossopharyngeal nerve (IX)",
    "category": "nerve",
-   "tris": 1420,
+   "tris": 1308,
    "zAnatomyObject": "Glossopharyngeal nerve (IX).r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -2461,9 +2999,10 @@
   {
    "region": "neck_bp",
    "id": "hypoglossal_n",
+   "masterId": "hypoglossal_n",
    "name": "Hypoglossal nerve (XII)",
    "category": "nerve",
-   "tris": 1198,
+   "tris": 1392,
    "zAnatomyObject": "Hypoglossal nerve (XII).r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -2471,6 +3010,7 @@
   {
    "region": "neck_bp",
    "id": "sup_lat_brach_cut_n",
+   "masterId": "sup_lat_brach_cut_n",
    "name": "Superior lateral brachial cutaneous nerve",
    "category": "nerve",
    "tris": 1200,
@@ -2480,10 +3020,22 @@
   },
   {
    "region": "neck_bp",
+   "id": "inf_lat_brach_cut_n",
+   "masterId": "inf_lat_brach_cut_n",
+   "name": "Inferior lateral brachial cutaneous nerve",
+   "category": "nerve",
+   "tris": 1032,
+   "zAnatomyObject": "Inferior lateral brachial cutaneous nerve.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "neck_bp",
    "id": "intercostal_n",
+   "masterId": "intercostal_n",
    "name": "Intercostal nerves",
    "category": "nerve",
-   "tris": 8496,
+   "tris": 9422,
    "zAnatomyObject": "Intercostal nerves.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -2491,6 +3043,7 @@
   {
    "region": "neck_bp",
    "id": "skin",
+   "masterId": "skin_neck_bp",
    "name": "Skin",
    "category": "skin",
    "tris": 8999,
@@ -2501,9 +3054,10 @@
   {
    "region": "neck_bp",
    "id": "parietal_pleura",
+   "masterId": "parietal_pleura_r",
    "name": "Parietal pleura (cervical/apical)",
    "category": "pleura",
-   "tris": 2860,
+   "tris": 2968,
    "zAnatomyObject": null,
    "provenanceClass": "procedural_sheet",
    "validationStatus": "procedural_sheet"
@@ -2511,6 +3065,7 @@
   {
    "region": "neck_bp",
    "id": "ln_ijv",
+   "masterId": "ln_ijv",
    "name": "Cervical lymph node",
    "category": "node",
    "tris": 960,
@@ -2521,6 +3076,7 @@
   {
    "region": "neck_bp",
    "id": "bp_c5",
+   "masterId": "bp_c5",
    "name": "C5 nerve root",
    "category": "nerve",
    "tris": 2880,
@@ -2531,6 +3087,7 @@
   {
    "region": "neck_bp",
    "id": "bp_c6",
+   "masterId": "bp_c6",
    "name": "C6 nerve root",
    "category": "nerve",
    "tris": 2304,
@@ -2541,6 +3098,7 @@
   {
    "region": "neck_bp",
    "id": "bp_c7",
+   "masterId": "bp_c7",
    "name": "C7 nerve root",
    "category": "nerve",
    "tris": 2484,
@@ -2551,6 +3109,7 @@
   {
    "region": "neck_bp",
    "id": "bp_c8",
+   "masterId": "bp_c8",
    "name": "C8 nerve root",
    "category": "nerve",
    "tris": 1400,
@@ -2561,6 +3120,7 @@
   {
    "region": "neck_bp",
    "id": "bp_t1",
+   "masterId": "bp_t1",
    "name": "T1 nerve root",
    "category": "nerve",
    "tris": 1400,
@@ -2571,9 +3131,10 @@
   {
    "region": "neck_bp",
    "id": "bp_lat_cord",
+   "masterId": "bp_lat_cord",
    "name": "Lateral cord",
    "category": "nerve",
-   "tris": 3312,
+   "tris": 3276,
    "zAnatomyObject": null,
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -2581,6 +3142,7 @@
   {
    "region": "neck_bp",
    "id": "bp_med_cord",
+   "masterId": "bp_med_cord",
    "name": "Medial cord",
    "category": "nerve",
    "tris": 3096,
@@ -2591,6 +3153,7 @@
   {
    "region": "neck_bp",
    "id": "rec_laryngeal_n",
+   "masterId": "rec_laryngeal_n",
    "name": "Recurrent laryngeal nerve",
    "category": "nerve",
    "tris": 1200,
@@ -2601,6 +3164,7 @@
   {
    "region": "neck_bp",
    "id": "phrenic_n",
+   "masterId": "phrenic_n",
    "name": "Phrenic nerve",
    "category": "nerve",
    "tris": 3680,
@@ -2611,6 +3175,7 @@
   {
    "region": "neck_bp",
    "id": "scp_n",
+   "masterId": "scp_n",
    "name": "Superficial cervical plexus",
    "category": "nerve",
    "tris": 3808,
@@ -2621,6 +3186,7 @@
   {
    "region": "neck_bp",
    "id": "prevert_fascia",
+   "masterId": "prevert_fascia",
    "name": "Prevertebral fascia",
    "category": "fascia",
    "tris": 2684,
@@ -2631,6 +3197,7 @@
   {
    "region": "thorax_abd",
    "id": "sternum_manubrium",
+   "masterId": "sternum_manubrium",
    "name": "Manubrium of sternum",
    "category": "bone",
    "tris": 1600,
@@ -2641,6 +3208,7 @@
   {
    "region": "thorax_abd",
    "id": "sternum_body",
+   "masterId": "sternum_body",
    "name": "Body of sternum",
    "category": "bone",
    "tris": 2226,
@@ -2651,6 +3219,7 @@
   {
    "region": "thorax_abd",
    "id": "xiphoid",
+   "masterId": "xiphoid",
    "name": "Xiphoid process",
    "category": "bone",
    "tris": 886,
@@ -2661,6 +3230,7 @@
   {
    "region": "thorax_abd",
    "id": "rib1",
+   "masterId": "rib1",
    "name": "1st rib",
    "category": "bone",
    "tris": 1868,
@@ -2671,6 +3241,7 @@
   {
    "region": "thorax_abd",
    "id": "rib2",
+   "masterId": "rib2",
    "name": "2nd rib",
    "category": "bone",
    "tris": 2470,
@@ -2681,6 +3252,7 @@
   {
    "region": "thorax_abd",
    "id": "rib3",
+   "masterId": "rib3",
    "name": "3rd rib",
    "category": "bone",
    "tris": 2400,
@@ -2691,6 +3263,7 @@
   {
    "region": "thorax_abd",
    "id": "rib4",
+   "masterId": "rib4",
    "name": "4th rib",
    "category": "bone",
    "tris": 2600,
@@ -2701,6 +3274,7 @@
   {
    "region": "thorax_abd",
    "id": "rib5",
+   "masterId": "rib5",
    "name": "5th rib",
    "category": "bone",
    "tris": 2600,
@@ -2711,6 +3285,7 @@
   {
    "region": "thorax_abd",
    "id": "rib6",
+   "masterId": "rib6",
    "name": "6th rib",
    "category": "bone",
    "tris": 2600,
@@ -2721,6 +3296,7 @@
   {
    "region": "thorax_abd",
    "id": "rib7",
+   "masterId": "rib7",
    "name": "7th rib",
    "category": "bone",
    "tris": 2444,
@@ -2731,6 +3307,7 @@
   {
    "region": "thorax_abd",
    "id": "rib8",
+   "masterId": "rib8",
    "name": "8th rib",
    "category": "bone",
    "tris": 2400,
@@ -2741,6 +3318,7 @@
   {
    "region": "thorax_abd",
    "id": "rib9",
+   "masterId": "rib9",
    "name": "9th rib",
    "category": "bone",
    "tris": 2200,
@@ -2751,6 +3329,7 @@
   {
    "region": "thorax_abd",
    "id": "rib10",
+   "masterId": "rib10",
    "name": "10th rib",
    "category": "bone",
    "tris": 2000,
@@ -2761,6 +3340,7 @@
   {
    "region": "thorax_abd",
    "id": "rib11",
+   "masterId": "rib11",
    "name": "11th rib",
    "category": "bone",
    "tris": 1600,
@@ -2771,6 +3351,7 @@
   {
    "region": "thorax_abd",
    "id": "rib12",
+   "masterId": "rib12",
    "name": "12th rib",
    "category": "bone",
    "tris": 1600,
@@ -2781,6 +3362,7 @@
   {
    "region": "thorax_abd",
    "id": "cc_rib3",
+   "masterId": "cc_rib3",
    "name": "3rd costal cartilage",
    "category": "cartilage",
    "tris": 1000,
@@ -2791,6 +3373,7 @@
   {
    "region": "thorax_abd",
    "id": "cc_rib4",
+   "masterId": "cc_rib4",
    "name": "4th costal cartilage",
    "category": "cartilage",
    "tris": 1114,
@@ -2801,6 +3384,7 @@
   {
    "region": "thorax_abd",
    "id": "cc_rib5",
+   "masterId": "cc_rib5",
    "name": "5th costal cartilage",
    "category": "cartilage",
    "tris": 998,
@@ -2811,6 +3395,7 @@
   {
    "region": "thorax_abd",
    "id": "cc_rib6",
+   "masterId": "cc_rib6",
    "name": "6th costal cartilage",
    "category": "cartilage",
    "tris": 1002,
@@ -2821,6 +3406,7 @@
   {
    "region": "thorax_abd",
    "id": "cc_rib7",
+   "masterId": "cc_rib7",
    "name": "7th costal cartilage",
    "category": "cartilage",
    "tris": 996,
@@ -2831,6 +3417,7 @@
   {
    "region": "thorax_abd",
    "id": "cc_rib8",
+   "masterId": "cc_rib8",
    "name": "8th costal cartilage",
    "category": "cartilage",
    "tris": 1000,
@@ -2841,6 +3428,7 @@
   {
    "region": "thorax_abd",
    "id": "cc_rib9",
+   "masterId": "cc_rib9",
    "name": "9th costal cartilage",
    "category": "cartilage",
    "tris": 1000,
@@ -2851,6 +3439,7 @@
   {
    "region": "thorax_abd",
    "id": "cc_rib10",
+   "masterId": "cc_rib10",
    "name": "10th costal cartilage",
    "category": "cartilage",
    "tris": 1000,
@@ -2861,6 +3450,7 @@
   {
    "region": "thorax_abd",
    "id": "t3",
+   "masterId": "t3",
    "name": "T3 vertebra",
    "category": "bone",
    "tris": 2344,
@@ -2871,6 +3461,7 @@
   {
    "region": "thorax_abd",
    "id": "t4",
+   "masterId": "t4",
    "name": "T4 vertebra",
    "category": "bone",
    "tris": 2234,
@@ -2881,6 +3472,7 @@
   {
    "region": "thorax_abd",
    "id": "t5",
+   "masterId": "t5",
    "name": "T5 vertebra",
    "category": "bone",
    "tris": 2168,
@@ -2891,6 +3483,7 @@
   {
    "region": "thorax_abd",
    "id": "t6",
+   "masterId": "t6",
    "name": "T6 vertebra",
    "category": "bone",
    "tris": 1786,
@@ -2901,6 +3494,7 @@
   {
    "region": "thorax_abd",
    "id": "t7",
+   "masterId": "t7",
    "name": "T7 vertebra",
    "category": "bone",
    "tris": 2198,
@@ -2911,6 +3505,7 @@
   {
    "region": "thorax_abd",
    "id": "t8",
+   "masterId": "t8",
    "name": "T8 vertebra",
    "category": "bone",
    "tris": 2010,
@@ -2921,6 +3516,7 @@
   {
    "region": "thorax_abd",
    "id": "t9",
+   "masterId": "t9",
    "name": "T9 vertebra",
    "category": "bone",
    "tris": 2194,
@@ -2931,6 +3527,7 @@
   {
    "region": "thorax_abd",
    "id": "t10",
+   "masterId": "t10",
    "name": "T10 vertebra",
    "category": "bone",
    "tris": 2198,
@@ -2941,6 +3538,7 @@
   {
    "region": "thorax_abd",
    "id": "t11",
+   "masterId": "t11",
    "name": "T11 vertebra",
    "category": "bone",
    "tris": 1798,
@@ -2951,6 +3549,7 @@
   {
    "region": "thorax_abd",
    "id": "t12",
+   "masterId": "t12",
    "name": "T12 vertebra",
    "category": "bone",
    "tris": 2586,
@@ -2961,6 +3560,7 @@
   {
    "region": "thorax_abd",
    "id": "l1",
+   "masterId": "l1",
    "name": "L1 vertebra",
    "category": "bone",
    "tris": 2398,
@@ -2971,6 +3571,7 @@
   {
    "region": "thorax_abd",
    "id": "l2",
+   "masterId": "l2",
    "name": "L2 vertebra",
    "category": "bone",
    "tris": 2646,
@@ -2981,6 +3582,7 @@
   {
    "region": "thorax_abd",
    "id": "l3",
+   "masterId": "l3",
    "name": "L3 vertebra",
    "category": "bone",
    "tris": 2600,
@@ -2991,6 +3593,7 @@
   {
    "region": "thorax_abd",
    "id": "l4",
+   "masterId": "l4",
    "name": "L4 vertebra",
    "category": "bone",
    "tris": 2600,
@@ -3001,6 +3604,7 @@
   {
    "region": "thorax_abd",
    "id": "l5",
+   "masterId": "l5",
    "name": "L5 vertebra",
    "category": "bone",
    "tris": 2400,
@@ -3011,6 +3615,7 @@
   {
    "region": "thorax_abd",
    "id": "disc_t45",
+   "masterId": "disc_t45",
    "name": "T4-T5 intervertebral disc",
    "category": "cartilage",
    "tris": 814,
@@ -3021,6 +3626,7 @@
   {
    "region": "thorax_abd",
    "id": "disc_t56",
+   "masterId": "disc_t56",
    "name": "T5-T6 intervertebral disc",
    "category": "cartilage",
    "tris": 866,
@@ -3031,6 +3637,7 @@
   {
    "region": "thorax_abd",
    "id": "disc_t67",
+   "masterId": "disc_t67",
    "name": "T6-T7 intervertebral disc",
    "category": "cartilage",
    "tris": 800,
@@ -3041,6 +3648,7 @@
   {
    "region": "thorax_abd",
    "id": "disc_l12",
+   "masterId": "disc_l12",
    "name": "L1-L2 intervertebral disc",
    "category": "cartilage",
    "tris": 788,
@@ -3051,6 +3659,7 @@
   {
    "region": "thorax_abd",
    "id": "disc_l23",
+   "masterId": "disc_l23",
    "name": "L2-L3 intervertebral disc",
    "category": "cartilage",
    "tris": 840,
@@ -3061,6 +3670,7 @@
   {
    "region": "thorax_abd",
    "id": "disc_l34",
+   "masterId": "disc_l34",
    "name": "L3-L4 intervertebral disc",
    "category": "cartilage",
    "tris": 796,
@@ -3071,6 +3681,7 @@
   {
    "region": "thorax_abd",
    "id": "disc_l45",
+   "masterId": "disc_l45",
    "name": "L4-L5 intervertebral disc",
    "category": "cartilage",
    "tris": 806,
@@ -3081,6 +3692,7 @@
   {
    "region": "thorax_abd",
    "id": "ilium_r",
+   "masterId": "hip_bone",
    "name": "Ilium (iliac crest)",
    "category": "bone",
    "tris": 1964,
@@ -3091,9 +3703,10 @@
   {
    "region": "thorax_abd",
    "id": "pec_maj_clav",
+   "masterId": "pec_maj_clav",
    "name": "Pectoralis major (clavicular)",
    "category": "muscle",
-   "tris": 1556,
+   "tris": 1776,
    "zAnatomyObject": "Clavicular head of pectoralis major muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3101,9 +3714,10 @@
   {
    "region": "thorax_abd",
    "id": "pec_maj_stern",
+   "masterId": "pec_maj_stern",
    "name": "Pectoralis major (sternocostal)",
    "category": "muscle",
-   "tris": 2916,
+   "tris": 3530,
    "zAnatomyObject": "Sternocostal head of pectoralis major muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3111,9 +3725,10 @@
   {
    "region": "thorax_abd",
    "id": "pec_minor",
+   "masterId": "pec_minor",
    "name": "Pectoralis minor",
    "category": "muscle",
-   "tris": 4500,
+   "tris": 4498,
    "zAnatomyObject": "Pectoralis minor muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3121,6 +3736,7 @@
   {
    "region": "thorax_abd",
    "id": "serratus_ant",
+   "masterId": "serratus_ant",
    "name": "Serratus anterior",
    "category": "muscle",
    "tris": 3800,
@@ -3131,9 +3747,10 @@
   {
    "region": "thorax_abd",
    "id": "lat_dorsi",
+   "masterId": "lat_dorsi",
    "name": "Latissimus dorsi",
    "category": "muscle",
-   "tris": 3198,
+   "tris": 3284,
    "zAnatomyObject": "Latissimus dorsi muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3141,9 +3758,10 @@
   {
    "region": "thorax_abd",
    "id": "rhomboid_maj",
+   "masterId": "rhomboid_maj",
    "name": "Rhomboid major",
    "category": "muscle",
-   "tris": 4498,
+   "tris": 4500,
    "zAnatomyObject": "Rhomboid major muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3151,6 +3769,7 @@
   {
    "region": "thorax_abd",
    "id": "rhomboid_min",
+   "masterId": "rhomboid_min",
    "name": "Rhomboid minor",
    "category": "muscle",
    "tris": 4500,
@@ -3161,6 +3780,7 @@
   {
    "region": "thorax_abd",
    "id": "trapezius_asc",
+   "masterId": "trapezius_asc_r",
    "name": "Trapezius (ascending)",
    "category": "muscle",
    "tris": 1108,
@@ -3171,9 +3791,10 @@
   {
    "region": "thorax_abd",
    "id": "trapezius_trans",
+   "masterId": "trapezius_trans_r",
    "name": "Trapezius (transverse)",
    "category": "muscle",
-   "tris": 4478,
+   "tris": 1740,
    "zAnatomyObject": "Transverse part of trapezius muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3181,9 +3802,10 @@
   {
    "region": "thorax_abd",
    "id": "iliocostalis_t",
+   "masterId": "iliocostalis_t",
    "name": "Erector spinae (iliocostalis thoracis)",
    "category": "muscle",
-   "tris": 4534,
+   "tris": 1802,
    "zAnatomyObject": "Iliocostalis thoracis muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3191,9 +3813,10 @@
   {
    "region": "thorax_abd",
    "id": "iliocostalis_l",
+   "masterId": "iliocostalis_lumborum_r",
    "name": "Erector spinae (iliocostalis lumborum)",
    "category": "muscle",
-   "tris": 2408,
+   "tris": 2858,
    "zAnatomyObject": "Iliocostalis lumborum muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3201,9 +3824,10 @@
   {
    "region": "thorax_abd",
    "id": "longissimus_t",
+   "masterId": "longissimus_thoracis_r",
    "name": "Erector spinae (longissimus)",
    "category": "muscle",
-   "tris": 4468,
+   "tris": 4498,
    "zAnatomyObject": "Longissimus thoracis muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3211,16 +3835,29 @@
   {
    "region": "thorax_abd",
    "id": "spinalis_t",
+   "masterId": "spinalis_t",
    "name": "Erector spinae (spinalis)",
    "category": "muscle",
-   "tris": 1840,
+   "tris": 4498,
    "zAnatomyObject": "Spinalis thoracis muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
   },
   {
    "region": "thorax_abd",
+   "id": "semispinalis_thoracis",
+   "masterId": "semispinalis_thoracis",
+   "name": "Semispinalis thoracis",
+   "category": "muscle",
+   "tris": 2184,
+   "zAnatomyObject": "Semispinalis thoracis muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "thorax_abd",
    "id": "ext_intercostal",
+   "masterId": "ext_intercostal",
    "name": "External intercostal",
    "category": "muscle",
    "tris": 4396,
@@ -3231,6 +3868,7 @@
   {
    "region": "thorax_abd",
    "id": "int_intercostal",
+   "masterId": "int_intercostal",
    "name": "Internal intercostal",
    "category": "muscle",
    "tris": 4902,
@@ -3241,6 +3879,7 @@
   {
    "region": "thorax_abd",
    "id": "inner_intercostal",
+   "masterId": "inner_intercostal",
    "name": "Innermost intercostal",
    "category": "muscle",
    "tris": 4468,
@@ -3251,9 +3890,10 @@
   {
    "region": "thorax_abd",
    "id": "ext_obl",
+   "masterId": "ext_oblique",
    "name": "External abdominal oblique",
    "category": "muscle",
-   "tris": 3770,
+   "tris": 4048,
    "zAnatomyObject": "External abdominal oblique muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3261,9 +3901,10 @@
   {
    "region": "thorax_abd",
    "id": "int_obl",
+   "masterId": "int_oblique",
    "name": "Internal abdominal oblique",
    "category": "muscle",
-   "tris": 3684,
+   "tris": 3800,
    "zAnatomyObject": "Internal abdominal oblique muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3271,9 +3912,10 @@
   {
    "region": "thorax_abd",
    "id": "trans_abd",
+   "masterId": "transversus_abd",
    "name": "Transversus abdominis",
    "category": "muscle",
-   "tris": 3596,
+   "tris": 3598,
    "zAnatomyObject": "Transversus abdominis muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3281,9 +3923,10 @@
   {
    "region": "thorax_abd",
    "id": "rectus_abd",
+   "masterId": "rectus_abd",
    "name": "Rectus abdominis",
    "category": "muscle",
-   "tris": 2574,
+   "tris": 3144,
    "zAnatomyObject": "Rectus abdominis muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3291,9 +3934,10 @@
   {
    "region": "thorax_abd",
    "id": "quad_lumb",
+   "masterId": "quadratus_lumborum_r",
    "name": "Quadratus lumborum",
    "category": "muscle",
-   "tris": 1834,
+   "tris": 2054,
    "zAnatomyObject": "Quadratus lumborum muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3301,9 +3945,10 @@
   {
    "region": "thorax_abd",
    "id": "psoas_major",
+   "masterId": "psoas_major_r",
    "name": "Psoas major",
    "category": "muscle",
-   "tris": 3018,
+   "tris": 3988,
    "zAnatomyObject": "Psoas major.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -3311,6 +3956,7 @@
   {
    "region": "thorax_abd",
    "id": "diaphragm",
+   "masterId": "diaphragm",
    "name": "Diaphragm",
    "category": "muscle",
    "tris": 2624,
@@ -3321,9 +3967,10 @@
   {
    "region": "thorax_abd",
    "id": "lung_sup",
+   "masterId": "lung_sup_r",
    "name": "Right lung (superior lobe)",
    "category": "lung",
-   "tris": 101036,
+   "tris": 1636,
    "zAnatomyObject": "Superior lobe of right lung",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -3331,9 +3978,10 @@
   {
    "region": "thorax_abd",
    "id": "lung_mid",
+   "masterId": "lung_mid_r",
    "name": "Right lung (middle lobe)",
    "category": "lung",
-   "tris": 1378,
+   "tris": 1776,
    "zAnatomyObject": "Middle lobe of right lung",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -3341,9 +3989,10 @@
   {
    "region": "thorax_abd",
    "id": "lung_inf",
+   "masterId": "lung_inf",
    "name": "Right lung (inferior lobe)",
    "category": "lung",
-   "tris": 1832,
+   "tris": 2224,
    "zAnatomyObject": "Inferior lobe of right lung",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -3351,6 +4000,7 @@
   {
    "region": "thorax_abd",
    "id": "liver",
+   "masterId": "liver",
    "name": "Liver",
    "category": "gland",
    "tris": 89364,
@@ -3360,17 +4010,8 @@
   },
   {
    "region": "thorax_abd",
-   "id": "kidney",
-   "name": "Right kidney",
-   "category": "gland",
-   "tris": 2322,
-   "zAnatomyObject": "Kidney.r",
-   "provenanceClass": "z_anatomy_direct",
-   "validationStatus": "z_anatomy_measured"
-  },
-  {
-   "region": "thorax_abd",
    "id": "linea_alba",
+   "masterId": "linea_alba",
    "name": "Linea alba",
    "category": "fascia",
    "tris": 624,
@@ -3381,6 +4022,7 @@
   {
    "region": "thorax_abd",
    "id": "pec_fascia",
+   "masterId": "pec_fascia",
    "name": "Pectoral fascia",
    "category": "fascia",
    "tris": 3260,
@@ -3391,6 +4033,7 @@
   {
    "region": "thorax_abd",
    "id": "clavipect_fascia",
+   "masterId": "clavipect_fascia",
    "name": "Clavipectoral fascia",
    "category": "fascia",
    "tris": 2420,
@@ -3400,7 +4043,41 @@
   },
   {
    "region": "thorax_abd",
+   "id": "ext_intercostal_mem",
+   "masterId": "ext_intercostal_mem",
+   "name": "External intercostal membrane",
+   "category": "fascia",
+   "tris": 538,
+   "zAnatomyObject": "External intercostal membrane.r",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "int_intercostal_mem",
+   "masterId": "int_intercostal_mem",
+   "name": "Internal intercostal membrane",
+   "category": "fascia",
+   "tris": 1268,
+   "zAnatomyObject": "Internal intercostal membrane.r",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "diaphragmatic_fascia",
+   "masterId": "diaphragmatic_fascia",
+   "name": "Diaphragmatic fascia",
+   "category": "fascia",
+   "tris": 2332,
+   "zAnatomyObject": "Diaphragmatic fascia",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "thorax_abd",
    "id": "tlf_ant",
+   "masterId": "tlf_ant",
    "name": "Anterior thoracolumbar fascia",
    "category": "fascia",
    "tris": 460,
@@ -3411,6 +4088,7 @@
   {
    "region": "thorax_abd",
    "id": "tlf_mid",
+   "masterId": "tlf_mid_r",
    "name": "Middle thoracolumbar fascia",
    "category": "fascia",
    "tris": 392,
@@ -3421,6 +4099,7 @@
   {
    "region": "thorax_abd",
    "id": "tlf_post",
+   "masterId": "tlf_post_r",
    "name": "Posterior thoracolumbar fascia",
    "category": "fascia",
    "tris": 732,
@@ -3431,6 +4110,7 @@
   {
    "region": "thorax_abd",
    "id": "transversalis_fascia",
+   "masterId": "transversalis_fascia",
    "name": "Transversalis fascia",
    "category": "fascia",
    "tris": 3388,
@@ -3441,6 +4121,7 @@
   {
    "region": "thorax_abd",
    "id": "costotransverse_lig",
+   "masterId": "costotransverse_lig",
    "name": "Costotransverse ligament",
    "category": "ligament",
    "tris": 36,
@@ -3451,6 +4132,7 @@
   {
    "region": "thorax_abd",
    "id": "thoracoacromial_a",
+   "masterId": "thoracoacromial_a",
    "name": "Thoracoacromial artery",
    "category": "artery",
    "tris": 528,
@@ -3461,6 +4143,7 @@
   {
    "region": "thorax_abd",
    "id": "pectoral_branch_a",
+   "masterId": "pectoral_branch_a",
    "name": "Pectoral branch (thoracoacromial a.)",
    "category": "artery",
    "tris": 1524,
@@ -3471,6 +4154,7 @@
   {
    "region": "thorax_abd",
    "id": "lat_thoracic_a",
+   "masterId": "lat_thoracic_a",
    "name": "Lateral thoracic artery",
    "category": "artery",
    "tris": 1500,
@@ -3481,9 +4165,10 @@
   {
    "region": "thorax_abd",
    "id": "lat_thoracic_v",
+   "masterId": "lat_thoracic_v",
    "name": "Lateral thoracic vein",
    "category": "vein",
-   "tris": 1498,
+   "tris": 1564,
    "zAnatomyObject": "Lateral thoracic vein.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -3491,6 +4176,7 @@
   {
    "region": "thorax_abd",
    "id": "thoracodorsal_a",
+   "masterId": "thoracodorsal_a",
    "name": "Thoracodorsal artery",
    "category": "artery",
    "tris": 1500,
@@ -3501,6 +4187,7 @@
   {
    "region": "thorax_abd",
    "id": "thoracodorsal_v",
+   "masterId": "thoracodorsal_v",
    "name": "Thoracodorsal vein",
    "category": "vein",
    "tris": 1500,
@@ -3511,9 +4198,10 @@
   {
    "region": "thorax_abd",
    "id": "thoracodorsal_n",
+   "masterId": "thoracodorsal_n",
    "name": "Thoracodorsal nerve",
    "category": "nerve",
-   "tris": 1598,
+   "tris": 1798,
    "zAnatomyObject": "Thoracodorsal nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -3521,6 +4209,7 @@
   {
    "region": "thorax_abd",
    "id": "long_thoracic_n",
+   "masterId": "long_thoracic_n",
    "name": "Long thoracic nerve",
    "category": "nerve",
    "tris": 1600,
@@ -3531,9 +4220,10 @@
   {
    "region": "thorax_abd",
    "id": "lat_pectoral_n",
+   "masterId": "lat_pectoral_n",
    "name": "Lateral pectoral nerve",
    "category": "nerve",
-   "tris": 1396,
+   "tris": 768,
    "zAnatomyObject": "Lateral pectoral nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -3541,6 +4231,7 @@
   {
    "region": "thorax_abd",
    "id": "med_pectoral_n",
+   "masterId": "med_pectoral_n",
    "name": "Medial pectoral nerve",
    "category": "nerve",
    "tris": 1400,
@@ -3551,6 +4242,7 @@
   {
    "region": "thorax_abd",
    "id": "int_thoracic_a",
+   "masterId": "int_thoracic_a",
    "name": "Internal thoracic artery",
    "category": "artery",
    "tris": 3000,
@@ -3561,6 +4253,7 @@
   {
    "region": "thorax_abd",
    "id": "int_thoracic_v",
+   "masterId": "int_thoracic_v",
    "name": "Internal thoracic vein",
    "category": "vein",
    "tris": 3030,
@@ -3570,7 +4263,30 @@
   },
   {
    "region": "thorax_abd",
+   "id": "musculophrenic_a",
+   "masterId": "musculophrenic_a",
+   "name": "Musculophrenic artery",
+   "category": "artery",
+   "tris": 1200,
+   "zAnatomyObject": "Musculophrenic artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "musculophrenic_v",
+   "masterId": "musculophrenic_v",
+   "name": "Musculophrenic veins",
+   "category": "vein",
+   "tris": 1200,
+   "zAnatomyObject": "Musculophrenic veins.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "thorax_abd",
    "id": "sup_epigastric_a",
+   "masterId": "sup_epigastric_a",
    "name": "Superior epigastric artery",
    "category": "artery",
    "tris": 1598,
@@ -3581,6 +4297,7 @@
   {
    "region": "thorax_abd",
    "id": "inf_epigastric_a",
+   "masterId": "inf_epigastric_a",
    "name": "Inferior epigastric artery",
    "category": "artery",
    "tris": 1600,
@@ -3591,6 +4308,7 @@
   {
    "region": "thorax_abd",
    "id": "sup_epigastric_v",
+   "masterId": "sup_epigastric_v",
    "name": "Superior epigastric vein",
    "category": "vein",
    "tris": 1600,
@@ -3601,9 +4319,10 @@
   {
    "region": "thorax_abd",
    "id": "inf_epigastric_v",
+   "masterId": "inf_epigastric_v",
    "name": "Inferior epigastric vein",
    "category": "vein",
-   "tris": 1598,
+   "tris": 1600,
    "zAnatomyObject": "Inferior epigastric vein.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -3611,19 +4330,32 @@
   {
    "region": "thorax_abd",
    "id": "intercostal_n",
+   "masterId": "intercostal_n",
    "name": "Intercostal nerves",
    "category": "nerve",
-   "tris": 2200,
+   "tris": 18042,
    "zAnatomyObject": "Intercostal nerves.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
   },
   {
    "region": "thorax_abd",
+   "id": "sup_intercostal_v",
+   "masterId": "sup_intercostal_v",
+   "name": "Right superior intercostal vein",
+   "category": "vein",
+   "tris": 3136,
+   "zAnatomyObject": "Right superior intercostal vein",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "thorax_abd",
    "id": "subcostal_a",
+   "masterId": "subcostal_a",
    "name": "Subcostal artery",
    "category": "artery",
-   "tris": 1398,
+   "tris": 1400,
    "zAnatomyObject": "Subcostal artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -3631,9 +4363,10 @@
   {
    "region": "thorax_abd",
    "id": "subcostal_v",
+   "masterId": "subcostal_v",
    "name": "Subcostal vein",
    "category": "vein",
-   "tris": 1400,
+   "tris": 1398,
    "zAnatomyObject": "Right subcostal vein",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -3641,9 +4374,10 @@
   {
    "region": "thorax_abd",
    "id": "iliohypogastric_n",
+   "masterId": "iliohypogastric_n",
    "name": "Iliohypogastric nerve",
    "category": "nerve",
-   "tris": 1594,
+   "tris": 1600,
    "zAnatomyObject": "Iliohypogastric nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -3651,6 +4385,7 @@
   {
    "region": "thorax_abd",
    "id": "ilioinguinal_n",
+   "masterId": "ilioinguinal_n",
    "name": "Ilioinguinal nerve",
    "category": "nerve",
    "tris": 1600,
@@ -3661,9 +4396,10 @@
   {
    "region": "thorax_abd",
    "id": "genitofemoral_n",
+   "masterId": "genitofemoral_n",
    "name": "Genitofemoral nerve",
    "category": "nerve",
-   "tris": 1194,
+   "tris": 1196,
    "zAnatomyObject": "Genitofemoral nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -3671,9 +4407,10 @@
   {
    "region": "thorax_abd",
    "id": "symp_trunk",
+   "masterId": "symp_trunk",
    "name": "Thoracic sympathetic trunk",
    "category": "nerve",
-   "tris": 1416,
+   "tris": 1396,
    "zAnatomyObject": "Sympathetic trunk.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -3681,6 +4418,7 @@
   {
    "region": "thorax_abd",
    "id": "symp_ganglia",
+   "masterId": "symp_ganglia",
    "name": "Sympathetic ganglia",
    "category": "nerve",
    "tris": 1200,
@@ -3691,9 +4429,10 @@
   {
    "region": "thorax_abd",
    "id": "vagus_n",
+   "masterId": "vagus_n",
    "name": "Vagus nerve (X)",
    "category": "nerve",
-   "tris": 1008,
+   "tris": 1594,
    "zAnatomyObject": "Vagus nerve (X).r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -3701,16 +4440,51 @@
   {
    "region": "thorax_abd",
    "id": "post_intercostal_a",
+   "masterId": "post_intercostal_a",
    "name": "Posterior intercostal arteries",
    "category": "artery",
-   "tris": 2442,
+   "tris": 3044,
    "zAnatomyObject": "Posterior intercostal arteries.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
   },
   {
    "region": "thorax_abd",
+   "id": "lumbar_a",
+   "masterId": "lumbar_a",
+   "name": "Lumbar arteries",
+   "category": "artery",
+   "tris": 2308,
+   "zAnatomyObject": "Lumbar arteries.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "lumbar_v",
+   "masterId": "lumbar_v",
+   "name": "Lumbar veins",
+   "category": "vein",
+   "tris": 1492,
+   "zAnatomyObject": "Lumbar veins.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "asc_lumbar_v",
+   "masterId": "asc_lumbar_v",
+   "name": "Ascending lumbar vein (R)",
+   "category": "vein",
+   "tris": 1800,
+   "zAnatomyObject": "Right ascending lumbar vein",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "thorax_abd",
    "id": "abd_aorta",
+   "masterId": "abd_aorta",
    "name": "Abdominal aorta",
    "category": "artery",
    "tris": 3000,
@@ -3721,6 +4495,7 @@
   {
    "region": "thorax_abd",
    "id": "ivc",
+   "masterId": "ivc",
    "name": "Inferior vena cava",
    "category": "vein",
    "tris": 1032,
@@ -3731,6 +4506,7 @@
   {
    "region": "thorax_abd",
    "id": "skin",
+   "masterId": "skin_thorax_abd",
    "name": "Skin",
    "category": "skin",
    "tris": 5659,
@@ -3741,9 +4517,10 @@
   {
    "region": "thorax_abd",
    "id": "parietal_pleura",
+   "masterId": "parietal_pleura_r",
    "name": "Parietal pleura",
    "category": "pleura",
-   "tris": 1760,
+   "tris": 1952,
    "zAnatomyObject": null,
    "provenanceClass": "procedural_sheet",
    "validationStatus": "procedural_sheet"
@@ -3751,6 +4528,7 @@
   {
    "region": "thorax_abd",
    "id": "ant_rectus_sheath",
+   "masterId": "ant_rectus_sheath",
    "name": "Anterior rectus sheath",
    "category": "fascia",
    "tris": 1708,
@@ -3761,6 +4539,7 @@
   {
    "region": "thorax_abd",
    "id": "post_rectus_sheath",
+   "masterId": "post_rectus_sheath",
    "name": "Posterior rectus sheath",
    "category": "fascia",
    "tris": 1748,
@@ -3771,6 +4550,7 @@
   {
    "region": "thorax_abd",
    "id": "peritoneum",
+   "masterId": "peritoneum",
    "name": "Parietal peritoneum",
    "category": "fascia",
    "tris": 2504,
@@ -3781,16 +4561,18 @@
   {
    "region": "thorax_abd",
    "id": "trapezius_desc",
+   "masterId": "trapezius_desc_r",
    "name": "Trapezius",
    "category": "muscle",
-   "tris": 2458,
-   "zAnatomyObject": null,
+   "tris": 2910,
+   "zAnatomyObject": "Descending part of trapezius muscle.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
   },
   {
    "region": "thorax_abd",
    "id": "subcostal_n",
+   "masterId": "subcostal_n",
    "name": "Subcostal nerve (T12)",
    "category": "nerve",
    "tris": 192,
@@ -3801,6 +4583,7 @@
   {
    "region": "thorax_abd",
    "id": "thoracic_dorsal_rami",
+   "masterId": "thoracic_dorsal_rami",
    "name": "Thoracic dorsal rami (T4-T8)",
    "category": "nerve",
    "tris": 480,
@@ -3811,6 +4594,7 @@
   {
    "region": "thorax_abd",
    "id": "lat_cut_intercostal_n",
+   "masterId": "lat_cut_intercostal_n",
    "name": "Lateral cutaneous intercostal nerves",
    "category": "nerve",
    "tris": 384,
@@ -3821,6 +4605,7 @@
   {
    "region": "thorax_abd",
    "id": "ant_cut_intercostal_n",
+   "masterId": "ant_cut_intercostal_n",
    "name": "Anterior cutaneous thoracoabdominal nerves",
    "category": "nerve",
    "tris": 384,
@@ -3829,8 +4614,21 @@
    "validationStatus": "reconstructed_from_references"
   },
   {
+   "region": "thorax_abd",
+   "id": "kidney",
+   "masterId": "kidney_vh_r",
+   "name": "Right kidney",
+   "category": "gland",
+   "tris": 2348,
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored_vh_reference",
+   "validationStatus": "reconstructed_from_references",
+   "license": "CC0 / MIT-repo (Visible Human Female anatomical reference, procedural clean-room SDF mesh)"
+  },
+  {
    "region": "spine_pain",
    "id": "t12",
+   "masterId": "t12",
    "name": "T12 vertebra",
    "category": "bone",
    "tris": 2198,
@@ -3841,6 +4639,7 @@
   {
    "region": "spine_pain",
    "id": "l1",
+   "masterId": "l1",
    "name": "L1 vertebra",
    "category": "bone",
    "tris": 2400,
@@ -3851,6 +4650,7 @@
   {
    "region": "spine_pain",
    "id": "l2",
+   "masterId": "l2",
    "name": "L2 vertebra",
    "category": "bone",
    "tris": 2688,
@@ -3861,6 +4661,7 @@
   {
    "region": "spine_pain",
    "id": "l3",
+   "masterId": "l3",
    "name": "L3 vertebra",
    "category": "bone",
    "tris": 2600,
@@ -3871,6 +4672,7 @@
   {
    "region": "spine_pain",
    "id": "l4",
+   "masterId": "l4",
    "name": "L4 vertebra",
    "category": "bone",
    "tris": 2800,
@@ -3881,6 +4683,7 @@
   {
    "region": "spine_pain",
    "id": "l5",
+   "masterId": "l5",
    "name": "L5 vertebra",
    "category": "bone",
    "tris": 2800,
@@ -3891,6 +4694,7 @@
   {
    "region": "spine_pain",
    "id": "disc_t12l1",
+   "masterId": "disc_t12l1",
    "name": "T12-L1 intervertebral disc",
    "category": "cartilage",
    "tris": 828,
@@ -3901,6 +4705,7 @@
   {
    "region": "spine_pain",
    "id": "disc_l12",
+   "masterId": "disc_l12",
    "name": "L1-L2 intervertebral disc",
    "category": "cartilage",
    "tris": 884,
@@ -3911,6 +4716,7 @@
   {
    "region": "spine_pain",
    "id": "disc_l23",
+   "masterId": "disc_l23",
    "name": "L2-L3 intervertebral disc",
    "category": "cartilage",
    "tris": 896,
@@ -3921,6 +4727,7 @@
   {
    "region": "spine_pain",
    "id": "disc_l34",
+   "masterId": "disc_l34",
    "name": "L3-L4 intervertebral disc",
    "category": "cartilage",
    "tris": 994,
@@ -3931,6 +4738,7 @@
   {
    "region": "spine_pain",
    "id": "disc_l45",
+   "masterId": "disc_l45",
    "name": "L4-L5 intervertebral disc",
    "category": "cartilage",
    "tris": 990,
@@ -3941,6 +4749,7 @@
   {
    "region": "spine_pain",
    "id": "disc_l5s1",
+   "masterId": "disc_l5s1",
    "name": "L5-S1 intervertebral disc",
    "category": "cartilage",
    "tris": 998,
@@ -3951,6 +4760,7 @@
   {
    "region": "spine_pain",
    "id": "sacrum",
+   "masterId": "sacrum",
    "name": "Sacrum",
    "category": "bone",
    "tris": 4800,
@@ -3961,6 +4771,7 @@
   {
    "region": "spine_pain",
    "id": "coccyx",
+   "masterId": "coccyx",
    "name": "Coccyx",
    "category": "bone",
    "tris": 1166,
@@ -3971,6 +4782,7 @@
   {
    "region": "spine_pain",
    "id": "ilium_r",
+   "masterId": "hip_bone",
    "name": "Ilium (PSIS / iliac crest)",
    "category": "bone",
    "tris": 3824,
@@ -3981,6 +4793,7 @@
   {
    "region": "spine_pain",
    "id": "ilium_l",
+   "masterId": "hip_bone_l",
    "name": "Ilium (contralateral)",
    "category": "bone",
    "tris": 3824,
@@ -3991,6 +4804,7 @@
   {
    "region": "spine_pain",
    "id": "lig_flavum",
+   "masterId": "lig_flavum",
    "name": "Ligamentum flavum",
    "category": "ligament",
    "tris": 1308,
@@ -4001,6 +4815,7 @@
   {
    "region": "spine_pain",
    "id": "supraspinous_lig",
+   "masterId": "supraspinous_lig",
    "name": "Supraspinous ligament",
    "category": "ligament",
    "tris": 224,
@@ -4011,9 +4826,10 @@
   {
    "region": "spine_pain",
    "id": "interspinous_lig",
+   "masterId": "interspinous_lig",
    "name": "Interspinous ligament",
    "category": "ligament",
-   "tris": 1604,
+   "tris": 192,
    "zAnatomyObject": "Interspinous ligaments",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4021,7 +4837,8 @@
   {
    "region": "spine_pain",
    "id": "intertransverse_lig_r",
-   "name": "Intertransverse ligament",
+   "masterId": "intertransverse_lig_r",
+   "name": "Intertransverse ligament (R)",
    "category": "ligament",
    "tris": 3486,
    "zAnatomyObject": "Intertransverse ligaments.r",
@@ -4031,7 +4848,8 @@
   {
    "region": "spine_pain",
    "id": "intertransverse_lig_l",
-   "name": "Intertransverse ligament",
+   "masterId": "intertransverse_lig_l",
+   "name": "Intertransverse ligament (L)",
    "category": "ligament",
    "tris": 3486,
    "zAnatomyObject": "Intertransverse ligaments.l",
@@ -4041,6 +4859,7 @@
   {
    "region": "spine_pain",
    "id": "ant_long_lig",
+   "masterId": "ant_long_lig",
    "name": "Anterior longitudinal ligament",
    "category": "ligament",
    "tris": 1556,
@@ -4051,6 +4870,7 @@
   {
    "region": "spine_pain",
    "id": "post_long_lig",
+   "masterId": "post_long_lig",
    "name": "Posterior longitudinal ligament",
    "category": "ligament",
    "tris": 2024,
@@ -4061,7 +4881,8 @@
   {
    "region": "spine_pain",
    "id": "post_si_lig",
-   "name": "Posterior sacroiliac ligament",
+   "masterId": "post_si_lig_r",
+   "name": "Posterior sacroiliac ligament (R)",
    "category": "ligament",
    "tris": 1598,
    "zAnatomyObject": "Posterior sacro-iliac ligament.r",
@@ -4071,7 +4892,8 @@
   {
    "region": "spine_pain",
    "id": "post_si_lig_l",
-   "name": "Posterior sacroiliac ligament",
+   "masterId": "post_si_lig_l",
+   "name": "Posterior sacroiliac ligament (L)",
    "category": "ligament",
    "tris": 1398,
    "zAnatomyObject": "Posterior sacro-iliac ligament.l",
@@ -4081,7 +4903,8 @@
   {
    "region": "spine_pain",
    "id": "inteross_si_lig",
-   "name": "Interosseous sacroiliac ligament",
+   "masterId": "inteross_si_lig",
+   "name": "Interosseous sacroiliac ligament (R)",
    "category": "ligament",
    "tris": 200,
    "zAnatomyObject": "Interosseous sacro-iliac ligament.r",
@@ -4091,7 +4914,8 @@
   {
    "region": "spine_pain",
    "id": "inteross_si_lig_l",
-   "name": "Interosseous sacroiliac ligament",
+   "masterId": "inteross_si_lig_l",
+   "name": "Interosseous sacroiliac ligament (L)",
    "category": "ligament",
    "tris": 200,
    "zAnatomyObject": "Interosseous sacro-iliac ligament.l",
@@ -4101,7 +4925,8 @@
   {
    "region": "spine_pain",
    "id": "ant_si_lig",
-   "name": "Anterior sacroiliac ligament",
+   "masterId": "ant_si_lig_r",
+   "name": "Anterior sacroiliac ligament (R)",
    "category": "ligament",
    "tris": 504,
    "zAnatomyObject": "Anterior sacro-iliac ligament.r",
@@ -4111,7 +4936,8 @@
   {
    "region": "spine_pain",
    "id": "ant_si_lig_l",
-   "name": "Anterior sacroiliac ligament",
+   "masterId": "ant_si_lig_l",
+   "name": "Anterior sacroiliac ligament (L)",
    "category": "ligament",
    "tris": 504,
    "zAnatomyObject": "Anterior sacro-iliac ligament.l",
@@ -4121,7 +4947,8 @@
   {
    "region": "spine_pain",
    "id": "iliolumbar_lig",
-   "name": "Iliolumbar ligament",
+   "masterId": "iliolumbar_lig_r",
+   "name": "Iliolumbar ligament (R)",
    "category": "ligament",
    "tris": 122,
    "zAnatomyObject": "Iliolumbar ligament.r",
@@ -4131,7 +4958,8 @@
   {
    "region": "spine_pain",
    "id": "iliolumbar_lig_l",
-   "name": "Iliolumbar ligament",
+   "masterId": "iliolumbar_lig_l",
+   "name": "Iliolumbar ligament (L)",
    "category": "ligament",
    "tris": 56,
    "zAnatomyObject": "Iliolumbar ligament.l",
@@ -4141,7 +4969,8 @@
   {
    "region": "spine_pain",
    "id": "sacrotuberous_lig",
-   "name": "Sacrotuberous ligament",
+   "masterId": "sacrotuberous_lig_r",
+   "name": "Sacrotuberous ligament (R)",
    "category": "ligament",
    "tris": 656,
    "zAnatomyObject": "Sacrotuberous ligament.r",
@@ -4151,7 +4980,8 @@
   {
    "region": "spine_pain",
    "id": "sacrotuberous_lig_l",
-   "name": "Sacrotuberous ligament",
+   "masterId": "sacrotuberous_lig_l",
+   "name": "Sacrotuberous ligament (L)",
    "category": "ligament",
    "tris": 656,
    "zAnatomyObject": "Sacrotuberous ligament.l",
@@ -4161,7 +4991,8 @@
   {
    "region": "spine_pain",
    "id": "sacrospinous_lig",
-   "name": "Sacrospinous ligament",
+   "masterId": "sacrospinous_lig_r",
+   "name": "Sacrospinous ligament (R)",
    "category": "ligament",
    "tris": 280,
    "zAnatomyObject": "Sacrospinous ligament.r",
@@ -4171,7 +5002,8 @@
   {
    "region": "spine_pain",
    "id": "sacrospinous_lig_l",
-   "name": "Sacrospinous ligament",
+   "masterId": "sacrospinous_lig_l",
+   "name": "Sacrospinous ligament (L)",
    "category": "ligament",
    "tris": 280,
    "zAnatomyObject": "Sacrospinous ligament.l",
@@ -4181,6 +5013,7 @@
   {
    "region": "spine_pain",
    "id": "sacrococcygeal_sym",
+   "masterId": "sacrococcygeal_sym",
    "name": "Sacrococcygeal symphysis",
    "category": "cartilage",
    "tris": 188,
@@ -4191,9 +5024,10 @@
   {
    "region": "spine_pain",
    "id": "cauda_equina",
+   "masterId": "cauda_equina",
    "name": "Cauda equina",
    "category": "nerve",
-   "tris": 2150,
+   "tris": 3696,
    "zAnatomyObject": "Cauda equina",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -4201,9 +5035,10 @@
   {
    "region": "spine_pain",
    "id": "ant_root_r",
-   "name": "Anterior spinal nerve root",
+   "masterId": "ant_root_r",
+   "name": "Anterior spinal nerve root (R)",
    "category": "nerve",
-   "tris": 1582,
+   "tris": 1584,
    "zAnatomyObject": "Anterior root of spinal nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4211,7 +5046,8 @@
   {
    "region": "spine_pain",
    "id": "post_root_r",
-   "name": "Posterior spinal nerve root",
+   "masterId": "post_root_r",
+   "name": "Posterior spinal nerve root (R)",
    "category": "nerve",
    "tris": 1584,
    "zAnatomyObject": "Posterior root of spinal nerve.r",
@@ -4221,9 +5057,10 @@
   {
    "region": "spine_pain",
    "id": "ant_root_l",
-   "name": "Anterior spinal nerve root",
+   "masterId": "ant_root_l",
+   "name": "Anterior spinal nerve root (L)",
    "category": "nerve",
-   "tris": 1582,
+   "tris": 1584,
    "zAnatomyObject": "Anterior root of spinal nerve.l",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4231,7 +5068,8 @@
   {
    "region": "spine_pain",
    "id": "post_root_l",
-   "name": "Posterior spinal nerve root",
+   "masterId": "post_root_l",
+   "name": "Posterior spinal nerve root (L)",
    "category": "nerve",
    "tris": 1584,
    "zAnatomyObject": "Posterior root of spinal nerve.l",
@@ -4241,7 +5079,8 @@
   {
    "region": "spine_pain",
    "id": "multifidus_r",
-   "name": "Multifidus lumborum",
+   "masterId": "multifidus_r",
+   "name": "Multifidus lumborum (R)",
    "category": "muscle",
    "tris": 2398,
    "zAnatomyObject": "Multifidus lumborum muscle.r",
@@ -4251,7 +5090,8 @@
   {
    "region": "spine_pain",
    "id": "multifidus_l",
-   "name": "Multifidus lumborum",
+   "masterId": "multifidus_l",
+   "name": "Multifidus lumborum (L)",
    "category": "muscle",
    "tris": 2400,
    "zAnatomyObject": "Multifidus lumborum muscle.l",
@@ -4261,9 +5101,10 @@
   {
    "region": "spine_pain",
    "id": "iliocostalis_r",
-   "name": "Erector spinae (iliocostalis)",
+   "masterId": "iliocostalis_lumborum_r",
+   "name": "Erector spinae (iliocostalis R)",
    "category": "muscle",
-   "tris": 1970,
+   "tris": 2354,
    "zAnatomyObject": "Iliocostalis lumborum muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -4271,9 +5112,10 @@
   {
    "region": "spine_pain",
    "id": "iliocostalis_l",
-   "name": "Erector spinae (iliocostalis)",
+   "masterId": "iliocostalis_lumborum_l",
+   "name": "Erector spinae (iliocostalis L)",
    "category": "muscle",
-   "tris": 2048,
+   "tris": 2444,
    "zAnatomyObject": "Iliocostalis lumborum muscle.l",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -4281,7 +5123,8 @@
   {
    "region": "spine_pain",
    "id": "longissimus_r",
-   "name": "Erector spinae (longissimus)",
+   "masterId": "longissimus_thoracis_r",
+   "name": "Erector spinae (longissimus R)",
    "category": "muscle",
    "tris": 2408,
    "zAnatomyObject": "Longissimus thoracis muscle.r",
@@ -4291,9 +5134,10 @@
   {
    "region": "spine_pain",
    "id": "longissimus_l",
-   "name": "Erector spinae (longissimus)",
+   "masterId": "longissimus_thoracis_l",
+   "name": "Erector spinae (longissimus L)",
    "category": "muscle",
-   "tris": 2458,
+   "tris": 2200,
    "zAnatomyObject": "Longissimus thoracis muscle.l",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -4301,7 +5145,8 @@
   {
    "region": "spine_pain",
    "id": "quad_lumb_r",
-   "name": "Quadratus lumborum",
+   "masterId": "quadratus_lumborum_r",
+   "name": "Quadratus lumborum (R)",
    "category": "muscle",
    "tris": 1800,
    "zAnatomyObject": "Quadratus lumborum muscle.r",
@@ -4311,7 +5156,8 @@
   {
    "region": "spine_pain",
    "id": "quad_lumb_l",
-   "name": "Quadratus lumborum",
+   "masterId": "quadratus_lumborum_l",
+   "name": "Quadratus lumborum (L)",
    "category": "muscle",
    "tris": 1398,
    "zAnatomyObject": "Quadratus lumborum muscle.l",
@@ -4321,9 +5167,10 @@
   {
    "region": "spine_pain",
    "id": "psoas_r",
-   "name": "Psoas major",
+   "masterId": "psoas_major_r",
+   "name": "Psoas major (R)",
    "category": "muscle",
-   "tris": 1800,
+   "tris": 1796,
    "zAnatomyObject": "Psoas major.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -4331,9 +5178,10 @@
   {
    "region": "spine_pain",
    "id": "psoas_l",
-   "name": "Psoas major",
+   "masterId": "psoas_major_l",
+   "name": "Psoas major (L)",
    "category": "muscle",
-   "tris": 1792,
+   "tris": 1756,
    "zAnatomyObject": "Psoas major.l",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -4341,9 +5189,10 @@
   {
    "region": "spine_pain",
    "id": "glut_max_r",
-   "name": "Gluteus maximus",
+   "masterId": "gluteus_maximus_r",
+   "name": "Gluteus maximus (R)",
    "category": "muscle",
-   "tris": 2816,
+   "tris": 2600,
    "zAnatomyObject": "Gluteus maximus muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -4351,9 +5200,10 @@
   {
    "region": "spine_pain",
    "id": "glut_max_l",
-   "name": "Gluteus maximus",
+   "masterId": "gluteus_maximus_l",
+   "name": "Gluteus maximus (L)",
    "category": "muscle",
-   "tris": 2550,
+   "tris": 2398,
    "zAnatomyObject": "Gluteus maximus muscle.l",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -4361,7 +5211,8 @@
   {
    "region": "spine_pain",
    "id": "glut_med_r",
-   "name": "Gluteus medius",
+   "masterId": "gluteus_medius_r",
+   "name": "Gluteus medius (R)",
    "category": "muscle",
    "tris": 2186,
    "zAnatomyObject": "Gluteus medius muscle.r",
@@ -4371,7 +5222,8 @@
   {
    "region": "spine_pain",
    "id": "glut_med_l",
-   "name": "Gluteus medius",
+   "masterId": "gluteus_medius_l",
+   "name": "Gluteus medius (L)",
    "category": "muscle",
    "tris": 1992,
    "zAnatomyObject": "Gluteus medius muscle.l",
@@ -4381,7 +5233,8 @@
   {
    "region": "spine_pain",
    "id": "piriformis_r",
-   "name": "Piriformis",
+   "masterId": "piriformis_r",
+   "name": "Piriformis (R)",
    "category": "muscle",
    "tris": 1498,
    "zAnatomyObject": "Piriformis muscle.r",
@@ -4391,7 +5244,8 @@
   {
    "region": "spine_pain",
    "id": "piriformis_l",
-   "name": "Piriformis",
+   "masterId": "piriformis_l",
+   "name": "Piriformis (L)",
    "category": "muscle",
    "tris": 1498,
    "zAnatomyObject": "Piriformis muscle.l",
@@ -4401,7 +5255,8 @@
   {
    "region": "spine_pain",
    "id": "piriformis_fascia_r",
-   "name": "Piriformis fascia",
+   "masterId": "piriformis_fascia_r",
+   "name": "Piriformis fascia (R)",
    "category": "fascia",
    "tris": 2290,
    "zAnatomyObject": "Piriformis fascia.r",
@@ -4411,7 +5266,8 @@
   {
    "region": "spine_pain",
    "id": "piriformis_fascia_l",
-   "name": "Piriformis fascia",
+   "masterId": "piriformis_fascia_l",
+   "name": "Piriformis fascia (L)",
    "category": "fascia",
    "tris": 2324,
    "zAnatomyObject": "Piriformis fascia.l",
@@ -4421,7 +5277,8 @@
   {
    "region": "spine_pain",
    "id": "tlf_post_r",
-   "name": "Thoracolumbar fascia (posterior)",
+   "masterId": "tlf_post_r",
+   "name": "Thoracolumbar fascia (posterior R)",
    "category": "fascia",
    "tris": 740,
    "zAnatomyObject": "Posterior layer of thoracolumbar fascia.r",
@@ -4431,7 +5288,8 @@
   {
    "region": "spine_pain",
    "id": "tlf_post_l",
-   "name": "Thoracolumbar fascia (posterior)",
+   "masterId": "tlf_post_l",
+   "name": "Thoracolumbar fascia (posterior L)",
    "category": "fascia",
    "tris": 740,
    "zAnatomyObject": "Posterior layer of thoracolumbar fascia.l",
@@ -4441,7 +5299,8 @@
   {
    "region": "spine_pain",
    "id": "tlf_mid_r",
-   "name": "Thoracolumbar fascia (middle)",
+   "masterId": "tlf_mid_r",
+   "name": "Thoracolumbar fascia (middle R)",
    "category": "fascia",
    "tris": 392,
    "zAnatomyObject": "Middle layer of thoracolumbar fascia.r",
@@ -4451,7 +5310,8 @@
   {
    "region": "spine_pain",
    "id": "tlf_mid_l",
-   "name": "Thoracolumbar fascia (middle)",
+   "masterId": "tlf_mid_l",
+   "name": "Thoracolumbar fascia (middle L)",
    "category": "fascia",
    "tris": 392,
    "zAnatomyObject": "Middle layer of thoracolumbar fascia.l",
@@ -4461,9 +5321,10 @@
   {
    "region": "spine_pain",
    "id": "sciatic_n",
+   "masterId": "sciatic_n",
    "name": "Sciatic nerve",
    "category": "nerve",
-   "tris": 1680,
+   "tris": 1676,
    "zAnatomyObject": "Sciatic nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4471,6 +5332,7 @@
   {
    "region": "spine_pain",
    "id": "spinal_drg_r",
+   "masterId": "spinal_drg_r",
    "name": "Dorsal root ganglia (R)",
    "category": "nerve",
    "tris": 240,
@@ -4481,6 +5343,7 @@
   {
    "region": "spine_pain",
    "id": "spinal_drg_l",
+   "masterId": "spinal_drg_l",
    "name": "Dorsal root ganglia (L)",
    "category": "nerve",
    "tris": 240,
@@ -4491,9 +5354,10 @@
   {
    "region": "spine_pain",
    "id": "symp_trunk",
+   "masterId": "symp_trunk",
    "name": "Lumbar sympathetic trunk",
    "category": "nerve",
-   "tris": 1584,
+   "tris": 1576,
    "zAnatomyObject": "Sympathetic trunk.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4501,6 +5365,7 @@
   {
    "region": "spine_pain",
    "id": "symp_ganglia",
+   "masterId": "symp_ganglia",
    "name": "Lumbar sympathetic ganglia",
    "category": "nerve",
    "tris": 1200,
@@ -4511,9 +5376,10 @@
   {
    "region": "spine_pain",
    "id": "femoral_n",
+   "masterId": "femoral_n",
    "name": "Femoral nerve",
    "category": "nerve",
-   "tris": 1656,
+   "tris": 1660,
    "zAnatomyObject": "Femoral nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4521,9 +5387,10 @@
   {
    "region": "spine_pain",
    "id": "obturator_n",
+   "masterId": "obturator_n",
    "name": "Obturator nerve",
    "category": "nerve",
-   "tris": 1584,
+   "tris": 1552,
    "zAnatomyObject": "Obturator nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4531,9 +5398,10 @@
   {
    "region": "spine_pain",
    "id": "lfcn",
+   "masterId": "lfcn",
    "name": "Lateral femoral cutaneous nerve",
    "category": "nerve",
-   "tris": 858,
+   "tris": 1296,
    "zAnatomyObject": "Lateral femoral cutaneous nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4541,9 +5409,10 @@
   {
    "region": "spine_pain",
    "id": "genitofemoral_n",
+   "masterId": "genitofemoral_n",
    "name": "Genitofemoral nerve",
    "category": "nerve",
-   "tris": 1198,
+   "tris": 1196,
    "zAnatomyObject": "Genitofemoral nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4551,9 +5420,10 @@
   {
    "region": "spine_pain",
    "id": "iliohypogastric_n",
+   "masterId": "iliohypogastric_n",
    "name": "Iliohypogastric nerve",
    "category": "nerve",
-   "tris": 1296,
+   "tris": 1300,
    "zAnatomyObject": "Iliohypogastric nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4561,9 +5431,10 @@
   {
    "region": "spine_pain",
    "id": "ilioinguinal_n",
+   "masterId": "ilioinguinal_n",
    "name": "Ilioinguinal nerve",
    "category": "nerve",
-   "tris": 1198,
+   "tris": 1200,
    "zAnatomyObject": "Ilio-inguinal nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4571,9 +5442,10 @@
   {
    "region": "spine_pain",
    "id": "pudendal_n",
+   "masterId": "pudendal_n",
    "name": "Pudendal nerve",
    "category": "nerve",
-   "tris": 1300,
+   "tris": 1298,
    "zAnatomyObject": "Pudendal nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4581,19 +5453,43 @@
   {
    "region": "spine_pain",
    "id": "post_fem_cut_n",
+   "masterId": "pfcn",
    "name": "Posterior femoral cutaneous nerve",
    "category": "nerve",
-   "tris": 1300,
+   "tris": 1296,
    "zAnatomyObject": "Posterior femoral cutaneous nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
   },
   {
    "region": "spine_pain",
+   "id": "pfcn_ant_root",
+   "masterId": "pfcn_ant_root",
+   "name": "PFCN anterior root",
+   "category": "nerve",
+   "tris": 1000,
+   "zAnatomyObject": "Anterior root of posterior femoral cutaneous nerve.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "spine_pain",
+   "id": "pfcn_post_root",
+   "masterId": "pfcn_post_root",
+   "name": "PFCN posterior root",
+   "category": "nerve",
+   "tris": 994,
+   "zAnatomyObject": "Posterior root of posterior femoral cutaneous nerve.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "spine_pain",
    "id": "n_piriformis",
+   "masterId": "n_piriformis",
    "name": "Nerve to piriformis",
    "category": "nerve",
-   "tris": 1088,
+   "tris": 1092,
    "zAnatomyObject": "Nerve to piriformis muscle.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4601,9 +5497,10 @@
   {
    "region": "spine_pain",
    "id": "nqf",
+   "masterId": "nqf",
    "name": "Nerve to quadratus femoris",
    "category": "nerve",
-   "tris": 1198,
+   "tris": 948,
    "zAnatomyObject": "Nerve to quadratus femoris muscle.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4611,9 +5508,10 @@
   {
    "region": "spine_pain",
    "id": "sup_gluteal_a",
+   "masterId": "sup_gluteal_a",
    "name": "Superior gluteal artery",
    "category": "artery",
-   "tris": 1200,
+   "tris": 1188,
    "zAnatomyObject": "Superior gluteal artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4621,6 +5519,7 @@
   {
    "region": "spine_pain",
    "id": "inf_gluteal_a",
+   "masterId": "inf_gluteal_a",
    "name": "Inferior gluteal artery",
    "category": "artery",
    "tris": 1200,
@@ -4631,6 +5530,7 @@
   {
    "region": "spine_pain",
    "id": "sup_gluteal_n",
+   "masterId": "sup_gluteal_n",
    "name": "Superior gluteal nerve",
    "category": "nerve",
    "tris": 1200,
@@ -4641,16 +5541,84 @@
   {
    "region": "spine_pain",
    "id": "median_sacral_a",
+   "masterId": "median_sacral_a",
    "name": "Median sacral artery",
    "category": "artery",
-   "tris": 998,
+   "tris": 1000,
    "zAnatomyObject": "Median sacral artery",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
   },
   {
    "region": "spine_pain",
+   "id": "lumbar_a",
+   "masterId": "lumbar_a",
+   "name": "Lumbar arteries",
+   "category": "artery",
+   "tris": 1728,
+   "zAnatomyObject": "Lumbar arteries.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "spine_pain",
+   "id": "lumbar_v",
+   "masterId": "lumbar_v",
+   "name": "Lumbar veins",
+   "category": "vein",
+   "tris": 1492,
+   "zAnatomyObject": "Lumbar veins.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "spine_pain",
+   "id": "asc_lumbar_v",
+   "masterId": "asc_lumbar_v",
+   "name": "Ascending lumbar vein (R)",
+   "category": "vein",
+   "tris": 1300,
+   "zAnatomyObject": "Right ascending lumbar vein",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "spine_pain",
+   "id": "lat_sacral_v",
+   "masterId": "lat_sacral_v",
+   "name": "Lateral sacral veins",
+   "category": "vein",
+   "tris": 1100,
+   "zAnatomyObject": "Lateral sacral veins.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "spine_pain",
+   "id": "iliolumbar_lumbar_a",
+   "masterId": "iliolumbar_lumbar_a",
+   "name": "Iliolumbar a. (lumbar br.)",
+   "category": "artery",
+   "tris": 1186,
+   "zAnatomyObject": "Lumbar branch of iliolumbar artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "spine_pain",
+   "id": "iliolumbar_spinal_a",
+   "masterId": "iliolumbar_spinal_a",
+   "name": "Iliolumbar a. (spinal br.)",
+   "category": "artery",
+   "tris": 528,
+   "zAnatomyObject": "Spinal branch of iliolumbar artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "spine_pain",
    "id": "skin",
+   "masterId": "skin_spine_pain",
    "name": "Skin",
    "category": "skin",
    "tris": 3899,
@@ -4661,6 +5629,7 @@
   {
    "region": "spine_pain",
    "id": "thecal_sac",
+   "masterId": "thecal_sac",
    "name": "Thecal sac (CSF)",
    "category": "capsule",
    "tris": 1120,
@@ -4671,6 +5640,7 @@
   {
    "region": "spine_pain",
    "id": "spinal_dura",
+   "masterId": "spinal_dura",
    "name": "Spinal dura mater",
    "category": "fascia",
    "tris": 2688,
@@ -4681,6 +5651,7 @@
   {
    "region": "spine_pain",
    "id": "sacrococcygeal_lig",
+   "masterId": "sacrococcygeal_lig",
    "name": "Sacrococcygeal ligament",
    "category": "ligament",
    "tris": 1540,
@@ -4691,6 +5662,7 @@
   {
    "region": "spine_pain",
    "id": "l4_medial_branch",
+   "masterId": "l4_medial_branch",
    "name": "L4 medial branch",
    "category": "nerve",
    "tris": 140,
@@ -4701,6 +5673,7 @@
   {
    "region": "spine_pain",
    "id": "l5_dorsal_ramus",
+   "masterId": "l5_dorsal_ramus",
    "name": "L5 dorsal ramus",
    "category": "nerve",
    "tris": 140,
@@ -4710,7 +5683,19 @@
   },
   {
    "region": "spine_pain",
+   "id": "l1_medial_branch",
+   "masterId": "l1_medial_branch",
+   "name": "L1 medial branch",
+   "category": "articular_nerve",
+   "tris": 120,
+   "zAnatomyObject": null,
+   "provenanceClass": "reconstructed_from_references",
+   "validationStatus": "reconstructed_from_references"
+  },
+  {
+   "region": "spine_pain",
    "id": "l2_medial_branch",
+   "masterId": "l2_medial_branch",
    "name": "L2 medial branch",
    "category": "articular_nerve",
    "tris": 120,
@@ -4721,6 +5706,7 @@
   {
    "region": "spine_pain",
    "id": "l3_medial_branch",
+   "masterId": "l3_medial_branch",
    "name": "L3 medial branch",
    "category": "articular_nerve",
    "tris": 120,
@@ -4731,6 +5717,7 @@
   {
    "region": "spine_pain",
    "id": "s1_s3_lat_branches",
+   "masterId": "s1_s3_lat_branches",
    "name": "S1-S3 lateral sacral branches",
    "category": "articular_nerve",
    "tris": 288,
@@ -4739,8 +5726,20 @@
    "validationStatus": "reconstructed_from_references"
   },
   {
+   "region": "spine_pain",
+   "id": "intermuscular_septum_lumbar_r",
+   "masterId": "intermuscular_septum_lumbar_r",
+   "name": "Lumbar intermuscular septum (R)",
+   "category": "fascia",
+   "tris": 484,
+   "zAnatomyObject": null,
+   "provenanceClass": "procedural_sheet",
+   "validationStatus": "procedural_sheet"
+  },
+  {
    "region": "hip",
    "id": "hip_bone",
+   "masterId": "hip_bone",
    "name": "Hip bone (ilium, ischium, pubis)",
    "category": "bone",
    "tris": 3858,
@@ -4751,6 +5750,7 @@
   {
    "region": "hip",
    "id": "femur",
+   "masterId": "femur",
    "name": "Femur",
    "category": "bone",
    "tris": 5444,
@@ -4761,6 +5761,7 @@
   {
    "region": "hip",
    "id": "sacrum",
+   "masterId": "sacrum",
    "name": "Sacrum",
    "category": "bone",
    "tris": 6994,
@@ -4771,6 +5772,7 @@
   {
    "region": "hip",
    "id": "coccyx",
+   "masterId": "coccyx",
    "name": "Coccyx",
    "category": "bone",
    "tris": 6596,
@@ -4781,6 +5783,7 @@
   {
    "region": "hip",
    "id": "l4",
+   "masterId": "l4",
    "name": "L4 vertebra",
    "category": "bone",
    "tris": 6994,
@@ -4791,6 +5794,7 @@
   {
    "region": "hip",
    "id": "l5",
+   "masterId": "l5",
    "name": "L5 vertebra",
    "category": "bone",
    "tris": 6994,
@@ -4801,6 +5805,7 @@
   {
    "region": "hip",
    "id": "disc_l45",
+   "masterId": "disc_l45",
    "name": "L4\u2013L5 disc",
    "category": "cartilage",
    "tris": 2594,
@@ -4811,6 +5816,7 @@
   {
    "region": "hip",
    "id": "disc_l5s1",
+   "masterId": "disc_l5s1",
    "name": "L5\u2013S1 disc",
    "category": "cartilage",
    "tris": 2634,
@@ -4821,6 +5827,7 @@
   {
    "region": "hip",
    "id": "interpubic_disc",
+   "masterId": "interpubic_disc",
    "name": "Interpubic disc",
    "category": "cartilage",
    "tris": 1664,
@@ -4831,6 +5838,7 @@
   {
    "region": "hip",
    "id": "labrum",
+   "masterId": "labrum",
    "name": "Acetabular labrum",
    "category": "labrum",
    "tris": 2816,
@@ -4841,9 +5849,10 @@
   {
    "region": "hip",
    "id": "triradiate",
+   "masterId": "triradiate",
    "name": "Triradiate cartilage",
    "category": "cartilage",
-   "tris": 2594,
+   "tris": 2598,
    "zAnatomyObject": "Triradiate cartilage.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4851,6 +5860,7 @@
   {
    "region": "hip",
    "id": "capsule",
+   "masterId": "capsule",
    "name": "Hip joint capsule",
    "category": "capsule",
    "tris": 2728,
@@ -4861,6 +5871,7 @@
   {
    "region": "hip",
    "id": "iflig_t",
+   "masterId": "iflig_t",
    "name": "Iliofemoral ligament (transverse part)",
    "category": "ligament",
    "tris": 2400,
@@ -4871,6 +5882,7 @@
   {
    "region": "hip",
    "id": "iflig_d",
+   "masterId": "iflig_d",
    "name": "Iliofemoral ligament (descending part)",
    "category": "ligament",
    "tris": 2432,
@@ -4881,6 +5893,7 @@
   {
    "region": "hip",
    "id": "pflig",
+   "masterId": "pflig",
    "name": "Pubofemoral ligament",
    "category": "ligament",
    "tris": 2400,
@@ -4891,6 +5904,7 @@
   {
    "region": "hip",
    "id": "isflig",
+   "masterId": "isflig",
    "name": "Ischiofemoral ligament",
    "category": "ligament",
    "tris": 2688,
@@ -4901,6 +5915,7 @@
   {
    "region": "hip",
    "id": "zona",
+   "masterId": "zona",
    "name": "Zona orbicularis",
    "category": "ligament",
    "tris": 2398,
@@ -4911,6 +5926,7 @@
   {
    "region": "hip",
    "id": "tal",
+   "masterId": "tal",
    "name": "Transverse acetabular ligament",
    "category": "ligament",
    "tris": 2398,
@@ -4921,6 +5937,7 @@
   {
    "region": "hip",
    "id": "lig_teres",
+   "masterId": "lig_teres",
    "name": "Ligament of head of femur",
    "category": "ligament",
    "tris": 2032,
@@ -4931,9 +5948,10 @@
   {
    "region": "hip",
    "id": "frenula",
+   "masterId": "frenula",
    "name": "Frenula capsulae (retinacula)",
    "category": "ligament",
-   "tris": 5980,
+   "tris": 2398,
    "zAnatomyObject": "Frenula capsulae.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -4941,6 +5959,7 @@
   {
    "region": "hip",
    "id": "inguinal_lig",
+   "masterId": "inguinal_lig",
    "name": "Inguinal ligament",
    "category": "ligament",
    "tris": 2398,
@@ -4951,6 +5970,7 @@
   {
    "region": "hip",
    "id": "obt_membrane",
+   "masterId": "obt_membrane",
    "name": "Obturator membrane",
    "category": "ligament",
    "tris": 2398,
@@ -4961,6 +5981,7 @@
   {
    "region": "hip",
    "id": "sacrotuberous",
+   "masterId": "sacrotuberous_lig_r",
    "name": "Sacrotuberous ligament",
    "category": "ligament",
    "tris": 2624,
@@ -4971,6 +5992,7 @@
   {
    "region": "hip",
    "id": "sacrospinous",
+   "masterId": "sacrospinous_lig_r",
    "name": "Sacrospinous ligament",
    "category": "ligament",
    "tris": 1120,
@@ -4981,6 +6003,7 @@
   {
    "region": "hip",
    "id": "asil",
+   "masterId": "ant_si_lig_r",
    "name": "Anterior sacro-iliac ligament",
    "category": "ligament",
    "tris": 2016,
@@ -4991,6 +6014,7 @@
   {
    "region": "hip",
    "id": "psil",
+   "masterId": "post_si_lig_r",
    "name": "Posterior sacro-iliac ligament",
    "category": "ligament",
    "tris": 2394,
@@ -5001,6 +6025,7 @@
   {
    "region": "hip",
    "id": "iliolumbar_lig",
+   "masterId": "iliolumbar_lig_r",
    "name": "Iliolumbar ligament",
    "category": "ligament",
    "tris": 448,
@@ -5011,6 +6036,7 @@
   {
    "region": "hip",
    "id": "iliopect_bursa",
+   "masterId": "iliopect_bursa",
    "name": "Iliopectineal (iliopsoas) bursa",
    "category": "bursa",
    "tris": 1600,
@@ -5021,6 +6047,7 @@
   {
    "region": "hip",
    "id": "iliacus_bursa",
+   "masterId": "iliacus_bursa",
    "name": "Subtendinous bursa of iliacus",
    "category": "bursa",
    "tris": 1472,
@@ -5031,6 +6058,7 @@
   {
    "region": "hip",
    "id": "troch_bursa_gmax",
+   "masterId": "troch_bursa_gmax",
    "name": "Trochanteric bursa (gluteus maximus)",
    "category": "bursa",
    "tris": 1600,
@@ -5041,6 +6069,7 @@
   {
    "region": "hip",
    "id": "troch_bursa_gmed",
+   "masterId": "troch_bursa_gmed",
    "name": "Trochanteric bursa (gluteus medius)",
    "category": "bursa",
    "tris": 1600,
@@ -5051,6 +6080,7 @@
   {
    "region": "hip",
    "id": "troch_bursa_gmin",
+   "masterId": "troch_bursa_gmin",
    "name": "Trochanteric bursa (gluteus minimus)",
    "category": "bursa",
    "tris": 1600,
@@ -5061,6 +6091,7 @@
   {
    "region": "hip",
    "id": "subcut_troch_bursa",
+   "masterId": "subcut_troch_bursa",
    "name": "Subcutaneous trochanteric bursa",
    "category": "bursa",
    "tris": 1600,
@@ -5071,6 +6102,7 @@
   {
    "region": "hip",
    "id": "oi_sciatic_bursa",
+   "masterId": "oi_sciatic_bursa",
    "name": "Sciatic bursa of obturator internus",
    "category": "bursa",
    "tris": 1600,
@@ -5081,6 +6113,7 @@
   {
    "region": "hip",
    "id": "oi_subtend_bursa",
+   "masterId": "oi_subtend_bursa",
    "name": "Subtendinous bursa of obturator internus",
    "category": "bursa",
    "tris": 1598,
@@ -5091,6 +6124,7 @@
   {
    "region": "hip",
    "id": "piriformis_bursa",
+   "masterId": "piriformis_bursa",
    "name": "Bursa of piriformis",
    "category": "bursa",
    "tris": 1598,
@@ -5101,6 +6135,7 @@
   {
    "region": "hip",
    "id": "glut_im_bursae",
+   "masterId": "glut_im_bursae",
    "name": "Intermuscular gluteal bursae",
    "category": "bursa",
    "tris": 1600,
@@ -5111,6 +6146,7 @@
   {
    "region": "hip",
    "id": "gmax_sciatic_bursa",
+   "masterId": "gmax_sciatic_bursa",
    "name": "Sciatic bursa of gluteus maximus",
    "category": "bursa",
    "tris": 1598,
@@ -5121,6 +6157,7 @@
   {
    "region": "hip",
    "id": "fascia_iliaca",
+   "masterId": "fascia_iliaca",
    "name": "Fascia iliaca",
    "category": "fascia",
    "tris": 2800,
@@ -5131,6 +6168,7 @@
   {
    "region": "hip",
    "id": "iliopect_arch",
+   "masterId": "iliopect_arch",
    "name": "Iliopectineal arch",
    "category": "fascia",
    "tris": 1120,
@@ -5141,9 +6179,10 @@
   {
    "region": "hip",
    "id": "fascia_lata",
+   "masterId": "fascia_lata",
    "name": "Fascia lata",
    "category": "fascia",
-   "tris": 2356,
+   "tris": 3112,
    "zAnatomyObject": "Fascia lata.r",
    "provenanceClass": "procedural_sheet",
    "validationStatus": "procedural_sheet"
@@ -5151,6 +6190,7 @@
   {
    "region": "hip",
    "id": "it_tract",
+   "masterId": "it_tract",
    "name": "Iliotibial tract",
    "category": "fascia",
    "tris": 2988,
@@ -5161,6 +6201,7 @@
   {
    "region": "hip",
    "id": "piriformis_fascia",
+   "masterId": "piriformis_fascia_r",
    "name": "Piriformis fascia",
    "category": "fascia",
    "tris": 3060,
@@ -5171,6 +6212,7 @@
   {
    "region": "hip",
    "id": "transversalis",
+   "masterId": "transversalis_fascia",
    "name": "Transversalis fascia",
    "category": "fascia",
    "tris": 3386,
@@ -5181,6 +6223,7 @@
   {
    "region": "hip",
    "id": "investing_abd",
+   "masterId": "investing_abd",
    "name": "Investing abdominal fascia",
    "category": "fascia",
    "tris": 3400,
@@ -5191,6 +6234,7 @@
   {
    "region": "hip",
    "id": "lat_im_septum",
+   "masterId": "lat_im_septum",
    "name": "Lateral intermuscular septum",
    "category": "fascia",
    "tris": 1980,
@@ -5201,6 +6245,7 @@
   {
    "region": "hip",
    "id": "med_im_septum",
+   "masterId": "med_im_septum",
    "name": "Medial intermuscular septum",
    "category": "fascia",
    "tris": 3076,
@@ -5211,9 +6256,10 @@
   {
    "region": "hip",
    "id": "psoas",
+   "masterId": "psoas_major_r",
    "name": "Psoas major",
    "category": "muscle",
-   "tris": 4178,
+   "tris": 3408,
    "zAnatomyObject": "Psoas major.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -5221,9 +6267,10 @@
   {
    "region": "hip",
    "id": "iliacus",
+   "masterId": "iliacus",
    "name": "Iliacus",
    "category": "muscle",
-   "tris": 3042,
+   "tris": 4156,
    "zAnatomyObject": "Iliacus muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -5231,6 +6278,7 @@
   {
    "region": "hip",
    "id": "ql",
+   "masterId": "quadratus_lumborum_r",
    "name": "Quadratus lumborum",
    "category": "muscle",
    "tris": 4196,
@@ -5241,6 +6289,7 @@
   {
    "region": "hip",
    "id": "rectus_abd",
+   "masterId": "rectus_abd",
    "name": "Rectus abdominis",
    "category": "muscle",
    "tris": 4180,
@@ -5251,6 +6300,7 @@
   {
    "region": "hip",
    "id": "pyramidalis",
+   "masterId": "pyramidalis",
    "name": "Pyramidalis",
    "category": "muscle",
    "tris": 4194,
@@ -5261,6 +6311,7 @@
   {
    "region": "hip",
    "id": "sartorius",
+   "masterId": "sartorius",
    "name": "Sartorius",
    "category": "muscle",
    "tris": 4200,
@@ -5271,6 +6322,7 @@
   {
    "region": "hip",
    "id": "tfl",
+   "masterId": "tfl",
    "name": "Tensor fasciae latae",
    "category": "muscle",
    "tris": 4196,
@@ -5281,6 +6333,7 @@
   {
    "region": "hip",
    "id": "rectus_fem",
+   "masterId": "rectus_femoris",
    "name": "Rectus femoris",
    "category": "muscle",
    "tris": 1560,
@@ -5291,6 +6344,7 @@
   {
    "region": "hip",
    "id": "vastus_lat",
+   "masterId": "vastus_lateralis",
    "name": "Vastus lateralis",
    "category": "muscle",
    "tris": 4268,
@@ -5301,6 +6355,7 @@
   {
    "region": "hip",
    "id": "vastus_int",
+   "masterId": "vastus_intermedius",
    "name": "Vastus intermedius",
    "category": "muscle",
    "tris": 4196,
@@ -5311,6 +6366,7 @@
   {
    "region": "hip",
    "id": "vastus_med",
+   "masterId": "vastus_medialis",
    "name": "Vastus medialis",
    "category": "muscle",
    "tris": 4530,
@@ -5321,9 +6377,10 @@
   {
    "region": "hip",
    "id": "pectineus",
+   "masterId": "pectineus",
    "name": "Pectineus",
    "category": "muscle",
-   "tris": 4198,
+   "tris": 4200,
    "zAnatomyObject": "Pectineus muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -5331,6 +6388,7 @@
   {
    "region": "hip",
    "id": "add_longus",
+   "masterId": "adductor_longus",
    "name": "Adductor longus",
    "category": "muscle",
    "tris": 4198,
@@ -5341,6 +6399,7 @@
   {
    "region": "hip",
    "id": "add_brevis",
+   "masterId": "add_brevis",
    "name": "Adductor brevis",
    "category": "muscle",
    "tris": 4196,
@@ -5351,6 +6410,7 @@
   {
    "region": "hip",
    "id": "add_magnus",
+   "masterId": "adductor_magnus",
    "name": "Adductor magnus",
    "category": "muscle",
    "tris": 2284,
@@ -5361,6 +6421,7 @@
   {
    "region": "hip",
    "id": "add_minimus",
+   "masterId": "add_minimus",
    "name": "Adductor minimus",
    "category": "muscle",
    "tris": 4198,
@@ -5371,6 +6432,7 @@
   {
    "region": "hip",
    "id": "gracilis",
+   "masterId": "gracilis",
    "name": "Gracilis",
    "category": "muscle",
    "tris": 4198,
@@ -5381,6 +6443,7 @@
   {
    "region": "hip",
    "id": "obt_ext",
+   "masterId": "obt_ext",
    "name": "Obturator externus",
    "category": "muscle",
    "tris": 4200,
@@ -5391,6 +6454,7 @@
   {
    "region": "hip",
    "id": "obt_int",
+   "masterId": "obt_int",
    "name": "Obturator internus",
    "category": "muscle",
    "tris": 4194,
@@ -5401,6 +6465,7 @@
   {
    "region": "hip",
    "id": "glut_max",
+   "masterId": "gluteus_maximus_r",
    "name": "Gluteus maximus",
    "category": "muscle",
    "tris": 2534,
@@ -5411,6 +6476,7 @@
   {
    "region": "hip",
    "id": "glut_med",
+   "masterId": "gluteus_medius_r",
    "name": "Gluteus medius",
    "category": "muscle",
    "tris": 1890,
@@ -5421,6 +6487,7 @@
   {
    "region": "hip",
    "id": "glut_min",
+   "masterId": "glut_min",
    "name": "Gluteus minimus",
    "category": "muscle",
    "tris": 1830,
@@ -5431,9 +6498,10 @@
   {
    "region": "hip",
    "id": "piriformis",
+   "masterId": "piriformis_r",
    "name": "Piriformis",
    "category": "muscle",
-   "tris": 4492,
+   "tris": 4494,
    "zAnatomyObject": "Piriformis muscle.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5441,6 +6509,7 @@
   {
    "region": "hip",
    "id": "gem_sup",
+   "masterId": "gem_sup",
    "name": "Superior gemellus",
    "category": "muscle",
    "tris": 2424,
@@ -5451,6 +6520,7 @@
   {
    "region": "hip",
    "id": "gem_inf",
+   "masterId": "gem_inf",
    "name": "Inferior gemellus",
    "category": "muscle",
    "tris": 4200,
@@ -5461,6 +6531,7 @@
   {
    "region": "hip",
    "id": "qf",
+   "masterId": "qf",
    "name": "Quadratus femoris",
    "category": "muscle",
    "tris": 4192,
@@ -5471,6 +6542,7 @@
   {
    "region": "hip",
    "id": "biceps_lh",
+   "masterId": "biceps_femoris_lh",
    "name": "Biceps femoris (long head)",
    "category": "muscle",
    "tris": 4428,
@@ -5481,6 +6553,7 @@
   {
    "region": "hip",
    "id": "semitend",
+   "masterId": "semitendinosus",
    "name": "Semitendinosus",
    "category": "muscle",
    "tris": 4194,
@@ -5491,6 +6564,7 @@
   {
    "region": "hip",
    "id": "semimem",
+   "masterId": "semimembranosus",
    "name": "Semimembranosus",
    "category": "muscle",
    "tris": 4188,
@@ -5501,6 +6575,7 @@
   {
    "region": "hip",
    "id": "coccygeus",
+   "masterId": "coccygeus",
    "name": "Coccygeus",
    "category": "muscle",
    "tris": 4198,
@@ -5511,6 +6586,7 @@
   {
    "region": "hip",
    "id": "iliococcygeus",
+   "masterId": "iliococcygeus",
    "name": "Iliococcygeus",
    "category": "muscle",
    "tris": 4198,
@@ -5521,6 +6597,7 @@
   {
    "region": "hip",
    "id": "pubococcygeus",
+   "masterId": "pubococcygeus",
    "name": "Pubococcygeus",
    "category": "muscle",
    "tris": 4194,
@@ -5531,6 +6608,7 @@
   {
    "region": "hip",
    "id": "ext_oblique",
+   "masterId": "ext_oblique",
    "name": "External oblique",
    "category": "muscle",
    "tris": 4188,
@@ -5541,6 +6619,7 @@
   {
    "region": "hip",
    "id": "int_oblique",
+   "masterId": "int_oblique",
    "name": "Internal oblique",
    "category": "muscle",
    "tris": 1808,
@@ -5551,6 +6630,7 @@
   {
    "region": "hip",
    "id": "transversus",
+   "masterId": "transversus_abd",
    "name": "Transversus abdominis",
    "category": "muscle",
    "tris": 4190,
@@ -5561,6 +6641,7 @@
   {
    "region": "hip",
    "id": "cia",
+   "masterId": "cia",
    "name": "Common iliac artery",
    "category": "artery",
    "tris": 1032,
@@ -5571,6 +6652,7 @@
   {
    "region": "hip",
    "id": "eia",
+   "masterId": "eia",
    "name": "External iliac artery",
    "category": "artery",
    "tris": 1536,
@@ -5581,6 +6663,7 @@
   {
    "region": "hip",
    "id": "iia",
+   "masterId": "iia",
    "name": "Internal iliac artery",
    "category": "artery",
    "tris": 1032,
@@ -5591,9 +6674,10 @@
   {
    "region": "hip",
    "id": "fa",
+   "masterId": "femoral_a",
    "name": "Femoral artery",
    "category": "artery",
-   "tris": 2196,
+   "tris": 2188,
    "zAnatomyObject": "Femoral artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5601,9 +6685,10 @@
   {
    "region": "hip",
    "id": "dfa",
+   "masterId": "deep_femoral_a",
    "name": "Deep femoral artery",
    "category": "artery",
-   "tris": 2390,
+   "tris": 2386,
    "zAnatomyObject": "Deep femoral artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5611,9 +6696,10 @@
   {
    "region": "hip",
    "id": "lcfa",
+   "masterId": "lcfa",
    "name": "Lateral circumflex femoral artery",
    "category": "artery",
-   "tris": 2196,
+   "tris": 2198,
    "zAnatomyObject": "Lateral circumflex femoral artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5621,6 +6707,7 @@
   {
    "region": "hip",
    "id": "lcfa_desc",
+   "masterId": "lcfa_desc",
    "name": "LCFA descending branch",
    "category": "artery",
    "tris": 1704,
@@ -5631,6 +6718,7 @@
   {
    "region": "hip",
    "id": "mcfa",
+   "masterId": "mcfa",
    "name": "Medial circumflex femoral artery",
    "category": "artery",
    "tris": 2200,
@@ -5641,6 +6729,7 @@
   {
    "region": "hip",
    "id": "obt_a",
+   "masterId": "obt_a",
    "name": "Obturator artery",
    "category": "artery",
    "tris": 2200,
@@ -5651,9 +6740,10 @@
   {
    "region": "hip",
    "id": "sga",
+   "masterId": "sup_gluteal_a",
    "name": "Superior gluteal artery",
    "category": "artery",
-   "tris": 1932,
+   "tris": 1184,
    "zAnatomyObject": "Superior gluteal artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5661,6 +6751,7 @@
   {
    "region": "hip",
    "id": "iga",
+   "masterId": "inf_gluteal_a",
    "name": "Inferior gluteal artery",
    "category": "artery",
    "tris": 2196,
@@ -5671,6 +6762,7 @@
   {
    "region": "hip",
    "id": "ipa",
+   "masterId": "ipa",
    "name": "Internal pudendal artery",
    "category": "artery",
    "tris": 2196,
@@ -5681,6 +6773,7 @@
   {
    "region": "hip",
    "id": "iea",
+   "masterId": "inf_epigastric_a",
    "name": "Inferior epigastric artery",
    "category": "artery",
    "tris": 2200,
@@ -5691,9 +6784,10 @@
   {
    "region": "hip",
    "id": "sea",
+   "masterId": "sea",
    "name": "Superficial epigastric artery",
    "category": "artery",
-   "tris": 2200,
+   "tris": 2198,
    "zAnatomyObject": "Superficial epigastric artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5701,9 +6795,10 @@
   {
    "region": "hip",
    "id": "sepa",
+   "masterId": "sepa",
    "name": "Superficial external pudendal artery",
    "category": "artery",
-   "tris": 2200,
+   "tris": 2198,
    "zAnatomyObject": "Superficial external pudendal artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5711,6 +6806,7 @@
   {
    "region": "hip",
    "id": "depa",
+   "masterId": "depa",
    "name": "Deep external pudendal artery",
    "category": "artery",
    "tris": 2040,
@@ -5721,6 +6817,7 @@
   {
    "region": "hip",
    "id": "ila",
+   "masterId": "ila",
    "name": "Iliolumbar artery",
    "category": "artery",
    "tris": 1032,
@@ -5731,6 +6828,7 @@
   {
    "region": "hip",
    "id": "ila_iliac",
+   "masterId": "ila_iliac",
    "name": "Iliac branch of iliolumbar artery",
    "category": "artery",
    "tris": 2200,
@@ -5741,6 +6839,7 @@
   {
    "region": "hip",
    "id": "perf_a",
+   "masterId": "perf_a",
    "name": "Perforating arteries",
    "category": "artery",
    "tris": 2200,
@@ -5750,7 +6849,30 @@
   },
   {
    "region": "hip",
+   "id": "iia_ant",
+   "masterId": "iia_ant",
+   "name": "Internal iliac a. (ant. div.)",
+   "category": "artery",
+   "tris": 2160,
+   "zAnatomyObject": "Anterior division of internal iliac artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "hip",
+   "id": "iia_post",
+   "masterId": "iia_post",
+   "name": "Internal iliac a. (post. div.)",
+   "category": "artery",
+   "tris": 1148,
+   "zAnatomyObject": "Posterior division of internal iliac artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "hip",
    "id": "civ",
+   "masterId": "civ",
    "name": "Common iliac vein",
    "category": "vein",
    "tris": 528,
@@ -5761,6 +6883,7 @@
   {
    "region": "hip",
    "id": "eiv",
+   "masterId": "eiv",
    "name": "External iliac vein",
    "category": "vein",
    "tris": 1032,
@@ -5771,6 +6894,7 @@
   {
    "region": "hip",
    "id": "iiv",
+   "masterId": "iiv",
    "name": "Internal iliac vein",
    "category": "vein",
    "tris": 1032,
@@ -5781,9 +6905,10 @@
   {
    "region": "hip",
    "id": "fv",
+   "masterId": "femoral_v",
    "name": "Femoral vein",
    "category": "vein",
-   "tris": 2194,
+   "tris": 2200,
    "zAnatomyObject": "Femoral vein.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5791,9 +6916,10 @@
   {
    "region": "hip",
    "id": "dfv",
+   "masterId": "dfv",
    "name": "Deep femoral vein",
    "category": "vein",
-   "tris": 2196,
+   "tris": 2198,
    "zAnatomyObject": "Deep femoral vein.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5801,6 +6927,7 @@
   {
    "region": "hip",
    "id": "gsv",
+   "masterId": "gsv",
    "name": "Great saphenous vein",
    "category": "vein",
    "tris": 2200,
@@ -5811,6 +6938,7 @@
   {
    "region": "hip",
    "id": "lcfv",
+   "masterId": "lcfv",
    "name": "Lateral circumflex femoral veins",
    "category": "vein",
    "tris": 2200,
@@ -5821,9 +6949,10 @@
   {
    "region": "hip",
    "id": "mcfv",
+   "masterId": "mcfv",
    "name": "Medial circumflex femoral veins",
    "category": "vein",
-   "tris": 2200,
+   "tris": 2198,
    "zAnatomyObject": "Medial circumflex femoral veins.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5831,9 +6960,10 @@
   {
    "region": "hip",
    "id": "sgv",
+   "masterId": "sgv",
    "name": "Superior gluteal veins",
    "category": "vein",
-   "tris": 2182,
+   "tris": 2184,
    "zAnatomyObject": "Superior gluteal veins.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5841,9 +6971,10 @@
   {
    "region": "hip",
    "id": "igv",
+   "masterId": "igv",
    "name": "Inferior gluteal veins",
    "category": "vein",
-   "tris": 2192,
+   "tris": 2186,
    "zAnatomyObject": "Inferior gluteal veins.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5851,6 +6982,7 @@
   {
    "region": "hip",
    "id": "ipv",
+   "masterId": "ipv",
    "name": "Internal pudendal vein",
    "category": "vein",
    "tris": 2200,
@@ -5861,6 +6993,7 @@
   {
    "region": "hip",
    "id": "iev",
+   "masterId": "inf_epigastric_v",
    "name": "Inferior epigastric vein",
    "category": "vein",
    "tris": 2200,
@@ -5871,9 +7004,10 @@
   {
    "region": "hip",
    "id": "sev",
+   "masterId": "sev",
    "name": "Superficial epigastric vein",
    "category": "vein",
-   "tris": 2194,
+   "tris": 2198,
    "zAnatomyObject": "Superficial epigastric vein.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5881,9 +7015,10 @@
   {
    "region": "hip",
    "id": "epv",
+   "masterId": "epv",
    "name": "External pudendal veins",
    "category": "vein",
-   "tris": 2200,
+   "tris": 2198,
    "zAnatomyObject": "External pudendal veins.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5891,9 +7026,10 @@
   {
    "region": "hip",
    "id": "ilv",
+   "masterId": "ilv",
    "name": "Iliolumbar vein",
    "category": "vein",
-   "tris": 2198,
+   "tris": 2200,
    "zAnatomyObject": "Iliolumbar vein.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5901,6 +7037,7 @@
   {
    "region": "hip",
    "id": "perf_v",
+   "masterId": "perf_v",
    "name": "Perforating veins",
    "category": "vein",
    "tris": 2200,
@@ -5911,9 +7048,10 @@
   {
    "region": "hip",
    "id": "fn",
+   "masterId": "femoral_n",
    "name": "Femoral nerve",
    "category": "nerve",
-   "tris": 1800,
+   "tris": 1796,
    "zAnatomyObject": "Femoral nerve.r",
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -5921,6 +7059,7 @@
   {
    "region": "hip",
    "id": "fn_ant_cut",
+   "masterId": "ant_cut_fem_n",
    "name": "Anterior cutaneous branches of FN",
    "category": "nerve",
    "tris": 1116,
@@ -5931,19 +7070,21 @@
   {
    "region": "hip",
    "id": "saphenous",
+   "masterId": "saphenous_n",
    "name": "Saphenous nerve",
    "category": "nerve",
-   "tris": 1984,
+   "tris": 182,
    "zAnatomyObject": "Saphenous nerve.r",
-   "provenanceClass": "z_anatomy_direct",
-   "validationStatus": "z_anatomy_measured"
+   "provenanceClass": "reconstructed_from_references",
+   "validationStatus": "reconstructed_from_references"
   },
   {
    "region": "hip",
    "id": "lfcn",
+   "masterId": "lfcn",
    "name": "Lateral femoral cutaneous nerve",
    "category": "nerve",
-   "tris": 2196,
+   "tris": 2192,
    "zAnatomyObject": "Lateral femoral cutaneous nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5951,9 +7092,10 @@
   {
    "region": "hip",
    "id": "obn",
+   "masterId": "obturator_n",
    "name": "Obturator nerve",
    "category": "nerve",
-   "tris": 2190,
+   "tris": 2198,
    "zAnatomyObject": "Obturator nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5961,9 +7103,10 @@
   {
    "region": "hip",
    "id": "obn_ant",
+   "masterId": "obturator_n_ant",
    "name": "Obturator nerve (anterior branch)",
    "category": "nerve",
-   "tris": 2220,
+   "tris": 2216,
    "zAnatomyObject": "Anterior branch of obturator nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -5971,6 +7114,7 @@
   {
    "region": "hip",
    "id": "obn_post",
+   "masterId": "obturator_n_post",
    "name": "Obturator nerve (posterior branch)",
    "category": "nerve",
    "tris": 2040,
@@ -5981,6 +7125,7 @@
   {
    "region": "hip",
    "id": "gfn",
+   "masterId": "genitofemoral_n",
    "name": "Genitofemoral nerve",
    "category": "nerve",
    "tris": 1560,
@@ -5991,9 +7136,10 @@
   {
    "region": "hip",
    "id": "gfn_fem",
+   "masterId": "gfn_fem",
    "name": "Femoral branch of GFN",
    "category": "nerve",
-   "tris": 2332,
+   "tris": 2328,
    "zAnatomyObject": "Femoral branch of genitofemoral nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6001,9 +7147,10 @@
   {
    "region": "hip",
    "id": "gfn_gen",
+   "masterId": "gfn_gen",
    "name": "Genital branch of GFN",
    "category": "nerve",
-   "tris": 2200,
+   "tris": 2198,
    "zAnatomyObject": "Genital branch of genitofemoral nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6011,6 +7158,7 @@
   {
    "region": "hip",
    "id": "ilioinguinal",
+   "masterId": "ilioinguinal_n",
    "name": "Ilio-inguinal nerve",
    "category": "nerve",
    "tris": 2200,
@@ -6021,9 +7169,10 @@
   {
    "region": "hip",
    "id": "iliohypogastric",
+   "masterId": "iliohypogastric_n",
    "name": "Iliohypogastric nerve",
    "category": "nerve",
-   "tris": 2182,
+   "tris": 2188,
    "zAnatomyObject": "Iliohypogastric nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6031,9 +7180,10 @@
   {
    "region": "hip",
    "id": "sciatic",
+   "masterId": "sciatic_n",
    "name": "Sciatic nerve",
    "category": "nerve",
-   "tris": 2198,
+   "tris": 2196,
    "zAnatomyObject": "Sciatic nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6041,9 +7191,10 @@
   {
    "region": "hip",
    "id": "sgn",
+   "masterId": "sup_gluteal_n",
    "name": "Superior gluteal nerve",
    "category": "nerve",
-   "tris": 2194,
+   "tris": 2192,
    "zAnatomyObject": "Superior gluteal nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6051,9 +7202,10 @@
   {
    "region": "hip",
    "id": "nqf",
+   "masterId": "nqf",
    "name": "Nerve to quadratus femoris",
    "category": "nerve",
-   "tris": 2198,
+   "tris": 2190,
    "zAnatomyObject": "Nerve to quadratus femoris muscle.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6061,6 +7213,7 @@
   {
    "region": "hip",
    "id": "n_piriformis",
+   "masterId": "n_piriformis",
    "name": "Nerve to piriformis",
    "category": "nerve",
    "tris": 2164,
@@ -6071,16 +7224,40 @@
   {
    "region": "hip",
    "id": "pfcn",
+   "masterId": "pfcn",
    "name": "Posterior femoral cutaneous nerve",
    "category": "nerve",
-   "tris": 2388,
+   "tris": 2390,
    "zAnatomyObject": "Posterior femoral cutaneous nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
   },
   {
    "region": "hip",
+   "id": "pfcn_ant_root",
+   "masterId": "pfcn_ant_root",
+   "name": "PFCN anterior root",
+   "category": "nerve",
+   "tris": 2200,
+   "zAnatomyObject": "Anterior root of posterior femoral cutaneous nerve.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "hip",
+   "id": "pfcn_post_root",
+   "masterId": "pfcn_post_root",
+   "name": "PFCN posterior root",
+   "category": "nerve",
+   "tris": 2198,
+   "zAnatomyObject": "Posterior root of posterior femoral cutaneous nerve.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "hip",
    "id": "pudendal",
+   "masterId": "pudendal_n",
    "name": "Pudendal nerve",
    "category": "nerve",
    "tris": 2198,
@@ -6091,6 +7268,7 @@
   {
    "region": "hip",
    "id": "ln_sl",
+   "masterId": "ln_sl",
    "name": "Superficial inguinal nodes (superolateral)",
    "category": "node",
    "tris": 504,
@@ -6101,6 +7279,7 @@
   {
    "region": "hip",
    "id": "ln_sm",
+   "masterId": "ln_sm",
    "name": "Superficial inguinal nodes (superomedial)",
    "category": "node",
    "tris": 504,
@@ -6111,6 +7290,7 @@
   {
    "region": "hip",
    "id": "ln_inf",
+   "masterId": "ln_inf",
    "name": "Superficial inguinal nodes (inferior)",
    "category": "node",
    "tris": 672,
@@ -6121,6 +7301,7 @@
   {
    "region": "hip",
    "id": "ln_deep_i",
+   "masterId": "ln_deep_i",
    "name": "Deep inguinal node (intermediate)",
    "category": "node",
    "tris": 168,
@@ -6131,6 +7312,7 @@
   {
    "region": "hip",
    "id": "ln_deep_p",
+   "masterId": "ln_deep_p",
    "name": "Deep inguinal node (proximal)",
    "category": "node",
    "tris": 168,
@@ -6141,6 +7323,7 @@
   {
    "region": "hip",
    "id": "ln_lac",
+   "masterId": "ln_lac",
    "name": "Lateral lacunar node",
    "category": "node",
    "tris": 168,
@@ -6151,6 +7334,7 @@
   {
    "region": "hip",
    "id": "ln_eim",
+   "masterId": "ln_eim",
    "name": "External iliac nodes (medial)",
    "category": "node",
    "tris": 1344,
@@ -6161,6 +7345,7 @@
   {
    "region": "hip",
    "id": "ln_eii",
+   "masterId": "ln_eii",
    "name": "External iliac nodes (intermediate)",
    "category": "node",
    "tris": 1176,
@@ -6171,6 +7356,7 @@
   {
    "region": "hip",
    "id": "ln_obt",
+   "masterId": "ln_obt",
    "name": "Obturator nodes",
    "category": "node",
    "tris": 672,
@@ -6181,6 +7367,7 @@
   {
    "region": "hip",
    "id": "skin",
+   "masterId": "skin_hip",
    "name": "Skin",
    "category": "skin",
    "tris": 7200,
@@ -6191,6 +7378,7 @@
   {
    "region": "hip",
    "id": "fn_art_1",
+   "masterId": "fn_art_1",
    "name": "Femoral nerve articular branch (lateral)",
    "category": "articular_nerve",
    "tris": 1400,
@@ -6201,6 +7389,7 @@
   {
    "region": "hip",
    "id": "fn_art_2",
+   "masterId": "fn_art_2",
    "name": "Femoral nerve articular branch (medial)",
    "category": "articular_nerve",
    "tris": 1400,
@@ -6211,6 +7400,7 @@
   {
    "region": "hip",
    "id": "aon",
+   "masterId": "aon",
    "name": "Accessory obturator nerve (variant, ~10-30%)",
    "category": "articular_nerve",
    "tris": 1400,
@@ -6221,6 +7411,7 @@
   {
    "region": "hip",
    "id": "obn_art",
+   "masterId": "obn_art",
    "name": "Obturator nerve articular branch",
    "category": "articular_nerve",
    "tris": 1400,
@@ -6231,9 +7422,10 @@
   {
    "region": "hip",
    "id": "nqf_art",
+   "masterId": "nqf_art",
    "name": "Nerve to quadratus femoris articular branch",
    "category": "articular_nerve",
-   "tris": 768,
+   "tris": 960,
    "zAnatomyObject": null,
    "provenanceClass": "reconstructed_from_references",
    "validationStatus": "reconstructed_from_references"
@@ -6241,6 +7433,7 @@
   {
    "region": "hip",
    "id": "sgn_art",
+   "masterId": "sgn_art",
    "name": "Superior gluteal nerve articular branch",
    "category": "articular_nerve",
    "tris": 1400,
@@ -6251,6 +7444,7 @@
   {
    "region": "hip",
    "id": "dcia",
+   "masterId": "dcia",
    "name": "Deep circumflex iliac artery",
    "category": "artery",
    "tris": 2292,
@@ -6261,6 +7455,7 @@
   {
    "region": "hip",
    "id": "scia",
+   "masterId": "scia",
    "name": "Superficial circumflex iliac artery",
    "category": "artery",
    "tris": 2200,
@@ -6271,6 +7466,7 @@
   {
    "region": "hip",
    "id": "psoas_tendon",
+   "masterId": "psoas_tendon",
    "name": "Psoas major tendon",
    "category": "ligament",
    "tris": 2400,
@@ -6281,6 +7477,7 @@
   {
    "region": "lower_limb",
    "id": "femur",
+   "masterId": "femur",
    "name": "Femur",
    "category": "bone",
    "tris": 3110,
@@ -6291,6 +7488,7 @@
   {
    "region": "lower_limb",
    "id": "patella",
+   "masterId": "patella",
    "name": "Patella",
    "category": "bone",
    "tris": 276,
@@ -6301,6 +7499,7 @@
   {
    "region": "lower_limb",
    "id": "tibia",
+   "masterId": "tibia",
    "name": "Tibia",
    "category": "bone",
    "tris": 1670,
@@ -6311,6 +7510,7 @@
   {
    "region": "lower_limb",
    "id": "fibula",
+   "masterId": "fibula",
    "name": "Fibula",
    "category": "bone",
    "tris": 1264,
@@ -6321,6 +7521,7 @@
   {
    "region": "lower_limb",
    "id": "talus",
+   "masterId": "talus",
    "name": "Talus",
    "category": "bone",
    "tris": 1350,
@@ -6331,6 +7532,7 @@
   {
    "region": "lower_limb",
    "id": "calcaneus",
+   "masterId": "calcaneus",
    "name": "Calcaneus",
    "category": "bone",
    "tris": 1448,
@@ -6341,6 +7543,7 @@
   {
    "region": "lower_limb",
    "id": "navicular",
+   "masterId": "navicular",
    "name": "Navicular",
    "category": "bone",
    "tris": 732,
@@ -6351,6 +7554,7 @@
   {
    "region": "lower_limb",
    "id": "med_meniscus",
+   "masterId": "med_meniscus",
    "name": "Medial meniscus",
    "category": "cartilage",
    "tris": 284,
@@ -6361,6 +7565,7 @@
   {
    "region": "lower_limb",
    "id": "lat_meniscus",
+   "masterId": "lat_meniscus",
    "name": "Lateral meniscus",
    "category": "cartilage",
    "tris": 468,
@@ -6371,9 +7576,10 @@
   {
    "region": "lower_limb",
    "id": "sartorius",
+   "masterId": "sartorius",
    "name": "Sartorius",
    "category": "muscle",
-   "tris": 2144,
+   "tris": 2678,
    "zAnatomyObject": "Sartorius muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6381,9 +7587,10 @@
   {
    "region": "lower_limb",
    "id": "vastus_med",
+   "masterId": "vastus_medialis",
    "name": "Vastus medialis",
    "category": "muscle",
-   "tris": 2736,
+   "tris": 3328,
    "zAnatomyObject": "Vastus medialis muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6391,6 +7598,7 @@
   {
    "region": "lower_limb",
    "id": "vastus_lat",
+   "masterId": "vastus_lateralis",
    "name": "Vastus lateralis",
    "category": "muscle",
    "tris": 3000,
@@ -6401,9 +7609,10 @@
   {
    "region": "lower_limb",
    "id": "vastus_int",
+   "masterId": "vastus_intermedius",
    "name": "Vastus intermedius",
    "category": "muscle",
-   "tris": 2276,
+   "tris": 2366,
    "zAnatomyObject": "Vastus intermedius muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6411,9 +7620,10 @@
   {
    "region": "lower_limb",
    "id": "rectus_fem",
+   "masterId": "rectus_femoris",
    "name": "Rectus femoris",
    "category": "muscle",
-   "tris": 2640,
+   "tris": 2800,
    "zAnatomyObject": "Rectus femoris muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6421,9 +7631,10 @@
   {
    "region": "lower_limb",
    "id": "adductor_long",
+   "masterId": "adductor_longus",
    "name": "Adductor longus",
    "category": "muscle",
-   "tris": 1346,
+   "tris": 1676,
    "zAnatomyObject": "Adductor longus.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6431,9 +7642,10 @@
   {
    "region": "lower_limb",
    "id": "adductor_mag",
+   "masterId": "adductor_magnus",
    "name": "Adductor magnus",
    "category": "muscle",
-   "tris": 3436,
+   "tris": 3200,
    "zAnatomyObject": "Adductor magnus.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6441,9 +7653,10 @@
   {
    "region": "lower_limb",
    "id": "gracilis",
+   "masterId": "gracilis",
    "name": "Gracilis",
    "category": "muscle",
-   "tris": 1736,
+   "tris": 2170,
    "zAnatomyObject": "Gracilis muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6451,9 +7664,10 @@
   {
    "region": "lower_limb",
    "id": "biceps_fem_long",
+   "masterId": "biceps_femoris_lh",
    "name": "Biceps femoris (long head)",
    "category": "muscle",
-   "tris": 2600,
+   "tris": 2398,
    "zAnatomyObject": "Long head of biceps femoris.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6461,9 +7675,10 @@
   {
    "region": "lower_limb",
    "id": "biceps_fem_short",
+   "masterId": "biceps_fem_short",
    "name": "Biceps femoris (short head)",
    "category": "muscle",
-   "tris": 1246,
+   "tris": 1466,
    "zAnatomyObject": "Short head of biceps femoris.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6471,9 +7686,10 @@
   {
    "region": "lower_limb",
    "id": "semimembranosus",
+   "masterId": "semimembranosus",
    "name": "Semimembranosus",
    "category": "muscle",
-   "tris": 2258,
+   "tris": 2794,
    "zAnatomyObject": "Semimembranosus muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6481,9 +7697,10 @@
   {
    "region": "lower_limb",
    "id": "semitendinosus",
+   "masterId": "semitendinosus",
    "name": "Semitendinosus",
    "category": "muscle",
-   "tris": 1734,
+   "tris": 2170,
    "zAnatomyObject": "Semitendinosus muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6491,9 +7708,10 @@
   {
    "region": "lower_limb",
    "id": "gastroc_med",
+   "masterId": "gastroc_med",
    "name": "Gastrocnemius (medial head)",
    "category": "muscle",
-   "tris": 2054,
+   "tris": 2290,
    "zAnatomyObject": "Medial head of gastrocnemius.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6501,9 +7719,10 @@
   {
    "region": "lower_limb",
    "id": "gastroc_lat",
+   "masterId": "gastroc_lat",
    "name": "Gastrocnemius (lateral head)",
    "category": "muscle",
-   "tris": 1472,
+   "tris": 1984,
    "zAnatomyObject": "Lateral head of gastrocnemius.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6511,9 +7730,10 @@
   {
    "region": "lower_limb",
    "id": "soleus",
+   "masterId": "soleus",
    "name": "Soleus",
    "category": "muscle",
-   "tris": 2148,
+   "tris": 2466,
    "zAnatomyObject": "Soleus muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6521,6 +7741,7 @@
   {
    "region": "lower_limb",
    "id": "plantaris",
+   "masterId": "plantaris",
    "name": "Plantaris",
    "category": "muscle",
    "tris": 1394,
@@ -6531,6 +7752,7 @@
   {
    "region": "lower_limb",
    "id": "popliteus",
+   "masterId": "popliteus",
    "name": "Popliteus",
    "category": "muscle",
    "tris": 1132,
@@ -6541,6 +7763,7 @@
   {
    "region": "lower_limb",
    "id": "tibialis_ant",
+   "masterId": "tibialis_ant",
    "name": "Tibialis anterior",
    "category": "muscle",
    "tris": 1188,
@@ -6551,9 +7774,10 @@
   {
    "region": "lower_limb",
    "id": "tibialis_post",
+   "masterId": "tibialis_post",
    "name": "Tibialis posterior",
    "category": "muscle",
-   "tris": 1878,
+   "tris": 2354,
    "zAnatomyObject": "Tibialis posterior muscle.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6561,6 +7785,7 @@
   {
    "region": "lower_limb",
    "id": "fibularis_long",
+   "masterId": "fibularis_long",
    "name": "Fibularis longus",
    "category": "muscle",
    "tris": 1606,
@@ -6571,6 +7796,7 @@
   {
    "region": "lower_limb",
    "id": "fibularis_brev",
+   "masterId": "fibularis_brev",
    "name": "Fibularis brevis",
    "category": "muscle",
    "tris": 1994,
@@ -6581,9 +7807,10 @@
   {
    "region": "lower_limb",
    "id": "fhl",
+   "masterId": "fhl",
    "name": "Flexor hallucis longus",
    "category": "muscle",
-   "tris": 1824,
+   "tris": 2096,
    "zAnatomyObject": "Flexor hallucis longus.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6591,9 +7818,10 @@
   {
    "region": "lower_limb",
    "id": "fdl",
+   "masterId": "fdl",
    "name": "Flexor digitorum longus",
    "category": "muscle",
-   "tris": 2620,
+   "tris": 1816,
    "zAnatomyObject": "Flexor digitorum longus.r",
    "provenanceClass": "z_anatomy_compartment_filled",
    "validationStatus": "z_anatomy_measured"
@@ -6601,6 +7829,7 @@
   {
    "region": "lower_limb",
    "id": "ehl",
+   "masterId": "ehl",
    "name": "Extensor hallucis longus",
    "category": "muscle",
    "tris": 1800,
@@ -6611,6 +7840,7 @@
   {
    "region": "lower_limb",
    "id": "edl",
+   "masterId": "edl",
    "name": "Extensor digitorum longus",
    "category": "muscle",
    "tris": 2020,
@@ -6621,6 +7851,7 @@
   {
    "region": "lower_limb",
    "id": "achilles_tendon",
+   "masterId": "achilles_tendon",
    "name": "Calcaneal (Achilles) tendon",
    "category": "ligament",
    "tris": 1784,
@@ -6631,6 +7862,7 @@
   {
    "region": "lower_limb",
    "id": "knee_capsule",
+   "masterId": "knee_capsule",
    "name": "Posterior knee joint capsule",
    "category": "capsule",
    "tris": 2892,
@@ -6640,7 +7872,19 @@
   },
   {
    "region": "lower_limb",
+   "id": "oblique_popliteal_lig",
+   "masterId": "oblique_popliteal_lig",
+   "name": "Oblique popliteal ligament",
+   "category": "ligament",
+   "tris": 1200,
+   "zAnatomyObject": "Oblique popliteal ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "lower_limb",
    "id": "pcl",
+   "masterId": "pcl",
    "name": "Posterior cruciate ligament",
    "category": "ligament",
    "tris": 788,
@@ -6651,6 +7895,7 @@
   {
    "region": "lower_limb",
    "id": "acl",
+   "masterId": "acl",
    "name": "Anterior cruciate ligament",
    "category": "ligament",
    "tris": 788,
@@ -6661,6 +7906,7 @@
   {
    "region": "lower_limb",
    "id": "mcl",
+   "masterId": "mcl",
    "name": "Medial collateral ligament",
    "category": "ligament",
    "tris": 496,
@@ -6671,6 +7917,7 @@
   {
    "region": "lower_limb",
    "id": "lcl",
+   "masterId": "lcl",
    "name": "Lateral collateral ligament",
    "category": "ligament",
    "tris": 80,
@@ -6681,6 +7928,7 @@
   {
    "region": "lower_limb",
    "id": "fascia_lata",
+   "masterId": "fascia_lata",
    "name": "Fascia lata",
    "category": "fascia",
    "tris": 2764,
@@ -6691,6 +7939,7 @@
   {
    "region": "lower_limb",
    "id": "it_tract",
+   "masterId": "it_tract",
    "name": "Iliotibial tract",
    "category": "fascia",
    "tris": 2140,
@@ -6701,6 +7950,7 @@
   {
    "region": "lower_limb",
    "id": "popliteal_fascia",
+   "masterId": "popliteal_fascia",
    "name": "Popliteal fascia",
    "category": "fascia",
    "tris": 1108,
@@ -6711,6 +7961,7 @@
   {
    "region": "lower_limb",
    "id": "crural_fascia",
+   "masterId": "crural_fascia",
    "name": "Crural fascia",
    "category": "fascia",
    "tris": 2632,
@@ -6720,7 +7971,52 @@
   },
   {
    "region": "lower_limb",
+   "id": "lat_patellar_ret",
+   "masterId": "lat_patellar_ret",
+   "name": "Lateral patellar retinaculum",
+   "category": "fascia",
+   "tris": 1198,
+   "zAnatomyObject": "Lateral patellar retinaculum.r",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "lower_limb",
+   "id": "med_patellar_ret",
+   "masterId": "med_patellar_ret",
+   "name": "Medial patellar retinaculum",
+   "category": "fascia",
+   "tris": 1198,
+   "zAnatomyObject": "Medial patellar retinaculum.r",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "lower_limb",
+   "id": "ant_im_septum_leg",
+   "masterId": "ant_im_septum_leg",
+   "name": "Anterior intermuscular septum of leg",
+   "category": "fascia",
+   "tris": 1612,
+   "zAnatomyObject": "Anterior intermuscular septum of leg.r",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "lower_limb",
+   "id": "post_im_septum_leg",
+   "masterId": "post_im_septum_leg",
+   "name": "Posterior intermuscular septum of leg",
+   "category": "fascia",
+   "tris": 1608,
+   "zAnatomyObject": "Posterior intermuscular septum of leg.r",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "lower_limb",
    "id": "trans_im_septum",
+   "masterId": "trans_im_septum",
    "name": "Deep transverse fascia of leg",
    "category": "fascia",
    "tris": 1200,
@@ -6731,6 +8027,7 @@
   {
    "region": "lower_limb",
    "id": "inteross_mem_leg",
+   "masterId": "inteross_mem_leg",
    "name": "Interosseous membrane of leg",
    "category": "ligament",
    "tris": 3436,
@@ -6741,6 +8038,7 @@
   {
    "region": "lower_limb",
    "id": "flexor_ret",
+   "masterId": "flexor_ret",
    "name": "Flexor retinaculum (ankle)",
    "category": "fascia",
    "tris": 696,
@@ -6751,6 +8049,7 @@
   {
    "region": "lower_limb",
    "id": "sup_ext_ret",
+   "masterId": "sup_ext_ret",
    "name": "Superior extensor retinaculum",
    "category": "fascia",
    "tris": 260,
@@ -6761,6 +8060,7 @@
   {
    "region": "lower_limb",
    "id": "inf_ext_ret",
+   "masterId": "inf_ext_ret",
    "name": "Inferior extensor retinaculum",
    "category": "fascia",
    "tris": 316,
@@ -6770,7 +8070,30 @@
   },
   {
    "region": "lower_limb",
+   "id": "sup_fibular_ret",
+   "masterId": "sup_fibular_ret",
+   "name": "Superior fibular retinaculum",
+   "category": "fascia",
+   "tris": 1346,
+   "zAnatomyObject": "Superior fibular retinaculum.r",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "lower_limb",
+   "id": "inf_fibular_ret",
+   "masterId": "inf_fibular_ret",
+   "name": "Inferior fibular retinaculum",
+   "category": "fascia",
+   "tris": 1192,
+   "zAnatomyObject": "Inferior fibular retinaculum.r",
+   "provenanceClass": "z_anatomy_extruded_sheet",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "lower_limb",
    "id": "femoral_a",
+   "masterId": "femoral_a",
    "name": "Femoral artery",
    "category": "artery",
    "tris": 1800,
@@ -6781,6 +8104,7 @@
   {
    "region": "lower_limb",
    "id": "femoral_v",
+   "masterId": "femoral_v",
    "name": "Femoral vein",
    "category": "vein",
    "tris": 1800,
@@ -6791,6 +8115,7 @@
   {
    "region": "lower_limb",
    "id": "deep_femoral_a",
+   "masterId": "deep_femoral_a",
    "name": "Deep femoral artery",
    "category": "artery",
    "tris": 2996,
@@ -6801,6 +8126,7 @@
   {
    "region": "lower_limb",
    "id": "gsv",
+   "masterId": "gsv",
    "name": "Great saphenous vein",
    "category": "vein",
    "tris": 3000,
@@ -6811,6 +8137,7 @@
   {
    "region": "lower_limb",
    "id": "ssv",
+   "masterId": "ssv",
    "name": "Small saphenous vein",
    "category": "vein",
    "tris": 3000,
@@ -6821,6 +8148,7 @@
   {
    "region": "lower_limb",
    "id": "popliteal_a",
+   "masterId": "popliteal_a",
    "name": "Popliteal artery",
    "category": "artery",
    "tris": 1800,
@@ -6831,6 +8159,7 @@
   {
    "region": "lower_limb",
    "id": "popliteal_v",
+   "masterId": "popliteal_v",
    "name": "Popliteal vein",
    "category": "vein",
    "tris": 1800,
@@ -6840,10 +8169,22 @@
   },
   {
    "region": "lower_limb",
+   "id": "genicular_v",
+   "masterId": "genicular_v",
+   "name": "Genicular veins",
+   "category": "vein",
+   "tris": 2094,
+   "zAnatomyObject": "Genicular veins.r",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured"
+  },
+  {
+   "region": "lower_limb",
    "id": "sup_med_gen_a",
+   "masterId": "sup_med_gen_a",
    "name": "Superior medial genicular artery",
    "category": "artery",
-   "tris": 2996,
+   "tris": 3000,
    "zAnatomyObject": "Superior medial genicular artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6851,6 +8192,7 @@
   {
    "region": "lower_limb",
    "id": "sup_lat_gen_a",
+   "masterId": "sup_lat_gen_a",
    "name": "Superior lateral genicular artery",
    "category": "artery",
    "tris": 3048,
@@ -6861,6 +8203,7 @@
   {
    "region": "lower_limb",
    "id": "inf_med_gen_a",
+   "masterId": "inf_med_gen_a",
    "name": "Inferior medial genicular artery",
    "category": "artery",
    "tris": 1000,
@@ -6871,6 +8214,7 @@
   {
    "region": "lower_limb",
    "id": "inf_lat_gen_a",
+   "masterId": "inf_lat_gen_a",
    "name": "Inferior lateral genicular artery",
    "category": "artery",
    "tris": 1010,
@@ -6881,9 +8225,10 @@
   {
    "region": "lower_limb",
    "id": "mid_gen_a",
+   "masterId": "mid_gen_a",
    "name": "Middle genicular artery",
    "category": "artery",
-   "tris": 1122,
+   "tris": 1112,
    "zAnatomyObject": "Middle genicular artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6891,6 +8236,7 @@
   {
    "region": "lower_limb",
    "id": "ant_tibial_a",
+   "masterId": "ant_tibial_a",
    "name": "Anterior tibial artery",
    "category": "artery",
    "tris": 1600,
@@ -6901,6 +8247,7 @@
   {
    "region": "lower_limb",
    "id": "post_tibial_a",
+   "masterId": "post_tibial_a",
    "name": "Posterior tibial artery",
    "category": "artery",
    "tris": 1770,
@@ -6911,6 +8258,7 @@
   {
    "region": "lower_limb",
    "id": "ant_tibial_v",
+   "masterId": "ant_tibial_v",
    "name": "Anterior tibial vein",
    "category": "vein",
    "tris": 3000,
@@ -6921,6 +8269,7 @@
   {
    "region": "lower_limb",
    "id": "post_tibial_v",
+   "masterId": "post_tibial_v",
    "name": "Posterior tibial vein",
    "category": "vein",
    "tris": 3000,
@@ -6931,9 +8280,10 @@
   {
    "region": "lower_limb",
    "id": "fibular_a",
+   "masterId": "fibular_a",
    "name": "Fibular artery",
    "category": "artery",
-   "tris": 2990,
+   "tris": 2982,
    "zAnatomyObject": "Fibular artery.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6941,6 +8291,7 @@
   {
    "region": "lower_limb",
    "id": "fibular_v",
+   "masterId": "fibular_v",
    "name": "Fibular vein",
    "category": "vein",
    "tris": 3000,
@@ -6951,6 +8302,7 @@
   {
    "region": "lower_limb",
    "id": "dorsalis_pedis_a",
+   "masterId": "dorsalis_pedis_a",
    "name": "Dorsalis pedis artery",
    "category": "artery",
    "tris": 1400,
@@ -6961,19 +8313,21 @@
   {
    "region": "lower_limb",
    "id": "femoral_n",
+   "masterId": "femoral_n",
    "name": "Femoral nerve",
    "category": "nerve",
    "tris": 1004,
    "zAnatomyObject": "Femoral nerve.r",
-   "provenanceClass": "z_anatomy_direct",
-   "validationStatus": "z_anatomy_measured"
+   "provenanceClass": "reconstructed_from_references",
+   "validationStatus": "reconstructed_from_references"
   },
   {
    "region": "lower_limb",
    "id": "ant_cut_fem_n",
+   "masterId": "ant_cut_fem_n",
    "name": "Anterior cutaneous femoral nerve",
    "category": "nerve",
-   "tris": 1256,
+   "tris": 1258,
    "zAnatomyObject": "Anterior cutaneous branches of femoral nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6981,9 +8335,10 @@
   {
    "region": "lower_limb",
    "id": "lfcn",
+   "masterId": "lfcn",
    "name": "Lateral femoral cutaneous nerve",
    "category": "nerve",
-   "tris": 1400,
+   "tris": 1496,
    "zAnatomyObject": "Lateral femoral cutaneous nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -6991,6 +8346,7 @@
   {
    "region": "lower_limb",
    "id": "ant_obt_n",
+   "masterId": "obturator_n_ant",
    "name": "Anterior branch of obturator nerve",
    "category": "nerve",
    "tris": 1288,
@@ -7001,9 +8357,10 @@
   {
    "region": "lower_limb",
    "id": "post_obt_n",
+   "masterId": "obturator_n_post",
    "name": "Posterior branch of obturator nerve",
    "category": "nerve",
-   "tris": 1196,
+   "tris": 1192,
    "zAnatomyObject": "Posterior branch of obturator nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -7011,9 +8368,10 @@
   {
    "region": "lower_limb",
    "id": "post_fem_cut_n",
+   "masterId": "pfcn",
    "name": "Posterior femoral cutaneous nerve",
    "category": "nerve",
-   "tris": 1336,
+   "tris": 1340,
    "zAnatomyObject": "Posterior femoral cutaneous nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -7021,6 +8379,7 @@
   {
    "region": "lower_limb",
    "id": "sciatic_n",
+   "masterId": "sciatic_n",
    "name": "Sciatic nerve",
    "category": "nerve",
    "tris": 1800,
@@ -7031,6 +8390,7 @@
   {
    "region": "lower_limb",
    "id": "tibial_n",
+   "masterId": "tibial_n",
    "name": "Tibial nerve",
    "category": "nerve",
    "tris": 2280,
@@ -7041,9 +8401,10 @@
   {
    "region": "lower_limb",
    "id": "common_fibular_n",
+   "masterId": "common_fibular_n",
    "name": "Common fibular (peroneal) nerve",
    "category": "nerve",
-   "tris": 1800,
+   "tris": 1798,
    "zAnatomyObject": "Common fibular nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -7051,6 +8412,7 @@
   {
    "region": "lower_limb",
    "id": "saphenous_n",
+   "masterId": "saphenous_n",
    "name": "Saphenous nerve",
    "category": "nerve",
    "tris": 2192,
@@ -7061,6 +8423,7 @@
   {
    "region": "lower_limb",
    "id": "infrapatellar_n",
+   "masterId": "infrapatellar_n",
    "name": "Infrapatellar branch of saphenous nerve",
    "category": "nerve",
    "tris": 1032,
@@ -7071,9 +8434,10 @@
   {
    "region": "lower_limb",
    "id": "med_crural_cut_n",
+   "masterId": "med_crural_cut_n",
    "name": "Medial crural cutaneous branch of saphenous nerve",
    "category": "nerve",
-   "tris": 886,
+   "tris": 874,
    "zAnatomyObject": "Medial crural cutaneous branches of saphenous nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -7081,6 +8445,7 @@
   {
    "region": "lower_limb",
    "id": "deep_fibular_n",
+   "masterId": "deep_fibular_n",
    "name": "Deep fibular (peroneal) nerve",
    "category": "nerve",
    "tris": 1600,
@@ -7091,9 +8456,10 @@
   {
    "region": "lower_limb",
    "id": "sup_fibular_n",
+   "masterId": "sup_fibular_n",
    "name": "Superficial fibular nerve",
    "category": "nerve",
-   "tris": 1400,
+   "tris": 1396,
    "zAnatomyObject": "Superficial fibular nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -7101,6 +8467,7 @@
   {
    "region": "lower_limb",
    "id": "med_sural_cut_n",
+   "masterId": "med_sural_cut_n",
    "name": "Medial sural cutaneous nerve",
    "category": "nerve",
    "tris": 528,
@@ -7111,6 +8478,7 @@
   {
    "region": "lower_limb",
    "id": "sural_comm_n",
+   "masterId": "sural_comm_n",
    "name": "Sural communicating nerve",
    "category": "nerve",
    "tris": 1200,
@@ -7121,9 +8489,10 @@
   {
    "region": "lower_limb",
    "id": "sural_n",
+   "masterId": "sural_n",
    "name": "Sural nerve",
    "category": "nerve",
-   "tris": 1488,
+   "tris": 1486,
    "zAnatomyObject": "Sural nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -7131,9 +8500,10 @@
   {
    "region": "lower_limb",
    "id": "med_plantar_n",
+   "masterId": "med_plantar_n",
    "name": "Medial plantar nerve",
    "category": "nerve",
-   "tris": 1382,
+   "tris": 1392,
    "zAnatomyObject": "Medial plantar nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -7141,9 +8511,10 @@
   {
    "region": "lower_limb",
    "id": "lat_plantar_n",
+   "masterId": "lat_plantar_n",
    "name": "Lateral plantar nerve",
    "category": "nerve",
-   "tris": 1398,
+   "tris": 1400,
    "zAnatomyObject": "Lateral plantar nerve.r",
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured"
@@ -7151,6 +8522,7 @@
   {
    "region": "lower_limb",
    "id": "skin",
+   "masterId": "skin_lower_limb",
    "name": "Skin",
    "category": "skin",
    "tris": 6799,
@@ -7161,6 +8533,7 @@
   {
    "region": "lower_limb",
    "id": "vasoadductor_mem",
+   "masterId": "vasoadductor_mem",
    "name": "Vastoadductor membrane",
    "category": "fascia",
    "tris": 2056,
@@ -7171,6 +8544,7 @@
   {
    "region": "lower_limb",
    "id": "nvm",
+   "masterId": "nvm",
    "name": "Nerve to vastus medialis",
    "category": "nerve",
    "tris": 392,
@@ -7181,6 +8555,7 @@
   {
    "region": "lower_limb",
    "id": "vl_paraneural",
+   "masterId": "vl_paraneural",
    "name": "Vloka's paraneural sheath",
    "category": "fascia",
    "tris": 2288,
@@ -7191,6 +8566,7 @@
   {
    "region": "lower_limb",
    "id": "smgn",
+   "masterId": "smgn",
    "name": "Superior medial genicular nerve",
    "category": "articular_nerve",
    "tris": 288,
@@ -7201,6 +8577,7 @@
   {
    "region": "lower_limb",
    "id": "slgn",
+   "masterId": "slgn",
    "name": "Superior lateral genicular nerve",
    "category": "articular_nerve",
    "tris": 288,
@@ -7211,6 +8588,7 @@
   {
    "region": "lower_limb",
    "id": "imgn",
+   "masterId": "imgn",
    "name": "Inferior medial genicular nerve",
    "category": "articular_nerve",
    "tris": 288,

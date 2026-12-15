@@ -219,3 +219,25 @@ export function buildRuntimePresets(): Preset[] {
         },
   }));
 }
+
+export const HEAD_FACE_V3_LABEL_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
+  mandibular_ant_n: 'Mandibular n. (V3 ant.)',
+  mandibular_post_n: 'Mandibular n. (V3 post.)',
+});
+
+/**
+ * Resolve disambiguated display label for a structure ID without modifying canonical
+ * preset target IDs (in particular distinguishing V3 anterior vs posterior divisions).
+ */
+export function resolveStructureDisplayLabel(
+  structureId: string,
+  fallbackName?: string,
+  shortMap?: Readonly<Record<string, string>>,
+): string {
+  if (structureId in HEAD_FACE_V3_LABEL_OVERRIDES) {
+    return HEAD_FACE_V3_LABEL_OVERRIDES[structureId];
+  }
+  const mapped = shortMap?.[structureId];
+  if (mapped) return mapped;
+  return fallbackName ?? structureId;
+}

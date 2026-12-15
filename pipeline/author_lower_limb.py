@@ -71,6 +71,24 @@ def main():
     raw = np.load(os.path.join(CACHE, 'lower_limb_raw.npz'))
     arrays = {}
     meta_list = []
+    authored_curves = {}
+
+    def record_curve(sid, category, branch_pts, branch_radii, source='reviewed_clinical_profile'):
+        splines = []
+        for sp_i, (pts, rads) in enumerate(zip(branch_pts, branch_radii)):
+            pts_a = np.asarray(pts, dtype=np.float64)
+            r_a = np.asarray(rads, dtype=np.float64)
+            splines.append({
+                'splineIndex': sp_i,
+                'pointsMasterMm': [[round(float(v) * 1000.0, 4) for v in p] for p in pts_a],
+                'radiiMm': [round(float(r) * 1000.0, 4) for r in r_a],
+            })
+        authored_curves[sid] = {
+            'id': sid,
+            'category': category,
+            'reviewedCalibreSource': source,
+            'splines': splines,
+        }
 
     def add(sid, name, category, V, F):
         arrays[f'{sid}__V'] = np.asarray(V, dtype=np.float32)
@@ -129,6 +147,7 @@ def main():
         if len(nvm_pts) >= 4:
             Vnv, Fnv = swept_tube(nvm_pts, [0.0014] * len(nvm_pts), n_seg=14)
             Vnv, Fnv = simplify_cap_watertight(Vnv, Fnv, cat.MAX_TRIS_OVERRIDE.get('nvm', 1400), require_wt=True, cat='nerve', sid='nvm')
+            record_curve('nvm', 'nerve', [nvm_pts], [[0.0014] * len(nvm_pts)])
             add('nvm', 'Nerve to vastus medialis', 'nerve', Vnv, Fnv)
 
     # 3. Vloka's hollow paraneural sheath enveloping sciatic bifurcation -> tibial & CPN (z = 0.465..0.640)
@@ -241,11 +260,45 @@ def main():
                         Vg, Fg, cat.MAX_TRIS_OVERRIDE.get(g_sid, 1000),
                         require_wt=True, cat='articular_nerve', sid=g_sid,
                     )
+                    record_curve(g_sid, 'articular_nerve', [pa], [[0.0014] * len(pa)])
                     add(g_sid, g_name, 'articular_nerve', Vg, Fg)
+
+    # 6. Align lower_limb:femoral_n seamlessly with hip:fn across z=0.72..0.84
+    hip_auth_path = os.path.join(CACHE, 'authored.npz')
+    if 'femoral_n__V' in raw.files and os.path.exists(hip_auth_path):
+        hip_auth = np.load(hip_auth_path)
+        if 'fn__V' in hip_auth.files:
+            V_fn_hip = hip_auth['fn__V'].astype(np.float64)
+            V_fn_ll, F_fn_ll = crop_roi(raw['femoral_n__V'], raw['femoral_n__F'], True, bounds_mod=cat)
+            if V_fn_ll is not None and len(F_fn_ll) >= 4:
+                zs_ll = np.linspace(0.64, 0.84, 21)
+                d_fn = np.zeros((len(zs_ll), 2), dtype=np.float64)
+                for i_z, zb in enumerate(zs_ll):
+                    sub_h = V_fn_hip[np.abs(V_fn_hip[:, 2] - zb) < 0.015]
+                    sub_l = V_fn_ll[np.abs(V_fn_ll[:, 2] - zb) < 0.015]
+                    if len(sub_h) >= 3 and len(sub_l) >= 3:
+                        w = float(np.clip((zb - 0.66) / 0.06, 0.0, 1.0))
+                        w = w * w * (3.0 - 2.0 * w)
+                        d_fn[i_z] = w * (sub_h[:, :2].mean(0) - sub_l[:, :2].mean(0))
+                d_fn[:, 0] = gaussian_filter(d_fn[:, 0], sigma=0.9)
+                d_fn[:, 1] = gaussian_filter(d_fn[:, 1], sigma=0.9)
+                V_fn2 = V_fn_ll.copy()
+                for vi in range(len(V_fn2)):
+                    zv = V_fn2[vi, 2]
+                    if zv >= 0.64:
+                        V_fn2[vi, 0] += float(np.interp(zv, zs_ll, d_fn[:, 0]))
+                        V_fn2[vi, 1] += float(np.interp(zv, zs_ll, d_fn[:, 1]))
+                V_fn2, F_fn2 = simplify_cap_watertight(
+                    V_fn2, F_fn_ll, cat.MAX_TRIS_OVERRIDE.get('femoral_n', 1600),
+                    require_wt=True, cat='nerve', sid='femoral_n',
+                )
+                add('femoral_n', 'Femoral nerve', 'nerve', V_fn2, F_fn2)
 
     np.savez_compressed(os.path.join(CACHE, 'lower_limb_authored.npz'), **arrays)
     with open(os.path.join(CACHE, 'lower_limb_authored.json'), 'w') as fp:
         json.dump({'structures': meta_list}, fp, indent=1)
+    with open(os.path.join(CACHE, 'lower_limb_authored_curves.json'), 'w') as fp:
+        json.dump({'curves': authored_curves}, fp, indent=1)
     print(f'[author_lower_limb] DONE {len(meta_list)} authored structures')
 
 

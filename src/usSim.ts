@@ -48,6 +48,144 @@ export interface ProbeSpec {
 }
 
 export type { CompoundMode };
+export type AcousticsMode = 'v4' | 'v5';
+
+export function resolveAcousticsMode(search?: string): AcousticsMode {
+  const rawSearch =
+    search !== undefined
+      ? search
+      : (typeof window !== 'undefined' && typeof window.location?.search === 'string'
+          ? window.location.search
+          : '');
+  if (!rawSearch) return 'v5';
+  const val = new URLSearchParams(rawSearch).get('acoustics')?.trim().toLowerCase();
+  return val === 'v4' ? 'v4' : 'v5';
+}
+
+export function evalVesselAcousticModel(params: {
+  isArtery: boolean;
+  wallDistMm: number;
+  cosWall: number;
+  gradMagPerMm?: number;
+  fluidPathCm?: number;
+  freqMHz?: number;
+  timeSec?: number;
+}): {
+  wallBand: number;
+  wallSpec: number;
+  echo: number;
+  m: number;
+  baseAmp: number;
+  lamAmp: number;
+  edgeShadowDb: number;
+  posteriorEnhancementDb: number;
+} {
+  const {
+    isArtery,
+    wallDistMm,
+    cosWall,
+    gradMagPerMm = 1.0,
+    fluidPathCm = 0.6,
+    freqMHz = 10.0,
+    timeSec = 0.0,
+  } = params;
+  const absCos = Math.min(1, Math.max(0, Math.abs(cosWall)));
+  const wallSpec = Math.pow(absCos, 2.5);
+  const rInnerMm = isArtery ? 0.24 : 0.16;
+  const rOuterMm = isArtery ? 0.46 : 0.28;
+  const hitIn = wallDistMm <= rInnerMm ? 1.0 : 0.0;
+  const hitOut = wallDistMm <= rOuterMm ? 1.0 : 0.0;
+  const ctxBand = Math.exp(-Math.pow(Math.max(wallDistMm - 0.18, 0.0) / (isArtery ? 0.34 : 0.20), 2.0));
+  const wallBand = Math.min(1.0, Math.max(hitIn, 0.62 * hitOut, ctxBand * 0.72));
+
+  const rouleaux = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(timeSec * (isArtery ? 6.0 : 2.5)));
+  const lumenEcho = 0.0003 * (0.65 + 0.85 * rouleaux);
+  const lumenM = 0.55 + 0.65 * rouleaux;
+  const wallFiber = 0.86;
+  const wallEcho = (isArtery ? 0.18 : 0.115) * (0.20 + 0.80 * wallSpec) * wallFiber;
+  const echo = lumenEcho + (wallEcho - lumenEcho) * wallBand;
+  const m = lumenM + (1.05 + 0.32 * wallFiber - lumenM) * wallBand;
+  const lamAmp = (isArtery ? 0.26 : 0.17) * wallBand * (0.10 + 0.90 * wallSpec) * wallFiber;
+
+  let edgeShadowDb = 0;
+  if (absCos < 0.46) {
+    const edgeShadow = Math.pow(Math.min(1, Math.max(0, 1.0 - absCos / 0.46)), 1.35) * Math.min(gradMagPerMm * 2.8, 1.0);
+    edgeShadowDb = Math.min(28.0, 4.2 * edgeShadow);
+  }
+  const idealEnh = 2 * Math.max(0.5, freqMHz) * (0.69 - 0.05) * Math.max(0, fluidPathCm);
+  const v5CapDb = 3.0 + Math.min(Math.max(0, fluidPathCm) * 4.5, 4.5);
+  const posteriorEnhancementDb = Math.min(idealEnh, v5CapDb);
+
+  return {
+    wallBand,
+    wallSpec,
+    echo,
+    m,
+    baseAmp: echo * m,
+    lamAmp,
+    edgeShadowDb,
+    posteriorEnhancementDb,
+  };
+}
+
+export function evalFasciaAcousticModel(params: {
+  wallDistMm: number;
+  cosIncidence: number;
+  strataPhase?: number;
+  f1?: number;
+  f2?: number;
+}): {
+  cosF: number;
+  specFace: number;
+  faceRim: number;
+  m: number;
+  lamAmp: number;
+  cohW: number;
+} {
+  const cosF = Math.min(1, Math.max(0, Math.abs(params.cosIncidence)));
+  const specFace = Math.pow(cosF, 2.2);
+  const f1 = params.f1 ?? 0.5;
+  const f2 = params.f2 ?? 0.5;
+  const lamStrata = 0.5 + 0.5 * Math.cos(params.strataPhase ?? 0.0);
+  const faceRim = Math.exp(-Math.pow(Math.max(params.wallDistMm - 0.16, 0.0) / 0.28, 2.0));
+  const bulk = (0.38 + 0.28 * f1 + 0.16 * f2) * (0.40 + 0.60 * lamStrata);
+  const interfaceBoost = faceRim * (0.40 + 1.05 * specFace) * (0.72 + 0.28 * f1);
+  const m = bulk * (0.38 + 0.62 * cosF) + interfaceBoost;
+  const lamAmp = (0.13 + 0.20 * faceRim) * (0.10 + 0.90 * specFace) * (0.68 + 0.32 * f1);
+  const cohW = 0.76 + (0.94 - 0.76) * faceRim;
+  return { cosF, specFace, faceRim, m, lamAmp, cohW };
+}
+
+export function evalMuscleAcousticModel(params: {
+  beamDir: readonly [number, number, number];
+  fibreDir: readonly [number, number, number];
+  transWeight?: number;
+  septaWeight?: number;
+}): {
+  cosFibBeam: number;
+  sinFibBeam: number;
+  fibPerpPow: number;
+  m: number;
+  lamAmp: number;
+} {
+  const bLen = Math.hypot(...params.beamDir) || 1;
+  const fLen = Math.hypot(...params.fibreDir) || 1;
+  const dot =
+    (params.beamDir[0] * params.fibreDir[0] +
+      params.beamDir[1] * params.fibreDir[1] +
+      params.beamDir[2] * params.fibreDir[2]) /
+    (bLen * fLen);
+  const cosFibBeam = Math.min(1, Math.max(0, Math.abs(dot)));
+  const sinFibBeam = Math.sqrt(Math.max(1.0 - cosFibBeam * cosFibBeam, 0.0));
+  const fibPerpPow = Math.pow(sinFibBeam, 2.1);
+  const sept = params.septaWeight ?? 0.6;
+  const transW = Math.min(1, Math.max(0, params.transWeight ?? 0.0));
+  const an = 0.38 + (1.32 - 0.38) * fibPerpPow;
+  const m = (0.48 + (0.60 * sept + 0.42 * sept) * an) * 1.0;
+  const lamBase = transW > 0.5 ? 0.16 * sept : 0.18 * sept;
+  const lamAmp = lamBase * (0.28 + 0.72 * fibPerpPow);
+  return { cosFibBeam, sinFibBeam, fibPerpPow, m, lamAmp };
+}
 
 export const PROBES: Record<string, ProbeSpec> = {
   convex: profileToProbeSpec(TRANSDUCER_PROFILES.convex),
@@ -69,6 +207,7 @@ uniform float uConvex, uR0, uTheta, uWidth, uDepth, uFreq, uSteer;
 uniform float uDeformOn, uDeformIndent, uDeformRadius, uVeinCompress, uArteryPulse, uRespPhase;
 uniform vec3 uDeformOrigin, uDeformDir;
 uniform float uCouplingLeft, uCouplingRight, uCouplingQuality;
+uniform float uAcousticsV5;
 vec3 beamElev(){ return normalize(cross(uL, uD) + vec3(1e-6)); }
 float deformShiftAt(vec3 pw){
   if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return 0.0;
@@ -473,10 +612,20 @@ void main(){
 }`;
 
 const CONTEXT_FS = COMMON + /* glsl */ `
-uniform sampler2D tSlice0, tSlice1;
+uniform sampler2D tSlice0, tSlice1, tTissue;
 uniform vec4 uLM;
 in vec2 vUv;
 out vec4 oc; // dEdge_mm, nEdge.x, nEdge.y, subcutisWeight
+vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
+bool sameVesselClass(float idA, float idB){
+  if (idA < 0.5 || idB < 0.5) return false;
+  float mdA = trow(idA, 0).y;
+  float mdB = trow(idB, 0).y;
+  if (abs(mdA - 4.0) > 0.5 || abs(mdB - 4.0) > 0.5) return false;
+  bool artA = trow(idA, 1).z >= 1.20;
+  bool artB = trow(idB, 1).z >= 1.20;
+  return artA == artB;
+}
 void main(){
   vec2 span = max(uLM.yw - uLM.xz, vec2(1e-5));
   vec2 uv = mix(uLM.xz, uLM.yw, vUv);
@@ -493,7 +642,7 @@ void main(){
       vec2 dir = vec2(cos(ang), sin(ang));
       vec2 suv = clamp(vUv + (dir * radM) / span, 0.0, 1.0);
       float idN = texture(tSlice0, suv).x;
-      if (abs(idN - idC) > 0.5){
+      if (abs(idN - idC) > 0.5 && !sameVesselClass(idC, idN)){
         dMin = min(dMin, radii[ri]);
         nAcc += dir * (1.0 / (0.25 + radii[ri]));
       }
@@ -636,6 +785,78 @@ void evalMuscle(vec3 local, vec3 pw3, vec3 f, vec4 ctx, float cell, float elong,
   }
 }
 
+void evalMuscleV5(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, float elong, float perp, float tw,
+                  inout float echo, inout float atten, out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  mat3 Fm = fibreFrame(f);
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+
+  // Through-plane vs in-plane fibre cut angle + genuine 3D pennation incidence anisotropy
+  float cosF = abs(dot(f, beamElev()));
+  float transW = smoothstep(0.32, 0.76, cosF);
+  float cosFibBeam = abs(dot(f, beam));
+  float sinFibBeam = sqrt(max(1.0 - cosFibBeam * cosFibBeam, 0.0));
+  float fibPerpPow = pow(sinFibBeam, 2.1);
+
+  vec2 fPlaneRaw = vec2(dot(f, uL), dot(f, uD));
+  vec2 f2 = length(fPlaneRaw) > 1e-3 ? normalize(fPlaneRaw) : vec2(1.0, 0.0);
+  vec2 nF2 = vec2(-f2.y, f2.x);
+
+  // 1. Irregular organic fibroadipose perimysial sheets (domain-warped ridges, zero regular cosine stripes)
+  vec3 pwOrg = warp3(pw3 * 0.78 + local * 0.22) + 1.1 * (vnoise3v(pw3 * 0.35 + 4.7) - 0.5);
+  vec3 qPenn1 = vec3(
+    dot(pwOrg, Fm[0]) / max(cell * 0.95, 0.55),
+    dot(pwOrg, Fm[1]) / max(cell * 1.45, 0.75),
+    dot(pwOrg, Fm[2]) / max(elong * cell * 0.85, 3.2)
+  );
+  vec3 qPenn2 = vec3(
+    dot(pwOrg, Fm[1]) / max(cell * 1.35, 0.70),
+    dot(pwOrg, Fm[0]) / max(cell * 0.85, 0.50),
+    dot(pwOrg, Fm[2]) / max(elong * cell * 0.65, 2.4)
+  ) + vec3(11.3, 5.7, 2.9);
+  float ridge1 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qPenn1) - 1.0), 0.0, 1.0), 5.5)
+               * smoothstep(0.28, 0.76, vnoise3s(pw3 * 0.32 + 3.2));
+  float ridge2 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qPenn2) - 1.0), 0.0, 1.0), 6.2)
+               * smoothstep(0.32, 0.80, vnoise3s(pw3 * 0.28 + 17.5));
+  float lamLong = (0.18 * ridge1 + 0.12 * ridge2) * (0.28 + 0.72 * fibPerpPow);
+
+  // 2. Transverse / short-axis "starry night" perimysial septa & crescentic foci
+  vec3 gW1, gW2;
+  float s1 = septumRW(pwOrg, Fm, cell, elong, 0.095, 0.52, gW1);
+  float s2 = septumRW(pwOrg + 17.0, Fm, cell * 2.1, min(elong * 1.1, 4.5), 0.075, 0.42, gW2);
+  float star = smoothstep(0.75, 0.92, vnoise3s(pwOrg * 0.92));
+  float lamTrans = (0.16 * s1 + 0.11 * s2 + 0.09 * star) * (0.28 + 0.72 * fibPerpPow);
+
+  float an = mix(0.38, 1.32, fibPerpPow);
+  float macroM = 0.72 + 0.56 * vnoise3s(pw3 * 0.13 + 7.1);
+  float mDark = (0.48 + (0.60 * s1 + 0.48 * s2 + 0.36 * star + 0.42 * ridge1) * an) * macroM;
+
+  // 3. Subtle specular epimysium rim along muscle boundaries
+  float epiRim = exp(-pow(dEdge / 0.24, 2.0));
+  lamAmp = mix(lamLong, lamTrans, transW);
+  vec2 nTrans = proj2(mix(gW1, gW2, 0.35));
+  lamN = normalize(mix(nF2, nTrans, transW) + vec2(1e-5));
+
+  if (epiRim > 0.04){
+    lamAmp = max(lamAmp, 0.14 * epiRim * (0.55 + 0.45 * vnoise3s(pw3 * 0.75)));
+    lamN = normalize(mix(lamN, nEdge, smoothstep(0.15, 0.75, epiRim)) + vec2(1e-5));
+  }
+  cohW = mix(0.65, 0.82, epiRim);
+  m = mDark;
+
+  if (tw > 0.0){
+    vec3 gT;
+    float sf = septumRW(pw3, Fm, 0.42, 9.0, 0.18, 0.65, gT);
+    float mt = (0.65 + 0.95 * sf) * mix(0.22, 1.35, pow(sinFibBeam, 3.0));
+    echo = mix(echo, 0.28, tw);
+    m = mix(m, mt, tw);
+    atten = mix(atten, 1.45, tw);
+    lamAmp = mix(lamAmp, max(0.24 * sf, 0.18 * epiRim), tw);
+    lamN = normalize(mix(lamN, proj2(gT), tw * 0.7) + vec2(1e-5));
+    cohW = mix(cohW, 0.75, tw);
+  }
+}
+
 void evalFibrous(vec3 local, vec3 pw3, vec3 f, vec4 ctx, float cell, float elong, float perp,
                  out float m, out float lamAmp, out vec2 lamN, out float cohW){
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
@@ -736,6 +957,78 @@ void evalFascia(vec3 local, vec3 pw3, vec3 beam, vec4 ctx, out float m, out floa
   cohW = 0.88;
 }
 
+void evalFasciaV5(vec3 local, vec3 pw3, vec3 beam, vec4 ctx, out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  float cosF = abs(dot(nEdge3, beam));
+  float specFace = pow(cosF, 2.2);
+
+  float f1 = vnoise3s(pw3 * 2.4);
+  float f2 = vnoise3s(local * 5.0 + 5.3);
+  float strataPhase = dot(pw3, nEdge3) * 14.0 + 1.8 * f1;
+  float lamStrata = 0.5 + 0.5 * cos(strataPhase);
+  float faceRim = exp(-pow(max(dEdge - 0.16, 0.0) / 0.28, 2.0));
+
+  // Separate crisp specular laminar interface from lower-level stratified fibrous bulk
+  float bulk = (0.38 + 0.28 * f1 + 0.16 * f2) * (0.40 + 0.60 * lamStrata);
+  float interfaceBoost = faceRim * (0.40 + 1.05 * specFace) * (0.72 + 0.28 * f1);
+  m = bulk * (0.38 + 0.62 * cosF) + interfaceBoost;
+  lamAmp = (0.13 + 0.20 * faceRim) * (0.10 + 0.90 * specFace) * (0.68 + 0.32 * f1);
+  lamN = nEdge;
+  cohW = mix(0.76, 0.94, faceRim);
+}
+
+bool isExternalVesselWall(float idN, float idC, bool isArtery){
+  if (abs(idN - idC) <= 0.5) return false;
+  if (idN < 0.5) return true;
+  if (abs(trow(idN, 0).y - 4.0) < 0.5 && (trow(idN, 1).z >= 1.20) == isArtery) return false;
+  return true;
+}
+
+void evalVessel(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, vec2 vUv, vec2 span,
+                bool isArtery, float timeSec,
+                inout float echo, inout float atten, out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  float cosWall = abs(dot(nEdge3, beam));
+  float wallSpec = pow(cosWall, 2.5);
+
+  // Sub-millimetre wall ring thickness (~0.40 mm arterial tunica media/adventitia vs ~0.22 mm venous wall)
+  float idC = texture(tSlice0, vUv).x;
+  float rInnerMm = isArtery ? 0.22 : 0.15;
+  float rOuterMm = isArtery ? 0.42 : 0.26;
+  vec2 stepIn = (nEdge * rInnerMm * 0.001) / span;
+  vec2 stepOut = (nEdge * rOuterMm * 0.001) / span;
+  vec2 stepPerp = (vec2(-nEdge.y, nEdge.x) * rInnerMm * 0.001) / span;
+  float hitIn = (isExternalVesselWall(texture(tSlice0, clamp(vUv + stepIn, 0.0, 1.0)).x, idC, isArtery) ||
+                 isExternalVesselWall(texture(tSlice0, clamp(vUv - stepIn, 0.0, 1.0)).x, idC, isArtery) ||
+                 isExternalVesselWall(texture(tSlice0, clamp(vUv + stepPerp, 0.0, 1.0)).x, idC, isArtery) ||
+                 isExternalVesselWall(texture(tSlice0, clamp(vUv - stepPerp, 0.0, 1.0)).x, idC, isArtery)) ? 1.0 : 0.0;
+  float hitOut = (isExternalVesselWall(texture(tSlice0, clamp(vUv + stepOut, 0.0, 1.0)).x, idC, isArtery) ||
+                  isExternalVesselWall(texture(tSlice0, clamp(vUv - stepOut, 0.0, 1.0)).x, idC, isArtery)) ? 1.0 : 0.0;
+  float ctxBand = exp(-pow(max(dEdge - 0.18, 0.0) / (isArtery ? 0.32 : 0.19), 2.0));
+  float wallBand = clamp(max(max(hitIn, 0.52 * hitOut), ctxBand * 0.68), 0.0, 1.0);
+
+  // Anechoic lumen with faint dynamic erythrocyte Rouleaux backscatter along flow tangent f
+  float flowRate = isArtery ? 18.0 : 7.0;
+  vec3 flowCoord = local - f * (timeSec * flowRate);
+  float rouleaux = 0.45 + 0.55 * vnoise3s(flowCoord * 1.45 + vec3(0.0, 0.0, timeSec * 1.6));
+  float lumenEcho = echo * (0.65 + 0.85 * rouleaux);
+  float lumenM = 0.55 + 0.65 * rouleaux;
+
+  float wallFiber = 0.72 + 0.28 * vnoise3s(pw3 * 2.2);
+  float wallEcho = (isArtery ? 0.18 : 0.115) * (0.20 + 0.80 * wallSpec) * wallFiber;
+  echo = mix(lumenEcho, wallEcho, wallBand);
+  atten = mix(atten, isArtery ? 0.92 : 0.62, wallBand);
+  m = mix(lumenM, 1.05 + 0.32 * wallFiber, wallBand);
+
+  lamAmp = (isArtery ? 0.26 : 0.17) * wallBand * (0.10 + 0.90 * wallSpec) * wallFiber;
+  lamN = nEdge;
+  cohW = mix(0.25, 0.90, wallBand);
+}
+
 void evalNode(vec3 local, vec4 ctx, out float m, out float lamAmp, out vec2 lamN, out float cohW){
   float dEdge = ctx.x;
   float dHil = length(local) / 2.8;
@@ -777,6 +1070,7 @@ void evalSkin(float dMm, vec3 pmm, inout float echo, inout float m, inout float 
 }
 
 void main(){
+  vec2 span = max(uLM.yw - uLM.xz, vec2(1e-5));
   vec2 uv = mix(uLM.xz, uLM.yw, vUv);
   vec2 b2 = uConvex > 0.5 ? normalize(uv - vec2(0.0, -uR0) + vec2(1e-6)) : vec2(0.0, 1.0);
   vec3 beam = normalize(b2.x * uL + b2.y * uD);
@@ -809,6 +1103,7 @@ void main(){
   float lamAmp = 0.0;
   vec2 lamN = vec2(0.0, 1.0);
   float cohW = 0.0;
+  bool isV5 = uAcousticsV5 > 0.5;
 
   if (model == 0.0){
     vec3 pw3 = warp3(local);
@@ -820,12 +1115,20 @@ void main(){
     }
   } else if (model == 1.0){
     vec3 pw3 = warp3(local);
-    evalMuscle(local, pw3, f, ctx, cell, elong, perp, tw, echo, atten, m, lamAmp, lamN, cohW);
+    if (isV5){
+      evalMuscleV5(local, pw3, f, beam, ctx, cell, elong, perp, tw, echo, atten, m, lamAmp, lamN, cohW);
+    } else {
+      evalMuscle(local, pw3, f, ctx, cell, elong, perp, tw, echo, atten, m, lamAmp, lamN, cohW);
+    }
   } else if (model == 2.0){
     evalFibrous(local, warp3(local), f, ctx, cell, elong, perp, m, lamAmp, lamN, cohW);
   } else if (model == 3.0){
     vec3 pw3 = warp3(local);
     evalNerve(local, pw3, f, ctx, cell, elong, epiW, t1.z, perp, echo, m, lamAmp, lamN, cohW);
+  } else if (model == 4.0){
+    if (isV5){
+      evalVessel(local, warp3(local), f, beam, ctx, vUv, span, t1.z >= 1.20, uTime, echo, atten, m, lamAmp, lamN, cohW);
+    }
   } else if (model == 5.0){
     evalBone(pmm, m);
   } else if (model == 7.0){
@@ -840,7 +1143,11 @@ void main(){
     vec3 pw3 = warp3(local);
     evalRoot(local, pw3, f, ctx, cell, elong, epiW, echo, m, lamAmp, lamN, cohW);
   } else if (model == 14.0){
-    evalFascia(local, warp3(local), beam, ctx, m, lamAmp, lamN, cohW);
+    if (isV5){
+      evalFasciaV5(local, warp3(local), beam, ctx, m, lamAmp, lamN, cohW);
+    } else {
+      evalFascia(local, warp3(local), beam, ctx, m, lamAmp, lamN, cohW);
+    }
   }
 
   // Subtle paraneural connective halo around peripheral nerves/trunks/cords (never around C5-C7 roots)
@@ -1034,10 +1341,20 @@ void main(){
       sc_spec = R_loc * dProf * ang * pf1.x * uIfGain;
       if (sm0.w < 0.15){
         ifLoss_dB = clamp(-20.0 * log(max(1.0 - R_loc * R_loc, 1e-4)) / log(10.0) * dProf * 1.6, 0.0, 28.0);
-        // Refractive lateral-edge acoustic dropout shadows on vessel and rounded nerve/root walls at grazing incidence
-        if ((abs(md - 4.0) < 0.5 || abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5) && cosI < 0.36){
-          float eScale = (abs(md - 4.0) < 0.5) ? 2.2 : 0.75;
-          ifLoss_dB = min(28.0, ifLoss_dB + eScale * (1.0 - cosI / 0.36) * min(gMag * 2.5, 1.0));
+        // Refractive lateral-edge acoustic dropout shadows on vessel, cyst, and rounded nerve/root walls at grazing incidence
+        if (uAcousticsV5 > 0.5){
+          if ((abs(md - 4.0) < 0.5 || abs(md - 8.0) < 0.5) && cosI < 0.46){
+            float edgeShadow = pow(clamp(1.0 - cosI / 0.46, 0.0, 1.0), 1.35) * min(gMag * 2.8, 1.0);
+            float eScale = (abs(md - 4.0) < 0.5) ? 4.2 : 3.2;
+            ifLoss_dB = min(28.0, ifLoss_dB + eScale * edgeShadow);
+          } else if ((abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5) && cosI < 0.36){
+            ifLoss_dB = min(28.0, ifLoss_dB + 0.75 * (1.0 - cosI / 0.36) * min(gMag * 2.5, 1.0));
+          }
+        } else {
+          if ((abs(md - 4.0) < 0.5 || abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5) && cosI < 0.36){
+            float eScale = (abs(md - 4.0) < 0.5) ? 2.2 : 0.75;
+            ifLoss_dB = min(28.0, ifLoss_dB + eScale * (1.0 - cosI / 0.36) * min(gMag * 2.5, 1.0));
+          }
         }
       }
     }
@@ -1126,13 +1443,17 @@ in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), blk = int(gl_FragCoord.y);
   float dzcm = rayMaxDepth() * 100.0 / float(${NS});
-  float sumAtt = 0.0, sumIf = 0.0;
+  float sumAtt = 0.0, sumIf = 0.0, sumFluidCm = 0.0;
   for (int k = 0; k < 8; k++){
     int j = blk * 8 + k;
     sumAtt += texelFetch(tScat0, ivec2(line, j), 0).z * dzcm;
-    sumIf += texelFetch(tScat1, ivec2(line, j), 0).z;
+    vec4 s1 = texelFetch(tScat1, ivec2(line, j), 0);
+    sumIf += s1.z;
+    if (uAcousticsV5 > 0.5 && (abs(s1.w - 4.0) < 0.5 || abs(s1.w - 8.0) < 0.5)){
+      sumFluidCm += dzcm;
+    }
   }
-  oc = vec4(sumAtt, sumIf, 0.0, 1.0);
+  oc = vec4(sumAtt, sumIf, sumFluidCm, 1.0);
 }`;
 
 const BLOCK_PREFIX_FS = /* glsl */ `
@@ -1141,13 +1462,14 @@ uniform sampler2D tBlock;
 in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), blk = int(gl_FragCoord.y);
-  float sumAtt = 0.0, sumIf = 0.0;
+  float sumAtt = 0.0, sumIf = 0.0, sumFluidCm = 0.0;
   for (int b = 0; b < blk; b++){
-    vec2 v = texelFetch(tBlock, ivec2(line, b), 0).xy;
+    vec3 v = texelFetch(tBlock, ivec2(line, b), 0).xyz;
     sumAtt += v.x;
     sumIf += v.y;
+    sumFluidCm += v.z;
   }
-  oc = vec4(min(sumAtt, 200.0), min(sumIf, 120.0), 0.0, 1.0);
+  oc = vec4(min(sumAtt, 200.0), min(sumIf, 120.0), min(sumFluidCm, 20.0), 1.0);
 }`;
 
 const TRANSMIT_FS = COMMON + /* glsl */ `
@@ -1162,8 +1484,16 @@ void main(){
   float dr = rMax / float(${NS});
   float dzcm = rMax * 100.0 / float(${NS});
   int blk = j / 8;
-  float sumAtt = texelFetch(tBlockPrefix, ivec2(line, blk), 0).x;
-  for (int k = blk * 8; k < j; k++) sumAtt += texelFetch(tScat0, ivec2(line, k), 0).z * dzcm;
+  vec4 pfx = texelFetch(tBlockPrefix, ivec2(line, blk), 0);
+  float sumAtt = pfx.x;
+  float sumFluidCm = pfx.z;
+  for (int k = blk * 8; k < j; k++){
+    sumAtt += texelFetch(tScat0, ivec2(line, k), 0).z * dzcm;
+    if (uAcousticsV5 > 0.5){
+      float mdk = texelFetch(tScat1, ivec2(line, k), 0).w;
+      if (abs(mdk - 4.0) < 0.5 || abs(mdk - 8.0) < 0.5) sumFluidCm += dzcm;
+    }
+  }
 
   float texelM = 0.5 * ((uLM.y - uLM.x) + (uLM.w - uLM.z)) / float(${SLICE_SIZE});
   int kDelay = clamp(int(ceil(2.2 * 1.15 * texelM / max(dr, 1e-6))), 2, 12);
@@ -1180,7 +1510,8 @@ void main(){
   float wMid = 1.0 - wNear - wFar;
   float bandTgcDb = uTgcNear * wNear + uTgcMid * wMid + uTgcFar * wFar;
 
-  float netLoss = max(2.0 * uFreq * (sumAtt - uTGC * rcm) + sumIf - bandTgcDb, -3.0 - max(bandTgcDb, 0.0));
+  float enhFloor = (uAcousticsV5 > 0.5) ? (-3.0 - min(sumFluidCm * 4.5, 4.5)) : -3.0;
+  float netLoss = max(2.0 * uFreq * (sumAtt - uTGC * rcm) + sumIf - bandTgcDb, enhFloor - max(bandTgcDb, 0.0));
   float amp = pow(10.0, -min(netLoss, 120.0) / 20.0) * couplingWeightAt(s);
   vec4 sc0 = texelFetch(tScat0, ivec2(line, j), 0);
   oc = vec4(sc0.xy, sc0.w, amp);
@@ -1437,12 +1768,16 @@ export class USSim {
   readonly common: Record<string, THREE.IUniform>;
   readonly tissueTex: THREE.DataTexture;
 
+  acousticsMode: AcousticsMode;
+  private visualSyncVersion = 0;
+  private lastSlicePhysSig = '';
   private _fMinus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
   private _fPlus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
 
   constructor(tissueTable: Float32Array, label: LabelMap, boneLabel: LabelMap) {
     this.label = label;
     this.boneLabel = boneLabel;
+    this.acousticsMode = resolveAcousticsMode();
 
     const hf = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false } as const;
     const hfLin = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false } as const;
@@ -1496,11 +1831,22 @@ export class USSim {
       uCouplingLeft: { value: 1 },
       uCouplingRight: { value: 1 },
       uCouplingQuality: { value: 1 },
+      uAcousticsV5: { value: this.acousticsMode === 'v5' ? 1 : 0 },
       tA0: { value: label.rtA.textures[0] }, tA1: { value: label.rtA.textures[1] },
       tB0: { value: label.rtB.textures[0] }, tB1: { value: label.rtB.textures[1] },
       tC0: { value: boneLabel.rtA.textures[0] }, tD0: { value: boneLabel.rtB.textures[0] },
       tTissue: { value: this.tissueTex },
     };
+
+    if (typeof window !== 'undefined') {
+      const w = window as any;
+      w.__sonobodyV5 = {
+        ...(w.__sonobodyV5 ?? {}),
+        setAcousticsMode: (mode: AcousticsMode) => this.setAcousticsMode(mode),
+        getAcousticsMode: () => this.getAcousticsMode(),
+        sim: this,
+      };
+    }
 
     this.pSlice = quadPass(SLICE_FS, { ...this.common });
     this.pSmoothH = quadPass(SMOOTH_H_FS, {
@@ -1635,6 +1981,32 @@ export class USSim {
     this.common.uCouplingQuality.value = Math.max(0, Math.min(1, quality));
   }
 
+  setAcousticsMode(mode: AcousticsMode) {
+    const next: AcousticsMode = mode === 'v4' ? 'v4' : 'v5';
+    this.acousticsMode = next;
+    this.common.uAcousticsV5.value = next === 'v5' ? 1 : 0;
+    this.visualSyncVersion++;
+  }
+
+  getAcousticsMode(): AcousticsMode {
+    return this.acousticsMode;
+  }
+
+  getVisualSyncVersion(): number {
+    return this.visualSyncVersion;
+  }
+
+  getShaderSources() {
+    return {
+      slice: SLICE_FS,
+      tissueField: TISSUE_FIELD_FS,
+      scatter: SCATTER_FS,
+      block: BLOCK_FS,
+      blockPrefix: BLOCK_PREFIX_FS,
+      transmit: TRANSMIT_FS,
+    };
+  }
+
   setDeformation(opts: {
     enabled: boolean;
     origin?: readonly [number, number, number] | THREE.Vector3;
@@ -1659,6 +2031,7 @@ export class USSim {
     if (opts.radiusM !== undefined) this.common.uDeformRadius.value = Math.max(0.005, opts.radiusM);
     if (opts.veinCompress !== undefined) this.common.uVeinCompress.value = Math.max(0, Math.min(0.95, opts.veinCompress));
     if (opts.arteryPulse !== undefined) this.common.uArteryPulse.value = opts.arteryPulse;
+    this.visualSyncVersion++;
   }
 
   setPhysiologicalPhase(phase: {
@@ -1678,6 +2051,7 @@ export class USSim {
     if (phase.veinCompress !== undefined) {
       this.common.uVeinCompress.value = Math.max(0, Math.min(0.95, phase.veinCompress));
     }
+    this.visualSyncVersion++;
   }
 
   updatePod(tissueTable: Float32Array, label: LabelMap, boneLabel: LabelMap) {
@@ -1691,6 +2065,7 @@ export class USSim {
     this.common.tB1.value = label.rtB.textures[1];
     this.common.tC0.value = boneLabel.rtA.textures[0];
     this.common.tD0.value = boneLabel.rtB.textures[0];
+    this.visualSyncVersion++;
   }
 
   /** Plane extents needed by the label map for the current probe. */
@@ -1750,21 +2125,26 @@ export class USSim {
       renderer.render(pass.scene, this.cam);
     };
 
-    if (sliceChanged) {
-      if (this.elevSlices === 3) {
-        const dE = elevationSliceOffsetM(profile);
-        this.fillOffsetFrame(this._fMinus, f, -dE);
-        this.label.render(renderer, this._fMinus);
-        this.boneLabel.render(renderer, this._fMinus);
-        runPass(this.pSlice, this.rtElevA);
+    const physSig = `${Number(c.uDeformOn.value)}|${Number(c.uDeformIndent.value).toFixed(4)}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${this.acousticsMode}`;
+    const physSliceDirty = physSig !== this.lastSlicePhysSig;
 
-        this.fillOffsetFrame(this._fPlus, f, dE);
-        this.label.render(renderer, this._fPlus);
-        this.boneLabel.render(renderer, this._fPlus);
-        runPass(this.pSlice, this.rtElevB);
+    if (sliceChanged || physSliceDirty) {
+      if (sliceChanged) {
+        if (this.elevSlices === 3) {
+          const dE = elevationSliceOffsetM(profile);
+          this.fillOffsetFrame(this._fMinus, f, -dE);
+          this.label.render(renderer, this._fMinus);
+          this.boneLabel.render(renderer, this._fMinus);
+          runPass(this.pSlice, this.rtElevA);
+
+          this.fillOffsetFrame(this._fPlus, f, dE);
+          this.label.render(renderer, this._fPlus);
+          this.boneLabel.render(renderer, this._fPlus);
+          runPass(this.pSlice, this.rtElevB);
+        }
+        this.label.render(renderer, f);
+        this.boneLabel.render(renderer, f);
       }
-      this.label.render(renderer, f);
-      this.boneLabel.render(renderer, f);
       runPass(this.pSlice, this.rtSlice);
 
       this.pSmoothH.mat.uniforms.uElevMix.value = this.elevSlices === 3 ? 1 : 0;
@@ -1772,6 +2152,8 @@ export class USSim {
       runPass(this.pSmoothV, this.rtSmooth);
       runPass(this.pContext, this.rtContext);
       runPass(this.pTissueField, this.rtPlaneField);
+      this.lastSlicePhysSig = physSig;
+      this.visualSyncVersion++;
     }
 
     const sched = getCompoundingSchedule(p.kind, this.compoundMode);

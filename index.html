@@ -152,6 +152,15 @@
         </div>
         <div id="modelProvenanceSummary" class="v4-note"></div>
       </details>
+      <details class="group v4-grp" id="anatomyDisplayGrp">
+        <summary>Anatomy &amp; 3D Display</summary>
+        <div class="sl" style="grid-template-columns:120px 1fr 54px">
+          <span>Fine Branch Emphasis (3D Only)</span>
+          <input id="ui-branch-emphasis" type="range" min="0" max="1.5" step="0.05" value="0.35" />
+          <output id="branchEmphasisOut">+0.35mm</output>
+        </div>
+        <div class="v4-note">3D view only — physical B-mode radius stays true</div>
+      </details>
       <div class="group needle-grp">
         <div class="grp-head">
           <h4>Block Needle</h4>

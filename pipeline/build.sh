@@ -6,7 +6,7 @@ PY_BIN="${SONOBODY_PYTHON:-python3}"
 BLENDER_BIN="${SONOBODY_BLENDER:-blender}"
 
 if [ "${SKIP_EXTRACT:-0}" != "1" ]; then
-  "$BLENDER_BIN" --background --python pipeline/extract_z.py 2>&1 | sed -n '/MISSING\|DONE\|EMPTY\|Error\|Traceback/p'
+  "$BLENDER_BIN" --background --python-exit-code 1 --python pipeline/extract_z.py 2>&1 | sed -n '/MISSING\|DONE\|EMPTY\|Error\|Traceback/p'
 fi
 if [ -f pipeline/author.py ]; then
   "$PY_BIN" pipeline/author.py | tail -n 12

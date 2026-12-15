@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "4.0.0",
-  "generatedFrom": "src/probe.ts + public/models/*_manifest.json",
+  "schemaVersion": "5.0.0",
+  "generatedFrom": "pipeline/calibrate_presets.py + public/models/*_manifest.json",
   "count": 34,
   "transducers": {
     "convex": {
@@ -145,8 +145,8 @@
         ],
         "tagHint": "Upper manubrium ~2 cm below sternal notch",
         "nonNeutral": true,
-        "postureTitle": "Turn Head 35° Contralaterally Before Starting",
-        "postureSteps": "Sit upright or semi-recumbent facing the webcam. Turn your head 30°–45° away from the scanned side and relax that shoulder downward before calibrating WebXR 6-DoF VIO."
+        "postureTitle": "Turn Head 35\u00b0 Contralaterally Before Starting",
+        "postureSteps": "Sit upright or semi-recumbent facing the webcam. Turn your head 30\u00b0\u201345\u00b0 away from the scanned side and relax that shoulder downward before calibrating WebXR 6-DoF VIO."
       },
       "sweep": [
         {
@@ -174,7 +174,7 @@
           "rotate": 0,
           "tilt": 0,
           "rock": 0,
-          "note": "3. Target ISB view: stacked round hypoechoic C5–C7 roots (\"traffic-light\" sign) between Anterior & Middle scalene."
+          "note": "3. Target ISB view: stacked round hypoechoic C5\u2013C7 roots (\"traffic-light\" sign) between Anterior & Middle scalene."
         }
       ],
       "needle": {
@@ -191,7 +191,7 @@
           0.003
         ]
       },
-      "caption": "Transverse-oblique C6 interscalene & cervical view (Medial left, Lateral right). Medially: sternocleidomastoid overlies compressible oval IJV (with cervical LN) and round common carotid artery. Centrally in the groove between anterior & middle scalene deep to prevertebral fascia: stacked hypoechoic C5–C7 roots (\"traffic-light\" sign) over C6 TP."
+      "caption": "Transverse-oblique C6 interscalene & cervical view (Medial left, Lateral right). Medially: sternocleidomastoid overlies compressible oval IJV (with cervical LN) and round common carotid artery. Centrally in the groove between anterior & middle scalene deep to prevertebral fascia: stacked hypoechoic C5\u2013C7 roots (\"traffic-light\" sign) over C6 TP."
     },
     {
       "id": "stb",
@@ -242,7 +242,8 @@
         "prevert_fascia",
         "long_thor_n",
         "trans_cerv_a",
-        "ln_jug_inf"
+        "ln_jug_inf",
+        "trans_cerv_deep_a"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -260,7 +261,8 @@
         "prevert_fascia",
         "long_thor_n",
         "trans_cerv_a",
-        "ln_jug_inf"
+        "ln_jug_inf",
+        "trans_cerv_deep_a"
       ],
       "boneLabels": [],
       "camera": {
@@ -294,8 +296,8 @@
         ],
         "tagHint": "Upper manubrium ~2 cm below sternal notch",
         "nonNeutral": true,
-        "postureTitle": "Turn Head 30° Contralaterally · Relax Shoulder",
-        "postureSteps": "Same neck exposure as ISB: turn chin 30° away from the scanned neck and drop the shoulder so the lower omohyoid / supraclavicular triangle opens cleanly."
+        "postureTitle": "Turn Head 30\u00b0 Contralaterally \u00b7 Relax Shoulder",
+        "postureSteps": "Same neck exposure as ISB: turn chin 30\u00b0 away from the scanned neck and drop the shoulder so the lower omohyoid / supraclavicular triangle opens cleanly."
       },
       "sweep": [
         {
@@ -444,8 +446,8 @@
         ],
         "tagHint": "Upper manubrium ~2 cm below sternal notch",
         "nonNeutral": true,
-        "postureTitle": "Head Turned Slightly Away · Clavicle Accessible",
-        "postureSteps": "Sit upright, turn head 20°–30° contralaterally, and depress the scanned shoulder to expose the supraclavicular fossa immediately cranial to the clavicle."
+        "postureTitle": "Head Turned Slightly Away \u00b7 Clavicle Accessible",
+        "postureSteps": "Sit upright, turn head 20\u00b0\u201330\u00b0 contralaterally, and depress the scanned shoulder to expose the supraclavicular fossa immediately cranial to the clavicle."
       },
       "sweep": [
         {
@@ -594,7 +596,7 @@
         ],
         "tagHint": "Upper manubrium ~2 cm below sternal notch",
         "nonNeutral": false,
-        "postureTitle": "Neutral Chest · Arm Gently Abducted 30°",
+        "postureTitle": "Neutral Chest \u00b7 Arm Gently Abducted 30\u00b0",
         "postureSteps": "Face webcam squarely with chest uncovered over the subclavicular fossa. Resting the scanned forearm across the lap opens the costoclavicular space."
       },
       "sweep": [
@@ -745,8 +747,8 @@
         ],
         "tagHint": "Upper manubrium ~2 cm below sternal notch",
         "nonNeutral": true,
-        "postureTitle": "Abduct Arm 90° + Flex Elbow 90° BEFORE Calibration",
-        "postureSteps": "Important: Abduct your scanned arm 90° and flex elbow 90° (palm up / hand beside head) to expose the medial axillary crease BEFORE starting WebXR 6-DoF VIO Tap 1 → Tap 2."
+        "postureTitle": "Abduct Arm 90\u00b0 + Flex Elbow 90\u00b0 BEFORE Calibration",
+        "postureSteps": "Important: Abduct your scanned arm 90\u00b0 and flex elbow 90\u00b0 (palm up / hand beside head) to expose the medial axillary crease BEFORE starting WebXR 6-DoF VIO Tap 1 \u2192 Tap 2."
       },
       "sweep": [
         {
@@ -774,7 +776,7 @@
           "rotate": 0,
           "tilt": 0,
           "rock": 0,
-          "note": "3. Target AXB view: terminal nerves around the artery + musculocutaneous nerve in biceps–coracobrachialis plane."
+          "note": "3. Target AXB view: terminal nerves around the artery + musculocutaneous nerve in biceps\u2013coracobrachialis plane."
         }
       ],
       "needle": {
@@ -890,8 +892,8 @@
         ],
         "tagHint": "Upper manubrium ~2 cm below sternal notch",
         "nonNeutral": true,
-        "postureTitle": "Head Turned 40° Contralaterally · Mid-Neck Exposed",
-        "postureSteps": "Turn chin 40° toward the opposite shoulder to bring the posterior border of SCM (midpoint between mastoid and clavicle) into clear view of the webcam and probe."
+        "postureTitle": "Head Turned 40\u00b0 Contralaterally \u00b7 Mid-Neck Exposed",
+        "postureSteps": "Turn chin 40\u00b0 toward the opposite shoulder to bring the posterior border of SCM (midpoint between mastoid and clavicle) into clear view of the webcam and probe."
       },
       "sweep": [
         {
@@ -1182,8 +1184,8 @@
         ],
         "tagHint": "Waistband ~4 cm cranial to ASIS",
         "nonNeutral": false,
-        "postureTitle": "Neutral Hip Exposure · Stand or Recline Slightly",
-        "postureSteps": "Keep torso & upper pelvis visible in webcam (step ~1.5 m back or tilt camera slightly down for pelvic blocks). Calibrate WebXR 6-DoF VIO: Tap 1 ASIS → Tap 2 Pubic Symphysis."
+        "postureTitle": "Neutral Hip Exposure \u00b7 Stand or Recline Slightly",
+        "postureSteps": "Keep torso & upper pelvis visible in webcam (step ~1.5 m back or tilt camera slightly down for pelvic blocks). Calibrate WebXR 6-DoF VIO: Tap 1 ASIS \u2192 Tap 2 Pubic Symphysis."
       },
       "sweep": [
         {
@@ -1211,7 +1213,7 @@
           "rotate": -10,
           "tilt": 0,
           "rock": 0,
-          "note": "3. Keeping AIIS lateral, rotate ~45° parallel to inguinal crease to frame IPE medially."
+          "note": "3. Keeping AIIS lateral, rotate ~45\u00b0 parallel to inguinal crease to frame IPE medially."
         },
         {
           "t": 1,
@@ -1220,7 +1222,7 @@
           "rotate": 0,
           "tilt": 0,
           "rock": 0,
-          "note": "4. Final PENG view: psoas tendon in AIIS–IPE groove; femoral vessels & nerve superficial-medial."
+          "note": "4. Final PENG view: psoas tendon in AIIS\u2013IPE groove; femoral vessels & nerve superficial-medial."
         }
       ],
       "needle": {
@@ -1335,7 +1337,7 @@
         "tagHint": "Waistband ~4 cm cranial to ASIS",
         "nonNeutral": false,
         "postureTitle": "Neutral Inguinal Crease View",
-        "postureSteps": "Expose the inguinal crease in neutral hip extension. Calibrate WebXR 6-DoF VIO: Tap 1 ASIS → Tap 2 Pubic Symphysis."
+        "postureSteps": "Expose the inguinal crease in neutral hip extension. Calibrate WebXR 6-DoF VIO: Tap 1 ASIS \u2192 Tap 2 Pubic Symphysis."
       },
       "sweep": [
         {
@@ -1476,7 +1478,7 @@
         "tagHint": "Waistband ~4 cm cranial to ASIS",
         "nonNeutral": false,
         "postureTitle": "Neutral Iliac Fossa Exposure",
-        "postureSteps": "Palpate ASIS just above the inguinal ligament. Calibrate WebXR 6-DoF VIO: Tap 1 ASIS → Tap 2 Pubic Symphysis."
+        "postureSteps": "Palpate ASIS just above the inguinal ligament. Calibrate WebXR 6-DoF VIO: Tap 1 ASIS \u2192 Tap 2 Pubic Symphysis."
       },
       "sweep": [
         {
@@ -1504,7 +1506,7 @@
           "rotate": 0,
           "tilt": 0,
           "rock": 0,
-          "note": "3. Rotate cranial end ~10° toward umbilicus for the Bowtie sign & DCIA."
+          "note": "3. Rotate cranial end ~10\u00b0 toward umbilicus for the Bowtie sign & DCIA."
         }
       ],
       "needle": {
@@ -1615,7 +1617,7 @@
         "tagHint": "Waistband ~4 cm cranial to ASIS",
         "nonNeutral": false,
         "postureTitle": "Neutral Inguinal Crease View",
-        "postureSteps": "Keep leg in neutral rotation with slight external relaxation at the femoral crease. Calibrate WebXR 6-DoF VIO: Tap 1 ASIS → Tap 2 Pubic Symphysis."
+        "postureSteps": "Keep leg in neutral rotation with slight external relaxation at the femoral crease. Calibrate WebXR 6-DoF VIO: Tap 1 ASIS \u2192 Tap 2 Pubic Symphysis."
       },
       "sweep": [
         {
@@ -1710,7 +1712,8 @@
         "intercostal_n",
         "rib4",
         "parietal_pleura",
-        "lung_sup"
+        "lung_sup",
+        "sup_intercostal_v"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -1727,7 +1730,8 @@
         "intercostal_n",
         "rib4",
         "parietal_pleura",
-        "lung_sup"
+        "lung_sup",
+        "sup_intercostal_v"
       ],
       "boneLabels": [
         "4th rib"
@@ -1763,8 +1767,8 @@
         ],
         "tagHint": "Anterior lower ribcage / xiphoid ~3 cm inferior",
         "nonNeutral": true,
-        "postureTitle": "Supine with Arm Abducted 60°–90°",
-        "postureSteps": "Position patient supine with the scanned arm abducted 60°–90° (or hand behind head) to open the anterior axillary fold before calibrating WebXR 6-DoF VIO."
+        "postureTitle": "Supine with Arm Abducted 60\u00b0\u201390\u00b0",
+        "postureSteps": "Position patient supine with the scanned arm abducted 60\u00b0\u201390\u00b0 (or hand behind head) to open the anterior axillary fold before calibrating WebXR 6-DoF VIO."
       },
       "sweep": [
         {
@@ -1783,7 +1787,7 @@
           "rotate": 0,
           "tilt": 0,
           "rock": 0,
-          "note": "2. Slide inferolaterally toward the 3rd–4th rib counting ribs over hyperechoic Parietal pleura."
+          "note": "2. Slide inferolaterally toward the 3rd\u20134th rib counting ribs over hyperechoic Parietal pleura."
         },
         {
           "t": 1,
@@ -1809,7 +1813,7 @@
           0.003
         ]
       },
-      "caption": "Infraclavicular / anterior axillary fold view at ribs 3–4 showing Pectoralis major (sternal head), Clavipectoral fascia, Pectoralis minor, pectoral branch of thoracoacromial artery (PECS I interface), and Serratus anterior over the 4th rib & Parietal pleura (PECS II deep plane)."
+      "caption": "Infraclavicular / anterior axillary fold view at ribs 3\u20134 showing Pectoralis major (sternal head), Clavipectoral fascia, Pectoralis minor, pectoral branch of thoracoacromial artery (PECS I interface), and Serratus anterior over the 4th rib & Parietal pleura (PECS II deep plane)."
     },
     {
       "id": "sap",
@@ -1912,7 +1916,7 @@
         "tagHint": "Anterior lower ribcage / xiphoid ~3 cm inferior",
         "nonNeutral": true,
         "postureTitle": "Lateral Decubitus or Supine Arm Raised Overhead",
-        "postureSteps": "Place scanned side up (lateral decubitus) or raise arm overhead in supine position to expose the mid-axillary 5th–6th rib window prior to WebXR 6-DoF VIO calibration."
+        "postureSteps": "Place scanned side up (lateral decubitus) or raise arm overhead in supine position to expose the mid-axillary 5th\u20136th rib window prior to WebXR 6-DoF VIO calibration."
       },
       "sweep": [
         {
@@ -1940,7 +1944,7 @@
           "rotate": 0,
           "tilt": 0,
           "rock": 0,
-          "note": "3. Target SAP view: fascial interface between Latissimus dorsi & Serratus anterior superficial to 6th–7th ribs & pleura."
+          "note": "3. Target SAP view: fascial interface between Latissimus dorsi & Serratus anterior superficial to 6th\u20137th ribs & pleura."
         }
       ],
       "needle": {
@@ -1957,7 +1961,7 @@
           0.003
         ]
       },
-      "caption": "Mid-axillary sagittal-oblique view at the 5th–7th rib level displaying superficial Latissimus dorsi overlying Serratus anterior (long thoracic & thoracodorsal nerves between fascia), intercostal muscles, hyperechoic ribs with posterior shadowing, and bright sliding Parietal pleura."
+      "caption": "Mid-axillary sagittal-oblique view at the 5th\u20137th rib level displaying superficial Latissimus dorsi overlying Serratus anterior (long thoracic & thoracodorsal nerves between fascia), intercostal muscles, hyperechoic ribs with posterior shadowing, and bright sliding Parietal pleura."
     },
     {
       "id": "esp",
@@ -2008,7 +2012,8 @@
         "rib6",
         "t6",
         "lung_inf",
-        "intercostal_n"
+        "intercostal_n",
+        "semispinalis_thoracis"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -2026,7 +2031,8 @@
         "t6",
         "parietal_pleura",
         "lung_inf",
-        "intercostal_n"
+        "intercostal_n",
+        "semispinalis_thoracis"
       ],
       "boneLabels": [
         "T5 TP",
@@ -2197,7 +2203,7 @@
         "tagHint": "Anterior lower ribcage / xiphoid ~3 cm inferior",
         "nonNeutral": false,
         "postureTitle": "Supine Lateral Abdominal Wall Window",
-        "postureSteps": "Position patient supine with arms folded across the chest to expose the flank between lower costal margin and iliac crest. Calibrate WebXR 6-DoF VIO: Tap 1 Xiphoid → Tap 2 ASIS."
+        "postureSteps": "Position patient supine with arms folded across the chest to expose the flank between lower costal margin and iliac crest. Calibrate WebXR 6-DoF VIO: Tap 1 Xiphoid \u2192 Tap 2 ASIS."
       },
       "sweep": [
         {
@@ -2340,7 +2346,7 @@
         "tagHint": "Anterior lower ribcage / xiphoid ~3 cm inferior",
         "nonNeutral": false,
         "postureTitle": "Supine Paramedian Anterior Abdominal View",
-        "postureSteps": "Keep patient supine and relaxed just lateral to midline above the umbilicus before calibrating WebXR 6-DoF VIO: Tap 1 Xiphoid → Tap 2 ASIS."
+        "postureSteps": "Keep patient supine and relaxed just lateral to midline above the umbilicus before calibrating WebXR 6-DoF VIO: Tap 1 Xiphoid \u2192 Tap 2 ASIS."
       },
       "sweep": [
         {
@@ -2436,7 +2442,8 @@
         "ext_obl",
         "lat_dorsi",
         "kidney",
-        "iliohypogastric_n"
+        "iliohypogastric_n",
+        "asc_lumbar_v"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -2454,7 +2461,8 @@
         "ext_obl",
         "lat_dorsi",
         "kidney",
-        "iliohypogastric_n"
+        "iliohypogastric_n",
+        "asc_lumbar_v"
       ],
       "boneLabels": [
         "L3 TP"
@@ -2536,7 +2544,7 @@
           0.004
         ]
       },
-      "caption": "Curvilinear posterolateral flank transverse view at L3–L4 (\"Shamrock Sign\"): hyperechoic L3 transverse process forms the stem surrounded by Quadratus lumborum laterally, Erector spinae (iliocostalis/longissimus) posteriorly, and Psoas major anteriorly wrapped by thoracolumbar fascia."
+      "caption": "Curvilinear posterolateral flank transverse view at L3\u2013L4 (\"Shamrock Sign\"): hyperechoic L3 transverse process forms the stem surrounded by Quadratus lumborum laterally, Erector spinae (iliocostalis/longissimus) posteriorly, and Psoas major anteriorly wrapped by thoracolumbar fascia."
     },
     {
       "id": "l_neur",
@@ -2686,7 +2694,7 @@
           0.004
         ]
       },
-      "caption": "Paramedian sagittal oblique (PSO) L3–L4/L5 window angling slightly medially beneath lumbar laminae (\"sawtooth\" acoustic shadows) to reveal the hyperechoic Posterior Complex (ligamentum flavum + spinal dura), dark anechoic intrathecal CSF (thecal sac) containing cauda equina, and Anterior Complex (PLL/disc/body)."
+      "caption": "Paramedian sagittal oblique (PSO) L3\u2013L4/L5 window angling slightly medially beneath lumbar laminae (\"sawtooth\" acoustic shadows) to reveal the hyperechoic Posterior Complex (ligamentum flavum + spinal dura), dark anechoic intrathecal CSF (thecal sac) containing cauda equina, and Anterior Complex (PLL/disc/body)."
     },
     {
       "id": "l_mbb",
@@ -2783,7 +2791,7 @@
         "tagHint": "Posterior lumbar beltline (~2 cm above PSIS)",
         "nonNeutral": true,
         "postureTitle": "Prone with Abdominal Pillow Cushion Before Scan",
-        "postureSteps": "Place patient prone with a pillow under the abdomen to flatten lumbar lordosis before calibrating WebXR 6-DoF VIO: Tap 1 PSIS → Tap 2 L3 Spinous Process."
+        "postureSteps": "Place patient prone with a pillow under the abdomen to flatten lumbar lordosis before calibrating WebXR 6-DoF VIO: Tap 1 PSIS \u2192 Tap 2 L3 Spinous Process."
       },
       "sweep": [
         {
@@ -2811,7 +2819,7 @@
           "rotate": 0,
           "tilt": 0,
           "rock": 0,
-          "note": "3. Target L-MBB view: periosteal SAP–TP junction housing L4 medial branch beneath multifidus."
+          "note": "3. Target L-MBB view: periosteal SAP\u2013TP junction housing L4 medial branch beneath multifidus."
         }
       ],
       "needle": {
@@ -2828,7 +2836,7 @@
           0.003
         ]
       },
-      "caption": "Transverse lumbar L4–L5 view centered on the hyperechoic \"step-down\" osseous groove formed where the L5 superior articular process meets the L5 transverse process root — harboring the L4 medial branch deep to multifidus & erector spinae."
+      "caption": "Transverse lumbar L4\u2013L5 view centered on the hyperechoic \"step-down\" osseous groove formed where the L5 superior articular process meets the L5 transverse process root \u2014 harboring the L4 medial branch deep to multifidus & erector spinae."
     },
     {
       "id": "sij",
@@ -2925,7 +2933,7 @@
         "tagHint": "Posterior lumbar beltline (~2 cm above PSIS)",
         "nonNeutral": true,
         "postureTitle": "Prone Neutral Pelvis Alignment Before Scan",
-        "postureSteps": "Position patient prone with toes pointed inward slightly to relax gluteus maximus before calibrating WebXR 6-DoF VIO: Tap 1 PSIS → Tap 2 L3 Spinous Process."
+        "postureSteps": "Position patient prone with toes pointed inward slightly to relax gluteus maximus before calibrating WebXR 6-DoF VIO: Tap 1 PSIS \u2192 Tap 2 L3 Spinous Process."
       },
       "sweep": [
         {
@@ -2935,7 +2943,7 @@
           "rotate": 0,
           "tilt": 0,
           "rock": 0,
-          "note": "1. Start superiorly at L5–S1 midline ridge and glide inferolaterally toward the PSIS ridge."
+          "note": "1. Start superiorly at L5\u2013S1 midline ridge and glide inferolaterally toward the PSIS ridge."
         },
         {
           "t": 0.5,
@@ -2970,7 +2978,7 @@
           0.003
         ]
       },
-      "caption": "Transverse sacral S1–S2 scan bridging laterally from the midline sacral spinous crest toward the overhanging PSIS (ilium), delineating the hypoechoic posterior sacroiliac joint cleft sealed by Posterior sacroiliac & interosseous ligaments deep to gluteus maximus."
+      "caption": "Transverse sacral S1\u2013S2 scan bridging laterally from the midline sacral spinous crest toward the overhanging PSIS (ilium), delineating the hypoechoic posterior sacroiliac joint cleft sealed by Posterior sacroiliac & interosseous ligaments deep to gluteus maximus."
     },
     {
       "id": "caudal",
@@ -3258,7 +3266,7 @@
           0.003
         ]
       },
-      "caption": "Transverse mid-thigh subsartorial view centering the boat-shaped Sartorius muscle and bright hyperechoic Vastoadductor membrane roof bordering Vastus medialis & Adductor longus/magnus — framing the Saphenous nerve & Nerve to vastus medialis adjacent to the pulsatile Femoral artery."
+      "caption": "Transverse mid-thigh subsartorial view centering the boat-shaped Sartorius muscle and bright hyperechoic Vastoadductor membrane roof bordering Vastus medialis & Adductor longus/magnus \u2014 framing the Saphenous nerve & Nerve to vastus medialis adjacent to the pulsatile Femoral artery."
     },
     {
       "id": "pop",
@@ -3307,7 +3315,8 @@
         "biceps_fem_short",
         "semimembranosus",
         "popliteal_fascia",
-        "femur"
+        "femur",
+        "genicular_v"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -3323,7 +3332,8 @@
         "biceps_fem_short",
         "semimembranosus",
         "popliteal_fascia",
-        "femur"
+        "femur",
+        "genicular_v"
       ],
       "boneLabels": [
         "Femur"
@@ -3360,7 +3370,7 @@
         "tagHint": "Anteromedial thigh ~5 cm proximal to patella",
         "nonNeutral": true,
         "postureTitle": "Prone (or Supine with Calf Elevated on Pillow)",
-        "postureSteps": "Position patient prone (or supine with lower leg elevated 15–20 cm on foam/pillow) to expose the posterior distal thigh above the popliteal crease prior to calibration."
+        "postureSteps": "Position patient prone (or supine with lower leg elevated 15\u201320 cm on foam/pillow) to expose the posterior distal thigh above the popliteal crease prior to calibration."
       },
       "sweep": [
         {
@@ -3453,7 +3463,8 @@
         "semimembranosus",
         "popliteal_fascia",
         "semitendinosus",
-        "gastroc_lat"
+        "gastroc_lat",
+        "oblique_popliteal_lig"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -3468,7 +3479,8 @@
         "semimembranosus",
         "popliteal_fascia",
         "semitendinosus",
-        "gastroc_lat"
+        "gastroc_lat",
+        "oblique_popliteal_lig"
       ],
       "boneLabels": [
         "Distal femur"
@@ -3504,8 +3516,8 @@
         ],
         "tagHint": "Anteromedial thigh ~5 cm proximal to patella",
         "nonNeutral": true,
-        "postureTitle": "Supine with Knee Flexed 30° & Externally Rotated Before Scan",
-        "postureSteps": "Keep patient supine with knee flexed 30°–40° and externally rotated to place the transducer posteromedially above the medial femoral condyle before WebXR 6-DoF VIO calibration."
+        "postureTitle": "Supine with Knee Flexed 30\u00b0 & Externally Rotated Before Scan",
+        "postureSteps": "Keep patient supine with knee flexed 30\u00b0\u201340\u00b0 and externally rotated to place the transducer posteromedially above the medial femoral condyle before WebXR 6-DoF VIO calibration."
       },
       "sweep": [
         {
@@ -3550,7 +3562,7 @@
           0.0032
         ]
       },
-      "caption": "Distal posteromedial femur–popliteal interspace scan above the femoral condyles delineating the bright flat posterior cortex of distal Femur & Posterior knee joint capsule deeply, clearly separated from the superficial Popliteal artery, vein, and Tibial nerve."
+      "caption": "Distal posteromedial femur\u2013popliteal interspace scan above the femoral condyles delineating the bright flat posterior cortex of distal Femur & Posterior knee joint capsule deeply, clearly separated from the superficial Popliteal artery, vein, and Tibial nerve."
     },
     {
       "id": "ankle_ptn",
@@ -3740,7 +3752,8 @@
         "tibialis_ant",
         "edl",
         "dorsalis_pedis_a",
-        "gsv"
+        "gsv",
+        "sup_fibular_ret"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -3754,7 +3767,8 @@
         "tibialis_ant",
         "edl",
         "dorsalis_pedis_a",
-        "gsv"
+        "gsv",
+        "sup_fibular_ret"
       ],
       "boneLabels": [
         "Distal tibia",
@@ -3792,7 +3806,7 @@
         "tagHint": "Anteromedial thigh ~5 cm proximal to patella",
         "nonNeutral": false,
         "postureTitle": "Supine with Foot Resting Plantar-Flexed Neutrally",
-        "postureSteps": "Support calf gently so the anterior ankle crease sits flat facing upwards before calibrating WebXR 6-DoF VIO: Tap 1 Med. Fem. Condyle → Tap 2 Med. Malleolus."
+        "postureSteps": "Support calf gently so the anterior ankle crease sits flat facing upwards before calibrating WebXR 6-DoF VIO: Tap 1 Med. Fem. Condyle \u2192 Tap 2 Med. Malleolus."
       },
       "sweep": [
         {
@@ -3837,7 +3851,7 @@
           0.0018
         ]
       },
-      "caption": "Transverse anterior ankle crease hockey-stick scan over the smooth hyperechoic dorsal cortex of distal Tibia/Talus visualizing the Anterior tibial artery flanked by Tibialis anterior and Extensor hallucis longus tendons — identifying the small Deep fibular (peroneal) nerve directly lateral to the artery beneath Inferior extensor retinaculum."
+      "caption": "Transverse anterior ankle crease hockey-stick scan over the smooth hyperechoic dorsal cortex of distal Tibia/Talus visualizing the Anterior tibial artery flanked by Tibialis anterior and Extensor hallucis longus tendons \u2014 identifying the small Deep fibular (peroneal) nerve directly lateral to the artery beneath Inferior extensor retinaculum."
     },
     {
       "id": "gon",
@@ -3883,7 +3897,9 @@
         "c2_axis",
         "c1_atlas",
         "occipital_a",
-        "inv_cerv_fascia"
+        "inv_cerv_fascia",
+        "trapezius_desc",
+        "suboccipital_fascia"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -3896,7 +3912,9 @@
         "c2_axis",
         "c1_atlas",
         "occipital_a",
-        "inv_cerv_fascia"
+        "inv_cerv_fascia",
+        "trapezius_desc",
+        "suboccipital_fascia"
       ],
       "boneLabels": [
         "C2 spinous",
@@ -3979,7 +3997,7 @@
           0.0022
         ]
       },
-      "caption": "Transverse suboccipital C2 bifid-spinous scan delineating Semispinalis capitis superficially above the broad Obliquus capitis inferior muscle spanning C2 spinous process to C1 TP — framing the Greater occipital nerve in the intermuscular fascial plane alongside Occipital artery."
+      "caption": "Transverse suboccipital C2 bifid-spinous scan delineating Semispinalis capitis superficially above the broad Obliquus capitis inferior muscle spanning C2 spinous process to C1 TP \u2014 framing the Greater occipital nerve in the intermuscular fascial plane alongside Occipital artery."
     },
     {
       "id": "son",
@@ -4024,7 +4042,8 @@
         "supratrochlear_n",
         "ophthalmic_n",
         "frontalis",
-        "orbicularis_oculi"
+        "orbicularis_oculi",
+        "angular_v"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -4036,7 +4055,8 @@
         "ophthalmic_n",
         "frontalis",
         "orbicularis_oculi",
-        "frontal_bone"
+        "frontal_bone",
+        "angular_v"
       ],
       "boneLabels": [
         "Supraorbital notch"
@@ -4073,7 +4093,7 @@
         "tagHint": "Upper manubrium or midline forehead headband",
         "nonNeutral": false,
         "postureTitle": "Supine or Upright Neutral Brow Window",
-        "postureSteps": "Face webcam neutrally with brow relaxed; use generous gel cushion & light touch (2 mm) along the medial–central superior orbital rim."
+        "postureSteps": "Face webcam neutrally with brow relaxed; use generous gel cushion & light touch (2 mm) along the medial\u2013central superior orbital rim."
       },
       "sweep": [
         {
@@ -4212,7 +4232,7 @@
         "tagHint": "Upper manubrium or midline forehead headband",
         "nonNeutral": false,
         "postureTitle": "Neutral Midface / Maxillary Window",
-        "postureSteps": "Keep head neutral with light probe contact below the inferior orbital margin in line with the pupil; calibrate WebXR 6-DoF VIO Nasion → Mastoid/Tragus."
+        "postureSteps": "Keep head neutral with light probe contact below the inferior orbital margin in line with the pupil; calibrate WebXR 6-DoF VIO Nasion \u2192 Mastoid/Tragus."
       },
       "sweep": [
         {
@@ -4300,7 +4320,10 @@
       ],
       "conditionalTargets": [
         "sublingual_gland",
-        "orbicularis_oris"
+        "orbicularis_oris",
+        "mylohyoid_n",
+        "submental_a",
+        "submental_v"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -4310,7 +4333,10 @@
         "mandible",
         "platysma",
         "sublingual_gland",
-        "orbicularis_oris"
+        "orbicularis_oris",
+        "mylohyoid_n",
+        "submental_a",
+        "submental_v"
       ],
       "boneLabels": [
         "Mental foramen"
@@ -4440,7 +4466,9 @@
         "temp_fascia_sup",
         "maxilla",
         "sphenoid_bone",
-        "zygomatic_bone"
+        "zygomatic_bone",
+        "trans_facial_a",
+        "angular_v"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -4455,7 +4483,9 @@
         "temp_fascia_sup",
         "maxilla",
         "sphenoid_bone",
-        "zygomatic_bone"
+        "zygomatic_bone",
+        "trans_facial_a",
+        "angular_v"
       ],
       "boneLabels": [
         "Maxilla",
@@ -4492,8 +4522,8 @@
         ],
         "tagHint": "Upper manubrium or midline forehead headband",
         "nonNeutral": true,
-        "postureTitle": "Head Turned 30° Contralaterally · Suprazygomatic Temple Window",
-        "postureSteps": "Turn patient head 30° away so the frontozygomatic angle & suprazygomatic temporal fossa face the camera squarely before 6-DoF calibration."
+        "postureTitle": "Head Turned 30\u00b0 Contralaterally \u00b7 Suprazygomatic Temple Window",
+        "postureSteps": "Turn patient head 30\u00b0 away so the frontozygomatic angle & suprazygomatic temporal fossa face the camera squarely before 6-DoF calibration."
       },
       "sweep": [
         {
@@ -4538,7 +4568,7 @@
           0.003
         ]
       },
-      "caption": "Suprazygomatic temporal-fossa view angling anteromedially over the zygomatic arch through Temporalis and Lateral pterygoid deep into the Pterygopalatine fossa (PPF) — framed between posterior Maxilla anteriorly and Sphenoid greater wing posteriorly housing Maxillary a. & V2 nerve."
+      "caption": "Suprazygomatic temporal-fossa view angling anteromedially over the zygomatic arch through Temporalis and Lateral pterygoid deep into the Pterygopalatine fossa (PPF) \u2014 framed between posterior Maxilla anteriorly and Sphenoid greater wing posteriorly housing Maxillary a. & V2 nerve."
     },
     {
       "id": "tmj_atn",
@@ -4638,7 +4668,7 @@
         ],
         "tagHint": "Upper manubrium or midline forehead headband",
         "nonNeutral": true,
-        "postureTitle": "Head Turned 35° Contralaterally · Preauricular Window",
+        "postureTitle": "Head Turned 35\u00b0 Contralaterally \u00b7 Preauricular Window",
         "postureSteps": "Turn head away and optionally rest teeth slightly apart (~10 mm opening) to open the TMJ joint space right anterior to the tragus."
       },
       "sweep": [
@@ -4684,7 +4714,7 @@
           0.0018
         ]
       },
-      "caption": "Preauricular transverse-oblique scan directly anterior to the tragus visualizing the bright mandibular condyle & Temporal glenoid fossa cradling the TMJ articular disc inside the hyperechoic TMJ capsule — beside the Superficial temporal a. & Auriculotemporal nerve."
+      "caption": "Preauricular transverse-oblique scan directly anterior to the tragus visualizing the bright mandibular condyle & Temporal glenoid fossa cradling the TMJ articular disc inside the hyperechoic TMJ capsule \u2014 beside the Superficial temporal a. & Auriculotemporal nerve."
     },
     {
       "id": "parotid",
@@ -4731,7 +4761,9 @@
         "masseter_sup",
         "masseter_deep",
         "mandible",
-        "med_pterygoid"
+        "med_pterygoid",
+        "occipital_v",
+        "occipital_a"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -4745,7 +4777,9 @@
         "masseter_sup",
         "masseter_deep",
         "mandible",
-        "med_pterygoid"
+        "med_pterygoid",
+        "occipital_v",
+        "occipital_a"
       ],
       "boneLabels": [
         "Mandibular ramus"
@@ -4781,7 +4815,7 @@
         ],
         "tagHint": "Upper manubrium or midline forehead headband",
         "nonNeutral": true,
-        "postureTitle": "Head Turned 35° Contralaterally · Cheek Exposed",
+        "postureTitle": "Head Turned 35\u00b0 Contralaterally \u00b7 Cheek Exposed",
         "postureSteps": "Turn chin away to bring the preauricular parotidomasseteric region squarely toward the camera with gentle 3 mm contact."
       },
       "sweep": [
@@ -4827,7 +4861,7 @@
           0.0022
         ]
       },
-      "caption": "Transverse preauricular/cheek scan framing the finely homogeneous echogenic Parotid gland beneath bright SMAS fascia, overlapping hypoechoic Masseter over Mandibular ramus — identifying intraparotid Facial nerve branches superficial to the Retromandibular vein & ECA."
+      "caption": "Transverse preauricular/cheek scan framing the finely homogeneous echogenic Parotid gland beneath bright SMAS fascia, overlapping hypoechoic Masseter over Mandibular ramus \u2014 identifying intraparotid Facial nerve branches superficial to the Retromandibular vein & ECA."
     },
     {
       "id": "submand",
@@ -4873,7 +4907,10 @@
         "platysma",
         "mandible",
         "lingual_n",
-        "inf_alveolar_n"
+        "inf_alveolar_n",
+        "mylohyoid_n",
+        "submental_a",
+        "submental_v"
       ],
       "optionalContext": [],
       "expectedOccluded": [],
@@ -4886,7 +4923,10 @@
         "platysma",
         "mandible",
         "lingual_n",
-        "inf_alveolar_n"
+        "inf_alveolar_n",
+        "mylohyoid_n",
+        "submental_a",
+        "submental_v"
       ],
       "boneLabels": [
         "Mandible"
@@ -4922,7 +4962,7 @@
         ],
         "tagHint": "Upper manubrium or midline forehead headband",
         "nonNeutral": true,
-        "postureTitle": "Head Extended & Turned 30° Away · Submandibular Triangle",
+        "postureTitle": "Head Extended & Turned 30\u00b0 Away \u00b7 Submandibular Triangle",
         "postureSteps": "Slightly extend chin upward and turn away to open the right submandibular triangle under the mandibular angle before WebXR 6-DoF VIO calibration."
       },
       "sweep": [

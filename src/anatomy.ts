@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { VisualStyle } from './core/contracts';
 import type { Vec3Tuple } from './core/coordinateFrames';
 import type { StructureMeta } from './tissues';
+import { resolveModelsUrl } from './anatomy/anatomyLoader';
 
 /**
  * 3D anatomical surface materials supporting 3 distinct visual styles
@@ -233,6 +234,126 @@ export interface DeformUniformInput {
   uRespPhase?: number;
 }
 
+export const DEFAULT_BRANCH_EMPHASIS_MM = 0.35;
+export const MIN_BRANCH_EMPHASIS_MM = 0.0;
+export const MAX_BRANCH_EMPHASIS_MM = 1.5;
+
+export function isBranchEmphasisCategory(category: string): boolean {
+  return category === 'nerve' || category === 'articular_nerve' || category === 'artery' || category === 'vein';
+}
+
+let currentBranchEmphasisMm = DEFAULT_BRANCH_EMPHASIS_MM;
+const trackedMaterials = new Set<THREE.MeshPhysicalMaterial>();
+const branchEmphasisListeners = new Set<(mm: number) => void>();
+let autoDomBound = false;
+
+function clampBranchEmphasisMm(mm: number): number {
+  if (!Number.isFinite(mm)) return DEFAULT_BRANCH_EMPHASIS_MM;
+  return Math.min(MAX_BRANCH_EMPHASIS_MM, Math.max(MIN_BRANCH_EMPHASIS_MM, mm));
+}
+
+function syncBranchEmphasisDom(mm: number) {
+  if (typeof document === 'undefined') return;
+  const input = document.getElementById('ui-branch-emphasis') as HTMLInputElement | null;
+  if (input && Math.abs(Number(input.value) - mm) > 1e-4) {
+    input.value = mm.toFixed(2);
+  }
+  const out = document.getElementById('branchEmphasisOut');
+  if (out) {
+    out.textContent = `+${mm.toFixed(2)}mm`;
+  }
+}
+
+export function getBranchEmphasisMm(): number {
+  return currentBranchEmphasisMm;
+}
+
+/**
+ * Set 3D-only normal extrusion emphasis (mm) selectively on nerve/artery/vein
+ * 3D display materials. Strictly never modifies LabelMap or USSim ultrasound geometry.
+ */
+export function setBranchEmphasisMm(mm: number, structures?: readonly Structure[]): number {
+  currentBranchEmphasisMm = clampBranchEmphasisMm(mm);
+  for (const m of trackedMaterials) {
+    const u = (m as any).userData?.uniforms;
+    if (u?.uBranchEmphasisMm) {
+      u.uBranchEmphasisMm.value = currentBranchEmphasisMm;
+    }
+  }
+  if (structures) {
+    for (const s of structures) {
+      const u = (s.mesh.material as any)?.userData?.uniforms;
+      if (u?.uBranchEmphasisMm) {
+        u.uBranchEmphasisMm.value = currentBranchEmphasisMm;
+      }
+    }
+  }
+  syncBranchEmphasisDom(currentBranchEmphasisMm);
+  for (const cb of branchEmphasisListeners) {
+    cb(currentBranchEmphasisMm);
+  }
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('sonobody:branch-emphasis', { detail: { mm: currentBranchEmphasisMm } }));
+  }
+  return currentBranchEmphasisMm;
+}
+
+export function bindBranchEmphasisControl(onChange?: (mm: number) => void): () => void {
+  if (onChange) branchEmphasisListeners.add(onChange);
+  if (typeof document === 'undefined') {
+    return () => {
+      if (onChange) branchEmphasisListeners.delete(onChange);
+    };
+  }
+  const input = document.getElementById('ui-branch-emphasis') as HTMLInputElement | null;
+  syncBranchEmphasisDom(currentBranchEmphasisMm);
+  const handleInput = () => {
+    if (!input) return;
+    setBranchEmphasisMm(Number(input.value));
+  };
+  if (input) {
+    input.addEventListener('input', handleInput);
+    input.addEventListener('change', handleInput);
+  }
+  return () => {
+    if (onChange) branchEmphasisListeners.delete(onChange);
+    if (input) {
+      input.removeEventListener('input', handleInput);
+      input.removeEventListener('change', handleInput);
+    }
+  };
+}
+
+export class AnatomyManager {
+  setBranchEmphasisMm(mm: number, structures?: readonly Structure[]): number {
+    return setBranchEmphasisMm(mm, structures);
+  }
+
+  getBranchEmphasisMm(): number {
+    return getBranchEmphasisMm();
+  }
+
+  bindBranchEmphasisControl(onChange?: (mm: number) => void): () => void {
+    return bindBranchEmphasisControl(onChange);
+  }
+}
+
+export const anatomyManager = new AnatomyManager();
+
+if (typeof window !== 'undefined') {
+  const w = window as any;
+  w.__sonobodyV5 = {
+    ...(w.__sonobodyV5 ?? {}),
+    setBranchEmphasisMm,
+    getBranchEmphasisMm,
+    anatomyManager,
+  };
+}
+
+export function createAnatomyMaterial(cat: string, clip: THREE.Plane[] = []): THREE.MeshPhysicalMaterial {
+  return makeMaterial(cat, clip);
+}
+
 function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMaterial {
   const baseLook = LOOKS[cat] ?? LOOKS.muscle;
   const styleLook = resolveStyleLook(cat, 'atlas');
@@ -258,6 +379,7 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMater
     polygonOffsetUnits: cat === 'fascia' ? -1600 : -8,
   });
 
+  const isBranch = isBranchEmphasisCategory(cat);
   const sharedUniforms = {
     uCap: { value: new THREE.Color(styleLook.color) },
     uNoise3D: { value: getNoise3DTexture() },
@@ -273,16 +395,23 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMater
     uArteryPulse: { value: 0 },
     uRespPhase: { value: 0 },
     uRigidMask: { value: cat === 'bone' ? 1 : 0 },
+    uBranchEmphasisMm: { value: currentBranchEmphasisMm },
+    uBranchMask: { value: isBranch ? 1 : 0 },
   };
 
   (mat as any).userData = {
     ...(mat as any).userData,
     isOpaque,
     category: cat,
+    isBranchEmphasis: isBranch,
     visualStyle: 'atlas' as VisualStyle,
     uniforms: sharedUniforms,
   };
   (mat as any).vertexColors = false;
+  trackedMaterials.add(mat);
+  mat.addEventListener('dispose', () => {
+    trackedMaterials.delete(mat);
+  });
 
   const pattern = baseLook.pattern;
   mat.onBeforeCompile = (sh) => {
@@ -291,12 +420,33 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMater
       .replace('#include <common>', `#include <common>
         attribute vec2 uv1; attribute vec4 color;
         uniform float uDeformOn, uDeformIndent, uDeformRadius, uRigidMask;
+        uniform float uBranchEmphasisMm, uBranchMask;
         uniform vec3 uDeformOrigin, uDeformDir;
         varying vec3 vFibW; varying vec4 vMask; varying vec3 vPosW;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vFibW = normalize(mat3(modelMatrix) * vec3(uv.x, uv.y, uv1.x) + 1e-6);
         vMask = color;
         vec3 wp0 = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        bool wpModified = false;
+        if (uBranchMask > 0.5 && uBranchEmphasisMm > 1e-5) {
+          float nLen = length(objectNormal);
+          if (nLen > 1e-6) {
+            vec3 c0 = modelMatrix[0].xyz;
+            vec3 c1 = modelMatrix[1].xyz;
+            vec3 c2 = modelMatrix[2].xyz;
+            mat3 rotOnly = mat3(
+              length(c0) > 1e-8 ? normalize(c0) : vec3(1.0, 0.0, 0.0),
+              length(c1) > 1e-8 ? normalize(c1) : vec3(0.0, 1.0, 0.0),
+              length(c2) > 1e-8 ? normalize(c2) : vec3(0.0, 0.0, 1.0)
+            );
+            vec3 nWorld = rotOnly * (objectNormal / nLen);
+            float nWLen = length(nWorld);
+            if (nWLen > 1e-6) {
+              wp0 += (nWorld / nWLen) * (uBranchEmphasisMm * 0.001);
+              wpModified = true;
+            }
+          }
+        }
         if (uDeformOn > 0.5 && uRigidMask < 0.5 && uDeformIndent > 1e-6) {
           vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
           vec3 rel = wp0 - uDeformOrigin;
@@ -311,8 +461,11 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMater
             float w = omq * omq * omq * omq * (4.0 * q + 1.0) * exp(-0.5 * q2);
             vec3 dispW = w * (uDeformIndent * dAxis + (0.16 * uDeformIndent / rP) * rPerp);
             wp0 += dispW;
-            transformed = (inverse(modelMatrix) * vec4(wp0, 1.0)).xyz;
+            wpModified = true;
           }
+        }
+        if (wpModified) {
+          transformed = (inverse(modelMatrix) * vec4(wp0, 1.0)).xyz;
         }
         vPosW = wp0;`);
     sh.fragmentShader = sh.fragmentShader
@@ -418,16 +571,21 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMater
         }
         #endif`);
   };
-  mat.customProgramCacheKey = () => `sp4-${cat}-${pattern}`;
+  mat.customProgramCacheKey = () => `sp5-${cat}-${pattern}-${isBranch ? 1 : 0}`;
   return mat;
 }
 
 export async function loadAnatomy(source: string | ArrayBuffer, structs: StructureMeta[], clip: THREE.Plane[]) {
+  if (!autoDomBound && typeof document !== 'undefined') {
+    autoDomBound = true;
+    bindBranchEmphasisControl();
+  }
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
+  const resolvedSource = typeof source === 'string' ? resolveModelsUrl(source) : source;
   const gltf: any = await new Promise((res, rej) => {
-    if (typeof source === 'string') loader.load(source, res, undefined, rej);
-    else loader.parse(source, '', res, rej);
+    if (typeof resolvedSource === 'string') loader.load(resolvedSource, res, undefined, rej);
+    else loader.parse(resolvedSource, '', res, rej);
   });
   const byId = new Map(structs.map((s, i) => [s.id, { s, i }]));
   const list: Structure[] = [];

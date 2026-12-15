@@ -141,6 +141,30 @@ def elliptical_tube(P, rx0, ry0, rx1=None, ry1=None, major_axis=(1.0, -0.35, 0.0
 S = []
 OUT = {}
 PROFILES = {}
+AUTHORED_CURVES = {}
+
+
+def _record_curve(sid, cat, pts_list, a_list, b_list, source='reviewed_clinical_profile'):
+    splines = []
+    for sp_i, (pts, a_arr, b_arr) in enumerate(zip(pts_list, a_list, b_list)):
+        pts_a = np.asarray(pts, dtype=np.float64)
+        n = len(pts_a)
+        aa = np.full(n, float(a_arr), dtype=np.float64) if np.ndim(a_arr) == 0 else np.asarray(a_arr, dtype=np.float64)
+        bb = np.full(n, float(b_arr), dtype=np.float64) if np.ndim(b_arr) == 0 else np.asarray(b_arr, dtype=np.float64)
+        rr = np.sqrt(np.maximum(aa * bb, 1e-12))
+        splines.append({
+            'splineIndex': sp_i,
+            'pointsMasterMm': [[round(float(v) * 1000.0, 4) for v in p] for p in pts_a],
+            'radiiMm': [round(float(r) * 1000.0, 4) for r in rr],
+            'semiMajorMm': [round(float(x) * 1000.0, 4) for x in aa],
+            'semiMinorMm': [round(float(x) * 1000.0, 4) for x in bb],
+        })
+    AUTHORED_CURVES[sid] = {
+        'id': sid,
+        'category': cat,
+        'reviewedCalibreSource': source,
+        'splines': splines,
+    }
 
 
 def add_mesh(sid, name, cat, V, F, note=''):
@@ -166,6 +190,7 @@ def add_variable_nerve(sid, name, pts, semi_major, semi_minor, roll_rad=0.0, ref
         ref_normal=ref_normal, ds=ds, n_seg=n_seg,
     )
     PROFILES[sid] = summary
+    _record_curve(sid, 'nerve', [pts], [semi_major], [semi_minor])
     add_mesh(sid, name, 'nerve', V, F, note=note)
     return trimesh.Trimesh(V, F, process=False)
 
@@ -234,6 +259,12 @@ def join_nerve_continuations(sid, name, base_mesh, branch_specs, slice_plane=Non
         PROFILES[sid] = dict(prof_list[0])
         if len(prof_list) > 1:
             PROFILES[sid]['branches'] = [dict(p) for p in prof_list]
+        _record_curve(
+            sid, 'nerve',
+            [sp[0] for sp in branch_specs],
+            [sp[1] for sp in branch_specs],
+            [sp[2] for sp in branch_specs],
+        )
     comb = union_or_concat(parts, keep_multi=True)
     if len(comb.faces) > int(target_tris * 1.25):
         Vc, Fc = simplify_cap_watertight(
@@ -418,6 +449,7 @@ if np.any(need_push):
         vv[idx_v] = cpts_ca[idx_v] + (dv / nrm) * 0.0010
     m_ijv = trimesh.Trimesh(vv, m_ijv.faces, process=True)
     trimesh.smoothing.filter_taubin(m_ijv, lamb=0.45, nu=-0.48, iterations=4)
+_record_curve('ijv', 'vein', [ijv_pts], [np.linspace(0.0068, 0.0054, len(ijv_pts))], [np.linspace(0.0044, 0.0038, len(ijv_pts))])
 add_mesh('ijv', 'Internal jugular vein', 'vein', np.asarray(m_ijv.vertices), np.asarray(m_ijv.faces))
 
 ln_meshes = []
@@ -819,6 +851,12 @@ for idx_tw, tw_pts in enumerate((twig_ga, twig_tc, twig_sc)):
     if idx_tw == 0:
         PROFILES['scp_n'] = summ_tw
 m_scp = union_or_concat(scp_parts, keep_multi=True)
+_record_curve(
+    'scp_n', 'nerve',
+    [twig_ga, twig_tc, twig_sc],
+    [[0.00095, 0.00090, 0.00082, 0.00075]] * 3,
+    [[0.00082, 0.00078, 0.00072, 0.00068]] * 3,
+)
 add_mesh('scp_n', 'Superficial cervical plexus', 'nerve', np.asarray(m_scp.vertices), np.asarray(m_scp.faces))
 
 # ---------------------------------------------------------------------------
@@ -888,4 +926,6 @@ with open(os.path.join(CACHE, 'neck_bp_authored.json'), 'w') as fp:
     json.dump({'structures': S}, fp, indent=1)
 with open(os.path.join(CACHE, 'neck_bp_profiles.json'), 'w') as fp:
     json.dump({'profiles': PROFILES}, fp, indent=1)
+with open(os.path.join(CACHE, 'neck_bp_authored_curves.json'), 'w') as fp:
+    json.dump({'curves': AUTHORED_CURVES}, fp, indent=1)
 print(f'AUTHORED {len(S)} neck/BP structures ({len(PROFILES)} variable-calibre profiles) -> .cache/neck_bp_authored.npz')

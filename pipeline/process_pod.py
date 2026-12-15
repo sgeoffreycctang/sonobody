@@ -193,15 +193,16 @@ def main():
                 repair_mesh(mc_pre)
                 Vc, Fc = np.asarray(mc_pre.vertices, np.float64), np.asarray(mc_pre.faces, np.int64)
             V2, F2 = simplify_cap_watertight(Vc, Fc, max_t, require_wt=watertight, cat=cat, allow_remesh=watertight, sid=sid)
-        elif cat == 'fascia' or (cat == 'capsule' and not m_orig.is_watertight):
+        elif cat == 'fascia' or (cat == 'capsule' and not m_orig.is_watertight) or (sid == 'oblique_popliteal_lig' and not m_orig.is_watertight):
             Vc, Fc = crop_roi(V_orig, F_orig, False)
             if Vc is None or len(Fc) < 4:
                 print(f'  [{POD}] cropped away {sid}')
                 continue
             from sheet_utils import extrude_surface_to_thin_sheet
             from process_neck_bp import keep_multi_for
+            thick_s = 0.00120 if sid == 'oblique_popliteal_lig' else 0.00065
             V2, F2 = extrude_surface_to_thin_sheet(
-                Vc, Fc, thickness=0.00065, target_tris=max_t, keep_multi=keep_multi_for(sid, cat), sid=sid,
+                Vc, Fc, thickness=thick_s, target_tris=max_t, keep_multi=keep_multi_for(sid, cat), sid=sid,
             )
         else:
             V2, F2 = crop_roi(V_orig, F_orig, watertight)
@@ -226,9 +227,13 @@ def main():
             continue
 
         mc_check = trimesh.Trimesh(V2, F2, process=False)
-        if watertight and mc_check.is_watertight and mc_check.volume < 0:
-            F2 = F2[:, ::-1].copy()
-            mc_check = trimesh.Trimesh(V2, F2, process=False)
+        if watertight and mc_check.is_watertight:
+            if not mc_check.is_winding_consistent:
+                trimesh.repair.fix_normals(mc_check)
+                F2 = np.asarray(mc_check.faces, np.int64)
+            if mc_check.volume < 0:
+                F2 = F2[:, ::-1].copy()
+                mc_check = trimesh.Trimesh(V2, F2, process=False)
         if watertight and not is_strictly_manifold_watertight(mc_check):
             non_wt_count += 1
             op, nm, cc, vol = mesh_topology_stats(mc_check)

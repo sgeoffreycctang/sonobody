@@ -27,6 +27,24 @@ def main():
 
     arrays = {}
     meta_list = []
+    authored_curves = {}
+
+    def record_curve(sid, category, branch_pts, branch_radii, source='reviewed_clinical_profile'):
+        splines = []
+        for sp_i, (pts, rads) in enumerate(zip(branch_pts, branch_radii)):
+            pts_a = np.asarray(pts, dtype=np.float64)
+            r_a = np.asarray(rads, dtype=np.float64)
+            splines.append({
+                'splineIndex': sp_i,
+                'pointsMasterMm': [[round(float(v) * 1000.0, 4) for v in p] for p in pts_a],
+                'radiiMm': [round(float(r) * 1000.0, 4) for r in r_a],
+            })
+        authored_curves[sid] = {
+            'id': sid,
+            'category': category,
+            'reviewedCalibreSource': source,
+            'splines': splines,
+        }
 
     def add(sid, name, category, V, F):
         arrays[f'{sid}__V'] = np.asarray(V, dtype=np.float32)
@@ -167,10 +185,13 @@ def main():
 
     def add_multi_nerve(sid, title, branch_pts, radius):
         parts = []
+        rad_lists = []
         for pts in branch_pts:
             if len(pts) >= 2:
-                Vt_b, Ft_b = swept_tube(pts, [radius] * len(pts), n_seg=12)
+                r_arr = np.linspace(radius * 1.08, radius * 0.88, len(pts))
+                Vt_b, Ft_b = swept_tube(pts, r_arr, n_seg=12)
                 parts.append(trimesh.Trimesh(Vt_b, Ft_b, process=False))
+                rad_lists.append(r_arr)
         if not parts:
             return
         comb = trimesh.util.concatenate(parts) if len(parts) > 1 else parts[0]
@@ -178,6 +199,7 @@ def main():
             np.asarray(comb.vertices, np.float64), np.asarray(comb.faces, np.int64),
             cat.MAX_TRIS_OVERRIDE.get(sid, 1800), require_wt=True, cat='nerve', allow_remesh=False, sid=sid,
         )
+        record_curve(sid, 'nerve', [p for p in branch_pts if len(p) >= 2], rad_lists)
         add(sid, title, 'nerve', Vc_n, Fc_n)
 
     if 'rib12__V' in raw.files:
@@ -255,9 +277,86 @@ def main():
                     ])
             add_multi_nerve('ant_cut_intercostal_n', 'Anterior cutaneous thoracoabdominal nerves', ant_branches, 0.0014)
 
+    # 7. Original Visible-Human-Female-referenced Procedural Right Kidney (clean-room, zero Z-Anatomy asset)
+    #    Positioned strictly retroperitoneally against quadratus lumborum, psoas major, 12th rib & subhepatic recess:
+    #    adult dimensions ~104 mm length x 55 mm width x 43 mm AP thickness, concave medial renal hilum.
+    from scipy.ndimage import binary_closing, binary_dilation, binary_fill_holes, gaussian_filter
+    from process_neck_bp import clean_manifold_components
+
+    h_k = 0.0014
+    lo_k = np.array([-0.105, -0.032, 1.028], dtype=np.float64)
+    hi_k = np.array([-0.015, 0.048, 1.158], dtype=np.float64)
+    sh_k = tuple(np.ceil((hi_k - lo_k) / h_k).astype(int) + 1)
+    xk = lo_k[0] + (np.arange(sh_k[0]) + 0.5) * h_k
+    yk = lo_k[1] + (np.arange(sh_k[1]) + 0.5) * h_k
+    zk = lo_k[2] + (np.arange(sh_k[2]) + 0.5) * h_k
+    Xk, Yk, Zk = np.meshgrid(xk, yk, zk, indexing='ij')
+
+    # Local anatomical kidney frame: centered at [-0.056, 0.006, 1.094], tilted superior-medial & anterior-medial
+    kc = np.array([-0.056, 0.006, 1.094], dtype=np.float64)
+    dX, dY, dZ = Xk - kc[0], Yk - kc[1], Zk - kc[2]
+    # Rotate around Y (lateral tilt ~12 deg so upper pole sits closer to T12/L1) and around Z (~24 deg hilum forward)
+    cy, sy = np.cos(-0.21), np.sin(-0.21)
+    u1 = cy * dX + sy * dZ
+    w1 = -sy * dX + cy * dZ
+    v1 = dY
+    cz, sz = np.cos(0.42), np.sin(0.42)
+    u = cz * u1 - sz * v1   # +u = medial (toward IVC/hilum), -u = lateral convex border
+    v = sz * u1 + cz * v1   # +v = posterior, -v = anterior
+    w = w1                  # +w = superior pole, -w = inferior pole
+
+    # Bean curvature: center bowed laterally (-u) near poles and concave medial renal hilum at u > 0, |w| < 0.025
+    wn = np.clip(w / 0.052, -1.0, 1.0)
+    u_bow = u + 0.0075 * (1.0 - wn * wn)
+    rx_k = 0.0265 * (1.0 - 0.14 * wn * wn)
+    ry_k = 0.0215 * (1.0 - 0.12 * wn * wn)
+    rz_k = 0.0520
+    # Smooth ellipsoidal cortex
+    f_ell = (u_bow / rx_k) ** 2 + (v / ry_k) ** 2 + (w / rz_k) ** 2
+    # Medial renal hilum notch indentation (u > 0.004, |v| < 0.012, |w| < 0.022)
+    hilum = np.exp(-((np.maximum(0.0, 0.018 - u_bow)) / 0.010) ** 2 - (v / 0.010) ** 2 - (w / 0.017) ** 2)
+    g_kid = (f_ell + 0.72 * hilum) <= 1.0
+
+    # Carve >= 1.2 mm clearance against neighboring bones, liver, diaphragm, and retroperitoneal muscles
+    block_k = np.zeros(sh_k, dtype=bool)
+    for b_sid in ('quad_lumb', 'psoas_major', 'liver', 'diaphragm', 'rib11', 'rib12', 'l1', 'l2', 'l3'):
+        if f'{b_sid}__V' in raw.files:
+            Vb, Fb = crop_roi(raw[f'{b_sid}__V'], raw[f'{b_sid}__F'], True, bounds_mod=cat)
+            if Vb is not None and len(Fb) >= 4:
+                mb = trimesh.Trimesh(Vb, Fb, process=True, validate=False)
+                pts_b, _ = trimesh.sample.sample_surface(mb, 50000, seed=5)
+                pts_b = np.vstack([pts_b, np.asarray(mb.vertices)])
+                ijk_b = np.floor((pts_b - lo_k) / h_k).astype(int)
+                ok_b = np.all((ijk_b >= 0) & (ijk_b < np.asarray(sh_k)), axis=1)
+                gb = np.zeros(sh_k, dtype=bool)
+                gb[tuple(ijk_b[ok_b].T)] = True
+                gb = binary_closing(gb, iterations=1)
+                for kz in range(sh_k[2]):
+                    gb[:, :, kz] = binary_fill_holes(gb[:, :, kz])
+                block_k |= binary_dilation(gb, iterations=1)
+    g_kid = binary_closing(g_kid & ~block_k, iterations=1)
+    g_kid = binary_fill_holes(g_kid)
+    if g_kid.sum() > 100:
+        fld_k = gaussian_filter(np.pad(g_kid, 2).astype(np.float32), sigma=0.95)
+        Vk, Fk, _, _ = marching_cubes(fld_k, level=0.5, spacing=(h_k, h_k, h_k))
+        Vk = Vk - 2 * h_k + lo_k + 0.5 * h_k
+        mk = trimesh.Trimesh(Vk, Fk, process=True, validate=False)
+        repair_mesh(mk)
+        if mk.volume < 0:
+            mk.faces = mk.faces[:, ::-1].copy()
+        mk = clean_manifold_components(mk, keep_multi=False)
+        trimesh.smoothing.filter_taubin(mk, lamb=0.45, nu=-0.48, iterations=5)
+        Vk, Fk = simplify_cap_watertight(
+            np.asarray(mk.vertices, np.float64), np.asarray(mk.faces, np.int64),
+            cat.MAX_TRIS_OVERRIDE.get('kidney', 2200), require_wt=True, cat='gland', sid='kidney',
+        )
+        add('kidney', 'Right kidney', 'gland', Vk, Fk)
+
     np.savez_compressed(os.path.join(CACHE, 'thorax_abd_authored.npz'), **arrays)
     with open(os.path.join(CACHE, 'thorax_abd_authored.json'), 'w') as fp:
         json.dump({'structures': meta_list}, fp, indent=1)
+    with open(os.path.join(CACHE, 'thorax_abd_authored_curves.json'), 'w') as fp:
+        json.dump({'curves': authored_curves}, fp, indent=1)
     print(f'[author_thorax_abd] DONE {len(meta_list)} authored structures')
 
 

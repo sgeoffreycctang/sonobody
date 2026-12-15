@@ -21,8 +21,17 @@ CACHE_DIR: Path = Path(os.environ.get('SONOBODY_CACHE_DIR', str(ROOT / '.cache')
 MODELS_DIR: Path = ROOT / 'public' / 'models'
 TESTS_ANATOMY_DIR: Path = ROOT / 'tests' / 'anatomy'
 PROVENANCE_PATH: Path = PIPE_DIR / 'provenance.json'
+MASTER_ID_MAP_PATH: Path = PIPE_DIR / 'master_id_map.json'
+REVIEWED_CALIBRE_PATH: Path = PIPE_DIR / 'reviewed_calibre_profiles.json'
 GRAPH_V4_PATH: Path = MODELS_DIR / 'anatomical_graph_v4.json'
+NEUROVASCULAR_CURVES_PATH: Path = MODELS_DIR / 'neurovascular_curves_v5.json'
 PRESETS_MANIFEST_PATH: Path = ROOT / 'src' / 'education' / 'presets_manifest.json'
+POD_PRESETS_MANIFEST_PATH: Path = MODELS_DIR / 'presets_manifest.json'
+
+# Minimal geometry survival radius floor ONLY for GLB display mesh triangles
+# (prevents -vp 16 quantization / decimation collapse without altering physical radii).
+MIN_MESH_R_MM = 0.28
+MIN_MESH_R_M = MIN_MESH_R_MM * 0.001
 
 STARTUP_BLEND_SHA256 = '9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513ea35afcd'
 STARTUP_BLEND_SIZE = 306838281
@@ -121,6 +130,25 @@ def blender_to_three(pt, origin_blender) -> list[float]:
     dy = float(pt[1]) - float(origin_blender[1])
     dz = float(pt[2]) - float(origin_blender[2])
     return [dx, dz, -dy]
+
+
+def origin_master_mm(pod: str) -> list[float]:
+    orig = POD_SPECS[pod]['origin_blender']
+    return [round(float(orig[0]) * 1000.0, 4), round(float(orig[1]) * 1000.0, 4), round(float(orig[2]) * 1000.0, 4)]
+
+
+def master_mm_to_pod_local_m(pt_mm, pod: str) -> list[float]:
+    orig = POD_SPECS[pod]['origin_blender']
+    pt_m = [float(pt_mm[0]) * 0.001, float(pt_mm[1]) * 0.001, float(pt_mm[2]) * 0.001]
+    return blender_to_three(pt_m, orig)
+
+
+def pod_local_m_to_master_mm(pt_local, pod: str) -> list[float]:
+    orig = POD_SPECS[pod]['origin_blender']
+    bx = (float(pt_local[0]) + float(orig[0])) * 1000.0
+    by = (-float(pt_local[2]) + float(orig[1])) * 1000.0
+    bz = (float(pt_local[1]) + float(orig[2])) * 1000.0
+    return [bx, by, bz]
 
 
 BLEND_PATH: Optional[str] = str(resolve_blend_path(must_exist=False))

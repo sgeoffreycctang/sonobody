@@ -30,23 +30,81 @@ export interface LoadedRegionalBundle {
   graph?: AnatomicalGraphData;
 }
 
-export async function loadJsonAsset<T>(url: string, fetcher: typeof fetch = fetch): Promise<T> {
-  const resp = await fetcher(url);
+export function validateModelsBase(raw: string | null | undefined): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return null;
+  if (trimmed.includes('..') || trimmed.includes('\\') || trimmed.includes(':') || trimmed.includes('?') || trimmed.includes('#')) {
+    return null;
+  }
+  if (!/^\/[a-zA-Z0-9._/-]*$/.test(trimmed)) return null;
+  const segments = trimmed.split('/');
+  if (segments.some((seg) => seg === '.' || seg === '..')) return null;
+  const normalized = trimmed.replace(/\/+$/, '');
+  return normalized || '/';
+}
+
+export function getModelsBaseOverride(search?: string): string | null {
+  const rawSearch =
+    search !== undefined
+      ? search
+      : (typeof window !== 'undefined' && typeof window.location?.search === 'string'
+          ? window.location.search
+          : '');
+  if (!rawSearch) return null;
+  const raw = new URLSearchParams(rawSearch).get('modelsBase');
+  return validateModelsBase(raw);
+}
+
+export function getModelsBase(search?: string): string {
+  return getModelsBaseOverride(search) ?? '/models';
+}
+
+export function resolveModelsUrl(assetPath: string, modelsBaseOverride?: string | null): string {
+  const override =
+    modelsBaseOverride !== undefined
+      ? validateModelsBase(modelsBaseOverride)
+      : getModelsBaseOverride();
+  if (!override) return assetPath;
+
+  const basePrefix = override === '/' ? '' : override;
+  const modelsMatch = /^\/?models\/(.+)$/.exec(assetPath);
+  if (modelsMatch) {
+    return `${basePrefix}/${modelsMatch[1]}`;
+  }
+  if (!assetPath.startsWith('/') && !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(assetPath)) {
+    return `${basePrefix}/${assetPath}`;
+  }
+  return assetPath;
+}
+
+export async function loadJsonAsset<T>(
+  url: string,
+  fetcher: typeof fetch = fetch,
+  modelsBaseOverride?: string | null,
+): Promise<T> {
+  const resolvedUrl = resolveModelsUrl(url, modelsBaseOverride);
+  const resp = await fetcher(resolvedUrl);
   if (!resp.ok) {
-    throw new Error(`Failed to load asset ${url}: HTTP ${resp.status}`);
+    throw new Error(`Failed to load asset ${resolvedUrl}: HTTP ${resp.status}`);
   }
   return (await resp.json()) as T;
 }
 
-export async function loadRegionalGlbScene(source: string | ArrayBuffer): Promise<THREE.Group> {
+export async function loadRegionalGlbScene(
+  source: string | ArrayBuffer,
+  modelsBaseOverride?: string | null,
+): Promise<THREE.Group> {
   await MeshoptDecoder.ready;
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
+  const resolvedSource = typeof source === 'string' ? resolveModelsUrl(source, modelsBaseOverride) : source;
   const gltf: any = await new Promise((resolve, reject) => {
-    if (typeof source === 'string') {
-      loader.load(source, resolve, undefined, reject);
+    if (typeof resolvedSource === 'string') {
+      loader.load(resolvedSource, resolve, undefined, reject);
     } else {
-      loader.parse(source, '', resolve, reject);
+      loader.parse(resolvedSource, '', resolve, reject);
     }
   });
   return gltf.scene as THREE.Group;
@@ -80,11 +138,12 @@ export async function loadRegionalAnatomyBundle(
   glbSource: string | ArrayBuffer,
   graphUrl?: string,
   fetcher: typeof fetch = fetch,
+  modelsBaseOverride?: string | null,
 ): Promise<LoadedRegionalBundle> {
   const [manifest, root, graph] = await Promise.all([
-    loadJsonAsset<RegionalManifest>(manifestUrl, fetcher),
-    loadRegionalGlbScene(glbSource),
-    graphUrl ? loadJsonAsset<AnatomicalGraphData>(graphUrl, fetcher) : Promise.resolve(undefined),
+    loadJsonAsset<RegionalManifest>(manifestUrl, fetcher, modelsBaseOverride),
+    loadRegionalGlbScene(glbSource, modelsBaseOverride),
+    graphUrl ? loadJsonAsset<AnatomicalGraphData>(graphUrl, fetcher, modelsBaseOverride) : Promise.resolve(undefined),
   ]);
   const meshesById = indexMeshesFromScene(root, manifest);
   return {
