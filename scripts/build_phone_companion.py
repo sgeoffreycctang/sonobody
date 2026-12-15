@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Build standalone Smartphone Companion Probe HTML (sonopelvis_phone_probe.html).
+"""Build standalone Smartphone Companion Probe HTML (public/sonobody_phone_probe.html).
 
-Inlines minified jsQR (multi-crop + BarcodeDetector camera QR scanner) + PeerJS (WebRTC
-direct laptop pairing with keepalive & auto-reconnect) + soft-white (#d4dae0) anti-bloom
-8.4x19.2 Dual-Marker ArUco SVG flush at the bottom skin-contact edge + top-ergonomic
-controls deck + primary RelativeOrientationSensor ('screen', 60Hz) with deviceorientation
-fallback + Chrome WebXR ARCore 6-DoF Mode A (ASIS->Pubis) & Mode B (3.5cm waistband tag)
-+ Dual-Engine Screen Wake Lock / NoSleep + Top-Only 1.2s Hold-to-Unlock Touch Shield.
+Inlines minified SBProtocol (from src/companion/protocol.ts) + jsQR + PeerJS +
+soft-white (#d4dae0) anti-bloom 8.4x19.2 Dual-Marker ArUco SVG + top-ergonomic
+controls deck + primary RelativeOrientationSensor ('screen', 60Hz) with
+deviceorientation fallback + Chrome WebXR Local 6-DoF ARCore Mode A & Mode B +
+RTT ping/pong clock sync + room/token scoping + stream stop on disconnect.
 
 Usage:
   python3 scripts/build_phone_companion.py [extra_out.html]
@@ -21,13 +20,14 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+LOCAL_ROLLDOWN = ROOT / "node_modules" / ".bin" / "rolldown"
+ROLLDOWN_CMD = [str(LOCAL_ROLLDOWN)] if LOCAL_ROLLDOWN.is_file() else ["npx", "rolldown"]
 
 with tempfile.TemporaryDirectory() as tmp:
     jsqr_min_path = Path(tmp) / "jsqr.min.js"
     subprocess.run(
-        [
-            "npx",
-            "rolldown",
+        ROLLDOWN_CMD
+        + [
             str(ROOT / "node_modules/jsqr/dist/jsQR.js"),
             "--format",
             "iife",
@@ -41,6 +41,24 @@ with tempfile.TemporaryDirectory() as tmp:
         check=True,
     )
     jsqr_js = jsqr_min_path.read_text(encoding="utf-8").replace("</script", "<\\/script")
+
+    protocol_min_path = Path(tmp) / "sb_protocol.min.js"
+    subprocess.run(
+        ROLLDOWN_CMD
+        + [
+            str(ROOT / "src/companion/protocol.ts"),
+            "--format",
+            "iife",
+            "--name",
+            "SBProtocol",
+            "--minify",
+            "-o",
+            str(protocol_min_path),
+        ],
+        cwd=ROOT,
+        check=True,
+    )
+    protocol_js = protocol_min_path.read_text(encoding="utf-8").replace("</script", "<\\/script")
 
 peerjs_js = (ROOT / "node_modules/peerjs/dist/peerjs.min.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
 
@@ -160,7 +178,7 @@ HTML_TEMPLATE = """<!doctype html>
       color: #ffd07a; font: 700 10px/1.1 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
 
-    .pair-controls { display: grid; grid-template-columns: 1.2fr 0.95fr auto; gap: 5px; align-items: center; }
+    .pair-controls { display: grid; grid-template-columns: 1.15fr 0.85fr auto auto; gap: 5px; align-items: center; }
     .pair-controls[hidden] { display: none !important; }
     .scan-btn {
       padding: 7px 8px; border-radius: 8px; border: 1px solid var(--marker-orange);
@@ -175,6 +193,11 @@ HTML_TEMPLATE = """<!doctype html>
       padding: 7px 10px; border-radius: 8px; border: 1px solid #3c82ba;
       background: #18354d; color: #c4e6ff; font: 700 11px/1.1 Inter, system-ui, sans-serif; cursor: pointer;
     }
+    .disc-btn {
+      padding: 7px 8px; border-radius: 8px; border: 1px solid #8a3a3a;
+      background: #3d1818; color: #ffd4d4; font: 700 11px/1.1 Inter, system-ui, sans-serif; cursor: pointer;
+    }
+    .disc-btn[hidden] { display: none !important; }
     .pair-note { font-size: 9.5px; color: #91a8bf; line-height: 1.28; }
     .pair-note[hidden] { display: none !important; }
 
@@ -509,8 +532,9 @@ HTML_TEMPLATE = """<!doctype html>
       </div>
       <div id="pairControls" class="pair-controls">
         <button id="scanQrBtn" type="button" class="scan-btn">📷 Scan Laptop QR</button>
-        <input id="roomInput" class="room-inp" type="text" maxlength="24" placeholder="ROOM CODE" aria-label="4-letter Laptop Room Code" />
+        <input id="roomInput" class="room-inp" type="text" maxlength="64" placeholder="ROOM CODE" aria-label="Laptop Room Code" />
         <button id="linkRoomBtn" type="button" class="link-btn">🔗 Link</button>
+        <button id="disconnectBtn" type="button" class="disc-btn" hidden>⏹ Stop</button>
       </div>
       <div id="pairNote" class="pair-note">On laptop (<b>Phone &amp; Vision</b> tab), click QR to enlarge, then tap <b>📷 Scan Laptop QR</b> or enter the 4-letter Room Code.</div>
     </header>
@@ -550,16 +574,16 @@ HTML_TEMPLATE = """<!doctype html>
             <button id="ctrlGyroBtn" type="button" class="ctrl-btn acc">🧭 Gyro</button>
             <button id="ctrlFreezeBtn" type="button" class="ctrl-btn">❄ Freeze</button>
             <button id="ctrlGripBtn" type="button" class="ctrl-btn">🩺 Body</button>
-            <button id="ctrlArBtn" type="button" class="ctrl-btn" title="S25 Chrome WebXR ARCore 6-DoF Mode (no laptop webcam needed)">🚀 6-DoF AR</button>
+            <button id="ctrlArBtn" type="button" class="ctrl-btn" title="Chrome WebXR Local 6-DoF ARCore Mode (VIO pose, depthSensing unavailable)">🚀 6-DoF AR</button>
             <button id="ctrlPadBtn" type="button" class="ctrl-btn">👆 Gimbal</button>
           </div>
 
           <div id="arHudPanel" class="ar-hud-panel" hidden>
-            <div id="arPosGuide" class="ar-pos-guide warn">📋 Position First (ISB): Head Turned 30°–45° Contralaterally before 6-DoF ToF calibration.</div>
-            <div id="arStatusText" class="ar-hud-status">ARCore Ready · Press bottom edge to Sternal Notch (Tap 1)</div>
+            <div id="arPosGuide" class="ar-pos-guide warn">📋 Position First (ISB): Head Turned 30°–45° Contralaterally before Local 6-DoF ARCore calibration.</div>
+            <div id="arStatusText" class="ar-hud-status">Local 6-DoF ARCore Ready (depthSensing: unavailable) · Press bottom edge to Sternal Notch (Tap 1)</div>
             <div class="ar-hud-btns">
               <button id="arCalBtn" type="button" class="ar-hud-btn prim">📍 Tap 1: Sternal Notch</button>
-              <button id="arMarkerBtn" type="button" class="ar-hud-btn done" title="Keep #d4dae0 ArUco markers on front screen for simultaneous webcam + WebXR 6-DoF hybrid fusion">👁 Markers</button>
+              <button id="arMarkerBtn" type="button" class="ar-hud-btn done" title="Keep #d4dae0 ArUco markers on front screen for simultaneous webcam + Local 6-DoF ARCore hybrid fusion">👁 Markers</button>
               <button id="arTagPrintBtn" type="button" class="ar-hud-btn">🏷 3.5cm Tag</button>
               <button id="arExitBtn" type="button" class="ar-hud-btn">✕ Exit</button>
             </div>
@@ -642,11 +666,15 @@ HTML_TEMPLATE = """<!doctype html>
 
   <video id="noSleepVideo" playsinline muted loop style="position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;left:-10px;top:-10px"></video>
 
+  <script>__SB_PROTOCOL_MIN__</script>
   <script>__JSQR_MIN__</script>
   <script>__PEERJS_MIN__</script>
   <script>
   (function () {
     "use strict";
+
+    var PROTO = window.SBProtocol || {};
+    var PROTOCOL_VERSION = PROTO.COMPANION_PROTOCOL_VERSION || 4;
 
     function getParam(src, name) {
       try {
@@ -657,19 +685,30 @@ HTML_TEMPLATE = """<!doctype html>
       return m ? decodeURIComponent(m[1]) : null;
     }
 
+    function sanitizeRoom(rawRoom) {
+      var cleaned = String(rawRoom || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24).toUpperCase();
+      return cleaned || "LINK";
+    }
+
     function parsePairingPayload(raw) {
       var s = String(raw || "").trim();
       if (!s) return null;
       var rm = getParam(s, "room");
       var pr = getParam(s, "peer");
+      var tk = getParam(s, "token");
       if (rm || pr) {
-        var cleanRoom = (rm || (pr ? pr.replace(/^sp2-host-/i, "").slice(0, 8) : "LINK")).toUpperCase();
+        var cleanRoom = sanitizeRoom(rm || (pr ? pr.replace(/^sp2-host-/i, "").slice(0, 8) : "LINK"));
         var cleanPeer = pr || ("sp2-host-" + cleanRoom.toLowerCase());
-        return { room: cleanRoom, peer: cleanPeer };
+        return { room: cleanRoom, peer: cleanPeer, token: tk ? String(tk).trim() : "" };
       }
-      if (/^[A-Za-z0-9_-]{3,16}$/.test(s)) {
-        var code = s.toUpperCase();
-        return { room: code, peer: "sp2-host-" + code.toLowerCase() };
+      var colonParts = s.split(":");
+      if (colonParts.length === 2 && /^[A-Za-z0-9_-]{3,24}$/.test(colonParts[0]) && /^[A-Za-z0-9_=-]{4,96}$/.test(colonParts[1])) {
+        var cRoom = sanitizeRoom(colonParts[0]);
+        return { room: cRoom, peer: "sp2-host-" + cRoom.toLowerCase(), token: colonParts[1] };
+      }
+      if (/^[A-Za-z0-9_-]{3,24}$/.test(s)) {
+        var code = sanitizeRoom(s);
+        return { room: code, peer: "sp2-host-" + code.toLowerCase(), token: "" };
       }
       return null;
     }
@@ -804,6 +843,7 @@ HTML_TEMPLATE = """<!doctype html>
     var scanQrBtn = document.getElementById("scanQrBtn");
     var roomInput = document.getElementById("roomInput");
     var linkRoomBtn = document.getElementById("linkRoomBtn");
+    var disconnectBtn = document.getElementById("disconnectBtn");
     var roomLabel = document.getElementById("roomLabel");
     var markerStage = document.getElementById("markerStage");
     var touchStage = document.getElementById("touchStage");
@@ -845,8 +885,13 @@ HTML_TEMPLATE = """<!doctype html>
     var qrPhotoBtn = document.getElementById("qrPhotoBtn");
     var qrCloseBtn = document.getElementById("qrCloseBtn");
 
-    var room = (getParam(location.search, "room") || getParam(location.hash, "room") || "").toUpperCase();
+    var rawRoomParam = getParam(location.search, "room") || getParam(location.hash, "room") || "";
+    var room = rawRoomParam ? sanitizeRoom(rawRoomParam) : "";
+    var sessionToken = (getParam(location.search, "token") || getParam(location.hash, "token") || "").trim();
     var hostPeerId = getParam(location.search, "peer") || getParam(location.hash, "peer") || (room ? "sp2-host-" + room.toLowerCase() : "");
+    var sessionId = (window.crypto && typeof window.crypto.randomUUID === "function")
+      ? window.crypto.randomUUID()
+      : ("sb-" + Math.random().toString(36).slice(2) + "-" + Date.now().toString(36));
 
     var grip = "body";
     var clutch = false;
@@ -868,19 +913,49 @@ HTML_TEMPLATE = """<!doctype html>
     var rtcConn = null;
     var userIntendedLink = false;
     var connectingRtc = false;
+    var streamingStopped = false;
     var bc = null;
+    var bcCompat = null;
+    var bcPrimaryHostSeen = false;
+    var bcCompatHostSeen = false;
     var toastTimer = null;
+
+    var rxDeduper = PROTO.SequenceDeduplicator ? new PROTO.SequenceDeduplicator() : null;
+    var pingSeq = 0;
+    var pingSentAt = {};
+    var lastRttMs = null;
+    var clockOffsetMs = 0;
+
+    var deviceCapabilities = {
+      hasImu: ("RelativeOrientationSensor" in window) || ("DeviceOrientationEvent" in window),
+      hasWebXr: false,
+      hasDepthApi: false,
+      depthSensing: "unavailable",
+      poseMethod: "Local 6-DoF ARCore",
+      leverArmM: [0.012, -0.118, 0.004]
+    };
+
+    if (navigator.xr && typeof navigator.xr.isSessionSupported === "function") {
+      navigator.xr.isSessionSupported("immersive-ar").then(function (ok) {
+        deviceCapabilities.hasWebXr = !!ok;
+        deviceCapabilities.hasDepthApi = false;
+        deviceCapabilities.depthSensing = "unavailable";
+        if (rtcConn && rtcConn.open) sendHelloPacket();
+      }).catch(function () {});
+    }
 
     var calGuide = {
       region: "neck_bp",
       side: "right",
       presetShort: "ISB",
+      calRev: 1,
       postureTitle: "Head Turned 30°–45° Contralaterally",
-      postureSteps: "Position patient BEFORE 6-DoF ToF calibration.",
+      postureSteps: "Position patient BEFORE Local 6-DoF ARCore calibration.",
       nonNeutral: true,
       tap1Label: "Sternal Notch",
       tap2Label: "Right Acromion",
-      tagHint: "3.5 cm sternum/clavicle tag"
+      tagHint: "3.5 cm sternum/clavicle tag",
+      calMethodLabel: "Local 6-DoF ARCore (depthSensing: unavailable)"
     };
 
     var xrState = {
@@ -903,9 +978,16 @@ HTML_TEMPLATE = """<!doctype html>
       activePayload: null
     };
 
+    function sanitizeMethodLabel(lbl) {
+      if (!lbl || /raw\\s*tof|hardware\\s*tof/i.test(String(lbl))) {
+        return "Local 6-DoF ARCore (depthSensing: unavailable)";
+      }
+      return String(lbl);
+    }
+
     function refreshArCalUiFromGuide() {
       if (arPosGuide) {
-        arPosGuide.textContent = "📋 Position First (" + calGuide.presetShort + "): " + calGuide.postureTitle;
+        arPosGuide.textContent = "📋 Position First (" + calGuide.presetShort + "): " + calGuide.postureTitle + " · " + sanitizeMethodLabel(calGuide.calMethodLabel);
         arPosGuide.classList.toggle("warn", !!calGuide.nonNeutral);
       }
       if (footprintTitle) {
@@ -923,12 +1005,12 @@ HTML_TEMPLATE = """<!doctype html>
       if (xrState.calStep === 0) {
         arCalBtn.textContent = "📍 Tap 1: " + calGuide.tap1Label;
         arCalBtn.className = "ar-hud-btn prim";
-        arStatusText.textContent = "ARCore Ready · Press bottom edge to " + calGuide.tap1Label + " (Tap 1)";
+        arStatusText.textContent = "Local 6-DoF ARCore (depthSensing: unavailable) · Touch " + calGuide.tap1Label + " (Tap 1)";
         xrReticleCoords.textContent = "Tap 1 " + calGuide.tap1Label + " → Tap 2 " + calGuide.tap2Label + ", or aim at " + calGuide.tagHint;
       } else if (xrState.calStep === 1) {
         arCalBtn.textContent = "📍 Tap 2: " + calGuide.tap2Label;
         arCalBtn.className = "ar-hud-btn prim";
-        arStatusText.textContent = calGuide.tap1Label + " locked · Press edge to " + calGuide.tap2Label + " & tap Tap 2";
+        arStatusText.textContent = calGuide.tap1Label + " locked · Touch " + calGuide.tap2Label + " & tap Tap 2";
         xrReticleCoords.textContent = "Tap 📍 Tap 2: " + calGuide.tap2Label + " above (or aim rear cam at 3.5cm tag)";
       } else {
         arCalBtn.textContent = "↺ Re-Tap " + calGuide.tap1Label + "→" + calGuide.tap2Label;
@@ -938,20 +1020,25 @@ HTML_TEMPLATE = """<!doctype html>
 
     function applyHostCalGuide(g) {
       if (!g || typeof g !== "object") return;
+      if (g.room && room && sanitizeRoom(g.room) !== room) return;
+      if (sessionToken && g.token && g.token !== sessionToken) return;
+      var nextRegion = g.regionId || g.region;
       var landmarksChanged =
-        (g.region && g.region !== calGuide.region) ||
+        (nextRegion && nextRegion !== calGuide.region) ||
         (g.side && g.side !== calGuide.side) ||
         (g.tap1Label && g.tap1Label !== calGuide.tap1Label) ||
         (g.tap2Label && g.tap2Label !== calGuide.tap2Label);
-      if (g.region) calGuide.region = g.region;
+      if (nextRegion) calGuide.region = nextRegion;
       if (g.side) calGuide.side = g.side;
       if (g.presetShort) calGuide.presetShort = g.presetShort;
+      if (typeof g.calRev === "number") calGuide.calRev = g.calRev;
       if (g.postureTitle) calGuide.postureTitle = g.postureTitle;
       if (g.postureSteps) calGuide.postureSteps = g.postureSteps;
       if (typeof g.nonNeutral === "boolean") calGuide.nonNeutral = g.nonNeutral;
       if (g.tap1Label) calGuide.tap1Label = g.tap1Label;
       if (g.tap2Label) calGuide.tap2Label = g.tap2Label;
       if (g.tagHint) calGuide.tagHint = g.tagHint;
+      if (g.calMethodLabel) calGuide.calMethodLabel = sanitizeMethodLabel(g.calMethodLabel);
       if (landmarksChanged && xrState.calStep > 0) {
         xrState.calStep = 0;
         xrState.tap1Asis = null;
@@ -1132,19 +1219,109 @@ HTML_TEMPLATE = """<!doctype html>
     lockBtn.onclick = function () { setTouchLocked(true); };
     topLockBtn.onclick = function () { setTouchLocked(true); };
 
-    /* ---------------- Room & WebRTC Connection ---------------- */
+    /* ---------------- Room & WebRTC Connection (Protocol v4 + Token Scoping + RTT Sync) ---------------- */
+    function buildHelloPacket() {
+      seq++;
+      var pkt = {
+        v: PROTOCOL_VERSION,
+        type: "hello",
+        room: room || "LINK",
+        sessionId: sessionId,
+        seq: seq,
+        captureTimestampMs: performance.now(),
+        clockEpochMs: Date.now(),
+        capabilities: {
+          hasImu: !!deviceCapabilities.hasImu,
+          hasWebXr: !!deviceCapabilities.hasWebXr,
+          hasDepthApi: false,
+          depthSensing: "unavailable",
+          poseMethod: "Local 6-DoF ARCore",
+          leverArmM: deviceCapabilities.leverArmM.slice()
+        }
+      };
+      if (sessionToken) pkt.token = sessionToken;
+      return pkt;
+    }
+
+    function sendHelloPacket() {
+      var pkt = buildHelloPacket();
+      if (bc) { try { bc.postMessage(pkt); } catch (e) {} }
+      if (bcCompat && (!bcPrimaryHostSeen || bcCompatHostSeen)) { try { bcCompat.postMessage(pkt); } catch (e) {} }
+      if (rtcConn && rtcConn.open) { try { rtcConn.send(pkt); } catch (e) {} }
+    }
+
+    function handleIncomingHostMessage(msg, transport) {
+      if (!msg || typeof msg !== "object") return;
+      if (msg.room && room && sanitizeRoom(msg.room) !== room) return;
+      if (sessionToken && msg.token && msg.token !== sessionToken) return;
+
+      if (transport === "bc") bcPrimaryHostSeen = true;
+      else if (transport === "bc_compat") bcCompatHostSeen = true;
+
+      if (rxDeduper && typeof msg.seq === "number" && msg.sessionId) {
+        if (!rxDeduper.accept(String(msg.sessionId), "host", msg.seq)) return;
+      }
+
+      if (msg.type === "host_cal_guide" || msg.type === "cal_guide") {
+        applyHostCalGuide(msg);
+      } else if (msg.type === "pong") {
+        var tRecv = Date.now();
+        var tSent = typeof msg.pingSentMs === "number"
+          ? msg.pingSentMs
+          : (typeof msg.t === "number" ? msg.t : pingSentAt[msg.pingId]);
+        var tServer = typeof msg.clockEpochMs === "number"
+          ? msg.clockEpochMs
+          : (typeof msg.pingEchoMs === "number" ? msg.pingEchoMs : msg.t);
+        if (typeof tSent === "number" && typeof tServer === "number" && PROTO.estimateClockOffsetFromRtt) {
+          var est = PROTO.estimateClockOffsetFromRtt(tSent, tServer, tRecv);
+          if (lastRttMs === null || est.rttMs <= lastRttMs * 1.35) {
+            clockOffsetMs = est.offsetMs;
+          } else {
+            clockOffsetMs = clockOffsetMs * 0.8 + est.offsetMs * 0.2;
+          }
+          lastRttMs = est.rttMs;
+        }
+      } else if (msg.type === "ping") {
+        seq++;
+        var pongPkt = {
+          v: PROTOCOL_VERSION,
+          type: "pong",
+          room: room || "LINK",
+          sessionId: sessionId,
+          seq: seq,
+          captureTimestampMs: performance.now(),
+          clockEpochMs: Date.now(),
+          pingId: msg.pingId,
+          pingSentMs: typeof msg.pingSentMs === "number" ? msg.pingSentMs : msg.t,
+          pingEchoMs: Date.now()
+        };
+        if (sessionToken) pongPkt.token = sessionToken;
+        if (rtcConn && rtcConn.open && transport === "rtc") {
+          try { rtcConn.send(pongPkt); } catch (e) {}
+        } else if (bc && transport === "bc") {
+          try { bc.postMessage(pongPkt); } catch (e) {}
+        }
+      } else if (msg.type === "disconnect" || msg.type === "session_closed") {
+        disconnectSession("host_closed");
+      }
+    }
+
     function syncRoomChannel(newRoom) {
-      room = (newRoom || "LINK").toUpperCase();
+      room = sanitizeRoom(newRoom || "LINK");
       roomLabel.textContent = room;
       roomInput.value = room;
       document.title = "SonoBody Probe · " + room;
-      if (bc) { try { bc.close(); } catch (e) {} }
+      bcPrimaryHostSeen = false;
+      bcCompatHostSeen = false;
+      if (rxDeduper) rxDeduper.reset();
+      if (bc) { try { bc.close(); } catch (e) {} bc = null; }
+      if (bcCompat) { try { bcCompat.close(); } catch (e) {} bcCompat = null; }
       if (typeof BroadcastChannel !== "undefined") {
-        bc = new BroadcastChannel("sonopelvis-probe-" + room);
-        bc.onmessage = function (ev) {
-          if (ev.data && ev.data.type === "host_cal_guide") applyHostCalGuide(ev.data);
-        };
-        try { bc.postMessage({ type: "hello", room: room }); } catch (e) {}
+        bc = new BroadcastChannel("sonobody-probe-" + room);
+        bc.onmessage = function (ev) { handleIncomingHostMessage(ev.data, "bc"); };
+        bcCompat = new BroadcastChannel("sonopelvis-probe-" + room);
+        bcCompat.onmessage = function (ev) { handleIncomingHostMessage(ev.data, "bc_compat"); };
+        sendHelloPacket();
       }
     }
 
@@ -1161,13 +1338,15 @@ HTML_TEMPLATE = """<!doctype html>
     };
 
     function updateLinkBadge(customMsg, isWarn) {
+      var rtcOpen = !!(rtcConn && rtcConn.open);
+      if (disconnectBtn) disconnectBtn.hidden = !(rtcOpen || userIntendedLink || serverRelayAvailable);
       if (customMsg) {
         linkBadge.textContent = customMsg;
         linkBadge.className = "ctrl-pill" + (isWarn ? " warn" : "");
         return;
       }
       var parts = [];
-      if (rtcConn && rtcConn.open) parts.push("Linked ✓");
+      if (rtcOpen) parts.push("Linked ✓");
       else if (serverRelayAvailable) parts.push("LAN ✓");
       var linked = parts.length > 0;
       linkBadge.textContent = linked ? ("● " + parts[0]) : "Link: Pair ▾";
@@ -1176,7 +1355,8 @@ HTML_TEMPLATE = """<!doctype html>
       if (linked) setPairDrawerCollapsed(true);
     }
 
-    var isPrivateHost = /^(localhost|127\\.0\\.0\\.1|10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.|.*\\.local)$/i.test(location.hostname);
+    var privateHostCheck = PROTO.isPrivateHostUrl ? PROTO.isPrivateHostUrl(location.href) : { isPrivate: false };
+    var isPrivateHost = !!privateHostCheck.isPrivate;
     if (location.protocol === "https:" && isPrivateHost) {
       fetch("/api/info", { cache: "no-store" })
         .then(function (r) { return r.ok && (r.headers.get("content-type") || "").indexOf("json") >= 0 ? r.json() : null; })
@@ -1189,7 +1369,64 @@ HTML_TEMPLATE = """<!doctype html>
         .catch(function () {});
     }
 
-    function connectToHostPeer(targetRoom, targetPeerId, isAutoRetry) {
+    function stopAllStreams() {
+      streamingStopped = true;
+      stopQrScanner();
+      if (xrState.session || xrState.active) stopXrSession();
+      if (relSensor && typeof relSensor.stop === "function") {
+        try { relSensor.stop(); } catch (e) {}
+      }
+      relSensor = null;
+      relSensorGotReading = false;
+      if (doeAttached) {
+        window.removeEventListener("deviceorientation", onDeviceOrientation);
+        doeAttached = false;
+      }
+      gyroActive = false;
+      padActive = false;
+      sensorSource = "idle";
+      if (gyroBtn) {
+        gyroBtn.textContent = "🧭 Gyro";
+        gyroBtn.classList.remove("active");
+      }
+      if (bc) { try { bc.close(); } catch (e) {} bc = null; }
+      if (bcCompat) { try { bcCompat.close(); } catch (e) {} bcCompat = null; }
+    }
+
+    function disconnectSession(reason) {
+      userIntendedLink = false;
+      connectingRtc = false;
+      if (rtcConn) {
+        try {
+          if (rtcConn.open) rtcConn.send({ v: PROTOCOL_VERSION, type: "freeze", room: room, sessionId: sessionId, seq: ++seq, captureTimestampMs: performance.now(), frozen: true, reason: reason || "disconnect" });
+        } catch (e) {}
+        try { rtcConn.close(); } catch (e) {}
+        rtcConn = null;
+      }
+      if (peerClient) {
+        try { peerClient.destroy(); } catch (e) {}
+        peerClient = null;
+      }
+      stopAllStreams();
+      updateLinkBadge("Disconnected", false);
+      imuReadout.textContent = "Stream Stopped";
+      showToast("⏹ Companion disconnected & sensor streams stopped", 2000);
+    }
+
+    if (disconnectBtn) {
+      disconnectBtn.onclick = function () {
+        if (touchLocked) return;
+        disconnectSession("user_disconnect");
+      };
+    }
+    window.addEventListener("pagehide", stopAllStreams);
+    window.addEventListener("beforeunload", stopAllStreams);
+
+    function connectToHostPeer(targetRoom, targetPeerId, isAutoRetry, targetToken) {
+      streamingStopped = false;
+      if (typeof targetToken === "string" && targetToken) {
+        sessionToken = targetToken.trim();
+      }
       syncRoomChannel(targetRoom);
       hostPeerId = targetPeerId || ("sp2-host-" + room.toLowerCase());
       userIntendedLink = true;
@@ -1211,20 +1448,25 @@ HTML_TEMPLATE = """<!doctype html>
         var conn = p.connect(hostPeerId, { serialization: "json", reliable: false });
         conn.on("open", function () {
           connectingRtc = false;
+          streamingStopped = false;
           rtcConn = conn;
           if (!isAutoRetry && navigator.vibrate) navigator.vibrate(40);
           updateLinkBadge();
-          try { conn.send({ type: "hello", room: room }); } catch (e) {}
-          emitPacket(true);
+          sendHelloPacket();
+          emitPacket(true, "pose");
           if (!isAutoRetry) showToast("✅ Probe Linked · Tap 🔒 LOCK before scanning", 2600);
         });
         conn.on("data", function (msg) {
           updateLinkBadge();
-          if (msg && msg.type === "host_cal_guide") applyHostCalGuide(msg);
+          handleIncomingHostMessage(msg, "rtc");
         });
         conn.on("close", function () {
           connectingRtc = false;
           if (rtcConn === conn) rtcConn = null;
+          // Stop streaming sensors/XR when session disconnects if not auto-retrying
+          if (!userIntendedLink) {
+            stopAllStreams();
+          }
           updateLinkBadge();
         });
         conn.on("error", function () {
@@ -1241,8 +1483,25 @@ HTML_TEMPLATE = """<!doctype html>
     }
 
     setInterval(function () {
+      if (streamingStopped) return;
       if (rtcConn && rtcConn.open) {
-        try { rtcConn.send({ type: "ping", t: Date.now() }); } catch (e) {}
+        pingSeq++;
+        var tNow = Date.now();
+        pingSentAt[pingSeq] = tNow;
+        var pingPkt = {
+          v: PROTOCOL_VERSION,
+          type: "ping",
+          room: room || "LINK",
+          sessionId: sessionId,
+          seq: ++seq,
+          captureTimestampMs: performance.now(),
+          clockEpochMs: tNow,
+          pingId: pingSeq,
+          pingSentMs: tNow,
+          t: tNow
+        };
+        if (sessionToken) pingPkt.token = sessionToken;
+        try { rtcConn.send(pingPkt); } catch (e) {}
       } else if (userIntendedLink && room && hostPeerId && !connectingRtc) {
         if (peerClient && peerClient.disconnected && !peerClient.destroyed) {
           try { peerClient.reconnect(); } catch (e) { connectToHostPeer(room, hostPeerId, true); }
@@ -1259,7 +1518,7 @@ HTML_TEMPLATE = """<!doctype html>
         updateLinkBadge("Enter 4-letter Code", true);
         return;
       }
-      connectToHostPeer(parsed.room, parsed.peer, false);
+      connectToHostPeer(parsed.room, parsed.peer, false, parsed.token);
     };
     roomInput.addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); linkRoomBtn.click(); }
@@ -1295,7 +1554,7 @@ HTML_TEMPLATE = """<!doctype html>
       var parsed = parsePairingPayload(text);
       if (!parsed) return false;
       stopQrScanner();
-      connectToHostPeer(parsed.room, parsed.peer, false);
+      connectToHostPeer(parsed.room, parsed.peer, false, parsed.token);
       return true;
     }
 
@@ -1425,33 +1684,61 @@ HTML_TEMPLATE = """<!doctype html>
     scanQrBtn.onclick = function () { startQrScanner(); };
     qrCloseBtn.onclick = function () { stopQrScanner(); };
 
-    /* ---------------- Packet Emission (60 Hz) ---------------- */
+    /* ---------------- Packet Emission (60 Hz CompanionPacketV4) ---------------- */
     var posting = false;
-    function emitPacket(force) {
+    function mapProtocolSource(packetType) {
+      if (packetType === "cal_tap") return "cal_tap";
+      if (xrState.active || sensorSource === "webxr") return "webxr";
+      if (sensorSource === "touchpad") return "touch";
+      if (sensorSource === "aruco") return "aruco";
+      return "imu";
+    }
+
+    function emitPacket(force, packetType, extraTap) {
+      if (streamingStopped) return;
       var now = performance.now();
       if (!force && now - lastPostMs < 16) return;
       lastPostMs = now;
       seq++;
+      var pktType = packetType || "pose";
       var pkt = {
+        v: PROTOCOL_VERSION,
+        type: pktType,
+        room: room || "LINK",
+        sessionId: sessionId,
+        seq: seq,
+        captureTimestampMs: now,
+        clockEpochMs: Date.now(),
+        clockOffsetMs: clockOffsetMs,
+        source: mapProtocolSource(pktType),
         q: [quat[0], quat[1], quat[2], quat[3]],
+        frozen: freeze,
         grip: grip,
         clutch: clutch,
         tareSeq: tareSeq,
         freeze: freeze,
         sensor: sensorSource,
-        seq: seq,
         t: Date.now()
       };
+      if (sessionToken) pkt.token = sessionToken;
+      if (lastRttMs !== null) pkt.rttMs = lastRttMs;
       if (xrState.active && xrState.activePayload) {
         pkt.xr = xrState.activePayload;
       }
+      if (extraTap) {
+        pkt.tap = extraTap;
+      }
       if (bc) { try { bc.postMessage(pkt); } catch (e) {} }
+      if (bcCompat && (!bcPrimaryHostSeen || bcCompatHostSeen)) { try { bcCompat.postMessage(pkt); } catch (e) {} }
       if (rtcConn && rtcConn.open) { try { rtcConn.send(pkt); } catch (e) {} }
       if (serverRelayAvailable && (!posting || force) && room) {
         posting = true;
-        fetch("/api/imu?room=" + encodeURIComponent(room), {
+        var postUrl = "/api/imu?room=" + encodeURIComponent(room) + (sessionToken ? ("&token=" + encodeURIComponent(sessionToken)) : "");
+        var hdrs = { "Content-Type": "application/json" };
+        if (sessionToken) hdrs["X-SonoBody-Token"] = sessionToken;
+        fetch(postUrl, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: hdrs,
           body: JSON.stringify(pkt),
           keepalive: true
         }).catch(function () {}).finally(function () { posting = false; });
@@ -1639,7 +1926,9 @@ HTML_TEMPLATE = """<!doctype html>
     }
 
     function handleXrCalTap() {
+      var tapStep = 1;
       if (xrState.calStep === 0 || xrState.calStep >= 2) {
+        tapStep = 1;
         xrState.tap1Asis = xrState.latestTipLocal ? xrState.latestTipLocal.slice() : [0, 0, -0.35];
         xrState.tap1Ant = xrState.latestNegBeamLocal ? xrState.latestNegBeamLocal.slice() : [0, 0, 1];
         xrState.tap2Pubis = null;
@@ -1649,6 +1938,7 @@ HTML_TEMPLATE = """<!doctype html>
         refreshArCalUiFromGuide();
         if (navigator.vibrate) navigator.vibrate(30);
       } else if (xrState.calStep === 1) {
+        tapStep = 2;
         xrState.tap2Pubis = xrState.latestTipLocal ? xrState.latestTipLocal.slice() : [0.12, -0.09, -0.35];
         var ant2 = xrState.latestNegBeamLocal || [0, 0, 1];
         var ant1 = xrState.tap1Ant || [0, 0, 1];
@@ -1656,10 +1946,11 @@ HTML_TEMPLATE = """<!doctype html>
         if (xrState.latestCamPitch !== null) xrState.xrRefPitch = xrState.latestCamPitch;
         xrState.calStep = 2;
         refreshArCalUiFromGuide();
-        arStatusText.textContent = calGuide.presetShort + " (" + calGuide.side + ") Calibrated ✓ · Scan freely!";
+        arStatusText.textContent = calGuide.presetShort + " (" + calGuide.side + ") Local 6-DoF ARCore Calibrated ✓";
         if (navigator.vibrate) navigator.vibrate([25, 35, 25]);
       }
       if (xrState.active) {
+        var depthProv = xrState.latestTagTracked ? "webxr_image_tracking" : "webxr_vio_pose";
         xrState.activePayload = {
           mode: xrState.latestTagTracked ? "waist_tag" : "asis_pubis",
           tip: xrState.latestTagTracked && xrState.latestTipInTag ? xrState.latestTipInTag : xrState.latestTipLocal,
@@ -1667,9 +1958,18 @@ HTML_TEMPLATE = """<!doctype html>
           asis: xrState.latestTagTracked ? xrState.asisInTag : xrState.tap1Asis,
           pubis: xrState.tap2Pubis,
           antHint: xrState.antHint,
-          tagTracked: xrState.latestTagTracked
+          tagTracked: xrState.latestTagTracked,
+          depthProvenance: depthProv
         };
-        emitPacket(true);
+        var tapPayload = {
+          step: tapStep,
+          tip: xrState.latestTipLocal ? xrState.latestTipLocal.slice() : [0, 0, -0.35],
+          q: quat.slice(),
+          negBeam: xrState.latestNegBeamLocal ? xrState.latestNegBeamLocal.slice() : [0, 0, 1],
+          calRev: calGuide.calRev || 1,
+          depthProvenance: "webxr_vio_pose"
+        };
+        emitPacket(true, "cal_tap", tapPayload);
       }
     }
 
@@ -1693,7 +1993,7 @@ HTML_TEMPLATE = """<!doctype html>
       var pCam = [pos.x, pos.y, pos.z];
       var qCam = [ori.x, ori.y, ori.z, ori.w];
 
-      // Bottom charging-port contact point relative to S25 camera rig (~11.8 cm down)
+      // Bottom charging-port contact point relative to camera rig (~11.8 cm down)
       var lever = rotateVecByQuat([0.012, -0.118, 0.004], qCam);
       var tipLocal = [pCam[0] + lever[0], pCam[1] + lever[1], pCam[2] + lever[2]];
       var negBeamLocal = rotateVecByQuat([0, 1, 0], qCam);
@@ -1720,10 +2020,11 @@ HTML_TEMPLATE = """<!doctype html>
                 tip: relPos,
                 q: qRel,
                 asis: xrState.asisInTag,
-                tagTracked: xrState.latestTagTracked
+                tagTracked: xrState.latestTagTracked,
+                depthProvenance: "webxr_image_tracking"
               };
               usedTag = true;
-              xrReticleBadge.textContent = "🏷 Mode B Body Tag Locked (" + calGuide.presetShort + " ✓)";
+              xrReticleBadge.textContent = "🏷 Mode B Body Tag Locked (" + calGuide.presetShort + " ✓ · Local 6-DoF ARCore)";
               xrReticleCoords.textContent = "Rel (" + (relPos[0] * 100).toFixed(1) + ", " + (relPos[1] * 100).toFixed(1) + ", " + (relPos[2] * 100).toFixed(1) + ") cm";
             }
           }
@@ -1739,16 +2040,17 @@ HTML_TEMPLATE = """<!doctype html>
           q: qCam,
           asis: xrState.tap1Asis,
           pubis: xrState.tap2Pubis,
-          antHint: xrState.antHint
+          antHint: xrState.antHint,
+          depthProvenance: "webxr_vio_pose"
         };
         if (xrState.calStep === 0) {
-          xrReticleBadge.textContent = "🚀 WebXR Active · Press bottom edge to " + calGuide.tap1Label;
+          xrReticleBadge.textContent = "🚀 Local 6-DoF ARCore (depthSensing: unavailable) · Touch " + calGuide.tap1Label;
           xrReticleCoords.textContent = "Tap 📍 Tap 1: " + calGuide.tap1Label + ", then Tap 2: " + calGuide.tap2Label;
         } else if (xrState.calStep === 1) {
           xrReticleBadge.textContent = "🚀 " + calGuide.tap1Label + " Set · Touch " + calGuide.tap2Label;
           xrReticleCoords.textContent = "Tap 📍 Tap 2: " + calGuide.tap2Label + " above (or aim rear cam at 3.5cm tag)";
         } else {
-          xrReticleBadge.textContent = "🚀 Mode A 6-DoF " + calGuide.presetShort + " (" + calGuide.side + ") Locked ✓";
+          xrReticleBadge.textContent = "🚀 Mode A Local 6-DoF ARCore " + calGuide.presetShort + " (" + calGuide.side + ") ✓";
           xrReticleCoords.textContent = "Tip (" + (tipLocal[0] * 100).toFixed(1) + ", " + (tipLocal[1] * 100).toFixed(1) + ", " + (tipLocal[2] * 100).toFixed(1) + ") cm";
         }
       }
@@ -1761,7 +2063,7 @@ HTML_TEMPLATE = """<!doctype html>
       xrState.latestCamPitch = camPitchDeg;
       if (xrState.xrRefPitch === null) xrState.xrRefPitch = camPitchDeg;
       var xrRelTilt = wrap180(camPitchDeg - xrState.xrRefPitch);
-      imuReadout.textContent = (usedTag ? "AR Tag" : ("AR " + (xrState.calStep >= 2 ? "6-DoF" : "Cal " + xrState.calStep + "/2"))) + " · TILT " + xrRelTilt.toFixed(0) + "°";
+      imuReadout.textContent = (usedTag ? "AR Tag" : ("ARCore " + (xrState.calStep >= 2 ? "6-DoF" : "Cal " + xrState.calStep + "/2"))) + " · TILT " + xrRelTilt.toFixed(0) + "°";
       emitPacket(false);
     }
 
@@ -1918,7 +2220,7 @@ HTML_TEMPLATE = """<!doctype html>
       freeze = !freeze;
       freezeBtn.classList.toggle("active", freeze);
       freezeBtn.textContent = freeze ? "❄ Frozen" : "❄ Freeze";
-      emitPacket(true);
+      emitPacket(true, "freeze");
     };
     tareBtn.onclick = function () {
       if (touchLocked) return;
@@ -1928,7 +2230,7 @@ HTML_TEMPLATE = """<!doctype html>
       if (!xrState.active) updateReadoutFromQuat(quat);
       tareBtn.classList.add("flash");
       setTimeout(function () { tareBtn.classList.remove("flash"); }, 180);
-      emitPacket(true);
+      emitPacket(true, "tare");
     };
     function setClutchState(held) {
       if (clutch === held) return;
@@ -1947,17 +2249,21 @@ HTML_TEMPLATE = """<!doctype html>
     clutchBtn.addEventListener("lostpointercapture", function () { setClutchState(false); });
 
     setInterval(function () {
-      if ((rtcConn && rtcConn.open) || serverRelayAvailable || gyroActive || padActive || xrState.active) emitPacket(true);
+      if (streamingStopped) return;
+      var hasActiveLink = (rtcConn && rtcConn.open) || serverRelayAvailable || bcPrimaryHostSeen || bcCompatHostSeen;
+      if (hasActiveLink || (userIntendedLink && (gyroActive || padActive || xrState.active))) {
+        emitPacket(true);
+      }
     }, 500);
 
     if (hostPeerId && room) {
-      connectToHostPeer(room, hostPeerId, false);
+      connectToHostPeer(room, hostPeerId, false, sessionToken);
     } else {
       updateLinkBadge();
     }
 
     window.__SP_CTRL = {
-      setOrientation: function (a, b, g) { applyEulerOrientation(a, b, g); },
+      setOrientation: function (a, b, g) { streamingStopped = false; applyEulerOrientation(a, b, g); },
       setClutch: function (held) { if (!touchLocked) setClutchState(held); },
       triggerTare: function () { tareBtn.click(); },
       setGrip: function (g) { if (!touchLocked) { applyGripUI(g); emitPacket(true); } },
@@ -1966,13 +2272,29 @@ HTML_TEMPLATE = """<!doctype html>
         freeze = f;
         freezeBtn.classList.toggle("active", freeze);
         freezeBtn.textContent = freeze ? "❄ Frozen" : "❄ Freeze";
-        emitPacket(true);
+        emitPacket(true, "freeze");
       },
       setLocked: function (locked) { setTouchLocked(locked); },
       applyQrText: function (txt) { return handleDecodedQr(txt); },
       decodeQrImage: function (imgEl) { return decodeQrImageSource(imgEl); },
-      connectRoom: function (r, p) { connectToHostPeer(r, p, false); },
+      connectRoom: function (r, p, tok) { connectToHostPeer(r, p, false, tok); },
+      disconnect: function (reason) { disconnectSession(reason || "api_disconnect"); },
+      stopAllStreams: function () { stopAllStreams(); },
+      handleHostMessage: function (msg, transport) { handleIncomingHostMessage(msg, transport || "bc"); },
+      getProtocolInfo: function () {
+        return {
+          version: PROTOCOL_VERSION,
+          sessionId: sessionId,
+          room: room,
+          hasToken: !!sessionToken,
+          rttMs: lastRttMs,
+          clockOffsetMs: clockOffsetMs,
+          capabilities: Object.assign({}, deviceCapabilities),
+          streamingStopped: streamingStopped
+        };
+      },
       restartPrimarySensor: function () {
+        streamingStopped = false;
         relSensor = null;
         relSensorGotReading = false;
         doeAttached = false;
@@ -1982,6 +2304,7 @@ HTML_TEMPLATE = """<!doctype html>
       tapXrCal: function () { handleXrCalTap(); },
       simulateXrFrame: function (opts) {
         opts = opts || {};
+        streamingStopped = false;
         xrState.active = true;
         sensorSource = "webxr";
         if (typeof opts.showMarkersInAr === "boolean") xrState.showMarkersInAr = opts.showMarkersInAr;
@@ -1997,14 +2320,16 @@ HTML_TEMPLATE = """<!doctype html>
         if (opts.payload) {
           xrState.activePayload = opts.payload;
         } else {
+          var simMode = opts.mode || (xrState.latestTagTracked ? "waist_tag" : "asis_pubis");
           xrState.activePayload = {
-            mode: opts.mode || (xrState.latestTagTracked ? "waist_tag" : "asis_pubis"),
-            tip: (opts.mode === "waist_tag" ? xrState.latestTipInTag : xrState.latestTipLocal) || [0, 0, -0.35],
+            mode: simMode,
+            tip: (simMode === "waist_tag" ? xrState.latestTipInTag : xrState.latestTipLocal) || [0, 0, -0.35],
             q: quat.slice(),
-            asis: (opts.mode === "waist_tag" ? xrState.asisInTag : xrState.tap1Asis),
+            asis: (simMode === "waist_tag" ? xrState.asisInTag : xrState.tap1Asis),
             pubis: xrState.tap2Pubis,
             antHint: xrState.antHint,
-            tagTracked: !!xrState.latestTagTracked
+            tagTracked: !!xrState.latestTagTracked,
+            depthProvenance: simMode === "waist_tag" ? "webxr_image_tracking" : "webxr_vio_pose"
           };
         }
         shellEl.classList.add("xr-active");
@@ -2025,6 +2350,8 @@ HTML_TEMPLATE = """<!doctype html>
       getState: function () {
         return {
           room: room,
+          sessionId: sessionId,
+          protocolVersion: PROTOCOL_VERSION,
           grip: grip,
           clutch: clutch,
           tareSeq: tareSeq,
@@ -2039,6 +2366,9 @@ HTML_TEMPLATE = """<!doctype html>
           xrMode: xrState.activePayload ? xrState.activePayload.mode : null,
           seq: seq,
           linked: !!(rtcConn && rtcConn.open) || serverRelayAvailable,
+          streamingStopped: streamingStopped,
+          rttMs: lastRttMs,
+          clockOffsetMs: clockOffsetMs,
           q: [quat[0], quat[1], quat[2], quat[3]]
         };
       }
@@ -2052,6 +2382,7 @@ HTML_TEMPLATE = """<!doctype html>
 html_out = (
     HTML_TEMPLATE
     .replace("__DUAL_MARKER_SVG__", DUAL_MARKER_SVG)
+    .replace("__SB_PROTOCOL_MIN__", protocol_js)
     .replace("__JSQR_MIN__", jsqr_js)
     .replace("__PEERJS_MIN__", peerjs_js)
 )

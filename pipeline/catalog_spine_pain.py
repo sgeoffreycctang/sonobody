@@ -1,5 +1,5 @@
 """Lumbar Spine & Chronic Pain pod (Lumbar Neuraxial, L-MBB, SIJ, Caudal) catalog — Bilateral with R-side target nerves."""
-BLEND_PATH = '/home/antigravity/hip-3d-sonoanatomy/.cache/z_anatomy/Z-Anatomy/Startup.blend'
+from config import BLEND_PATH  # noqa: E402
 ORIGIN = [0.0, 0.040, 0.960]
 Z_MIN, Z_MAX = 0.80, 1.15
 X_MIN, X_MAX = -0.22, 0.22

@@ -1,24 +1,26 @@
 # SonoBody
 
-**Physics-Based Whole-Body 3D Regional Sonoanatomy Simulator with Dynamic Left/Right Mirroring, Pre-Scan 6-DoF Calibration & Smartphone USG Probe Fusion**
+**Whole-Body Regional & Pain Ultrasound Simulator with Multi-Stage WebGL2 Physics, Biomechanical Deformation, Calibrated 6-DoF Registration & Smartphone Controller Fusion**
 
-[![Latest Release](https://img.shields.io/badge/release-v3.1.0-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/latest)
-[![Live Simulator](https://img.shields.io/badge/live_simulator-GitHub_Pages-ff8a3d?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/)
-[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-14.5_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
+[![Version](https://img.shields.io/badge/version-v4.0.0-49b6ff?style=flat-square)](./CHANGELOG.md)
+[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-15.49_MB_whole--body-3ef095?style=flat-square)](./docs/PERFORMANCE_REPORT.md)
+[![Clinical Status](https://img.shields.io/badge/clinical_review-pending-ffb347?style=flat-square)](./docs/CLINICAL_VALIDATION.md)
 [![Changelog](https://img.shields.io/badge/docs-CHANGELOG-8d99a6?style=flat-square)](./CHANGELOG.md)
+
+> **Education-Only & Controller Disclosure:** SonoBody is a synthetic simulation environment for regional anaesthesia and pain-medicine education. Smartphones, WebXR 6-DoF headsets/phones, ArUco targets, and webcams serve solely as **virtual probe pose controllers** slicing a synthetic 3D atlas — **not** volunteer imaging, **not** patient-specific anatomy, and **never** clinical guidance. WebXR supplies visual-inertial local 6-DoF pose rather than raw hardware Time-of-Flight depth. Physical device trials (`IMPLEMENTED — HARDWARE VALIDATION PENDING`) and blinded clinician validation (`IMPLEMENTED — CLINICAL VALIDATION PENDING`) remain outstanding.
 
 ---
 
-## Launch Latest Release (`v3.1.0`)
+## Documentation Index (`v4.0.0`)
 
-All hosted HTML links always point to the **latest tagged release** ([`v3.1.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v3.1.0)), while milestone snapshots remain preserved under [**GitHub Tags & Releases**](https://github.com/sgeoffreycctang/sonobody/tags):
-
-- **Live Streaming Web Simulator (PWA + Offline Cache):** <https://sgeoffreycctang.github.io/sonobody/>
-- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `14.53 MB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
-- **Smartphone USG Probe Companion (`sonobody_phone_probe.html` — WebXR 6-DoF + Gyro + AR):** <https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html>
-- **Release History & Changelog:** [`CHANGELOG.md`](./CHANGELOG.md) · [Tagged Releases](https://github.com/sgeoffreycctang/sonobody/tags)
-
-> **GitHub Repository Settings Note (First-Time Pages Setup):** If the GitHub Pages URL returns 404 right after initial push, open **Settings → Pages → Build and deployment** in [`sgeoffreycctang/sonobody`](https://github.com/sgeoffreycctang/sonobody/settings/pages) and set **Source: Deploy from a branch** → Branch **`gh-pages` / `(root)`**.
+- [`docs/ARCHITECTURE_V4.md`](./docs/ARCHITECTURE_V4.md) — Modular runtime boundaries, 13 coordinate frames, units & single-snapshot contracts
+- [`docs/CODE_REVIEW_RESOLUTION.md`](./docs/CODE_REVIEW_RESOLUTION.md) — Complete traceability across `R01–R05` and Workstreams `A–H`
+- [`docs/ANATOMICAL_REFERENCE.md`](./docs/ANATOMICAL_REFERENCE.md) & [`docs/ANATOMICAL_VALIDATION.md`](./docs/ANATOMICAL_VALIDATION.md) — Provenance, variable-calibre profiles, `717/717` decoded mesh topology, `717`-node graph & `34`-preset calibration
+- [`docs/ULTRASOUND_PHYSICS.md`](./docs/ULTRASOUND_PHYSICS.md) — Transducer profiles, signal pipeline, pure-TS phantom tests & `verify_us_quality.py` results
+- [`docs/TRACKING_CALIBRATION.md`](./docs/TRACKING_CALIBRATION.md) — Camera/marker/pivot/6-region registration, 8-state fusion & pending hardware validation
+- [`docs/BIOMECHANICS.md`](./docs/BIOMECHANICS.md) — Finite-footprint contact (`ContactSolver`), `C²` forward/inverse `DeformationField` & physiological motion
+- [`docs/CLINICAL_VALIDATION.md`](./docs/CLINICAL_VALIDATION.md) — De-identified DICOM workflow, blinded review rubric & 34-preset validation checklist
+- [`docs/PERFORMANCE_REPORT.md`](./docs/PERFORMANCE_REPORT.md) & [`docs/KNOWN_LIMITATIONS.md`](./docs/KNOWN_LIMITATIONS.md) — Quality tiers, SwiftShader benchmarks, verified offline SW (`27` files), build & reproduction guide
 
 ---
 
@@ -136,49 +138,58 @@ Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geo
 
 ```text
 sonobody/
-├── index.html                     # Whole-body desktop UI shell (#regionTabs, #sideBtn, #posBanner)
+├── index.html                        # Whole-body UI shell (#regionTabs, #sideBtn, #posBanner, Exam & Quality controls)
 ├── src/
-│   ├── main.ts                    # 6-pod streaming loader, R↔L geometry mirroring, UI & render loop
-│   ├── regions.ts                 # 6-pod BodyRegionId registry, pod offsets, layer configs & positioning
-│   ├── probe.ts                   # 34 core regional block presets, L15-7/L12-5/C5-2 geometry & Pose solver
-│   ├── usSim.ts                   # Two-stage plane-space RF engine + spatial compounding + analytic pleura
-│   ├── tissues.ts                 # Physically calibrated tissue table across head/face, neck, thorax, spine, hip & lower limb
-│   ├── labelmap.ts / anatomy.ts   # Nonzero-winding stencil LabelMap slicer & Meshopt GLB loader
-│   ├── bodyScan.ts                # 6-region body skeleton CV mapper & clinical zone classifier
-│   └── phoneProbe.ts              # Host tracker, region context broadcast & multi-region WebXR 6-DoF
-├── pipeline/                      # Parameterized Z-Anatomy extraction, authoring & calibration suite
-│   ├── build_body_shell.py        # Builds full-body mannequin context shell (body_shell.glb)
-│   ├── catalog/extract/author/process_pod.py  # Parameterized Stage 1 & 2 pod builder + gltfpack driver
-│   ├── check_topology.py          # Strict manifold CI gate (0 open, 0 non-manifold edges, positive vol)
-│   └── calibrate_presets.py       # Geometric skin-anchor & slice-hit verifier for all 34 presets
+│   ├── core/                         # Named coordinateFrames, units, simulationClock, contracts, simulationState, capabilities, profiler
+│   ├── anatomy/                      # 6-region loader, 717-node graph, immutable tissue tables, fascia priors, variants & spatialQueries
+│   ├── ultrasound/                   # Transducers, 3D scatterers, attenuation, PSF, artefacts, SRI/LUT, scanConversion, phantoms, mlAdapter
+│   ├── tracking/                     # Intrinsics, marker scale, SVD pivot, 6-region registration, 8-state sensor fusion & sessionRecorder
+│   ├── biomechanics/                 # Finite-footprint contactSolver, C² forward/inverse deformationField & physiologicalMotion
+│   ├── rendering/                    # 3 visual styles (atlas/dissection/clinical), 4-class contours & Exam Mode labelRenderer
+│   ├── education/                    # Canonical 34-preset manifest (presets_manifest.json) & fractional arc-length BP sweep
+│   ├── companion/                    # Shared typed phone companion protocol, deduplicator & RTT clock sync
+│   └── main.ts / usSim.ts / probe.ts # Integrated simulator orchestration & WebGL2 engine
+├── pipeline/                         # Z-Anatomy extraction/repair, variable nerve_profiles.py, provenance_and_graph.py, check_topology.py, calibrate_presets.py
 ├── public/
-│   ├── models/                    # body_shell.glb + all 6 compressed regional GLBs & JSON manifests
-│   ├── mediapipe/                 # Local WASM runtime + pose_landmarker_full.task & lite.task
-│   ├── sw.js                      # Offline Service Worker cache (sonobody-v3.1.0, network-first HTML)
-│   └── sonobody_phone_probe.html  # Standalone smartphone companion probe
-├── scripts/
-│   ├── build_phone_companion.py   # Builds sonobody_phone_probe.html & HTTPS drop zips
-│   ├── build_standalone.py        # Packs entire 6-pod whole-body app into 14.53 MB HTML
-│   └── verify_us_quality.py       # Automated quantitative & corpus US quality gate
-└── serve_https.py                 # Optional local offline LAN Wi-Fi HTTPS relay server
+│   ├── models/                       # body_shell.glb + 6 watertight GLBs, manifests & anatomical_graph_v4.json
+│   ├── sw.js                         # Scoped PWA cache (sonobody-cache-v4-* + LKG backup, verified against asset_manifest.json)
+│   ├── asset_manifest.json           # Versioned SHA-256 precache manifest (27 core/dist entries)
+│   └── sonobody_phone_probe.html     # Smartphone controller companion (309.0 KB)
+├── scripts/                          # build_phone_companion.py, generate_asset_manifest.py, build_standalone.py, verify_us_quality.py, check_env.py
+├── tests/                            # Unit, physics, tracking, biomechanics, companion/security, decoded mesh & staged E2E verification
+├── docs/                             # 10 technical architecture, physics, anatomy, validation & limitation reports
+└── serve_https.py                    # Per-install 0600 self-signed TLS relay server with short-lived room tokens
 ```
 
-### Build From Source
+### Build & Verification Commands
 ```bash
-npm install
-npx tsc --noEmit && npm run build
+npm ci
+python3 scripts/check_env.py
 
-# Rebuild smartphone USG probe companion HTML + HTTPS drop zip
-python3 scripts/build_phone_companion.py
+# Full build in order (Companion 309.0 KB -> TS/Vite dist/ -> Asset Manifest -> Standalone HTML 15.49 MB)
+npm run build:companion
+npm run build
+npm run build:manifest
+npm run build:standalone
 
-# Rebuild complete 6-pod whole-body single-file offline bundle (dist/sonobody.html)
-python3 scripts/build_standalone.py
+# Fast deterministic tests (39 unit/physics/tracking/biomechanics/companion + 717 decoded meshes + graph + topology + 34 presets)
+npm run test:unit
+npm run test:meshes
+/home/antigravity/.venv-sp/bin/python tests/anatomy/validate_graph_and_presets.py
+/home/antigravity/.venv-sp/bin/python pipeline/check_topology.py --all
+/home/antigravity/.venv-sp/bin/python pipeline/calibrate_presets.py --all
+
+# Quantitative B-mode & corpus quality check + staged browser E2E suite
+python3 scripts/verify_us_quality.py --out-dir ./tmp_v4_quality
+python3 tests/integration/verify_v4_e2e.py --stage part1 --out-dir ./tmp_v4_e2e
+python3 tests/integration/verify_v4_e2e.py --stage part2 --out-dir ./tmp_v4_e2e
+python3 tests/integration/verify_v4_e2e.py --stage part3 --out-dir ./tmp_v4_e2e
 ```
 
 ---
 
-## Releases & Changelog
+## Documentation & Release History
 
-- **Latest Release:** [`v3.1.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v3.1.0) *(linked directly from the live app badge and `⬇ Save HTML` whole-body export)*
-- **All Tags:** <https://github.com/sgeoffreycctang/sonobody/tags>
-- **Detailed Release Notes:** See [**`CHANGELOG.md`**](./CHANGELOG.md)
+- **Engineering & Validation Reports:** See [`docs/`](./docs/CODE_REVIEW_RESOLUTION.md) for all 10 technical documents.
+- **Detailed Release Notes:** See [**`CHANGELOG.md`**](./CHANGELOG.md) · Prior tags under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+

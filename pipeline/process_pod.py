@@ -40,6 +40,7 @@ from process import (  # noqa: E402
     tube_fibre,
     bake_ao,
 )
+from mesh_repair import quantization_safe_polish_scene  # noqa: E402
 from process_neck_bp import (  # noqa: E402
     repair_mesh,
     sdf_watertight_shell_or_solid,
@@ -213,6 +214,9 @@ def main():
                 if not is_strictly_manifold_watertight(mc):
                     V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura')), sid=sid)
 
+        if watertight and not is_strictly_manifold_watertight(trimesh.Trimesh(V2, F2, process=False)):
+            V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura')), sid=sid)
+
         if watertight and cat not in ('fascia', 'pleura') and len(F2) > int(max_t * 1.5):
             Vd, Fd = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=False, sid=sid)
             if len(Fd) >= 4 and is_strictly_manifold_watertight(trimesh.Trimesh(Vd, Fd, process=False)):
@@ -298,6 +302,7 @@ def main():
         print(f'  [{POD}] {sid:22s} {cat:10s} tris={len(F2):6d}')
 
     print(f'[{POD}] Watertightness summary: non_watertight_non_skin={non_wt_count}')
+    quantization_safe_polish_scene(collected, vp=16)
     bake_ao(collected)
     by_id = {}
     for s, sid, cat, Vt, F2, attrs2 in collected:

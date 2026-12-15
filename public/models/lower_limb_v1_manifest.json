@@ -9,7 +9,7 @@
    "id": "femur",
    "name": "Femur",
    "category": "bone",
-   "tris": 3118,
+   "tris": 3110,
    "center": [
     -0.01223,
     0.25493,
@@ -251,21 +251,21 @@
    "id": "vastus_lat",
    "name": "Vastus lateralis",
    "category": "muscle",
-   "tris": 2998,
+   "tris": 3000,
    "center": [
-    -0.04516,
-    0.23629,
-    0.02624
+    -0.04554,
+    0.23595,
+    0.02626
    ],
    "min": [
-    -0.08159,
-    0.00589,
-    -0.01701
+    -0.08174,
+    0.00651,
+    -0.01698
    ],
    "max": [
-    -0.00872,
-    0.46669,
-    0.06949
+    -0.00933,
+    0.46538,
+    0.06951
    ],
    "note": ""
   },
@@ -581,11 +581,11 @@
    "id": "tibialis_ant",
    "name": "Tibialis anterior",
    "category": "muscle",
-   "tris": 2698,
+   "tris": 1188,
    "center": [
-    -0.00906,
-    -0.15331,
-    0.02546
+    -0.00916,
+    -0.15361,
+    0.02418
    ],
    "min": [
     -0.03945,
@@ -593,9 +593,9 @@
     -0.00988
    ],
    "max": [
-    0.02133,
-    0.03112,
-    0.0608
+    0.02114,
+    0.03052,
+    0.05824
    ],
    "note": ""
   },
@@ -625,20 +625,20 @@
    "id": "fibularis_long",
    "name": "Fibularis longus",
    "category": "muscle",
-   "tris": 1362,
+   "tris": 1606,
    "center": [
     -0.02772,
-    -0.1618,
+    -0.16157,
     0.00608
    ],
    "min": [
     -0.05696,
-    -0.35114,
+    -0.35115,
     -0.03875
    ],
    "max": [
     0.00153,
-    0.02754,
+    0.02801,
     0.0509
    ],
    "note": ""
@@ -735,21 +735,21 @@
    "id": "edl",
    "name": "Extensor digitorum longus",
    "category": "muscle",
-   "tris": 2052,
+   "tris": 2020,
    "center": [
-    -0.02495,
-    -0.12628,
-    -0.00483
+    -0.0251,
+    -0.1264,
+    -0.00412
    ],
    "min": [
-    -0.042,
-    -0.2882,
-    -0.02095
+    -0.04208,
+    -0.28789,
+    -0.01931
    ],
    "max": [
-    -0.0079,
-    0.03565,
-    0.0113
+    -0.00812,
+    0.0351,
+    0.01107
    ],
    "note": ""
   },
@@ -757,21 +757,21 @@
    "id": "achilles_tendon",
    "name": "Calcaneal (Achilles) tendon",
    "category": "ligament",
-   "tris": 1792,
+   "tris": 1784,
    "center": [
-    -0.00584,
-    -0.2439,
-    -0.05381
+    -0.00587,
+    -0.24398,
+    -0.05362
    ],
    "min": [
     -0.03737,
-    -0.35308,
-    -0.06733
+    -0.35324,
+    -0.06704
    ],
    "max": [
-    0.02569,
+    0.02562,
     -0.13472,
-    -0.04029
+    -0.0402
    ],
    "note": ""
   },
@@ -823,21 +823,21 @@
    "id": "acl",
    "name": "Anterior cruciate ligament",
    "category": "ligament",
-   "tris": 2572,
+   "tris": 788,
    "center": [
-    0.00042,
-    0.06166,
-    -0.00937
+    0.00049,
+    0.0617,
+    -0.00898
    ],
    "min": [
-    -0.01001,
-    0.0469,
-    -0.02185
+    -0.0101,
+    0.04685,
+    -0.02128
    ],
    "max": [
-    0.01085,
-    0.07642,
-    0.00311
+    0.01108,
+    0.07656,
+    0.00332
    ],
    "note": ""
   },
@@ -999,9 +999,9 @@
    "id": "inteross_mem_leg",
    "name": "Interosseous membrane of leg",
    "category": "ligament",
-   "tris": 3434,
+   "tris": 3436,
    "center": [
-    -0.02122,
+    -0.02125,
     -0.13049,
     -0.0067
    ],
@@ -1011,7 +1011,7 @@
     -0.01736
    ],
    "max": [
-    -0.00998,
+    -0.01005,
     0.01559,
     0.00397
    ],
@@ -1131,7 +1131,7 @@
    "id": "deep_femoral_a",
    "name": "Deep femoral artery",
    "category": "artery",
-   "tris": 3000,
+   "tris": 2996,
    "center": [
     0.00055,
     0.33496,
@@ -1241,7 +1241,7 @@
    "id": "sup_med_gen_a",
    "name": "Superior medial genicular artery",
    "category": "artery",
-   "tris": 2998,
+   "tris": 2996,
    "center": [
     0.01855,
     0.11726,
@@ -1307,7 +1307,7 @@
    "id": "inf_lat_gen_a",
    "name": "Inferior lateral genicular artery",
    "category": "artery",
-   "tris": 1014,
+   "tris": 1010,
    "center": [
     -0.01865,
     0.06227,
@@ -1439,19 +1439,19 @@
    "id": "fibular_a",
    "name": "Fibular artery",
    "category": "artery",
-   "tris": 3000,
+   "tris": 2990,
    "center": [
-    -0.02303,
+    -0.02308,
     -0.16526,
     -0.03779
    ],
    "min": [
     -0.03514,
     -0.32562,
-    -0.05298
+    -0.05296
    ],
    "max": [
-    -0.01092,
+    -0.01102,
     -0.00489,
     -0.02261
    ],
@@ -1527,7 +1527,7 @@
    "id": "ant_cut_fem_n",
    "name": "Anterior cutaneous femoral nerve",
    "category": "nerve",
-   "tris": 1258,
+   "tris": 1256,
    "center": [
     0.02222,
     0.29031,
@@ -1549,21 +1549,21 @@
    "id": "lfcn",
    "name": "Lateral femoral cutaneous nerve",
    "category": "nerve",
-   "tris": 1506,
+   "tris": 1400,
    "center": [
-    -0.05571,
-    0.31716,
-    0.02562
+    -0.0557,
+    0.32765,
+    0.0256
    ],
    "min": [
-    -0.08204,
-    0.17431,
-    -0.03293
+    -0.08189,
+    0.19531,
+    -0.0329
    ],
    "max": [
-    -0.02938,
-    0.46001,
-    0.08417
+    -0.0295,
+    0.46,
+    0.0841
    ],
    "note": ""
   },
@@ -1571,7 +1571,7 @@
    "id": "ant_obt_n",
    "name": "Anterior branch of obturator nerve",
    "category": "nerve",
-   "tris": 1290,
+   "tris": 1288,
    "center": [
     0.0452,
     0.31843,
@@ -1593,7 +1593,7 @@
    "id": "post_obt_n",
    "name": "Posterior branch of obturator nerve",
    "category": "nerve",
-   "tris": 1200,
+   "tris": 1196,
    "center": [
     0.02695,
     0.39135,
@@ -1615,7 +1615,7 @@
    "id": "post_fem_cut_n",
    "name": "Posterior femoral cutaneous nerve",
    "category": "nerve",
-   "tris": 1342,
+   "tris": 1336,
    "center": [
     0.01658,
     0.36542,
@@ -1628,7 +1628,7 @@
    ],
    "max": [
     0.02905,
-    0.46,
+    0.46001,
     -0.05392
    ],
    "note": ""
@@ -1703,7 +1703,7 @@
    "id": "saphenous_n",
    "name": "Saphenous nerve",
    "category": "nerve",
-   "tris": 2194,
+   "tris": 2192,
    "center": [
     0.02578,
     0.09189,
@@ -1747,7 +1747,7 @@
    "id": "med_crural_cut_n",
    "name": "Medial crural cutaneous branch of saphenous nerve",
    "category": "nerve",
-   "tris": 890,
+   "tris": 886,
    "center": [
     0.03838,
     0.42033,
@@ -1857,21 +1857,21 @@
    "id": "sural_n",
    "name": "Sural nerve",
    "category": "nerve",
-   "tris": 1500,
+   "tris": 1488,
    "center": [
-    -0.02945,
-    -0.16869,
-    0.01296
+    -0.02966,
+    -0.16871,
+    0.01285
    ],
    "min": [
-    -0.06782,
-    -0.36807,
-    -0.07879
+    -0.0679,
+    -0.36808,
+    -0.07899
    ],
    "max": [
-    0.00893,
-    0.0307,
-    0.1047
+    0.00858,
+    0.03066,
+    0.10468
    ],
    "note": ""
   },
@@ -1879,7 +1879,7 @@
    "id": "med_plantar_n",
    "name": "Medial plantar nerve",
    "category": "nerve",
-   "tris": 1400,
+   "tris": 1382,
    "center": [
     0.01077,
     -0.33846,
@@ -1901,7 +1901,7 @@
    "id": "lat_plantar_n",
    "name": "Lateral plantar nerve",
    "category": "nerve",
-   "tris": 1400,
+   "tris": 1398,
    "center": [
     0.00148,
     -0.34026,

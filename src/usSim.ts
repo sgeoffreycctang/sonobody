@@ -1,25 +1,39 @@
 import * as THREE from 'three';
+import type { TransducerProfile } from './core/contracts';
 import type { LabelMap, PlaneFrame } from './labelmap';
 import { TISSUE_TABLE_W } from './tissues';
+import { TISSUE_TABLE_FLOATS, hashTissueTable } from './anatomy/tissueProperties';
+import {
+  TRANSDUCER_PROFILES,
+  axialSigmaM,
+  elevationSliceOffsetM,
+  focalLateralSigmaM,
+  profileFromProbeSpec,
+  profileToProbeSpec,
+  rayleighRangeM,
+  scatterCellMm,
+} from './ultrasound/transducers';
+import { getCompoundingSchedule, type CompoundMode } from './ultrasound/beamforming';
+import { arterialPulseStrain } from './ultrasound/artefacts';
 
 /**
- * Physically based B-mode ultrasound simulator v3.0.0 (context-aware microstructure + directional lamellae + SRI).
+ * Physically based B-mode ultrasound simulator v4.0.0 (context-aware microstructure + directional lamellae + SRI).
  *
  *  Stage 1 (on sliceChanged, 512x512 plane space):
- *    1a. SLICE          3 elevation slices (-dE, +dE, 0) with organic soft-tissue warp -> id, lnZ, nerveCode, tendon, fib, model
+ *    1a. SLICE          3 elevation slices (-dE, +dE, 0) with organic soft-tissue warp & inverse deformation -> id, lnZ, nerveCode, tendon, fib, model
  *    1b. SMOOTH_H / V   separable 5x5 Gaussian (sigma = 1.0 texel) -> smooth lnZ (with elevation partial-volume), nerve masks, air, bone
  *    1c. CONTEXT        4-ring 8-dir distance-to-boundary dEdge_mm, boundary normal nEdge.xy, subcutis depth mask
  *    1d. TISSUE_FIELD   3-MRT: o0 (baseAmp, atten, gx_mm, gy_mm), o1 (interface params, lungAir), o2 (lamAmp, lamN.xy, cohWeight)
  *
  *  Stage 2 (per steered compounding angle, ending at 0 deg):
  *    2a. PLEURA         analytic pleural/tracheal first-crossing search gated by bone shadow
- *    2b. SCATTER        continuous 3D complex speckle + directional coherent lamella projection + vessel clutter/edge shadow + pleura/A-lines
+ *    2b. SCATTER        continuous 3D complex speckle + directional coherent lamella projection + vessel clutter/edge shadow + pleura/A-lines + coupling
  *    2c. BLOCK / PREFIX prefix sums of attenuation & delayed interface transmission loss
- *    2d. TRANSMIT       FP16-safe cumulative two-way attenuation with in-loop TGC & delayed ifLoss
+ *    2d. TRANSMIT       FP16-safe cumulative two-way attenuation with in-loop TGC, 3-band TGC & delayed ifLoss
  *    2e. SHADOW_BLUR    lateral transmit-beam feathering of attenuation envelope onto speckle & specular
- *    2f. LATERAL        anisotropic L2 speckle + L1 specular lateral PSF
+ *    2f. LATERAL        anisotropic L2 speckle + L1 specular diffraction-limited lateral PSF
  *    2g. AXIAL          baseband frequency compounding (-0.18/+0.18 dph) + zero-phase Gaussian specular pulse
- *    2h. COMPOUND_ACCUM generalized power-mean (p=1.65) ping-pong compounding -> rtEnvRaw
+ *    2h. COMPOUND_ACCUM generalized power-mean (p=1.35) ping-pong compounding -> rtEnvRaw
  *    2i. SRI            structure-tensor edge-preserving directional speckle reduction -> rtEnv
  *    2j. LABEL          16-bit ID + tendon downsampled to LABEL_W x LABEL_H (after 0-deg angle)
  */
@@ -33,12 +47,12 @@ export interface ProbeSpec {
   focus: number;     // m
 }
 
-export type CompoundMode = 'high' | 'medium' | 'off';
+export type { CompoundMode };
 
 export const PROBES: Record<string, ProbeSpec> = {
-  convex: { kind: 'convex', freq: 4.0, radius: 0.05, thetaMax: 0.5, width: 0.05, depth: 0.065, focus: 0.042 },
-  linear: { kind: 'linear', freq: 10.0, radius: 0, thetaMax: 0, width: 0.048, depth: 0.045, focus: 0.022 },
-  hockey: { kind: 'linear', freq: 13.0, radius: 0, thetaMax: 0, width: 0.032, depth: 0.032, focus: 0.016 },
+  convex: profileToProbeSpec(TRANSDUCER_PROFILES.convex),
+  linear: profileToProbeSpec(TRANSDUCER_PROFILES.linear),
+  hockey: profileToProbeSpec(TRANSDUCER_PROFILES.hockey),
 };
 
 export const NL = 448;   // beam lines
@@ -48,27 +62,47 @@ export const LABEL_H = 192;
 const NB = 128;          // attenuation blocks (NS / 8)
 const SLICE_SIZE = 512;
 
-const DEG = Math.PI / 180;
-const COMPOUND_SCHEDULES: Record<CompoundMode, { linear: [number, number][]; convex: [number, number][] }> = {
-  high: {
-    linear: [[-14 * DEG, 0.14], [-7 * DEG, 0.22], [7 * DEG, 0.22], [14 * DEG, 0.14], [0, 0.28]],
-    convex: [[-11 * DEG, 0.14], [-5.5 * DEG, 0.22], [5.5 * DEG, 0.22], [11 * DEG, 0.14], [0, 0.28]],
-  },
-  medium: {
-    linear: [[-10 * DEG, 0.27], [10 * DEG, 0.27], [0, 0.46]],
-    convex: [[-8 * DEG, 0.27], [8 * DEG, 0.27], [0, 0.46]],
-  },
-  off: {
-    linear: [[0, 1.00]],
-    convex: [[0, 1.00]],
-  },
-};
-
 const COMMON = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
 uniform vec3 uO, uL, uD;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth, uFreq, uSteer;
+uniform float uDeformOn, uDeformIndent, uDeformRadius, uVeinCompress, uArteryPulse, uRespPhase;
+uniform vec3 uDeformOrigin, uDeformDir;
+uniform float uCouplingLeft, uCouplingRight, uCouplingQuality;
 vec3 beamElev(){ return normalize(cross(uL, uD) + vec3(1e-6)); }
+float deformShiftAt(vec3 pw){
+  if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return 0.0;
+  vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
+  vec3 rel = pw - uDeformOrigin;
+  float depthAlong = dot(rel, dDir);
+  vec3 latVec = rel - depthAlong * dDir;
+  float rLat = length(latVec);
+  float latEnv = exp(-0.5 * pow(rLat / max(uDeformRadius, 0.005), 2.0));
+  float depthEnv = exp(-max(depthAlong, 0.0) / max(uDepth * 0.65, 0.025)) * smoothstep(-0.002, 0.003, depthAlong);
+  return uDeformIndent * latEnv * depthEnv;
+}
+vec2 inverseDeformPlaneUv(vec2 uv){
+  if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return uv;
+  vec3 pw = uO + uv.x * uL + uv.y * uD;
+  float sh = deformShiftAt(pw);
+  vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
+  return uv + vec2(dot(dDir, uL), dot(dDir, uD)) * sh;
+}
+vec3 inverseDeformWorld(vec3 pw){
+  if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return pw;
+  vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
+  return pw + dDir * deformShiftAt(pw);
+}
+float couplingWeightAt(float s){
+  float cL = clamp(uCouplingLeft, 0.0, 1.0);
+  float cR = clamp(uCouplingRight, 0.0, 1.0);
+  float q = clamp(uCouplingQuality, 0.0, 1.0);
+  float sL = 0.5 * (1.0 - cL);
+  float sR = 1.0 - 0.5 * (1.0 - cR);
+  float wL = (cL >= 0.999) ? 1.0 : smoothstep(sL - 0.03, sL + 0.03, s);
+  float wR = (cR >= 0.999) ? 1.0 : (1.0 - smoothstep(sR - 0.03, sR + 0.03, s));
+  return clamp(wL * wR * q, 0.0, 1.0);
+}
 float rayMaxDepth(){
   if (uConvex > 0.5){
     return sqrt(max(pow(uR0 + uDepth, 2.0) - pow(uR0 * sin(uSteer), 2.0), 1e-8)) - uR0 * cos(uSteer);
@@ -182,9 +216,14 @@ float worleyGap(vec3 q){
   return w.y - w.x;
 }
 mat3 fibreFrame(vec3 f){
-  vec3 r = abs(f.y) < 0.85 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-  vec3 a = normalize(cross(f, r) + vec3(1e-6)); vec3 b = cross(f, a);
-  return mat3(a, b, f);
+  // Continuous Duff (2017) / Frisvad orthonormal basis (eliminates abs(f.y) < 0.85 jump)
+  vec3 n = normalize(f + vec3(0.0, 0.0, 1e-6));
+  float s = n.z >= 0.0 ? 1.0 : -1.0;
+  float a = -1.0 / (s + n.z);
+  float b = n.x * n.y * a;
+  vec3 t1 = vec3(1.0 + s * n.x * n.x * a, s * b, -s * n.x);
+  vec3 t2 = vec3(b, s + n.y * n.y * a, -n.y);
+  return mat3(t1, t2, n);
 }
 float vnoise3s(vec3 p){
   vec3 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u);
@@ -279,6 +318,58 @@ void main(){
   vec2 uv = vec2(mix(uLM.x, uLM.y, vUv.x), mix(uLM.z, uLM.w, vUv.y));
   Hit h = resolve(uv);
   float md = trow(h.id, 0).y;
+  if (uDeformOn > 0.5 && uDeformIndent > 1e-6 && md != 5.0){
+    vec2 uvQ = inverseDeformPlaneUv(uv);
+    Hit hDef = resolve(uvQ);
+    float mdDef = trow(hDef.id, 0).y;
+    if (mdDef != 5.0){
+      h = hDef;
+      md = mdDef;
+      uv = uvQ;
+    } else {
+      vec2 uvHalf = mix(uv, uvQ, 0.45);
+      Hit hHalf = resolve(uvHalf);
+      float mdHalf = trow(hHalf.id, 0).y;
+      if (mdHalf != 5.0){
+        h = hHalf;
+        md = mdHalf;
+        uv = uvHalf;
+      }
+    }
+  }
+  if (uDeformOn > 0.5 && uVeinCompress > 0.01 && md == 4.0 && trow(h.id, 1).z < 1.15){
+    vec2 dOff = vec2(0.0, 0.0038 * clamp(uVeinCompress, 0.0, 0.95));
+    Hit hUp = resolve(uv - dOff);
+    Hit hDn = resolve(uv + dOff);
+    if (abs(hUp.id - h.id) > 0.5){
+      h = hUp;
+      md = trow(h.id, 0).y;
+    } else if (abs(hDn.id - h.id) > 0.5){
+      h = hDn;
+      md = trow(h.id, 0).y;
+    }
+  }
+  if (uDeformOn > 0.5 && abs(uArteryPulse) > 0.004){
+    float drPulse = 0.00055 * clamp(abs(uArteryPulse) / 0.06, 0.0, 1.5);
+    if (uArteryPulse > 0.004 && md != 4.0 && md != 5.0){
+      vec2 offs[4] = vec2[4](vec2(drPulse, 0.0), vec2(-drPulse, 0.0), vec2(0.0, drPulse), vec2(0.0, -drPulse));
+      for (int k = 0; k < 4; k++){
+        Hit hn = resolve(uv + offs[k]);
+        if (abs(trow(hn.id, 0).y - 4.0) < 0.5 && trow(hn.id, 1).z >= 1.20){
+          h = hn; md = 4.0; break;
+        }
+      }
+    } else if (uArteryPulse < -0.004 && md == 4.0 && trow(h.id, 1).z >= 1.20){
+      vec2 offs[4] = vec2[4](vec2(drPulse, 0.0), vec2(-drPulse, 0.0), vec2(0.0, drPulse), vec2(0.0, -drPulse));
+      for (int k = 0; k < 4; k++){
+        Hit hn = resolve(uv + offs[k]);
+        float mdn = trow(hn.id, 0).y;
+        if (abs(mdn - 4.0) > 0.5){
+          h = hn; md = mdn; break;
+        }
+      }
+    }
+  }
   if (isOrganicSoft(md)){
     vec3 pmm = (uO + uv.x * uL + uv.y * uD) * 1000.0;
     vec2 off = vec2(vnoise3s(pmm * 0.14 + 3.1) - 0.5, vnoise3s(pmm * 0.14 + 19.7) - 0.5) * 0.00068;
@@ -451,25 +542,30 @@ vec2 proj2(vec3 v3){
   return length(v2) > 1e-4 ? normalize(v2) : vec2(0.0, 1.0);
 }
 
-void evalFat(vec3 local, vec3 pw3, vec2 uv, vec4 ctx, out float m, out float lamAmp, out vec2 lamN, out float cohW){
+void evalFat(vec3 local, vec3 pw3, vec4 ctx, out float m, out float lamAmp, out vec2 lamN, out float cohW){
   float dEdge = ctx.x;
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   float subW = ctx.w;
 
-  // Subcutis: dark fat lobules separated by thin 10-14% duty wavy retinacula cutis
-  vec3 ps = vec3(uv.x * 1000.0, uv.y * 1000.0 + 1.4 * vnoise3s(pw3 * 0.25), pw3.z);
-  float ret1 = smoothstep(0.84, 0.985, 0.5 + 0.5 * cos(ps.y * 2.4 + 1.4 * sin(ps.x * 0.24 + 2.4 * vnoise3s(pw3 * 0.22))))
+  // Subcutis: dark fat lobules separated by thin 10-14% duty wavy 3D tissue-locked retinacula cutis (no uv.x/uv.y)
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  vec3 fFatN = normalize(mix(uD, nEdge3, smoothstep(3.5, 0.5, dEdge)) + vec3(1e-5));
+  mat3 Ffat = fibreFrame(fFatN);
+  float tFat = dot(pw3, Ffat[0]) * 0.82 + dot(pw3, Ffat[1]) * 0.57;
+  float zFat = dot(pw3, Ffat[2]) + 1.4 * vnoise3s(pw3 * 0.25);
+
+  float ret1 = smoothstep(0.84, 0.985, 0.5 + 0.5 * cos(zFat * 2.4 + 1.4 * sin(tFat * 0.24 + 2.4 * vnoise3s(pw3 * 0.22))))
              * smoothstep(0.32, 0.78, vnoise3s(pw3 * 0.36 + 4.1));
-  float ret2 = smoothstep(0.86, 0.985, 0.5 + 0.5 * cos(ps.y * 4.1 + 1.2 * vnoise3s(pw3 * 0.32 + 11.3)))
+  float ret2 = smoothstep(0.86, 0.985, 0.5 + 0.5 * cos(zFat * 4.1 + 1.2 * vnoise3s(pw3 * 0.32 + 11.3)))
              * smoothstep(0.38, 0.80, vnoise3s(pw3 * 0.42 + 19.2));
   float retWall = clamp(ret1 + 0.55 * ret2, 0.0, 1.0);
   float slopeX = 0.22 * (vnoise3s(pw3 * 0.30 + 9.2) - 0.5);
   vec2 retN = normalize(vec2(slopeX, 1.0));
   float subM = (0.40 + 0.30 * vnoise3s(pw3 * 0.55)) * (0.78 + 0.44 * vnoise3s(pw3 * 0.14 + 2.1));
 
-  // Deep inter-muscular space: dark areolar core with delicate inter-fascial septa
+  // Deep inter-muscular space: dark areolar core with delicate 3D inter-fascial septa
   vec3 gW;
-  float spDeep = septumRW(pw3, fibreFrame(uD), 2.4, 1.8, 0.11, 0.42, gW);
+  float spDeep = septumRW(pw3, Ffat, 2.4, 1.8, 0.11, 0.42, gW);
   float deepM = (0.68 + 0.36 * spDeep) * (0.80 + 0.40 * vnoise3s(pw3 * 0.14 + 5.3));
   float edgeRim = exp(-pow(dEdge / 0.45, 2.0));
 
@@ -552,24 +648,60 @@ void evalFibrous(vec3 local, vec3 pw3, vec3 f, vec4 ctx, float cell, float elong
   cohW = 0.86;
 }
 
-void evalNerve(vec3 local, vec3 pw3, vec3 f, vec4 ctx, float cell, float elong, float epiW,
+void evalNerve(vec3 local, vec3 pw3, vec3 f, vec4 ctx, float cell, float elong, float epiW, float bgain, float perp,
                inout float echo, out float m, out float lamAmp, out vec2 lamN, out float cohW){
   float dEdge = ctx.x;
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   vec3 lw = local + 0.20 * (pw3 - local);
   mat3 Fn = fibreFrame(f);
-  vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(elong, 12.0)) / clamp(cell, 0.36, 0.65);
+  float cosF = abs(dot(f, beamElev()));
+  float transN = smoothstep(0.28, 0.72, cosF);
+
+  bool isTrunkTransitional = (cell >= 0.57 || echo < 0.135);
+  bool isSmallSensory = (!isTrunkTransitional && bgain <= 0.94 && echo <= 0.152 && cell <= 0.45);
+
+  vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(elong, 12.0)) / clamp(cell, 0.36, 0.72);
   vec3 gw;
   vec3 w2n = worleyGrad(qn, gw);
-  float sept = 1.0 - smoothstep(0.0, 0.21, w2n.y - w2n.x);
-  // Distinct dark hypoechoic fascicle cores separated by bright honeycomb interfascicular septa + crisp epineurial rim
-  float core = 0.14 + 0.09 * vnoise3s(local * 2.8);
-  float epiRim = exp(-pow(dEdge / 0.28, 2.0));
-  m = core + 1.65 * sept + 0.85 * epiRim * (0.75 + 0.25 * vnoise3s(pw3 * 2.2));
-  lamAmp = max(0.20 * sept, 0.28 * epiRim * (0.70 + 0.30 * vnoise3s(pw3 * 1.1)));
+
+  float epiRim = exp(-pow(dEdge / (isSmallSensory ? 0.22 : 0.28), 2.0));
   vec2 nW = proj2(gw.x * Fn[0] + gw.y * Fn[1] + (gw.z / max(elong, 12.0)) * Fn[2]);
-  lamN = normalize(mix(nW, nEdge, smoothstep(0.10, 0.65, epiRim)) + vec2(1e-5));
-  cohW = 0.84;
+  float anis = 0.74 + 0.26 * perp;
+
+  if (isTrunkTransitional){
+    // Oligofascicular transitional trunks/divisions: larger dark fascicle cores + moderate interfascicular stroma
+    float sept = 1.0 - smoothstep(0.0, 0.15, w2n.y - w2n.x);
+    float core = 0.08 + 0.07 * vnoise3s(local * 2.2);
+    m = (core + 1.25 * sept + 0.75 * epiRim * (0.72 + 0.28 * vnoise3s(pw3 * 1.9))) * anis;
+    lamAmp = max(0.15 * sept, 0.24 * epiRim * (0.68 + 0.32 * vnoise3s(pw3 * 1.1)));
+    lamN = normalize(mix(nW, nEdge, smoothstep(0.10, 0.65, epiRim)) + vec2(1e-5));
+    cohW = 0.85;
+  } else if (isSmallSensory){
+    // Subtle small articular / cutaneous sensory branches: delicate 1-2 fascicle silhouette & fine sheen
+    float sept = 1.0 - smoothstep(0.0, 0.14, w2n.y - w2n.x);
+    float core = 0.26 + 0.15 * vnoise3s(local * 3.4);
+    m = (core + 0.95 * sept + 0.55 * epiRim * (0.70 + 0.30 * vnoise3s(pw3 * 2.4))) * anis;
+    lamAmp = max(0.11 * sept, 0.18 * epiRim * (0.65 + 0.35 * vnoise3s(pw3 * 1.3)));
+    lamN = normalize(mix(nW, nEdge, smoothstep(0.12, 0.60, epiRim)) + vec2(1e-5));
+    cohW = 0.74;
+  } else {
+    // Peripheral multi-fascicular nerve: honeycomb short-axis & parallel fascicular tram-tracks long-axis
+    float septShort = 1.0 - smoothstep(0.0, 0.21, w2n.y - w2n.x);
+    float longCoord = dot(lw, Fn[0]) * 0.80 + dot(lw, Fn[1]) * 0.60;
+    float trackLong = smoothstep(0.68, 0.96, 0.5 + 0.5 * cos(longCoord * (4.2 / clamp(cell, 0.38, 0.62)) + 0.9 * vnoise3s(pw3 * 0.45)));
+    float sept = mix(trackLong, septShort, transN);
+    float core = 0.13 + 0.09 * vnoise3s(local * 2.8);
+    m = (core + 1.65 * sept + 0.85 * epiRim * (0.75 + 0.25 * vnoise3s(pw3 * 2.2))) * anis;
+    lamAmp = max(0.20 * sept, 0.28 * epiRim * (0.70 + 0.30 * vnoise3s(pw3 * 1.1)));
+    vec2 fPlaneRaw = vec2(dot(f, uL), dot(f, uD));
+    vec2 f2 = length(fPlaneRaw) > 1e-3 ? normalize(fPlaneRaw) : vec2(1.0, 0.0);
+    vec2 nLong = vec2(-f2.y, f2.x);
+    lamN = normalize(mix(mix(nLong, nW, transN), nEdge, smoothstep(0.10, 0.65, epiRim)) + vec2(1e-5));
+    cohW = 0.84;
+  }
+  if (epiW > 0.02){
+    m = mix(m, max(m, 0.92), epiW * 0.25);
+  }
 }
 
 void evalRoot(vec3 local, vec3 pw3, vec3 f, vec4 ctx, float cell, float elong, float epiW,
@@ -648,8 +780,6 @@ void main(){
   vec2 uv = mix(uLM.xz, uLM.yw, vUv);
   vec2 b2 = uConvex > 0.5 ? normalize(uv - vec2(0.0, -uR0) + vec2(1e-6)) : vec2(0.0, 1.0);
   vec3 beam = normalize(b2.x * uL + b2.y * uD);
-  vec3 pw = uO + uv.x * uL + uv.y * uD;
-  vec3 pmm = pw * 1000.0;
 
   vec4 sl0 = texture(tSlice0, vUv);
   vec4 sl1 = texture(tSlice1, vUv);
@@ -665,12 +795,16 @@ void main(){
   vec4 t0 = trow(id, 0), t1 = trow(id, 1), t3 = trow(id, 3);
   float echo = t0.x, model = t0.y, cell = t0.z, elong = t0.w;
   float atten = t1.x;
+
+  vec3 pw = (abs(model - 5.0) > 0.5) ? inverseDeformWorld(uO + uv.x * uL + uv.y * uD) : (uO + uv.x * uL + uv.y * uD);
+  vec3 pmm = pw * 1000.0;
+
   bool isArtNerve = (id > 0.5 && model == 0.0 && t1.z == 0.0);
   vec3 local = isArtNerve ? pmm : (pmm - t3.xyz * 1000.0);
   float perp = 1.0 - abs(dot(beam, f));
 
   float tw = (model == 1.0) ? smoothstep(0.35, 0.7, tendon) : 0.0;
-  float epiW = (nCode > 0.5) ? clamp(smoothstep(0.92, 0.42, sm0.y), 0.0, 1.0) : 0.0;
+  float epiW = (nCode > 0.5) ? clamp(1.0 - smoothstep(0.42, 0.92, sm0.y), 0.0, 1.0) : 0.0;
   float m = 1.0;
   float lamAmp = 0.0;
   vec2 lamN = vec2(0.0, 1.0);
@@ -678,7 +812,12 @@ void main(){
 
   if (model == 0.0){
     vec3 pw3 = warp3(local);
-    evalFat(local, pw3, uv, ctx, m, lamAmp, lamN, cohW);
+    if (isArtNerve){
+      evalNerve(local, pw3, f, ctx, 0.42, 14.0, 0.0, 0.85, perp, echo, m, lamAmp, lamN, cohW);
+      echo = 0.132;
+    } else {
+      evalFat(local, pw3, ctx, m, lamAmp, lamN, cohW);
+    }
   } else if (model == 1.0){
     vec3 pw3 = warp3(local);
     evalMuscle(local, pw3, f, ctx, cell, elong, perp, tw, echo, atten, m, lamAmp, lamN, cohW);
@@ -686,7 +825,7 @@ void main(){
     evalFibrous(local, warp3(local), f, ctx, cell, elong, perp, m, lamAmp, lamN, cohW);
   } else if (model == 3.0){
     vec3 pw3 = warp3(local);
-    evalNerve(local, pw3, f, ctx, cell, elong, epiW, echo, m, lamAmp, lamN, cohW);
+    evalNerve(local, pw3, f, ctx, cell, elong, epiW, t1.z, perp, echo, m, lamAmp, lamN, cohW);
   } else if (model == 5.0){
     evalBone(pmm, m);
   } else if (model == 7.0){
@@ -825,7 +964,7 @@ void main(){
 const SCATTER_FS = COMMON + NOISE_GLSL + /* glsl */ `
 uniform sampler2D tSlice0, tSlice1, tSmooth0, tContext, tPlaneField0, tPlaneField1, tPlaneField2, tPleura;
 uniform vec4 uLM;
-uniform float uNeedleOn, uIfGain, uTime, uScatCell;
+uniform float uNeedleOn, uIfGain, uTime, uScatCell, uRandomSeed;
 uniform vec2 uNeedleA, uNeedleB;
 in vec2 vUv;
 layout(location = 0) out vec4 o0; // sc.x, sc.y, atten, sc_spec
@@ -840,7 +979,6 @@ void main(){
   float dr_mm = dr * 1000.0;
   vec2 uv = planeFromBeam(s, r);
   vec2 b2 = beamDir2(s);
-  vec3 pmm = (uO + uv.x * uL + uv.y * uD) * 1000.0;
 
   vec2 uvLM = (uv - uLM.xz) / (uLM.yw - uLM.xz);
   bool inLM = uvLM.x >= 0.0 && uvLM.x <= 1.0 && uvLM.y >= 0.0 && uvLM.y <= 1.0;
@@ -856,10 +994,14 @@ void main(){
   float atten = pf0.y;
   float md = sl1.w;
 
+  vec3 pw = (abs(md - 5.0) > 0.5) ? inverseDeformWorld(uO + uv.x * uL + uv.y * uD) : (uO + uv.x * uL + uv.y * uD);
+  vec3 pmm = pw * 1000.0;
+
   // Continuous 3D complex scatterer field correlated across sub-resolution lattice
   float dx_mm = ((uConvex > 0.5) ? (uR0 + r) * 2.0 * uTheta / float(${NL}) : uWidth * max(cos(uSteer), 0.5) / float(${NL})) * 1000.0;
   float corrNorm = sqrt(max(1.0, 0.67 * uScatCell / max(dx_mm, 1e-3)) * max(1.0, 0.67 * uScatCell / max(dr_mm, 1e-3)));
-  vec2 cn = cnoise3(pmm / uScatCell, uSteer) / corrNorm;
+  vec3 seedShift = floor(uRandomSeed + 0.5) * vec3(13.0, 7.0, 3.0);
+  vec2 cn = cnoise3(pmm / uScatCell + seedShift, uSteer) / corrNorm;
   vec2 sc = cn * baseAmp;
 
   // Vessel lumen realism: subtle anterior slice-thickness/reverb clutter inside top ~1.6 mm below wall
@@ -914,7 +1056,10 @@ void main(){
   }
 
   if (hasPleura){
-    float shimmer = 0.5 + 0.5 * sin(uTime * 2.2 + uv.x * 280.0 + hash3(floor(pmm * 0.8)).x * 6.2831853);
+    float respAng = 6.2831853 * uRespPhase + uTime * 2.2;
+    float slideMm = 6.5 * sin(6.2831853 * uRespPhase);
+    vec3 pPleura = pmm + uL * slideMm;
+    float shimmer = 0.5 + 0.5 * sin(respAng + uv.x * 280.0 + hash3(floor(pPleura * 0.8)).x * 6.2831853);
     if (abs(r - d_p) < 0.0014){
       float sigPl = 0.00024;
       float R_pl = 0.96 * mix(0.18, 1.0, pow(pl.y, 1.4)) * (0.90 + 0.14 * shimmer);
@@ -925,7 +1070,8 @@ void main(){
       float haze = pl.z > 0.5
         ? (0.015 * exp(-(r - d_p) / 0.016))
         : (0.020 * exp(-(r - d_p) / 0.032) * (0.72 + 0.28 * shimmer));
-      sc = cn * haze;
+      vec2 cnPl = cnoise3(pPleura / uScatCell + seedShift, uSteer) / corrNorm;
+      sc = cnPl * haze;
       if (d_p >= 0.004){
         for (int k = 2; k <= 4; k++){
           float rk = pl.z > 0.5 ? (d_p + float(k - 1) * 0.0042) : (float(k) * d_p);
@@ -958,6 +1104,16 @@ void main(){
         sc += vec2(ring * uIfGain * 0.12, 0.0);
       }
     }
+  }
+
+  // Acoustic gel coupling / partial probe lift-off dropout
+  float contactW = couplingWeightAt(s);
+  if (contactW < 0.999){
+    float airDrop = pow(contactW, 1.6);
+    sc *= airDrop;
+    sc_spec *= airDrop;
+    float airReverb = (1.0 - contactW) * exp(-r / 0.0018) * (0.04 + 0.06 * cos(r * 4500.0));
+    sc_spec += max(airReverb, 0.0);
   }
 
   o0 = vec4(sc.x, sc.y, atten, sc_spec);
@@ -997,10 +1153,11 @@ void main(){
 const TRANSMIT_FS = COMMON + /* glsl */ `
 uniform sampler2D tScat0, tScat1, tBlockPrefix;
 uniform vec4 uLM;
-uniform float uTGC;
+uniform float uTGC, uTgcNear, uTgcMid, uTgcFar;
 in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), j = int(gl_FragCoord.y);
+  float s = (float(line) + 0.5) / float(${NL});
   float rMax = rayMaxDepth();
   float dr = rMax / float(${NS});
   float dzcm = rMax * 100.0 / float(${NS});
@@ -1015,9 +1172,16 @@ void main(){
   float sumIf = texelFetch(tBlockPrefix, ivec2(line, blkDel), 0).y;
   for (int k = blkDel * 8; k < jDel; k++) sumIf += texelFetch(tScat1, ivec2(line, k), 0).z;
 
-  float rcm = (float(j) + 0.5) / float(${NS}) * rMax * 100.0;
-  float netLoss = max(2.0 * uFreq * (sumAtt - uTGC * rcm) + sumIf, -3.0);
-  float amp = pow(10.0, -min(netLoss, 120.0) / 20.0);
+  float rM = (float(j) + 0.5) / float(${NS}) * rMax;
+  float rcm = rM * 100.0;
+  float tD = clamp(rM / max(uDepth, 1e-4), 0.0, 1.0);
+  float wNear = 1.0 - smoothstep(0.15, 0.50, tD);
+  float wFar = smoothstep(0.50, 0.85, tD);
+  float wMid = 1.0 - wNear - wFar;
+  float bandTgcDb = uTgcNear * wNear + uTgcMid * wMid + uTgcFar * wFar;
+
+  float netLoss = max(2.0 * uFreq * (sumAtt - uTGC * rcm) + sumIf - bandTgcDb, -3.0 - max(bandTgcDb, 0.0));
+  float amp = pow(10.0, -min(netLoss, 120.0) / 20.0) * couplingWeightAt(s);
   vec4 sc0 = texelFetch(tScat0, ivec2(line, j), 0);
   oc = vec4(sc0.xy, sc0.w, amp);
 }`;
@@ -1145,6 +1309,7 @@ void main(){
 
 const SRI_FS = COMMON + /* glsl */ `
 uniform sampler2D tEnvRaw;
+uniform float uSriStrength;
 in vec2 vUv; out vec4 oc;
 float logEnvAt(int line, int j){
   int lx = clamp(line, 0, ${NL - 1});
@@ -1154,6 +1319,10 @@ float logEnvAt(int line, int j){
 void main(){
   int line = int(gl_FragCoord.x), j = int(gl_FragCoord.y);
   float e0 = texelFetch(tEnvRaw, ivec2(line, j), 0).x;
+  if (uSriStrength <= 1e-4){
+    oc = vec4(e0, 0.0, 0.0, 1.0);
+    return;
+  }
   float l0 = log(max(e0, 1e-4));
   float r = (float(j) + 0.5) / float(${NS}) * uDepth;
   float ds = (uConvex > 0.5) ? (uR0 + r) * 2.0 * uTheta / float(${NL}) : uWidth / float(${NL});
@@ -1197,7 +1366,7 @@ void main(){
     wSum += w;
   }
   float eFilt = acc / max(wSum, 1e-5);
-  float sriW = uConvex > 0.5 ? (0.04 + 0.20 * coh) : (0.08 + 0.32 * coh);
+  float sriW = clamp((uConvex > 0.5 ? (0.04 + 0.20 * coh) : (0.08 + 0.32 * coh)) * uSriStrength, 0.0, 0.85);
   oc = vec4(mix(e0, eFilt, sriW), 0.0, 0.0, 1.0);
 }`;
 
@@ -1217,10 +1386,11 @@ function quadPass(fs: string, uniforms: Record<string, THREE.IUniform>) {
     depthTest: false, depthWrite: false,
   });
   const scene = new THREE.Scene();
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  const geo = new THREE.PlaneGeometry(2, 2);
+  const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
   scene.add(mesh);
-  return { scene, mat };
+  return { scene, mat, geo };
 }
 
 export class USSim {
@@ -1228,7 +1398,12 @@ export class USSim {
   compoundMode: CompoundMode = 'medium';
   elevSlices: 1 | 3 = 3;
   tgc = 0.69;
+  tgcNear = 0.0;
+  tgcMid = 0.0;
+  tgcFar = 0.0;
   ifGain = 1.0;
+  sriStrength = 1.0;
+  randomSeed = 0;
 
   readonly rtElevA: THREE.WebGLRenderTarget;
   readonly rtElevB: THREE.WebGLRenderTarget;
@@ -1251,6 +1426,10 @@ export class USSim {
   readonly rtEnvRaw: THREE.WebGLRenderTarget;
   readonly rtEnv: THREE.WebGLRenderTarget;
 
+  private label: LabelMap;
+  private boneLabel: LabelMap;
+  private tissueWorkingBuf = new Float32Array(TISSUE_TABLE_FLOATS);
+  private tissueTableHash = '';
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private pSlice; private pSmoothH; private pSmoothV; private pContext; private pTissueField;
   private pPleura; private pScat; private pLabel; private pBlock; private pBlockPrefix;
@@ -1261,7 +1440,10 @@ export class USSim {
   private _fMinus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
   private _fPlus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
 
-  constructor(tissueTable: Float32Array, private label: LabelMap, private boneLabel: LabelMap) {
+  constructor(tissueTable: Float32Array, label: LabelMap, boneLabel: LabelMap) {
+    this.label = label;
+    this.boneLabel = boneLabel;
+
     const hf = { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false } as const;
     const hfLin = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false } as const;
     const u8 = { type: THREE.UnsignedByteType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false } as const;
@@ -1288,7 +1470,12 @@ export class USSim {
     this.rtEnvRaw = new THREE.WebGLRenderTarget(NL, NS, hfLin);
     this.rtEnv = new THREE.WebGLRenderTarget(NL, NS, hfLin);
 
-    this.tissueTex = new THREE.DataTexture(tissueTable, TISSUE_TABLE_W, 4, THREE.RGBAFormat, THREE.FloatType);
+    // R01 fix: never pass caller's cached Float32Array directly to DataTexture; copy into private working buffer
+    this.copyTissueTableIntoWorkingBuf(tissueTable);
+    this.tissueTex = new THREE.DataTexture(this.tissueWorkingBuf, TISSUE_TABLE_W, 4, THREE.RGBAFormat, THREE.FloatType);
+    this.tissueTex.minFilter = THREE.NearestFilter;
+    this.tissueTex.magFilter = THREE.NearestFilter;
+    this.tissueTex.generateMipmaps = false;
     this.tissueTex.needsUpdate = true;
 
     this.common = {
@@ -1298,6 +1485,17 @@ export class USSim {
       uLM: { value: new THREE.Vector4() },
       uInjOn: { value: 0 }, uInjC: { value: new THREE.Vector2() }, uInjR: { value: new THREE.Vector2(0.01, 0.003) },
       uNeedleOn: { value: 0 }, uNeedleA: { value: new THREE.Vector2() }, uNeedleB: { value: new THREE.Vector2() },
+      uDeformOn: { value: 0 },
+      uDeformOrigin: { value: new THREE.Vector3() },
+      uDeformDir: { value: new THREE.Vector3(0, 0, -1) },
+      uDeformIndent: { value: 0 },
+      uDeformRadius: { value: 0.024 },
+      uVeinCompress: { value: 0 },
+      uArteryPulse: { value: 0 },
+      uRespPhase: { value: 0 },
+      uCouplingLeft: { value: 1 },
+      uCouplingRight: { value: 1 },
+      uCouplingQuality: { value: 1 },
       tA0: { value: label.rtA.textures[0] }, tA1: { value: label.rtA.textures[1] },
       tB0: { value: label.rtB.textures[0] }, tB1: { value: label.rtB.textures[1] },
       tC0: { value: boneLabel.rtA.textures[0] }, tD0: { value: boneLabel.rtB.textures[0] },
@@ -1348,6 +1546,7 @@ export class USSim {
       uIfGain: { value: this.ifGain },
       uTime: { value: 0 },
       uScatCell: { value: 0.14 },
+      uRandomSeed: { value: this.randomSeed },
     });
     this.pLabel = quadPass(LABEL_FS, { tInfo: { value: this.rtScat.textures[1] } });
     this.pBlock = quadPass(BLOCK_FS, {
@@ -1362,6 +1561,9 @@ export class USSim {
       tScat1: { value: this.rtScat.textures[1] },
       tBlockPrefix: { value: this.rtBlockPrefix.texture },
       uTGC: { value: this.tgc },
+      uTgcNear: { value: this.tgcNear },
+      uTgcMid: { value: this.tgcMid },
+      uTgcFar: { value: this.tgcFar },
     });
     this.pShadow = quadPass(SHADOW_BLUR_FS, {
       ...this.common,
@@ -1387,11 +1589,99 @@ export class USSim {
     this.pSri = quadPass(SRI_FS, {
       ...this.common,
       tEnvRaw: { value: this.rtEnvRaw.texture },
+      uSriStrength: { value: this.sriStrength },
     });
   }
 
+  private copyTissueTableIntoWorkingBuf(tissueTable: Float32Array) {
+    this.tissueWorkingBuf.fill(0);
+    const n = Math.min(tissueTable.length, this.tissueWorkingBuf.length);
+    for (let i = 0; i < n; i++) {
+      this.tissueWorkingBuf[i] = tissueTable[i];
+    }
+    this.tissueTableHash = hashTissueTable(this.tissueWorkingBuf);
+  }
+
+  getTissueTableHash(): string {
+    return this.tissueTableHash;
+  }
+
+  getTissueWorkingBufferCopy(): Float32Array {
+    return new Float32Array(this.tissueWorkingBuf);
+  }
+
+  getTransducerProfile(): TransducerProfile {
+    return profileFromProbeSpec(this.probe);
+  }
+
+  setThreeBandTgc(nearDb: number, midDb: number, farDb: number) {
+    this.tgcNear = nearDb;
+    this.tgcMid = midDb;
+    this.tgcFar = farDb;
+  }
+
+  setSriStrength(strength: number) {
+    this.sriStrength = Math.max(0, Math.min(2.5, strength));
+  }
+
+  setRandomSeed(seed: number) {
+    this.randomSeed = Math.floor(seed);
+    this.pScat.mat.uniforms.uRandomSeed.value = this.randomSeed;
+  }
+
+  setCoupling(leftFrac: number, rightFrac: number, quality = 1.0) {
+    this.common.uCouplingLeft.value = Math.max(0, Math.min(1, leftFrac));
+    this.common.uCouplingRight.value = Math.max(0, Math.min(1, rightFrac));
+    this.common.uCouplingQuality.value = Math.max(0, Math.min(1, quality));
+  }
+
+  setDeformation(opts: {
+    enabled: boolean;
+    origin?: readonly [number, number, number] | THREE.Vector3;
+    dir?: readonly [number, number, number] | THREE.Vector3;
+    indentM?: number;
+    radiusM?: number;
+    veinCompress?: number;
+    arteryPulse?: number;
+  }) {
+    this.common.uDeformOn.value = opts.enabled ? 1 : 0;
+    if (opts.origin) {
+      const o = this.common.uDeformOrigin.value as THREE.Vector3;
+      if (opts.origin instanceof THREE.Vector3) o.copy(opts.origin);
+      else o.set(opts.origin[0], opts.origin[1], opts.origin[2]);
+    }
+    if (opts.dir) {
+      const d = this.common.uDeformDir.value as THREE.Vector3;
+      if (opts.dir instanceof THREE.Vector3) d.copy(opts.dir);
+      else d.set(opts.dir[0], opts.dir[1], opts.dir[2]);
+    }
+    if (opts.indentM !== undefined) this.common.uDeformIndent.value = Math.max(0, opts.indentM);
+    if (opts.radiusM !== undefined) this.common.uDeformRadius.value = Math.max(0.005, opts.radiusM);
+    if (opts.veinCompress !== undefined) this.common.uVeinCompress.value = Math.max(0, Math.min(0.95, opts.veinCompress));
+    if (opts.arteryPulse !== undefined) this.common.uArteryPulse.value = opts.arteryPulse;
+  }
+
+  setPhysiologicalPhase(phase: {
+    respirationCycle?: number;
+    cardiacCycle?: number;
+    veinCompress?: number;
+    arteryPulse?: number;
+  }) {
+    if (phase.respirationCycle !== undefined) {
+      this.common.uRespPhase.value = phase.respirationCycle;
+    }
+    if (phase.arteryPulse !== undefined) {
+      this.common.uArteryPulse.value = phase.arteryPulse;
+    } else if (phase.cardiacCycle !== undefined) {
+      this.common.uArteryPulse.value = arterialPulseStrain(phase.cardiacCycle);
+    }
+    if (phase.veinCompress !== undefined) {
+      this.common.uVeinCompress.value = Math.max(0, Math.min(0.95, phase.veinCompress));
+    }
+  }
+
   updatePod(tissueTable: Float32Array, label: LabelMap, boneLabel: LabelMap) {
-    (this.tissueTex.image.data as Float32Array).set(tissueTable);
+    this.copyTissueTableIntoWorkingBuf(tissueTable);
     this.tissueTex.needsUpdate = true;
     this.label = label;
     this.boneLabel = boneLabel;
@@ -1424,6 +1714,7 @@ export class USSim {
 
   run(renderer: THREE.WebGLRenderer, f: PlaneFrame, timeSec = 0, sliceChanged = true) {
     const p = this.probe, c = this.common;
+    const profile = profileFromProbeSpec(p);
     c.uO.value.copy(f.origin); c.uL.value.copy(f.lat); c.uD.value.copy(f.depth);
     c.uConvex.value = p.kind === 'convex' ? 1 : 0;
     c.uR0.value = p.radius; c.uTheta.value = p.thetaMax; c.uWidth.value = p.width;
@@ -1433,23 +1724,24 @@ export class USSim {
     this.pTissueField.mat.uniforms.uTime.value = timeSec;
     this.pScat.mat.uniforms.uIfGain.value = this.ifGain;
     this.pScat.mat.uniforms.uTime.value = timeSec;
-    this.pScat.mat.uniforms.uScatCell.value = p.kind === 'convex' ? 0.22 : (p.freq > 11.5 ? 0.095 : 0.12);
+    this.pScat.mat.uniforms.uScatCell.value = scatterCellMm(profile);
+    this.pScat.mat.uniforms.uRandomSeed.value = this.randomSeed;
     this.pTrans.mat.uniforms.uTGC.value = this.tgc;
+    this.pTrans.mat.uniforms.uTgcNear.value = this.tgcNear;
+    this.pTrans.mat.uniforms.uTgcMid.value = this.tgcMid;
+    this.pTrans.mat.uniforms.uTgcFar.value = this.tgcFar;
+    this.pSri.mat.uniforms.uSriStrength.value = this.sriStrength;
 
-    // Anisotropic PSF tuned to match clinical linear (~2.6-3.8 AR) and convex (~1.3-2.2 AR) speckle morphology
-    const lam = 1540 / (p.freq * 1e6);
-    const fnum = p.kind === 'convex' ? 1.95 : (p.freq > 11.5 ? 2.9 : 3.25);
-    const fwhmFocus = 1.02 * lam * fnum;
-    const sigPitch = p.kind === 'convex' ? 0.00046 : (p.freq > 11.5 ? 0.00030 : 0.00040);
-    const sigF = Math.max(fwhmFocus / 2.355, sigPitch);
-    const zR = (p.kind === 'convex' ? 0.88 : 0.80) * p.focus;
+    // Diffraction-limited focal + element pitch PSF computed cleanly from TransducerProfile
+    const sigF = focalLateralSigmaM(profile);
+    const zR = rayleighRangeM(profile, p.focus);
     this.pShadow.mat.uniforms.uSigF.value = sigF;
     this.pShadow.mat.uniforms.uFocus.value = p.focus;
     this.pShadow.mat.uniforms.uZR.value = zR;
     this.pLat.mat.uniforms.uSigF.value = sigF;
     this.pLat.mat.uniforms.uFocus.value = p.focus;
     this.pLat.mat.uniforms.uZR.value = zR;
-    this.pAx.mat.uniforms.uSigZ.value = 0.33 * lam;
+    this.pAx.mat.uniforms.uSigZ.value = axialSigmaM(profile);
 
     const prev = renderer.getRenderTarget();
     const runPass = (pass: ReturnType<typeof quadPass>, rt: THREE.WebGLRenderTarget) => {
@@ -1460,7 +1752,7 @@ export class USSim {
 
     if (sliceChanged) {
       if (this.elevSlices === 3) {
-        const dE = p.kind === 'convex' ? 0.0010 : 0.00050;
+        const dE = elevationSliceOffsetM(profile);
         this.fillOffsetFrame(this._fMinus, f, -dE);
         this.label.render(renderer, this._fMinus);
         this.boneLabel.render(renderer, this._fMinus);
@@ -1482,14 +1774,12 @@ export class USSim {
       runPass(this.pTissueField, this.rtPlaneField);
     }
 
-    const sched = p.kind === 'convex'
-      ? COMPOUND_SCHEDULES[this.compoundMode].convex
-      : COMPOUND_SCHEDULES[this.compoundMode].linear;
+    const sched = getCompoundingSchedule(p.kind, this.compoundMode);
     const N = sched.length;
 
     for (let i = 0; i < N; i++) {
-      const [steer, weight] = sched[i];
-      c.uSteer.value = steer;
+      const { steerRad, weight } = sched[i];
+      c.uSteer.value = steerRad;
       runPass(this.pPleura, this.rtPleura);
       runPass(this.pScat, this.rtScat);
       runPass(this.pBlock, this.rtBlock);
@@ -1515,5 +1805,26 @@ export class USSim {
     runPass(this.pSri, this.rtEnv);
     if (sliceChanged) runPass(this.pLabel, this.rtLabel);
     renderer.setRenderTarget(prev);
+  }
+
+  dispose() {
+    const rts = [
+      this.rtElevA, this.rtElevB, this.rtSlice, this.rtSmoothTmp, this.rtSmooth,
+      this.rtContext, this.rtPlaneField, this.rtPleura, this.rtScat, this.rtLabel,
+      this.rtBlock, this.rtBlockPrefix, this.rtTrans, this.rtShadow, this.rtLat,
+      this.rtEnvTmp, this.rtCompA, this.rtCompB, this.rtEnvRaw, this.rtEnv,
+    ];
+    for (const rt of rts) rt.dispose();
+    const passes = [
+      this.pSlice, this.pSmoothH, this.pSmoothV, this.pContext, this.pTissueField,
+      this.pPleura, this.pScat, this.pLabel, this.pBlock, this.pBlockPrefix,
+      this.pTrans, this.pShadow, this.pLat, this.pAx, this.pCompAccum, this.pSri,
+    ];
+    for (const pass of passes) {
+      pass.mat.dispose();
+      pass.geo.dispose();
+    }
+    this.tissueTex.dispose();
+    this.tissueWorkingBuf.fill(0);
   }
 }

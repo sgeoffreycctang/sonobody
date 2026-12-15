@@ -1,9 +1,9 @@
 """Calibrate & clinically verify probe skin-contact poses and ultrasound slice hits for all 15 v2 presets.
 
 Usage:
-  ~/.venv-sp/bin/python pipeline/calibrate_presets.py --pod thorax_abd
-  ~/.venv-sp/bin/python pipeline/calibrate_presets.py --pod spine_pain
-  ~/.venv-sp/bin/python pipeline/calibrate_presets.py --pod lower_limb
+  python3 pipeline/calibrate_presets.py --pod thorax_abd
+  python3 pipeline/calibrate_presets.py --pod spine_pain
+  python3 pipeline/calibrate_presets.py --pod lower_limb
 """
 import argparse
 import json
@@ -12,9 +12,14 @@ import sys
 import numpy as np
 import trimesh
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE = os.path.join(ROOT, '.cache')
-MODELS = os.path.join(ROOT, 'public', 'models')
+SYS_PIPE = os.path.dirname(os.path.abspath(__file__))
+if SYS_PIPE not in sys.path:
+    sys.path.insert(0, SYS_PIPE)
+from config import CACHE_DIR, MODELS_DIR, PRESETS_MANIFEST_PATH  # noqa: E402
+
+ROOT = os.path.dirname(SYS_PIPE)
+CACHE = str(CACHE_DIR)
+MODELS = str(MODELS_DIR)
 
 
 def load_pod_meshes(pod):
@@ -25,11 +30,8 @@ def load_pod_meshes(pod):
         manifest = json.load(open(os.path.join(MODELS, f'{pod}_v1_manifest.json')))
         scene = trimesh.load(os.path.join(CACHE, f'{pod}_v1_raw.glb'))
     meshes = {}
-    # trimesh loads glTF nodes/geometries keyed by node/mesh name
     for name, g in scene.geometry.items():
-        # Geometry name or metadata id
         meshes[name] = g
-    # Map by manifest id too if node names differ
     by_id = {}
     struct_meta = {s['id']: s for s in manifest['structures']}
     for node_name in scene.graph.nodes_geometry:
@@ -41,7 +43,6 @@ def load_pod_meshes(pod):
         if not np.allclose(transform, np.eye(4)):
             g.apply_transform(transform)
         by_id[sid] = g
-    # Fall back directly on matching manifest index/name order if needed
     if 'skin' not in by_id:
         for k, g in scene.geometry.items():
             for sid in struct_meta:
@@ -76,56 +77,64 @@ def ray_skin_anchor(skin_mesh, target_pt, beam_dir, out_bias=0.0, ray_len=0.075)
     if len(locs) == 0:
         closest, _, _ = trimesh.proximity.closest_point(skin_mesh, [target_pt - beam * 0.04])
         return closest[0] - beam * out_bias
-    # Pick outermost hit (smallest projection along beam from ray_orig)
     dists = np.einsum('ij,j->i', locs - ray_orig[None, :], beam)
     hit = locs[np.argmin(dists)]
     return hit - beam * out_bias
 
 
-def slice_check(meshes, manifest, anchor, lat, beam, width, depth, must_hit):
+def slice_check(meshes, manifest, anchor, lat, beam, width, depth, must_hit, press_mm=0.0, probe_kind='linear'):
     lat = np.asarray(lat, dtype=np.float64)
     beam = np.asarray(beam, dtype=np.float64)
     beam /= np.linalg.norm(beam)
     lat = lat - beam * np.dot(lat, beam)
     lat /= np.linalg.norm(lat)
+    elev = np.cross(lat, beam)
+    elev /= np.linalg.norm(elev)
 
-    us = np.linspace(-width * 0.5, width * 0.5, 45)
-    ds = np.linspace(0.002, depth - 0.002, 55)
-    UU, DD = np.meshgrid(us, ds, indexing='ij')
-    pts = anchor[None, :] + UU.ravel()[:, None] * lat[None, :] + DD.ravel()[:, None] * beam[None, :]
-    u_flat = UU.ravel()
-    d_flat = DD.ravel()
-    lo_p, hi_p = pts.min(0) - 0.002, pts.max(0) + 0.002
-
+    origin = np.asarray(anchor, dtype=np.float64) + beam * (float(press_mm) / 1000.0)
+    tol = 0.0014
+    hw = width * 0.5
     hits = {}
     for s in manifest['structures']:
         sid = s['id']
         if sid == 'skin' or sid not in meshes:
             continue
         m = meshes[sid]
-        b = m.bounds
-        if np.any(b[1] < lo_p) or np.any(b[0] > hi_p):
+        V = m.vertices
+        F = m.faces
+        e = (V - origin[None, :]) @ elev
+        ef = e[F]
+        cross = (ef.min(axis=1) <= tol) & (ef.max(axis=1) >= -tol)
+        if not np.any(cross):
             continue
-        # Test only points inside structure AABB
-        mask = np.all((pts >= b[0] - 0.001) & (pts <= b[1] + 0.001), axis=1)
-        sub_pts = pts[mask]
-        if len(sub_pts) == 0:
+        Fc = F[cross]
+        pts_list = []
+        near_v = Fc[np.abs(ef[cross]) <= tol]
+        if len(near_v):
+            pts_list.append(V[near_v])
+        for i0, i1 in ((0, 1), (1, 2), (2, 0)):
+            ea = e[Fc[:, i0]]
+            eb = e[Fc[:, i1]]
+            me = ((ea <= 0) & (eb >= 0)) | ((ea >= 0) & (eb <= 0))
+            if np.any(me):
+                dn = ea[me] - eb[me]
+                safe_dn = np.where(np.abs(dn) > 1e-12, dn, 1.0)
+                t = np.where(np.abs(dn) > 1e-12, ea[me] / safe_dn, 0.5)
+                pts_list.append(V[Fc[me, i0]] + t[:, None] * (V[Fc[me, i1]] - V[Fc[me, i0]]))
+        if not pts_list:
             continue
-        try:
-            inside = m.contains(sub_pts)
-        except Exception:
-            inside = np.zeros(len(sub_pts), dtype=bool)
-        # If thin structure (nerve/vessel/fascia) missed discrete samples, also check near-surface < 1.2 mm
-        if not np.any(inside) and s['category'] in ('nerve', 'artery', 'vein', 'fascia', 'ligament', 'pleura', 'capsule'):
-            _, dist, _ = trimesh.proximity.closest_point(m, sub_pts)
-            inside = dist < 0.0015
-        if np.any(inside):
-            d_hit = d_flat[mask][inside]
-            u_hit = u_flat[mask][inside]
+        pts = np.vstack(pts_list)
+        rp = pts - origin[None, :]
+        u = rp @ lat
+        d = rp @ beam
+        in_fov = (u >= -hw - tol) & (u <= hw + tol) & (d >= 0.0) & (d <= depth + tol)
+        if np.any(in_fov):
+            d_hit = d[in_fov] * 1000.0
+            u_hit = u[in_fov] * 1000.0
             hits[sid] = (
-                int(inside.sum()),
-                float(d_hit.min() * 1000), float(d_hit.max() * 1000),
-                float(u_hit.min() * 1000), float(u_hit.max() * 1000),
+                int(in_fov.sum()),
+                float(d_hit.min()), float(d_hit.max()),
+                float(u_hit.min()), float(u_hit.max()),
             )
     miss = [t for t in must_hit if t not in hits]
     return hits, miss
@@ -202,18 +211,18 @@ def calibrate_pod(pod):
         isb_c = pt_center(meshes, 'bp_c6')
         stb_c = np.array([0.032, 0.028, -0.002])
         scb_c = np.array([0.024, 0.012, -0.002])
-        ccb_c = np.array([-0.022, -0.012, -0.012])
+        ccb_c = np.array([-0.0057, -0.0008, 0.0351])
         axb_c = np.array([-0.088, -0.115, -0.018])
         scp_c = pt_center(meshes, 'scp_n')
         ssb_c = np.array([-0.024, -0.016, -0.042])
         specs = [
-            ('isb', 'linear', 0.044, 0.042, isb_c, np.array([-0.84, 0.14, -0.52]), np.array([0.62, -0.15, -0.77]), ['bp_c5', 'bp_c6', 'bp_c7', 'scalenus_ant', 'scalenus_med', 'phrenic_n', 'scm', 'cca', 'ijv']),
-            ('stb', 'linear', 0.052, 0.044, stb_c, np.array([0.72, 0.05, 0.69]),  np.array([0.68, -0.14, -0.72]), ['bp_sup_trunk', 'bp_mid_trunk', 'suprascap_n', 'scalenus_ant', 'scalenus_med', 'omohyoid']),
-            ('scb', 'linear', 0.050, 0.048, scb_c, np.array([0.52, -0.28, 0.80]), np.array([0.08, -0.92, -0.38]), ['subclavian_a', 'rib1', 'parietal_pleura', 'bp_sup_trunk', 'bp_mid_trunk', 'bp_inf_trunk']),
-            ('ccb', 'linear', 0.052, 0.064, ccb_c, np.array([0.96, 0.12, 0.25]),  np.array([-0.04, -0.16, -0.986]),['bp_lat_cord', 'bp_post_cord', 'bp_med_cord', 'axillary_a', 'axillary_v', 'subclavius', 'clavipect_fascia', 'rib2']),
-            ('axb', 'linear', 0.050, 0.060, axb_c, np.array([0.98, 0.0, 0.20]),  np.array([0.20, 0.0, -0.98]),   ['brachial_a', 'brachial_v', 'median_n', 'ulnar_n', 'radial_n', 'mcn', 'coracobrach', 'biceps_sh', 'humerus']),
-            ('scp', 'hockey', 0.032, 0.032, scp_c, np.array([0.55, 0.05, 0.83]),  np.array([0.82, -0.06, -0.57]), ['scp_n', 'scm', 'prevert_fascia', 'levator_scap']),
-            ('ssb', 'linear', 0.048, 0.068, ssb_c, np.array([0.98, 0.05, 0.20]),  np.array([0.02, -0.98, 0.19]),  ['suprascap_n', 'suprascap_a', 'stsl', 'supraspinatus', 'scapula']),
+            ('isb', 'linear', 0.048, 0.042, isb_c, np.array([-0.84, 0.14, -0.52]), np.array([0.62, -0.15, -0.77]), ['bp_c5', 'bp_c6', 'bp_c7', 'scalenus_ant', 'scalenus_med', 'phrenic_n', 'scm', 'cca', 'ijv']),
+            ('stb', 'linear', 0.048, 0.044, stb_c, np.array([0.72, 0.05, 0.69]),  np.array([0.68, -0.14, -0.72]), ['bp_sup_trunk', 'bp_mid_trunk', 'suprascap_n', 'scalenus_ant', 'scalenus_med', 'omohyoid']),
+            ('scb', 'linear', 0.048, 0.045, scb_c, np.array([0.52, -0.28, 0.80]), np.array([0.08, -0.92, -0.38]), ['subclavian_a', 'rib1', 'parietal_pleura', 'bp_sup_trunk', 'bp_mid_trunk', 'bp_inf_trunk']),
+            ('ccb', 'linear', 0.048, 0.050, ccb_c, np.array([0.971705, -0.213211, 0.101643]), np.array([0.028392, -0.321773, -0.946391]), ['bp_lat_cord', 'bp_post_cord', 'bp_med_cord', 'axillary_a', 'axillary_v', 'subclavius', 'clavipect_fascia', 'rib2', 'parietal_pleura']),
+            ('axb', 'linear', 0.048, 0.060, axb_c, np.array([0.98, 0.0, 0.20]),  np.array([0.20, 0.0, -0.98]),   ['brachial_a', 'brachial_v', 'median_n', 'ulnar_n', 'radial_n', 'mcn', 'coracobrach', 'biceps_sh', 'humerus']),
+            ('scp', 'hockey', 0.032, 0.032, scp_c, np.array([0.55, 0.05, 0.83]),  np.array([0.82, -0.06, -0.57]), ['scp_n', 'scm', 'inv_cerv_fascia', 'prevert_fascia']),
+            ('ssb', 'linear', 0.048, 0.065, ssb_c, np.array([0.98, 0.05, 0.20]),  np.array([0.02, -0.98, 0.19]),  ['suprascap_n', 'suprascap_a', 'stsl', 'supraspinatus', 'scapula']),
         ]
 
     elif pod == 'hip':
@@ -343,14 +352,20 @@ def calibrate_pod(pod):
             ('ankle_dpn', 'hockey', 0.034, 0.030, dpn_tgt,   dpn_lat,   dpn_beam,   ['ant_tibial_a', 'deep_fibular_n', 'tibia']),
         ]
 
+    press_by_id = {}
+    if os.path.exists(str(PRESETS_MANIFEST_PATH)):
+        pm = json.load(open(str(PRESETS_MANIFEST_PATH)))
+        press_by_id = {p['id']: float(p.get('pressMm', 0.0)) for p in pm.get('presets', [])}
+
     print(f'=== CALIBRATION REPORT: {pod} ===')
     for pid, probe, w, d, tgt, lat, beam, must_hit in specs:
+        press_mm = press_by_id.get(pid, 12.0 if pid == 'ccb' else 0.0)
         anchor = ray_skin_anchor(skin, tgt, beam, out_bias=0.0)
-        hits, miss = slice_check(meshes, manifest, anchor, lat, beam, w, d, must_hit)
+        hits, miss = slice_check(meshes, manifest, anchor, lat, beam, w, d, must_hit, press_mm=press_mm, probe_kind=probe)
         b_n = beam / np.linalg.norm(beam)
         l_n = lat - b_n * np.dot(lat, b_n)
         l_n /= np.linalg.norm(l_n)
-        print(f'\n[{pid}] probe={probe} width={w*1000:.0f}mm depth={d*1000:.0f}mm miss={miss}')
+        print(f'\n[{pid}] probe={probe} width={w*1000:.0f}mm depth={d*1000:.0f}mm press={press_mm:.0f}mm miss={miss}')
         print(f'  anchor: [{anchor[0]:.4f}, {anchor[1]:.4f}, {anchor[2]:.4f}]')
         print(f'  lat:    [{l_n[0]:.4f}, {l_n[1]:.4f}, {l_n[2]:.4f}]')
         print(f'  beam:   [{b_n[0]:.4f}, {b_n[1]:.4f}, {b_n[2]:.4f}]')

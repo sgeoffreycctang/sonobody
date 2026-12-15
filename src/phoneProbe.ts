@@ -29,6 +29,32 @@ import type { BodyLaterality, BodyRegionId } from './regions';
 import { Peer } from 'peerjs';
 import { renderQRCodeSVG } from './qr';
 import { ProbePose, smoothSkinNormal } from './probe';
+import {
+  COMPANION_PROTOCOL_VERSION,
+  isPrivateHostUrl,
+  SequenceDeduplicator,
+  estimateClockOffsetFromRtt,
+} from './companion/protocol';
+import {
+  SCHEMA_VERSION,
+  type CapabilityReport,
+  type TrackingMeasurement,
+  type TrackingState,
+} from './core/contracts';
+import { probeCapabilities } from './core/capabilities';
+import {
+  createDefaultUncalibratedIntrinsics,
+  loadCameraIntrinsicsFromStorage,
+  type CameraIntrinsics,
+} from './tracking/cameraCalibration';
+import {
+  createDefaultMarkerPhysicalCalibration,
+  loadMarkerCalibrationFromStorage,
+  type MarkerPhysicalCalibration,
+} from './tracking/deviceCalibration';
+import { generateMultiMarkerAccessorySVG } from './tracking/markerTracker';
+import { MultimodalPoseEstimator } from './tracking/sensorFusion';
+import { SessionRecorder } from './tracking/sessionRecorder';
 import serveHttpsPy from '../serve_https.py?raw';
 import phoneCompanionHtml from '../public/sonobody_phone_probe.html?raw';
 
@@ -928,6 +954,23 @@ export class HostPhoneTracker {
   private fRock = new OneEuroFilter(1.25, 0.032);
   private ray = new THREE.Raycaster();
 
+  // v4.0 Unified Calibration, Transport Deduplication, Sensor Fusion & Capability Honesty
+  private cameraIntrinsics: CameraIntrinsics = createDefaultUncalibratedIntrinsics('webcam:default', CAP_W, CAP_H);
+  private markerCalibration: MarkerPhysicalCalibration = createDefaultMarkerPhysicalCalibration();
+  private packetDedup = new SequenceDeduplicator();
+  private fusionEstimator = new MultimodalPoseEstimator({
+    trackedTimeoutMs: 1200,
+    maxPredictionHorizonMs: 750,
+    heldTimeoutMs: 2500,
+  });
+  private sessionRecorder = new SessionRecorder();
+  private recordingEnabled = false;
+  private activeSessionId: string | null = null;
+  private calibrationRevision = 1;
+  private capabilities: CapabilityReport | null = null;
+  private fusionBadgeEl: HTMLElement | null = null;
+  private depthCapabilityBadgeEl: HTMLElement | null = null;
+
   private setTelemetry(text: string, force = false): void {
     const now = performance.now();
     if (text === this.lastTeleText) return;
@@ -937,10 +980,27 @@ export class HostPhoneTracker {
     this.telemetryEl.textContent = text;
   }
 
+  private refreshFusionStatusBadge(): void {
+    const st = this.fusionEstimator.getState();
+    if (this.fusionBadgeEl) {
+      this.fusionBadgeEl.textContent = `STATE: ${st}`;
+      this.fusionBadgeEl.className = `pp-fusion-badge st-${st.toLowerCase()}`;
+    }
+  }
+
   constructor(drawerEl: HTMLElement, cb: TrackerCallbacks) {
     this.drawer = drawerEl;
     this.cb = cb;
     this.room = getRoomCode();
+    this.cameraIntrinsics = loadCameraIntrinsicsFromStorage('webcam:default') ?? this.cameraIntrinsics;
+    this.markerCalibration = loadMarkerCalibrationFromStorage('default') ?? this.markerCalibration;
+    void probeCapabilities().then((rep) => {
+      this.capabilities = rep;
+      if (this.depthCapabilityBadgeEl) {
+        this.depthCapabilityBadgeEl.textContent = `Depth: ${rep.depthSensing.provenance} (6-DoF via WebXR VIO / PnP)`;
+      }
+    }).catch(() => {});
+
     this.regionCtx = {
       region: 'neck_bp',
       side: 'right',
@@ -950,7 +1010,7 @@ export class HostPhoneTracker {
       presetId: 'isb',
       presetShort: 'ISB',
       postureTitle: 'Head Turned 30°–45° Contralaterally',
-      postureSteps: 'Turn head 30°–45° away from scanned neck and depress shoulder gently before calibrating 6-DoF ToF.',
+      postureSteps: 'Turn head 30°–45° away from scanned neck and depress shoulder gently before calibrating WebXR 6-DoF VIO.',
       nonNeutral: true,
       tap1Label: 'Sternal Notch',
       tap2Label: 'Right Acromion',
@@ -958,6 +1018,7 @@ export class HostPhoneTracker {
       calWorld2: MODEL_ACROMION_WORLD_R.clone(),
       tagHint: '3.5 cm sternum/clavicle tag',
     };
+    this.fusionEstimator.setRegionAndSide(this.regionCtx.region, this.regionCtx.side);
 
     this.captureCanvas = document.createElement('canvas');
     this.captureCanvas.width = POSE_W;
@@ -975,6 +1036,9 @@ export class HostPhoneTracker {
     this.roiCtx = this.roiCanvas.getContext('2d', { willReadFrequently: true })!;
 
     this.buildDrawer();
+    this.fusionBadgeEl = this.drawer.querySelector('#ppFusionStateBadge');
+    this.depthCapabilityBadgeEl = this.drawer.querySelector('#ppDepthCapBadge');
+    this.refreshFusionStatusBadge();
     this.video = this.drawer.querySelector('#ppVideo') as HTMLVideoElement;
     this.preview = this.drawer.querySelector('#ppPreview') as HTMLCanvasElement;
     this.pCtx = this.preview.getContext('2d')!;
@@ -995,6 +1059,7 @@ export class HostPhoneTracker {
         <div>
           <b>📱 Smart Probe</b>
           <span class="pp-room">ROOM ${this.room}</span>
+          <span id="ppFusionStateBadge" class="pp-fusion-badge st-uninitialised">STATE: UNINITIALISED</span>
         </div>
         <div class="pp-head-tools">
           <div id="ppModeSeg" class="pp-mode-seg" role="group" aria-label="Tracking Mode">
@@ -1013,9 +1078,10 @@ export class HostPhoneTracker {
           </div>
           <div id="ppPosBox" class="pp-pos-box warn">
             <b>📋 Pre-Scan Position (ISB · Right): Head Turned 30°–45° Contralaterally</b>
-            <div>Turn head 30°–45° away from scanned neck and depress shoulder gently before calibrating 6-DoF ToF.</div>
-            <div class="pp-cal-guide">🚀 6-DoF ToF Cal: Tap 1 Sternal Notch → Tap 2 Right Acromion</div>
+            <div>Turn head 30°–45° away from scanned neck and depress shoulder gently before calibrating WebXR 6-DoF VIO.</div>
+            <div class="pp-cal-guide">🚀 WebXR 6-DoF VIO Cal: Tap 1 Sternal Notch → Tap 2 Right Acromion</div>
           </div>
+          <div id="ppDepthCapBadge" class="pp-keys" style="margin-top:4px;color:#8fd3ff">Depth: unavailable (6-DoF via WebXR VIO / PnP · model-driven anatomy)</div>
           <div class="pp-actions">
             <button id="ppCamBtn" class="chip on">📷 Start Body Cam</button>
             <button id="ppDemoBtn" class="chip">🧪 Demo Body</button>
@@ -1043,6 +1109,8 @@ export class HostPhoneTracker {
             <a id="ppOpenLink" class="chip" target="_blank" rel="noopener">Open Phone Screen ↗</a>
             <button id="ppCloudBtn" class="chip">🌐 Cloud WebRTC QR</button>
             <button id="ppPrintArTagBtn" type="button" class="chip">🏷 3.5 cm AR Tag</button>
+            <button id="ppPrintRigSvgBtn" type="button" class="chip" title="Download dimensioned multi-marker print template (100 mm scale bar)">📐 Marker Rig SVG</button>
+            <button id="ppRecBtn" type="button" class="chip" title="Opt-in local trajectory telemetry recording (no raw video)">⏺ Rec Log</button>
           </div>
           <p id="ppServerHint" class="pp-hint"></p>
         </div>
@@ -1210,6 +1278,32 @@ export class HostPhoneTracker {
     this.btnCloud.onclick = () => { void this.enableCloudWebRTC(); };
     const printTagBtn = this.drawer.querySelector('#ppPrintArTagBtn') as HTMLButtonElement | null;
     if (printTagBtn) printTagBtn.onclick = () => this.openArTagPrintModal();
+    const printRigBtn = this.drawer.querySelector('#ppPrintRigSvgBtn') as HTMLButtonElement | null;
+    if (printRigBtn) printRigBtn.onclick = () => this.downloadMultiMarkerAccessorySvg();
+    const recBtn = this.drawer.querySelector('#ppRecBtn') as HTMLButtonElement | null;
+    if (recBtn) {
+      recBtn.onclick = () => {
+        if (!this.recordingEnabled) {
+          this.setSessionRecording(true);
+          recBtn.textContent = '⬇ Export Log';
+          recBtn.classList.add('on');
+        } else {
+          const jsonStr = this.exportSessionRecordingJson();
+          const blob = new Blob([jsonStr], { type: 'application/json' });
+          const u = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = u;
+          a.download = `sonobody_tracking_${this.room}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(u), 2000);
+          this.setSessionRecording(false);
+          recBtn.textContent = '⏺ Rec Log';
+          recBtn.classList.remove('on');
+        }
+      };
+    }
 
     this.keyDownFn = (e: KeyboardEvent) => {
       if (e.target && ['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)) return;
@@ -1407,18 +1501,46 @@ export class HostPhoneTracker {
     this.updateModeUI();
   }
 
+  private dispatchIncomingPacket(raw: any): void {
+    if (!raw || typeof raw !== 'object') return;
+    if (raw.type === 'hello') {
+      if (typeof raw.sessionId === 'string' && raw.sessionId) {
+        this.activeSessionId = raw.sessionId;
+        this.fusionEstimator.setActiveSessionId(raw.sessionId);
+      }
+      if (raw.capabilities && typeof raw.capabilities === 'object') {
+        if (this.depthCapabilityBadgeEl) {
+          const depthTag = raw.capabilities.hasDepthApi ? 'measured (native Depth API)' : 'unavailable (WebXR VIO pose only)';
+          this.depthCapabilityBadgeEl.textContent = `Phone Depth: ${depthTag}`;
+        }
+      }
+      this.broadcastCalGuide();
+      return;
+    }
+    if (raw.type === 'pong' && typeof raw.pingSentMs === 'number' && typeof raw.pingEchoMs === 'number') {
+      const rtt = estimateClockOffsetFromRtt(raw.pingSentMs, raw.pingEchoMs, performance.now());
+      this.fusionEstimator.setClockOffset('phone_imu', rtt.offsetMs, raw.sessionId);
+      this.fusionEstimator.setClockOffset('phone_webxr', rtt.offsetMs, raw.sessionId);
+      return;
+    }
+    if (!Array.isArray(raw.q)) return;
+    const sess = typeof raw.sessionId === 'string' && raw.sessionId ? raw.sessionId : (this.activeSessionId ?? `legacy_${this.room}`);
+    const srcTag = typeof raw.source === 'string' && raw.source ? raw.source : (raw.xr ? 'phone_webxr' : 'phone_imu');
+    const seq = typeof raw.seq === 'number' ? raw.seq : 0;
+    if (!this.packetDedup.accept(sess, srcTag, seq, this.activeSessionId ?? undefined)) {
+      return;
+    }
+    this.handleImuPacket(raw as ImuPacket & { v?: number; sessionId?: string; source?: string; captureTimestampMs?: number });
+  }
+
   private setupLocalChannels(): void {
     if (typeof BroadcastChannel !== 'undefined') {
       this.bc = new BroadcastChannel('sonopelvis-probe-' + this.room);
       this.bc.onmessage = (ev) => {
-        if (ev.data && ev.data.type === 'hello') {
-          this.broadcastCalGuide();
-          return;
-        }
-        if (ev.data && Array.isArray(ev.data.q)) this.handleImuPacket(ev.data as ImuPacket);
+        this.dispatchIncomingPacket(ev.data);
       };
     }
-    const isPrivateHost = /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|.*\.local)$/i.test(location.hostname);
+    const isPrivateHost = isPrivateHostUrl(location.origin).isPrivate;
     if (location.protocol === 'https:' && isPrivateHost) {
       fetch('/api/info', { cache: 'no-store' })
         .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null))
@@ -1439,8 +1561,8 @@ export class HostPhoneTracker {
     this.sse = new EventSource(`/api/stream?room=${encodeURIComponent(this.room)}`);
     this.sse.onmessage = (ev) => {
       try {
-        const pkt = JSON.parse(ev.data) as ImuPacket;
-        if (pkt && Array.isArray(pkt.q)) this.handleImuPacket(pkt);
+        const pkt = JSON.parse(ev.data);
+        this.dispatchIncomingPacket(pkt);
       } catch {}
     };
   }
@@ -1471,21 +1593,28 @@ export class HostPhoneTracker {
           this.rtcConnected = true;
           this.rtcConns.add(conn);
           conn.on('open', () => {
-            try { conn.send({ type: 'ack', room: this.room }); } catch {}
+            try { conn.send({ v: COMPANION_PROTOCOL_VERSION, type: 'ack', room: this.room }); } catch {}
             this.broadcastCalGuide();
             this.refreshQR();
           });
           conn.on('data', (pkt: any) => {
             this.rtcConnected = true;
             if (pkt && pkt.type === 'ping') {
-              try { conn.send({ type: 'pong', t: pkt.t, room: this.room }); } catch {}
+              const recvMs = performance.now();
+              try {
+                conn.send({
+                  v: COMPANION_PROTOCOL_VERSION,
+                  type: 'pong',
+                  t: pkt.t,
+                  pingId: pkt.pingId,
+                  pingSentMs: pkt.pingSentMs ?? pkt.t,
+                  pingEchoMs: recvMs,
+                  room: this.room,
+                });
+              } catch {}
               return;
             }
-            if (pkt && pkt.type === 'hello') {
-              this.broadcastCalGuide();
-              return;
-            }
-            if (pkt && Array.isArray(pkt.q)) this.handleImuPacket(pkt as ImuPacket);
+            this.dispatchIncomingPacket(pkt);
           });
           conn.on('close', () => {
             this.rtcConns.delete(conn);
@@ -1792,6 +1921,10 @@ export class HostPhoneTracker {
   public setRegionContext(ctx: RegionPhoneContext): void {
     this.cb.skin = ctx.skin;
     this.regionCtx = ctx;
+    this.calibrationRevision += 1;
+    this.fusionEstimator.setRegionAndSide(ctx.region, ctx.side);
+    this.fusionEstimator.reset('region');
+    this.refreshFusionStatusBadge();
     this.bodyMapper.setActiveRegion(ctx.region, ctx.podWorldOffset, ctx.side);
     this.lastBodyAspect = null;
     this.hasGoalSurface = false;
@@ -1807,7 +1940,7 @@ export class HostPhoneTracker {
       this.posBoxEl.innerHTML =
         `<b>📋 Pre-Scan Position (${ctx.presetShort} · ${sideWord}): ${ctx.postureTitle}</b>` +
         `<div>${ctx.postureSteps}</div>` +
-        `<div class="pp-cal-guide">🚀 6-DoF ToF Cal: Tap 1 ${ctx.tap1Label} → Tap 2 ${ctx.tap2Label}</div>`;
+        `<div class="pp-cal-guide">🚀 WebXR 6-DoF VIO Cal: Tap 1 ${ctx.tap1Label} → Tap 2 ${ctx.tap2Label}</div>`;
     }
     const regionLabelMap: Record<BodyRegionId, string> = {
       head_face: 'Head / Face',
@@ -1833,16 +1966,21 @@ export class HostPhoneTracker {
 
   public broadcastCalGuide(): void {
     const msg = {
+      v: COMPANION_PROTOCOL_VERSION,
       type: 'host_cal_guide',
       region: this.regionCtx.region,
+      regionId: this.regionCtx.region,
       side: this.regionCtx.side,
+      presetId: this.regionCtx.presetId,
       presetShort: this.regionCtx.presetShort,
+      calRev: this.calibrationRevision,
       postureTitle: this.regionCtx.postureTitle,
       postureSteps: this.regionCtx.postureSteps,
       nonNeutral: this.regionCtx.nonNeutral,
       tap1Label: this.regionCtx.tap1Label,
       tap2Label: this.regionCtx.tap2Label,
       tagHint: this.regionCtx.tagHint,
+      calMethodLabel: 'WebXR Local 6-DoF VIO (not raw hardware ToF depth)',
     };
     try { this.bc?.postMessage(msg); } catch {}
     for (const c of this.rtcConns) {
@@ -2029,11 +2167,33 @@ export class HostPhoneTracker {
     }
   }
 
-  private handleImuPacket(pkt: ImuPacket): void {
+  private handleImuPacket(pkt: ImuPacket & { v?: number; sessionId?: string; source?: string; captureTimestampMs?: number }): void {
     const now = performance.now();
     const tSec = now / 1000;
     const isClutchNow = !!pkt.clutch || this.spaceClutch;
     if (pkt.sensor) this.sensorSource = pkt.sensor;
+
+    const meas: TrackingMeasurement = {
+      schemaVersion: SCHEMA_VERSION,
+      source: pkt.xr ? 'phone_webxr' : 'phone_imu',
+      sessionId: typeof pkt.sessionId === 'string' && pkt.sessionId ? pkt.sessionId : (this.activeSessionId ?? `legacy_${this.room}`),
+      sequence: typeof pkt.seq === 'number' ? pkt.seq : 0,
+      captureTimestampMs: typeof pkt.captureTimestampMs === 'number' ? pkt.captureTimestampMs : (typeof pkt.t === 'number' ? pkt.t : now),
+      receiveTimestampMs: now,
+      frameId: 'PHYSICAL_SUBJECT',
+      positionM: pkt.xr ? [pkt.xr.tip[0], pkt.xr.tip[1], pkt.xr.tip[2]] : undefined,
+      orientation: [pkt.q[0], pkt.q[1], pkt.q[2], pkt.q[3]],
+      axesObserved: { position: !!pkt.xr, orientation: true, depth: false },
+      quality: pkt.xr ? 0.92 : 0.85,
+      status: 'ok',
+      calibrationRevision: this.calibrationRevision,
+      provenance: 'measured',
+    };
+    this.fusionEstimator.ingest(meas);
+    if (this.recordingEnabled) {
+      this.sessionRecorder.recordMeasurement(meas);
+    }
+    this.refreshFusionStatusBadge();
 
     const incomingGrip: GripMode =
       pkt.grip === 'flat' ? 'flat' : pkt.grip === 'standing' ? 'standing' : 'body';
@@ -3044,13 +3204,23 @@ export class HostPhoneTracker {
     this.markersDetected = markers;
 
     // Dual-marker 6-DoF yaw drift cancellation whenever both S25 markers are visible
-    const optDual = markers.length >= 2 ? estimatePhonePose(markers, srcW, srcH) : null;
+    const optDual = markers.length >= 2
+      ? estimatePhonePose(
+          markers,
+          srcW,
+          srcH,
+          this.markerCalibration.markerSpacingM,
+          this.markerCalibration.markerSizeM,
+          this.cameraIntrinsics
+        )
+      : null;
     if (optDual) {
       this.applyOpticalYawDriftCorrection(optDual);
     }
 
     let lm: PoseLandmark2D[] | null = lmOverride ?? null;
     let worldLm: PoseLandmark2D[] | null = lmOverride ?? null;
+    let bodyPoseInferred = false;
     if (
       lmOverride === undefined &&
       !this.bodyMapper.hasLapCalibration() &&
@@ -3077,11 +3247,28 @@ export class HostPhoneTracker {
       if (latest && (performance.now() / 1000 - latest.tsSec) < 2.5) {
         lm = latest.lm;
         worldLm = latest.worldLm;
+        bodyPoseInferred = !!latest.inferred;
       }
     }
 
     const est = this.bodyMapper.estimate(lm, worldLm, markers, srcW, srcH, nowSec);
     this.lastBodyEstimate = est;
+    if (est?.valid && !bodyPoseInferred) {
+      this.fusionEstimator.ingest({
+        schemaVersion: SCHEMA_VERSION,
+        source: 'webcam_body_pose',
+        sessionId: this.activeSessionId ?? `body_${this.room}`,
+        sequence: Math.floor(nowSec * 1000),
+        captureTimestampMs: nowSec * 1000,
+        receiveTimestampMs: performance.now(),
+        frameId: 'WEBCAM_CAM',
+        axesObserved: { position: false, orientation: false, depth: false },
+        quality: est.trackingQuality === 'LOCKED' ? 0.9 : 0.65,
+        status: est.trackingQuality === 'HELD' ? 'stale' : 'ok',
+        calibrationRevision: this.calibrationRevision,
+        provenance: 'measured',
+      });
+    }
     let target = null;
 
     const xrLive = this.xrActive && (performance.now() - this.xrLastPktMs < 1500);
@@ -3192,7 +3379,14 @@ export class HostPhoneTracker {
       this.stepSmoothBodyPose(nowMs);
     } else if (!xrLive && !target && markers.length > 0 && !isClutch && !this.frozen) {
       // Seamless Optical Fiducial 6-DoF fallback when phone markers are visible without body landmarks
-      const optPose = optDual ?? estimatePhonePose(markers, srcW, srcH);
+      const optPose = optDual ?? estimatePhonePose(
+        markers,
+        srcW,
+        srcH,
+        this.markerCalibration.markerSpacingM,
+        this.markerCalibration.markerSizeM,
+        this.cameraIntrinsics
+      );
       if (optPose) {
         this.lastOptPos = optPose.pos;
         this.optAngles = optPose.euler;
@@ -3301,7 +3495,32 @@ export class HostPhoneTracker {
       this.pCtx.fillText(`ID${m.id}`, m.center.x * sx - 10, m.center.y * sy + 3);
     }
 
-    const optPose = estimatePhonePose(markers, srcW, srcH);
+    const optPose = estimatePhonePose(
+      markers,
+      srcW,
+      srcH,
+      this.markerCalibration.markerSpacingM,
+      this.markerCalibration.markerSizeM,
+      this.cameraIntrinsics
+    );
+    if (optPose) {
+      this.fusionEstimator.ingest({
+        schemaVersion: SCHEMA_VERSION,
+        source: 'webcam_aruco',
+        sessionId: this.activeSessionId ?? `desk_${this.room}`,
+        sequence: Math.floor(nowSec * 1000),
+        captureTimestampMs: nowSec * 1000,
+        receiveTimestampMs: performance.now(),
+        frameId: 'WEBCAM_CAM',
+        positionM: [optPose.pos[0], optPose.pos[1], optPose.pos[2]],
+        axesObserved: { position: true, orientation: true, depth: false },
+        quality: markers.length >= 2 ? 0.92 : 0.72,
+        status: 'ok',
+        calibrationRevision: this.calibrationRevision,
+        provenance: 'measured',
+      });
+      this.refreshFusionStatusBadge();
+    }
     if (!optPose) {
       if (markers.length === 0) {
         this.pCtx.fillStyle = 'rgba(9,13,18,0.80)';
@@ -3401,7 +3620,8 @@ export class HostPhoneTracker {
     const mk = this.markersDetected.length;
     const isClutch = this.prevClutch || this.spaceClutch;
     const p = this.cb.pose;
-    const modeTag = isClutch ? 'CLUTCH' : (this.frozen ? 'FROZEN' : (this.hasImu ? `IMU ${hz}Hz` : 'OPTICAL'));
+    const st = this.fusionEstimator.getState();
+    const modeTag = isClutch ? 'CLUTCH' : (this.frozen ? 'FROZEN' : (this.hasImu ? `IMU ${hz}Hz` : (st !== 'UNINITIALISED' ? st : 'OPTICAL')));
     if (this.scanMode === 'body') {
       const zTag = this.lastBodyZone || 'Body Idle';
       this.setTelemetry(`${zTag} · ${modeTag} · R:${p.rotate.toFixed(0)}° T:${p.tilt.toFixed(0)}° Rk:${p.rock.toFixed(0)}°`);
@@ -3414,8 +3634,82 @@ export class HostPhoneTracker {
     this.setTelemetry(`Mk:${mk}/2 · ${modeTag} · R:${p.rotate.toFixed(0)}° T:${p.tilt.toFixed(0)}° Rk:${p.rock.toFixed(0)}° · ${posStr}${deskHint}`);
   }
 
-  getDebugState() {
+  public getTrackingState(): TrackingState {
+    return this.fusionEstimator.getState();
+  }
+
+  public getFusionEstimator(): MultimodalPoseEstimator {
+    return this.fusionEstimator;
+  }
+
+  public getCapabilities(): CapabilityReport | null {
+    return this.capabilities;
+  }
+
+  public getCalibrationStatus() {
     return {
+      calibrationRevision: this.calibrationRevision,
+      cameraCalibrated: this.cameraIntrinsics.calibrated,
+      cameraReprojectionRmsPx: this.cameraIntrinsics.reprojectionRmsPx,
+      markerCalibrated: this.markerCalibration.calibrated,
+      markerSizeMm: Number((this.markerCalibration.markerSizeM * 1000).toFixed(2)),
+      markerSpacingMm: Number((this.markerCalibration.markerSpacingM * 1000).toFixed(2)),
+      depthProvenance: this.capabilities?.depthSensing.provenance ?? 'unavailable',
+      protocolVersion: COMPANION_PROTOCOL_VERSION,
+    };
+  }
+
+  public injectTrackingMeasurement(m: TrackingMeasurement) {
+    const res = this.fusionEstimator.ingest(m);
+    if (this.recordingEnabled) this.sessionRecorder.recordMeasurement(m);
+    this.refreshFusionStatusBadge();
+    return res;
+  }
+
+  public stepFusion(nowMs: number = performance.now()) {
+    const snap = this.fusionEstimator.step(nowMs);
+    this.refreshFusionStatusBadge();
+    return snap;
+  }
+
+  public setSessionRecording(enabled: boolean): void {
+    this.recordingEnabled = enabled;
+    if (enabled && !this.sessionRecorder.isEnabled()) {
+      this.sessionRecorder.start({
+        regionId: this.regionCtx.region,
+        side: this.regionCtx.side,
+        calibrationRevision: this.calibrationRevision,
+      });
+    } else if (!enabled && this.sessionRecorder.isEnabled()) {
+      this.sessionRecorder.stop();
+    }
+  }
+
+  public exportSessionRecordingJson(): string {
+    return this.sessionRecorder.toJSON(true);
+  }
+
+  public downloadMultiMarkerAccessorySvg(): void {
+    const svg = generateMultiMarkerAccessorySVG({
+      markerSizeMm: this.markerCalibration.markerSizeM * 1000,
+      markerSpacingMm: this.markerCalibration.markerSpacingM * 1000,
+    });
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = u;
+    a.download = 'sonobody_multi_marker_rig_100mm_scale.svg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
+  }
+
+  getDebugState() {
+    const st = this.fusionEstimator.getState();
+    const qual = this.fusionEstimator.getQualitySummary();
+    return {
+      protocolVersion: COMPANION_PROTOCOL_VERSION,
       room: this.room,
       region: this.regionCtx.region,
       side: this.regionCtx.side,
@@ -3424,6 +3718,11 @@ export class HostPhoneTracker {
       tap2Label: this.regionCtx.tap2Label,
       scanMode: this.scanMode,
       tracking: this.tracking,
+      trackingState: st,
+      calibrationRevision: this.calibrationRevision,
+      cameraCalibrated: this.cameraIntrinsics.calibrated,
+      markerCalibrated: this.markerCalibration.calibrated,
+      fusionQuality: qual,
       hasImu: this.hasImu,
       sensorSource: this.sensorSource,
       grip: this.grip,
@@ -3457,6 +3756,7 @@ export class HostPhoneTracker {
   }
 
   dispose(): void {
+    this.recordingEnabled = false;
     this.stopTracking();
     this.poseWorker?.dispose();
     this.bc?.close();

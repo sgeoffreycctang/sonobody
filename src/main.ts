@@ -2,20 +2,68 @@ import './style.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { loadAnatomy, setPodCutSide, type Structure } from './anatomy';
-import { buildTissueTable, tissueFor, type StructureMeta } from './tissues';
+import { tissueFor, type StructureMeta } from './tissues';
+import {
+  buildImmutableTissueTable,
+  type ImmutableTissueTable,
+} from './anatomy/tissueProperties';
+import {
+  computeVariantDisplacementM,
+  listAnatomicalVariants,
+  type AnatomicalVariantId,
+} from './anatomy/anatomicalVariants';
 import { LabelMap, type PlaneFrame } from './labelmap';
 import { USSim, PROBES, LABEL_W, LABEL_H, NL, NS, type ProbeSpec } from './usSim';
-import { USDisplay, MODES } from './display';
+import { USDisplay, MODES, type DebugModeName } from './display';
 import { PRESETS, ProbePose, buildProbe, placeProbe, smoothSkinNormal, type Preset } from './probe';
 import { isControllerMode, bootControllerUI, HostPhoneTracker } from './phoneProbe';
 import {
   REGION_DEFS,
+  REGION_VALIDATION_DISCLOSURES,
   WHOLE_BODY_CAM,
   resolvePositioning,
   type BodyLaterality,
   type BodyRegionId,
   type RegionLayerDef,
 } from './regions';
+import { SCHEMA_VERSION, type ContactMetrics, type QualityTier, type SimulationFrame, type VisualStyle } from './core/contracts';
+import { SimulationClock } from './core/simulationClock';
+import { SimulationStateStore } from './core/simulationState';
+import { probeCapabilities } from './core/capabilities';
+import { RuntimeProfiler } from './core/profiler';
+import { AnatomicalRenderer } from './rendering/anatomicalRenderer';
+import { UltrasoundRenderer } from './rendering/ultrasoundRenderer';
+import {
+  classifySliceStructures,
+  extractStructureContours,
+  hitTestSliceStructure,
+  renderOverlayContours,
+  type ClassifiedSliceStructure,
+  type ContourRenderMode,
+} from './rendering/overlayRenderer';
+import { ExamModeController, type ExamEvaluationReport } from './rendering/labelRenderer';
+import {
+  FiniteFootprintContactSolver,
+  createMeshSkinSampler,
+  type SkinSurfaceSampler,
+} from './biomechanics/contactSolver';
+import {
+  DeformationField,
+  buildBiomechanicsFeaturesFromStructures,
+  type RigidBoneCollider,
+  type CompliantVesselFeature,
+} from './biomechanics/deformationField';
+import {
+  DEFAULT_PHYSIOLOGICAL_TOGGLES,
+  computePhysiologicalMotion,
+  type PhysiologicalMotionToggles,
+} from './biomechanics/physiologicalMotion';
+import {
+  evaluateMultiPresetTrajectory,
+  evaluatePresetSweep,
+  getBrachialPlexusTrajectory,
+} from './education/guidedSweeps';
+import { planeToBeam, pxToPlaneCss } from './ultrasound/scanConversion';
 
 type ProbeKind = 'convex' | 'linear' | 'hockey';
 
@@ -38,6 +86,9 @@ declare global {
     __SP_MANIFEST?: Manifest;
     __SP_STATE?: any;
     __SP_APP?: any;
+    __SP_FRAMES?: number;
+    __SP_T_FRAME?: number;
+    __SP_T_SIM?: number;
   }
 }
 
@@ -48,8 +99,12 @@ interface LoadedPod {
   root: THREE.Group;
   structures: Structure[];
   skin: THREE.Mesh | null;
+  tissueTable: ImmutableTissueTable;
   tissueTex: Float32Array;
   mirroredX: boolean;
+  basePositions: Map<string, Float32Array>;
+  rigidBones: RigidBoneCollider[];
+  vessels: CompliantVesselFeature[];
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -391,19 +446,79 @@ let draggingProbe = false, hoveringProbe = false, userMovedProbe = false;
 let sweepPlaying = false, sweepT = 1, lastTick = performance.now(), lastLungAnimMs = performance.now();
 let phoneTracker: HostPhoneTracker | null = null;
 let frozen = false;
-const ui = { depthCm: 3.4, gain: -6, kind: 'hockey' as ProbeKind };
+const ui = { depthCm: 3.4, gain: -6, kind: 'hockey' as ProbeKind, focusCm: 2.2 };
 const needleState = { on: false, adv: 95, injMl: 0 };
 let infoBuf = new Uint8Array(LABEL_W * LABEL_H * 4);
+const centralIdsBuf = new Uint16Array(LABEL_W * LABEL_H);
 let hasLabelBuf = false;
 let structIdxMap = new Map<string, number>();
 const seenBone = new Uint8Array(LABEL_W);
 const seenBoneCol = new Uint8Array(LABEL_W);
 const seenLung = new Uint8Array(LABEL_W);
 const labelWidthCache = new Map<string, number>();
+
+// SonoBody v4.0 Core State, Profiler, Biomechanics, Overlays & Sweeps
+const stateStore = new SimulationStateStore();
+const simClock = new SimulationClock();
+let qualityTier: QualityTier = 'high';
+let visualStyle: VisualStyle = 'atlas';
+let activeVariantId: AnatomicalVariantId = 'canonical';
+let bpContinuousSweep = false;
+let showContours = false;
+let contourMode: ContourRenderMode = 'outline';
+let contourOpacity = 0.55;
+let cleanImage = false;
+let extraIndentMm = 0;
+let tgcBandsDb: [number, number, number] = [0, 0, 0];
+let sriStrength = 1.0;
+let randomSeed = 1337;
+let elecNoiseEnabled = true;
+let physSlowMo = false;
+const physToggles: PhysiologicalMotionToggles = { ...DEFAULT_PHYSIOLOGICAL_TOGGLES };
+
+const profiler = new RuntimeProfiler({
+  initialTier: 'high',
+  autoAdapt: false,
+  onContextLost: () => {
+    dirty3D = false;
+    dirtySim = false;
+    dirtyUS = false;
+  },
+  onContextRestored: () => {
+    markShadowDirty();
+    dirtySim = true;
+    dirtyUS = true;
+  },
+});
+const anatomicalRenderer = new AnatomicalRenderer('atlas');
+let ultrasoundRenderer: UltrasoundRenderer | null = null;
+const contactSolver = new FiniteFootprintContactSolver();
+let activeSkinSampler: SkinSurfaceSampler | null = null;
+const deformField = new DeformationField();
+const examController = new ExamModeController();
+let lastExamReport: ExamEvaluationReport | null = null;
+let lastContactMetrics: ContactMetrics = {
+  state: 'FULL_CONTACT',
+  contactAreaFrac: 1,
+  couplingQuality: 1,
+  indentationM: 0,
+  heelToeAngleDeg: 0,
+  tangentialSlideM: 0,
+  leftContactFrac: 1,
+  rightContactFrac: 1,
+};
+let lastOfflineStatus: { verified: boolean; missing: string[]; version: string } = {
+  verified: false,
+  missing: ['unverified'],
+  version: '4.0.0',
+};
+let classifiedStructures: ClassifiedSliceStructure[] = [];
+let lastAppliedDeformRev = -1;
+const bpTraj = getBrachialPlexusTrajectory();
 function rebuildStructIdxMap() {
   structIdxMap = new Map(structs.map((s, i) => [s.id, i + 1]));
 }
-type Lab = { text: string; ax: number; ay: number; color: string; pri: number };
+type Lab = { text: string; ax: number; ay: number; color: string; pri: number; visibilityClass?: string };
 let labels: Lab[] = [];
 const prevLabelState = new Map<string, { ax: number; ay: number; dirIdx: number; dist: number }>();
 
@@ -498,6 +613,31 @@ function updateShellAppearance() {
   }
 }
 
+function featuresForWorldSide(
+  pod: LoadedPod,
+  side: BodyLaterality,
+): { rigidBones: RigidBoneCollider[]; vessels: CompliantVesselFeature[] } {
+  const s = side === 'left' ? -1 : 1;
+  const toW = (c: readonly [number, number, number]): [number, number, number] => {
+    const v = podLocalToWorld(new THREE.Vector3(c[0], c[1], c[2]), pod.region, side);
+    return [v.x, v.y, v.z];
+  };
+  const rigidBones: RigidBoneCollider[] = pod.rigidBones.map((b) => ({
+    ...b,
+    centerM: toW(b.centerM),
+  }));
+  const vessels: CompliantVesselFeature[] = pod.vessels.map((v) => ({
+    ...v,
+    centerM: toW(v.centerM),
+    axisDir: v.axisDir ? [s * v.axisDir[0], v.axisDir[1], v.axisDir[2]] : undefined,
+  }));
+  return { rigidBones, vessels };
+}
+
+function syncSkinSamplerFromActiveSkin() {
+  activeSkinSampler = skin ? createMeshSkinSampler(skin) : null;
+}
+
 async function ensurePodLoaded(regionId: BodyRegionId): Promise<LoadedPod> {
   const cached = pods.get(regionId);
   if (cached) return cached;
@@ -521,7 +661,15 @@ async function ensurePodLoaded(regionId: BodyRegionId): Promise<LoadedPod> {
     for (const s of loaded.structures) {
       if (s.meta.id === 'skin') podSkin = s.mesh;
     }
-    const tissueTex = buildTissueTable(manifest.structures);
+    const tissueTable = buildImmutableTissueTable(manifest.structures);
+    const tissueTex = tissueTable.data;
+    const basePositions = new Map<string, Float32Array>();
+    for (const s of loaded.structures) {
+      const pos = s.mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
+      if (pos) basePositions.set(s.meta.id, new Float32Array(pos.array as Float32Array));
+    }
+    const { rigidBones, vessels } = buildBiomechanicsFeaturesFromStructures(manifest.structures);
+
     const pod: LoadedPod = {
       region: regionId,
       structs: manifest.structures,
@@ -529,8 +677,12 @@ async function ensurePodLoaded(regionId: BodyRegionId): Promise<LoadedPod> {
       root: loaded.root,
       structures: loaded.structures,
       skin: podSkin,
+      tissueTable,
       tissueTex,
       mirroredX: false,
+      basePositions,
+      rigidBones,
+      vessels,
     };
     pods.set(regionId, pod);
     podPromises.delete(regionId);
@@ -550,6 +702,10 @@ async function boot() {
   const qPresetId = qp.get('preset');
   const qRegion = qp.get('region');
   const qSide = qp.get('side');
+  const qTier = qp.get('tier');
+  const qCompound = qp.get('compound');
+  const qSeed = qp.get('seed');
+  const qStatic = qp.get('static');
   if (qSide === 'left' || qSide === 'right') activeSide = qSide;
 
   let initPreset = PRESETS.find((x) => x.id === qPresetId) ?? PRESETS[0];
@@ -562,6 +718,7 @@ async function boot() {
   activeRegion = initPreset.region;
 
   initRenderer();
+  profiler.attachWebGL2(renderer.getContext() as WebGL2RenderingContext, canvas);
   loadMsg('Loading whole-body anatomy shell & pod…');
   const [pod] = await Promise.all([ensurePodLoaded(activeRegion), loadBodyShell()]);
   syncPodLaterality(pod, activeSide);
@@ -571,12 +728,15 @@ async function boot() {
   landmarks = pod.landmarks;
   anatomy = { root: pod.root, structures: pod.structures };
   skin = pod.skin;
+  syncSkinSamplerFromActiveSkin();
   const [ox, oy, oz] = REGION_DEFS[activeRegion].podWorldOffset;
   pose.setPodCenter(new THREE.Vector3((activeSide === 'left' ? -1 : 1) * ox, oy, oz));
   pose.setSideSign(activeSide);
 
   LAYERS = REGION_DEFS[activeRegion].layerDefs.map((d) => ({ ...d }));
   DISSECT_HIDE = REGION_DEFS[activeRegion].dissectHide;
+  anatomicalRenderer.bindStructures(pod.structures);
+  anatomicalRenderer.setCutOn(cutOn);
   applySkinDisplay();
   setPodCutSide(anatomy.structures, cutOn);
 
@@ -588,10 +748,27 @@ async function boot() {
   boneLabel.syncTransforms();
   sim = new USSim(pod.tissueTex, label, boneLabel);
   display = new USDisplay(sim);
+  ultrasoundRenderer = new UltrasoundRenderer(sim, display);
 
   buildUI();
   initProbeDrag();
   initSplitDrag();
+
+  const validTiers: QualityTier[] = ['compat', 'standard', 'high', 'research'];
+  if (qTier && validTiers.includes(qTier as QualityTier)) {
+    applyQualityTier(qTier as QualityTier);
+  } else {
+    applyQualityTier('high');
+  }
+  if (qCompound === 'off' || qCompound === 'medium' || qCompound === 'high') {
+    sim.compoundMode = qCompound;
+    const cSel = document.getElementById('compoundSel') as HTMLSelectElement | null;
+    if (cSel) cSel.value = qCompound;
+  }
+  if (qStatic === '1' || qSeed !== null) {
+    const parsedSeed = qSeed !== null && Number.isFinite(Number(qSeed)) ? Number(qSeed) : 1337;
+    applyDeterministicSeed(parsedSeed);
+  }
 
   const phoneBtn = $('phoneBtn');
   if (skin) {
@@ -646,6 +823,8 @@ async function boot() {
 
   applyLayers();
   await applyPreset(initPreset);
+  updateEducationDisclosure();
+  populateVariantSelector(activeRegion);
   if (startWholeBody) {
     enterWholeBodyOverview();
   }
@@ -690,9 +869,9 @@ async function boot() {
       document.querySelectorAll('#modes button').forEach((b, i) => b.classList.toggle('on', i === m));
       if (frame) {
         if (planeMesh.visible) display.renderPlane(renderer, rtPlane);
-        if (showLabels) {
+        if (shouldReadLabels()) {
           computeLabels(false);
-          if (window.__SP_STATE) window.__SP_STATE.labels = labels;
+          publishSimulationSnapshot();
         }
         dirtyUS = true; dirty3D = true;
       } else {
@@ -708,15 +887,118 @@ async function boot() {
       syncNeedle(); dirtySim = true; dirtyUS = true; dirty3D = true;
     },
     pose, sim, display, presets: PRESETS, phoneTracker,
+    store: stateStore, clock: simClock, profiler,
+    anatomicalRenderer, contactSolver, deformField, examController,
+    get ultrasoundRenderer() { return ultrasoundRenderer; },
+    setQualityTier: (t: QualityTier) => applyQualityTier(t),
+    getQualityTier: () => qualityTier,
+    setVisualStyle: (s: VisualStyle) => applyVisualStyleMode(s),
+    getVisualStyle: () => visualStyle,
+    setIndentationMm: (mm: number) => applyIndentationMm(mm),
+    getIndentationMm: () => extraIndentMm,
+    setPhysiology: (opts: { paused?: boolean; slowMo?: boolean; reset?: boolean; respiration?: boolean; cardiac?: boolean; vein?: boolean }) => {
+      if (opts.respiration !== undefined) {
+        physToggles.respirationEnabled = opts.respiration;
+        const el = document.getElementById('physResp') as HTMLInputElement | null;
+        if (el) el.checked = opts.respiration;
+      }
+      if (opts.cardiac !== undefined) {
+        physToggles.cardiacPulseEnabled = opts.cardiac;
+        const el = document.getElementById('physCardiac') as HTMLInputElement | null;
+        if (el) el.checked = opts.cardiac;
+      }
+      if (opts.vein !== undefined) {
+        physToggles.veinCompressionEnabled = opts.vein;
+        const el = document.getElementById('physVein') as HTMLInputElement | null;
+        if (el) el.checked = opts.vein;
+      }
+      if (opts.reset) simClock.resetPhase();
+      if (opts.slowMo !== undefined) {
+        physSlowMo = opts.slowMo;
+        simClock.setTimeScale(physSlowMo ? 0.25 : 1.0);
+        document.getElementById('physSlowBtn')?.classList.toggle('on', physSlowMo);
+      }
+      if (opts.paused !== undefined) {
+        simClock.setPaused(opts.paused);
+        const btn = document.getElementById('physPauseBtn');
+        if (btn) btn.textContent = simClock.isPaused() ? '▶ Resume Motion' : '⏸ Pause Motion';
+      }
+      dirtySim = true; dirtyUS = true;
+    },
+    setExamMode: (on: boolean, reveal = false) => setExamModeActive(on, reveal),
+    getLastExamReport: () => lastExamReport,
+    setCleanImage: (on: boolean) => applyCleanImage(on),
+    setContours: (on: boolean, mode?: ContourRenderMode, opacity?: number) => {
+      showContours = on;
+      if (mode) contourMode = mode;
+      if (opacity !== undefined) contourOpacity = Math.max(0, Math.min(1, opacity));
+      const chk = document.getElementById('contourToggle') as HTMLInputElement | null;
+      if (chk) chk.checked = on;
+      if (frame && shouldReadLabels()) computeLabels(true);
+      dirtyUS = true;
+      publishSimulationSnapshot();
+    },
+    setThreeBandTgc: (nearDb: number, midDb: number, farDb: number) => {
+      tgcBandsDb = [nearDb, midDb, farDb];
+      sim.setThreeBandTgc(nearDb, midDb, farDb);
+      dirtySim = true; dirtyUS = true;
+    },
+    setSriStrength: (s: number) => {
+      sriStrength = Math.max(0, Math.min(1, s));
+      sim.setSriStrength(sriStrength);
+      dirtySim = true; dirtyUS = true;
+    },
+    setVariant: (id: AnatomicalVariantId) => applyActiveVariant(id),
+    setDeterministicSeed: (seed: number | null) => applyDeterministicSeed(seed),
+    setBpContinuousSweep: (on: boolean) => setBpTrajectoryEnabled(on),
+    applySweep: (t: number) => { sweepT = t; applySweep(t); },
+    getCapabilities: () => probeCapabilities(canvas),
+    getProfilerSummary: () => profiler.snapshot(),
+    getOfflineStatus: () => ({ ...lastOfflineStatus }),
+    getPodTissueIntegrity: (r?: BodyRegionId) => {
+      const target = r ? pods.get(r) : pods.get(activeRegion);
+      if (!target) return null;
+      return {
+        region: target.region,
+        hash: target.tissueTable.hash,
+        intact: target.tissueTable.verifyIntegrity(),
+        simWorkingHash: sim.getTissueTableHash(),
+        floatLen: target.tissueTable.data.length,
+        sourceC5Sample: target.structs.findIndex((s) => s.id === 'bp_c5'),
+      };
+    },
+    simulateDelayedRegionLoad: async (staleRegionId: BodyRegionId, delayMs = 150) => {
+      const staleGen = stateStore.beginAsyncLoad();
+      const stalePod = await ensurePodLoaded(staleRegionId);
+      await new Promise((res) => setTimeout(res, Math.max(20, delayMs)));
+      const dropped = !stateStore.isLoadCurrent(staleGen);
+      if (!dropped) {
+        await activateRegion(staleRegionId);
+      }
+      return {
+        dropped,
+        staleGen,
+        staleRegion: stalePod.region,
+        currentActiveGen: stateStore.getActiveLoadGeneration(),
+        activeRegion,
+        activeSimHash: sim.getTissueTableHash(),
+      };
+    },
     debug: {
-      setMode: (mode: 'off' | 'impedance' | 'atten' | 'reflectivity' | 'label' | 'fibre' | 'lamella') => {
-        const map = { off: 0, impedance: 1, atten: 2, reflectivity: 3, label: 4, fibre: 5, lamella: 6 } as const;
-        display.debugMode = map[mode] ?? 0;
+      setMode: (mode: DebugModeName) => {
+        display.setDebugMode(mode);
+        const sel = document.getElementById('debugModeSel') as HTMLSelectElement | null;
+        if (sel) sel.value = mode;
         dirtyUS = true;
       },
-      getMode: () => (['off', 'impedance', 'atten', 'reflectivity', 'label', 'fibre', 'lamella'] as const)[display.debugMode],
+      getMode: () => {
+        const names: DebugModeName[] = ['off', 'impedance', 'atten', 'reflectivity', 'label', 'fibre', 'lamella', 'normals', 'scatter', 'envelope'];
+        return names[display.debugMode] ?? 'off';
+      },
       setCompound: (mode: 'high' | 'medium' | 'off') => {
         sim.compoundMode = mode;
+        const sel = document.getElementById('compoundSel') as HTMLSelectElement | null;
+        if (sel) sel.value = mode;
         dirtySim = true;
       },
       getCompound: () => sim.compoundMode,
@@ -730,34 +1012,335 @@ async function boot() {
   requestAnimationFrame(loop);
 }
 
-function initOfflineSupport() {
-  const badge = $('offlineBadge');
+function shouldReadLabels(): boolean {
+  return !cleanImage && (showLabels || showContours || examController.isActive() || display.mode === MODES.OVERLAY);
+}
+
+function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; version: string }) {
+  lastOfflineStatus = status;
+  const badge = document.getElementById('offlineBadge');
+  if (!badge) return;
   if (window.__SB_BUNDLE) {
     badge.textContent = '📦 Offline Bundle';
     badge.classList.add('ok');
-    badge.title = 'Self-contained offline HTML with Whole-Body shell, Neck/BP & Hip pods embedded.';
+    badge.title = 'Self-contained offline HTML with all 6 anatomical pods embedded.';
+    return;
+  }
+  if (status.verified && status.missing.length === 0) {
+    badge.textContent = '✓ Offline Verified';
+    badge.classList.add('ok');
+    badge.title = `Service Worker verified all core assets in Cache Storage (${status.version}).`;
+  } else {
+    badge.textContent = '⚠ Cache Incomplete';
+    badge.classList.remove('ok');
+    badge.title = status.missing.length
+      ? `Missing offline assets: ${status.missing.slice(0, 4).join(', ')}`
+      : 'Verifying Service Worker cache completeness…';
+  }
+}
+
+function initOfflineSupport() {
+  const badge = $('offlineBadge');
+  if (window.__SB_BUNDLE) {
+    updateOfflineBadgeUI({ verified: true, missing: [], version: '4.0.0-standalone' });
     return;
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      const data = ev.data;
+      if (data && data.type === 'SONOBODY_OFFLINE_STATUS') {
+        updateOfflineBadgeUI({
+          verified: !!data.verified,
+          missing: Array.isArray(data.missing) ? data.missing : [],
+          version: String(data.version ?? '4.0.0'),
+        });
+        if (window.__SP_STATE) window.__SP_STATE.offlineStatus = lastOfflineStatus;
+      }
+    });
     navigator.serviceWorker.register('./sw.js').then((reg) => {
       void reg.update();
-      const markReady = () => {
-        badge.textContent = '✓ Offline Ready';
-        badge.classList.add('ok');
-        badge.title = 'Service Worker cached whole-body models for offline scanning.';
+      const askStatus = () => {
+        const target = navigator.serviceWorker.controller || reg.active;
+        if (target) target.postMessage({ type: 'SONOBODY_CHECK_OFFLINE' });
+      };
+      const watchWorker = (worker: ServiceWorker | null) => {
+        if (!worker) return;
+        if (worker.state === 'activated') {
+          askStatus();
+          return;
+        }
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'activated') askStatus();
+        });
       };
       if (navigator.serviceWorker.controller || reg.active) {
-        markReady();
+        askStatus();
       } else {
-        reg.addEventListener('updatefound', () => {
-          const nw = reg.installing;
-          nw?.addEventListener('statechange', () => {
-            if (nw.state === 'activated') markReady();
-          });
-        });
+        badge.textContent = '⏳ Caching…';
+        badge.classList.remove('ok');
+        watchWorker(reg.installing || reg.waiting);
+        reg.addEventListener('updatefound', () => watchWorker(reg.installing));
       }
-    }).catch(() => {});
+      void navigator.serviceWorker.ready.then(() => askStatus());
+    }).catch(() => {
+      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '4.0.0' });
+    });
   }
+}
+
+function updateEducationDisclosure() {
+  const disc = REGION_VALIDATION_DISCLOSURES[activeRegion];
+  const valEl = document.getElementById('modelValStatus');
+  const txtEl = document.getElementById('eduNoticeText');
+  const provEl = document.getElementById('modelProvenanceSummary');
+  if (valEl) valEl.textContent = disc.validationStatusLabel;
+  if (txtEl) txtEl.textContent = `${disc.educationNotice} Phone poses control slice sampling only.`;
+  if (provEl) provEl.textContent = `${disc.provenanceSummary} · Status: ${disc.validationStatusLabel}`;
+}
+
+function applyQualityTier(tier: QualityTier) {
+  qualityTier = tier;
+  const qpPreset = profiler.setQualityTier(tier);
+  sim.elevSlices = qpPreset.elevSlices;
+  sim.compoundMode = qpPreset.compoundMode;
+  document.querySelectorAll('#qualityTier button').forEach((b) => {
+    b.classList.toggle('on', (b as HTMLElement).dataset.v === tier);
+  });
+  const cSel = document.getElementById('compoundSel') as HTMLSelectElement | null;
+  if (cSel) cSel.value = qpPreset.compoundMode;
+  dirtySim = true; dirtyUS = true;
+}
+
+function applyVisualStyleMode(style: VisualStyle) {
+  visualStyle = style;
+  anatomicalRenderer.setStyle(style);
+  applyLayers();
+  document.querySelectorAll('#visualStyle button').forEach((b) => {
+    b.classList.toggle('on', (b as HTMLElement).dataset.v === style);
+  });
+  dirty3D = true;
+}
+
+function applyVariantToPod(pod: LoadedPod, variantId: AnatomicalVariantId) {
+  let changed = false;
+  for (const s of pod.structures) {
+    const baseArr = pod.basePositions.get(s.meta.id);
+    if (!baseArr) continue;
+    const posAttr = s.mesh.geometry.attributes.position as THREE.BufferAttribute;
+    const dst = posAttr.array as Float32Array;
+    if (variantId === 'canonical') {
+      dst.set(baseArr);
+      changed = true;
+    } else {
+      for (let i = 0; i < baseArr.length; i += 3) {
+        const d = computeVariantDisplacementM(variantId, pod.region, s.meta.id, [baseArr[i], baseArr[i + 1], baseArr[i + 2]]);
+        dst[i] = baseArr[i] + d[0];
+        dst[i + 1] = baseArr[i + 1] + d[1];
+        dst[i + 2] = baseArr[i + 2] + d[2];
+      }
+      changed = true;
+    }
+    posAttr.needsUpdate = true;
+    s.mesh.geometry.computeBoundingSphere();
+    s.mesh.geometry.computeBoundingBox();
+  }
+  if (changed) {
+    label?.syncTransforms();
+    boneLabel?.syncTransforms();
+    markShadowDirty();
+  }
+}
+
+function applyActiveVariant(variantId: AnatomicalVariantId) {
+  activeVariantId = variantId;
+  const pod = pods.get(activeRegion);
+  if (pod) {
+    applyVariantToPod(pod, variantId);
+    stateStore.bumpAnatomyRevision();
+  }
+  const sel = document.getElementById('variantSel') as HTMLSelectElement | null;
+  if (sel) sel.value = variantId;
+  dirtySim = true; dirtyUS = true; dirty3D = true;
+}
+
+function applyIndentationMm(mm: number) {
+  extraIndentMm = THREE.MathUtils.clamp(mm, -8, 15);
+  const el = document.getElementById('indentMm') as HTMLInputElement | null;
+  const out = document.getElementById('indentMmOut');
+  if (el) el.value = String(Math.round(extraIndentMm * 10) / 10);
+  if (out) out.textContent = `${extraIndentMm.toFixed(1)}mm`;
+  if (extraIndentMm < 0) {
+    pose.press = extraIndentMm;
+  } else {
+    pose.press = preset.press;
+  }
+  pose.apply();
+  dirtySim = true; dirtyUS = true; dirty3D = true;
+}
+
+function applyCleanImage(on: boolean) {
+  cleanImage = on;
+  const chk = document.getElementById('cleanImgToggle') as HTMLInputElement | null;
+  if (chk) chk.checked = on;
+  if (on) {
+    labels = [];
+  } else if (frame && shouldReadLabels()) {
+    computeLabels(true);
+  }
+  dirtyUS = true;
+  publishSimulationSnapshot();
+}
+
+function setExamModeActive(on: boolean, reveal = false) {
+  if (on) {
+    if (!examController.isActive() || !reveal) {
+      examController.startExam(preset.requiredTargets ?? preset.labels, preset.conditionalTargets ?? []);
+    }
+    if (reveal) {
+      if (frame && !hasLabelBuf) computeLabels(true);
+      lastExamReport = examController.submitAndReveal(classifiedStructures);
+      if (frame && shouldReadLabels()) computeLabels(true);
+    } else {
+      lastExamReport = null;
+      if (frame && shouldReadLabels()) computeLabels(true);
+      labels = [];
+    }
+  } else {
+    examController.stopExam();
+    lastExamReport = null;
+    if (frame && shouldReadLabels()) computeLabels(true);
+    else labels = [];
+  }
+  const panel = document.getElementById('examPanel');
+  const btn = document.getElementById('examModeBtn');
+  if (panel) panel.hidden = !on;
+  if (btn) btn.classList.toggle('on', on);
+  if (examController.areLabelsAndCaptionsHidden()) {
+    $('caption').textContent = 'Exam Mode active — click structures on the B-mode slice before revealing answers.';
+  } else {
+    $('caption').textContent = preset.caption;
+  }
+  updateExamPanelUI();
+  dirtyUS = true;
+  publishSimulationSnapshot();
+}
+
+function updateExamPanelUI() {
+  const scoreEl = document.getElementById('examScoreOut');
+  const promptEl = document.getElementById('examPromptText');
+  if (!scoreEl || !promptEl) return;
+  if (!examController.isActive()) return;
+  const sel = examController.getSelectedIds();
+  if (lastExamReport) {
+    scoreEl.textContent = `${lastExamReport.scorePct.toFixed(0)}% (${lastExamReport.hitsRequiredCount}/${lastExamReport.requiredCount})`;
+    promptEl.textContent = lastExamReport.missedRequiredIds.length
+      ? `Revealed! Missed required: ${lastExamReport.missedRequiredIds.join(', ')}`
+      : `All ${lastExamReport.requiredCount} required structures identified!`;
+  } else {
+    const reqs = preset.requiredTargets ?? [];
+    scoreEl.textContent = `${sel.length} picked`;
+    promptEl.textContent = `Identify ${reqs.length} key targets: click directly on structures inside the ultrasound image.`;
+  }
+}
+
+function applyDeterministicSeed(seed: number | null) {
+  if (seed === null) {
+    elecNoiseEnabled = true;
+    display?.setElecNoise(true);
+    const chk = document.getElementById('deterministicSeedChk') as HTMLInputElement | null;
+    if (chk) chk.checked = false;
+  } else {
+    randomSeed = Math.floor(seed);
+    simClock.setPaused(true);
+    simClock.resetPhase();
+    elecNoiseEnabled = false;
+    sim.setRandomSeed(randomSeed);
+    display?.setSeed(randomSeed);
+    display?.setElecNoise(false);
+    const chk = document.getElementById('deterministicSeedChk') as HTMLInputElement | null;
+    if (chk) chk.checked = true;
+  }
+  dirtySim = true; dirtyUS = true;
+}
+
+function setBpTrajectoryEnabled(on: boolean) {
+  bpContinuousSweep = on && activeRegion === 'neck_bp';
+  const btn = document.getElementById('bpSweepToggle');
+  if (btn) btn.classList.toggle('on', bpContinuousSweep);
+  if (bpContinuousSweep) {
+    sweepPlaying = false;
+    updateSweepBtn();
+    sweepT = 0;
+    applySweep(0);
+  } else {
+    applySweep(sweepT);
+  }
+}
+
+function publishSimulationSnapshot(): SimulationFrame | null {
+  const pod = pods.get(activeRegion);
+  if (!pod || !frame || !sim) return null;
+  const profile = sim.getTransducerProfile();
+  const revs = stateStore.getRevisions();
+  const qMat = new THREE.Matrix4().makeBasis(frame.lat, frame.depth.clone().negate(), frame.elev);
+  const q = new THREE.Quaternion().setFromRotationMatrix(qMat);
+  const trState = phoneTracker?.getTrackingState() ?? 'UNINITIALISED';
+  const phase = simClock.snapshotPhase();
+  const snap = stateStore.publish({
+    timestampMs: simClock.nowMs(),
+    regionId: activeRegion,
+    side: activeSide,
+    presetId: preset.id,
+    anatomyRevision: revs.anatomyRevision,
+    tissueTableRevision: revs.tissueTableRevision,
+    tissueTableHash: sim.getTissueTableHash(),
+    calibrationRevision: revs.calibrationRevision,
+    deformationRevision: revs.deformationRevision,
+    pose: {
+      timestampMs: simClock.nowMs(),
+      frame: 'WHOLE_BODY',
+      positionM: [frame.origin.x, frame.origin.y, frame.origin.z],
+      orientation: [q.x, q.y, q.z, q.w],
+      contactPointM: [lastContactMetrics.indentationM >= 0 ? frame.origin.x : frame.origin.x, frame.origin.y, frame.origin.z],
+      beamDirection: [frame.depth.x, frame.depth.y, frame.depth.z],
+      lateralDirection: [frame.lat.x, frame.lat.y, frame.lat.z],
+      elevationDirection: [frame.elev.x, frame.elev.y, frame.elev.z],
+      contactDisplacementM: lastContactMetrics.indentationM,
+      trackingConfidence: trState === 'TRACKED' ? 1 : (trState === 'DEGRADED' || trState === 'PREDICTED' ? 0.6 : 1),
+    },
+    contact: lastContactMetrics,
+    trackingState: trState,
+    transducerProfile: profile,
+    physiologicalPhase: phase,
+    visualStyle,
+    qualityTier,
+    randomSeed,
+  });
+
+  window.__SP_STATE = {
+    schemaVersion: SCHEMA_VERSION,
+    frameId: snap.frameId,
+    anatomyRevision: snap.anatomyRevision,
+    tissueTableRevision: snap.tissueTableRevision,
+    tissueTableHash: snap.tissueTableHash,
+    calibrationRevision: snap.calibrationRevision,
+    deformationRevision: snap.deformationRevision,
+    region: activeRegion,
+    side: activeSide,
+    wholeBody: wholeBodyOverview,
+    presetId: preset.id,
+    qualityTier,
+    visualStyle,
+    randomSeed,
+    contact: lastContactMetrics,
+    trackingState: trState,
+    frame: { o: frame.origin.toArray(), l: frame.lat.toArray(), d: frame.depth.toArray(), e: frame.elev.toArray() },
+    labels,
+    classifiedStructures,
+    profilerSummary: profiler.snapshot(),
+    offlineStatus: lastOfflineStatus,
+  };
+  return snap;
 }
 
 /* -------------------------------------------------------------------- UI */
@@ -937,6 +1520,27 @@ function rebuildLayerControls() {
   syncLayerAllBtns();
 }
 
+function populateVariantSelector(regionId: BodyRegionId) {
+  const sel = document.getElementById('variantSel') as HTMLSelectElement | null;
+  if (sel) {
+    const list = listAnatomicalVariants(regionId);
+    sel.innerHTML = '';
+    for (const v of list) {
+      const opt = document.createElement('option');
+      opt.value = v.id;
+      opt.textContent = `${v.label} (${Math.round(v.prevalenceFrac * 100)}%)`;
+      opt.title = v.clinicalSignificance;
+      sel.appendChild(opt);
+    }
+    sel.value = activeVariantId;
+  }
+  const bpBtn = document.getElementById('bpSweepToggle') as HTMLButtonElement | null;
+  if (bpBtn) {
+    bpBtn.hidden = regionId !== 'neck_bp' || wholeBodyOverview;
+    bpBtn.classList.toggle('on', bpContinuousSweep && regionId === 'neck_bp');
+  }
+}
+
 function updatePosBanner(p: Preset) {
   const banner = $('posBanner');
   const titleEl = $('posTitle');
@@ -959,21 +1563,28 @@ function updatePosBanner(p: Preset) {
   titleEl.textContent = `${p.short} (${sideWord}): ${p.positioning.postureTitle}`;
   tagEl.textContent = p.positioning.nonNeutral ? 'Position First' : 'Neutral Ready';
   bodyEl.textContent = res.postureSteps;
-  calEl.textContent = `6-DoF ToF Cal: Tap 1 ${res.tap1Label} → Tap 2 ${res.tap2Label}`;
+  calEl.textContent = `6-DoF VIO / Marker Cal: Tap 1 ${res.tap1Label} → Tap 2 ${res.tap2Label}`;
 }
 
 async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): Promise<void> {
+  const genId = stateStore.beginAsyncLoad();
   const wasOverview = wholeBodyOverview;
   wholeBodyOverview = false;
   updateRegionTabsUI();
 
   if (regionId === activeRegion && pods.has(regionId)) {
     const pod = pods.get(regionId)!;
+    if (!pod.tissueTable.verifyIntegrity()) {
+      console.error('[R01] Source tissue table integrity check failed on cached region:', regionId);
+    }
     syncPodLaterality(pod, activeSide);
     if (wasOverview) setPodCutSide(pod.structures, cutOn);
     for (const [rid, p] of pods) p.root.visible = rid === regionId;
     updateShellAppearance();
+    updateEducationDisclosure();
+    populateVariantSelector(regionId);
     markShadowDirty();
+    $('loading').style.display = 'none';
     if (wasOverview || presetToApply) {
       await applyPreset(presetToApply ?? PRESETS.find((x) => x.region === regionId)!);
     }
@@ -987,7 +1598,21 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
   }
   try {
     const pod = await ensurePodLoaded(regionId);
+    if (!stateStore.isLoadCurrent(genId)) {
+      return;
+    }
+    if (!pod.tissueTable.verifyIntegrity()) {
+      console.error('[R01] Source tissue table integrity check failed on region:', regionId);
+    }
+
     activeRegion = regionId;
+    activeVariantId = 'canonical';
+    applyVariantToPod(pod, 'canonical');
+    bpContinuousSweep = false;
+    extraIndentMm = 0;
+    lastAppliedDeformRev = -1;
+    contactSolver.reset();
+
     syncPodLaterality(pod, activeSide);
     for (const [rid, p] of pods) p.root.visible = rid === regionId;
     updateShellAppearance();
@@ -995,9 +1620,11 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
     structs = pod.structs;
     rebuildStructIdxMap();
     hasLabelBuf = false;
+    classifiedStructures = [];
     landmarks = pod.landmarks;
     anatomy = { root: pod.root, structures: pod.structures };
     skin = pod.skin;
+    syncSkinSamplerFromActiveSkin();
     const [ox, oy, oz] = REGION_DEFS[regionId].podWorldOffset;
     pose.setPodCenter(new THREE.Vector3((activeSide === 'left' ? -1 : 1) * ox, oy, oz));
     pose.setSideSign(activeSide);
@@ -1005,23 +1632,31 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
     dissect = 0;
     LAYERS = REGION_DEFS[regionId].layerDefs.map((d) => ({ ...d }));
     DISSECT_HIDE = REGION_DEFS[regionId].dissectHide;
+    anatomicalRenderer.bindStructures(pod.structures);
+    anatomicalRenderer.setCutOn(cutOn);
     rebuildLayerControls();
     setPodCutSide(anatomy.structures, cutOn);
     applyLayers();
 
+    // Acoustic LabelMap visibility stays strictly independent of 3D anatomical layer toggles
     label.setEntries(labelEntriesForPod(pod));
     label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.category !== 'pleura');
     label.syncTransforms();
     boneLabel.setEntries(boneEntriesForPod(pod));
     boneLabel.syncTransforms();
     sim.updatePod(pod.tissueTex, label, boneLabel);
+    stateStore.bumpAnatomyRevision();
 
     updateRegionTabsUI();
+    updateEducationDisclosure();
+    populateVariantSelector(regionId);
     const targetPreset = presetToApply ?? PRESETS.find((x) => x.region === regionId)!;
     rebuildPresetChips();
     await applyPreset(targetPreset);
   } finally {
-    $('loading').style.display = 'none';
+    if (stateStore.isLoadCurrent(genId) || !needsFetch) {
+      $('loading').style.display = 'none';
+    }
   }
 }
 
@@ -1036,6 +1671,7 @@ function enterWholeBodyOverview() {
   updateShellAppearance();
   rebuildPresetChips();
   updatePosBanner(preset);
+  populateVariantSelector(activeRegion);
 
   const s = activeSide === 'left' ? -1 : 1;
   camera.position.set(WHOLE_BODY_CAM.pos[0] * s, WHOLE_BODY_CAM.pos[1], WHOLE_BODY_CAM.pos[2]);
@@ -1048,13 +1684,17 @@ function enterWholeBodyOverview() {
 async function setLaterality(side: BodyLaterality): Promise<void> {
   if (activeSide === side) return;
   activeSide = side;
+  lastAppliedDeformRev = -1;
+  contactSolver.reset();
   updateSideBtnUI();
   for (const p of pods.values()) syncPodLaterality(p, side);
   const [ox, oy, oz] = REGION_DEFS[activeRegion].podWorldOffset;
   pose.setPodCenter(new THREE.Vector3((side === 'left' ? -1 : 1) * ox, oy, oz));
   pose.setSideSign(side);
+  syncSkinSamplerFromActiveSkin();
   label.syncTransforms();
   boneLabel.syncTransforms();
+  stateStore.bumpAnatomyRevision();
   markShadowDirty();
 
   if (wholeBodyOverview) {
@@ -1111,13 +1751,19 @@ function buildUI() {
   rebuildPresetChips();
 
   seg($('viewMode'), [['orbit', '🔄 Orbit'], ['probe', '✋ Move Probe']], probeMode, (v) => setProbeMode(v as 'orbit' | 'probe'));
+  seg($('visualStyle'), [['atlas', 'Atlas'], ['dissection', 'Dissection'], ['clinical', 'Clinical']], visualStyle, (v) => {
+    applyVisualStyleMode(v as VisualStyle);
+  });
+  seg($('qualityTier'), [['compat', 'Compat'], ['standard', 'Std'], ['high', 'High'], ['research', 'Research']], qualityTier, (v) => {
+    applyQualityTier(v as QualityTier);
+  });
   seg($('modes'), [['0', 'SONO'], ['1', 'ANATOMY'], ['2', 'OVERLAY'], ['3', 'SPLIT']], '0', (v) => {
     display.mode = Number(v);
     if (frame) {
       if (planeMesh.visible) display.renderPlane(renderer, rtPlane);
-      if (showLabels) {
+      if (shouldReadLabels()) {
         computeLabels(false);
-        if (window.__SP_STATE) window.__SP_STATE.labels = labels;
+        publishSimulationSnapshot();
       }
       dirtyUS = true; dirty3D = true;
     } else {
@@ -1127,6 +1773,7 @@ function buildUI() {
   seg($('probeKind'), [['convex', 'Curvilinear 2–5'], ['linear', 'Linear 6–13'], ['hockey', 'Hockey 13 MHz']], ui.kind, (v) => {
     ui.kind = v as ProbeKind;
     ui.depthCm = ui.kind === 'hockey' ? 3.2 : ui.kind === 'linear' ? 4.5 : 6.5;
+    ui.focusCm = Number((Math.min((ui.depthCm / 100) * 0.68, PROBES[ui.kind].focus * 1.4) * 100).toFixed(1));
     syncSliders(); setProbe(); dirtySim = true;
   });
   const ori = $('oriBtns');
@@ -1164,6 +1811,159 @@ function buildUI() {
   reset.onclick = () => void applyPreset(preset);
   host.appendChild(reset);
 
+  // Physics & Signal Formation controls
+  const cSel = document.getElementById('compoundSel') as HTMLSelectElement | null;
+  if (cSel) {
+    cSel.value = sim.compoundMode;
+    cSel.onchange = () => {
+      sim.compoundMode = cSel.value as 'off' | 'medium' | 'high';
+      dirtySim = true; dirtyUS = true;
+    };
+  }
+  const dbgSel = document.getElementById('debugModeSel') as HTMLSelectElement | null;
+  if (dbgSel) {
+    dbgSel.onchange = () => {
+      display.setDebugMode(dbgSel.value as DebugModeName);
+      if (planeMesh.visible && frame) display.renderPlane(renderer, rtPlane);
+      dirtyUS = true; dirty3D = true;
+    };
+  }
+  const focusEl = document.getElementById('focusCm') as HTMLInputElement | null;
+  const focusOut = document.getElementById('focusCmOut');
+  if (focusEl) {
+    focusEl.value = String(ui.focusCm);
+    if (focusOut) focusOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
+    focusEl.oninput = () => {
+      ui.focusCm = Number(focusEl.value);
+      if (focusOut) focusOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
+      setProbe();
+      dirtySim = true; dirtyUS = true;
+    };
+  }
+  const bindTgc = (elId: string, outId: string, bandIdx: 0 | 1 | 2) => {
+    const el = document.getElementById(elId) as HTMLInputElement | null;
+    const out = document.getElementById(outId);
+    if (!el) return;
+    el.oninput = () => {
+      const val = Number(el.value);
+      tgcBandsDb[bandIdx] = val;
+      if (out) out.textContent = `${val}dB`;
+      sim.setThreeBandTgc(tgcBandsDb[0], tgcBandsDb[1], tgcBandsDb[2]);
+      dirtySim = true; dirtyUS = true;
+    };
+  };
+  bindTgc('tgcNear', 'tgcNearOut', 0);
+  bindTgc('tgcMid', 'tgcMidOut', 1);
+  bindTgc('tgcFar', 'tgcFarOut', 2);
+
+  const sriEl = document.getElementById('sriStrength') as HTMLInputElement | null;
+  const sriOut = document.getElementById('sriStrengthOut');
+  if (sriEl) {
+    sriEl.oninput = () => {
+      sriStrength = Number(sriEl.value);
+      if (sriOut) sriOut.textContent = `${Math.round(sriStrength * 100)}%`;
+      sim.setSriStrength(sriStrength);
+      dirtySim = true; dirtyUS = true;
+    };
+  }
+  const contourChk = document.getElementById('contourToggle') as HTMLInputElement | null;
+  if (contourChk) {
+    contourChk.checked = showContours;
+    contourChk.onchange = () => {
+      showContours = contourChk.checked;
+      if (showContours && frame && shouldReadLabels()) computeLabels(true);
+      dirtyUS = true;
+    };
+  }
+  const contourModeSel = document.getElementById('contourModeSel') as HTMLSelectElement | null;
+  if (contourModeSel) {
+    contourModeSel.value = contourMode;
+    contourModeSel.onchange = () => {
+      contourMode = contourModeSel.value as ContourRenderMode;
+      dirtyUS = true;
+    };
+  }
+  const contourOpEl = document.getElementById('contourOpacity') as HTMLInputElement | null;
+  if (contourOpEl) {
+    contourOpEl.value = String(contourOpacity);
+    contourOpEl.oninput = () => {
+      contourOpacity = Number(contourOpEl.value);
+      dirtyUS = true;
+    };
+  }
+  const cleanChk = document.getElementById('cleanImgToggle') as HTMLInputElement | null;
+  if (cleanChk) {
+    cleanChk.checked = cleanImage;
+    cleanChk.onchange = () => applyCleanImage(cleanChk.checked);
+  }
+  const examBtn = document.getElementById('examModeBtn');
+  if (examBtn) {
+    examBtn.onclick = () => setExamModeActive(!examController.isActive(), false);
+  }
+  const examRevBtn = document.getElementById('examRevealBtn');
+  if (examRevBtn) {
+    examRevBtn.onclick = () => setExamModeActive(true, true);
+  }
+  const examNextBtn = document.getElementById('examNextBtn');
+  if (examNextBtn) {
+    examNextBtn.onclick = () => {
+      const list = PRESETS.filter((x) => x.region === activeRegion);
+      const curIdx = list.findIndex((x) => x.id === preset.id);
+      const next = list[(curIdx + 1) % Math.max(1, list.length)] ?? preset;
+      void applyPreset(next).then(() => setExamModeActive(true, false));
+    };
+  }
+  const seedChk = document.getElementById('deterministicSeedChk') as HTMLInputElement | null;
+  if (seedChk) {
+    seedChk.onchange = () => applyDeterministicSeed(seedChk.checked ? 1337 : null);
+  }
+
+  // Biomechanics & physiological motion controls
+  const indentEl = document.getElementById('indentMm') as HTMLInputElement | null;
+  if (indentEl) {
+    indentEl.oninput = () => applyIndentationMm(Number(indentEl.value));
+  }
+  const physPause = document.getElementById('physPauseBtn');
+  if (physPause) {
+    physPause.onclick = () => {
+      simClock.setPaused(!simClock.isPaused());
+      physPause.textContent = simClock.isPaused() ? '▶ Resume Motion' : '⏸ Pause Motion';
+      dirtySim = true; dirtyUS = true;
+    };
+  }
+  const physSlow = document.getElementById('physSlowBtn');
+  if (physSlow) {
+    physSlow.onclick = () => {
+      physSlowMo = !physSlowMo;
+      simClock.setTimeScale(physSlowMo ? 0.25 : 1.0);
+      physSlow.classList.toggle('on', physSlowMo);
+    };
+  }
+  const physReset = document.getElementById('physResetBtn');
+  if (physReset) {
+    physReset.onclick = () => {
+      simClock.resetPhase(0);
+      dirtySim = true; dirtyUS = true;
+    };
+  }
+  const bindPhysToggle = (id: string, key: keyof PhysiologicalMotionToggles) => {
+    const chk = document.getElementById(id) as HTMLInputElement | null;
+    if (!chk) return;
+    chk.checked = physToggles[key];
+    chk.onchange = () => {
+      physToggles[key] = chk.checked;
+      dirtySim = true; dirtyUS = true;
+    };
+  };
+  bindPhysToggle('physResp', 'respirationEnabled');
+  bindPhysToggle('physCardiac', 'cardiacPulseEnabled');
+  bindPhysToggle('physVein', 'veinCompressionEnabled');
+
+  const varSel = document.getElementById('variantSel') as HTMLSelectElement | null;
+  if (varSel) {
+    varSel.onchange = () => applyActiveVariant(varSel.value as AnatomicalVariantId);
+  }
+
   // Needle & injectate controls (optional, OFF by default)
   ($('needleOn') as HTMLInputElement).onchange = (e) => {
     needleState.on = (e.target as HTMLInputElement).checked;
@@ -1181,6 +1981,10 @@ function buildUI() {
   };
 
   // Sweep controls
+  const bpBtn = document.getElementById('bpSweepToggle');
+  if (bpBtn) {
+    bpBtn.onclick = () => setBpTrajectoryEnabled(!bpContinuousSweep);
+  }
   $('sweepPlay').onclick = () => {
     if (sweepPlaying) { sweepPlaying = false; updateSweepBtn(); return; }
     if (sweepT >= 0.995) { sweepT = 0; applySweep(0); }
@@ -1192,6 +1996,39 @@ function buildUI() {
     applySweep(sweepT);
   };
 
+  // Exam mode interactive hit-testing on the ultrasound viewport
+  $('viewUS').addEventListener('pointerdown', (e) => {
+    if (!examController.isActive() || examController.isRevealed()) return;
+    if ((e.target as HTMLElement).closest('.panel-tools, .sweep-bar')) return;
+    if (!hasLabelBuf || !frame) return;
+    const ru = rectOf($('viewUS'));
+    const rect = display.planeRect();
+    const layout = {
+      w: ru.w,
+      h: Math.max(16, ru.h - 30),
+      pxPerM: display.pxPerM,
+      vTop: rect.vTop,
+      padTop: display.padTop,
+    };
+    const uv = pxToPlaneCss(e.clientX - ru.left, e.clientY - ru.top, layout);
+    const b = planeToBeam(uv.uM, uv.vM, sim.getTransducerProfile(), sim.probe.depth);
+    if (!b.inside) return;
+    const hit = hitTestSliceStructure(
+      b.s,
+      b.t,
+      centralIdsBuf,
+      LABEL_W,
+      LABEL_H,
+      { uMin: 0, uMax: 1, vMin: 0, vMax: 1 },
+      structs,
+    );
+    if (hit) {
+      examController.toggleSelection(hit.id);
+      updateExamPanelUI();
+      dirtyUS = true;
+    }
+  });
+
   rebuildLayerControls();
 
   const cutEl = $('cut') as HTMLInputElement;
@@ -1200,6 +2037,7 @@ function buildUI() {
   cutEl.onchange = () => {
     cutOn = cutEl.checked;
     cutEl.closest('.tool-pill')?.classList.toggle('on', cutOn);
+    anatomicalRenderer.setCutOn(cutOn);
     if (anatomy) setPodCutSide(anatomy.structures, cutOn);
     markShadowDirty();
   };
@@ -1213,9 +2051,9 @@ function buildUI() {
   };
   ($('labels') as HTMLInputElement).onchange = (e) => {
     showLabels = (e.target as HTMLInputElement).checked;
-    if (showLabels && frame) {
-      computeLabels(false);
-      if (window.__SP_STATE) window.__SP_STATE.labels = labels;
+    if (shouldReadLabels() && frame) {
+      computeLabels(true);
+      publishSimulationSnapshot();
     }
     dirtyUS = true;
   };
@@ -1228,7 +2066,7 @@ function buildUI() {
   if (window.__SB_BUNDLE || window.__SP_GLB_GZ_B64 || window.__SP_GLB_B64) {
     dlBtn.onclick = () => {
       const clone = document.documentElement.cloneNode(true) as HTMLElement;
-      for (const id of ['regionTabs', 'presets', 'viewMode', 'modes', 'probeKind', 'oriBtns', 'sliders', 'layers', 'phoneDrawer']) {
+      for (const id of ['regionTabs', 'presets', 'viewMode', 'visualStyle', 'qualityTier', 'modes', 'probeKind', 'oriBtns', 'sliders', 'layers', 'phoneDrawer']) {
         const el = clone.querySelector('#' + id);
         if (el) el.innerHTML = '';
       }
@@ -1266,24 +2104,40 @@ function updateSweepBtn() {
 }
 
 function applySweep(t: number) {
+  if (bpContinuousSweep && activeRegion === 'neck_bp') {
+    const sample = evaluateMultiPresetTrajectory(bpTraj, t, activeSide);
+    const aW = podLocalToWorld(new THREE.Vector3(...sample.anchorLocalM), 'neck_bp', activeSide);
+    const lW = podVecToWorld(new THREE.Vector3(...sample.lat), activeSide);
+    const bW = podVecToWorld(new THREE.Vector3(...sample.beam), activeSide);
+    pose.setExplicitWorldFrame(aW, lW, bW, sample.pressMm, skin);
+    const nextDepthCm = Number((sample.depthM * 100).toFixed(2));
+    if (Math.abs(ui.depthCm - nextDepthCm) > 0.05) {
+      ui.depthCm = nextDepthCm;
+      setProbe();
+    }
+    ui.gain = sample.gainDb;
+    display.gain = sample.gainDb;
+    syncSliders();
+    $('sweepNote').textContent = sample.acousticWindow.status !== 'clear'
+      ? `${sample.acousticWindow.annotation} | ${sample.instructionNote}`
+      : sample.instructionNote;
+    ($('sweepScrub') as HTMLInputElement).value = String(t);
+    if (needleState.on) syncNeedle();
+    dirtySim = true;
+    return;
+  }
+
   const keys = preset.sweep;
   if (!keys.length) return;
-  let a = keys[0], b = keys[keys.length - 1];
-  for (let i = 0; i < keys.length - 1; i++) {
-    if (t >= keys[i].t && t <= keys[i + 1].t) { a = keys[i]; b = keys[i + 1]; break; }
-  }
-  const s = activeSide === 'left' ? -1 : 1;
-  const f = b.t > a.t ? THREE.MathUtils.clamp((t - a.t) / (b.t - a.t), 0, 1) : 1;
-  pose.slide = Math.round(s * THREE.MathUtils.lerp(a.slide, b.slide, f));
-  pose.shift = Math.round(THREE.MathUtils.lerp(a.shift, b.shift, f));
-  pose.rotate = Math.round(s * THREE.MathUtils.lerp(a.rotate, b.rotate, f));
-  pose.tilt = Number((s * THREE.MathUtils.lerp(a.tilt, b.tilt, f)).toFixed(1));
-  pose.rock = Number(THREE.MathUtils.lerp(a.rock, b.rock, f).toFixed(1));
+  const s = evaluatePresetSweep(keys, t, activeSide, { interpolation: 'hermite' });
+  pose.slide = s.slideMm;
+  pose.shift = s.shiftMm;
+  pose.rotate = s.rotateDeg;
+  pose.tilt = s.tiltDeg;
+  pose.rock = s.rockDeg;
   pose.apply();
   syncSliders();
-  let active = keys[0];
-  for (const k of keys) if (t + 0.05 >= k.t) active = k;
-  $('sweepNote').textContent = active.note;
+  $('sweepNote').textContent = s.note;
   ($('sweepScrub') as HTMLInputElement).value = String(t);
   if (needleState.on) syncNeedle();
   dirtySim = true;
@@ -1292,7 +2146,7 @@ function applySweep(t: number) {
 function syncSliders() {
   for (const s of SLIDERS) {
     const v = s.key === 'depthCm' || s.key === 'gain' ? (ui as any)[s.key] : (pose as any)[s.key];
-    sliderEls[s.key].input.value = String(Math.round(v * 10) / 10);
+    sliderEls[s.key].input.value = String(Math.round(v * 100) / 100);
     sliderEls[s.key].out.textContent = `${Math.round(v * 10) / 10}${s.unit}`;
   }
 }
@@ -1367,12 +2221,12 @@ function initProbeDrag() {
           syncSliders(); dirtySim = true;
         }
       } else if (dragAction === 'rot') {
-        pose.rotate = Math.round(wrapDeg(startPose.rotate + (e.clientX - startXY[0]) * 0.65));
-        pose.tilt = Number(THREE.MathUtils.clamp(startPose.tilt + (e.clientY - startXY[1]) * 0.35, -45, 45).toFixed(1));
+        pose.rotate = Number(wrapDeg(startPose.rotate + (e.clientX - startXY[0]) * 0.65).toFixed(2));
+        pose.tilt = Number(THREE.MathUtils.clamp(startPose.tilt + (e.clientY - startXY[1]) * 0.35, -45, 45).toFixed(2));
         pose.apply(); syncSliders(); dirtySim = true;
       } else {
-        pose.rock = Number(THREE.MathUtils.clamp(startPose.rock + (e.clientX - startXY[0]) * 0.35, -35, 35).toFixed(1));
-        pose.press = THREE.MathUtils.clamp(Math.round(startPose.press + (e.clientY - startXY[1]) * 0.15), 0, 25);
+        pose.rock = Number(THREE.MathUtils.clamp(startPose.rock + (e.clientX - startXY[0]) * 0.35, -35, 35).toFixed(2));
+        pose.press = Number(THREE.MathUtils.clamp(startPose.press + (e.clientY - startXY[1]) * 0.15, -8, 25).toFixed(2));
         pose.apply(); syncSliders(); dirtySim = true;
       }
       return;
@@ -1412,8 +2266,8 @@ function initProbeDrag() {
     e.preventDefault(); e.stopPropagation();
     sweepPlaying = false; updateSweepBtn();
     const step = Math.sign(e.deltaY);
-    if (e.shiftKey) pose.tilt = Number(THREE.MathUtils.clamp(pose.tilt - step * 2, -45, 45).toFixed(1));
-    else pose.rotate = Math.round(wrapDeg(pose.rotate + step * 5));
+    if (e.shiftKey) pose.tilt = Number(THREE.MathUtils.clamp(pose.tilt - step * 2, -45, 45).toFixed(2));
+    else pose.rotate = Number(wrapDeg(pose.rotate + step * 5).toFixed(2));
     pose.apply(); syncSliders(); dirtySim = true;
   }, { capture: true, passive: false });
 
@@ -1553,8 +2407,9 @@ function autoCamera(f: PlaneFrame) {
 }
 
 function setProbe() {
-  const spec: ProbeSpec = { ...PROBES[ui.kind], depth: ui.depthCm / 100 };
-  spec.focus = Math.min(spec.depth * 0.68, PROBES[ui.kind].focus * 1.4);
+  const depthM = ui.depthCm / 100;
+  const focusM = THREE.MathUtils.clamp(ui.focusCm / 100, 0.005, depthM * 0.92);
+  const spec: ProbeSpec = { ...PROBES[ui.kind], depth: depthM, focus: focusM };
   sim.probe = spec;
   if (builtProbeKind !== ui.kind) {
     disposeObject3D(probeGroup);
@@ -1581,9 +2436,23 @@ async function applyPreset(p: Preset): Promise<void> {
   }
   preset = p;
   userMovedProbe = false;
+  extraIndentMm = 0;
+  bpContinuousSweep = false;
+  contactSolver.reset();
   prevLabelState.clear();
   sweepPlaying = false; sweepT = 1; updateSweepBtn();
   document.querySelectorAll('#presets .chip').forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.id === p.id));
+
+  const indEl = document.getElementById('indentMm') as HTMLInputElement | null;
+  const indOut = document.getElementById('indentMmOut');
+  if (indEl) indEl.value = '0';
+  if (indOut) indOut.textContent = '0.0mm';
+
+  const bpBtn = document.getElementById('bpSweepToggle') as HTMLButtonElement | null;
+  if (bpBtn) {
+    bpBtn.hidden = activeRegion !== 'neck_bp' || wholeBodyOverview;
+    bpBtn.classList.remove('on');
+  }
 
   const b = p.pose(landmarks);
   pose.setBase(podLocalToWorld(b.anchor), podVecToWorld(b.lat), podVecToWorld(b.beam), p.press);
@@ -1592,21 +2461,39 @@ async function applyPreset(p: Preset): Promise<void> {
     [pose.slide, pose.shift, pose.rotate, pose.tilt, pose.rock, pose.press] = qp;
     pose.apply();
   }
-  ui.kind = p.probe; ui.depthCm = p.depth * 100; ui.gain = p.gain;
+  ui.kind = p.probe;
+  ui.depthCm = p.depth * 100;
+  ui.gain = p.gain;
+  ui.focusCm = Number((Math.min(p.depth * 0.68, PROBES[p.probe].focus * 1.4) * 100).toFixed(1));
+  const fEl = document.getElementById('focusCm') as HTMLInputElement | null;
+  const fOut = document.getElementById('focusCmOut');
+  if (fEl) fEl.value = String(ui.focusCm);
+  if (fOut) fOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
+
   display.gain = p.gain;
   seg($('probeKind'), [['convex', 'Curvilinear 2–5'], ['linear', 'Linear 6–13'], ['hockey', 'Hockey 13 MHz']], ui.kind, (v) => {
     ui.kind = v as ProbeKind;
     ui.depthCm = ui.kind === 'hockey' ? 3.2 : ui.kind === 'linear' ? 4.5 : 6.5;
+    ui.focusCm = Number((Math.min((ui.depthCm / 100) * 0.68, PROBES[ui.kind].focus * 1.4) * 100).toFixed(1));
+    if (fEl) fEl.value = String(ui.focusCm);
+    if (fOut) fOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
     syncSliders(); setProbe();
   });
   syncSliders();
   setProbe();
   setCamera(p);
   updatePosBanner(p);
+  updateEducationDisclosure();
   $('capTitle').textContent = p.name;
-  $('caption').textContent = p.caption;
+  $('caption').textContent = examController.areLabelsAndCaptionsHidden()
+    ? 'Exam Mode active — click structures on the B-mode slice before revealing answers.'
+    : p.caption;
   ($('sweepScrub') as HTMLInputElement).value = '1';
   $('sweepNote').textContent = p.sweep[p.sweep.length - 1]?.note ?? '';
+
+  if (examController.isActive()) {
+    setExamModeActive(true, false);
+  }
 
   if (phoneTracker && skin) {
     const res = resolvePositioning(p.positioning, activeSide);
@@ -1661,6 +2548,23 @@ function planeFromBeam(p: ProbeSpec, s: number, r: number): [number, number] {
   return [(s - 0.5) * p.width, r];
 }
 
+let was3DDeformed = false;
+
+function updateContactPillUI() {
+  const el = document.getElementById('contactStatusPill');
+  if (!el) return;
+  const tr = phoneTracker?.getTrackingState();
+  const st = lastContactMetrics.state;
+  let labelText = st.replace(/_/g, ' ');
+  if (tr && tr !== 'UNINITIALISED' && tr !== 'TRACKED') {
+    labelText = `${labelText} · ${tr}`;
+  }
+  el.textContent = labelText;
+  el.className = 'status-pill ' + (
+    st === 'FULL_CONTACT' ? 'ok' : (st === 'PARTIAL_CONTACT' || st === 'INITIAL_CONTACT' ? 'warn' : 'err')
+  );
+}
+
 function runSim(sliceChanged = true) {
   if (frozen) {
     dirtySim = false;
@@ -1668,6 +2572,7 @@ function runSim(sliceChanged = true) {
     dirtyUS = true;
     return;
   }
+  const pod = pods.get(activeRegion);
   if (sliceChanged || !frame) {
     if (skin) skin.visible = true;
     frame = pose.frame(skin, sim.planeExtents());
@@ -1680,8 +2585,105 @@ function runSim(sliceChanged = true) {
     if (injMesh.visible) injMesh.updateMatrixWorld(true);
     display.invalidateAnatomy();
   }
-  sim.run(renderer, frame, performance.now() / 1000, sliceChanged);
-  display.bumpSeed();
+
+  // Biomechanical finite-footprint contact, physiological phase & unified deformation
+  const isAirGap = extraIndentMm < 0 || pose.press < 0;
+  if (sliceChanged && frame && activeSkinSampler && skin) {
+    const prevSkinVis = skin.visible;
+    skin.visible = true;
+    lastContactMetrics = contactSolver.step({
+      faceOriginM: [frame.origin.x, frame.origin.y, frame.origin.z],
+      latDir: [frame.lat.x, frame.lat.y, frame.lat.z],
+      beamDir: [frame.depth.x, frame.depth.y, frame.depth.z],
+      elevDir: [frame.elev.x, frame.elev.y, frame.elev.z],
+      transducer: sim.getTransducerProfile(),
+      skinSampler: activeSkinSampler,
+      lateralSamples: 9,
+      elevationSamples: 3,
+      gelFilmM: isAirGap ? 0.0004 : 0.014,
+    });
+    skin.visible = prevSkinVis;
+    if (isAirGap && lastContactMetrics.contactAreaFrac <= 0.1) {
+      lastContactMetrics = {
+        ...lastContactMetrics,
+        state: lastContactMetrics.state === 'FREE_SPACE' ? 'FREE_SPACE' : 'LIFT_OFF',
+      };
+    }
+  }
+
+  const phase = simClock.snapshotPhase();
+  const phys = computePhysiologicalMotion(phase, physToggles, Math.max(0, extraIndentMm / 1000), activeRegion);
+  if (frame) {
+    const worldFeat = pod ? featuresForWorldSide(pod, activeSide) : { rigidBones: [], vessels: [] };
+    // Zero-double-shift invariant: nominal preset contact keeps uDeformOn = 0; positive extraIndentMm drives DeformationField
+    const deformIndentM = extraIndentMm > 0 ? extraIndentMm / 1000 : 0;
+    deformField.updateFromContact(
+      { ...lastContactMetrics, indentationM: deformIndentM },
+      [frame.origin.x, frame.origin.y, frame.origin.z],
+      [frame.depth.x, frame.depth.y, frame.depth.z],
+      [frame.lat.x, frame.lat.y, frame.lat.z],
+      [frame.elev.x, frame.elev.y, frame.elev.z],
+      {
+        rigidBones: worldFeat.rigidBones,
+        vessels: worldFeat.vessels,
+        veinCollapse01: phys.venousCollapse01,
+        arterialPulse01: phys.arterialPulse01,
+        respirationExcursion01: phys.respirationExcursion01,
+        pleuralSlideM: phys.pleuralSlideMm / 1000,
+        chestWallLiftM: phys.chestWallLiftMm / 1000,
+      },
+    );
+  }
+  const du = deformField.uniforms();
+  const deformRev = deformField.getRevision();
+  if (deformRev !== lastAppliedDeformRev) {
+    lastAppliedDeformRev = deformRev;
+    stateStore.bumpDeformationRevision();
+    const wantDeform = extraIndentMm > 0 && du.uDeformOn > 0.5;
+    sim.setDeformation({
+      enabled: wantDeform,
+      origin: du.uDeformOrigin,
+      dir: du.uDeformDir,
+      indentM: du.uDeformIndent,
+      radiusM: du.uDeformRadius,
+      veinCompress: du.uVeinCompress,
+      arteryPulse: du.uArteryPulse,
+    });
+    label.setDeformationUniforms(wantDeform ? du : null);
+    boneLabel.setDeformationUniforms(wantDeform ? du : null);
+    if (wantDeform || was3DDeformed) {
+      anatomicalRenderer.setDeformationUniforms(wantDeform ? du : null);
+      applySkinDisplay();
+      was3DDeformed = wantDeform;
+    }
+  }
+  sim.setPhysiologicalPhase({
+    respirationCycle: phys.respirationCycle,
+    cardiacCycle: phys.cardiacCycle,
+    veinCompress: phys.venousCollapse01,
+    arteryPulse: phys.arterialPulse01,
+  });
+
+  const loseCoupling = isAirGap || lastContactMetrics.state === 'LIFT_OFF' || lastContactMetrics.state === 'FREE_SPACE';
+  if (loseCoupling) {
+    sim.setCoupling(
+      isAirGap ? 0.0 : lastContactMetrics.leftContactFrac,
+      isAirGap ? 0.0 : lastContactMetrics.rightContactFrac,
+      isAirGap ? 0.0 : lastContactMetrics.couplingQuality,
+    );
+  } else {
+    sim.setCoupling(1, 1, 1);
+  }
+
+  anatomicalRenderer.updateContactFootprint(probeGroup, lastContactMetrics, true);
+  updateContactPillUI();
+
+  profiler.beginGpuPass('us_sim');
+  sim.run(renderer, frame, phase.elapsedSimSec, sliceChanged);
+  profiler.endGpuPass();
+  profiler.pollGpuQueries();
+
+  if (elecNoiseEnabled) display.bumpSeed();
   if (planeMesh.visible) display.renderPlane(renderer, rtPlane);
   if (sliceChanged) {
     // 3D scan-plane quad
@@ -1712,7 +2714,7 @@ function runSim(sliceChanged = true) {
     }
     outlineAttr.needsUpdate = true;
 
-    if (showLabels) {
+    if (shouldReadLabels()) {
       const now = performance.now();
       const continuous = draggingProbe || sweepPlaying || (phoneTracker?.isTracking() ?? false);
       if (!continuous || now - lastLabelReadMs >= 90) {
@@ -1722,15 +2724,17 @@ function runSim(sliceChanged = true) {
       } else if (labelTimer === null) {
         labelTimer = window.setTimeout(() => {
           labelTimer = null;
-          if (showLabels && frame) {
+          if (shouldReadLabels() && frame) {
             computeLabels(true);
             lastLabelReadMs = performance.now();
+            publishSimulationSnapshot();
             dirtyUS = true;
           }
         }, 95);
       }
     } else {
       labels = [];
+      classifiedStructures = [];
     }
     dirty3D = true;
   } else if (planeMesh.visible) {
@@ -1740,20 +2744,15 @@ function runSim(sliceChanged = true) {
   dirtyAnim = false;
   dirtyUS = true;
   if (sliceChanged) {
-    window.__SP_STATE = {
-      region: activeRegion,
-      side: activeSide,
-      wholeBody: wholeBodyOverview,
-      presetId: preset.id,
-      frame: { o: frame.origin.toArray(), l: frame.lat.toArray(), d: frame.depth.toArray(), e: frame.elev.toArray() },
-      labels,
-    };
+    publishSimulationSnapshot();
   }
 }
 
 function computeLabels(readGpu = true) {
   if (readGpu || !hasLabelBuf) {
+    const rb0 = performance.now();
     renderer.readRenderTargetPixels(sim.rtLabel, 0, 0, LABEL_W, LABEL_H, infoBuf);
+    profiler.recordPassTimings({ readbackMs: performance.now() - rb0 });
     hasLabelBuf = true;
   }
   const p = sim.probe;
@@ -1767,16 +2766,18 @@ function computeLabels(readGpu = true) {
   seenBone.fill(0);
   seenBoneCol.fill(0);
   seenLung.fill(0);
+  centralIdsBuf.fill(0);
   const add = (key: string, u: number, v: number) => {
     let a = acc.get(key); if (!a) { a = { su: 0, sv: 0, n: 0, pts: [] }; acc.set(key, a); }
     a.su += u; a.sv += v; a.n++; a.pts.push(u, v);
   };
-  for (let j = 1; j < LABEL_H; j++) {
+  for (let j = 0; j < LABEL_H; j++) {
     const r = (j + 0.5) / LABEL_H * p.depth;
     for (let i = 0; i < LABEL_W; i++) {
       const o = (j * LABEL_W + i) * 4;
       const id = infoBuf[o] + (infoBuf[o + 1] << 8);
-      if (!id) continue;
+      centralIdsBuf[j * LABEL_W + i] = id;
+      if (!id || j === 0) continue;
       const s = structs[id - 1];
       if (!s || s.category === 'skin') continue;
       const [u, v] = planeFromBeam(p, (i + 0.5) / LABEL_W, r);
@@ -1792,6 +2793,28 @@ function computeLabels(readGpu = true) {
       add(s.id, u, v);
     }
   }
+  const pfRect = display.planeRect();
+  classifiedStructures = frame
+    ? classifySliceStructures({
+        width: LABEL_W,
+        height: LABEL_H,
+        structures: structs,
+        centralIds: centralIdsBuf,
+        planeFrame: {
+          origin: [frame.origin.x, frame.origin.y, frame.origin.z],
+          lat: [frame.lat.x, frame.lat.y, frame.lat.z],
+          depth: [frame.depth.x, frame.depth.y, frame.depth.z],
+          elev: [frame.elev.x, frame.elev.y, frame.elev.z],
+          uMin: pfRect.uMin,
+          uMax: pfRect.uMax,
+          vMin: pfRect.vTop,
+          vMax: pfRect.vBot,
+        },
+        cellToPlaneUv: (i, j) => planeFromBeam(p, (i + 0.5) / LABEL_W, ((j + 0.5) / LABEL_H) * p.depth),
+      })
+    : [];
+  const classById = new Map(classifiedStructures.map((c) => [c.id, c.visibilityClass]));
+
   const nearest = (pts: number[], cu: number, cv: number) => {
     let best = -1, bd = 1e9;
     for (let k = 0; k < pts.length; k += 2) { const d = (pts[k] - cu) ** 2 + (pts[k + 1] - cv) ** 2; if (d < bd) { bd = d; best = k; } }
@@ -1823,6 +2846,7 @@ function computeLabels(readGpu = true) {
       ax: q[0], ay: q[1],
       color: key === 'psoas_tendon' ? '#f6f0e0' : (catColor[meta.category] ?? '#ffffff'),
       pri,
+      visibilityClass: classById.get(key) ?? 'central_plane_visible',
     });
   }
   const out = soft.sort((a, b) => b.pri - a.pri).slice(0, 11);
@@ -1855,7 +2879,14 @@ function computeLabels(readGpu = true) {
       const q = nearest(bonePts, d.dot(frame.lat), d.dot(frame.depth));
       if (q && q[2] < 0.018) {
         seenLm.add(short);
-        out.push({ text: short, ax: q[0], ay: q[1], color: '#fff2d6', pri: preset.boneLabels.includes(short) ? 14 : 11 });
+        out.push({
+          text: short,
+          ax: q[0],
+          ay: q[1],
+          color: '#fff2d6',
+          pri: preset.boneLabels.includes(short) ? 14 : 11,
+          visibilityClass: 'central_plane_visible',
+        });
       }
     }
   }
@@ -1874,7 +2905,9 @@ function computeLabels(readGpu = true) {
     const keep = new Set(out.map((l) => l.text));
     for (const k of prevLabelState.keys()) if (!keep.has(k)) prevLabelState.delete(k);
   }
-  labels = out.sort((a, b) => b.pri - a.pri);
+  labels = (cleanImage || examController.areLabelsAndCaptionsHidden())
+    ? []
+    : out.sort((a, b) => b.pri - a.pri);
 }
 
 /* ------------------------------------------------- calibration statistics */
@@ -1931,8 +2964,10 @@ function drawHUD() {
   g.textBaseline = 'middle';
   const name = p.kind === 'convex' ? 'C5-2' : ui.kind === 'hockey' ? 'L15-7' : 'L12-5';
   const sideTag = activeSide === 'left' ? 'L' : 'R';
-  g.fillText(`${name} · ${sideTag} ${preset.short} · ${p.freq.toFixed(1)} MHz · D ${(p.depth * 100).toFixed(1)} cm · G ${display.gain} dB · DR ${display.dr}`, 12, 44);
-  if (frozen) {
+  if (!cleanImage) {
+    g.fillText(`${name} · ${sideTag} ${preset.short} · ${p.freq.toFixed(1)} MHz · D ${(p.depth * 100).toFixed(1)} cm · G ${display.gain} dB · DR ${display.dr}`, 12, 44);
+  }
+  if (frozen && !cleanImage) {
     g.fillStyle = '#49b6ff';
     g.fillRect(W - 88, 34, 76, 19);
     g.fillStyle = '#07131e';
@@ -1940,6 +2975,20 @@ function drawHUD() {
     g.fillText('❄ FROZEN', W - 82, 44);
     g.font = '600 11px Inter, system-ui, sans-serif';
   }
+
+  // Lift-off / acoustic coupling warning banner
+  if (lastContactMetrics.state === 'LIFT_OFF' || lastContactMetrics.state === 'FREE_SPACE') {
+    const msg = '⚠ PROBE LIFT-OFF — ACOUSTIC COUPLING LOST';
+    g.font = '700 11px Inter, system-ui, sans-serif';
+    const mw = g.measureText(msg).width + 20;
+    const mx = Math.max(12, (W - mw) * 0.5);
+    g.fillStyle = 'rgba(180, 42, 42, 0.88)';
+    g.beginPath(); g.roundRect(mx, 56, mw, 22, 5); g.fill();
+    g.fillStyle = '#fff5f5';
+    g.fillText(msg, mx + 10, 67);
+    g.font = '600 11px Inter, system-ui, sans-serif';
+  }
+
   // depth scale (along the central beam)
   const r = display.planeRect();
   const right = display.planeToCss(r.uMax, 0, W).x + 8;
@@ -1968,7 +3017,33 @@ function drawHUD() {
   const tr = display.planeToCss(r.uMax, r.vTop, W);
   g.textAlign = 'right'; g.fillText(rightLab, tr.x, y0 - 8); g.textAlign = 'left';
 
-  if (showLabels && labels.length) drawLabels(g, W, H);
+  if (showContours && !cleanImage && examController.isRevealed() && hasLabelBuf && classifiedStructures.length) {
+    const contours = extractStructureContours(centralIdsBuf, LABEL_W, LABEL_H, structs);
+    const cellW = Math.max(1.5, ((r.uMax - r.uMin) * display.pxPerM) / LABEL_W);
+    const cellH = Math.max(1.5, (p.depth * display.pxPerM) / LABEL_H);
+    renderOverlayContours(
+      g,
+      classifiedStructures,
+      contours,
+      (i, j) => {
+        const [u, v] = planeFromBeam(p, (i + 0.5) / LABEL_W, ((j + 0.5) / LABEL_H) * p.depth);
+        return display.planeToCss(u, v, W);
+      },
+      { w: cellW, h: cellH },
+      {
+        contourOpacity,
+        contourMode,
+        cleanImage,
+        examMode: examController.isActive(),
+        examRevealed: examController.isRevealed(),
+        revealOnDemand: false,
+      },
+    );
+  }
+
+  if (showLabels && !cleanImage && examController.isRevealed() && labels.length) {
+    drawLabels(g, W, H);
+  }
 }
 
 function drawLabels(g: CanvasRenderingContext2D, W: number, H: number) {
@@ -2047,6 +3122,9 @@ function loop() {
   const now = performance.now();
   const dt = Math.min(0.1, (now - lastTick) / 1000);
   lastTick = now;
+  if (!frozen) {
+    simClock.advance(dt);
+  }
   if (sweepPlaying) {
     sweepT = Math.min(1, sweepT + dt * 0.18);
     applySweep(sweepT);
@@ -2055,12 +3133,12 @@ function loop() {
   const simMs = (window as any).__SP_T_SIM ?? 0;
   if (
     !frozen &&
+    !simClock.isPaused() &&
     !wholeBodyOverview &&
     !orbitActive &&
     !draggingProbe &&
     !(phoneTracker?.isTracking() ?? false) &&
-    ((activeRegion === 'neck_bp' && (preset.id === 'scb' || preset.id === 'ccb')) ||
-      (activeRegion === 'thorax_abd' && (preset.id === 'pecs' || preset.id === 'sap' || preset.id === 'esp'))) &&
+    (physToggles.respirationEnabled || physToggles.cardiacPulseEnabled) &&
     simMs > 0 &&
     simMs < 40 &&
     now - lastLungAnimMs > Math.max(260, simMs * 6)
@@ -2069,15 +3147,23 @@ function loop() {
     dirtyAnim = true;
   }
   controls.update();
+  let simCpuMs: number | undefined;
   const t0 = performance.now();
   if (dirtySim) {
     runSim(true);
-    (window as any).__SP_T_SIM = performance.now() - t0;
+    simCpuMs = performance.now() - t0;
+    (window as any).__SP_T_SIM = simCpuMs;
   } else if (dirtyAnim && frame) {
     runSim(false);
-    (window as any).__SP_T_SIM = performance.now() - t0;
+    simCpuMs = performance.now() - t0;
+    (window as any).__SP_T_SIM = simCpuMs;
   }
-  if (!dirty3D && !dirtyUS) return;
+  if (!dirty3D && !dirtyUS) {
+    if (simCpuMs !== undefined) {
+      profiler.recordPassTimings({ simCpuMs, frameDeltaMs: dt * 1000 });
+    }
+    return;
+  }
   const t1 = performance.now();
   const full = { w: window.innerWidth, h: window.innerHeight };
   renderer.setRenderTarget(null);
@@ -2104,8 +3190,10 @@ function loop() {
   display.renderCached(renderer, ru, DPR, needUSRedraw);
   if (needUSRedraw) drawHUD();
   dirty3D = dirtyUS = false;
-  (window as any).__SP_T_FRAME = performance.now() - t1;
+  const frameCpuMs = performance.now() - t1;
+  (window as any).__SP_T_FRAME = frameCpuMs;
   (window as any).__SP_FRAMES = ((window as any).__SP_FRAMES ?? 0) + 1;
+  profiler.recordPassTimings({ simCpuMs, frameCpuMs, frameDeltaMs: dt * 1000 });
 }
 
 boot().catch((e) => { console.error(e); loadMsg('Failed to load: ' + (e?.message ?? e)); });

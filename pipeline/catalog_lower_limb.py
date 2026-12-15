@@ -1,5 +1,5 @@
 """Lower Limb pod (Adductor Canal, Popliteal Sciatic, iPACK, Ankle PTN/DPN) catalog — Right side."""
-BLEND_PATH = '/home/antigravity/hip-3d-sonoanatomy/.cache/z_anatomy/Z-Anatomy/Startup.blend'
+from config import BLEND_PATH  # noqa: E402
 ORIGIN = [-0.078, 0.025, 0.380]
 Z_MIN, Z_MAX = 0.005, 0.84
 X_MIN, X_MAX = -0.22, 0.05

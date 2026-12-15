@@ -29,6 +29,49 @@ export interface OpticalPose {
   /** Approximate optical probe angles (deg) for IMU-free fallback and yaw drift stabilization. */
   euler: { rotate: number; tilt: number; rock: number };
   markersUsed: number;
+  /** Optional v4.0 calibrated diagnostics (non-breaking additions). */
+  reprojectionRmsPx?: number;
+  branchSelected?: 'A' | 'B';
+  ambiguityRatio?: number;
+  obliqueIncidenceDeg?: number;
+  calibratedIntrinsics?: boolean;
+  calibratedGeometry?: boolean;
+  markerSizeM?: number;
+  markerSpacingM?: number;
+}
+
+export interface ArucoCameraIntrinsicsLike {
+  fx: number;
+  fy: number;
+  cx: number;
+  cy: number;
+  k1?: number;
+  k2?: number;
+  p1?: number;
+  p2?: number;
+  k3?: number;
+  calibrated?: boolean;
+  source?: string;
+}
+
+export interface EstimatePhonePoseOptions {
+  intrinsics?: ArucoCameraIntrinsicsLike | null;
+  markerSizeM?: number;
+  markerSpacingM?: number;
+  calibratedGeometry?: boolean;
+  prevRotRel?: number[];
+  prevPos?: [number, number, number];
+  imuGravityCam?: [number, number, number];
+}
+
+export interface MultiMarkerAccessorySvgOptions {
+  markerSizeMm?: number;
+  markerSpacingMm?: number;
+  tipOffsetMm?: number;
+  quietZoneMm?: number;
+  markerIds?: ReadonlyArray<MarkerId>;
+  title?: string;
+  lightHex?: string;
 }
 
 /**
@@ -133,6 +176,83 @@ export function renderDualMarkerCardSVG(): string {
     }
   }
   return `<svg id="ctrlMarkerCard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8.4 19.2" shape-rendering="crispEdges">${parts.join('')}</svg>`;
+}
+
+/**
+ * Generate a printable, dimension-locked rigid multi-marker probe accessory SVG in millimetres
+ * with an explicit 100.0 mm verification scale bar and contact-edge datum reference.
+ */
+export function generateMultiMarkerAccessorySVG(options: MultiMarkerAccessorySvgOptions = {}): string {
+  const markerSizeMm = options.markerSizeMm ?? 35;
+  const markerSpacingMm = options.markerSpacingMm ?? 60;
+  const tipOffsetMm = options.tipOffsetMm ?? 22;
+  const quietZoneMm = options.quietZoneMm ?? 8;
+  const markerIds: readonly MarkerId[] = options.markerIds?.length ? options.markerIds : [0, 1];
+  const lightHex = options.lightHex ?? MARKER_LIGHT_HEX;
+  const title = options.title ?? 'SonoBody v4.0 Rigid Multi-Marker Probe Accessory';
+
+  const count = markerIds.length;
+  const stackSpanMm = (count - 1) * markerSpacingMm + markerSizeMm;
+  const cardWidthMm = Math.max(120, markerSizeMm + quietZoneMm * 2 + 24);
+  const topMarginMm = 18;
+  const datumHeightMm = 14;
+  const totalHeightMm = topMarginMm + quietZoneMm + stackSpanMm + tipOffsetMm + datumHeightMm + 28;
+  const cardCenterX = cardWidthMm * 0.5;
+  const topMarkerCenterY = topMarginMm + quietZoneMm + markerSizeMm * 0.5;
+  const bottomMarkerCenterY = topMarkerCenterY + (count - 1) * markerSpacingMm;
+  const contactDatumY = bottomMarkerCenterY + markerSizeMm * 0.5 + tipOffsetMm;
+
+  const parts: string[] = [
+    `<rect x="0" y="0" width="${cardWidthMm}" height="${totalHeightMm}" fill="#ffffff" stroke="#1e293b" stroke-width="0.4"/>`,
+    `<text x="${cardCenterX}" y="9" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="3.6" font-weight="700" fill="#0f172a">${title}</text>`,
+    `<text x="${cardCenterX}" y="13.5" text-anchor="middle" font-family="monospace" font-size="2.7" fill="#334155">size=${markerSizeMm.toFixed(1)}mm | spacing=${markerSpacingMm.toFixed(1)}mm | datum_offset=${tipOffsetMm.toFixed(1)}mm</text>`,
+  ];
+
+  const plateW = markerSizeMm + quietZoneMm * 2;
+  const plateX = cardCenterX - plateW * 0.5;
+  const plateY = topMarginMm;
+  const plateH = quietZoneMm * 2 + stackSpanMm;
+  parts.push(`<rect x="${plateX}" y="${plateY}" width="${plateW}" height="${plateH}" rx="2" fill="${lightHex}" stroke="#0f172a" stroke-width="0.5"/>`);
+
+  const cellMm = markerSizeMm / 6;
+  markerIds.forEach((id, idx) => {
+    const cy = topMarkerCenterY + idx * markerSpacingMm;
+    const x0 = cardCenterX - markerSizeMm * 0.5;
+    const y0 = cy - markerSizeMm * 0.5;
+    parts.push(`<rect x="${x0.toFixed(3)}" y="${y0.toFixed(3)}" width="${markerSizeMm.toFixed(3)}" height="${markerSizeMm.toFixed(3)}" fill="#000000"/>`);
+    const pat = MARKER_PATTERNS[id];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (pat[r * 4 + c] === 0) {
+          parts.push(`<rect x="${(x0 + (c + 1) * cellMm).toFixed(3)}" y="${(y0 + (r + 1) * cellMm).toFixed(3)}" width="${cellMm.toFixed(3)}" height="${cellMm.toFixed(3)}" fill="${lightHex}"/>`);
+        }
+      }
+    }
+    parts.push(`<text x="${(x0 - 2.5).toFixed(2)}" y="${(cy + 1).toFixed(2)}" text-anchor="end" font-family="monospace" font-size="2.6" fill="#0f172a">ID${id}</text>`);
+  });
+
+  if (count >= 2) {
+    const dimX = plateX + plateW + 5;
+    parts.push(`<line x1="${dimX}" y1="${topMarkerCenterY}" x2="${dimX}" y2="${bottomMarkerCenterY}" stroke="#0284c7" stroke-width="0.4"/>`);
+    parts.push(`<line x1="${dimX - 2}" y1="${topMarkerCenterY}" x2="${dimX + 2}" y2="${topMarkerCenterY}" stroke="#0284c7" stroke-width="0.4"/>`);
+    parts.push(`<line x1="${dimX - 2}" y1="${bottomMarkerCenterY}" x2="${dimX + 2}" y2="${bottomMarkerCenterY}" stroke="#0284c7" stroke-width="0.4"/>`);
+    parts.push(`<text x="${dimX + 1.5}" y="${((topMarkerCenterY + bottomMarkerCenterY) * 0.5).toFixed(2)}" font-family="monospace" font-size="2.5" fill="#0284c7">${markerSpacingMm.toFixed(1)}mm</text>`);
+  }
+
+  parts.push(`<line x1="8" y1="${contactDatumY.toFixed(2)}" x2="${(cardWidthMm - 8).toFixed(2)}" y2="${contactDatumY.toFixed(2)}" stroke="#dc2626" stroke-width="0.6" stroke-dasharray="2.5,1.5"/>`);
+  parts.push(`<circle cx="${cardCenterX.toFixed(2)}" cy="${contactDatumY.toFixed(2)}" r="1.8" fill="none" stroke="#dc2626" stroke-width="0.5"/>`);
+  parts.push(`<text x="${cardCenterX.toFixed(2)}" y="${(contactDatumY + 4.2).toFixed(2)}" text-anchor="middle" font-family="monospace" font-size="2.7" font-weight="700" fill="#dc2626">CONTACT-EDGE DATUM (PROBE FACE Z=0, +${tipOffsetMm.toFixed(1)} mm)</text>`);
+
+  const barY = totalHeightMm - 14;
+  const barX0 = cardCenterX - 50;
+  parts.push(`<line x1="${barX0.toFixed(2)}" y1="${barY.toFixed(2)}" x2="${(barX0 + 100).toFixed(2)}" y2="${barY.toFixed(2)}" stroke="#0f172a" stroke-width="0.7"/>`);
+  for (let mm = 0; mm <= 100; mm += 10) {
+    const tickH = mm % 50 === 0 ? 3.5 : 2.0;
+    parts.push(`<line x1="${(barX0 + mm).toFixed(2)}" y1="${(barY - tickH).toFixed(2)}" x2="${(barX0 + mm).toFixed(2)}" y2="${(barY + 0.5).toFixed(2)}" stroke="#0f172a" stroke-width="0.45"/>`);
+  }
+  parts.push(`<text x="${cardCenterX.toFixed(2)}" y="${(barY + 4.8).toFixed(2)}" text-anchor="middle" font-family="monospace" font-size="2.8" font-weight="700" fill="#0f172a">100.0 mm VERIFICATION SCALE BAR (PRINT AT 100% SCALE)</text>`);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${cardWidthMm}mm" height="${totalHeightMm}mm" viewBox="0 0 ${cardWidthMm} ${totalHeightMm}" shape-rendering="crispEdges">${parts.join('')}</svg>`;
 }
 
 /** Draw the exact rigid 8.4x19.2 Dual-Marker card centered at (centerX, centerY) with width `cardWidthPx` inside a dark bezel. */
@@ -856,35 +976,242 @@ function cross3(a: [number, number, number], b: [number, number, number]): [numb
   ];
 }
 
+function undistortCornerToNorm(
+  px: Point2D,
+  fx: number,
+  fy: number,
+  cx: number,
+  cy: number,
+  k1: number,
+  k2: number,
+  p1: number,
+  p2: number,
+  k3: number,
+): Point2D {
+  const xd = (px.x - cx) / fx;
+  const yd = (px.y - cy) / fy;
+  if (k1 === 0 && k2 === 0 && p1 === 0 && p2 === 0 && k3 === 0) {
+    return { x: xd, y: yd };
+  }
+  let x = xd;
+  let y = yd;
+  for (let i = 0; i < 10; i++) {
+    const r2 = x * x + y * y;
+    const r4 = r2 * r2;
+    const r6 = r4 * r2;
+    const rad = 1 + k1 * r2 + k2 * r4 + k3 * r6;
+    const xy2 = 2 * x * y;
+    const rx = x * rad + p1 * xy2 + p2 * (r2 + 2 * x * x) - xd;
+    const ry = y * rad + p1 * (r2 + 2 * y * y) + p2 * xy2 - yd;
+    if (rx * rx + ry * ry < 1e-18) break;
+    const dRad = k1 + 2 * k2 * r2 + 3 * k3 * r4;
+    const j00 = rad + 2 * x * x * dRad + 2 * p1 * y + 6 * p2 * x;
+    const j01 = 2 * x * y * dRad + 2 * p1 * x + 2 * p2 * y;
+    const j11 = rad + 2 * y * y * dRad + 6 * p1 * y + 2 * p2 * x;
+    const det = j00 * j11 - j01 * j01;
+    if (Math.abs(det) < 1e-12) break;
+    x -= (j11 * rx - j01 * ry) / det;
+    y -= (-j01 * rx + j00 * ry) / det;
+  }
+  return { x, y };
+}
+
+function projectArucoPoint(
+  xc: number,
+  yc: number,
+  zc: number,
+  fx: number,
+  fy: number,
+  cx: number,
+  cy: number,
+  k1: number,
+  k2: number,
+  p1: number,
+  p2: number,
+  k3: number,
+): Point2D | null {
+  if (!(zc > 1e-5)) return null;
+  const xn = xc / zc;
+  const yn = yc / zc;
+  const r2 = xn * xn + yn * yn;
+  const r4 = r2 * r2;
+  const r6 = r4 * r2;
+  const rad = 1 + k1 * r2 + k2 * r4 + k3 * r6;
+  const xy2 = 2 * xn * yn;
+  const xd = xn * rad + p1 * xy2 + p2 * (r2 + 2 * xn * xn);
+  const yd = yn * rad + p1 * (r2 + 2 * yn * yn) + p2 * xy2;
+  return { x: fx * xd + cx, y: fy * yd + cy };
+}
+
+function rodriguesAruco(rx: number, ry: number, rz: number): number[] {
+  const th = Math.hypot(rx, ry, rz);
+  if (th < 1e-10) return [1, -rz, ry, rz, 1, -rx, -ry, rx, 1];
+  const kx = rx / th, ky = ry / th, kz = rz / th;
+  const c = Math.cos(th), s = Math.sin(th), v = 1 - c;
+  return [
+    c + kx * kx * v, kx * ky * v - kz * s, kx * kz * v + ky * s,
+    ky * kx * v + kz * s, c + ky * ky * v, ky * kz * v - kx * s,
+    kz * kx * v - ky * s, kz * ky * v + kx * s, c + kz * kz * v,
+  ];
+}
+
+function mat3ToRodriguesAruco(R: readonly number[]): [number, number, number] {
+  const trace = R[0] + R[4] + R[8];
+  const cosTh = Math.max(-1, Math.min(1, (trace - 1) * 0.5));
+  const th = Math.acos(cosTh);
+  if (th < 1e-8) return [0.5 * (R[7] - R[5]), 0.5 * (R[2] - R[6]), 0.5 * (R[3] - R[1])];
+  if (Math.PI - th < 1e-5) {
+    let ax = Math.sqrt(Math.max(0, (R[0] + 1) * 0.5));
+    let ay = Math.sqrt(Math.max(0, (R[4] + 1) * 0.5));
+    let az = Math.sqrt(Math.max(0, (R[8] + 1) * 0.5));
+    if (ax >= ay && ax >= az) { ay = (R[1] + R[3]) / (4 * ax); az = (R[2] + R[6]) / (4 * ax); }
+    else if (ay >= ax && ay >= az) { ax = (R[1] + R[3]) / (4 * ay); az = (R[5] + R[7]) / (4 * ay); }
+    else { ax = (R[2] + R[6]) / (4 * az); ay = (R[5] + R[7]) / (4 * az); }
+    const l = Math.hypot(ax, ay, az) || 1;
+    return [(ax / l) * th, (ay / l) * th, (az / l) * th];
+  }
+  const s = th / (2 * Math.sin(th));
+  return [(R[7] - R[5]) * s, (R[2] - R[6]) * s, (R[3] - R[1]) * s];
+}
+
+function refinePlanarBranchLM(
+  srcModel: Point2D[],
+  obsPx: Point2D[],
+  fx: number,
+  fy: number,
+  cx: number,
+  cy: number,
+  k1: number,
+  k2: number,
+  p1: number,
+  p2: number,
+  k3: number,
+  initR: readonly number[],
+  initT: [number, number, number],
+): { R: number[]; t: [number, number, number]; rmsPx: number } {
+  const rod = mat3ToRodriguesAruco(initR);
+  const x = Float64Array.from([rod[0], rod[1], rod[2], initT[0], initT[1], initT[2]]);
+  const n = srcModel.length;
+  const r0 = new Float64Array(2 * n);
+  const rTmp = new Float64Array(2 * n);
+
+  const evalRes = (st: Float64Array, out: Float64Array): number => {
+    const R = rodriguesAruco(st[0], st[1], st[2]);
+    let sq = 0;
+    for (let i = 0; i < n; i++) {
+      const X = srcModel[i].x, Y = srcModel[i].y;
+      const xc = R[0] * X + R[1] * Y + st[3];
+      const yc = R[3] * X + R[4] * Y + st[4];
+      const zc = R[6] * X + R[7] * Y + st[5];
+      const p = projectArucoPoint(xc, yc, zc, fx, fy, cx, cy, k1, k2, p1, p2, k3);
+      const rx = p ? p.x - obsPx[i].x : 1e3;
+      const ry = p ? p.y - obsPx[i].y : 1e3;
+      out[2 * i] = rx;
+      out[2 * i + 1] = ry;
+      sq += rx * rx + ry * ry;
+    }
+    return sq;
+  };
+
+  let errSq = evalRes(x, r0);
+  let lambda = 1e-3;
+  const eps = 1e-5;
+
+  for (let it = 0; it < 16; it++) {
+    const J = new Float64Array(2 * n * 6);
+    const xPert = Float64Array.from(x);
+    for (let p = 0; p < 6; p++) {
+      xPert[p] = x[p] + eps;
+      evalRes(xPert, rTmp);
+      xPert[p] = x[p];
+      for (let i = 0; i < 2 * n; i++) J[i * 6 + p] = (rTmp[i] - r0[i]) / eps;
+    }
+    const H = new Float64Array(36);
+    const g = new Float64Array(6);
+    for (let i = 0; i < 2 * n; i++) {
+      for (let a = 0; a < 6; a++) {
+        const ja = J[i * 6 + a];
+        g[a] += ja * r0[i];
+        for (let b = a; b < 6; b++) H[a * 6 + b] += ja * J[i * 6 + b];
+      }
+    }
+    for (let a = 0; a < 6; a++) {
+      for (let b = 0; b < a; b++) H[a * 6 + b] = H[b * 6 + a];
+      H[a * 6 + a] += lambda * Math.max(H[a * 6 + a], 1e-5);
+    }
+    const negG = new Float64Array(6);
+    for (let a = 0; a < 6; a++) negG[a] = -g[a];
+    const delta = solveLinearSystem(H, negG, 6);
+    if (!delta) { lambda *= 10; continue; }
+    const next = Float64Array.from(x);
+    let stepSq = 0;
+    for (let p = 0; p < 6; p++) { next[p] += delta[p]; stepSq += delta[p] * delta[p]; }
+    if (next[5] < 0.02) next[5] = 0.02;
+    const nextSq = evalRes(next, rTmp);
+    if (nextSq < errSq) {
+      x.set(next);
+      r0.set(rTmp);
+      const rel = Math.abs(errSq - nextSq) / Math.max(1e-12, errSq);
+      errSq = nextSq;
+      lambda = Math.max(1e-7, lambda * 0.3);
+      if (rel < 1e-9 || stepSq < 1e-13) break;
+    } else {
+      lambda = Math.min(1e6, lambda * 5);
+    }
+  }
+
+  return {
+    R: rodriguesAruco(x[0], x[1], x[2]),
+    t: [x[3], x[4], x[5]],
+    rmsPx: Math.sqrt(errSq / n),
+  };
+}
+
 /**
  * Estimate 3D pose of the phone screen center from 1 or 2 detected markers.
- * Both ID 0 (top, +B/2) and ID 1 (bottom, -B/2) share the exact same phone-center
- * reference plane Z = 0, so covering either marker causes zero position discontinuity.
- *
- * @param markers Detected ID 0 and/or ID 1 markers
- * @param width Image width in px
- * @param height Image height in px
- * @param baselineM Center-to-center vertical distance between ID 0 and ID 1 (meters)
- * @param sizeM Outer edge width/height of each 6x6 marker (meters)
+ * Uses calibrated CameraIntrinsics (and distortion) + independently calibrated
+ * markerSizeM / markerSpacingM whenever provided, and scores both planar PnP ambiguity branches.
  */
 export function estimatePhonePose(
   markers: DetectedMarker[],
   width: number,
   height: number,
   baselineM = DUAL_MARKER_BASELINE_M,
-  sizeM = DUAL_MARKER_SIZE_M
+  sizeM = DUAL_MARKER_SIZE_M,
+  intrinsicsOrOptions?: ArucoCameraIntrinsicsLike | EstimatePhonePoseOptions | null
 ): OpticalPose | null {
   if (!markers.length) return null;
 
-  const fx = 0.92 * width;
-  const fy = fx;
-  const cx = width * 0.5;
-  const cy = height * 0.5;
+  const isOpts =
+    intrinsicsOrOptions != null &&
+    ('intrinsics' in intrinsicsOrOptions ||
+      'markerSizeM' in intrinsicsOrOptions ||
+      'markerSpacingM' in intrinsicsOrOptions ||
+      'prevRotRel' in intrinsicsOrOptions ||
+      'imuGravityCam' in intrinsicsOrOptions);
+  const opts: EstimatePhonePoseOptions = isOpts
+    ? (intrinsicsOrOptions as EstimatePhonePoseOptions)
+    : { intrinsics: (intrinsicsOrOptions as ArucoCameraIntrinsicsLike | null | undefined) ?? null };
+
+  const intr = opts.intrinsics ?? null;
+  const fx = intr?.fx ?? 0.92 * width;
+  const fy = intr?.fy ?? fx;
+  const cx = intr?.cx ?? width * 0.5;
+  const cy = intr?.cy ?? height * 0.5;
+  const k1 = intr?.k1 ?? 0;
+  const k2 = intr?.k2 ?? 0;
+  const p1 = intr?.p1 ?? 0;
+  const p2 = intr?.p2 ?? 0;
+  const k3 = intr?.k3 ?? 0;
+
+  const effSizeM = opts.markerSizeM ?? sizeM;
+  const effBaselineM = opts.markerSpacingM ?? baselineM;
+  const halfS = effSizeM * 0.5;
+  const halfB = effBaselineM * 0.5;
 
   const srcModel: Point2D[] = [];
+  const obsPx: Point2D[] = [];
   const dstNorm: Point2D[] = [];
-  const halfS = sizeM * 0.5;
-  const halfB = baselineM * 0.5;
 
   for (const m of markers) {
     const cyModel = m.id === 0 ? halfB : -halfB;
@@ -897,17 +1224,14 @@ export function estimatePhonePose(
     ];
     for (let i = 0; i < 4; i++) {
       srcModel.push(modelCorners[i]);
-      dstNorm.push({
-        x: (m.corners[i].x - cx) / fx,
-        y: (m.corners[i].y - cy) / fy,
-      });
+      obsPx.push(m.corners[i]);
+      dstNorm.push(undistortCornerToNorm(m.corners[i], fx, fy, cx, cy, k1, k2, p1, p2, k3));
     }
   }
 
   const H = computeHomography(srcModel, dstNorm);
   if (!H) return null;
 
-  // Ensure positive depth tz
   const sign = H[8] < 0 ? -1 : 1;
   const h1: [number, number, number] = [sign * H[0], sign * H[3], sign * H[6]];
   const h2: [number, number, number] = [sign * H[1], sign * H[4], sign * H[7]];
@@ -918,52 +1242,116 @@ export function estimatePhonePose(
   if (n1 < 1e-8 || n2 < 1e-8) return null;
   const lambda = 2 / (n1 + n2);
 
-  const tz = h3[2] * lambda;
-  if (!(tz > 0.04 && tz < 6.0)) return null;
-  const pos: [number, number, number] = [h3[0] * lambda, h3[1] * lambda, tz];
+  const tzInit = h3[2] * lambda;
+  if (!(tzInit > 0.04 && tzInit < 6.0)) return null;
+  const tInit: [number, number, number] = [h3[0] * lambda, h3[1] * lambda, tzInit];
 
-  // Closed-form polar orthogonalization of (h1/n1, h2/n2)
   const a: [number, number, number] = [h1[0] / n1, h1[1] / n1, h1[2] / n1];
   const b: [number, number, number] = [h2[0] / n2, h2[1] / n2, h2[2] / n2];
   const u = norm3([a[0] + b[0], a[1] + b[1], a[2] + b[2]]);
   const v = norm3([a[0] - b[0], a[1] - b[1], a[2] - b[2]]);
-  const r1: [number, number, number] = [
+  const r1A: [number, number, number] = [
     (u[0] + v[0]) * Math.SQRT1_2,
     (u[1] + v[1]) * Math.SQRT1_2,
     (u[2] + v[2]) * Math.SQRT1_2,
   ];
-  const r2: [number, number, number] = [
+  const r2A: [number, number, number] = [
     (u[0] - v[0]) * Math.SQRT1_2,
     (u[1] - v[1]) * Math.SQRT1_2,
     (u[2] - v[2]) * Math.SQRT1_2,
   ];
-  const r3 = norm3(cross3(r1, r2));
-
-  // R = [r1 | r2 | r3] (columns). Relative to upright camera-facing pose R_upright = diag(1, -1, -1):
-  // R_rel = R_upright^T * R has row 0 = row0(R), row 1 = -row1(R), row 2 = -row2(R)
-  // Row-major R_rel:
-  const rotRel = [
-     r1[0],  r2[0],  r3[0],
-    -r1[1], -r2[1], -r3[1],
-    -r1[2], -r2[2], -r3[2],
+  const r3A = norm3(cross3(r1A, r2A));
+  const R_A_init = [
+    r1A[0], r2A[0], r3A[0],
+    r1A[1], r2A[1], r3A[1],
+    r1A[2], r2A[2], r3A[2],
   ];
 
-  // Extract optical angles from rotRel around Phone axes (+X right, +Y up, +Z out):
-  // YXZ intrinsic decomposition:
-  //   R[1][2] = -sin(rx)  => tilt ~ asin(-rotRel[5])
-  //   rotate (yaw around phone Y) ~ atan2(rotRel[2], rotRel[8])
-  //   rock   (roll around phone Z) ~ atan2(rotRel[3], rotRel[4])
+  // Alternate weak-perspective branch across viewing ray vHat
+  const vHat = norm3(tInit);
+  const reflectRay = (vec: [number, number, number]): [number, number, number] => {
+    const d = vec[0] * vHat[0] + vec[1] * vHat[1] + vec[2] * vHat[2];
+    return [vec[0] - 2 * d * vHat[0], vec[1] - 2 * d * vHat[1], vec[2] - 2 * d * vHat[2]];
+  };
+  const r1B = reflectRay(r1A);
+  const r2B = reflectRay(r2A);
+  const negR3B = reflectRay(r3A);
+  const r3B: [number, number, number] = [-negR3B[0], -negR3B[1], -negR3B[2]];
+  const R_B_init = [
+    r1B[0], r2B[0], r3B[0],
+    r1B[1], r2B[1], r3B[1],
+    r1B[2], r2B[2], r3B[2],
+  ];
+
+  const refA = refinePlanarBranchLM(srcModel, obsPx, fx, fy, cx, cy, k1, k2, p1, p2, k3, R_A_init, tInit);
+  const refB = refinePlanarBranchLM(srcModel, obsPx, fx, fy, cx, cy, k1, k2, p1, p2, k3, R_B_init, tInit);
+
+  const scoreBranch = (branch: { R: number[]; t: [number, number, number]; rmsPx: number }) => {
+    const R = branch.R;
+    const t = branch.t;
+    const rotRel = [
+       R[0],  R[1],  R[2],
+      -R[3], -R[4], -R[5],
+      -R[6], -R[7], -R[8],
+    ];
+    const vh = norm3(t);
+    const r3: [number, number, number] = [R[2], R[5], R[8]];
+    const facing = -(r3[0] * vh[0] + r3[1] * vh[1] + r3[2] * vh[2]);
+    let cost = (t[2] > 0.04 && t[2] < 6.0 && facing > 0.05) ? Math.pow(branch.rmsPx / 0.75, 2) : 1e6;
+
+    if (opts.prevRotRel && opts.prevRotRel.length === 9) {
+      let tr = 0;
+      for (let k = 0; k < 3; k++) {
+        for (let j = 0; j < 3; j++) tr += rotRel[k * 3 + j] * opts.prevRotRel[k * 3 + j];
+      }
+      const angDeg = (Math.acos(Math.max(-1, Math.min(1, (tr - 1) * 0.5))) * 180) / Math.PI;
+      cost += 0.65 * Math.pow(angDeg / 18, 2);
+    }
+    if (opts.prevPos) {
+      const pd = Math.hypot(t[0] - opts.prevPos[0], t[1] - opts.prevPos[1], t[2] - opts.prevPos[2]);
+      cost += 0.65 * Math.pow(pd / 0.08, 2);
+    }
+    if (opts.imuGravityCam) {
+      // Marker +Y axis is [R[1], R[4], R[7]], upright gravity in marker frame is [0, -1, 0] -> camera [-R[1], -R[4], -R[7]]
+      const gCam = norm3(opts.imuGravityCam);
+      const predG = norm3([-R[1], -R[4], -R[7]]);
+      const angDeg = (Math.acos(Math.max(-1, Math.min(1, predG[0] * gCam[0] + predG[1] * gCam[1] + predG[2] * gCam[2]))) * 180) / Math.PI;
+      cost += 0.85 * Math.pow(angDeg / 12, 2);
+    }
+    return { branch, rotRel, cost, facing };
+  };
+
+  const sA = scoreBranch(refA);
+  const sB = scoreBranch(refB);
+  const chooseA = sA.cost <= sB.cost;
+  const chosen = chooseA ? sA : sB;
+  const other = chooseA ? sB : sA;
+
+  const rotRel = chosen.rotRel;
+  const pos = chosen.branch.t;
+  if (!(pos[2] > 0.04 && pos[2] < 6.0)) return null;
+
   const RAD2DEG = 180 / Math.PI;
   const sinX = Math.max(-0.999, Math.min(0.999, -rotRel[5]));
   const tilt = Math.asin(sinX) * RAD2DEG;
   const rotate = Math.atan2(rotRel[2], rotRel[8]) * RAD2DEG;
   const rock = Math.atan2(rotRel[3], rotRel[4]) * RAD2DEG;
 
+  const obliqueIncidenceDeg = Math.acos(Math.max(-1, Math.min(1, chosen.facing))) * RAD2DEG;
+
   return {
     pos,
     rotRel,
     euler: { rotate, tilt, rock },
     markersUsed: markers.length,
+    reprojectionRmsPx: chosen.branch.rmsPx,
+    branchSelected: chooseA ? 'A' : 'B',
+    ambiguityRatio: other.branch.rmsPx / Math.max(1e-6, chosen.branch.rmsPx),
+    obliqueIncidenceDeg,
+    calibratedIntrinsics: Boolean(intr?.calibrated),
+    calibratedGeometry: Boolean(opts.calibratedGeometry),
+    markerSizeM: effSizeM,
+    markerSpacingM: effBaselineM,
   };
 }
 

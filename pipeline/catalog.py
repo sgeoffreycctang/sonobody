@@ -4,7 +4,7 @@ Each entry: (source_object_name, id, display_name, category, subsurf_levels)
 Categories drive both the 3D illustration material and the acoustic tissue model.
 """
 
-BLEND_PATH = '/home/antigravity/hip-3d-sonoanatomy/.cache/z_anatomy/Z-Anatomy/Startup.blend'
+from config import BLEND_PATH  # noqa: E402
 
 # Region of interest (Blender world Z, metres). Generous so PENG, FICB, IA hip, PHPN, IMA all fit.
 Z_MIN = 0.66

@@ -1,5 +1,5 @@
 """Head & Craniofacial pod (GON, SON, ION, Mental, Maxillary V2/PPF, TMJ/ATN, Parotid, Submandibular) — Right side."""
-BLEND_PATH = '/home/antigravity/hip-3d-sonoanatomy/.cache/z_anatomy/Z-Anatomy/Startup.blend'
+from config import BLEND_PATH  # noqa: E402
 ORIGIN = [-0.015, 0.000, 1.565]
 Z_MIN, Z_MAX = 1.42, 1.73
 X_MIN, X_MAX = -0.14, 0.12

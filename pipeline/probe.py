@@ -1,5 +1,7 @@
-import bpy, mathutils
-B='/home/antigravity/hip-3d-sonoanatomy/.cache/z_anatomy/Z-Anatomy/Startup.blend'
+import os, sys, bpy, mathutils
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import resolve_blend_path
+B = str(resolve_blend_path(must_exist=True))
 names=['Hip bone.r','Femur.r','Iliacus muscle.r','Psoas major.r','Sartorius muscle.r','Femoral nerve.r','Femoral artery.r','Iliacus muscle.or','Iliopsoas muscle.er','Anterior inferior iliac spine.i','Iliopubic eminence.i','Iliopsoas fascia.r','Fascia lata.r','Articular capsule of hip joint.r','Rectus femoris muscle.or','Lateral femoral cutaneous nerve.r']
 with bpy.data.libraries.load(B, link=False) as (df, dt):
     av=set(df.objects); dt.objects=[n for n in names if n in av]

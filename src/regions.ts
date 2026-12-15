@@ -45,6 +45,66 @@ export const WHOLE_BODY_CAM: { pos: [number, number, number]; target: [number, n
   target: [-0.03, 0.04, 0.0],
 };
 
+export interface RegionValidationDisclosure {
+  regionId: BodyRegionId;
+  provenanceSummary: string;
+  validationStatusLabel: string;
+  clinicalValidationPending: boolean;
+  hardwareTrackingValidationPending: boolean;
+  educationNotice: string;
+}
+
+export const REGION_VALIDATION_DISCLOSURES: Readonly<Record<BodyRegionId, RegionValidationDisclosure>> = {
+  head_face: {
+    regionId: 'head_face',
+    provenanceSummary: 'Z-Anatomy Startup.blend craniofacial structures + reconstructed peripheral branches & SMAS sheets.',
+    validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
+    clinicalValidationPending: true,
+    hardwareTrackingValidationPending: true,
+    educationNotice: 'Synthetic anatomical simulation for educational training only; phone poses drive model slicing rather than live volunteer imaging.',
+  },
+  neck_bp: {
+    regionId: 'neck_bp',
+    provenanceSummary: 'Primary benchmark: Z-Anatomy Startup.blend + reconstructed C5-T1/trunk/cord/terminal junctions & CCB posture.',
+    validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
+    clinicalValidationPending: true,
+    hardwareTrackingValidationPending: true,
+    educationNotice: 'Synthetic anatomical simulation for educational training only; not patient-specific or clinical procedure guidance.',
+  },
+  thorax_abd: {
+    regionId: 'thorax_abd',
+    provenanceSummary: 'Z-Anatomy thoracic/abdominal wall, fascial sheets & pleural dome + compartment-filled musculature.',
+    validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
+    clinicalValidationPending: true,
+    hardwareTrackingValidationPending: true,
+    educationNotice: 'Synthetic anatomical simulation for educational training only; not patient-specific or clinical procedure guidance.',
+  },
+  spine_pain: {
+    regionId: 'spine_pain',
+    provenanceSummary: 'Z-Anatomy neuraxial/lumbar/sacral anatomy + swept-tube dorsal rami, medial branches & ligamentous layers.',
+    validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
+    clinicalValidationPending: true,
+    hardwareTrackingValidationPending: true,
+    educationNotice: 'Synthetic anatomical simulation for educational training only; not patient-specific or clinical procedure guidance.',
+  },
+  hip: {
+    regionId: 'hip',
+    provenanceSummary: 'Z-Anatomy pelvic/femoral model (R05 open sheets repaired watertight in v4.0) + PENG/IFICB/SFICB/FEM targets.',
+    validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
+    clinicalValidationPending: true,
+    hardwareTrackingValidationPending: true,
+    educationNotice: 'Synthetic anatomical simulation for educational training only; not patient-specific or clinical procedure guidance.',
+  },
+  lower_limb: {
+    regionId: 'lower_limb',
+    provenanceSummary: 'Z-Anatomy thigh/popliteal/ankle structures + peripheral cutaneous/genicular branches & retinacula.',
+    validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
+    clinicalValidationPending: true,
+    hardwareTrackingValidationPending: true,
+    educationNotice: 'Synthetic anatomical simulation for educational training only; not patient-specific or clinical procedure guidance.',
+  },
+};
+
 export const UPCOMING_REGIONS: ReadonlyArray<{ id: string; label: string; note: string }> = [];
 
 export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {

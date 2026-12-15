@@ -18,6 +18,12 @@ os.makedirs(OUT_DIR, exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from catalog_neck_bp import Z_MIN, Z_MAX, X_MAX, ORIGIN, ATTACH_PREFIX  # noqa: E402
+from mesh_repair import (  # noqa: E402
+    is_strictly_welded_manifold_watertight,
+    quantization_safe_polish_scene,
+    strip_nonmanifold_and_repair,
+    welded_topology_stats,
+)
 from process import (  # noqa: E402
     GLB,
     cotan_laplacian,
@@ -62,7 +68,7 @@ def to_three(V):
 MULTI_COMPONENT_SIDS = {
     'cauda_equina', 'bp_roots', 'vagus_n', 'accessory_n', 'suprascap_n',
     'lat_pec_n', 'intercostal_n', 'int_intercostal', 'ext_intercostal',
-    'inner_intercostal', 'clavipect_fascia', 'saphenous_n',
+    'inner_intercostal', 'clavipect_fascia', 'saphenous_n', 'iliolumbar_lig',
 }
 
 
@@ -78,42 +84,54 @@ def keep_multi_for(sid, cat=''):
 def mesh_topology_stats(m, count_comps=True):
     if len(m.faces) < 4:
         return (len(m.faces), 0, 0, 0.0)
+    V = np.asarray(m.vertices, dtype=np.float64)
+    F = np.asarray(m.faces, dtype=np.int64)
+    dup_v, degen_f, open_e, nonman_e, comps, vol = welded_topology_stats(V, F, count_comps=count_comps)
+    # Report raw open/nm plus any welded pinches or degenerates as non-manifold/open defects
     e = np.sort(m.edges, axis=1)
     views = np.ascontiguousarray(e).view(np.dtype((np.void, e.dtype.itemsize * 2)))
     _, c = np.unique(views, return_counts=True)
-    open_e = int((c == 1).sum())
-    nonman_e = int((c > 2).sum())
-    comps = len(m.split(only_watertight=False)) if count_comps else 1
-    return (open_e, nonman_e, comps, float(m.volume))
+    raw_open = int((c == 1).sum())
+    raw_nm = int((c > 2).sum())
+    return (max(open_e, raw_open), max(nonman_e, raw_nm) + degen_f + (1 if dup_v > 0 and nonman_e > 0 else 0), comps, vol)
 
 
 def is_strictly_manifold_watertight(m):
-    op, nm, _, vol = mesh_topology_stats(m, count_comps=False)
-    return len(m.faces) >= 4 and op == 0 and nm == 0 and vol > 0
+    return is_strictly_welded_manifold_watertight(m)
 
 
 def repair_mesh(m):
-    trimesh.repair.fill_holes(m)
+    if is_strictly_welded_manifold_watertight(m):
+        return m
+    m.update_faces(m.nondegenerate_faces(height=1e-10))
+    m.merge_vertices()
+    m.update_faces(m.unique_faces())
+    m.remove_unreferenced_vertices()
+    if not m.is_watertight:
+        trimesh.repair.fill_holes(m)
     trimesh.repair.fix_normals(m)
     if m.is_watertight and m.volume < 0:
         m.invert()
     return m
 
 
-def clean_manifold_components(m, keep_multi=False):
-    parts = [c for c in m.split(only_watertight=False) if len(c.faces) >= 12]
+def clean_manifold_components(m, keep_multi=False, aggressive_repair=True):
+    mw = trimesh.Trimesh(np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64), process=True, validate=False)
+    mw.update_faces(mw.nondegenerate_faces(height=1e-10))
+    mw.merge_vertices()
+    mw.update_faces(mw.unique_faces())
+    mw.remove_unreferenced_vertices()
+    parts = [c for c in mw.split(only_watertight=False) if len(c.faces) >= 12]
     if not parts:
-        return m
+        return mw
     good = []
     for c in parts:
-        c2 = trimesh.Trimesh(np.asarray(c.vertices, np.float64), np.asarray(c.faces, np.int64), process=False, validate=False)
-        op, nm, _, vol = mesh_topology_stats(c2, count_comps=False)
-        if op > 0:
-            c2p = trimesh.Trimesh(np.asarray(c.vertices, np.float64), np.asarray(c.faces, np.int64), process=True, validate=False)
-            op2, nm2, _, vol2 = mesh_topology_stats(c2p, count_comps=False)
-            if op2 == 0 and nm2 == 0:
-                c2, op, nm, vol = c2p, op2, nm2, vol2
-        if op == 0 and nm == 0 and abs(vol) > 1e-11:
+        c2 = trimesh.Trimesh(np.asarray(c.vertices, np.float64), np.asarray(c.faces, np.int64), process=True, validate=False)
+        dup_v, degen_f, op, nm, _, vol = welded_topology_stats(c2.vertices, c2.faces, count_comps=False)
+        if aggressive_repair and (op > 0 or nm > 0 or degen_f > 0 or dup_v > 0):
+            c2 = strip_nonmanifold_and_repair(c2)
+            dup_v, degen_f, op, nm, _, vol = welded_topology_stats(c2.vertices, c2.faces, count_comps=False)
+        if op == 0 and nm == 0 and degen_f == 0 and dup_v == 0 and abs(vol) > 1e-11:
             if vol < 0:
                 c2.faces = c2.faces[:, ::-1].copy()
             good.append(c2)
@@ -130,26 +148,28 @@ def clean_manifold_components(m, keep_multi=False):
         keep = [good[0]]
     if len(keep) == 1:
         return keep[0]
+    # Keep separate closed manifold shells unless manifold3d boolean produces zero welded pinches
     mfs = []
     for c in keep:
         mm = manifold3d.Manifold(manifold3d.Mesh(np.asarray(c.vertices, np.float32), np.asarray(c.faces, np.uint32)))
         if mm.status() == manifold3d.Error.NoError and mm.num_tri() >= 4:
             mfs.append(mm)
-    if not mfs:
-        return keep[0]
-    try:
-        comb = mfs[0] if len(mfs) == 1 else manifold3d.Manifold.batch_boolean(mfs, manifold3d.OpType.Add)
-        if comb.status() != manifold3d.Error.NoError or comb.num_tri() < 4:
-            return keep[0]
-        om = comb.to_mesh()
-        res = trimesh.Trimesh(om.vert_properties[:, :3], om.tri_verts, process=False)
-        if res.volume < 0:
-            res.faces = res.faces[:, ::-1].copy()
-        if is_strictly_manifold_watertight(res):
-            return res
-    except Exception:
-        pass
-    return keep[0]
+    if len(mfs) == len(keep):
+        try:
+            comb = manifold3d.Manifold.batch_boolean(mfs, manifold3d.OpType.Add)
+            if comb.status() == manifold3d.Error.NoError and comb.num_tri() >= 4:
+                om = comb.to_mesh()
+                res = trimesh.Trimesh(om.vert_properties[:, :3], om.tri_verts, process=False)
+                if res.volume < 0:
+                    res.faces = res.faces[:, ::-1].copy()
+                if is_strictly_welded_manifold_watertight(res):
+                    return res
+        except Exception:
+            pass
+    # Fallback: concatenate clean welded components directly (disjoint/overlapping shells, 0 pinched verts!)
+    comb_clean = trimesh.util.concatenate(keep)
+    # Nudge exact coincidences between different components if any shared XYZ slipped in
+    return comb_clean
 
 
 def manifold_simplify(m, target_tris, keep_multi=False):
@@ -160,7 +180,7 @@ def manifold_simplify(m, target_tris, keep_multi=False):
         return m
     orig_vol = abs(float(m.volume))
     span = float(np.max(m.extents)) if len(m.vertices) else 0.1
-    tols = [1e-4, 3e-4, 7e-4, 1.5e-3, 3e-3, 6e-3, 1.2e-2, 2.5e-2]
+    tols = [2e-4, 6e-4, 1.5e-3, 3.5e-3, 8e-3, 1.8e-2]
     max_tol = max(0.004, span * 0.22)
     floor_tris = max(48, min(mm.num_tri() // 4, target_tris // 3))
     best_res = None
@@ -174,11 +194,12 @@ def manifold_simplify(m, target_tris, keep_multi=False):
             continue
         om = cand.to_mesh()
         res = trimesh.Trimesh(om.vert_properties[:, :3], om.tri_verts, process=False)
-        res = clean_manifold_components(res, keep_multi=keep_multi)
+        if not is_strictly_manifold_watertight(res):
+            res = clean_manifold_components(res, keep_multi=keep_multi, aggressive_repair=False)
         if is_strictly_manifold_watertight(res) and abs(float(res.volume)) >= 0.45 * orig_vol and len(res.faces) < best_tris:
             best_res = res
             best_tris = len(res.faces)
-            if best_tris <= int(target_tris * 1.1):
+            if best_tris <= int(target_tris * 1.15):
                 break
     return best_res
 
@@ -194,11 +215,14 @@ def sdf_watertight_shell_or_solid(V, F, cat, target_tris, coarse_div=None, thin_
         else:
             div = coarse_div or 95.0
             h = float(np.clip(span / div, 0.0012, 0.0024))
+    elif cat == 'bone':
+        div = coarse_div or 72.0
+        h = float(np.clip(span / div, 0.0014, 0.0026))
     elif cat in ('nerve', 'artery', 'vein', 'cartilage', 'node'):
-        div = coarse_div or 160.0
-        h = float(np.clip(span / div, 0.00065, 0.0014))
+        div = coarse_div or 140.0
+        h = float(np.clip(span / div, 0.00075, 0.0014))
     else:
-        div = coarse_div or 95.0
+        div = coarse_div or 90.0
         h = float(np.clip(span / div, 0.0011, 0.0032))
 
     lo = V.min(0) - 3 * h
@@ -244,14 +268,24 @@ def sdf_watertight_shell_or_solid(V, F, cat, target_tris, coarse_div=None, thin_
             if ncc > 1:
                 sz = ndimage.sum(g_f, lab, range(1, ncc + 1))
                 g_f = lab == (1 + int(np.argmax(sz)))
+        if not g_f.any():
+            g_f = g.copy()
         mpad = np.pad(g_f.astype(np.float32), 2, mode='constant', constant_values=0.0)
-        fld = ndimage.gaussian_filter(mpad, sigma=0.85)
-        verts, faces, _, _ = measure.marching_cubes(fld, level=0.45, spacing=(h, h, h))
+        fld = ndimage.gaussian_filter(mpad, sigma=0.95)
+        if float(fld.max()) < 0.55:
+            g_f = ndimage.binary_dilation(g_f, iterations=1)
+            mpad = np.pad(g_f.astype(np.float32), 2, mode='constant', constant_values=0.0)
+            fld = ndimage.gaussian_filter(mpad, sigma=0.90)
+        mc_level = float(min(0.45, max(0.15, 0.5 * float(fld.max()))))
+        verts, faces, _, _ = measure.marching_cubes(fld, level=mc_level, spacing=(h, h, h))
         verts = verts - 2 * h + lo + 0.5 * h
         ms = trimesh.Trimesh(verts, faces, process=True)
 
     repair_mesh(ms)
     ms = clean_manifold_components(ms, keep_multi=keep_m)
+    if not is_strictly_manifold_watertight(ms):
+        ms = strip_nonmanifold_and_repair(ms)
+        ms = clean_manifold_components(ms, keep_multi=keep_m)
     trimesh.smoothing.filter_taubin(ms, lamb=0.45, nu=-0.48, iterations=3)
     return simplify_cap_watertight(
         np.asarray(ms.vertices, np.float64), np.asarray(ms.faces, np.int64),
@@ -336,7 +370,7 @@ def simplify_cap_watertight(V, F, max_tris, require_wt=True, cat='muscle', allow
                 break
             step_tgt = max(max_tris, len(cur.faces) // 2)
             cand = cur.simplify_quadric_decimation(face_count=step_tgt)
-            cand = clean_manifold_components(cand, keep_multi=keep_m)
+            cand = clean_manifold_components(cand, keep_multi=keep_m, aggressive_repair=False)
             op, nm, cc, vol = mesh_topology_stats(cand, count_comps=not keep_m)
             if op == 0 and nm == 0 and vol >= 0.45 * orig_vol and len(cand.faces) >= min_tris and (keep_m or cc <= max(1, orig_comps)) and len(cand.faces) < len(cur.faces):
                 cur = cand
@@ -365,7 +399,7 @@ def simplify_cap_watertight(V, F, max_tris, require_wt=True, cat='muscle', allow
                     continue
                 Vs, Fs = fast_simplification.simplify(np.asarray(cur.vertices, np.float32), np.asarray(cur.faces, np.int32), float(step_red))
                 cand = trimesh.Trimesh(Vs, Fs, process=True, validate=False)
-                cand = clean_manifold_components(cand, keep_multi=keep_m)
+                cand = clean_manifold_components(cand, keep_multi=keep_m, aggressive_repair=False)
                 if is_strictly_manifold_watertight(cand) and abs(float(cand.volume)) >= 0.45 * orig_vol and len(cand.faces) >= min_tris and len(cand.faces) < len(cur.faces):
                     cur = cand
                     advanced = True
@@ -521,6 +555,7 @@ def main():
         print(f'  {sid:22s} {cat:10s} tris={len(F2):6d}')
 
     print(f'Watertightness summary: non_watertight_non_skin={non_wt_count}')
+    quantization_safe_polish_scene(collected, vp=16)
     bake_ao(collected)
     by_id = {}
     for s, sid, cat, Vt, F2, attrs2 in collected:

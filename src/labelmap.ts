@@ -12,6 +12,8 @@ import * as THREE from 'three';
  *      -> fragments with (back - front > 0) write the closest back face's zDist, tendon, and fibre!
  * Works identically on Right side and X-mirrored Left side (Three.js flips gl.frontFace to CW
  * automatically when determinantAffine() < 0) and tolerates multi-component / overlapping meshes.
+ *
+ * LabelMap visibility (`setVisibility`) is strictly independent of 3D mesh display visibility (`src.visible`).
  */
 export interface PlaneFrame {
   origin: THREE.Vector3;   // probe face centre (m)
@@ -21,14 +23,47 @@ export interface PlaneFrame {
   uMin: number; uMax: number; vMin: number; vMax: number; // plane extents (m)
 }
 
+export interface LabelMapDeformationUniforms {
+  uDeformOn?: number;
+  uDeformOrigin?: readonly [number, number, number];
+  uDeformDir?: readonly [number, number, number];
+  uDeformIndent?: number;
+  uDeformRadius?: number;
+  uVeinCompress?: number;
+  uArteryPulse?: number;
+  uRespPhase?: number;
+}
+
+const DEFORM_GLSL = /* glsl */ `
+uniform float uDeformOn, uDeformIndent, uDeformRadius, uRigidMask;
+uniform vec3 uDeformOrigin, uDeformDir;
+vec3 applyDeformW(vec3 wp){
+  if (uDeformOn < 0.5 || uRigidMask > 0.5 || uDeformIndent <= 1e-6) return wp;
+  vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
+  vec3 rel = wp - uDeformOrigin;
+  float sAlong = dot(rel, dAxis);
+  vec3 rPerp = rel - sAlong * dAxis;
+  float rP = max(uDeformRadius, 0.015);
+  float lD = max(rP * 1.4, 7.2 * uDeformIndent);
+  float q2 = dot(rPerp, rPerp) / (rP * rP) + (sAlong * sAlong) / (lD * lD);
+  if (q2 >= 1.0) return wp;
+  float q = sqrt(q2);
+  float omq = 1.0 - q;
+  float w = omq * omq * omq * omq * (4.0 * q + 1.0) * exp(-0.5 * q2);
+  return wp + w * (uDeformIndent * dAxis + (0.16 * uDeformIndent / rP) * rPerp);
+}
+`;
+
 const VS = /* glsl */ `
 precision highp float;
 invariant gl_Position;
 uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix;
 in vec3 position; in vec2 uv; in vec2 uv1; in vec4 color;
 out vec3 vFib; out float vTen;
+${DEFORM_GLSL}
 void main(){
   vec4 wp = modelMatrix * vec4(position, 1.0);
+  wp.xyz = applyDeformW(wp.xyz);
   vFib = mat3(modelMatrix) * vec3(uv.x, uv.y, uv1.x);
   vTen = color.r;
   gl_Position = projectionMatrix * (viewMatrix * wp);
@@ -39,8 +74,11 @@ precision highp float;
 invariant gl_Position;
 uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix;
 in vec3 position;
+${DEFORM_GLSL}
 void main(){
-  gl_Position = projectionMatrix * (viewMatrix * (modelMatrix * vec4(position, 1.0)));
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  wp.xyz = applyDeformW(wp.xyz);
+  gl_Position = projectionMatrix * (viewMatrix * wp);
 }`;
 
 const FS_STENCIL = /* glsl */ `
@@ -78,6 +116,7 @@ type LabelItem = {
   src: THREE.Mesh;
   index: number;
   rank: number;
+  rigidMask: number;
   wCenter: THREE.Vector3;
   wHalf: THREE.Vector3;
 };
@@ -91,6 +130,15 @@ export class LabelMap {
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 0.5);
   private items: LabelItem[] = [];
   frame: PlaneFrame | null = null;
+
+  private deformUniforms = {
+    uDeformOn: { value: 0 },
+    uDeformOrigin: { value: new THREE.Vector3() },
+    uDeformDir: { value: new THREE.Vector3(0, 0, -1) },
+    uDeformIndent: { value: 0 },
+    uDeformRadius: { value: 0.04 },
+    uRigidMask: { value: 0 },
+  };
 
   constructor(entries: Entry[], size = 512, singleAttachment = false) {
     this.size = size;
@@ -116,6 +164,28 @@ export class LabelMap {
   private stencilFrontMat: THREE.RawShaderMaterial | null = null;
   private colorMat: THREE.RawShaderMaterial | null = null;
 
+  setDeformationUniforms(u: LabelMapDeformationUniforms | null) {
+    if (!u) {
+      this.deformUniforms.uDeformOn.value = 0;
+      this.deformUniforms.uDeformIndent.value = 0;
+      return;
+    }
+    if (u.uDeformOn !== undefined) this.deformUniforms.uDeformOn.value = u.uDeformOn;
+    if (u.uDeformIndent !== undefined) this.deformUniforms.uDeformIndent.value = u.uDeformIndent;
+    if (u.uDeformRadius !== undefined) this.deformUniforms.uDeformRadius.value = u.uDeformRadius;
+    if (u.uDeformOrigin) this.deformUniforms.uDeformOrigin.value.set(...u.uDeformOrigin);
+    if (u.uDeformDir) this.deformUniforms.uDeformDir.value.set(...u.uDeformDir);
+  }
+
+  getEntryCount(): number {
+    return this.items.length;
+  }
+
+  isMeshEnabled(mesh: THREE.Mesh): boolean {
+    if (this.enabled.size === 0) return this.items.some((it) => it.src === mesh);
+    return this.enabled.has(mesh);
+  }
+
   setEntries(entries: Entry[]) {
     this.singleScene.children.length = 0;
     this.items = [];
@@ -123,6 +193,7 @@ export class LabelMap {
     if (!this.stencilBackMat) {
       this.stencilBackMat = new THREE.RawShaderMaterial({
         glslVersion: THREE.GLSL3, vertexShader: VS_STENCIL, fragmentShader: FS_STENCIL,
+        uniforms: { ...this.deformUniforms },
         side: THREE.BackSide, colorWrite: false, depthTest: false, depthWrite: false,
         stencilWrite: true, stencilWriteMask: 0xff,
         stencilFunc: THREE.AlwaysStencilFunc, stencilRef: 0, stencilFuncMask: 0xff,
@@ -132,6 +203,7 @@ export class LabelMap {
     if (!this.stencilFrontMat) {
       this.stencilFrontMat = new THREE.RawShaderMaterial({
         glslVersion: THREE.GLSL3, vertexShader: VS_STENCIL, fragmentShader: FS_STENCIL,
+        uniforms: { ...this.deformUniforms },
         side: THREE.FrontSide, colorWrite: false, depthTest: false, depthWrite: false,
         stencilWrite: true, stencilWriteMask: 0xff,
         stencilFunc: THREE.AlwaysStencilFunc, stencilRef: 0, stencilFuncMask: 0xff,
@@ -142,7 +214,7 @@ export class LabelMap {
       const fsColor = this.singleAttachment ? FS_SINGLE : FS;
       this.colorMat = new THREE.RawShaderMaterial({
         glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: fsColor,
-        uniforms: { uId: { value: 0 }, uRank: { value: 0 } },
+        uniforms: { uId: { value: 0 }, uRank: { value: 0 }, ...this.deformUniforms },
         side: THREE.BackSide, depthTest: true, depthWrite: true, depthFunc: THREE.LessDepth,
         stencilWrite: true, stencilWriteMask: 0x00,
         stencilFunc: THREE.LessStencilFunc, stencilRef: 128, stencilFuncMask: 0xff,
@@ -166,6 +238,7 @@ export class LabelMap {
         src: mesh,
         index,
         rank: rank ?? 0,
+        rigidMask: mesh.userData?.category === 'bone' ? 1 : 0,
         wCenter: new THREE.Vector3(),
         wHalf: new THREE.Vector3(),
       });
@@ -209,6 +282,7 @@ export class LabelMap {
     renderer.setScissorTest(false);
     renderer.setClearColor(0x000000, 0);
     const useAll = this.enabled.size === 0;
+    const deformPad = this.deformUniforms.uDeformOn.value > 0.5 ? this.deformUniforms.uDeformIndent.value + 0.002 : 0;
 
     // Lossless +-8 mm plane-slab + oriented slice-box culling eliminates off-plane draw calls
     const p0 = this._pass0Items;
@@ -224,11 +298,11 @@ export class LabelMap {
       if (!useAll && !this.enabled.has(it.src)) continue;
       c.copy(it.wCenter).sub(f.origin);
       const he = it.wHalf;
-      const uC = c.dot(f.lat), uR = fx * he.x + fy * he.y + fz * he.z;
+      const uC = c.dot(f.lat), uR = fx * he.x + fy * he.y + fz * he.z + deformPad;
       if (uC + uR < f.uMin - 0.002 || uC - uR > f.uMax + 0.002) continue;
-      const vC = c.dot(f.depth), vR = dx * he.x + dy * he.y + dz * he.z;
+      const vC = c.dot(f.depth), vR = dx * he.x + dy * he.y + dz * he.z + deformPad;
       if (vC + vR < f.vMin - 0.002 || vC - vR > f.vMax + 0.002) continue;
-      const eC = c.dot(f.elev), eR = ex * he.x + ey * he.y + ez * he.z;
+      const eC = c.dot(f.elev), eR = ex * he.x + ey * he.y + ez * he.z + deformPad;
       if (eC - eR > 0.008 || eC + eR < -0.008) continue;
       if (eC + eR >= -0.001) p0.push(it);
       if (eC - eR <= 0.001) p1.push(it);
@@ -263,6 +337,7 @@ export class LabelMap {
         stencilState.setMask(0xff);
         stencilState.setClear(128);
         renderer.clear(false, true, true); // clears depth=1 and stencil=128 (color kept!)
+        this.deformUniforms.uRigidMask.value = it.rigidMask;
         this.singleScene.children.length = 1;
         this.singleScene.children[0] = it.stencilBack;
         renderer.render(this.singleScene, this.cam);

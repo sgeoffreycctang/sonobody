@@ -1,0 +1,212 @@
+{
+  "baseline_commit": "62cf4ad0758fa28e949155d1d0d6ffff4c026667",
+  "version": "3.1.0",
+  "r01_reproduction": {
+    "bp_c5_id": 170,
+    "fresh_c5_row0": [
+      0.017,
+      13.0,
+      0.85,
+      14.0
+    ],
+    "after_hip_c5_row0": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "changed_floats": 2321,
+    "total_floats": 16384,
+    "pct_pixels_gt_20": 20.76
+  },
+  "stills": {
+    "isb": {
+      "tSim": 7542.700000017881,
+      "tFrame": 11.5,
+      "labels": [
+        "C5 root",
+        "C6 root",
+        "C7 root",
+        "Common carotid a.",
+        "IJV",
+        "Phrenic n.",
+        "Ant. scalene",
+        "Mid. scalene",
+        "Thyroid gland",
+        "SCM",
+        "Sup. cervical plexus"
+      ]
+    },
+    "stb": {
+      "tSim": 7790.399999976158,
+      "tFrame": 8.800000011920929,
+      "labels": [
+        "Sup. trunk",
+        "T1 root",
+        "Suprascapular n.",
+        "Mid. trunk",
+        "C8 root",
+        "Ant. scalene",
+        "Mid. scalene",
+        "SCM",
+        "Long thoracic n.",
+        "Prevertebral fascia",
+        "Omohyoid"
+      ]
+    },
+    "scb": {
+      "tSim": 7547.4000000059605,
+      "tFrame": 4.299999982118607,
+      "labels": [
+        "Sup. trunk",
+        "Subclavian a.",
+        "Mid. trunk",
+        "Inf. trunk",
+        "1st rib",
+        "Parietal pleura",
+        "Lung (A-lines)",
+        "Subclavian v.",
+        "Suprascapular n.",
+        "Omohyoid",
+        "Intercostal n."
+      ]
+    },
+    "ccb": {
+      "tSim": 7120,
+      "tFrame": 4.299999982118607,
+      "labels": [
+        "Lateral cord",
+        "Posterior cord",
+        "Medial cord",
+        "Axillary a.",
+        "Axillary v.",
+        "2nd rib",
+        "Lung (A-lines)",
+        "Subclavian v.",
+        "Clavipectoral fascia",
+        "Pectoralis major",
+        "Axillary n."
+      ]
+    },
+    "axb": {
+      "tSim": 6797.799999982119,
+      "tFrame": 5.4000000059604645,
+      "labels": [
+        "Musculocutaneous n.",
+        "Radial n.",
+        "Median n.",
+        "Ulnar n.",
+        "Brachial a.",
+        "Brachial v.",
+        "Basilic v.",
+        "Med. antebrach. cut. n.",
+        "Med. brach. cut. n.",
+        "Latissimus dorsi",
+        "Coracobrachialis"
+      ]
+    },
+    "gon": {
+      "tSim": 7530.700000017881,
+      "tFrame": 4.5999999940395355,
+      "labels": [
+        "Greater occipital n.",
+        "C2 (Axis)",
+        "Obliquus capitis inf.",
+        "Semispinalis capitis",
+        "Investing fascia",
+        "Splenius capitis",
+        "Rectus cap. post. maj.",
+        "SCM"
+      ]
+    },
+    "tmj_atn": {
+      "tSim": 7108.5,
+      "tFrame": 4.5999999940395355,
+      "labels": [
+        "Facial n. (VII)",
+        "Sup. temporal a.",
+        "TMJ disc",
+        "Mandible",
+        "Parotid gland",
+        "TMJ capsule",
+        "Temporal bone",
+        "Temporalis",
+        "Sup. temporal v.",
+        "Sphenoid (greater wing)",
+        "Mandibular n. (V3)"
+      ]
+    },
+    "acb": {
+      "tSim": 7431.0999999940395,
+      "tFrame": 9.300000011920929,
+      "labels": [
+        "Saphenous n.",
+        "Femoral a.",
+        "Nerve to VM",
+        "Vastoadductor m.",
+        "Femoral v.",
+        "Ant. obturator n.",
+        "Ant. cut. fem. n.",
+        "Vastus medialis",
+        "Add. longus",
+        "Add. magnus",
+        "Sartorius"
+      ]
+    },
+    "fem": {
+      "tSim": 9553.799999982119,
+      "tFrame": 209.40000000596046,
+      "labels": [
+        "Femoral n.",
+        "Femoral a.",
+        "Femoral v.",
+        "Psoas tendon",
+        "Iliacus",
+        "Psoas major",
+        "Pectineus",
+        "Fascia iliaca",
+        "Fascia lata",
+        "Deep femoral a.",
+        "Medial circumflex femoral veins"
+      ]
+    }
+  },
+  "timings": {
+    "isb": {
+      "tSimMs": 7542.7,
+      "tFrameMs": 11.5
+    },
+    "stb": {
+      "tSimMs": 7790.4,
+      "tFrameMs": 8.8
+    },
+    "scb": {
+      "tSimMs": 7547.4,
+      "tFrameMs": 4.3
+    },
+    "ccb": {
+      "tSimMs": 7120,
+      "tFrameMs": 4.3
+    },
+    "axb": {
+      "tSimMs": 6797.8,
+      "tFrameMs": 5.4
+    },
+    "gon": {
+      "tSimMs": 7530.7,
+      "tFrameMs": 4.6
+    },
+    "tmj_atn": {
+      "tSimMs": 7108.5,
+      "tFrameMs": 4.6
+    },
+    "acb": {
+      "tSimMs": 7431.1,
+      "tFrameMs": 9.3
+    },
+    "fem": {
+      "tSimMs": 9553.8,
+      "tFrameMs": 209.4
+    }
+  }
+}

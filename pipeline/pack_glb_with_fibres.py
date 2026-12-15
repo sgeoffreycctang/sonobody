@@ -6,7 +6,7 @@ TEXCOORD_0/1 from rigid/isotropic meshes (bones, vessels, lungs, cartilage, skin
 and invokes gltfpack with -kv so WebGL2 receives real 3D fibre orientations.
 
 Usage:
-  ~/.venv-sp/bin/python pipeline/pack_glb_with_fibres.py <raw_glb> <out_glb>
+  python3 pipeline/pack_glb_with_fibres.py <raw_glb> <out_glb>
 """
 import gzip
 import json
@@ -19,8 +19,11 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-GLTFPACK = ROOT / 'node_modules' / '.bin' / 'gltfpack'
+PIPE_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(PIPE_DIR))
+from config import resolve_gltfpack  # noqa: E402
+
+GLTFPACK = resolve_gltfpack()
 
 
 def process_and_pack(raw_glb: Path, out_glb: Path) -> None:
@@ -93,7 +96,7 @@ def process_and_pack(raw_glb: Path, out_glb: Path) -> None:
             '-i', tmp_path,
             '-o', str(out_glb),
             '-km', '-kn', '-kv', '-cc',
-            '-vp', '14', '-vn', '10', '-vtf', '-vc', '8',
+            '-vp', '16', '-vn', '10', '-vtf', '-vc', '8',
         ], check=True)
     finally:
         if os.path.exists(tmp_path):

@@ -1,6 +1,6 @@
 """Stage 1b (venv python): author structures that Z-Anatomy lacks.
 
-~/.venv-sp/bin/python pipeline/author.py
+python3 pipeline/author.py
 
 All paths are expressed relative to trusted bony landmarks (AIIS, IPE, ASIS) and to
 existing Z-Anatomy meshes, then snapped onto the relevant surfaces (bone, capsule,

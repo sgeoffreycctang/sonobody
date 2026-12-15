@@ -1,5 +1,5 @@
 """Thorax & Abdomen pod (PECS I/II, SAP, Thoracic ESP, TAP, RSB, QLB) catalog — Right side."""
-BLEND_PATH = '/home/antigravity/hip-3d-sonoanatomy/.cache/z_anatomy/Z-Anatomy/Startup.blend'
+from config import BLEND_PATH  # noqa: E402
 ORIGIN = [-0.065, -0.020, 1.150]
 Z_MIN, Z_MAX = 0.89, 1.43
 X_MIN, X_MAX = -0.22, 0.035

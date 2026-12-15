@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-[ "${SKIP_EXTRACT:-0}" = "1" ] || blender --background --python pipeline/extract_neck_bp.py 2>&1 | grep -E "MISSING|DONE|EMPTY|Error" || true
-~/.venv-sp/bin/python pipeline/author_neck_bp.py | tail -12
-[ "${SKIP_FILL:-0}" = "1" ] || ~/.venv-sp/bin/python pipeline/fill_neck_bp.py | tail -12
-~/.venv-sp/bin/python pipeline/process_neck_bp.py | grep -E "AO|TOTAL|cropped|WARN|Error" || true
-~/.venv-sp/bin/python pipeline/check_topology.py neck_bp
-~/.venv-sp/bin/python pipeline/pack_glb_with_fibres.py .cache/neck_bp_v1_raw.glb public/models/neck_bp_v1.glb
+PY_BIN="${SONOBODY_PYTHON:-python3}"
+BLENDER_BIN="${SONOBODY_BLENDER:-blender}"
+
+if [ "${SKIP_EXTRACT:-0}" != "1" ]; then
+  "$BLENDER_BIN" --background --python pipeline/extract_neck_bp.py 2>&1 | sed -n '/MISSING\|DONE\|EMPTY\|Error\|Traceback/p'
+fi
+"$PY_BIN" pipeline/author_neck_bp.py | tail -n 16
+if [ "${SKIP_FILL:-0}" != "1" ]; then
+  "$PY_BIN" pipeline/fill_neck_bp.py | tail -n 16
+fi
+"$PY_BIN" pipeline/process_neck_bp.py 2>&1 | sed -n '/AO\|TOTAL\|cropped\|WARN\|Error\|Traceback\|Watertightness/p'
+"$PY_BIN" pipeline/check_topology.py neck_bp
+"$PY_BIN" pipeline/pack_glb_with_fibres.py .cache/neck_bp_v1_raw.glb public/models/neck_bp_v1.glb
 ls -lh public/models/neck_bp_v1.*

@@ -7,6 +7,19 @@ import { HASH_GLSL, NOISE_GLSL, type USSim } from './usSim';
  * and diagnostic debug visualizations (impedance, attenuation, reflectivity, labels).
  */
 export const MODES = { SONO: 0, ANATOMY: 1, OVERLAY: 2, SPLIT: 3 } as const;
+export const DEBUG_MODES = {
+  off: 0,
+  impedance: 1,
+  atten: 2,
+  reflectivity: 3,
+  label: 4,
+  fibre: 5,
+  lamella: 6,
+  normals: 7,
+  scatter: 8,
+  envelope: 9,
+} as const;
+export type DebugModeName = keyof typeof DEBUG_MODES;
 
 const VS = /* glsl */ `
 precision highp float;
@@ -103,13 +116,13 @@ precision highp float; precision highp int; precision highp sampler2D;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth, uFreq;
 uniform float uInjOn, uNeedleOn;
 uniform vec2 uInjC, uInjR, uNeedleA, uNeedleB;
-uniform sampler2D tEnv, tInfo, tAnat, tSmooth0, tShadow, tScat0, tSlice1, tPlaneField2;
+uniform sampler2D tEnv, tInfo, tAnat, tSmooth0, tShadow, tScat0, tSlice1, tPlaneField0, tPlaneField2, tContext;
 uniform vec4 uLM;
 uniform vec4 uAnatRect; // uMin, uMax, vTop, vBot
 uniform vec4 uView;     // viewport w, h (px), pxPerM, top padding px
 uniform float uVTop;    // plane v at top of image (m)
 uniform int uMode, uDebugMode;
-uniform float uSplit, uGain, uDR, uSeed, uAlphaOut;
+uniform float uSplit, uGain, uDR, uSeed, uAlphaOut, uElecNoiseOn, uContourAlpha;
 ` + HASH_GLSL + /* glsl */ `
 in vec2 vUv;
 out vec4 fragColor;
@@ -141,7 +154,9 @@ float sonoAt(vec3 b, vec2 px){
   // TGC is already applied inside TRANSMIT_FS; add depth-dependent receiver thermal floor
   float nDb = -74.0 + min(2.0 * uFreq * 0.16 * rcm, 18.0);
   vec3 h = hash3(vec3(px, uSeed));
-  float n = pow(10.0, nDb / 20.0) * sqrt(-2.0 * log(max(h.x, 1e-6)));
+  float n = (uElecNoiseOn > 0.5)
+    ? (pow(10.0, nDb / 20.0) * sqrt(-2.0 * log(max(h.x, 1e-6))))
+    : 0.0;
   env = sqrt(env * env + n * n);
   float db = 20.0 * log(max(env, 1e-7)) / log(10.0) + uGain;
   float g = clamp((db + uDR) / uDR, 0.0, 1.0);
@@ -177,6 +192,25 @@ vec3 debugColor(vec3 b, vec2 uv){
     vec4 p2 = texture(tPlaneField2, uvLM);
     float a = clamp(p2.x * 3.2, 0.0, 1.0);
     return vec3(a * (0.5 + 0.5 * abs(p2.y)), a * (0.5 + 0.5 * abs(p2.z)), a * p2.w);
+  } else if (uDebugMode == 7){
+    // Mode 7: Boundary normals & acoustic impedance gradient field
+    vec4 ctx = texture(tContext, uvLM);
+    vec2 g = texture(tPlaneField0, uvLM).zw;
+    vec2 n = length(g) > 0.01 ? normalize(g) : normalize(ctx.yz + vec2(1e-5));
+    float prox = 1.0 - smoothstep(0.0, 2.5, ctx.x);
+    return mix(vec3(0.08, 0.10, 0.14), vec3(0.5 + 0.5 * n.x, 0.5 + 0.5 * n.y, 0.25 + 0.75 * prox), 0.35 + 0.65 * prox);
+  } else if (uDebugMode == 8){
+    // Mode 8: Raw diffuse complex scatterer field magnitude |sc| in dB
+    vec2 sc = texture(tScat0, b.xy).xy;
+    float db = 20.0 * log(max(length(sc), 1e-5)) / log(10.0);
+    float t = clamp((db + 55.0) / 55.0, 0.0, 1.0);
+    return mix(vec3(0.03, 0.07, 0.15), mix(vec3(0.12, 0.68, 0.55), vec3(0.98, 0.92, 0.38), clamp((t - 0.5) * 2.0, 0.0, 1.0)), clamp(t * 2.0, 0.0, 1.0));
+  } else if (uDebugMode == 9){
+    // Mode 9: Pre-LUT log-compressed linear envelope (no S-curve or thermal noise)
+    float env = texture(tEnv, b.xy).x;
+    float db = 20.0 * log(max(env, 1e-7)) / log(10.0) + uGain;
+    float g = clamp((db + uDR) / uDR, 0.0, 1.0);
+    return vec3(g, g, g > 0.96 ? 1.0 : g);
   }
   float id = floor(texture(tInfo, b.xy).x + 0.5);
   if (id < 0.5) return vec3(0.06, 0.07, 0.09);
@@ -234,16 +268,30 @@ void main(){
     col = px.x < xs ? anatomyAt(b, px, uv) : sono;
     if (abs(px.x - xs) < 1.2) col = vec3(0.95, 0.55, 0.2);
   }
+  if (uContourAlpha > 0.001 && uMode != 1){
+    float id = texture(tInfo, b.xy).x;
+    float edge = 0.0;
+    for (int k = 0; k < 4; k++){
+      vec2 o = vec2(k == 0 ? 1.0 : (k == 1 ? -1.0 : 0.0), k == 2 ? 1.0 : (k == 3 ? -1.0 : 0.0)) * 1.25;
+      float n = idAtPx(px + o);
+      if (n >= 0.0 && abs(n - id) > 0.5) edge = 1.0;
+    }
+    col = mix(col, vec3(0.32, 0.82, 0.98), edge * clamp(uContourAlpha, 0.0, 1.0));
+  }
   fragColor = vec4(col, 1.0);
 }`;
 
 export class USDisplay {
   readonly mat: THREE.RawShaderMaterial;
+  private sim: USSim;
   private scene = new THREE.Scene();
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private rtAnat: THREE.WebGLRenderTarget;
   private anatScene = new THREE.Scene();
   private anatMat: THREE.RawShaderMaterial;
+  private anatGeo: THREE.PlaneGeometry;
+  private mainGeo: THREE.PlaneGeometry;
+  private blitGeo: THREE.PlaneGeometry;
   private anatDirty = true;
   private rtCache: THREE.WebGLRenderTarget;
   private blitScene = new THREE.Scene();
@@ -254,11 +302,15 @@ export class USDisplay {
   split = 0.5;
   gain = -6;
   dr = 60;
+  elecNoiseOn = true;
+  alphaOut = 0;
+  contourOverlayAlpha = 0;
   pxPerM = 1;
   vTop = 0;
   padTop = 0;
 
-  constructor(private sim: USSim) {
+  constructor(sim: USSim) {
+    this.sim = sim;
     this.rtAnat = new THREE.WebGLRenderTarget(512, 512, {
       type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false,
     });
@@ -275,7 +327,8 @@ export class USDisplay {
         uAnatRect: { value: anatRect },
       },
     });
-    const am = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.anatMat);
+    this.anatGeo = new THREE.PlaneGeometry(2, 2);
+    const am = new THREE.Mesh(this.anatGeo, this.anatMat);
     am.frustumCulled = false;
     this.anatScene.add(am);
 
@@ -289,13 +342,16 @@ export class USDisplay {
         uLM: sim.common.uLM,
         tEnv: { value: sim.rtEnv.texture }, tInfo: { value: sim.rtScat.textures[1] }, tAnat: { value: this.rtAnat.texture },
         tSmooth0: { value: sim.rtSmooth.textures[0] }, tShadow: { value: sim.rtShadow.texture }, tScat0: { value: sim.rtScat.textures[0] },
-        tSlice1: { value: sim.rtSlice.textures[1] }, tPlaneField2: { value: sim.rtPlaneField.textures[2] },
+        tSlice1: { value: sim.rtSlice.textures[1] }, tPlaneField0: { value: sim.rtPlaneField.textures[0] },
+        tPlaneField2: { value: sim.rtPlaneField.textures[2] }, tContext: { value: sim.rtContext.texture },
         uAnatRect: { value: anatRect },
         uView: { value: new THREE.Vector4() }, uVTop: { value: 0 }, uMode: { value: 0 }, uDebugMode: { value: 0 },
-        uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uSeed: { value: 1 }, uAlphaOut: { value: 0 },
+        uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uSeed: { value: 1 },
+        uAlphaOut: { value: 0 }, uElecNoiseOn: { value: 1 }, uContourAlpha: { value: 0 },
       },
     });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
+    this.mainGeo = new THREE.PlaneGeometry(2, 2);
+    const m = new THREE.Mesh(this.mainGeo, this.mat);
     m.frustumCulled = false;
     this.scene.add(m);
 
@@ -312,7 +368,8 @@ export class USDisplay {
       uniforms: { tCache: { value: this.rtCache.texture } },
       depthTest: false, depthWrite: false,
     });
-    const bm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.blitMat);
+    this.blitGeo = new THREE.PlaneGeometry(2, 2);
+    const bm = new THREE.Mesh(this.blitGeo, this.blitMat);
     bm.frustumCulled = false;
     this.blitScene.add(bm);
   }
@@ -320,6 +377,26 @@ export class USDisplay {
   bumpSeed() {
     this.seed = (this.seed % 10000) + 1;
     this.mat.uniforms.uSeed.value = this.seed;
+  }
+
+  setSeed(seed: number) {
+    this.seed = Math.max(1, Math.floor(seed));
+    this.mat.uniforms.uSeed.value = this.seed;
+  }
+
+  setElecNoise(on: boolean) {
+    this.elecNoiseOn = on;
+    this.mat.uniforms.uElecNoiseOn.value = on ? 1 : 0;
+  }
+
+  setDebugMode(mode: number | DebugModeName) {
+    this.debugMode = typeof mode === 'number' ? mode : (DEBUG_MODES[mode] ?? 0);
+    this.mat.uniforms.uDebugMode.value = this.debugMode;
+  }
+
+  setContourOverlayAlpha(alpha: number) {
+    this.contourOverlayAlpha = Math.max(0, Math.min(1, alpha));
+    this.mat.uniforms.uContourAlpha.value = this.contourOverlayAlpha;
   }
 
   invalidateAnatomy() {
@@ -362,7 +439,10 @@ export class USDisplay {
     const u = this.mat.uniforms;
     u.uView.value.set(w * dpr, h * dpr, this.pxPerM * dpr, this.padTop * dpr);
     u.uVTop.value = this.vTop; u.uMode.value = this.mode; u.uDebugMode.value = this.debugMode;
-    u.uSplit.value = this.split; u.uGain.value = this.gain; u.uDR.value = this.dr; u.uAlphaOut.value = 0;
+    u.uSplit.value = this.split; u.uGain.value = this.gain; u.uDR.value = this.dr;
+    u.uAlphaOut.value = this.alphaOut;
+    u.uElecNoiseOn.value = this.elecNoiseOn ? 1 : 0;
+    u.uContourAlpha.value = this.contourOverlayAlpha;
     renderer.setRenderTarget(target);
     renderer.render(this.scene, this.cam);
   }
@@ -412,6 +492,8 @@ export class USDisplay {
     u.uVTop.value = r.vTop; u.uMode.value = this.mode === MODES.SPLIT ? MODES.OVERLAY : this.mode;
     u.uDebugMode.value = this.debugMode;
     u.uGain.value = this.gain; u.uDR.value = this.dr; u.uAlphaOut.value = 1;
+    u.uElecNoiseOn.value = this.elecNoiseOn ? 1 : 0;
+    u.uContourAlpha.value = this.contourOverlayAlpha;
     const prev = renderer.getRenderTarget();
     renderer.setScissorTest(false);
     renderer.setRenderTarget(target);
@@ -420,5 +502,16 @@ export class USDisplay {
     renderer.setRenderTarget(prev);
     Object.assign(this, save);
     return { ppm, r };
+  }
+
+  dispose() {
+    this.rtAnat.dispose();
+    this.rtCache.dispose();
+    this.anatMat.dispose();
+    this.mat.dispose();
+    this.blitMat.dispose();
+    this.anatGeo.dispose();
+    this.mainGeo.dispose();
+    this.blitGeo.dispose();
   }
 }

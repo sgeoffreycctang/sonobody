@@ -1,25 +1,37 @@
 #!/usr/bin/env python3
 """
-Local offline HTTPS server & low-latency IMU relay for SonoBody.
+Local offline HTTPS server & low-latency IMU/WebXR relay for SonoBody v4.0.
 
 Why HTTPS? Modern mobile browsers (iOS Safari, Android Chrome) require a secure
-HTTPS context (or localhost) before exposing DeviceOrientationEvent gyroscope
-sensors and WebRTC/camera APIs.
+HTTPS context (or localhost) before exposing DeviceOrientationEvent /
+RelativeOrientationSensor gyroscope APIs, WebXR ARCore sessions, and camera QR
+scanning.
+
+Security:
+  - Generates unique per-installation self-signed TLS certificates on demand in
+    user-local ~/.config/sonobody/certs/ (or --cert-dir) via `openssl` with
+    strict 0600 private-key permissions. Zero private keys or certificates are
+    bundled in the repository.
+  - Supports short-lived room-scoped session tokens (/api/session,
+    /api/info?room=...&issue_token=1, or --require-token) validated via
+    constant-time comparison on /api/imu and /api/stream.
 
 Usage:
-  python3 serve_https.py [--port 8443]
-Then open https://localhost:8443 on your computer, click "Phone Probe",
-and scan the QR code with your smartphone on the same Wi-Fi/hotspot.
-(On first visit, accept the local self-signed TLS certificate once.)
+  python3 serve_https.py [--port 8443] [--cert-dir ~/.config/sonobody/certs]
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import hmac
 import http.server
 import json
 import mimetypes
 import os
+import re
+import secrets
+import shutil
 import socket
 import socketserver
 import ssl
@@ -39,57 +51,23 @@ mimetypes.add_type("application/wasm", ".wasm")
 mimetypes.add_type("application/octet-stream", ".task")
 mimetypes.add_type("application/javascript", ".mjs")
 
-FALLBACK_CERT_PEM = """-----BEGIN CERTIFICATE-----
-MIIDMTCCAhmgAwIBAgIULTYuaYYfq0E4tPYNLC3eZXiQDggwDQYJKoZIhvcNAQEL
-BQAwKDEmMCQGA1UEAwwdU29ub1BlbHZpcyBMb2NhbCBQcm9iZSBTZXJ2ZXIwHhcN
-MjYxMjA3MTQxNjM3WhcNMzYxMjA0MTQxNjM3WjAoMSYwJAYDVQQDDB1Tb25vUGVs
-dmlzIExvY2FsIFByb2JlIFNlcnZlcjCCASIwDQYJKoZIhvcNAQEBBQADggEPADCC
-AQoCggEBAMDDDd1wa6Vi61tcG1V+pPBl1qKdM0T2EgZCoEyV9KPTLxrMOcBtiFS1
-cX8E8kZsqYYYBcYpMVqUYc8r7Usm9SEYAlHYnqwNNI+FeSSPzmV7rocPDFTAMUtq
-Amtv1iHGWeNwABtvt7PIV59jB5ZkqbbI2aEBLOC3A46tH/lA8d4Mvk+hVD+59uWd
-ETzEmubTXf0MiZLpI1NrBTjUNe2rXtPYeOJXYHio4F4VpkPLSjs7G5Xp4duritvn
-tirgTueOQcjl5+NGdtPsoHwbH707WM3IsNpFmQrn6ezjsRRM9PsboNy9dN0t9wYM
-u1LpCpBMFEpehNqtx/kr8HuKWhEZ9JkCAwEAAaNTMFEwHQYDVR0OBBYEFI9N+S4z
-nwxsVkSDeaVYSvPrXPDWMB8GA1UdIwQYMBaAFI9N+S4znwxsVkSDeaVYSvPrXPDW
-MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBAF6j7EIyXJqMxROA
-whhR17qYwLsUSJXlfBsN9+T+uCUxm5PvKmeixZ2YGc5LLLF/L8MgecHe3YJ1CXVW
-tnulR4/rtqwwcMr8voKpVYFSh8IY4unpD22DHFn9/Q6vl1ApDoMJGmgtHS2cuR7s
-aqnnDSxYNFAxjJ7TXe1XcANhlhFkoKZdgFZJAnD3P5HKespdQhVABOLtzu2YUCcd
-PdlzwQ9PmmysZfOpIEOyuMMPGZ1zD2ziv6Cf6Fgikysc/gIdYkyK3u5fT2SAuzzU
-/52yDE/GrF+CmjeIlDIknfZGQ/Xmz1rUK6zDVjmCkVs7wwVqOp35scbINkpxyINH
-YkROFm4=
------END CERTIFICATE-----
-"""
+ROOM_RE = re.compile(r"[^A-Za-z0-9_-]")
+DEFAULT_TOKEN_TTL_SEC = 4 * 3600
 
-FALLBACK_KEY_PEM = """-----BEGIN PRIVATE KEY-----
-MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDAww3dcGulYutb
-XBtVfqTwZdainTNE9hIGQqBMlfSj0y8azDnAbYhUtXF/BPJGbKmGGAXGKTFalGHP
-K+1LJvUhGAJR2J6sDTSPhXkkj85le66HDwxUwDFLagJrb9YhxlnjcAAbb7ezyFef
-YweWZKm2yNmhASzgtwOOrR/5QPHeDL5PoVQ/ufblnRE8xJrm0139DImS6SNTawU4
-1DXtq17T2HjiV2B4qOBeFaZDy0o7OxuV6eHbq4rb57Yq4E7njkHI5efjRnbT7KB8
-Gx+9O1jNyLDaRZkK5+ns47EUTPT7G6DcvXTdLfcGDLtS6QqQTBRKXoTarcf5K/B7
-iloRGfSZAgMBAAECggEABn9hQnG3xp+TYHd19bLWZ/mi0lekZ3Tc9whp+jd6OkdT
-/VUByFnY10Zsme90NoCS9wQjfx2/kGRTsCEriYyCzpMpttrG9r3L7QQjX+vOmdyh
-P+O3bigN6C6LW7FkanUcABEq4p1NCj9BUkwdcK5jL7ODkjDloTCCGMvaXnNqOpga
-DsxGvtsDI0ArwYqklL3axhi0FYpkZcmL11X1lyNLYoLpfcx6RaTq4aUASNgHHt7U
-TpexjLrN7glrNzGoLnu1StgoZj3Gl3SAuuMKxoWwLg6mMRCOXg3CppH5dx2UeZoF
-twPjiw72Ab/qma5/q01GyQPPrsenkEuQr6oACf9/5QKBgQD8tq/fkfFCjMCij8/d
-LY5Ayk/ksXvNNFKtL3H94mYH+mwGAjhpP3wSwjfPzRV5QkQGGAdnXIMmvAb6tSOa
-GHUmugzc/syIjC6c8vxnj2KTlEMLq4LGB6DNzqzuvr++0cBL0N0c7T4TLgzewmDB
-jgzjGuqm5ek3bzZrjH5+j88fVQKBgQDDRMfwgIjZXcu/l33xFgnTQeuaBXL0pouJ
-z1+vsgEAmsEDw44WB7uRtdrO4xu3KsJ6F5irNb/y5CcxjJKgOSxxY7r0cHKqf6dP
-7aafy2yT3v/P1hXTYo17QwWCK2oOHXIkJsUkKfg3wrxBrbHVnqnP0k7ZIdpl26m5
-niquAiaYNQKBgF16bh/y6h1F11PKgoc7/Ky2qUrc5ACJ5DMvo6jYAAnfdenbFGbK
-FukRcnepUtIh0uu2I7b2H4VKdAJ00pCDj4Idu/hbP+kagXuI3hiojzwr0YkVjjAW
-TkMSuiEt6dt51vm0brXug9GwbQ5RNF0kYFv5bucBkHzy5FxwAbJrG6BpAoGAKa4z
-02VMUMGRrSrECkL/A+YNSUoieJBYNqlaLmGbjyp5SrliSdeKtRaRRxn5H4b0DiWd
-Q+ZsO4dxykTMQ4EQuH9mN6kNANHQv+HlcDR2z7WI+y8iZ4Wg14+9zERCFhM4+vh/
-mjGPNy/NCWPvEr8UVjT4+aYdPSK/PszBJXV2EYUCgYAGl+xtWeaT30OrRht+pDdY
-gKTqiOXrIpr9MlfK7HFgVII0m/ZevR4rhlN3qKred7ougcU5uzR4Q6AUX1leALoC
-dPomoJA7z+sokMA+HLhlZNK1u9QbN3lf2IXicu1mj7tX37O2S4nnEdGxioYYaN2G
-/FvAvLKOntZlvuwBcvFPdA==
------END PRIVATE KEY-----
-"""
+
+class CertificateGenerationError(RuntimeError):
+    """Raised when OpenSSL is unavailable or TLS certificate creation fails."""
+
+
+def default_cert_dir() -> Path:
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(xdg) if xdg else (Path.home() / ".config")
+    return base / "sonobody" / "certs"
+
+
+def sanitize_room(raw: Optional[str]) -> str:
+    cleaned = ROOM_RE.sub("", (raw or "").strip())[:24]
+    return cleaned or "DEFAULT"
 
 
 def detect_lan_ips() -> List[str]:
@@ -115,17 +93,72 @@ def detect_lan_ips() -> List[str]:
     return ips or ["127.0.0.1"]
 
 
-def ensure_self_signed_cert(cert_dir: Path, ips: List[str]) -> tuple[Path, Path]:
+def _cert_still_valid(cert_path: Path, openssl_bin: Optional[str]) -> bool:
+    if not openssl_bin:
+        return True
+    try:
+        res = subprocess.run(
+            [openssl_bin, "x509", "-checkend", "86400", "-noout", "-in", str(cert_path)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        return res.returncode == 0
+    except OSError:
+        return False
+
+
+def cert_sha256_fingerprint(cert_path: Path) -> str:
+    try:
+        pem = cert_path.read_text(encoding="utf-8")
+        der = ssl.PEM_cert_to_DER_cert(pem)
+        digest = hashlib.sha256(der).hexdigest().upper()
+        return ":".join(digest[i : i + 2] for i in range(0, len(digest), 2))
+    except (OSError, ValueError):
+        return "unavailable"
+
+
+def ensure_self_signed_cert(
+    cert_dir: Path,
+    ips: List[str],
+    force_regen: bool = False,
+) -> tuple[Path, Path]:
     cert_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(cert_dir, 0o700)
+    except OSError:
+        pass
+
     cert_path = cert_dir / "https_cert.pem"
     key_path = cert_dir / "https_key.pem"
     meta_path = cert_dir / "https_san.txt"
     san_entries = ["DNS:localhost", "IP:127.0.0.1"] + [f"IP:{ip}" for ip in ips if ip != "127.0.0.1"]
     san_line = ",".join(san_entries)
 
-    if cert_path.exists() and key_path.exists() and meta_path.exists():
-        if meta_path.read_text(encoding="utf-8").strip() == san_line:
-            return cert_path, key_path
+    openssl_bin = shutil.which("openssl")
+
+    if (
+        not force_regen
+        and cert_path.is_file()
+        and key_path.is_file()
+        and meta_path.is_file()
+        and meta_path.read_text(encoding="utf-8").strip() == san_line
+        and _cert_still_valid(cert_path, openssl_bin)
+    ):
+        try:
+            os.chmod(key_path, 0o600)
+            os.chmod(cert_path, 0o644)
+        except OSError:
+            pass
+        return cert_path, key_path
+
+    if not openssl_bin:
+        raise CertificateGenerationError(
+            "OpenSSL ('openssl') is required to generate a unique per-installation TLS certificate, "
+            "but was not found on PATH.\n"
+            "Install OpenSSL (e.g., `sudo apt install openssl` or `brew install openssl`) "
+            f"or place valid `https_cert.pem` + `https_key.pem` in `{cert_dir}`."
+        )
 
     cfg = (
         "[req]\n"
@@ -133,20 +166,33 @@ def ensure_self_signed_cert(cert_dir: Path, ips: List[str]) -> tuple[Path, Path]
         "x509_extensions = v3_req\n"
         "prompt = no\n"
         "[dn]\n"
-        "CN = SonoPelvis Local Probe Server\n"
+        "CN = SonoBody Local Probe Server\n"
         "[v3_req]\n"
         f"subjectAltName = {san_line}\n"
         "basicConstraints = CA:FALSE\n"
         "keyUsage = digitalSignature, keyEncipherment\n"
         "extendedKeyUsage = serverAuth\n"
     )
-    with tempfile.NamedTemporaryFile("w", suffix=".cnf", delete=False) as tf:
+
+    tmp_key_fd, tmp_key_str = tempfile.mkstemp(prefix="https_key_", suffix=".pem", dir=str(cert_dir))
+    os.close(tmp_key_fd)
+    tmp_key = Path(tmp_key_str)
+    tmp_cert_fd, tmp_cert_str = tempfile.mkstemp(prefix="https_cert_", suffix=".pem", dir=str(cert_dir))
+    os.close(tmp_cert_fd)
+    tmp_cert = Path(tmp_cert_str)
+    try:
+        os.chmod(tmp_key, 0o600)
+    except OSError:
+        pass
+
+    with tempfile.NamedTemporaryFile("w", suffix=".cnf", delete=False, encoding="utf-8") as tf:
         tf.write(cfg)
         cfg_file = tf.name
+
     try:
-        subprocess.run(
+        proc = subprocess.run(
             [
-                "openssl",
+                openssl_bin,
                 "req",
                 "-x509",
                 "-newkey",
@@ -155,37 +201,57 @@ def ensure_self_signed_cert(cert_dir: Path, ips: List[str]) -> tuple[Path, Path]
                 "-days",
                 "365",
                 "-keyout",
-                str(key_path),
+                str(tmp_key),
                 "-out",
-                str(cert_path),
+                str(tmp_cert),
                 "-config",
                 cfg_file,
                 "-extensions",
                 "v3_req",
             ],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            check=False,
         )
-        meta_path.write_text(san_line, encoding="utf-8")
-    except (FileNotFoundError, subprocess.CalledProcessError, OSError):
-        cert_path.write_text(FALLBACK_CERT_PEM, encoding="utf-8")
-        key_path.write_text(FALLBACK_KEY_PEM, encoding="utf-8")
-        meta_path.write_text(san_line, encoding="utf-8")
-    finally:
+        if proc.returncode != 0 or not tmp_key.is_file() or not tmp_cert.is_file():
+            err_detail = (proc.stderr or proc.stdout or "").strip()
+            raise CertificateGenerationError(
+                f"OpenSSL certificate generation failed (exit {proc.returncode}): {err_detail or 'unknown error'}"
+            )
         try:
-            os.unlink(cfg_file)
+            os.chmod(tmp_key, 0o600)
+            os.chmod(tmp_cert, 0o644)
         except OSError:
             pass
+        os.replace(tmp_key, key_path)
+        os.replace(tmp_cert, cert_path)
+        try:
+            os.chmod(key_path, 0o600)
+            os.chmod(cert_path, 0o644)
+        except OSError:
+            pass
+        meta_path.write_text(san_line + "\n", encoding="utf-8")
+    except OSError as exc:
+        raise CertificateGenerationError(f"Failed executing OpenSSL certificate generation: {exc}") from exc
+    finally:
+        for p in (cfg_file, tmp_key, tmp_cert):
+            try:
+                Path(p).unlink(missing_ok=True)
+            except OSError:
+                pass
+
     return cert_path, key_path
 
 
 class RoomRelay:
-    def __init__(self) -> None:
+    def __init__(self, default_ttl_sec: float = DEFAULT_TOKEN_TTL_SEC) -> None:
         self.lock = threading.Lock()
         self.conds: Dict[str, threading.Condition] = {}
-        self.latest: Dict[str, tuple[int, str]] = {}
+        self.latest: Dict[str, tuple[int, str, float]] = {}
+        self.room_tokens: Dict[str, Dict[str, float]] = {}
+        self.token_protected_rooms: set[str] = set()
         self.seq = 0
+        self.default_ttl_sec = max(60.0, float(default_ttl_sec))
 
     def _cond_for(self, room: str) -> threading.Condition:
         with self.lock:
@@ -195,40 +261,106 @@ class RoomRelay:
                 self.conds[room] = c
             return c
 
+    def _prune_tokens_locked(self, room: str, now_mono: float) -> None:
+        toks = self.room_tokens.get(room)
+        if not toks:
+            return
+        expired = [t for t, exp in toks.items() if exp <= now_mono]
+        for t in expired:
+            del toks[t]
+
+    def issue_token(self, room: str, ttl_sec: Optional[float] = None) -> tuple[str, float]:
+        clean_room = sanitize_room(room)
+        ttl = max(30.0, float(ttl_sec if ttl_sec is not None else self.default_ttl_sec))
+        token = secrets.token_urlsafe(24)
+        now_mono = time.monotonic()
+        expires_at = now_mono + ttl
+        with self.lock:
+            self._prune_tokens_locked(clean_room, now_mono)
+            toks = self.room_tokens.setdefault(clean_room, {})
+            # Keep at most 8 concurrent tokens per room to bound memory
+            if len(toks) >= 8:
+                oldest = min(toks.items(), key=lambda kv: kv[1])[0]
+                del toks[oldest]
+            toks[token] = expires_at
+            self.token_protected_rooms.add(clean_room)
+        return token, ttl
+
+    def validate_token(
+        self,
+        room: str,
+        provided_token: Optional[str],
+        require_token: bool = False,
+    ) -> tuple[bool, str]:
+        clean_room = sanitize_room(room)
+        now_mono = time.monotonic()
+        with self.lock:
+            self._prune_tokens_locked(clean_room, now_mono)
+            toks = self.room_tokens.get(clean_room, {})
+            room_protected = require_token or (clean_room in self.token_protected_rooms)
+            if provided_token:
+                matched = False
+                for active_tok, exp in toks.items():
+                    if exp > now_mono and hmac.compare_digest(provided_token, active_tok):
+                        matched = True
+                        break
+                if matched:
+                    return True, "ok"
+                return False, "Invalid or expired session token"
+            if room_protected:
+                return False, "Missing session token for room"
+            return True, "ok"
+
     def publish(self, room: str, payload: str) -> int:
-        c = self._cond_for(room)
+        clean_room = sanitize_room(room)
+        c = self._cond_for(clean_room)
+        now_mono = time.monotonic()
         with c:
             self.seq += 1
             s = self.seq
-            self.latest[room] = (s, payload)
+            self.latest[clean_room] = (s, payload, now_mono)
+            if len(self.latest) > 128:
+                cutoff = now_mono - 3600.0
+                stale = [k for k, (_, _, ts) in self.latest.items() if ts < cutoff and k != clean_room]
+                for k in stale:
+                    self.latest.pop(k, None)
             c.notify_all()
             return s
 
     def get_latest(self, room: str) -> Optional[str]:
+        clean_room = sanitize_room(room)
         with self.lock:
-            item = self.latest.get(room)
+            item = self.latest.get(clean_room)
             return item[1] if item else None
 
     def wait_next(self, room: str, last_seq: int, timeout: float = 15.0) -> tuple[int, Optional[str]]:
-        c = self._cond_for(room)
+        clean_room = sanitize_room(room)
+        c = self._cond_for(clean_room)
         with c:
-            cur = self.latest.get(room)
+            cur = self.latest.get(clean_room)
             if cur is not None and cur[0] > last_seq:
-                return cur
+                return cur[0], cur[1]
             c.wait(timeout=timeout)
-            cur = self.latest.get(room)
+            cur = self.latest.get(clean_room)
             if cur is not None and cur[0] > last_seq:
-                return cur
+                return cur[0], cur[1]
             return last_seq, None
 
 
-def resolve_web_root() -> tuple[Path, str]:
-    """Serve dist/sonobody.html, dist/index.html, local sonobody*.html, or any standalone .html."""
+def resolve_web_root(override_root: Optional[Path] = None) -> tuple[Path, str]:
+    """Serve dist/index.html, dist/sonobody.html, local sonobody*.html, or root index.html."""
+    if override_root is not None:
+        r = override_root.resolve()
+        if (r / "index.html").is_file():
+            return r, "index.html"
+        if (r / "sonobody.html").is_file():
+            return r, "sonobody.html"
+        return r, "index.html"
     dist_dir = ROOT / "dist"
-    if (dist_dir / "sonobody.html").is_file():
-        return dist_dir, "sonobody.html"
     if (dist_dir / "index.html").is_file():
         return dist_dir, "index.html"
+    if (dist_dir / "sonobody.html").is_file():
+        return dist_dir, "sonobody.html"
     if (ROOT / "sonobody.html").is_file():
         return ROOT, "sonobody.html"
     candidates = sorted(ROOT.glob("sonobody*.html"), key=lambda p: p.stat().st_mtime, reverse=True)
@@ -240,7 +372,17 @@ def resolve_web_root() -> tuple[Path, str]:
     return ROOT, "index.html"
 
 
-def make_handler(relay: RoomRelay, web_root: Path, entry_file: str, lan_urls: List[str], port: int):
+def make_handler(
+    relay: RoomRelay,
+    web_root: Path,
+    entry_file: str,
+    lan_urls: List[str],
+    port: int,
+    require_token: bool = False,
+):
+    resolved_web_root = web_root.resolve()
+    resolved_public_root = (ROOT / "public").resolve()
+
     class SonoHandler(http.server.BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -256,37 +398,86 @@ def make_handler(relay: RoomRelay, web_root: Path, entry_file: str, lan_urls: Li
             self.end_headers()
             self.wfile.write(data)
 
+        def _extract_token(self, qs: Dict[str, List[str]], body_obj: Optional[dict] = None) -> Optional[str]:
+            hdr = self.headers.get("X-SonoBody-Token")
+            if hdr and hdr.strip():
+                return hdr.strip()
+            q_tok = (qs.get("token") or [""])[0].strip()
+            if q_tok:
+                return q_tok
+            if isinstance(body_obj, dict) and isinstance(body_obj.get("token"), str):
+                bt = body_obj["token"].strip()
+                if bt:
+                    return bt
+            return None
+
         def do_POST(self) -> None:  # noqa: N802
             parsed = urllib.parse.urlparse(self.path)
+            qs = urllib.parse.parse_qs(parsed.query)
+
+            if parsed.path == "/api/session":
+                try:
+                    length = int(self.headers.get("Content-Length") or "0")
+                except ValueError:
+                    length = 0
+                body_room: Optional[str] = None
+                if 0 < length <= 4096:
+                    raw = self.rfile.read(length).decode("utf-8", errors="replace")
+                    try:
+                        obj = json.loads(raw)
+                        if isinstance(obj, dict) and isinstance(obj.get("room"), str):
+                            body_room = obj["room"]
+                    except json.JSONDecodeError:
+                        self._send_json({"error": "Invalid JSON"}, 400)
+                        return
+                room = sanitize_room((qs.get("room") or [body_room or "DEFAULT"])[0])
+                token, ttl = relay.issue_token(room)
+                self._send_json({"ok": True, "room": room, "token": token, "expiresInSec": int(ttl)})
+                return
+
             if parsed.path != "/api/imu":
                 self._send_json({"error": "Not found"}, 404)
                 return
-            qs = urllib.parse.parse_qs(parsed.query)
-            room = (qs.get("room") or ["DEFAULT"])[0][:24]
+
+            room = sanitize_room((qs.get("room") or ["DEFAULT"])[0])
             try:
                 length = int(self.headers.get("Content-Length") or "0")
             except ValueError:
                 length = 0
-            if length <= 0 or length > 8192:
+            if length <= 0 or length > 16384:
                 self._send_json({"error": "Invalid body"}, 400)
                 return
             raw = self.rfile.read(length).decode("utf-8", errors="replace")
             try:
-                json.loads(raw)
+                body_obj = json.loads(raw)
             except json.JSONDecodeError:
                 self._send_json({"error": "Invalid JSON"}, 400)
                 return
+            if not isinstance(body_obj, dict):
+                self._send_json({"error": "JSON object required"}, 400)
+                return
+            pkt_room = body_obj.get("room")
+            if isinstance(pkt_room, str) and pkt_room.strip() and sanitize_room(pkt_room) != room:
+                self._send_json({"error": "Room mismatch"}, 403)
+                return
+
+            token = self._extract_token(qs, body_obj)
+            ok, reason = relay.validate_token(room, token, require_token=require_token)
+            if not ok:
+                self._send_json({"error": reason}, 403)
+                return
+
             seq = relay.publish(room, raw)
-            self._send_json({"ok": True, "seq": seq})
+            self._send_json({"ok": True, "seq": seq, "room": room})
 
         def _serve_static(self, raw_path: str, head_only: bool) -> None:
             rel = urllib.parse.unquote(raw_path.lstrip("/"))
             if not rel:
                 rel = entry_file
-            target = (web_root / rel).resolve()
-            if not str(target).startswith(str(web_root.resolve())) or not target.is_file():
-                alt = (ROOT / "public" / rel).resolve()
-                if str(alt).startswith(str((ROOT / "public").resolve())) and alt.is_file():
+            target = (resolved_web_root / rel).resolve()
+            if not target.is_relative_to(resolved_web_root) or not target.is_file():
+                alt = (resolved_public_root / rel).resolve()
+                if alt.is_relative_to(resolved_public_root) and alt.is_file():
                     target = alt
                 else:
                     msg = b"Not found"
@@ -313,7 +504,7 @@ def make_handler(relay: RoomRelay, web_root: Path, entry_file: str, lan_urls: Li
 
         def do_HEAD(self) -> None:  # noqa: N802
             parsed = urllib.parse.urlparse(self.path)
-            if parsed.path in ("/api/info", "/api/imu", "/api/stream"):
+            if parsed.path in ("/api/info", "/api/imu", "/api/stream", "/api/session"):
                 self.send_response(200)
                 self.send_header("Content-Length", "0")
                 self.end_headers()
@@ -325,11 +516,30 @@ def make_handler(relay: RoomRelay, web_root: Path, entry_file: str, lan_urls: Li
             qs = urllib.parse.parse_qs(parsed.query)
 
             if parsed.path == "/api/info":
-                self._send_json({"ok": True, "port": port, "lanUrls": lan_urls, "entry": entry_file})
+                payload: Dict[str, object] = {
+                    "ok": True,
+                    "port": port,
+                    "lanUrls": lan_urls,
+                    "entry": entry_file,
+                    "protocolVersion": 4,
+                    "tokenRequired": require_token,
+                }
+                if "room" in qs and (qs.get("issue_token") or ["0"])[0] == "1":
+                    room = sanitize_room((qs.get("room") or ["DEFAULT"])[0])
+                    tok, ttl = relay.issue_token(room)
+                    payload["room"] = room
+                    payload["token"] = tok
+                    payload["expiresInSec"] = int(ttl)
+                self._send_json(payload)
                 return
 
             if parsed.path == "/api/imu":
-                room = (qs.get("room") or ["DEFAULT"])[0][:24]
+                room = sanitize_room((qs.get("room") or ["DEFAULT"])[0])
+                token = self._extract_token(qs)
+                ok, reason = relay.validate_token(room, token, require_token=require_token)
+                if not ok:
+                    self._send_json({"error": reason}, 403)
+                    return
                 latest = relay.get_latest(room)
                 body = (latest or "{}").encode("utf-8")
                 self.send_response(200)
@@ -341,7 +551,12 @@ def make_handler(relay: RoomRelay, web_root: Path, entry_file: str, lan_urls: Li
                 return
 
             if parsed.path == "/api/stream":
-                room = (qs.get("room") or ["DEFAULT"])[0][:24]
+                room = sanitize_room((qs.get("room") or ["DEFAULT"])[0])
+                token = self._extract_token(qs)
+                ok, reason = relay.validate_token(room, token, require_token=require_token)
+                if not ok:
+                    self._send_json({"error": reason}, 403)
+                    return
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                 self.send_header("Cache-Control", "no-cache")
@@ -388,19 +603,52 @@ class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
         super().handle_error(request, client_address)
 
 
+def print_cert_trust_help(cert_path: Path, key_path: Path, fingerprint: str) -> None:
+    print(f"[SonoBody HTTPS] Per-install TLS cert: {cert_path}")
+    print(f"[SonoBody HTTPS] Private key (0600):   {key_path}")
+    print(f"[SonoBody HTTPS] Cert SHA-256:         {fingerprint}")
+    print("[SonoBody HTTPS] Trust help:")
+    print("  - Desktop & Phone browsers show a one-time local cert warning for self-signed HTTPS;")
+    print("    verify the SHA-256 fingerprint above and accept ('Advanced -> Proceed' once).")
+    print("  - For seamless Service Worker / WebXR offline caching, you may also import")
+    print(f"    {cert_path} into your OS/browser local certificate trust store (never share {key_path.name}).")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SonoBody offline HTTPS + IMU relay server")
+    parser = argparse.ArgumentParser(description="SonoBody v4.0 offline HTTPS + IMU/WebXR relay server")
     parser.add_argument("--port", type=int, default=8443, help="HTTPS port (default: 8443)")
+    parser.add_argument(
+        "--cert-dir",
+        type=Path,
+        default=default_cert_dir(),
+        help="Directory for per-installation TLS certs (default: ~/.config/sonobody/certs)",
+    )
+    parser.add_argument("--root", type=Path, default=None, help="Override static web root directory")
+    parser.add_argument("--require-token", action="store_true", help="Require room session tokens on all /api/imu & /api/stream calls")
+    parser.add_argument("--token-ttl-sec", type=float, default=DEFAULT_TOKEN_TTL_SEC, help="Session token lifetime in seconds (default: 14400)")
+    parser.add_argument("--regen-cert", action="store_true", help="Force regeneration of the local TLS certificate")
+    parser.add_argument("--init-certs-only", action="store_true", help="Generate/verify TLS certs and exit without starting server")
     parser.add_argument("--no-browser", action="store_true", help="Do not auto-open desktop browser")
     args = parser.parse_args()
 
     ips = detect_lan_ips()
-    cert_path, key_path = ensure_self_signed_cert(ROOT / ".cache", ips)
-    web_root, entry_file = resolve_web_root()
+    try:
+        cert_path, key_path = ensure_self_signed_cert(args.cert_dir, ips, force_regen=args.regen_cert)
+    except CertificateGenerationError as exc:
+        print(f"[SonoBody HTTPS ERROR] {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    fingerprint = cert_sha256_fingerprint(cert_path)
+    print_cert_trust_help(cert_path, key_path, fingerprint)
+
+    if args.init_certs_only:
+        return
+
+    web_root, entry_file = resolve_web_root(args.root)
     lan_urls = [f"https://{ip}:{args.port}" for ip in ips]
 
-    relay = RoomRelay()
-    handler = make_handler(relay, web_root, entry_file, lan_urls, args.port)
+    relay = RoomRelay(default_ttl_sec=args.token_ttl_sec)
+    handler = make_handler(relay, web_root, entry_file, lan_urls, args.port, require_token=args.require_token)
     srv = ThreadingHTTPServer(("0.0.0.0", args.port), handler)
 
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -409,7 +657,7 @@ def main() -> None:
 
     host_url = f"https://localhost:{args.port}"
     print(f"[SonoBody HTTPS] Serving {web_root / entry_file}")
-    print(f"[SonoBody HTTPS] 1. Open on computer: {host_url}  (click Advanced -> Proceed once)")
+    print(f"[SonoBody HTTPS] 1. Open on computer: {host_url}")
     for u in lan_urls:
         print(f"[SonoBody HTTPS] 2. Phone Wi-Fi URL:  {u}/?controller=1")
     print("[SonoBody HTTPS] 3. Click 'Phone Probe' on computer and scan the Wi-Fi QR code with your phone.")

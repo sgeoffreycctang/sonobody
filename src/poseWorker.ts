@@ -6,11 +6,11 @@
  * top-letterbox head-prior seeding whenever close-up torso/pelvis framing crops the user's head.
  */
 
-if (typeof (self as any).document === 'undefined') {
+if (typeof self !== 'undefined' && typeof (self as any).document === 'undefined') {
   (self as any).window = self;
   (self as any).document = {
     createElement: (tag: string) =>
-      tag === 'canvas'
+      tag === 'canvas' && typeof OffscreenCanvas !== 'undefined'
         ? new OffscreenCanvas(16, 16)
         : { setAttribute() {}, style: {}, appendChild() {} },
     addEventListener: () => {},
@@ -20,11 +20,23 @@ if (typeof (self as any).document === 'undefined') {
 
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
 
-interface Lm2D {
+export interface Lm2D {
   x: number;
   y: number;
   z: number;
   visibility?: number;
+}
+
+export interface PoseWorkerResponse {
+  type: 'pose';
+  seq: number;
+  captureTimestampMs: number;
+  tsMs: number;
+  lm: Lm2D[] | null;
+  worldLm: Lm2D[] | null;
+  seeded: boolean;
+  inferred: boolean;
+  provenance: 'measured' | 'inferred';
 }
 
 const WORK_W = 384;
@@ -40,11 +52,11 @@ let lastVideoTs = -1;
 let lastSeededAttemptMs = -9999;
 let lastSeededCache: { lm: Lm2D[]; worldLm: Lm2D[]; tsMs: number } | null = null;
 
-const rawCanvas = new OffscreenCanvas(WORK_W, WORK_H);
-const rawCtx = rawCanvas.getContext('2d', { willReadFrequently: true })!;
+const rawCanvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(WORK_W, WORK_H) : null;
+const rawCtx = rawCanvas ? rawCanvas.getContext('2d', { willReadFrequently: true })! : null;
 
-const seedCanvas = new OffscreenCanvas(WORK_W, WORK_H);
-const seedCtx = seedCanvas.getContext('2d', { willReadFrequently: true })!;
+const seedCanvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(WORK_W, WORK_H) : null;
+const seedCtx = seedCanvas ? seedCanvas.getContext('2d', { willReadFrequently: true })! : null;
 
 /** Strict biomechanical check: supports close-up frontal desk head-and-shoulders framing as well as 90 deg lateral and 180 deg posterior turns. */
 function isBiomUpright(lm: Lm2D[] | undefined | null): boolean {
@@ -184,7 +196,7 @@ async function detectHeadlessTorso(
   hintTorsoX: number | null
 ): Promise<{ lm: Lm2D[]; worldLm: Lm2D[] } | null> {
   const seeded = await ensureSeededLandmarker(savedModelBuf);
-  if (!seeded) return null;
+  if (!seeded || !seedCtx || !rawCanvas) return null;
 
   const sc = 0.66;
   const oxNorm = (1 - sc) * 0.5;
@@ -263,149 +275,233 @@ async function detectHeadlessTorso(
   return best ? { lm: best.lm, worldLm: best.worldLm } : null;
 }
 
-self.onmessage = async (ev: MessageEvent) => {
-  const msg = ev.data;
-  if (!msg || typeof msg !== 'object') return;
+export function buildPoseWorkerResponse(
+  seq: number,
+  captureTimestampMs: number,
+  lm: Lm2D[] | null,
+  worldLm: Lm2D[] | null,
+  seeded: boolean,
+): PoseWorkerResponse {
+  return {
+    type: 'pose',
+    seq,
+    captureTimestampMs,
+    tsMs: captureTimestampMs,
+    lm,
+    worldLm,
+    seeded,
+    inferred: seeded,
+    provenance: seeded ? 'inferred' : 'measured',
+  };
+}
 
-  if (msg.type === 'reset') {
-    lastSeededAttemptMs = -9999;
-    lastSeededCache = null;
-    return;
+/**
+ * Pure testable frame classification & timestamp-preserving envelope builder.
+ * Runs video detection and falls back to headless torso seeding (marked `inferred: true`,
+ * `provenance: 'inferred'`), always preserving the original `captureTimestampMs`.
+ */
+export async function evaluatePoseWorkerFrame(params: {
+  seq: number;
+  captureTimestampMs: number;
+  hintTorsoX: number | null;
+  detectVideo: (intTs: number) => { landmarks?: Lm2D[][]; worldLandmarks?: Lm2D[][] };
+  detectSeeded?: (hintTorsoX: number | null) => Promise<{ lm: Lm2D[]; worldLm: Lm2D[] } | null>;
+  state: { lastVideoTs: number; lastSeededAttemptMs: number; lastSeededCache: { lm: Lm2D[]; worldLm: Lm2D[]; tsMs: number } | null };
+}): Promise<PoseWorkerResponse> {
+  const { seq, captureTimestampMs, hintTorsoX, detectVideo, detectSeeded, state } = params;
+  const intTs = Math.max(state.lastVideoTs + 1, Math.round(captureTimestampMs));
+  state.lastVideoTs = intTs;
+
+  const res = detectVideo(intTs);
+  const candLm = res.landmarks?.[0];
+  if (candLm && isBiomUpright(candLm)) {
+    state.lastSeededCache = null;
+    const worldLm = res.worldLandmarks?.[0] ?? candLm;
+    return buildPoseWorkerResponse(seq, captureTimestampMs, candLm, worldLm, false);
   }
 
-  if (msg.type === 'init') {
-    try {
-      const { wasmBase, modelUrls, preferCpu } = msg as {
-        wasmBase: string;
-        modelUrls: string[];
-        preferCpu: boolean;
-      };
-      visionFileset = await FilesetResolver.forVisionTasks(wasmBase);
-      let loaded = false;
-      let lastErr: any = null;
-      let loadedBuf: ArrayBuffer | null = null;
+  if (candLm && (candLm[0]?.visibility ?? 0) >= 0.45) {
+    return buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false);
+  }
 
-      for (const mUrl of modelUrls) {
+  if (intTs - state.lastSeededAttemptMs < 420) {
+    if (state.lastSeededCache && intTs - state.lastSeededCache.tsMs < 900) {
+      return buildPoseWorkerResponse(seq, captureTimestampMs, state.lastSeededCache.lm, state.lastSeededCache.worldLm, true);
+    }
+    return buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false);
+  }
+
+  state.lastSeededAttemptMs = intTs;
+  const rec = detectSeeded ? await detectSeeded(hintTorsoX) : null;
+  if (rec) {
+    state.lastSeededCache = { lm: rec.lm, worldLm: rec.worldLm, tsMs: intTs };
+    return buildPoseWorkerResponse(seq, captureTimestampMs, rec.lm, rec.worldLm, true);
+  }
+  return buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false);
+}
+
+if (typeof self !== 'undefined') {
+  self.onmessage = async (ev: MessageEvent) => {
+    const msg = ev.data;
+    if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === 'reset') {
+      lastSeededAttemptMs = -9999;
+      lastSeededCache = null;
+      return;
+    }
+
+    if (msg.type === 'init') {
+      try {
+        const { wasmBase, modelUrls, preferCpu } = msg as {
+          wasmBase: string;
+          modelUrls: string[];
+          preferCpu: boolean;
+        };
+        visionFileset = await FilesetResolver.forVisionTasks(wasmBase);
+        let loaded = false;
+        let lastErr: any = null;
+        let loadedBuf: ArrayBuffer | null = null;
+
+        for (const mUrl of modelUrls) {
+          try {
+            const resp = await fetch(mUrl);
+            if (!resp.ok) continue;
+            const buf = await resp.arrayBuffer();
+            const tryMake = async (delegate: 'CPU' | 'GPU') => {
+              const inst = await PoseLandmarker.createFromOptions(visionFileset, {
+                baseOptions: { modelAssetBuffer: new Uint8Array(buf.slice(0)), delegate },
+                runningMode: 'VIDEO',
+                numPoses: 1,
+                minPoseDetectionConfidence: 0.25,
+                minPosePresenceConfidence: 0.25,
+                minTrackingConfidence: 0.25,
+              });
+              activeModelUrl = mUrl;
+              activeDelegate = delegate;
+              loadedBuf = buf;
+              savedModelBuf = buf;
+              return inst;
+            };
+            if (preferCpu) {
+              lmkrVideo = await tryMake('CPU');
+            } else {
+              try {
+                lmkrVideo = await tryMake('GPU');
+              } catch {
+                lmkrVideo = await tryMake('CPU');
+              }
+            }
+            loaded = true;
+            break;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        if (!loaded) throw lastErr || new Error('Failed to load PoseLandmarker model');
+        (self as any).postMessage({ type: 'ready', modelUrl: activeModelUrl, delegate: activeDelegate });
+      } catch (err: any) {
+        (self as any).postMessage({ type: 'error', message: err?.message || String(err) });
+      }
+      return;
+    }
+
+    if (msg.type === 'frame') {
+      const { bitmap, tsMs, captureTimestampMs: rawCaptureMs, hintTorsoX, seq } = msg as {
+        bitmap: ImageBitmap;
+        tsMs: number;
+        captureTimestampMs?: number;
+        hintTorsoX: number | null;
+        seq: number;
+      };
+      const captureTimestampMs =
+        typeof rawCaptureMs === 'number' && Number.isFinite(rawCaptureMs) ? rawCaptureMs : tsMs;
+      try {
+        rawCtx?.drawImage(bitmap, 0, 0, WORK_W, WORK_H);
+      } finally {
+        try { bitmap.close(); } catch {}
+      }
+
+      if (!lmkrVideo || !rawCtx) {
+        (self as any).postMessage(buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false));
+        return;
+      }
+
+      try {
+        const rawImg = rawCtx.getImageData(0, 0, WORK_W, WORK_H);
+        const intTs = Math.max(lastVideoTs + 1, Math.round(captureTimestampMs));
+        lastVideoTs = intTs;
+
+        let res: any;
         try {
-          const resp = await fetch(mUrl);
-          if (!resp.ok) continue;
-          const buf = await resp.arrayBuffer();
-          const tryMake = async (delegate: 'CPU' | 'GPU') => {
-            const inst = await PoseLandmarker.createFromOptions(visionFileset, {
-              baseOptions: { modelAssetBuffer: new Uint8Array(buf.slice(0)), delegate },
+          res = lmkrVideo.detectForVideo(rawImg, intTs);
+        } catch (detErr) {
+          if (activeDelegate === 'GPU' && visionFileset && savedModelBuf) {
+            try { lmkrVideo.close(); } catch {}
+            lmkrVideo = await PoseLandmarker.createFromOptions(visionFileset, {
+              baseOptions: { modelAssetBuffer: new Uint8Array(savedModelBuf.slice(0)), delegate: 'CPU' },
               runningMode: 'VIDEO',
               numPoses: 1,
               minPoseDetectionConfidence: 0.25,
               minPosePresenceConfidence: 0.25,
               minTrackingConfidence: 0.25,
             });
-            activeModelUrl = mUrl;
-            activeDelegate = delegate;
-            loadedBuf = buf;
-            savedModelBuf = buf;
-            return inst;
-          };
-          if (preferCpu) {
-            lmkrVideo = await tryMake('CPU');
+            activeDelegate = 'CPU';
+            (self as any).postMessage({ type: 'ready', modelUrl: activeModelUrl, delegate: 'CPU' });
+            res = lmkrVideo.detectForVideo(rawImg, intTs);
           } else {
-            try {
-              lmkrVideo = await tryMake('GPU');
-            } catch {
-              lmkrVideo = await tryMake('CPU');
-            }
+            throw detErr;
           }
-          loaded = true;
-          break;
-        } catch (err) {
-          lastErr = err;
         }
-      }
-      if (!loaded) throw lastErr || new Error('Failed to load PoseLandmarker model');
-      (self as any).postMessage({ type: 'ready', modelUrl: activeModelUrl, delegate: activeDelegate });
-    } catch (err: any) {
-      (self as any).postMessage({ type: 'error', message: err?.message || String(err) });
-    }
-    return;
-  }
+        const candLm = res.landmarks?.[0] as Lm2D[] | undefined;
 
-  if (msg.type === 'frame') {
-    const { bitmap, tsMs, hintTorsoX, seq } = msg as {
-      bitmap: ImageBitmap;
-      tsMs: number;
-      hintTorsoX: number | null;
-      seq: number;
-    };
-    try {
-      rawCtx.drawImage(bitmap, 0, 0, WORK_W, WORK_H);
-    } finally {
-      try { bitmap.close(); } catch {}
-    }
+        if (candLm && isBiomUpright(candLm)) {
+          lastSeededCache = null;
+          const worldLm = (res.worldLandmarks?.[0] as Lm2D[] | undefined) ?? candLm;
+          (self as any).postMessage(
+            buildPoseWorkerResponse(seq, captureTimestampMs, candLm, worldLm, false),
+          );
+          return;
+        }
 
-    if (!lmkrVideo) {
-      (self as any).postMessage({ type: 'pose', seq, lm: null, worldLm: null, seeded: false });
-      return;
-    }
+        // Skip headless torso seeding when a real face/nose is already visible
+        if (candLm && (candLm[0]?.visibility ?? 0) >= 0.45) {
+          (self as any).postMessage(
+            buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false),
+          );
+          return;
+        }
 
-    try {
-      const rawImg = rawCtx.getImageData(0, 0, WORK_W, WORK_H);
-      const intTs = Math.max(lastVideoTs + 1, Math.round(tsMs));
-      lastVideoTs = intTs;
-
-      let res: any;
-      try {
-        res = lmkrVideo.detectForVideo(rawImg, intTs);
-      } catch (detErr) {
-        if (activeDelegate === 'GPU' && visionFileset && savedModelBuf) {
-          try { lmkrVideo.close(); } catch {}
-          lmkrVideo = await PoseLandmarker.createFromOptions(visionFileset, {
-            baseOptions: { modelAssetBuffer: new Uint8Array(savedModelBuf.slice(0)), delegate: 'CPU' },
-            runningMode: 'VIDEO',
-            numPoses: 1,
-            minPoseDetectionConfidence: 0.25,
-            minPosePresenceConfidence: 0.25,
-            minTrackingConfidence: 0.25,
-          });
-          activeDelegate = 'CPU';
-          (self as any).postMessage({ type: 'ready', modelUrl: activeModelUrl, delegate: 'CPU' });
-          res = lmkrVideo.detectForVideo(rawImg, intTs);
+        // Throttled close-up torso/pelvis fallback (head above top of frame or Stage-1 inverted ROI)
+        if (intTs - lastSeededAttemptMs < 420) {
+          if (lastSeededCache && intTs - lastSeededCache.tsMs < 900) {
+            (self as any).postMessage(
+              buildPoseWorkerResponse(seq, captureTimestampMs, lastSeededCache.lm, lastSeededCache.worldLm, true),
+            );
+          } else {
+            (self as any).postMessage(
+              buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false),
+            );
+          }
+          return;
+        }
+        lastSeededAttemptMs = intTs;
+        const rec = await detectHeadlessTorso(rawImg, hintTorsoX);
+        if (rec) {
+          lastSeededCache = { lm: rec.lm, worldLm: rec.worldLm, tsMs: intTs };
+          (self as any).postMessage(
+            buildPoseWorkerResponse(seq, captureTimestampMs, rec.lm, rec.worldLm, true),
+          );
         } else {
-          throw detErr;
+          (self as any).postMessage(
+            buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false),
+          );
         }
+      } catch {
+        (self as any).postMessage(
+          buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false),
+        );
       }
-      const candLm = res.landmarks?.[0] as Lm2D[] | undefined;
-
-      if (candLm && isBiomUpright(candLm)) {
-        lastSeededCache = null;
-        const worldLm = (res.worldLandmarks?.[0] as Lm2D[] | undefined) ?? candLm;
-        (self as any).postMessage({ type: 'pose', seq, lm: candLm, worldLm, seeded: false });
-        return;
-      }
-
-      // Skip headless torso seeding when a real face/nose is already visible
-      if (candLm && (candLm[0]?.visibility ?? 0) >= 0.45) {
-        (self as any).postMessage({ type: 'pose', seq, lm: null, worldLm: null, seeded: false });
-        return;
-      }
-
-      // Throttled close-up torso/pelvis fallback (head above top of frame or Stage-1 inverted ROI)
-      if (intTs - lastSeededAttemptMs < 420) {
-        if (lastSeededCache && intTs - lastSeededCache.tsMs < 900) {
-          (self as any).postMessage({ type: 'pose', seq, lm: lastSeededCache.lm, worldLm: lastSeededCache.worldLm, seeded: true });
-        } else {
-          (self as any).postMessage({ type: 'pose', seq, lm: null, worldLm: null, seeded: false });
-        }
-        return;
-      }
-      lastSeededAttemptMs = intTs;
-      const rec = await detectHeadlessTorso(rawImg, hintTorsoX);
-      if (rec) {
-        lastSeededCache = { lm: rec.lm, worldLm: rec.worldLm, tsMs: intTs };
-        (self as any).postMessage({ type: 'pose', seq, lm: rec.lm, worldLm: rec.worldLm, seeded: true });
-      } else {
-        (self as any).postMessage({ type: 'pose', seq, lm: null, worldLm: null, seeded: false });
-      }
-    } catch {
-      (self as any).postMessage({ type: 'pose', seq, lm: null, worldLm: null, seeded: false });
     }
-  }
-};
+  };
+}

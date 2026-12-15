@@ -1,6 +1,6 @@
 """SonoBody Neck / Brachial Plexus / Shoulder structure catalog (Right side + midline neck/thorax)."""
 
-BLEND_PATH = '/home/antigravity/hip-3d-sonoanatomy/.cache/z_anatomy/Z-Anatomy/Startup.blend'
+from config import BLEND_PATH  # noqa: E402
 
 # Generous upper-body ROI covering C3..T4, full midline thyroid/trachea/vertebrae, right BP, shoulder, axilla & proximal arm
 Z_MIN = 1.18

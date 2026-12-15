@@ -252,3 +252,42 @@ body.controller-mode { margin: 0; padding: 0; overflow: hidden; background: #0b1
 .ctrl-unlock-pill span { position: relative; z-index: 1; }
 .ctrl-lock-note { padding: 5px 12px; border-radius: 999px; background: rgba(12, 18, 25, 0.9); border: 1px solid #3c4f63;
   color: #a9c0d6; font: 700 10px/1.2 Inter, system-ui, sans-serif; pointer-events: none; }
+
+/* SonoBody v4.0 UI Additions */
+.us-tool-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-left: auto; }
+.us-tool-right .chip { font-size: 11px; padding: 3px 8px; }
+.status-pill { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; letter-spacing: 0.04em;
+  border: 1px solid #2b3a4c; background: #141c26; color: #9fc7df; white-space: nowrap; }
+.status-pill.ok { background: #112e21; border-color: #2c8a5c; color: #75f0b2; }
+.status-pill.warn { background: #33220f; border-color: #b46d22; color: #ffd18e; }
+.status-pill.err { background: #3c1618; border-color: #b83b44; color: #ff9fa6; }
+
+.edu-notice { margin-bottom: 10px; padding: 7px 9px; border-radius: 8px; background: #171f29;
+  border: 1px solid #2e4054; font-size: 10.5px; line-height: 1.38; color: #bfd0e2; }
+.edu-notice-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+.edu-notice-head b { color: #ffd599; font-size: 11px; }
+.edu-notice p { margin: 0; color: #a9bacb; }
+
+.v4-grp { border: 1px solid #25303c; border-radius: 8px; padding: 6px 8px; background: #13181e; margin-bottom: 10px; }
+.v4-grp > summary { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+  color: #b7c8da; cursor: pointer; user-select: none; list-style: none; }
+.v4-grp[open] > summary { margin-bottom: 7px; color: #fff; }
+.v4-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 5px 0; font-size: 11.5px; }
+.v4-row select { background: #1b222a; border: 1px solid var(--line); color: var(--text); border-radius: 6px;
+  padding: 3px 6px; font-size: 11px; flex: 1; min-width: 0; }
+.v4-note { font-size: 10px; line-height: 1.35; color: #8c9fae; margin-top: 3px; }
+#qualityTier button { padding: 3px 6px; font-size: 10.5px; }
+#visualStyle button { padding: 4px 7px; font-size: 11px; }
+
+.exam-panel { border: 1px solid #35587a; background: #132131; border-radius: 8px; padding: 8px 9px; margin-bottom: 12px; }
+.exam-prompt { margin: 4px 0 7px; font-size: 11.5px; color: #dcebf9; }
+.exam-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.exam-actions .chip { font-size: 11px; padding: 4px 9px; }
+
+.pp-fusion-badge { margin-left: 5px; padding: 2px 6px; border-radius: 999px; font: 700 9.5px/1.3 monospace;
+  background: #1a2430; color: #9fc7df; border: 1px solid #2b3c4f; }
+.pp-fusion-badge.st-tracked { background: #103824; border-color: #2b7a53; color: #67f0a6; }
+.pp-fusion-badge.st-degraded, .pp-fusion-badge.st-predicted, .pp-fusion-badge.st-held {
+  background: #33220f; border-color: #9e6224; color: #ffd18e; }
+.pp-fusion-badge.st-lost { background: #3c1618; border-color: #b83b44; color: #ff9fa6; }
+

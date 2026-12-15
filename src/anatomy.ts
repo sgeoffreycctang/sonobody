@@ -1,14 +1,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import type { VisualStyle } from './core/contracts';
+import type { Vec3Tuple } from './core/coordinateFrames';
 import type { StructureMeta } from './tissues';
 
 /**
- * Textbook-illustration materials (Netter / Sobotta / SonoAnatomica look):
- * fibre-field striated muscle with pearly tendon blend, ivory bone with cavity AO and
- * glossy articular cartilage, fascicular yellow nerves, wet glossy vessels,
- * translucent fascia. All patterns are computed in body space from the harmonic
- * fibre field, so they match the ANATOMY cross-section exactly.
+ * 3D anatomical surface materials supporting 3 distinct visual styles
+ * ('atlas', 'dissection', 'clinical') with continuous Frisvad/Duff fibre basis,
+ * baked contact occlusion, and optional biomechanical contact deformation uniforms.
+ *
+ * 3D layer/style visibility NEVER alters ultrasound LabelMap visibility.
  */
 export interface Structure {
   meta: StructureMeta;
@@ -16,31 +18,158 @@ export interface Structure {
   index: number;  // 1-based tissue id
 }
 
-type Look = {
-  color: string; rough: number; clearcoat?: number; sheen?: number; opacity?: number;
+export interface StyleLook {
+  color: string;
+  rough: number;
+  clearcoat: number;
+  sheen: number;
+  sheenColor: string;
+  opacity: number;
+  saturation: number;
+  fibreContrast: number;
+}
+
+export interface VisualStyleProfile {
+  id: VisualStyle;
+  label: string;
+  description: string;
+  roughnessScale: number;
+  roughnessBias: number;
+  clearcoatScale: number;
+  sheenScale: number;
+  saturation: number;
+  fibreContrast: number;
+  translucentOpacityScale: number;
+  categoryOverrides: Partial<Record<string, Partial<StyleLook>>>;
+}
+
+type BaseLook = {
+  color: string;
+  rough: number;
+  clearcoat?: number;
+  sheen?: number;
+  opacity?: number;
   pattern: number; // 0 none, 1 muscle, 2 fibrous, 3 nerve, 4 bone, 5 vessel, 6 fascia
 };
 
-const LOOKS: Record<string, Look> = {
-  muscle:    { color: '#a3322b', rough: 0.44, pattern: 1 },
-  bone:      { color: '#ead9b4', rough: 0.62, pattern: 4 },
-  cartilage: { color: '#c3dfec', rough: 0.20, pattern: 0 },
-  labrum:    { color: '#d9e9ef', rough: 0.28, pattern: 2 },
-  capsule:   { color: '#d6dee4', rough: 0.28, pattern: 2 },  // silvery-white, distinct from ivory bone
-  ligament:  { color: '#d9dfe2', rough: 0.28, pattern: 2 },
-  fascia:    { color: '#e4ecf5', rough: 0.24, opacity: 0.22, pattern: 6 },
-  pleura:    { color: '#b8e6ff', rough: 0.18, opacity: 0.34, pattern: 6 },
-  lung:      { color: '#cf8ca2', rough: 0.52, pattern: 0 },
-  airway:    { color: '#c4dce8', rough: 0.26, pattern: 0 },
-  gland:     { color: '#b85a52', rough: 0.40, pattern: 0 },
-  bursa:     { color: '#9fd7ee', rough: 0.18, opacity: 0.55, pattern: 0 },
-  artery:    { color: '#c42f29', rough: 0.22, pattern: 5 },
-  vein:      { color: '#3553a3', rough: 0.24, pattern: 5 },
-  nerve:     { color: '#efc531', rough: 0.38, pattern: 3 },
+const LOOKS: Record<string, BaseLook> = {
+  muscle:          { color: '#a3322b', rough: 0.44, pattern: 1 },
+  bone:            { color: '#ead9b4', rough: 0.62, pattern: 4 },
+  cartilage:       { color: '#c3dfec', rough: 0.20, clearcoat: 0.25, pattern: 0 },
+  labrum:          { color: '#d9e9ef', rough: 0.28, pattern: 2 },
+  capsule:         { color: '#d6dee4', rough: 0.28, pattern: 2 },
+  ligament:        { color: '#d9dfe2', rough: 0.28, pattern: 2 },
+  fascia:          { color: '#e4ecf5', rough: 0.24, sheen: 0.35, opacity: 0.22, pattern: 6 },
+  pleura:          { color: '#b8e6ff', rough: 0.18, sheen: 0.40, opacity: 0.34, pattern: 6 },
+  lung:            { color: '#cf8ca2', rough: 0.52, pattern: 0 },
+  airway:          { color: '#c4dce8', rough: 0.26, pattern: 0 },
+  gland:           { color: '#b85a52', rough: 0.40, pattern: 0 },
+  bursa:           { color: '#9fd7ee', rough: 0.18, opacity: 0.55, pattern: 0 },
+  artery:          { color: '#c42f29', rough: 0.22, clearcoat: 0.28, pattern: 5 },
+  vein:            { color: '#3553a3', rough: 0.24, clearcoat: 0.22, pattern: 5 },
+  nerve:           { color: '#efc531', rough: 0.38, pattern: 3 },
   articular_nerve: { color: '#34d08c', rough: 0.34, pattern: 3 },
-  node:      { color: '#c8a3c2', rough: 0.42, pattern: 0 },
-  skin:      { color: '#e9c4aa', rough: 0.60, opacity: 0.22, pattern: 0 },
+  node:            { color: '#c8a3c2', rough: 0.42, pattern: 0 },
+  skin:            { color: '#e9c4aa', rough: 0.60, opacity: 0.22, pattern: 0 },
 };
+
+export const VISUAL_STYLE_CONFIGS: Record<VisualStyle, VisualStyleProfile> = {
+  atlas: {
+    id: 'atlas',
+    label: 'Atlas',
+    description: 'Textbook anatomical illustration (Netter/Sobotta color differentiation and crisp fascicles)',
+    roughnessScale: 1.0,
+    roughnessBias: 0.0,
+    clearcoatScale: 1.0,
+    sheenScale: 1.0,
+    saturation: 1.05,
+    fibreContrast: 1.0,
+    translucentOpacityScale: 1.0,
+    categoryOverrides: {},
+  },
+  dissection: {
+    id: 'dissection',
+    label: 'Dissection',
+    description: 'Tissue-realistic non-plastic cadaveric/surgical appearance with moist serosal sheen and collagen striations',
+    roughnessScale: 1.18,
+    roughnessBias: 0.12,
+    clearcoatScale: 0.12, // avoid plastic clearcoat look
+    sheenScale: 1.35,
+    saturation: 0.66,
+    fibreContrast: 1.32,
+    translucentOpacityScale: 0.85,
+    categoryOverrides: {
+      muscle:    { color: '#7a332f', rough: 0.64, clearcoat: 0.0, sheen: 0.28, sheenColor: '#caa39c' },
+      bone:      { color: '#d8ccb0', rough: 0.78, clearcoat: 0.0, sheen: 0.05 },
+      artery:    { color: '#8f302c', rough: 0.44, clearcoat: 0.08, sheen: 0.32, sheenColor: '#d49a94' },
+      vein:      { color: '#3c4569', rough: 0.46, clearcoat: 0.06, sheen: 0.28, sheenColor: '#9ca8c9' },
+      nerve:     { color: '#d6c694', rough: 0.54, clearcoat: 0.0, sheen: 0.25, sheenColor: '#f2ead0' },
+      fascia:    { color: '#dce1e3', rough: 0.48, clearcoat: 0.0, sheen: 0.55, sheenColor: '#eef4f7', opacity: 0.26 },
+      cartilage: { color: '#bfd0d6', rough: 0.36, clearcoat: 0.12, sheen: 0.20 },
+      gland:     { color: '#9c5a51', rough: 0.58, clearcoat: 0.0, sheen: 0.22 },
+      skin:      { color: '#d4b39c', rough: 0.74, clearcoat: 0.0, opacity: 0.20 },
+    },
+  },
+  clinical: {
+    id: 'clinical',
+    label: 'Clinical',
+    description: 'Muted low-distraction anatomical context emphasizing ultrasound scan plane and neural/vascular targets',
+    roughnessScale: 1.12,
+    roughnessBias: 0.14,
+    clearcoatScale: 0.05,
+    sheenScale: 0.45,
+    saturation: 0.38,
+    fibreContrast: 0.55,
+    translucentOpacityScale: 0.72,
+    categoryOverrides: {
+      muscle:    { color: '#7d6867', rough: 0.72, clearcoat: 0.0, sheen: 0.08 },
+      bone:      { color: '#cfc9bc', rough: 0.80, clearcoat: 0.0, sheen: 0.0 },
+      artery:    { color: '#b55651', rough: 0.42, clearcoat: 0.10, sheen: 0.15 },
+      vein:      { color: '#53689c', rough: 0.44, clearcoat: 0.08, sheen: 0.12 },
+      nerve:     { color: '#dec25b', rough: 0.48, clearcoat: 0.0, sheen: 0.18 },
+      fascia:    { color: '#cfd9e3', rough: 0.52, opacity: 0.15 },
+      pleura:    { color: '#9ec8de', rough: 0.42, opacity: 0.24 },
+      skin:      { color: '#cbb9ac', rough: 0.78, opacity: 0.14 },
+    },
+  },
+};
+
+/**
+ * Continuous Duff et al. (2017) / Frisvad orthonormal basis for unit fibre vector f.
+ * Eliminates the discontinuous abs(f.y) < 0.85 axis-flip seam inside vertical muscles.
+ */
+export function frisvadDuffBasis(f: readonly [number, number, number]): [Vec3Tuple, Vec3Tuple, Vec3Tuple] {
+  const len = Math.hypot(f[0], f[1], f[2]);
+  const nx = len > 1e-8 ? f[0] / len : 0;
+  const ny = len > 1e-8 ? f[1] / len : 1;
+  const nz = len > 1e-8 ? f[2] / len : 0;
+  const sign = nz >= 0 ? 1 : -1;
+  const a = -1 / (sign + nz);
+  const b = nx * ny * a;
+  const b1: Vec3Tuple = [1 + sign * nx * nx * a, sign * b, -sign * nx];
+  const b2: Vec3Tuple = [b, sign + ny * ny * a, -ny];
+  return [b1, b2, [nx, ny, nz]];
+}
+
+export function resolveStyleLook(cat: string, style: VisualStyle = 'atlas'): StyleLook {
+  const base = LOOKS[cat] ?? LOOKS.muscle;
+  const cfg = VISUAL_STYLE_CONFIGS[style] ?? VISUAL_STYLE_CONFIGS.atlas;
+  const ov = cfg.categoryOverrides[cat] ?? {};
+  const roughBase = ov.rough ?? base.rough;
+  const rough = Math.min(0.96, Math.max(0.12, ov.rough ?? (roughBase * cfg.roughnessScale + cfg.roughnessBias)));
+  const baseOpacity = ov.opacity ?? base.opacity ?? 1;
+  const opacity = baseOpacity >= 1 ? 1 : Math.min(0.95, Math.max(0.05, baseOpacity * cfg.translucentOpacityScale));
+  return {
+    color: ov.color ?? base.color,
+    rough,
+    clearcoat: ov.clearcoat ?? ((base.clearcoat ?? 0) * cfg.clearcoatScale),
+    sheen: ov.sheen ?? ((base.sheen ?? 0) * cfg.sheenScale),
+    sheenColor: ov.sheenColor ?? '#ffd9d0',
+    opacity,
+    saturation: cfg.saturation,
+    fibreContrast: cfg.fibreContrast,
+  };
+}
 
 let noise3DTex: THREE.Data3DTexture | null = null;
 function getNoise3DTexture(): THREE.Data3DTexture {
@@ -71,10 +200,15 @@ function getNoise3DTexture(): THREE.Data3DTexture {
 
 const ANATOMY_NOISE_GLSL = /* glsl */ `
 uniform mediump sampler3D uNoise3D;
+// Continuous Duff et al. (2017) orthonormal basis (replaces discontinuous abs(f.y) < 0.85 switch)
 mat3 fibreFrame(vec3 f){
-  vec3 r = abs(f.y) < 0.85 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-  vec3 a = normalize(cross(f, r)); vec3 b = cross(f, a);
-  return mat3(a, b, f);
+  vec3 n = normalize(f + vec3(1e-7));
+  float s = n.z >= 0.0 ? 1.0 : -1.0;
+  float a = -1.0 / (s + n.z);
+  float b = n.x * n.y * a;
+  vec3 b1 = vec3(1.0 + s * n.x * n.x * a, s * b, -s * n.x);
+  vec3 b2 = vec3(b, s + n.y * n.y * a, -n.y);
+  return mat3(b1, b2, n);
 }
 float vnoise3s(vec3 p){
   vec3 i = floor(p);
@@ -82,46 +216,110 @@ float vnoise3s(vec3 p){
   u = u * u * (3.0 - 2.0 * u);
   return texture(uNoise3D, (i + u + 0.5) * (1.0 / 32.0)).r;
 }
+vec3 applySaturation(vec3 rgb, float sat){
+  float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+  return clamp(mix(vec3(luma), rgb, sat), 0.0, 1.0);
+}
 `;
 
-function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshStandardMaterial {
-  const look = LOOKS[cat] ?? LOOKS.muscle;
-  const isOpaque = (look.opacity ?? 1) >= 1;
-  const cc = look.clearcoat ?? 0;
-  const shn = look.sheen ?? 0;
-  const commonOpts: THREE.MeshStandardMaterialParameters = {
-    color: new THREE.Color(look.color), roughness: look.rough, metalness: 0,
-    transparent: !isOpaque, opacity: look.opacity ?? 1,
-    depthWrite: isOpaque, side: isOpaque ? THREE.FrontSide : THREE.DoubleSide,
-    clippingPlanes: clip, clipShadows: true,
-    // translucent sheets lie on muscle surfaces: offset toward the camera to avoid depth-fighting blotches
-    polygonOffset: !isOpaque, polygonOffsetFactor: cat === 'fascia' ? -4 : -2, polygonOffsetUnits: cat === 'fascia' ? -1600 : -8,  // fascia sheets interpenetrate muscle by ~1-2 mm
+export interface DeformUniformInput {
+  uDeformOn?: number;
+  uDeformOrigin?: readonly [number, number, number];
+  uDeformDir?: readonly [number, number, number];
+  uDeformIndent?: number;
+  uDeformRadius?: number;
+  uVeinCompress?: number;
+  uArteryPulse?: number;
+  uRespPhase?: number;
+}
+
+function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMaterial {
+  const baseLook = LOOKS[cat] ?? LOOKS.muscle;
+  const styleLook = resolveStyleLook(cat, 'atlas');
+  const isOpaque = styleLook.opacity >= 1;
+
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(styleLook.color),
+    roughness: styleLook.rough,
+    metalness: 0,
+    clearcoat: styleLook.clearcoat,
+    clearcoatRoughness: 0.35,
+    sheen: styleLook.sheen,
+    sheenRoughness: 0.6,
+    sheenColor: new THREE.Color(styleLook.sheenColor),
+    transparent: !isOpaque,
+    opacity: styleLook.opacity,
+    depthWrite: isOpaque,
+    side: isOpaque ? THREE.FrontSide : THREE.DoubleSide,
+    clippingPlanes: clip,
+    clipShadows: true,
+    polygonOffset: !isOpaque,
+    polygonOffsetFactor: cat === 'fascia' ? -4 : -2,
+    polygonOffsetUnits: cat === 'fascia' ? -1600 : -8,
+  });
+
+  const sharedUniforms = {
+    uCap: { value: new THREE.Color(styleLook.color) },
+    uNoise3D: { value: getNoise3DTexture() },
+    uStyle: { value: 0 },
+    uSat: { value: styleLook.saturation },
+    uFibContrast: { value: styleLook.fibreContrast },
+    uDeformOn: { value: 0 },
+    uDeformOrigin: { value: new THREE.Vector3() },
+    uDeformDir: { value: new THREE.Vector3(0, 0, -1) },
+    uDeformIndent: { value: 0 },
+    uDeformRadius: { value: 0.04 },
+    uVeinCompress: { value: 0 },
+    uArteryPulse: { value: 0 },
+    uRespPhase: { value: 0 },
+    uRigidMask: { value: cat === 'bone' ? 1 : 0 },
   };
-  const mat: THREE.MeshStandardMaterial = (cc === 0 && shn === 0)
-    ? new THREE.MeshStandardMaterial(commonOpts)
-    : new THREE.MeshPhysicalMaterial({
-        ...commonOpts,
-        clearcoat: cc, clearcoatRoughness: 0.35,
-        sheen: shn, sheenRoughness: 0.6, sheenColor: new THREE.Color('#ffd9d0'),
-      });
-  (mat as any).userData = { ...(mat as any).userData, isOpaque };
+
+  (mat as any).userData = {
+    ...(mat as any).userData,
+    isOpaque,
+    category: cat,
+    visualStyle: 'atlas' as VisualStyle,
+    uniforms: sharedUniforms,
+  };
   (mat as any).vertexColors = false;
-  const pattern = look.pattern;
+
+  const pattern = baseLook.pattern;
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uCap = { value: new THREE.Color(look.color) };
-    sh.uniforms.uNoise3D = { value: getNoise3DTexture() };
+    Object.assign(sh.uniforms, sharedUniforms);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec2 uv1; attribute vec4 color;
+        uniform float uDeformOn, uDeformIndent, uDeformRadius, uRigidMask;
+        uniform vec3 uDeformOrigin, uDeformDir;
         varying vec3 vFibW; varying vec4 vMask; varying vec3 vPosW;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vFibW = normalize(mat3(modelMatrix) * vec3(uv.x, uv.y, uv1.x) + 1e-6);
         vMask = color;
-        vPosW = (modelMatrix * vec4(position, 1.0)).xyz;`);
+        vec3 wp0 = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        if (uDeformOn > 0.5 && uRigidMask < 0.5 && uDeformIndent > 1e-6) {
+          vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
+          vec3 rel = wp0 - uDeformOrigin;
+          float sAlong = dot(rel, dAxis);
+          vec3 rPerp = rel - sAlong * dAxis;
+          float rP = max(uDeformRadius, 0.015);
+          float lD = max(rP * 1.4, 7.2 * uDeformIndent);
+          float q2 = dot(rPerp, rPerp) / (rP * rP) + (sAlong * sAlong) / (lD * lD);
+          if (q2 < 1.0) {
+            float q = sqrt(q2);
+            float omq = 1.0 - q;
+            float w = omq * omq * omq * omq * (4.0 * q + 1.0) * exp(-0.5 * q2);
+            vec3 dispW = w * (uDeformIndent * dAxis + (0.16 * uDeformIndent / rP) * rPerp);
+            wp0 += dispW;
+            transformed = (inverse(modelMatrix) * vec4(wp0, 1.0)).xyz;
+          }
+        }
+        vPosW = wp0;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec3 vFibW; varying vec4 vMask; varying vec3 vPosW;
         uniform vec3 uCap;
+        uniform float uStyle, uSat, uFibContrast;
         ${ANATOMY_NOISE_GLSL}
         // streaks along precomputed fibre frame F: spacing sp (mm) across, stretched by elong along
         float fibreNoiseF(vec3 pmm, mat3 F, float sp, float elong){
@@ -131,18 +329,19 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshStandardMater
         float hgt = 0.0; float aoV = 1.0;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         {
-          if (!gl_FrontFacing && ${(look.opacity ?? 1) >= 1 ? 1 : 0} == 1) {
+          if (!gl_FrontFacing && ${isOpaque ? 1 : 0} == 1) {
             // cut-plane cap: back faces seen through a clipped mesh render as solid section
-            diffuseColor.rgb = uCap * 0.82;
+            diffuseColor.rgb = applySaturation(uCap * 0.82, uSat);
             aoV = 1.0;
           } else {
             vec3 pmm = vPosW * 1000.0;
             vec3 f = normalize(vFibW);
-            float pxmm = length(fwidth(pmm));                 // mm per pixel (pattern anti-aliasing)
+            float pxmm = length(fwidth(pmm));
             aoV = clamp(vMask.g, 0.0, 1.0);
+            float fc = max(0.15, uFibContrast);
             #if ${pattern} == 1
-              float aF = 1.0 - smoothstep(0.35, 0.9, pxmm / 0.45);   // fine fibre striation visibility
-              float aB = 1.0 - smoothstep(0.35, 0.9, pxmm / 2.0);    // fascicle bundle visibility
+              float aF = 1.0 - smoothstep(0.35, 0.9, pxmm / 0.45);
+              float aB = 1.0 - smoothstep(0.35, 0.9, pxmm / 2.0);
               float tw = smoothstep(0.35, 0.8, vMask.r);
               float fn = 0.5, bn = 0.5, groove = 0.0, sf = 0.5;
               if (aF > 0.01 || aB > 0.01) {
@@ -157,25 +356,25 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshStandardMater
                 }
               }
               vec3 c = diffuseColor.rgb;
-              c *= mix(1.0, 0.80 + 0.40 * fn, aF);
-              c *= mix(1.0, 0.90 + 0.20 * bn, aB);
-              c = mix(c, c * vec3(0.66, 0.6, 0.6), groove * 0.45);
+              c *= mix(1.0, 1.0 + fc * (0.40 * fn - 0.20), aF);
+              c *= mix(1.0, 1.0 + fc * (0.20 * bn - 0.10), aB);
+              c = mix(c, c * vec3(0.66, 0.6, 0.6), clamp(groove * 0.45 * fc, 0.0, 0.72));
               vec3 tc = mix(vec3(0.86, 0.84, 0.78), vec3(0.98, 0.97, 0.93), mix(0.5, sf, aF));
               diffuseColor.rgb = mix(c, tc, tw);
-              hgt = mix((fn - 0.5) * 0.35 * aF + (bn - 0.5) * 0.6 * aB - groove * 0.5, (sf - 0.5) * 0.25 * aF, tw);
+              hgt = mix((fn - 0.5) * 0.35 * aF + (bn - 0.5) * 0.6 * aB - groove * 0.5, (sf - 0.5) * 0.25 * aF, tw) * fc;
             #elif ${pattern} == 2
               float aF = 1.0 - smoothstep(0.35, 0.9, pxmm / 0.35);
               if (aF > 0.01) {
                 float sf = fibreNoiseF(pmm, fibreFrame(f), 0.35, 25.0);
-                diffuseColor.rgb *= mix(1.0, 0.88 + 0.2 * sf, aF);
-                hgt = (sf - 0.5) * 0.4 * aF;
+                diffuseColor.rgb *= mix(1.0, 1.0 + fc * (0.20 * sf - 0.12), aF);
+                hgt = (sf - 0.5) * 0.4 * aF * fc;
               }
             #elif ${pattern} == 3
               float aF = 1.0 - smoothstep(0.35, 0.9, pxmm / 0.5);
               if (aF > 0.01) {
                 float sn = fibreNoiseF(pmm, fibreFrame(f), 0.5, 15.0);
-                diffuseColor.rgb *= mix(1.0, 0.84 + 0.26 * sn, aF);
-                hgt = (sn - 0.5) * 0.5 * aF;
+                diffuseColor.rgb *= mix(1.0, 1.0 + fc * (0.26 * sn - 0.16), aF);
+                hgt = (sn - 0.5) * 0.5 * aF * fc;
               }
             #elif ${pattern} == 4
               float cart = smoothstep(0.3, 0.7, vMask.b);
@@ -183,7 +382,7 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshStandardMater
               float por = 0.5;
               if (aP > 0.01) {
                 por = vnoise3s(pmm / 1.2) * 0.6 + vnoise3s(pmm / 4.0 + 3.0) * 0.4;
-                hgt = (por - 0.5) * 0.2 * aP;
+                hgt = (por - 0.5) * 0.2 * aP * fc;
               }
               vec3 c = diffuseColor.rgb * mix(1.0, 0.95 + 0.08 * por, aP);
               diffuseColor.rgb = mix(c, vec3(0.74, 0.86, 0.93), cart * 0.85);
@@ -197,10 +396,11 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshStandardMater
               float aF = 1.0 - smoothstep(0.35, 0.9, pxmm / 0.8);
               if (aF > 0.01) {
                 float sf = vnoise3s(pmm / 0.8);
-                diffuseColor.rgb *= mix(1.0, 0.95 + 0.08 * sf, aF);
+                diffuseColor.rgb *= mix(1.0, 1.0 + fc * (0.08 * sf - 0.05), aF);
               }
             #endif
-            diffuseColor.rgb *= mix(0.42, 1.0, aoV);           // baked contact occlusion
+            diffuseColor.rgb = applySaturation(diffuseColor.rgb, uSat);
+            diffuseColor.rgb *= mix(0.42, 1.0, aoV);
           }
         }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
@@ -209,7 +409,6 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshStandardMater
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         #if ${pattern} >= 1 && ${pattern} <= 4
         {
-          // screen-space bump from the procedural relief (fibre striations, porosity)
           vec3 sx = normalize(dFdx(-vViewPosition)), sy = normalize(dFdy(-vViewPosition));
           vec2 dh = vec2(dFdx(hgt), dFdy(hgt)) * 0.55;
           vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
@@ -219,7 +418,7 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshStandardMater
         }
         #endif`);
   };
-  mat.customProgramCacheKey = () => `sp2-${cat}-${pattern}`;
+  mat.customProgramCacheKey = () => `sp4-${cat}-${pattern}`;
   return mat;
 }
 
@@ -263,5 +462,81 @@ export function setPodCutSide(structures: Structure[], cutOn: boolean) {
       m.side = nextSide;
       m.needsUpdate = true;
     }
+  }
+}
+
+export type LayerVisibilitySpec = ReadonlyArray<{
+  cats: string[];
+  ids?: string[];
+  on: boolean;
+}>;
+
+/**
+ * Apply one of the 3 visual styles ('atlas', 'dissection', 'clinical'), optional
+ * 3D-only layer visibility, cut-plane side mode, and optional deformation uniforms.
+ *
+ * Strictly affects 3D display materials/meshes ONLY — never modifies US LabelMap visibility.
+ */
+export function applyVisualStyle(
+  structures: Structure[],
+  style: VisualStyle,
+  layers?: LayerVisibilitySpec,
+  cutOn?: boolean,
+  deformUniforms?: DeformUniformInput | null,
+) {
+  const styleIdx = style === 'atlas' ? 0 : (style === 'dissection' ? 1 : 2);
+  const visCat = new Map<string, boolean>();
+  const visId = new Map<string, boolean>();
+  if (layers) {
+    for (const l of layers) {
+      for (const c of l.cats) visCat.set(c, l.on);
+      for (const id of l.ids ?? []) visId.set(id, l.on);
+    }
+  }
+
+  const seenMats = new Set<THREE.Material>();
+  for (const s of structures) {
+    if (layers) {
+      s.mesh.visible = visId.get(s.meta.id) ?? visCat.get(s.meta.category) ?? true;
+    }
+    const m = s.mesh.material as THREE.MeshPhysicalMaterial;
+    if (!m || seenMats.has(m)) continue;
+    seenMats.add(m);
+
+    const cat = (m as any).userData?.category ?? s.meta.category;
+    const look = resolveStyleLook(cat, style);
+    m.color.set(look.color);
+    m.roughness = look.rough;
+    if ('clearcoat' in m) m.clearcoat = look.clearcoat;
+    if ('sheen' in m) {
+      m.sheen = look.sheen;
+      m.sheenColor?.set(look.sheenColor);
+    }
+    if (!(m as any).userData?.isOpaque) {
+      m.opacity = look.opacity;
+    }
+
+    const u = (m as any).userData?.uniforms;
+    if (u) {
+      if (u.uCap) u.uCap.value.set(look.color);
+      if (u.uStyle) u.uStyle.value = styleIdx;
+      if (u.uSat) u.uSat.value = look.saturation;
+      if (u.uFibContrast) u.uFibContrast.value = look.fibreContrast;
+      if (deformUniforms) {
+        if (u.uDeformOn && deformUniforms.uDeformOn !== undefined) u.uDeformOn.value = deformUniforms.uDeformOn;
+        if (u.uDeformIndent && deformUniforms.uDeformIndent !== undefined) u.uDeformIndent.value = deformUniforms.uDeformIndent;
+        if (u.uDeformRadius && deformUniforms.uDeformRadius !== undefined) u.uDeformRadius.value = deformUniforms.uDeformRadius;
+        if (u.uVeinCompress && deformUniforms.uVeinCompress !== undefined) u.uVeinCompress.value = deformUniforms.uVeinCompress;
+        if (u.uArteryPulse && deformUniforms.uArteryPulse !== undefined) u.uArteryPulse.value = deformUniforms.uArteryPulse;
+        if (u.uRespPhase && deformUniforms.uRespPhase !== undefined) u.uRespPhase.value = deformUniforms.uRespPhase;
+        if (u.uDeformOrigin && deformUniforms.uDeformOrigin) u.uDeformOrigin.value.set(...deformUniforms.uDeformOrigin);
+        if (u.uDeformDir && deformUniforms.uDeformDir) u.uDeformDir.value.set(...deformUniforms.uDeformDir);
+      }
+    }
+    (m as any).userData.visualStyle = style;
+  }
+
+  if (cutOn !== undefined) {
+    setPodCutSide(structures, cutOn);
   }
 }

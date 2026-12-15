@@ -2,18 +2,20 @@
 
 Usage:
   blender --background --python pipeline/build_body_shell.py -- --extract
-  ~/.venv-sp/bin/python pipeline/build_body_shell.py --process
-  npx gltfpack -i .cache/body_shell_raw.glb -o public/models/body_shell.glb -km -kn -cc -vp 14 -vn 10
+  python3 pipeline/build_body_shell.py --process
+  npx gltfpack -i .cache/body_shell_raw.glb -o public/models/body_shell.glb -km -kn -cc -vp 16 -vn 10
 """
 import json
 import os
 import struct
 import sys
 
-BLEND_PATH = '/home/antigravity/hip-3d-sonoanatomy/.cache/z_anatomy/Z-Anatomy/Startup.blend'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import BLEND_PATH, CACHE_DIR, MODELS_DIR  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE = os.path.join(ROOT, '.cache')
-OUT_DIR = os.path.join(ROOT, 'public', 'models')
+CACHE = str(CACHE_DIR)
+OUT_DIR = str(MODELS_DIR)
 BODY_ORIGIN = [0.0, 0.0, 1.000]  # Three.js world = (bx, bz - 1.0, -by)
 
 EXTERIOR_FOSSAE = {

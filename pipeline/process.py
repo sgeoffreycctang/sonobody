@@ -1,6 +1,6 @@
 """Stage 2 (system Python, numpy/scipy/trimesh): anatomy processing + GLB export.
 
-~/.venv-sp/bin/python pipeline/process.py
+python3 pipeline/process.py
 
 - converts Blender world coords -> three.js (x, z, -y), centred on the hip
 - harmonic fibre field per muscle / nerve / vessel / ligament (Laplace solve between
@@ -23,6 +23,7 @@ OUT_DIR = os.path.join(ROOT, 'public', 'models')
 os.makedirs(OUT_DIR, exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog import Z_MIN, Z_MAX, ATTACH_PREFIX  # noqa: E402
+from mesh_repair import quantization_safe_polish_scene  # noqa: E402
 
 ORIGIN = np.array([-0.082, 0.002, 0.865])
 
@@ -299,7 +300,16 @@ def main():
     fp = os.path.join(CACHE, 'filled.npz')
     import sys as _sys
     _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from process_neck_bp import simplify_cap_watertight
+    from process_neck_bp import (
+        clean_manifold_components,
+        is_strictly_manifold_watertight,
+        keep_multi_for,
+        mesh_topology_stats,
+        repair_mesh,
+        sdf_watertight_shell_or_solid,
+        simplify_cap_watertight,
+    )
+    from sheet_utils import extract_submesh_and_extrude, extrude_surface_to_thin_sheet, mean_sheet_thickness
     HIP_MAX_TRIS = {
         'bone': 7000, 'muscle': 4200, 'fascia': 3400, 'skin': 7200,
         'cartilage': 2600, 'labrum': 2600, 'capsule': 2800,
@@ -373,14 +383,65 @@ def main():
             np.add.at(cart, F[FL == 2].ravel(), 1.0); np.add.at(cnt, F.ravel(), 1.0)
             attrs['aux'] = np.clip(smooth_scalar(n, F, cart / np.maximum(cnt, 1), iters=3), 0, 1)
         watertight = cat != 'skin'
+        max_t = HIP_MAX_TRIS.get(cat, 3000)
+        if watertight:
+            m_pre = trimesh.Trimesh(V, F, process=True, validate=False)
+            if sid == 'piriformis_fascia':
+                parts_pf = sorted(m_pre.split(only_watertight=False), key=lambda p: abs(p.volume), reverse=True)
+                if parts_pf:
+                    Vp_f, Fp_f = extract_submesh_and_extrude(
+                        parts_pf[0],
+                        lambda fc, fn: fc[:, 1] <= float(np.quantile(fc[:, 1], 0.85)),
+                        offset=0.0,
+                        thickness=0.00060,
+                        target_tris=max_t,
+                        smooth_iters=2,
+                        keep_multi=False,
+                        sid='piriformis_fascia',
+                    )
+                    V, F = Vp_f, Fp_f
+            elif (not is_strictly_manifold_watertight(m_pre) or sid == 'iliopect_arch') and len(m_pre.split(only_watertight=False)) > 1:
+                m_pre = clean_manifold_components(m_pre, keep_multi=keep_multi_for(sid, cat))
+                if is_strictly_manifold_watertight(m_pre):
+                    V, F = np.asarray(m_pre.vertices, np.float64), np.asarray(m_pre.faces, np.int64)
+                    if attrs:
+                        _, nn_p = cKDTree(np.asarray(m.vertices, np.float64)).query(V)
+                        attrs = {k: a[nn_p] for k, a in attrs.items()}
+
         V2, F2, attrs2 = crop(V, F, attrs, watertight)
         if V2 is None:
             print('   cropped away', sid); continue
-        max_t = HIP_MAX_TRIS.get(cat, 3000)
+
+        if watertight:
+            mc0 = trimesh.Trimesh(V2, F2, process=True, validate=False)
+            repair_mesh(mc0)
+            if not is_strictly_manifold_watertight(mc0):
+                if cat in ('fascia', 'capsule') and not mc0.is_watertight:
+                    thick = 0.0012 if cat == 'capsule' else (0.0022 if sid == 'it_tract' else 0.0007)
+                    V2_s, F2_s = extrude_surface_to_thin_sheet(
+                        np.asarray(mc0.vertices, np.float64), np.asarray(mc0.faces, np.int64),
+                        thickness=thick, target_tris=max_t, keep_multi=keep_multi_for(sid, cat), sid=sid,
+                    )
+                else:
+                    V2_s, F2_s = simplify_cap_watertight(
+                        np.asarray(mc0.vertices, np.float64), np.asarray(mc0.faces, np.int64),
+                        max_t, require_wt=True, cat=cat, allow_remesh=True, sid=sid,
+                    )
+                    if not is_strictly_manifold_watertight(trimesh.Trimesh(V2_s, F2_s, process=False)):
+                        V2_s, F2_s = sdf_watertight_shell_or_solid(
+                            np.asarray(mc0.vertices, np.float64), np.asarray(mc0.faces, np.int64),
+                            cat, max_t, thin_shell=(cat in ('fascia', 'capsule')), sid=sid,
+                        )
+                if len(F2_s) >= 8:
+                    if attrs2:
+                        _, nn = cKDTree(V2).query(V2_s)
+                        attrs2 = {k: a[nn] for k, a in attrs2.items()}
+                    V2, F2 = V2_s, F2_s
+
         if len(F2) > int(max_t * 1.08):
             try:
                 if watertight:
-                    V_s, F_s = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=False, sid=sid)
+                    V_s, F_s = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=True, sid=sid)
                 else:
                     import fast_simplification
                     red = float(np.clip(1.0 - float(max_t) / len(F2), 0.0, 0.96))
@@ -399,6 +460,9 @@ def main():
             mc = trimesh.Trimesh(V2, F2, process=False)
             if mc.volume < 0:
                 F2 = F2[:, ::-1].copy()
+            if not is_strictly_manifold_watertight(trimesh.Trimesh(V2, F2, process=False)):
+                op, nm, cc, vol = mesh_topology_stats(trimesh.Trimesh(V2, F2, process=False))
+                print(f'   WARN hip non-wt: {sid} ({cat}) op={op} nm={nm} cc={cc} vol={vol:.2e}')
         Vt = to_three(V2)
         attrs2 = dict(attrs2)
         if 'fiber' in attrs2:
@@ -407,6 +471,7 @@ def main():
         collected.append((s, sid, cat, Vt, F2, attrs2))
         print(f'{sid:22s} {cat:10s} tris={len(F2):7d} fibre={"fiber" in attrs2}')
 
+    quantization_safe_polish_scene(collected, vp=16)
     bake_ao(collected)
     for s, sid, cat, Vt, F2, attrs2 in collected:
         lo, hi = Vt.min(0), Vt.max(0)
