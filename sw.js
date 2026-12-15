@@ -1,10 +1,12 @@
-const CACHE_NAME = 'sonobody-v3.0.0';
+const CACHE_NAME = 'sonobody-v3.1.0';
 const CORE_ASSETS = [
   './',
   './index.html',
   './sonobody_phone_probe.html',
   './models/body_shell_manifest.json',
   './models/body_shell.glb',
+  './models/head_face_v1_manifest.json',
+  './models/head_face_v1.glb',
   './models/neck_bp_v1_manifest.json',
   './models/neck_bp_v1.glb',
   './models/thorax_abd_v1_manifest.json',
