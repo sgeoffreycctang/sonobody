@@ -1,11 +1,11 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Hosted live endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) remain at prior pushed releases until authorised push of **`v4.0.0`**, while full version history stays under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v4.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v4.0.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
 
 ---
 
-## [v4.0.0] — 2026-12-15 *(Architecture, Physics, Topology/Graph, Calibration, Biomechanics & Verification Upgrade)*
+## [v4.0.0](https://github.com/sgeoffreycctang/sonobody/releases/tag/v4.0.0) — 2026-12-15 *(Architecture, Physics, Topology/Graph, Calibration, Biomechanics & Verification Upgrade)*
 
 > **Education-Only & Controller Disclosure:** SonoBody is a synthetic regional anaesthesia and pain-medicine educational simulator. Tracked phones, WebXR 6-DoF rigs, and webcams drive virtual slicing planes rather than patient imaging or raw hardware ToF depth scanning. Clinical validation (`IMPLEMENTED — CLINICAL VALIDATION PENDING`) and physical device bench trials (`IMPLEMENTED — HARDWARE VALIDATION PENDING`) remain outstanding.
 

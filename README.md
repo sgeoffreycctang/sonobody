@@ -2,12 +2,24 @@
 
 **Whole-Body Regional & Pain Ultrasound Simulator with Multi-Stage WebGL2 Physics, Biomechanical Deformation, Calibrated 6-DoF Registration & Smartphone Controller Fusion**
 
-[![Version](https://img.shields.io/badge/version-v4.0.0-49b6ff?style=flat-square)](./CHANGELOG.md)
-[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-15.49_MB_whole--body-3ef095?style=flat-square)](./docs/PERFORMANCE_REPORT.md)
+[![Version](https://img.shields.io/badge/version-v4.0.0-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/tag/v4.0.0)
+[![Live Simulator](https://img.shields.io/badge/live_simulator-GitHub_Pages-ff8a3d?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/)
+[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-15.49_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
 [![Clinical Status](https://img.shields.io/badge/clinical_review-pending-ffb347?style=flat-square)](./docs/CLINICAL_VALIDATION.md)
 [![Changelog](https://img.shields.io/badge/docs-CHANGELOG-8d99a6?style=flat-square)](./CHANGELOG.md)
 
 > **Education-Only & Controller Disclosure:** SonoBody is a synthetic simulation environment for regional anaesthesia and pain-medicine education. Smartphones, WebXR 6-DoF headsets/phones, ArUco targets, and webcams serve solely as **virtual probe pose controllers** slicing a synthetic 3D atlas — **not** volunteer imaging, **not** patient-specific anatomy, and **never** clinical guidance. WebXR supplies visual-inertial local 6-DoF pose rather than raw hardware Time-of-Flight depth. Physical device trials (`IMPLEMENTED — HARDWARE VALIDATION PENDING`) and blinded clinician validation (`IMPLEMENTED — CLINICAL VALIDATION PENDING`) remain outstanding.
+
+---
+
+## Launch Latest Release (`v4.0.0`)
+
+All hosted HTML links track the **latest tagged release** ([`v4.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v4.0.0)), while prior snapshots remain under [**GitHub Tags**](https://github.com/sgeoffreycctang/sonobody/tags):
+
+- **Live Streaming Web Simulator (PWA + Offline Cache):** <https://sgeoffreycctang.github.io/sonobody/>
+- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `15.49 MB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
+- **Smartphone Probe Companion (`sonobody_phone_probe.html`, `309.0 KB` — WebXR 6-DoF + Gyro + AR):** <https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html>
+- **Release Tag & History:** [`v4.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v4.0.0) · [`CHANGELOG.md`](./CHANGELOG.md)
 
 ---
 
@@ -30,7 +42,7 @@
 
 Every anatomical structure across all six pods — bones, ribs, vertebrae, discs, muscles, fasciae, rectus sheaths, parietal pleura, lung lobes, peritoneum, thecal sac (CSF), spinal dura, paraneural sheaths, salivary glands, TMJ disc/capsule, vessels, and peripheral/cranial nerves — is processed into **zero-open-boundary watertight manifold meshes** (`open = 0`, `non-manifold = 0` verified by `pipeline/check_topology.py`, with extruded `0.3–1.0 mm` fasciae/pleura/capsules and full 3D vertex fibre UVs) for artefact-free WebGL2 RF ultrasound slicing.
 
-Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geometrically (vertices, normals, fiber orientation UVs, and triangle winding) so you can practice bilateral scanning from a single compact asset bundle — and clicking **`⬇ Save HTML`** downloads the **complete 6-pod whole-body standalone file (`sonobody.html`, `14.53 MB`)** with all seven embedded models (`body_shell.glb` + all 6 regional GLBs) for zero-internet workshops.
+Clicking **`⇄ Right Side / Left Side`** mirrors the active regional 3D pod geometrically (vertices, normals, fiber orientation UVs, and triangle winding) so you can practice bilateral scanning from a single compact asset bundle — and clicking **`⬇ Save HTML`** downloads the **complete 6-pod whole-body standalone file (`sonobody.html`, `15.49 MB`)** with all seven embedded models (`body_shell.glb` + all 6 regional GLBs) for zero-internet workshops.
 
 ---
 
