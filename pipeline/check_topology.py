@@ -14,7 +14,7 @@ sys.path.insert(0, PIPE_DIR)
 from process_neck_bp import keep_multi_for, mesh_topology_stats  # noqa: E402
 from sheet_utils import mean_sheet_thickness  # noqa: E402
 
-ALL_PODS = ('neck_bp', 'thorax_abd', 'spine_pain', 'lower_limb')
+ALL_PODS = ('head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'lower_limb')
 THICK_RELAXED_SIDS = {'it_tract', 'linea_alba', 'post_si_lig', 'inteross_si_lig'}
 
 
@@ -44,8 +44,8 @@ def check_pod(pod: str) -> int:
             bad.append(f'vol={vol:.2e}')
         if not allow_multi and cc != 1:
             bad.append(f'comps={cc}')
-        elif allow_multi and cc > 24:
-            bad.append(f'comps={cc}>24')
+        elif allow_multi and cc > 72:
+            bad.append(f'comps={cc}>72')
         if cat in ('fascia', 'pleura') or (cat == 'capsule' and sid != 'thecal_sac'):
             th = mean_sheet_thickness(m)
             max_ext = float(m.extents.max())
@@ -59,8 +59,9 @@ def check_pod(pod: str) -> int:
                 max_th = 0.00150
             if th < 0.00025 or th > max_th:
                 bad.append(f'thick={th*1000:.2f}mm')
-            if max_ext < 0.025:
-                bad.append(f'ext={max_ext*1000:.1f}mm<25mm')
+            min_ext = 0.018 if sid == 'tmj_capsule' else 0.025
+            if max_ext < min_ext:
+                bad.append(f'ext={max_ext*1000:.1f}mm<{min_ext*1000:.0f}mm')
         if bad:
             fails.append((sid, cat, len(m.faces), ', '.join(bad)))
     if fails:

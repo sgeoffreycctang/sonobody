@@ -161,6 +161,100 @@ def main():
                 )
                 add('trapezius_desc', 'Trapezius', 'muscle', Vtd, Ftd)
 
+    # 6. Segmental peripheral nerves: Subcostal n. (T12), Thoracic dorsal rami (T4-T8),
+    #    Lateral cutaneous intercostal branches (SAP/PECS plane), Anterior cutaneous intercostal branches (RSB plane)
+    from author_spine_pain import swept_tube
+
+    def add_multi_nerve(sid, title, branch_pts, radius):
+        parts = []
+        for pts in branch_pts:
+            if len(pts) >= 2:
+                Vt_b, Ft_b = swept_tube(pts, [radius] * len(pts), n_seg=12)
+                parts.append(trimesh.Trimesh(Vt_b, Ft_b, process=False))
+        if not parts:
+            return
+        comb = trimesh.util.concatenate(parts) if len(parts) > 1 else parts[0]
+        Vc_n, Fc_n = simplify_cap_watertight(
+            np.asarray(comb.vertices, np.float64), np.asarray(comb.faces, np.int64),
+            cat.MAX_TRIS_OVERRIDE.get(sid, 1800), require_wt=True, cat='nerve', allow_remesh=False, sid=sid,
+        )
+        add(sid, title, 'nerve', Vc_n, Fc_n)
+
+    if 'rib12__V' in raw.files:
+        Vr12, _ = crop_roi(raw['rib12__V'], raw['rib12__F'], True, bounds_mod=cat)
+        if Vr12 is not None and len(Vr12) >= 12:
+            xs12 = np.linspace(float(Vr12[:, 0].max()) - 0.004, float(Vr12[:, 0].min()) + 0.004, 8)
+            pts12 = []
+            for x0 in xs12:
+                m = Vr12[np.abs(Vr12[:, 0] - x0) < 0.010]
+                if len(m):
+                    pts12.append([x0, float(np.median(m[:, 1])) - 0.0020, float(np.percentile(m[:, 2], 12)) - 0.0042])
+            if len(pts12) >= 4:
+                add_multi_nerve('subcostal_n', 'Subcostal nerve (T12)', [pts12], 0.0015)
+
+    dorsal_branches = []
+    for tv_id in ('t4', 't5', 't6', 't7', 't8'):
+        if f'{tv_id}__V' in raw.files:
+            Vt_v, _ = crop_roi(raw[f'{tv_id}__V'], raw[f'{tv_id}__F'], True, bounds_mod=cat)
+            if Vt_v is not None and len(Vt_v):
+                tp = Vt_v[(Vt_v[:, 0] < -0.018) & (Vt_v[:, 0] > -0.038)]
+                if len(tp) >= 6:
+                    ytp = float(np.percentile(tp[:, 1], 88))
+                    ztp = float(np.median(tp[:, 2]))
+                    xtp = float(np.median(tp[:, 0]))
+                    dorsal_branches.append([
+                        [-0.016, ytp - 0.0035, ztp + 0.0025],
+                        [xtp + 0.002, ytp + 0.0022, ztp + 0.0005],
+                        [xtp - 0.003, ytp + 0.0030, ztp - 0.0065],
+                        [xtp - 0.006, ytp + 0.0055, ztp - 0.0135],
+                    ])
+    add_multi_nerve('thoracic_dorsal_rami', 'Thoracic dorsal rami (T4-T8)', dorsal_branches, 0.0014)
+
+    if 'serratus_ant__V' in raw.files:
+        Vsa, _ = crop_roi(raw['serratus_ant__V'], raw['serratus_ant__F'], True, bounds_mod=cat)
+        if Vsa is not None and len(Vsa):
+            lat_branches = []
+            for rb_id in ('rib3', 'rib4', 'rib5', 'rib6'):
+                if f'{rb_id}__V' not in raw.files:
+                    continue
+                Vrb, _ = crop_roi(raw[f'{rb_id}__V'], raw[f'{rb_id}__F'], True, bounds_mod=cat)
+                if Vrb is None or not len(Vrb):
+                    continue
+                r_lat = Vrb[Vrb[:, 0] < -0.105]
+                if len(r_lat) < 6:
+                    continue
+                zr = float(np.median(r_lat[:, 2])) - 0.003
+                sa_z = Vsa[(np.abs(Vsa[:, 2] - zr) < 0.018) & (Vsa[:, 1] > -0.04) & (Vsa[:, 1] < 0.04)]
+                if len(sa_z) >= 8:
+                    xl = float(np.percentile(sa_z[:, 0], 4))
+                    yc = float(np.median(sa_z[:, 1]))
+                    lat_branches.append([
+                        [xl + 0.006, yc + 0.012, zr - 0.001],
+                        [xl - 0.0022, yc + 0.002, zr - 0.003],
+                        [xl - 0.0028, yc - 0.012, zr - 0.005],
+                        [xl + 0.005, yc - 0.025, zr - 0.007],
+                    ])
+            add_multi_nerve('lat_cut_intercostal_n', 'Lateral cutaneous intercostal nerves', lat_branches, 0.0014)
+
+    if 'rectus_abd__V' in raw.files:
+        Vra, _ = crop_roi(raw['rectus_abd__V'], raw['rectus_abd__F'], True, bounds_mod=cat)
+        if Vra is not None and len(Vra):
+            ant_branches = []
+            for za in (1.185, 1.150, 1.115, 1.080):
+                ra_z = Vra[np.abs(Vra[:, 2] - za) < 0.016]
+                if len(ra_z) >= 8:
+                    x_lat = float(np.percentile(ra_z[:, 0], 6))
+                    x_med = float(np.percentile(ra_z[:, 0], 62))
+                    y_post = float(np.percentile(ra_z[:, 1], 88))
+                    y_ant = float(np.percentile(ra_z[:, 1], 16))
+                    ant_branches.append([
+                        [x_lat - 0.006, y_post - 0.001, za + 0.003],
+                        [x_lat + 0.008, y_post - 0.0018, za],
+                        [x_med, y_post - 0.0025, za - 0.002],
+                        [x_med + 0.006, y_ant + 0.002, za - 0.004],
+                    ])
+            add_multi_nerve('ant_cut_intercostal_n', 'Anterior cutaneous thoracoabdominal nerves', ant_branches, 0.0014)
+
     np.savez_compressed(os.path.join(CACHE, 'thorax_abd_authored.npz'), **arrays)
     with open(os.path.join(CACHE, 'thorax_abd_authored.json'), 'w') as fp:
         json.dump({'structures': meta_list}, fp, indent=1)

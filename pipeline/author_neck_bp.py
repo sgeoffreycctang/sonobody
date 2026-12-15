@@ -464,6 +464,43 @@ for sid, lbl, pts, rx, ry in [
     v, f = elliptical_tube(pts, rx, ry, seg=18)
     add_mesh(sid, lbl, 'nerve', v, f)
 
+# C8, T1 roots (entering inferior trunk over 1st rib behind subclavian artery) & Recurrent laryngeal nerve (TE groove)
+inf_tr = get_mesh('bp_inf_trunk')
+rib1_m = get_mesh('rib1')
+subcl_a = get_mesh('subclavian_a')
+it_top = inf_tr.vertices[np.argmax(inf_tr.vertices[:, 2])]
+p_c8 = [
+    [-0.0255, 0.0170, 1.4480],
+    [-0.0355, 0.0135, 1.4445],
+    [-0.0460, 0.0130, 1.4405],
+    it_top + np.array([-0.0015, -0.0005, 0.0015]),
+]
+p_c8 = snap_outside(snap_outside(p_c8, rib1_m, 0.0022), subcl_a, 0.0035)
+v_c8, f_c8 = tube(p_c8, 0.0021, seg=16)
+add_mesh('bp_c8', 'C8 nerve root', 'nerve', v_c8, f_c8)
+
+p_t1 = [
+    [-0.0235, 0.0215, 1.4285],
+    [-0.0350, 0.0180, 1.4350],
+    [-0.0465, 0.0155, 1.4370],
+    it_top + np.array([-0.0020, 0.0015, -0.0018]),
+]
+p_t1 = snap_outside(snap_outside(p_t1, rib1_m, 0.0026), subcl_a, 0.0035)
+v_t1, f_t1 = tube(p_t1, 0.0020, seg=16)
+add_mesh('bp_t1', 'T1 nerve root', 'nerve', v_t1, f_t1)
+
+rln_pts = []
+for zr in (1.385, 1.410, 1.435, 1.452, 1.470):
+    tr_z = m_tr.vertices[np.abs(m_tr.vertices[:, 2] - zr) < 0.007]
+    if not len(tr_z):
+        tr_z = m_tr.vertices[np.argsort(np.abs(m_tr.vertices[:, 2] - zr))[:20]]
+    x_te = float(np.quantile(tr_z[:, 0], 0.06)) + 0.0010
+    y_te = float(np.quantile(tr_z[:, 1], 0.90)) + 0.0018
+    rln_pts.append([x_te, y_te, zr])
+rln_pts = snap_outside(snap_outside(rln_pts, m_tr, 0.0015), m_th, 0.0014)
+v_rln, f_rln = tube(rln_pts, 0.0013, seg=14)
+add_mesh('rec_laryngeal_n', 'Recurrent laryngeal nerve', 'nerve', v_rln, f_rln)
+
 # ---------------------------------------------------------------------------
 # 6. Lateral Cord & Medial Cord around Axillary Artery
 # ---------------------------------------------------------------------------

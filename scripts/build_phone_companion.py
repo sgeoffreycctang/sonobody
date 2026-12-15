@@ -910,6 +910,7 @@ HTML_TEMPLATE = """<!doctype html>
       }
       if (footprintTitle) {
         var rLblMap = {
+          head_face: "HEAD / FACE",
           neck_bp: "NECK / SHOULDER",
           thorax_abd: "THORAX / ABDOMEN",
           spine_pain: "LUMBAR SPINE / SACRUM",

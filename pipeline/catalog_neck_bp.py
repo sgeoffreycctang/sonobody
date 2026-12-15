@@ -213,6 +213,10 @@ for src, sid, name in [
     ('Vagus nerve (X).r', 'vagus_n', 'Vagus nerve (X)'),
     ('Accessory nerve (XI).r', 'accessory_n', 'Spinal accessory n. (XI)'),
     ('Sympathetic trunk.r', 'symp_trunk', 'Cervical sympathetic trunk'),
+    ('Ganglia of sympathetic trunk.r', 'symp_ganglia', 'Cervical sympathetic ganglia'),
+    ('Glossopharyngeal nerve (IX).r', 'glossophar_n', 'Glossopharyngeal nerve (IX)'),
+    ('Hypoglossal nerve (XII).r', 'hypoglossal_n', 'Hypoglossal nerve (XII)'),
+    ('Superior lateral brachial cutaneous nerve.r', 'sup_lat_brach_cut_n', 'Superior lateral brachial cutaneous nerve'),
     ('Intercostal nerves.r', 'intercostal_n', 'Intercostal nerves'),
 ]:
     add(src, sid, name, 'nerve', 0)
@@ -253,4 +257,14 @@ ATTACH_PREFIX = {
     'coracobrach': ['Coracobrachialis muscle.o', 'Coracobrachialis muscle.e'],
     'biceps_sh': ['Short head of biceps brachii.o', 'Biceps brachii muscle.e'],
     'biceps_lh': ['Long head of biceps brachii.o', 'Biceps brachii muscle.e'],
+}
+
+MAX_TRIS_OVERRIDE = {
+    'symp_ganglia': 1200,
+    'glossophar_n': 1200,
+    'hypoglossal_n': 1200,
+    'sup_lat_brach_cut_n': 1200,
+    'bp_c8': 1400,
+    'bp_t1': 1400,
+    'rec_laryngeal_n': 1200,
 }

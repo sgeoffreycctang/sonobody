@@ -167,6 +167,51 @@ const SHORT: Record<string, string> = {
   ln_ijv: 'Cervical LN', ln_jug_sup: 'Jugular LN', ln_jug_inf: 'Jugular LN',
   ln_cerv_deep: 'Deep cervical LN', ln_cerv_sup: 'Cervical LN',
   ln_supraclav: 'Supraclav. LN', ln_pretrach: 'Pretracheal LN', ln_ax_cent: 'Axillary LN',
+  // Expanded small peripheral nerves, sympathetic ganglia & genicular/spinal branches
+  bp_c8: 'C8 root', bp_t1: 'T1 root', rec_laryngeal_n: 'Recurrent laryngeal n.',
+  symp_trunk: 'Sympathetic trunk', symp_ganglia: 'Sympathetic ganglion',
+  glossophar_n: 'Glossopharyngeal n. (IX)', hypoglossal_n: 'Hypoglossal n. (XII)',
+  sup_lat_brach_cut_n: 'Sup. lat. brach. cut. n.',
+  post_intercostal_a: 'Post. intercostal a.', subcostal_n: 'Subcostal n.',
+  thoracic_dorsal_rami: 'Thoracic dorsal rami', lat_cut_intercostal_n: 'Lat. cut. intercostal n.',
+  ant_cut_intercostal_n: 'Ant. cut. thoracoabd. n.', genitofemoral_n: 'Genitofemoral n.',
+  l2_medial_branch: 'L2 medial branch', l3_medial_branch: 'L3 medial branch',
+  s1_s3_lat_branches: 'S1–S3 lat. sacral br.', spinal_drg_r: 'Spinal DRG', spinal_drg_l: 'Spinal DRG',
+  pudendal_n: 'Pudendal n.', post_fem_cut_n: 'Post. fem. cut. n.', n_piriformis: 'N. to piriformis',
+  femoral_n: 'Femoral n.', ant_cut_fem_n: 'Ant. cut. fem. n.', obturator_n: 'Obturator n.',
+  ant_obt_n: 'Ant. obturator n.', post_obt_n: 'Post. obturator n.',
+  infrapatellar_n: 'Infrapatellar n.', med_crural_cut_n: 'Med. crural cut. n.',
+  med_sural_cut_n: 'Med. sural cut. n.', sural_comm_n: 'Sural comm. br.',
+  med_plantar_n: 'Med. plantar n.', lat_plantar_n: 'Lat. plantar n.',
+  inf_med_gen_a: 'Inf. med. genicular a.', inf_lat_gen_a: 'Inf. lat. genicular a.', mid_gen_a: 'Mid. genicular a.',
+  smgn: 'SMGN', slgn: 'SLGN', imgn: 'IMGN',
+  // Head & Craniofacial
+  mandible: 'Mandible', maxilla: 'Maxilla', zygomatic_bone: 'Zygomatic arch', frontal_bone: 'Frontal bone',
+  sphenoid_bone: 'Sphenoid (greater wing)', temporal_bone: 'Temporal bone', occipital_bone: 'Occipital bone',
+  parietal_bone: 'Parietal bone', nasal_bone: 'Nasal bone', hyoid_bone: 'Hyoid bone',
+  c1_atlas: 'C1 (Atlas)', c2_axis: 'C2 (Axis)', c3_vert: 'C3',
+  tmj_capsule: 'TMJ capsule', tmj_disc: 'TMJ disc',
+  parotid_gland: 'Parotid gland', submand_gland: 'Submandibular gland', sublingual_gland: 'Sublingual gland',
+  masseter_sup: 'Masseter', masseter_deep: 'Masseter (deep)', temporalis: 'Temporalis',
+  lat_pterygoid_sup: 'Lat. pterygoid (sup.)', lat_pterygoid_inf: 'Lat. pterygoid (inf.)',
+  med_pterygoid: 'Med. pterygoid', splenius_cap: 'Splenius capitis', semispinalis_cap: 'Semispinalis capitis',
+  obliquus_inf_cap: 'Obliquus capitis inf.', obliquus_sup_cap: 'Obliquus capitis sup.',
+  rectus_cap_post_maj: 'Rectus cap. post. maj.', rectus_cap_post_min: 'Rectus cap. post. min.',
+  digastric_ant: 'Digastric (ant.)', digastric_post: 'Digastric (post.)', mylohyoid: 'Mylohyoid',
+  frontalis: 'Frontalis', orbicularis_oculi: 'Orbicularis oculi', orbicularis_oris: 'Orbicularis oris',
+  zygomaticus_maj: 'Zygomaticus maj.', zygomaticus_min: 'Zygomaticus min.',
+  levator_labii_sup: 'Levator labii sup.', masseteric_fascia: 'Masseteric fascia',
+  temp_fascia_sup: 'Temp. fascia (sup.)', deep_temp_fascia: 'Deep temporal fascia', smas_fascia: 'SMAS fascia',
+  facial_a: 'Facial a.', maxillary_a: 'Maxillary a.', sup_temp_a: 'Sup. temporal a.',
+  occipital_a: 'Occipital a.', infraorbital_a: 'Infraorbital a.', supraorbital_a: 'Supraorbital a.',
+  supratrochlear_a: 'Supratrochlear a.', retromandibular_v: 'Retromandibular v.', facial_v: 'Facial v.',
+  sup_temp_v: 'Sup. temporal v.', facial_n: 'Facial n. (VII)', trigeminal_n: 'Trigeminal n. (V)',
+  ophthalmic_n: 'Ophthalmic n. (V1)', maxillary_n: 'Maxillary n. (V2)',
+  mandibular_ant_n: 'Mandibular n. (V3)', mandibular_post_n: 'Mandibular n. (V3)',
+  inf_alveolar_n: 'Inf. alveolar n.', lingual_n: 'Lingual n.', mental_n: 'Mental n.', buccal_n: 'Buccal n.',
+  supraorbital_n: 'Supraorbital n.', supratrochlear_n: 'Supratrochlear n.', infraorbital_n: 'Infraorbital n.',
+  auriculotemporal_n: 'Auriculotemporal n.', greater_occipital_n: 'Greater occipital n.',
+  lesser_occipital_n: 'Lesser occipital n.', great_auricular_n: 'Great auricular n.',
 };
 
 async function decodeGzB64(b64: string): Promise<ArrayBuffer> {
@@ -363,8 +408,8 @@ let labels: Lab[] = [];
 const prevLabelState = new Map<string, { ax: number; ay: number; dirIdx: number; dist: number }>();
 
 const RANK: Record<string, number> = {
-  skin: -1, articular_nerve: 0, muscle: 1, lung: 2, node: 2, bursa: 3, cartilage: 4,
-  capsule: 4, ligament: 4, labrum: 5, fascia: 5, gland: 5, pleura: 6, nerve: 6,
+  skin: -1, muscle: 1, lung: 2, node: 2, bursa: 3, cartilage: 4,
+  capsule: 4, ligament: 4, labrum: 5, fascia: 5, gland: 5, articular_nerve: 6, pleura: 6, nerve: 6,
   airway: 7, vein: 7, artery: 7, bone: 8,
 };
 
@@ -813,6 +858,7 @@ function rebuildPresetChips() {
     b.className = 'chip';
     b.dataset.id = p.id;
     const rIcon: Record<BodyRegionId, string> = {
+      head_face: '🧠',
       neck_bp: '🦴',
       thorax_abd: '🫁',
       spine_pain: '⚡',
@@ -900,9 +946,9 @@ function updatePosBanner(p: Preset) {
 
   if (wholeBodyOverview) {
     banner.className = 'pos-banner';
-    titleEl.textContent = 'Whole-Body Sonoanatomy — 26 Core Blocks Live (5 Pods)';
-    tagEl.textContent = '26 Core Blocks Live';
-    bodyEl.textContent = 'Full 5-pod anatomical atlas spanning Neck & BP, Thorax & Abdomen, Lumbar Spine & Pain, Hip & Pelvis, and Lower Limb.';
+    titleEl.textContent = 'Whole-Body Sonoanatomy — 34 Core Blocks Live (6 Pods)';
+    tagEl.textContent = '34 Core Blocks Live';
+    bodyEl.textContent = 'Full 6-pod anatomical atlas spanning Head & Craniofacial, Neck & BP, Thorax & Abdomen, Lumbar Spine & Pain, Hip & Pelvis, and Lower Limb.';
     calEl.textContent = 'Click any region pod tab above (or preset chip) to enter high-resolution 3D & B-mode scanning.';
     return;
   }
@@ -1046,6 +1092,7 @@ function buildUI() {
     $('regionTabs'),
     [
       ['whole_body', '🧍 Body'],
+      ['head_face', 'Head·Face'],
       ['neck_bp', 'Neck·BP'],
       ['thorax_abd', 'Thorax·Abd'],
       ['spine_pain', 'Spine·Pain'],

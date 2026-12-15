@@ -1810,6 +1810,7 @@ export class HostPhoneTracker {
         `<div class="pp-cal-guide">🚀 6-DoF ToF Cal: Tap 1 ${ctx.tap1Label} → Tap 2 ${ctx.tap2Label}</div>`;
     }
     const regionLabelMap: Record<BodyRegionId, string> = {
+      head_face: 'Head / Face',
       neck_bp: 'Neck / Shoulder',
       thorax_abd: 'Thorax / Abdomen',
       spine_pain: 'Lumbar Spine / Sacrum',
@@ -2742,7 +2743,7 @@ export class HostPhoneTracker {
       this.xrHybridLastCamMs = 0;
       if (this.lastBodyEstimate?.valid) {
         const anchorPx =
-          this.regionCtx.region === 'neck_bp' || this.regionCtx.region === 'thorax_abd'
+          this.regionCtx.region === 'head_face' || this.regionCtx.region === 'neck_bp' || this.regionCtx.region === 'thorax_abd'
             ? this.lastBodyEstimate.sternalNotchPx
             : (this.regionCtx.side === 'left' ? this.lastBodyEstimate.leftHipPx : this.lastBodyEstimate.hipCenterPx);
         this.xrCalWebcamRef = { hipPx: { ...anchorPx }, pxPerM: this.lastBodyEstimate.pxPerMeter, tsSec: nowMs / 1000 };
@@ -2810,7 +2811,13 @@ export class HostPhoneTracker {
     const sign = this.regionCtx.side === 'left' ? -1 : 1;
     const reg = this.regionCtx.region;
     let core: THREE.Vector3;
-    if (reg === 'neck_bp') {
+    if (reg === 'head_face') {
+      core = new THREE.Vector3(
+        0,
+        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.14, this.regionCtx.podCenter.y + 0.14),
+        this.regionCtx.podCenter.z - 0.01
+      );
+    } else if (reg === 'neck_bp') {
       core = new THREE.Vector3(
         sign * -THREE.MathUtils.clamp(Math.abs(tipModel.x) * 0.65, 0, 0.165),
         THREE.MathUtils.clamp(tipModel.y, 0.22, 0.56),
@@ -3098,11 +3105,13 @@ export class HostPhoneTracker {
             y: (est.hipCenterPx.y + est.leftHipPx.y) * 0.5,
           };
           const anchorPx =
-            this.regionCtx.region === 'neck_bp' || this.regionCtx.region === 'thorax_abd'
-              ? est.sternalNotchPx
-              : this.regionCtx.region === 'spine_pain'
-                ? pelvisMid
-                : (this.regionCtx.side === 'left' ? est.leftHipPx : est.hipCenterPx);
+            this.regionCtx.region === 'head_face'
+              ? (est.skeleton?.head ?? est.sternalNotchPx)
+              : this.regionCtx.region === 'neck_bp' || this.regionCtx.region === 'thorax_abd'
+                ? est.sternalNotchPx
+                : this.regionCtx.region === 'spine_pain'
+                  ? pelvisMid
+                  : (this.regionCtx.side === 'left' ? est.leftHipPx : est.hipCenterPx);
           if (!this.xrCalWebcamRef) {
             this.xrCalWebcamRef = {
               hipPx: { ...anchorPx },

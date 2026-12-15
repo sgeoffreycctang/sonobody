@@ -1,8 +1,8 @@
 """Lower Limb pod (Adductor Canal, Popliteal Sciatic, iPACK, Ankle PTN/DPN) catalog — Right side."""
 BLEND_PATH = '/home/antigravity/hip-3d-sonoanatomy/.cache/z_anatomy/Z-Anatomy/Startup.blend'
 ORIGIN = [-0.078, 0.025, 0.380]
-Z_MIN, Z_MAX = 0.005, 0.78
-X_MIN, X_MAX = -0.22, 0.02
+Z_MIN, Z_MAX = 0.005, 0.84
+X_MIN, X_MAX = -0.22, 0.05
 Y_MIN, Y_MAX = -0.18, 0.18
 SKIN_SUB = 0
 
@@ -74,6 +74,9 @@ S = [
     ('Popliteal vein.r', 'popliteal_v', 'Popliteal vein', 'vein', 0),
     ('Superior medial genicular artery.r', 'sup_med_gen_a', 'Superior medial genicular artery', 'artery', 0),
     ('Superior lateral genicular artery.r', 'sup_lat_gen_a', 'Superior lateral genicular artery', 'artery', 0),
+    ('Inferior medial genicular artery.r', 'inf_med_gen_a', 'Inferior medial genicular artery', 'artery', 0),
+    ('Inferior lateral genicular artery.r', 'inf_lat_gen_a', 'Inferior lateral genicular artery', 'artery', 0),
+    ('Middle genicular artery.r', 'mid_gen_a', 'Middle genicular artery', 'artery', 0),
     ('Anterior tibial artery.r', 'ant_tibial_a', 'Anterior tibial artery', 'artery', 0),
     ('Posterior tibial artery.r', 'post_tibial_a', 'Posterior tibial artery', 'artery', 0),
     ('Anterior tibial veins.r', 'ant_tibial_v', 'Anterior tibial vein', 'vein', 0),
@@ -83,13 +86,26 @@ S = [
     ('Dorsalis pedis artery.r', 'dorsalis_pedis_a', 'Dorsalis pedis artery', 'artery', 0),
 
     # Nerves
+    ('Femoral nerve.r', 'femoral_n', 'Femoral nerve', 'nerve', 0),
+    ('Anterior cutaneous branches of femoral nerve.r', 'ant_cut_fem_n', 'Anterior cutaneous femoral nerve', 'nerve', 0),
+    ('Lateral femoral cutaneous nerve.r', 'lfcn', 'Lateral femoral cutaneous nerve', 'nerve', 0),
+    ('Obturator nerve.r', 'obturator_n', 'Obturator nerve', 'nerve', 0),
+    ('Anterior branch of obturator nerve.r', 'ant_obt_n', 'Anterior branch of obturator nerve', 'nerve', 0),
+    ('Posterior branch of obturator nerve.r', 'post_obt_n', 'Posterior branch of obturator nerve', 'nerve', 0),
+    ('Posterior femoral cutaneous nerve.r', 'post_fem_cut_n', 'Posterior femoral cutaneous nerve', 'nerve', 0),
     ('Sciatic nerve.r', 'sciatic_n', 'Sciatic nerve', 'nerve', 0),
     ('Tibial nerve.r', 'tibial_n', 'Tibial nerve', 'nerve', 0),
     ('Common fibular nerve.r', 'common_fibular_n', 'Common fibular (peroneal) nerve', 'nerve', 0),
     ('Saphenous nerve.r', 'saphenous_n', 'Saphenous nerve', 'nerve', 0),
+    ('Infrapatellar branch of saphenous nerve.r', 'infrapatellar_n', 'Infrapatellar branch of saphenous nerve', 'nerve', 0),
+    ('Medial crural cutaneous branches of saphenous nerve.r', 'med_crural_cut_n', 'Medial crural cutaneous branch of saphenous nerve', 'nerve', 0),
     ('Deep fibular nerve.r', 'deep_fibular_n', 'Deep fibular (peroneal) nerve', 'nerve', 0),
     ('Superficial fibular nerve.r', 'sup_fibular_n', 'Superficial fibular nerve', 'nerve', 0),
+    ('Medial sural cutaneous nerve.r', 'med_sural_cut_n', 'Medial sural cutaneous nerve', 'nerve', 0),
+    ('Sural communicating branch of common fibular nerve.r', 'sural_comm_n', 'Sural communicating nerve', 'nerve', 0),
     ('Sural nerve.r', 'sural_n', 'Sural nerve', 'nerve', 0),
+    ('Medial plantar nerve.r', 'med_plantar_n', 'Medial plantar nerve', 'nerve', 0),
+    ('Lateral plantar nerve.r', 'lat_plantar_n', 'Lateral plantar nerve', 'nerve', 0),
 ]
 
 SKIN_REGIONS = [
@@ -135,19 +151,35 @@ TENDON_CAP = {
     'edl': (0.012, 0.020),
 }
 
-DEFAULT_MIN_R = {'nerve': 0.0013, 'artery': 0.0014, 'vein': 0.0015}
+DEFAULT_MIN_R = {'nerve': 0.0014, 'artery': 0.0014, 'vein': 0.0015}
 MIN_R = {
+    'femoral_n': 0.0028,
+    'ant_cut_fem_n': 0.0014,
+    'lfcn': 0.0016,
+    'obturator_n': 0.0018,
+    'ant_obt_n': 0.0015,
+    'post_obt_n': 0.0015,
+    'post_fem_cut_n': 0.0016,
     'sciatic_n': 0.0038,
     'tibial_n': 0.0024,
     'common_fibular_n': 0.0020,
-    'saphenous_n': 0.0015,
-    'deep_fibular_n': 0.0014,
-    'sup_fibular_n': 0.0014,
-    'sural_n': 0.0013,
+    'saphenous_n': 0.0019,
+    'infrapatellar_n': 0.0014,
+    'med_crural_cut_n': 0.0014,
+    'deep_fibular_n': 0.0016,
+    'sup_fibular_n': 0.0016,
+    'med_sural_cut_n': 0.0014,
+    'sural_comm_n': 0.0014,
+    'sural_n': 0.0016,
+    'med_plantar_n': 0.0017,
+    'lat_plantar_n': 0.0016,
     'femoral_a': 0.0035,
     'femoral_v': 0.0040,
     'popliteal_a': 0.0032,
     'popliteal_v': 0.0038,
+    'inf_med_gen_a': 0.0013,
+    'inf_lat_gen_a': 0.0013,
+    'mid_gen_a': 0.0013,
     'ant_tibial_a': 0.0016,
     'post_tibial_a': 0.0017,
     'dorsalis_pedis_a': 0.0015,
@@ -194,6 +226,9 @@ MAX_TRIS_OVERRIDE = {
     'vasoadductor_mem': 1800,
     'vl_paraneural': 2200,
     'nvm': 1400,
+    'smgn': 1000,
+    'slgn': 1000,
+    'imgn': 1000,
     'popliteal_fascia': 1800,
     'fascia_lata': 2800,
     'it_tract': 2200,
@@ -206,13 +241,29 @@ MAX_TRIS_OVERRIDE = {
     'femoral_v': 1800,
     'popliteal_a': 1800,
     'popliteal_v': 1800,
-    'saphenous_n': 1800,
+    'inf_med_gen_a': 1000,
+    'inf_lat_gen_a': 1000,
+    'mid_gen_a': 1000,
+    'femoral_n': 1600,
+    'ant_cut_fem_n': 1200,
+    'lfcn': 1400,
+    'obturator_n': 1400,
+    'ant_obt_n': 1200,
+    'post_obt_n': 1200,
+    'post_fem_cut_n': 1400,
+    'saphenous_n': 2200,
+    'infrapatellar_n': 1200,
+    'med_crural_cut_n': 1200,
     'sciatic_n': 1800,
     'tibial_n': 2200,
     'common_fibular_n': 1800,
     'deep_fibular_n': 1600,
     'sup_fibular_n': 1400,
+    'med_sural_cut_n': 1200,
+    'sural_comm_n': 1200,
     'sural_n': 1500,
+    'med_plantar_n': 1400,
+    'lat_plantar_n': 1400,
     'ant_tibial_a': 1600,
     'post_tibial_a': 1600,
     'dorsalis_pedis_a': 1400,

@@ -67,7 +67,12 @@ MULTI_COMPONENT_SIDS = {
 
 
 def keep_multi_for(sid, cat=''):
-    return sid in MULTI_COMPONENT_SIDS or cat == 'node' or sid.startswith('ln_') or sid.startswith('disc_')
+    return (
+        sid in MULTI_COMPONENT_SIDS
+        or cat in ('nerve', 'articular_nerve', 'artery', 'vein', 'node')
+        or sid.startswith('ln_')
+        or sid.startswith('disc_')
+    )
 
 
 def mesh_topology_stats(m, count_comps=True):
@@ -120,7 +125,7 @@ def clean_manifold_components(m, keep_multi=False):
     if not keep_multi:
         keep = [good[0]]
     else:
-        keep = [c for c in good if c.volume > 0.005 * max_vol]
+        keep = [c for c in good if c.volume > 0.002 * max_vol]
     if not keep:
         keep = [good[0]]
     if len(keep) == 1:
@@ -424,6 +429,8 @@ def main():
 
         watertight = cat != 'skin'
         max_t = 13500 if cat == 'bone' else 9000 if cat == 'skin' else 8500
+        import catalog_neck_bp as _cnb
+        max_t = int(getattr(_cnb, 'MAX_TRIS_OVERRIDE', {}).get(sid, max_t))
 
         if cat == 'fascia' and not is_authored:
             Vc, Fc = crop_roi(V_orig, F_orig, False)

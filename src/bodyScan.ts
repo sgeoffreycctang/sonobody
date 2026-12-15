@@ -464,7 +464,7 @@ export function aspectCameraPose(
     }
     return { pos: [s * -0.18, ty + 0.07, 0.44], target: [tx, ty, 0.02] };
   }
-  const d = region === 'thorax_abd' || region === 'lower_limb' ? 0.58 : 0.46;
+  const d = region === 'head_face' ? 0.42 : (region === 'thorax_abd' || region === 'lower_limb' ? 0.58 : 0.46);
   if (aspect === 'POSTERIOR') {
     return { pos: [ox + s * -0.18, oy + 0.08, oz - d], target: [ox, oy - 0.02, oz - 0.02] };
   }
@@ -618,6 +618,38 @@ export function classifyLowerLimbZone(
   return { zone: 'Anterior Ankle Crease · Ankle DPN', autoPressMm: 4 };
 }
 
+export function classifyHeadFaceZone(
+  hitPt: THREE.Vector3,
+  outNormal: THREE.Vector3,
+  side: BodyLaterality = 'right',
+  podWorldOffset?: THREE.Vector3
+): { zone: string; autoPressMm: number } {
+  const s = side === 'left' ? -1 : 1;
+  const lx = podWorldOffset ? (hitPt.x * s - podWorldOffset.x) : hitPt.x * s;
+  const ly = podWorldOffset ? (hitPt.y - podWorldOffset.y) : hitPt.y;
+  const nx = outNormal.x * s;
+  const nz = outNormal.z;
+
+  if (nz < -0.35) {
+    return { zone: 'Suboccipital (C1–C2) · GON / Obliquus Inf.', autoPressMm: 6 };
+  }
+  if (ly > 0.030) {
+    return { zone: 'Supraorbital Rim · SON', autoPressMm: 3 };
+  }
+  if (ly >= -0.025 && nx < -0.58) {
+    if (ly > -0.004) return { zone: 'Preauricular · TMJ / Auriculotemporal', autoPressMm: 4 };
+    return { zone: 'Parotideomasseteric · Parotid & CN VII', autoPressMm: 4 };
+  }
+  if (ly >= -0.015 && nz > 0.45) {
+    if (Math.abs(lx) < 0.045) return { zone: 'Infraorbital Foramen · ION', autoPressMm: 3 };
+    return { zone: 'Infrazygomatic / PPF · Maxillary V2', autoPressMm: 6 };
+  }
+  if (ly < -0.055 || (ly < -0.035 && nx > -0.35)) {
+    return { zone: 'Submandibular Triangle · Submandibular Gland', autoPressMm: 5 };
+  }
+  return { zone: 'Anterior Mandible · Mental Nerve', autoPressMm: 3 };
+}
+
 export function classifyRegionZone(
   region: BodyRegionId,
   hitPt: THREE.Vector3,
@@ -625,6 +657,7 @@ export function classifyRegionZone(
   side: BodyLaterality = 'right',
   podWorldOffset?: THREE.Vector3
 ): { zone: string; autoPressMm: number } {
+  if (region === 'head_face') return classifyHeadFaceZone(hitPt, outNormal, side, podWorldOffset);
   if (region === 'neck_bp') return classifyNeckBpZone(hitPt, outNormal, side);
   if (region === 'thorax_abd') return classifyThoraxAbdZone(hitPt, outNormal, side, podWorldOffset);
   if (region === 'spine_pain') return classifySpinePainZone(hitPt, outNormal, side, podWorldOffset);
@@ -808,6 +841,9 @@ export class BodyHipMapper {
     if (this.lastValidProbePx) return this.lastValidProbePx.pt;
     if (this.locked) {
       const sk = this.locked.skeleton;
+      if (this.activeRegion === 'head_face') {
+        return lerpPt(sk.head, sk.sternalNotch, 0.12);
+      }
       if (this.activeRegion === 'neck_bp') {
         const ac = this.activeSide === 'left' ? sk.lAcromion : sk.rAcromion;
         return lerpPt(sk.sternalNotch, ac, 0.55);
@@ -964,7 +1000,7 @@ export class BodyHipMapper {
       const distPx = Math.hypot(dx, dy);
       if (distPx < 16) return null;
 
-      if (this.activeRegion === 'neck_bp') {
+      if (this.activeRegion === 'neck_bp' || this.activeRegion === 'head_face') {
         pxPerMeter = distPx / MODEL_UPPER_AP_DIST_M;
         const uLatActive = norm2(dx, dy);
         uMedPx = this.activeSide === 'left' ? uLatActive : { x: -uLatActive.x, y: -uLatActive.y };
@@ -1661,7 +1697,7 @@ export class BodyHipMapper {
         const medTilt = (gy < acromionPx.y + 0.05 * pxPerMeter) ? 0.024 * pxPerMeter : 0;
         const tipCand = (!hasIdx && !hasPnk && !hasThm && wy < sternalNotchPx.y - 0.03 * pxPerMeter)
           ? { x: wx - uCranPx.x * 0.085 * pxPerMeter, y: wy - uCranPx.y * 0.085 * pxPerMeter }
-          : this.activeRegion === 'neck_bp'
+          : (this.activeRegion === 'neck_bp' || this.activeRegion === 'head_face')
             ? {
                 x: gx + (gx - wx) * 0.72 + (hasIdx && hasPnk ? (ix - px) * 0.45 : 0) + uMedTowardMid.x * medTilt,
                 y: gy + (gy - wy) * 0.72 + (hasIdx && hasPnk ? (iy - py) * 0.45 : 0) + uMedTowardMid.y * medTilt,
@@ -1669,12 +1705,13 @@ export class BodyHipMapper {
             : { x: gx + (gx - wx) * 0.22, y: gy + (gy - wy) * 0.22 };
 
         let dM: number;
-        if (this.activeRegion === 'neck_bp') {
+        if (this.activeRegion === 'neck_bp' || this.activeRegion === 'head_face') {
           const dxPx = tipCand.x - upperTargetAnchorPx.x;
           const dyPx = tipCand.y - upperTargetAnchorPx.y;
           const yRelM = (dxPx * uCranPx.x + dyPx * uCranPx.y) / pxPerMeter;
           const latRelM = (dxPx * (-uMedTowardMid.x) + dyPx * (-uMedTowardMid.y)) / pxPerMeter;
-          if (yRelM > 0.38 || yRelM < -0.32 || latRelM > 0.34 || latRelM < -0.28) continue;
+          const maxCranM = this.activeRegion === 'head_face' ? 0.45 : 0.38;
+          if (yRelM > maxCranM || yRelM < -0.32 || latRelM > 0.34 || latRelM < -0.28) continue;
           dM = Math.hypot(latRelM, yRelM);
         } else {
           const dxPx = tipCand.x - activeHipAnchorPx.x;
@@ -1804,7 +1841,26 @@ export class BodyHipMapper {
     let coreBaseX: number;
     let coreBaseZ: number;
 
-    if (est.region === 'neck_bp') {
+    if (est.region === 'head_face') {
+      const headPx = est.skeleton?.head ?? {
+        x: est.sternalNotchPx.x + est.uCranPx.x * 0.16 * est.pxPerMeter,
+        y: est.sternalNotchPx.y + est.uCranPx.y * 0.16 * est.pxPerMeter,
+      };
+      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
+      const dxPx = est.probeTipPx.x - headPx.x;
+      const dyPx = est.probeTipPx.y - headPx.y;
+      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
+      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
+
+      const rawLocalY = clamp(0.015 + yRelM + this.tareOffsetM.y, -0.14, 0.16);
+      const rawLocalX = clamp(sMedM + s * this.tareOffsetM.x, -0.10, 0.10);
+      rawModelX = s * (this.podWorldOffset.x + rawLocalX);
+      rawModelY = this.podWorldOffset.y + rawLocalY;
+      rawModelZ = this.podWorldOffset.z + 0.08 * cosP + sMedM * (-sinP) + this.tareOffsetM.z;
+      outDir = new THREE.Vector3(s * sinP * 0.92, 0.04, cosP).normalize();
+      coreBaseX = s * this.podWorldOffset.x;
+      coreBaseZ = this.podWorldOffset.z;
+    } else if (est.region === 'neck_bp') {
       const dxPx = est.probeTipPx.x - est.sternalNotchPx.x;
       const dyPx = est.probeTipPx.y - est.sternalNotchPx.y;
       const uLatActive = s < 0 ? est.uMedPx : { x: -est.uMedPx.x, y: -est.uMedPx.y };
@@ -2100,7 +2156,25 @@ export function drawBodyAROverlay(
       }
     };
 
-    if (est.region === 'neck_bp') {
+    if (est.region === 'head_face') {
+      const headPt = mapPt(est.skeleton?.head ?? est.sternalNotchPx);
+      const templePt = {
+        x: headPt.x + (est.side === 'left' ? 16 : -16),
+        y: headPt.y - 6,
+      };
+      ctx.strokeStyle = 'rgba(73, 182, 255, 0.88)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(stern.x, stern.y);
+      ctx.lineTo(headPt.x, headPt.y);
+      ctx.lineTo(templePt.x, templePt.y);
+      ctx.stroke();
+
+      const sideTag = est.side === 'left' ? 'L.' : 'R.';
+      drawDot(headPt, '#ffd84a', 'Head/Nose');
+      drawDot(templePt, '#ff8a3d', sideTag + 'TMJ/Zyg');
+      drawDot(stern, '#49b6ff', 'Sternal');
+    } else if (est.region === 'neck_bp') {
       // Clavicle bar (Sternal Notch -> Active Acromion)
       ctx.strokeStyle = 'rgba(73, 182, 255, 0.88)';
       ctx.lineWidth = 2.4;
@@ -2306,6 +2380,7 @@ export function renderSyntheticBodyScanFrame(
   let rotDeg = 0;
   let tiltDeg = 0;
   const synthNames: Record<BodyRegionId, string> = {
+    head_face: 'GON / SON / TMJ',
     neck_bp: 'Interscalene ISB',
     thorax_abd: 'PECS II / TAP',
     spine_pain: 'Lumbar PSO / Caudal',
@@ -2315,7 +2390,38 @@ export function renderSyntheticBodyScanFrame(
   let phaseName = synthNames[region] ?? 'Scan';
   let elbowAbducted = false;
 
-  if (region === 'neck_bp') {
+  if (region === 'head_face') {
+    if (cycle < 4.0) {
+      phaseName = 'Supraorbital SON';
+      const f = cycle / 4.0;
+      relDx = 0.024 + Math.sin(f * Math.PI) * 0.008;
+      relDy = 0.165;
+      rotDeg = 0;
+      tiltDeg = -5;
+    } else if (cycle < 8.0) {
+      phaseName = 'TMJ / Auriculotemporal';
+      const f = (cycle - 4.0) / 4.0;
+      relDx = 0.064;
+      relDy = 0.135 + Math.sin(f * Math.PI) * 0.008;
+      rotDeg = -10;
+      tiltDeg = 0;
+    } else if (cycle < 12.0) {
+      phaseName = 'GON Greater Occipital';
+      posterior = true;
+      const f = (cycle - 8.0) / 4.0;
+      relDx = 0.026 + Math.sin(f * Math.PI) * 0.008;
+      relDy = 0.095;
+      rotDeg = 0;
+      tiltDeg = 4;
+    } else {
+      phaseName = 'Submandibular / Facial';
+      const f = (cycle - 12.0) / 4.0;
+      relDx = 0.044;
+      relDy = 0.072 + Math.sin(f * Math.PI) * 0.008;
+      rotDeg = 22;
+      tiltDeg = 4;
+    }
+  } else if (region === 'neck_bp') {
     if (cycle < 4.0) {
       phaseName = 'Interscalene ISB';
       const f = cycle / 4.0;
@@ -2380,7 +2486,7 @@ export function renderSyntheticBodyScanFrame(
 
   const pxPerM = 360;
   const midX = w * 0.50;
-  const hipY = region === 'neck_bp' ? h * 0.72 : h * 0.54;
+  const hipY = region === 'head_face' ? h * 0.80 : region === 'neck_bp' ? h * 0.72 : h * 0.54;
   const halfHipPx = (MODEL_INTER_HIP_M * 0.5) * pxPerM;
   const rhX = posterior ? midX + halfHipPx : midX - halfHipPx;
   const lhX = posterior ? midX - halfHipPx : midX + halfHipPx;
@@ -2396,7 +2502,10 @@ export function renderSyntheticBodyScanFrame(
   let rElbowPx = { x: rShX - 48, y: shY + 52 };
   let lElbowPx = { x: lShX + 48, y: shY + 52 };
 
-  if (region === 'neck_bp') {
+  if (region === 'head_face') {
+    tipX = midX - medSign * sideMult * relDx * pxPerM;
+    tipY = (shY - 46) - (relDy - 0.125) * pxPerM;
+  } else if (region === 'neck_bp') {
     tipX = midX - sideMult * relDx * pxPerM;
     tipY = shY - relDy * pxPerM;
     if (elbowAbducted) {
@@ -2410,7 +2519,7 @@ export function renderSyntheticBodyScanFrame(
   }
 
   const wristX = tipX - medSign * sideMult * 26;
-  const wristY = tipY + (region === 'neck_bp' ? 22 : -22);
+  const wristY = tipY + (region === 'neck_bp' || region === 'head_face' ? 22 : -22);
 
   ctx.fillStyle = '#1b222c';
   ctx.fillRect(0, 0, w, h);
@@ -2422,9 +2531,14 @@ export function renderSyntheticBodyScanFrame(
   ctx.roundRect(midX - 62, shY - 12, 124, hipY - shY + 26, 26);
   ctx.fill(); ctx.stroke();
 
-  if (region === 'neck_bp') {
+  if (region === 'neck_bp' || region === 'head_face') {
     ctx.beginPath();
     ctx.roundRect(midX - 20, shY - 52, 40, 48, 12);
+    ctx.fill(); ctx.stroke();
+  }
+  if (region === 'head_face') {
+    ctx.beginPath();
+    ctx.arc(midX, shY - 62, 26, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
   }
 

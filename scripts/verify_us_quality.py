@@ -260,14 +260,14 @@ def main():
             page.wait_for_timeout(150)
             save_us_png(page, Path('/tmp/usq_isb.png'))
             roi_files['isb'] = ('linear', '/tmp/usq_isb.png')
-            roi_high = sample_us_roi(0.22, 0.54, 34, 34)
-            f0 = page.evaluate('window.__SP_FRAMES')
-            page.evaluate('window.__SP_APP.debug.setCompound("off")')
-            wait_settled(page, f0)
-            roi_off = sample_us_roi(0.22, 0.54, 34, 34)
             f0 = page.evaluate('window.__SP_FRAMES')
             page.evaluate('window.__SP_APP.debug.setCompound("high")')
             wait_settled(page, f0)
+            roi_high = sample_us_roi(0.25, 0.65, 34, 34)
+            f0 = page.evaluate('window.__SP_FRAMES')
+            page.evaluate('window.__SP_APP.debug.setCompound("off")')
+            wait_settled(page, f0)
+            roi_off = sample_us_roi(0.25, 0.65, 34, 34)
             page.click('#labels')
             page.wait_for_timeout(150)
             cv_ratio = (roi_high['std'] / max(roi_high['mean'], 1e-4)) / (roi_off['std'] / max(roi_off['mean'], 1e-4))
@@ -455,16 +455,32 @@ def main():
             page.wait_for_timeout(350)
             save_us_png(page, OUT / 'caudal.png')
 
-            # 6. Hip & Lower Limb spot checks (peng, ipack, pop) + Corpus anti-3-tone / laminar texture gate
-            print('[6] Verifying Hip & Lower Limb spot checks (peng, ipack, pop)...')
-            for pid, kind in [('peng', 'convex'), ('ipack', 'convex'), ('pop', 'linear')]:
+            # 6. Hip, Lower Limb & Head/Craniofacial spot checks + Corpus anti-3-tone / laminar texture gate
+            print('[6] Verifying Hip, Lower Limb & Head/Craniofacial spot checks (peng, fem, ipack, pop, gon, tmj_atn, parotid, son)...')
+            for pid, kind in [('peng', 'convex'), ('fem', 'linear'), ('ipack', 'convex'), ('pop', 'linear')]:
                 page.goto(f'{base_url}/index.html?preset={pid}', wait_until='domcontentloaded')
                 page.wait_for_function('() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1', timeout=90000)
                 page.wait_for_timeout(350)
                 save_us_png(page, OUT / f'{pid}.png')
                 if pid in ('peng', 'pop'):
                     save_unlabelled_roi(pid, kind)
-                labs = [l['text'] for l in page.evaluate('window.__SP_STATE.labels')]
+                st_cur = page.evaluate('window.__SP_STATE')
+                labs = [l['text'] for l in st_cur['labels']]
+                print(f'  {pid}: labels={labs}')
+                assert len(labs) >= 2, f'{pid} too few labels: {labs}'
+                if pid == 'fem':
+                    by_t = {l['text']: l for l in st_cur['labels']}
+                    assert 'Femoral n.' in by_t and 'Fascia iliaca' in by_t and 'Femoral a.' in by_t, f'fem missing core structures: {labs}'
+                    dx_fn_fa = math.hypot(by_t['Femoral n.']['ax'] - by_t['Femoral a.']['ax'], by_t['Femoral n.']['ay'] - by_t['Femoral a.']['ay'])
+                    assert dx_fn_fa >= 0.005, f'FN and FA overlap in fem: dist={dx_fn_fa:.4f}m'
+
+            for pid, kind in [('gon', 'linear'), ('tmj_atn', 'linear'), ('parotid', 'linear'), ('son', 'hockey')]:
+                page.goto(f'{base_url}/index.html?preset={pid}', wait_until='domcontentloaded')
+                page.wait_for_function('() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1', timeout=90000)
+                page.wait_for_timeout(350)
+                save_us_png(page, OUT / f'{pid}.png')
+                st_hf = page.evaluate('window.__SP_STATE')
+                labs = [l['text'] for l in st_hf['labels']]
                 print(f'  {pid}: labels={labs}')
                 assert len(labs) >= 2, f'{pid} too few labels: {labs}'
 

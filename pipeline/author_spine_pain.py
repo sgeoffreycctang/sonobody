@@ -299,6 +299,55 @@ def main():
         Vl5, Fl5 = simplify_cap_watertight(Vl5, Fl5, cat.MAX_TRIS_OVERRIDE.get('l5_dorsal_ramus', 1400), require_wt=True, cat='nerve', sid='l5_dorsal_ramus')
         add('l5_dorsal_ramus', 'L5 dorsal ramus', 'nerve', Vl5, Fl5)
 
+    # 6. L2 & L3 Medial Branches (right L3 & L4 SAP-TP grooves)
+    for mb_sid, mb_label, bone_key, z_def in (
+        ('l2_medial_branch', 'L2 medial branch', 'l3', 1.051),
+        ('l3_medial_branch', 'L3 medial branch', 'l4', 1.016),
+    ):
+        if bone_key in bones:
+            vb = np.asarray(bones[bone_key].vertices)
+            tp = vb[(vb[:, 0] < -0.015) & (vb[:, 0] > -0.034)]
+            y_tp_b = float(np.median(tp[:, 1])) if len(tp) else 0.036
+            z_tp_b = float(np.median(tp[:, 2])) if len(tp) else z_def
+            p_b = np.array([
+                [-0.016, y_tp_b - 0.008, z_tp_b + 0.020],
+                [-0.020, y_tp_b - 0.002, z_tp_b + 0.011],
+                [-0.022, y_tp_b + 0.002, z_tp_b + 0.002],
+                [-0.021, y_tp_b + 0.006, z_tp_b - 0.007],
+                [-0.018, y_tp_b + 0.010, z_tp_b - 0.015],
+            ])
+            V_mb, F_mb = swept_tube(p_b, [0.0013] * len(p_b), n_seg=12)
+            V_mb, F_mb = simplify_cap_watertight(
+                V_mb, F_mb, cat.MAX_TRIS_OVERRIDE.get(mb_sid, 1400),
+                require_wt=True, cat='articular_nerve', sid=mb_sid,
+            )
+            add(mb_sid, mb_label, 'articular_nerve', V_mb, F_mb)
+
+    # 7. S1-S3 Lateral Sacral Branches (dorsal sacral foramina lateral edge toward SIJ)
+    if 'sacrum' in bones:
+        vs = np.asarray(bones['sacrum'].vertices)
+        lat_parts = []
+        for z_sac in (0.946, 0.928, 0.910):
+            s_band = vs[(np.abs(vs[:, 2] - z_sac) < 0.008) & (vs[:, 0] < -0.018) & (vs[:, 0] > -0.048)]
+            if len(s_band):
+                y_sac = float(np.percentile(s_band[:, 1], 88)) + 0.0018
+                p_lat = np.array([
+                    [-0.021, y_sac - 0.002, z_sac + 0.002],
+                    [-0.030, y_sac + 0.001, z_sac],
+                    [-0.039, y_sac + 0.002, z_sac - 0.003],
+                    [-0.046, y_sac - 0.001, z_sac - 0.006],
+                ])
+                Vl_b, Fl_b = swept_tube(p_lat, [0.0013] * len(p_lat), n_seg=12)
+                lat_parts.append(trimesh.Trimesh(Vl_b, Fl_b, process=False))
+        if lat_parts:
+            m_lat = trimesh.util.concatenate(lat_parts) if len(lat_parts) > 1 else lat_parts[0]
+            Vsl, Fsl = simplify_cap_watertight(
+                np.asarray(m_lat.vertices, np.float64), np.asarray(m_lat.faces, np.int64),
+                cat.MAX_TRIS_OVERRIDE.get('s1_s3_lat_branches', 1600),
+                require_wt=True, cat='articular_nerve', sid='s1_s3_lat_branches',
+            )
+            add('s1_s3_lat_branches', 'S1-S3 lateral sacral branches', 'articular_nerve', Vsl, Fsl)
+
     np.savez_compressed(os.path.join(CACHE, 'spine_pain_authored.npz'), **arrays)
     with open(os.path.join(CACHE, 'spine_pain_authored.json'), 'w') as fp:
         json.dump({'structures': meta_list}, fp, indent=1)

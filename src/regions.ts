@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type BodyRegionId = 'neck_bp' | 'thorax_abd' | 'spine_pain' | 'hip' | 'lower_limb';
+export type BodyRegionId = 'head_face' | 'neck_bp' | 'thorax_abd' | 'spine_pain' | 'hip' | 'lower_limb';
 export type BodyLaterality = 'right' | 'left';
 
 export interface PresetPositioning {
@@ -48,6 +48,43 @@ export const WHOLE_BODY_CAM: { pos: [number, number, number]; target: [number, n
 export const UPCOMING_REGIONS: ReadonlyArray<{ id: string; label: string; note: string }> = [];
 
 export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
+  head_face: {
+    id: 'head_face',
+    label: 'Head & Craniofacial',
+    shortLabel: 'Head · Face',
+    ready: true,
+    manifestPath: 'models/head_face_v1_manifest.json',
+    glbPath: 'models/head_face_v1.glb',
+    podOriginBlender: [-0.015, 0.000, 1.565],
+    podWorldOffset: [-0.015, 0.565, 0.000],
+    overviewCam: { pos: [-0.22, 0.62, 0.48], target: [-0.015, 0.575, 0.0] },
+    layerDefs: [
+      { name: 'Skull & Spine', cats: ['bone'], color: '#ece1c8', on: true },
+      { name: 'TMJ Disc & Capsule', cats: ['cartilage', 'capsule'], color: '#a9d2e6', on: true },
+      { name: 'Muscles', cats: ['muscle'], color: '#b8473f', on: true },
+      { name: 'Salivary Glands', cats: ['gland'], color: '#d67a72', on: true },
+      { name: 'SMAS & Fasciae', cats: ['fascia'], color: '#dfe8ef', on: false },
+      { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
+      { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
+      { name: 'Cranial Nerves', cats: ['nerve', 'articular_nerve'], color: '#efc531', on: true },
+      { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
+    ],
+    dissectHide: [
+      [],
+      [
+        'platysma', 'inv_cerv_fascia', 'smas_fascia', 'masseteric_fascia', 'temp_fascia_sup',
+        'frontalis', 'orbicularis_oculi', 'orbicularis_oris', 'zygomaticus_maj', 'zygomaticus_min',
+        'levator_labii_sup', 'levator_labii_alae', 'parotid_gland', 'scm',
+      ],
+      [
+        'platysma', 'inv_cerv_fascia', 'smas_fascia', 'masseteric_fascia', 'temp_fascia_sup',
+        'deep_temp_fascia', 'frontalis', 'orbicularis_oculi', 'orbicularis_oris', 'zygomaticus_maj',
+        'zygomaticus_min', 'levator_labii_sup', 'levator_labii_alae', 'parotid_gland', 'scm',
+        'masseter_sup', 'masseter_deep', 'temporalis', 'trapezius_desc', 'splenius_cap',
+        'semispinalis_cap', 'digastric_ant', 'digastric_post', 'mylohyoid', 'submand_gland',
+      ],
+    ],
+  },
   neck_bp: {
     id: 'neck_bp',
     label: 'Neck · BP · Shoulder',
@@ -132,7 +169,7 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       { name: 'Thecal Sac (CSF)', cats: ['capsule'], color: '#73c6ea', on: true },
       { name: 'Ligaments', cats: ['ligament'], color: '#e3dac4', on: true },
       { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
-      { name: 'Nerves & Cauda', cats: ['nerve'], color: '#efc531', on: true },
+      { name: 'Nerves & Cauda', cats: ['nerve', 'articular_nerve'], color: '#efc531', on: true },
       { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
     ],
     dissectHide: [
@@ -202,7 +239,7 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       { name: 'Capsule / Ligament', cats: ['capsule', 'ligament'], color: '#e3dac4', on: true },
       { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
       { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
-      { name: 'Nerves', cats: ['nerve'], color: '#efc531', on: true },
+      { name: 'Nerves', cats: ['nerve', 'articular_nerve'], color: '#efc531', on: true },
       { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
     ],
     dissectHide: [

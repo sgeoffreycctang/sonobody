@@ -43,6 +43,17 @@ const aiisPeak = (lm: Record<string, THREE.Vector3>) =>
     .clone()
     .add(new THREE.Vector3(0.0073, 0.0084, 0.0053));
 
+const calHeadFaceDefault: Omit<PresetPositioning, 'postureTitle' | 'postureSteps' | 'nonNeutral'> = {
+  regionId: 'head_face',
+  calTap1Base: 'Nasion / Glabella',
+  calTap2Base: 'Mastoid / Tragus',
+  tap1SidePrefix: false,
+  tap2SidePrefix: true,
+  calWorld1: [0.0, 0.625, 0.088],
+  calWorld2: [-0.072, 0.560, -0.015],
+  tagHint: 'Upper manubrium or midline forehead headband',
+};
+
 const calNeckDefault: Omit<PresetPositioning, 'postureTitle' | 'postureSteps' | 'nonNeutral'> = {
   regionId: 'neck_bp',
   calTap1Base: 'Sternal Notch',
@@ -140,19 +151,19 @@ export const PRESETS: Preset[] = [
     name: 'Superior trunk block',
     short: 'STB',
     probe: 'linear',
-    depth: 0.038,
+    depth: 0.044,
     gain: -5,
     press: 6,
     ready: true,
     pose: () => {
-      const anchor = new THREE.Vector3(0.018, 0.026, -0.008);
-      const beam = new THREE.Vector3(0.72, -0.14, -0.68).normalize();
-      const lat = new THREE.Vector3(0.66, 0.05, 0.75);
+      const anchor = new THREE.Vector3(0.0170, 0.0311, 0.0139);
+      const beam = new THREE.Vector3(0.6799, -0.1400, -0.7199).normalize();
+      const lat = new THREE.Vector3(0.7308, 0.0481, 0.6809).normalize();
       lat.addScaledVector(beam, -lat.dot(beam)).normalize();
       return { anchor, lat, beam };
     },
     caption: 'Transverse-oblique view slightly caudal to the interscalene groove where C5 and C6 coalesce into the Superior Trunk deep to omohyoid and prevertebral fascia, proximal to suprascapular nerve takeoff while phrenic nerve separates medially.',
-    labels: ['bp_sup_trunk', 'bp_mid_trunk', 'bp_inf_trunk', 'suprascap_n', 'scalenus_ant', 'scalenus_med', 'omohyoid', 'scm', 'prevert_fascia', 'trans_cerv_a', 'ln_jug_inf'],
+    labels: ['bp_sup_trunk', 'bp_mid_trunk', 'bp_inf_trunk', 'bp_c8', 'bp_t1', 'suprascap_n', 'scalenus_ant', 'scalenus_med', 'omohyoid', 'scm', 'prevert_fascia', 'long_thor_n', 'trans_cerv_a', 'ln_jug_inf'],
     boneLabels: [],
     camera: { pos: [-0.20, 0.07, 0.28], target: [0.020, 0.026, 0.00] },
     positioning: {
@@ -242,19 +253,19 @@ export const PRESETS: Preset[] = [
     name: 'Axillary brachial plexus',
     short: 'AXB',
     probe: 'linear',
-    depth: 0.045,
-    gain: -5,
+    depth: 0.060,
+    gain: -4,
     press: 6,
     ready: true,
     pose: () => {
-      const anchor = new THREE.Vector3(-0.088, -0.110, -0.012);
-      const beam = new THREE.Vector3(0.50, 0.00, -0.86).normalize();
-      const lat = new THREE.Vector3(0.85, 0.00, 0.52);
+      const anchor = new THREE.Vector3(-0.0962, -0.1150, 0.0220);
+      const beam = new THREE.Vector3(0.2000, 0.0, -0.9798).normalize();
+      const lat = new THREE.Vector3(0.9798, 0.0, 0.2000).normalize();
       lat.addScaledVector(beam, -lat.dot(beam)).normalize();
       return { anchor, lat, beam };
     },
     caption: 'Short-axis proximal arm / axillary crease view framing the axillary-brachial artery surrounded by median, ulnar, and radial nerves superficial to latissimus dorsi / teres major, while musculocutaneous nerve courses between biceps short head and coracobrachialis.',
-    labels: ['brachial_a', 'axillary_v', 'brachial_v', 'median_n', 'ulnar_n', 'radial_n', 'mcn', 'coracobrach', 'biceps_sh', 'biceps_lh', 'lat_dorsi', 'ln_ax_cent', 'humerus'],
+    labels: ['brachial_a', 'brachial_v', 'basilic_v', 'median_n', 'ulnar_n', 'radial_n', 'mcn', 'mabcn', 'mbcn', 'coracobrach', 'biceps_sh', 'biceps_lh', 'lat_dorsi', 'humerus'],
     boneLabels: ['Humerus'],
     camera: { pos: [-0.26, -0.06, 0.28], target: [-0.085, -0.110, -0.01] },
     positioning: {
@@ -271,7 +282,7 @@ export const PRESETS: Preset[] = [
       { t: 0.5, slide: 10, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '2. Slide slightly distally along the neurovascular sheath to separate median, ulnar & radial nerves.' },
       { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target AXB view: terminal nerves around the artery + musculocutaneous nerve in biceps–coracobrachialis plane.' },
     ],
-    needle: { entry: [-0.018, 0.014], tip: [-0.002, 0.028], injRadii: [0.008, 0.003] },
+    needle: { entry: [-0.020, 0.016], tip: [0.004, 0.036], injRadii: [0.009, 0.003] },
   },
   {
     id: 'scp',
@@ -313,19 +324,19 @@ export const PRESETS: Preset[] = [
     name: 'Suprascapular nerve (superior fossa)',
     short: 'SSB',
     probe: 'linear',
-    depth: 0.050,
-    gain: -6,
+    depth: 0.065,
+    gain: -4,
     press: 10,
     ready: true,
     pose: () => {
-      const anchor = new THREE.Vector3(-0.024, -0.022, -0.052);
-      const beam = new THREE.Vector3(-0.04, -0.88, 0.47).normalize();
-      const lat = new THREE.Vector3(0.97, 0.10, 0.22);
+      const anchor = new THREE.Vector3(-0.0252, 0.0413, -0.0531);
+      const beam = new THREE.Vector3(0.0200, -0.9815, 0.1903).normalize();
+      const lat = new THREE.Vector3(0.9784, 0.0584, 0.1981).normalize();
       lat.addScaledVector(beam, -lat.dot(beam)).normalize();
       return { anchor, lat, beam };
     },
     caption: 'Superior coronal-oblique shoulder view inside the supraspinous fossa just anterior to the scapular spine. Trapezius and supraspinatus overlie the bright concave scapular floor where the suprascapular nerve and vessels travel beneath the superior transverse scapular ligament.',
-    labels: ['suprascap_n', 'suprascap_a', 'stsl', 'supraspinatus', 'trapezius_asc', 'trapezius_trans', 'trapezius_desc', 'scapula'],
+    labels: ['suprascap_n', 'suprascap_a', 'suprascap_v', 'stsl', 'supraspinatus', 'trapezius_asc', 'trapezius_trans', 'trapezius_desc', 'omohyoid', 'scapula'],
     boneLabels: ['Scapula'],
     camera: { pos: [-0.14, 0.22, -0.32], target: [-0.025, -0.015, -0.05] },
     positioning: {
@@ -339,7 +350,7 @@ export const PRESETS: Preset[] = [
       { t: 0.5, slide: 6, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '2. Slide slightly anteriorly into the concave supraspinous fossa between clavicle and scapular spine.' },
       { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target SSB view: suprascapular nerve & artery on the bony scapular floor deep to trapezius and supraspinatus.' },
     ],
-    needle: { entry: [-0.018, 0.022], tip: [0.002, 0.045], injRadii: [0.007, 0.003] },
+    needle: { entry: [-0.018, 0.024], tip: [0.000, 0.050], injRadii: [0.007, 0.003] },
   },
 
   /* ============================== POD 2: HIP & PELVIS (CORE SUPINE/ANTERIOR BLOCKS) ============================== */
@@ -391,7 +402,7 @@ export const PRESETS: Preset[] = [
     press: 8,
     ready: true,
     pose: () => ({
-      anchor: new THREE.Vector3(-0.006, -0.008, 0.025),
+      anchor: new THREE.Vector3(0.0032, -0.0080, 0.0760),
       lat: new THREE.Vector3(1, 0, 0),
       beam: new THREE.Vector3(0, 0, -1),
     }),
@@ -458,7 +469,7 @@ export const PRESETS: Preset[] = [
     press: 8,
     ready: true,
     pose: () => ({
-      anchor: new THREE.Vector3(0.022, -0.020, 0.028),
+      anchor: new THREE.Vector3(0.0168, -0.0197, 0.0712),
       lat: new THREE.Vector3(1, 0, 0),
       beam: new THREE.Vector3(0, 0, -1),
     }),
@@ -492,12 +503,12 @@ export const PRESETS: Preset[] = [
     press: 6,
     ready: true,
     pose: () => ({
-      anchor: new THREE.Vector3(-0.0682, 0.1571, 0.0687),
+      anchor: new THREE.Vector3(-0.0711, 0.1593, 0.0644),
       lat: new THREE.Vector3(0.8716, 0.4093, 0.2699).normalize(),
       beam: new THREE.Vector3(0.3597, -0.1599, -0.9193).normalize(),
     }),
     caption: 'Infraclavicular / anterior axillary fold view at ribs 3–4 showing Pectoralis major (sternal head), Clavipectoral fascia, Pectoralis minor, pectoral branch of thoracoacromial artery (PECS I interface), and Serratus anterior over the 4th rib & Parietal pleura (PECS II deep plane).',
-    labels: ['pec_maj_stern', 'pec_minor', 'serratus_ant', 'clavipect_fascia', 'pectoral_branch_a', 'lat_pectoral_n', 'lat_thoracic_v', 'rib4', 'parietal_pleura', 'lung_sup'],
+    labels: ['pec_maj_stern', 'pec_minor', 'serratus_ant', 'clavipect_fascia', 'pectoral_branch_a', 'lat_pectoral_n', 'med_pectoral_n', 'lat_thoracic_a', 'lat_thoracic_v', 'intercostal_n', 'rib4', 'parietal_pleura', 'lung_sup'],
     boneLabels: ['4th rib'],
     camera: { pos: [-0.26, 0.22, 0.36], target: [-0.05, 0.15, 0.04] },
     positioning: {
@@ -519,18 +530,18 @@ export const PRESETS: Preset[] = [
     name: 'Serratus anterior plane block',
     short: 'SAP',
     probe: 'linear',
-    depth: 0.064,
+    depth: 0.056,
     gain: -2,
     press: 5,
     ready: true,
     pose: () => ({
-      anchor: new THREE.Vector3(-0.1006, 0.1239, -0.1064),
-      lat: new THREE.Vector3(0.0405, 0.9984, -0.0397).normalize(),
-      beam: new THREE.Vector3(0.7001, 0.0, 0.7141).normalize(),
+      anchor: new THREE.Vector3(-0.0982, 0.1093, -0.0888),
+      lat: new THREE.Vector3(-0.3951, 0.6828, 0.6146).normalize(),
+      beam: new THREE.Vector3(0.8412, 0.0, 0.5408).normalize(),
     }),
-    caption: 'Mid-axillary sagittal-oblique view at the 5th–6th rib level displaying superficial Latissimus dorsi overlying Serratus anterior (long thoracic & thoracodorsal nerves between fascia), intercostal muscles, hyperechoic ribs with posterior shadowing, and bright sliding Parietal pleura.',
-    labels: ['lat_dorsi', 'serratus_ant', 'thoracodorsal_n', 'ext_intercostal', 'int_intercostal', 'rib6', 'rib5', 'intercostal_n', 'parietal_pleura', 'lung_inf'],
-    boneLabels: ['5th rib', '6th rib'],
+    caption: 'Mid-axillary sagittal-oblique view at the 5th–7th rib level displaying superficial Latissimus dorsi overlying Serratus anterior (long thoracic & thoracodorsal nerves between fascia), intercostal muscles, hyperechoic ribs with posterior shadowing, and bright sliding Parietal pleura.',
+    labels: ['lat_dorsi', 'serratus_ant', 'thoracodorsal_n', 'long_thoracic_n', 'thoracodorsal_a', 'ext_intercostal', 'int_intercostal', 'rib6', 'rib7', 'intercostal_n', 'parietal_pleura', 'lung_inf'],
+    boneLabels: ['6th rib', '7th rib'],
     camera: { pos: [-0.36, 0.16, -0.22], target: [-0.06, 0.12, -0.06] },
     positioning: {
       ...calThoraxDefault,
@@ -541,9 +552,9 @@ export const PRESETS: Preset[] = [
     sweep: [
       { t: 0.0, slide: 0, shift: -18, rotate: 0, tilt: 0, rock: 0, note: '1. Place transducer posterolaterally over thick Latissimus dorsi belly.' },
       { t: 0.5, slide: 0, shift: -9, rotate: 0, tilt: 0, rock: 0, note: '2. Slide anteriorly across mid-axillary line tracking thinning Latissimus dorsi tapering over Serratus anterior.' },
-      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target SAP view: fascial interface between Latissimus dorsi & Serratus anterior superficial to 5th–6th ribs & pleura.' },
+      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target SAP view: fascial interface between Latissimus dorsi & Serratus anterior superficial to 6th–7th ribs & pleura.' },
     ],
-    needle: { entry: [-0.022, 0.015], tip: [0.002, 0.042], injRadii: [0.012, 0.003] },
+    needle: { entry: [-0.022, 0.015], tip: [0.002, 0.036], injRadii: [0.012, 0.003] },
   },
   {
     id: 'esp',
@@ -552,16 +563,16 @@ export const PRESETS: Preset[] = [
     short: 'ESP',
     probe: 'linear',
     depth: 0.064,
-    gain: -1,
+    gain: -3,
     press: 8,
     ready: true,
     pose: () => ({
-      anchor: new THREE.Vector3(0.0279, 0.2108, -0.1470),
+      anchor: new THREE.Vector3(0.0320, 0.2108, -0.1457),
       lat: new THREE.Vector3(0.0, 1.0, 0.0).normalize(),
       beam: new THREE.Vector3(0.0400, 0.0, 0.9992).normalize(),
     }),
     caption: 'Paramidian sagittal scan ~3 cm lateral to the T5 spinous process demonstrating the classic 3-muscle stack (Trapezius, Rhomboid major, Erector spinae / Longissimus) directly overlying the squared hyperechoic T5 transverse process tip and adjacent Parietal pleura.',
-    labels: ['trapezius_desc', 'trapezius_trans', 'trapezius_asc', 'rhomboid_maj', 'rhomboid_min', 'longissimus_t', 't5', 'rib5', 'rib6', 't6', 'parietal_pleura', 'lung_inf', 'intercostal_n'],
+    labels: ['trapezius_desc', 'trapezius_trans', 'trapezius_asc', 'rhomboid_maj', 'rhomboid_min', 'longissimus_t', 'thoracic_dorsal_rami', 't5', 'rib5', 'rib6', 't6', 'parietal_pleura', 'lung_inf', 'intercostal_n'],
     boneLabels: ['T5 TP', '5th rib'],
     camera: { pos: [-0.14, 0.28, -0.44], target: [0.03, 0.20, -0.10] },
     positioning: {
@@ -620,12 +631,12 @@ export const PRESETS: Preset[] = [
     press: 5,
     ready: true,
     pose: () => ({
-      anchor: new THREE.Vector3(0.0387, -0.0350, 0.1076),
+      anchor: new THREE.Vector3(0.0395, -0.0350, 0.1076),
       lat: new THREE.Vector3(0.9968, 0.0, 0.0800).normalize(),
       beam: new THREE.Vector3(0.0800, 0.0, -0.9968).normalize(),
     }),
     caption: 'Transverse supraumbilical paramedian scan centering the oval hypoechoic Rectus abdominis bounded by Anterior rectus sheath superficially, Linea alba medially, and double hyperechoic Posterior rectus sheath & parietal peritoneum deeply alongside superior epigastric vessels.',
-    labels: ['rectus_abd', 'ant_rectus_sheath', 'post_rectus_sheath', 'linea_alba', 'sup_epigastric_a', 'sup_epigastric_v', 'transversalis_fascia', 'peritoneum', 'int_obl', 'ext_obl'],
+    labels: ['rectus_abd', 'ant_rectus_sheath', 'post_rectus_sheath', 'linea_alba', 'ant_cut_intercostal_n', 'sup_epigastric_a', 'sup_epigastric_v', 'transversalis_fascia', 'peritoneum', 'int_obl', 'ext_obl'],
     boneLabels: [],
     camera: { pos: [-0.14, 0.02, 0.36], target: [0.04, -0.035, 0.08] },
     positioning: {
@@ -750,12 +761,12 @@ export const PRESETS: Preset[] = [
     press: 9,
     ready: true,
     pose: () => ({
-      anchor: new THREE.Vector3(-0.0353, -0.0293, -0.0786),
+      anchor: new THREE.Vector3(-0.0291, -0.0358, -0.0808),
       lat: new THREE.Vector3(0.9927, 0.0, -0.1203).normalize(),
       beam: new THREE.Vector3(0.1203, 0.0, 0.9927).normalize(),
     }),
     caption: 'Transverse sacral S1–S2 scan bridging laterally from the midline sacral spinous crest toward the overhanging PSIS (ilium), delineating the hypoechoic posterior sacroiliac joint cleft sealed by Posterior sacroiliac & interosseous ligaments deep to gluteus maximus.',
-    labels: ['post_si_lig', 'inteross_si_lig', 'ilium_r', 'sacrum', 'glut_max_r', 'iliocostalis_r', 'longissimus_r', 'l5_dorsal_ramus'],
+    labels: ['post_si_lig', 'inteross_si_lig', 's1_s3_lat_branches', 'ilium_r', 'sacrum', 'glut_max_r', 'iliocostalis_r', 'longissimus_r', 'l5_dorsal_ramus'],
     boneLabels: ['PSIS', 'Sacrum'],
     camera: { pos: [-0.24, 0.06, -0.34], target: [-0.03, -0.03, -0.03] },
     positioning: {
@@ -816,12 +827,12 @@ export const PRESETS: Preset[] = [
     press: 6,
     ready: true,
     pose: () => ({
-      anchor: new THREE.Vector3(0.0363, 0.2385, 0.0556),
+      anchor: new THREE.Vector3(0.0363, 0.2382, 0.0555),
       lat: new THREE.Vector3(0.7317, 0.0, -0.6816).normalize(),
       beam: new THREE.Vector3(-0.6816, 0.0, -0.7317).normalize(),
     }),
     caption: 'Transverse mid-thigh subsartorial view centering the boat-shaped Sartorius muscle and bright hyperechoic Vastoadductor membrane roof bordering Vastus medialis & Adductor longus/magnus — framing the Saphenous nerve & Nerve to vastus medialis adjacent to the pulsatile Femoral artery.',
-    labels: ['saphenous_n', 'nvm', 'vasoadductor_mem', 'femoral_a', 'femoral_v', 'sartorius', 'vastus_med', 'adductor_long', 'adductor_mag', 'fascia_lata', 'gsv'],
+    labels: ['saphenous_n', 'nvm', 'vasoadductor_mem', 'femoral_a', 'femoral_v', 'sartorius', 'vastus_med', 'adductor_long', 'adductor_mag', 'ant_cut_fem_n', 'ant_obt_n', 'fascia_lata', 'gsv'],
     boneLabels: ['Femur'],
     camera: { pos: [0.22, 0.26, 0.28], target: [0.02, 0.24, 0.03] },
     positioning: {
@@ -853,7 +864,7 @@ export const PRESETS: Preset[] = [
       beam: new THREE.Vector3(0.0, 0.0500, 0.9987).normalize(),
     }),
     caption: 'Posterior distal thigh transverse scan ~5 cm above the popliteal crease between Biceps femoris and Semimembranosus capturing the Tibial and Common fibular (peroneal) divisions diverging inside the shared bright figure-8 Vloka paraneural sheath superficial to Popliteal artery & vein.',
-    labels: ['tibial_n', 'common_fibular_n', 'vl_paraneural', 'popliteal_a', 'popliteal_v', 'biceps_fem_long', 'biceps_fem_short', 'semimembranosus', 'popliteal_fascia', 'femur'],
+    labels: ['tibial_n', 'common_fibular_n', 'vl_paraneural', 'med_sural_cut_n', 'slgn', 'popliteal_a', 'popliteal_v', 'biceps_fem_long', 'biceps_fem_short', 'semimembranosus', 'popliteal_fascia', 'femur'],
     boneLabels: ['Femur'],
     camera: { pos: [-0.14, 0.18, -0.32], target: [0.0, 0.13, -0.02] },
     positioning: {
@@ -964,6 +975,280 @@ export const PRESETS: Preset[] = [
       { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target DPN view: hyperechoic Deep fibular nerve lateral to Anterior tibial a. under extensor tendons.' },
     ],
     needle: { entry: [-0.015, 0.009], tip: [-0.008, 0.018], injRadii: [0.004, 0.0018] },
+  },
+
+  /* ============================== POD 5: HEAD & CRANIOFACIAL ============================== */
+  {
+    id: 'gon',
+    region: 'head_face',
+    name: 'Greater occipital nerve (C2)',
+    short: 'GON',
+    probe: 'linear',
+    depth: 0.050,
+    gain: -3,
+    press: 4,
+    ready: true,
+    pose: () => {
+      const anchor = new THREE.Vector3(0.0003, -0.0331, -0.0647);
+      const beam = new THREE.Vector3(-0.0801, -0.1002, 0.9917).normalize();
+      const lat = new THREE.Vector3(0.9968, 0.0, 0.0805).normalize();
+      lat.addScaledVector(beam, -lat.dot(beam)).normalize();
+      return { anchor, lat, beam };
+    },
+    caption: 'Transverse suboccipital C2 bifid-spinous scan delineating Semispinalis capitis superficially above the broad Obliquus capitis inferior muscle spanning C2 spinous process to C1 TP — framing the Greater occipital nerve in the intermuscular fascial plane alongside Occipital artery.',
+    labels: ['greater_occipital_n', 'obliquus_inf_cap', 'semispinalis_cap', 'splenius_cap', 'rectus_cap_post_maj', 'c2_axis', 'c1_atlas', 'occipital_a', 'inv_cerv_fascia'],
+    boneLabels: ['C2 spinous', 'C1 TP'],
+    camera: { pos: [-0.08, 0.02, -0.28], target: [0.0, -0.035, -0.04] },
+    positioning: {
+      ...calHeadFaceDefault,
+      nonNeutral: true,
+      postureTitle: 'Sitting Neutral Chin Tucked or Prone Occiput Exposed',
+      postureSteps: 'Slightly flex the craniocervical junction ("chin-tuck") so the suboccipital triangle below the occiput opens cleanly to ultrasound & webcam/ToF.',
+    },
+    sweep: [
+      { t: 0.0, slide: 14, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '1. Start high on the bright smooth Occipital bone shelf in the midline.' },
+      { t: 0.5, slide: 7, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '2. Slide caudally past the C1 arch down onto the forked C2 spinous process.' },
+      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target GON view: Greater occipital nerve in the plane between Semispinalis capitis & Obliquus capitis inferior.' },
+    ],
+    needle: { entry: [0.016, 0.010], tip: [-0.005, 0.015], injRadii: [0.006, 0.0022] },
+  },
+  {
+    id: 'son',
+    region: 'head_face',
+    name: 'Supraorbital & supratrochlear n.',
+    short: 'SON',
+    probe: 'hockey',
+    depth: 0.025,
+    gain: -4,
+    press: 2,
+    ready: true,
+    pose: () => {
+      const anchor = new THREE.Vector3(-0.0116, 0.0556, 0.0928);
+      const beam = new THREE.Vector3(0.2197, -0.1798, -0.9589).normalize();
+      const lat = new THREE.Vector3(0.9747, 0.0004, 0.2233).normalize();
+      lat.addScaledVector(beam, -lat.dot(beam)).normalize();
+      return { anchor, lat, beam };
+    },
+    caption: 'High-frequency hockey-stick scan transversely along the superior orbital rim demonstrating the hyperechoic Frontal bone cortex with Supraorbital notch housing the Supraorbital nerve & artery deep to Frontalis muscle.',
+    labels: ['supraorbital_n', 'supraorbital_a', 'supratrochlear_a', 'supratrochlear_n', 'ophthalmic_n', 'frontalis', 'orbicularis_oculi', 'frontal_bone'],
+    boneLabels: ['Supraorbital notch'],
+    camera: { pos: [-0.10, 0.10, 0.28], target: [-0.01, 0.05, 0.07] },
+    positioning: {
+      ...calHeadFaceDefault,
+      nonNeutral: false,
+      postureTitle: 'Supine or Upright Neutral Brow Window',
+      postureSteps: 'Face webcam neutrally with brow relaxed; use generous gel cushion & light touch (2 mm) along the medial–central superior orbital rim.',
+    },
+    sweep: [
+      { t: 0.0, slide: 8, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '1. Start cranially over smooth continuous Frontal bone cortex above eyebrow.' },
+      { t: 0.5, slide: 4, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '2. Slide caudally down to the orbital rim noting the cortical break at the supraorbital notch.' },
+      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target SON view: Supraorbital & Supratrochlear neurovascular bundles deep to Frontalis.' },
+    ],
+    needle: { entry: [-0.012, 0.006], tip: [-0.004, 0.010], injRadii: [0.0035, 0.0015] },
+  },
+  {
+    id: 'ion',
+    region: 'head_face',
+    name: 'Infraorbital nerve block',
+    short: 'ION',
+    probe: 'hockey',
+    depth: 0.028,
+    gain: -4,
+    press: 2,
+    ready: true,
+    pose: () => {
+      const anchor = new THREE.Vector3(-0.0214, 0.0086, 0.0786);
+      const beam = new THREE.Vector3(0.3505, -0.1001, -0.9312).normalize();
+      const lat = new THREE.Vector3(0.9359, 0.0, 0.3522).normalize();
+      lat.addScaledVector(beam, -lat.dot(beam)).normalize();
+      return { anchor, lat, beam };
+    },
+    caption: 'Transverse anterior maxillary scan ~1 cm below the infraorbital margin locating the focal cortical interruption of the Infraorbital foramen where the Infraorbital nerve and artery emerge deep to Levator labii superioris & Orbicularis oculi.',
+    labels: ['infraorbital_n', 'infraorbital_a', 'maxillary_n', 'levator_labii_sup', 'orbicularis_oculi', 'zygomaticus_min', 'maxilla', 'zygomatic_bone'],
+    boneLabels: ['Infraorbital foramen'],
+    camera: { pos: [-0.14, 0.04, 0.26], target: [-0.02, 0.01, 0.06] },
+    positioning: {
+      ...calHeadFaceDefault,
+      nonNeutral: false,
+      postureTitle: 'Neutral Midface / Maxillary Window',
+      postureSteps: 'Keep head neutral with light probe contact below the inferior orbital margin in line with the pupil; calibrate ToF Nasion → Mastoid/Tragus.',
+    },
+    sweep: [
+      { t: 0.0, slide: 0, shift: -10, rotate: 0, tilt: 0, rock: 0, note: '1. Begin laterally over thick continuous Zygomatic bone cortex.' },
+      { t: 0.5, slide: 0, shift: -5, rotate: 0, tilt: 0, rock: 0, note: '2. Slide medially across the anterior Maxilla watching for the focal foramen break.' },
+      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target ION view: hyperechoic Infraorbital nerve & pulsatile Infraorbital a. exiting maxilla.' },
+    ],
+    needle: { entry: [-0.012, 0.008], tip: [0.001, 0.014], injRadii: [0.004, 0.0018] },
+  },
+  {
+    id: 'mn',
+    region: 'head_face',
+    name: 'Mental nerve block',
+    short: 'MN',
+    probe: 'hockey',
+    depth: 0.025,
+    gain: -4,
+    press: 2,
+    ready: true,
+    pose: () => {
+      const anchor = new THREE.Vector3(-0.0091, -0.0552, 0.0790);
+      const beam = new THREE.Vector3(0.4185, -0.0498, -0.9068).normalize();
+      const lat = new THREE.Vector3(0.9080, 0.0, 0.4191).normalize();
+      lat.addScaledVector(beam, -lat.dot(beam)).normalize();
+      return { anchor, lat, beam };
+    },
+    caption: 'Transverse high-frequency scan over the anterior mandibular body at the second premolar level highlighting the Mental foramen break in the bright Mandible cortex and exiting Mental nerve beneath facial mimetic musculature.',
+    labels: ['mental_n', 'inf_alveolar_n', 'mandible', 'platysma', 'sublingual_gland', 'orbicularis_oris'],
+    boneLabels: ['Mental foramen'],
+    camera: { pos: [-0.12, -0.02, 0.26], target: [-0.01, -0.055, 0.06] },
+    positioning: {
+      ...calHeadFaceDefault,
+      nonNeutral: false,
+      postureTitle: 'Neutral Lower Face / Mandibular Body View',
+      postureSteps: 'Relax jaw and lips; apply generous gel over the lateral chin/mandibular body below the commissure with 2 mm featherweight pressure.',
+    },
+    sweep: [
+      { t: 0.0, slide: 8, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '1. Place hockey probe near the inferior mandibular border.' },
+      { t: 0.5, slide: 4, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '2. Slide superiorly mid-way along the mandibular body toward the 2nd premolar root.' },
+      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target MN view: cortical cleft housing the emerging Mental nerve.' },
+    ],
+    needle: { entry: [-0.012, 0.006], tip: [0.000, 0.009], injRadii: [0.0035, 0.0015] },
+  },
+  {
+    id: 'max_ppf',
+    region: 'head_face',
+    name: 'Maxillary nerve (V2) / PPF block',
+    short: 'V2/PPF',
+    probe: 'convex',
+    depth: 0.068,
+    gain: -4,
+    press: 4,
+    ready: true,
+    pose: () => {
+      const anchor = new THREE.Vector3(-0.0557, 0.0211, 0.0189);
+      const beam = new THREE.Vector3(0.8511, -0.3004, 0.4306).normalize();
+      const lat = new THREE.Vector3(-0.4514, 0.0, 0.8923).normalize();
+      lat.addScaledVector(beam, -lat.dot(beam)).normalize();
+      return { anchor, lat, beam };
+    },
+    caption: 'Suprazygomatic temporal-fossa view angling anteromedially over the zygomatic arch through Temporalis and Lateral pterygoid deep into the Pterygopalatine fossa (PPF) — framed between posterior Maxilla anteriorly and Sphenoid greater wing posteriorly housing Maxillary a. & V2 nerve.',
+    labels: ['maxillary_n', 'maxillary_a', 'lat_pterygoid_sup', 'lat_pterygoid_inf', 'med_pterygoid', 'temporalis', 'deep_temp_fascia', 'temp_fascia_sup', 'maxilla', 'sphenoid_bone', 'zygomatic_bone'],
+    boneLabels: ['Maxilla', 'Sphenoid'],
+    camera: { pos: [-0.28, 0.08, 0.14], target: [-0.02, 0.01, 0.02] },
+    positioning: {
+      ...calHeadFaceDefault,
+      nonNeutral: true,
+      postureTitle: 'Head Turned 30° Contralaterally · Suprazygomatic Temple Window',
+      postureSteps: 'Turn patient head 30° away so the frontozygomatic angle & suprazygomatic temporal fossa face the camera squarely before 6-DoF calibration.',
+    },
+    sweep: [
+      { t: 0.0, slide: 0, shift: 0, rotate: 0, tilt: 14, rock: 0, note: '1. Place curved probe immediately above zygomatic arch behind lateral orbital rim.' },
+      { t: 0.5, slide: 0, shift: 0, rotate: 0, tilt: 7, rock: 0, note: '2. Tilt beam anteroinferiorly past temporal bone acoustic shadow into the infratemporal corridor.' },
+      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target V2/PPF view: pulsatile Maxillary a. & Maxillary nerve inside funnel between Maxilla & Sphenoid.' },
+    ],
+    needle: { entry: [-0.022, 0.018], tip: [0.018, 0.052], injRadii: [0.008, 0.003] },
+  },
+  {
+    id: 'tmj_atn',
+    region: 'head_face',
+    name: 'TMJ & auriculotemporal nerve',
+    short: 'TMJ/ATN',
+    probe: 'linear',
+    depth: 0.036,
+    gain: -4,
+    press: 2,
+    ready: true,
+    pose: () => {
+      const anchor = new THREE.Vector3(-0.0527, 0.0072, 0.0113);
+      const beam = new THREE.Vector3(0.9739, 0.0406, -0.2232).normalize();
+      const lat = new THREE.Vector3(0.2262, -0.2493, 0.9416).normalize();
+      lat.addScaledVector(beam, -lat.dot(beam)).normalize();
+      return { anchor, lat, beam };
+    },
+    caption: 'Preauricular transverse-oblique scan directly anterior to the tragus visualizing the bright mandibular condyle & Temporal glenoid fossa cradling the TMJ articular disc inside the hyperechoic TMJ capsule — beside the Superficial temporal a. & Auriculotemporal nerve.',
+    labels: ['auriculotemporal_n', 'sup_temp_a', 'sup_temp_v', 'tmj_capsule', 'tmj_disc', 'mandible', 'temporal_bone', 'parotid_gland', 'facial_n', 'temporalis', 'deep_temp_fascia'],
+    boneLabels: ['Mandibular condyle', 'Glenoid fossa'],
+    camera: { pos: [-0.26, 0.06, 0.06], target: [-0.03, 0.015, 0.0] },
+    positioning: {
+      ...calHeadFaceDefault,
+      nonNeutral: true,
+      postureTitle: 'Head Turned 35° Contralaterally · Preauricular Window',
+      postureSteps: 'Turn head away and optionally rest teeth slightly apart (~10 mm opening) to open the TMJ joint space right anterior to the tragus.',
+    },
+    sweep: [
+      { t: 0.0, slide: 0, shift: -10, rotate: 0, tilt: 0, rock: 0, note: '1. Start along zygomatic arch tracking Superficial temporal a. & Auriculotemporal n. anteriorly.' },
+      { t: 0.5, slide: 0, shift: -5, rotate: 0, tilt: 0, rock: 0, note: '2. Glide immediately anterior to tragus over rounded Mandibular condyle.' },
+      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target TMJ/ATN view: hypoechoic fibrocartilage TMJ disc, hyperechoic Capsule & Auriculotemporal n.' },
+    ],
+    needle: { entry: [-0.010, 0.006], tip: [0.008, 0.018], injRadii: [0.004, 0.0018] },
+  },
+  {
+    id: 'parotid',
+    region: 'head_face',
+    name: 'Parotid gland, SMAS & facial n.',
+    short: 'PAROTID',
+    probe: 'linear',
+    depth: 0.038,
+    gain: -3,
+    press: 3,
+    ready: true,
+    pose: () => {
+      const anchor = new THREE.Vector3(-0.0496, -0.0112, 0.0226);
+      const beam = new THREE.Vector3(0.9507, 0.0, -0.3102).normalize();
+      const lat = new THREE.Vector3(0.3102, 0.0, 0.9507).normalize();
+      lat.addScaledVector(beam, -lat.dot(beam)).normalize();
+      return { anchor, lat, beam };
+    },
+    caption: 'Transverse preauricular/cheek scan framing the finely homogeneous echogenic Parotid gland beneath bright SMAS fascia, overlapping hypoechoic Masseter over Mandibular ramus — identifying intraparotid Facial nerve branches superficial to the Retromandibular vein & ECA.',
+    labels: ['parotid_gland', 'facial_n', 'retromandibular_v', 'eca', 'smas_fascia', 'masseteric_fascia', 'masseter_sup', 'masseter_deep', 'mandible', 'med_pterygoid'],
+    boneLabels: ['Mandibular ramus'],
+    camera: { pos: [-0.28, 0.03, 0.16], target: [-0.035, -0.01, 0.02] },
+    positioning: {
+      ...calHeadFaceDefault,
+      nonNeutral: true,
+      postureTitle: 'Head Turned 35° Contralaterally · Cheek Exposed',
+      postureSteps: 'Turn chin away to bring the preauricular parotidomasseteric region squarely toward the camera with gentle 3 mm contact.',
+    },
+    sweep: [
+      { t: 0.0, slide: 12, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '1. Begin below zygomatic arch over thick anterior Masseter belly & bright Masseteric fascia.' },
+      { t: 0.5, slide: 6, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '2. Slide caudally-posteriorly framing full Parotid gland parenchymal echogenicity over mandibular ramus.' },
+      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target PAROTID view: Retromandibular vein ("facial nerve plane marker") & Facial n. beneath SMAS.' },
+    ],
+    needle: { entry: [-0.018, 0.008], tip: [-0.004, 0.016], injRadii: [0.006, 0.0022] },
+  },
+  {
+    id: 'submand',
+    region: 'head_face',
+    name: 'Submandibular gland & facial a.',
+    short: 'SUBMAND',
+    probe: 'linear',
+    depth: 0.040,
+    gain: -3,
+    press: 3,
+    ready: true,
+    pose: () => {
+      const anchor = new THREE.Vector3(-0.0154, -0.0695, 0.0492);
+      const beam = new THREE.Vector3(0.3600, 0.8800, -0.3100).normalize();
+      const lat = new THREE.Vector3(0.9137, -0.2654, 0.3077).normalize();
+      lat.addScaledVector(beam, -lat.dot(beam)).normalize();
+      return { anchor, lat, beam };
+    },
+    caption: 'Submandibular triangle oblique scan tucking beneath the inferior Mandible border looking cranially onto the encapsulated homogeneous Submandibular gland nested beside pulsatile Facial artery/vein, Mylohyoid sling, and Anterior belly of digastric.',
+    labels: ['submand_gland', 'facial_a', 'facial_v', 'mylohyoid', 'digastric_ant', 'platysma', 'mandible', 'lingual_n', 'inf_alveolar_n'],
+    boneLabels: ['Mandible'],
+    camera: { pos: [-0.20, -0.18, 0.24], target: [-0.01, -0.055, 0.04] },
+    positioning: {
+      ...calHeadFaceDefault,
+      nonNeutral: true,
+      postureTitle: 'Head Extended & Turned 30° Away · Submandibular Triangle',
+      postureSteps: 'Slightly extend chin upward and turn away to open the right submandibular triangle under the mandibular angle before ToF calibration.',
+    },
+    sweep: [
+      { t: 0.0, slide: 0, shift: 12, rotate: 0, tilt: 0, rock: 0, note: '1. Start anteriorly beneath chin identifying Mylohyoid sling & Digastric bellies.' },
+      { t: 0.5, slide: 0, shift: 6, rotate: 0, tilt: 0, rock: 0, note: '2. Slide posterolaterally beneath mandibular body into the submandibular triangle.' },
+      { t: 1.0, slide: 0, shift: 0, rotate: 0, tilt: 0, rock: 0, note: '3. Target SUBMAND view: bright homogeneous Submandibular gland flanked by Facial a./v. & Mylohyoid.' },
+    ],
+    needle: { entry: [-0.016, 0.012], tip: [-0.002, 0.020], injRadii: [0.006, 0.0025] },
   },
 ];
 

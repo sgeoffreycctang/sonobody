@@ -297,17 +297,39 @@ def main():
 
     glb = GLB(); manifest = []; total = 0; collected = []
     fp = os.path.join(CACHE, 'filled.npz')
+    import sys as _sys
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from process_neck_bp import simplify_cap_watertight
+    HIP_MAX_TRIS = {
+        'bone': 7000, 'muscle': 4200, 'fascia': 3400, 'skin': 7200,
+        'cartilage': 2600, 'labrum': 2600, 'capsule': 2800,
+        'ligament': 2400, 'bursa': 1600, 'artery': 2200, 'vein': 2200,
+        'nerve': 2200, 'articular_nerve': 1400,
+    }
     filled = np.load(fp) if os.path.exists(fp) else None       # compartment-filled muscles (fill.py)
-    items = [(s, raw) for s in meta['structures']] + [(s, auth_raw) for s in authored['structures']]
-    for s, src in items:
-        sid, cat = s['id'], s['category']
-        if filled is not None and f'{sid}__V' in filled.files:
-            src = filled
+    ordered_sids = []
+    by_sid = {}
+    for s in meta['structures']:
+        sid = s['id']
+        ordered_sids.append(sid)
+        by_sid[sid] = (s, raw, False)
+    if auth_raw is not None:
+        for s in authored['structures']:
+            sid = s['id']
+            if sid not in by_sid:
+                ordered_sids.append(sid)
+            by_sid[sid] = (s, auth_raw, True)
+    if filled is not None:
+        for sid in ordered_sids:
+            if f'{sid}__V' in filled.files and not by_sid[sid][2]:
+                s_old, _, _ = by_sid[sid]
+                by_sid[sid] = (s_old, filled, False)
+
+    for sid in ordered_sids:
+        s, src, is_authored = by_sid[sid]
+        cat = s['category']
         V = src[f'{sid}__V'].astype(np.float64); F = src[f'{sid}__F'].astype(np.int64); FL = src[f'{sid}__FL']
         m = trimesh.Trimesh(V, F, process=True, validate=False)  # merge duplicate verts
-        if len(m.vertices) != len(V):
-            # keep face flags aligned (process keeps face order unless degenerate faces removed)
-            pass
         V = np.asarray(m.vertices); F = np.asarray(m.faces)
         if len(FL) != len(F):
             FL = np.zeros(len(F), np.uint8)
@@ -354,14 +376,25 @@ def main():
         V2, F2, attrs2 = crop(V, F, attrs, watertight)
         if V2 is None:
             print('   cropped away', sid); continue
-        if cat == 'skin' and len(F2) > 9000:
-            import fast_simplification
-            red = float(np.clip(1.0 - 8000.0 / len(F2), 0.0, 0.96))
-            Vs, Fs = fast_simplification.simplify(V2.astype(np.float32), F2.astype(np.int32), red)
-            ms = trimesh.Trimesh(Vs, Fs, process=True)
-            trimesh.repair.fix_normals(ms)
-            V2, F2 = np.asarray(ms.vertices), np.asarray(ms.faces)
-            attrs2 = {}
+        max_t = HIP_MAX_TRIS.get(cat, 3000)
+        if len(F2) > int(max_t * 1.08):
+            try:
+                if watertight:
+                    V_s, F_s = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=False, sid=sid)
+                else:
+                    import fast_simplification
+                    red = float(np.clip(1.0 - float(max_t) / len(F2), 0.0, 0.96))
+                    Vs, Fs = fast_simplification.simplify(V2.astype(np.float32), F2.astype(np.int32), red)
+                    ms = trimesh.Trimesh(Vs, Fs, process=True)
+                    trimesh.repair.fix_normals(ms)
+                    V_s, F_s = np.asarray(ms.vertices, np.float64), np.asarray(ms.faces, np.int64)
+                if len(F_s) >= 8:
+                    if attrs2:
+                        _, nn = cKDTree(V2).query(V_s)
+                        attrs2 = {k: a[nn] for k, a in attrs2.items()}
+                    V2, F2 = V_s, F_s
+            except Exception as e:
+                print('   simplify skipped', sid, e)
         if cat != 'skin':
             mc = trimesh.Trimesh(V2, F2, process=False)
             if mc.volume < 0:

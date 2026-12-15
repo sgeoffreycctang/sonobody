@@ -1,0 +1,1772 @@
+{
+ "origin_blender": [
+  -0.015,
+  0.0,
+  1.565
+ ],
+ "structures": [
+  {
+   "id": "mandible",
+   "name": "Mandible",
+   "category": "bone",
+   "tris": 3792,
+   "center": [
+    0.01505,
+    -0.02774,
+    0.04273
+   ],
+   "min": [
+    -0.03649,
+    -0.06911,
+    0.00179
+   ],
+   "max": [
+    0.0666,
+    0.01363,
+    0.08367
+   ],
+   "note": ""
+  },
+  {
+   "id": "maxilla",
+   "name": "Maxilla",
+   "category": "bone",
+   "tris": 3000,
+   "center": [
+    -0.00799,
+    0.00633,
+    0.06699
+   ],
+   "min": [
+    -0.03103,
+    -0.02756,
+    0.04008
+   ],
+   "max": [
+    0.01506,
+    0.04022,
+    0.09389
+   ],
+   "note": ""
+  },
+  {
+   "id": "zygomatic_bone",
+   "name": "Zygomatic bone / arch",
+   "category": "bone",
+   "tris": 1328,
+   "center": [
+    -0.03197,
+    0.01609,
+    0.05219
+   ],
+   "min": [
+    -0.04732,
+    -0.01128,
+    0.03271
+   ],
+   "max": [
+    -0.01662,
+    0.04347,
+    0.07168
+   ],
+   "note": ""
+  },
+  {
+   "id": "frontal_bone",
+   "name": "Frontal bone",
+   "category": "bone",
+   "tris": 18222,
+   "center": [
+    0.01532,
+    0.08133,
+    0.0524
+   ],
+   "min": [
+    -0.04544,
+    0.02813,
+    0.01816
+   ],
+   "max": [
+    0.07607,
+    0.13453,
+    0.08664
+   ],
+   "note": ""
+  },
+  {
+   "id": "sphenoid_bone",
+   "name": "Sphenoid bone",
+   "category": "bone",
+   "tris": 3108,
+   "center": [
+    0.01519,
+    0.02088,
+    0.02853
+   ],
+   "min": [
+    -0.03874,
+    -0.01329,
+    0.00194
+   ],
+   "max": [
+    0.06913,
+    0.05504,
+    0.05512
+   ],
+   "note": ""
+  },
+  {
+   "id": "temporal_bone",
+   "name": "Temporal bone",
+   "category": "bone",
+   "tris": 3660,
+   "center": [
+    -0.02617,
+    0.02096,
+    -0.0033
+   ],
+   "min": [
+    -0.05742,
+    -0.01629,
+    -0.05141
+   ],
+   "max": [
+    0.00508,
+    0.0582,
+    0.0448
+   ],
+   "note": ""
+  },
+  {
+   "id": "occipital_bone",
+   "name": "Occipital bone",
+   "category": "bone",
+   "tris": 3032,
+   "center": [
+    0.015,
+    0.038,
+    -0.04553
+   ],
+   "min": [
+    -0.04463,
+    -0.01395,
+    -0.10338
+   ],
+   "max": [
+    0.07463,
+    0.08995,
+    0.01232
+   ],
+   "note": ""
+  },
+  {
+   "id": "parietal_bone",
+   "name": "Parietal bone",
+   "category": "bone",
+   "tris": 1500,
+   "center": [
+    -0.01937,
+    0.08293,
+    -0.03009
+   ],
+   "min": [
+    -0.05905,
+    0.02557,
+    -0.09923
+   ],
+   "max": [
+    0.0203,
+    0.14028,
+    0.03906
+   ],
+   "note": ""
+  },
+  {
+   "id": "nasal_bone",
+   "name": "Nasal bone",
+   "category": "bone",
+   "tris": 292,
+   "center": [
+    0.0108,
+    0.02439,
+    0.0898
+   ],
+   "min": [
+    0.0066,
+    0.00871,
+    0.07934
+   ],
+   "max": [
+    0.015,
+    0.04008,
+    0.10027
+   ],
+   "note": ""
+  },
+  {
+   "id": "hyoid_bone",
+   "name": "Hyoid bone",
+   "category": "bone",
+   "tris": 1324,
+   "center": [
+    0.015,
+    -0.06373,
+    0.02101
+   ],
+   "min": [
+    -0.00774,
+    -0.07348,
+    0.00303
+   ],
+   "max": [
+    0.03774,
+    -0.05397,
+    0.039
+   ],
+   "note": ""
+  },
+  {
+   "id": "c1_atlas",
+   "name": "Atlas (C1)",
+   "category": "bone",
+   "tris": 2194,
+   "center": [
+    0.015,
+    -0.02207,
+    -0.02142
+   ],
+   "min": [
+    -0.02803,
+    -0.03189,
+    -0.04595
+   ],
+   "max": [
+    0.05804,
+    -0.01224,
+    0.00311
+   ],
+   "note": ""
+  },
+  {
+   "id": "c2_axis",
+   "name": "Axis (C2)",
+   "category": "bone",
+   "tris": 2334,
+   "center": [
+    0.01502,
+    -0.03502,
+    -0.02601
+   ],
+   "min": [
+    -0.01178,
+    -0.05647,
+    -0.05238
+   ],
+   "max": [
+    0.04182,
+    -0.01356,
+    0.00036
+   ],
+   "note": ""
+  },
+  {
+   "id": "c3_vert",
+   "name": "C3 vertebra",
+   "category": "bone",
+   "tris": 2000,
+   "center": [
+    0.01498,
+    -0.05862,
+    -0.02687
+   ],
+   "min": [
+    -0.0133,
+    -0.07195,
+    -0.05394
+   ],
+   "max": [
+    0.04326,
+    -0.04529,
+    0.0002
+   ],
+   "note": ""
+  },
+  {
+   "id": "tmj_capsule",
+   "name": "TMJ articular capsule",
+   "category": "capsule",
+   "tris": 1396,
+   "center": [
+    -0.03078,
+    0.00785,
+    0.00821
+   ],
+   "min": [
+    -0.04217,
+    0.00151,
+    0.00073
+   ],
+   "max": [
+    -0.0194,
+    0.01419,
+    0.01569
+   ],
+   "note": ""
+  },
+  {
+   "id": "tmj_disc",
+   "name": "TMJ articular disc",
+   "category": "cartilage",
+   "tris": 288,
+   "center": [
+    -0.02976,
+    0.00985,
+    0.00796
+   ],
+   "min": [
+    -0.03942,
+    0.00312,
+    0.00099
+   ],
+   "max": [
+    -0.0201,
+    0.01659,
+    0.01493
+   ],
+   "note": ""
+  },
+  {
+   "id": "parotid_gland",
+   "name": "Parotid gland",
+   "category": "gland",
+   "tris": 1704,
+   "center": [
+    -0.0343,
+    -0.01229,
+    0.01977
+   ],
+   "min": [
+    -0.04999,
+    -0.03612,
+    0.00323
+   ],
+   "max": [
+    -0.01862,
+    0.01153,
+    0.03631
+   ],
+   "note": ""
+  },
+  {
+   "id": "submand_gland",
+   "name": "Submandibular gland",
+   "category": "gland",
+   "tris": 392,
+   "center": [
+    -0.00883,
+    -0.04963,
+    0.04147
+   ],
+   "min": [
+    -0.01666,
+    -0.06093,
+    0.03063
+   ],
+   "max": [
+    -0.001,
+    -0.03834,
+    0.05231
+   ],
+   "note": ""
+  },
+  {
+   "id": "sublingual_gland",
+   "name": "Sublingual gland",
+   "category": "gland",
+   "tris": 324,
+   "center": [
+    0.00335,
+    -0.05276,
+    0.05961
+   ],
+   "min": [
+    -0.00481,
+    -0.05905,
+    0.04903
+   ],
+   "max": [
+    0.01151,
+    -0.04647,
+    0.07019
+   ],
+   "note": ""
+  },
+  {
+   "id": "masseter_sup",
+   "name": "Masseter (superficial)",
+   "category": "muscle",
+   "tris": 1998,
+   "center": [
+    -0.0342,
+    -0.02219,
+    0.03691
+   ],
+   "min": [
+    -0.04748,
+    -0.05148,
+    0.01804
+   ],
+   "max": [
+    -0.02093,
+    0.00709,
+    0.05579
+   ],
+   "note": ""
+  },
+  {
+   "id": "masseter_deep",
+   "name": "Masseter (deep)",
+   "category": "muscle",
+   "tris": 1798,
+   "center": [
+    -0.03245,
+    -0.0192,
+    0.02632
+   ],
+   "min": [
+    -0.04625,
+    -0.05145,
+    0.00941
+   ],
+   "max": [
+    -0.01865,
+    0.01305,
+    0.04323
+   ],
+   "note": ""
+  },
+  {
+   "id": "temporalis",
+   "name": "Temporalis",
+   "category": "muscle",
+   "tris": 2034,
+   "center": [
+    -0.04032,
+    0.03861,
+    0.00675
+   ],
+   "min": [
+    -0.0618,
+    -0.01936,
+    -0.0491
+   ],
+   "max": [
+    -0.01884,
+    0.09659,
+    0.06261
+   ],
+   "note": ""
+  },
+  {
+   "id": "lat_pterygoid_sup",
+   "name": "Lateral pterygoid (sup. head)",
+   "category": "muscle",
+   "tris": 226,
+   "center": [
+    -0.01733,
+    0.01169,
+    0.02125
+   ],
+   "min": [
+    -0.02795,
+    0.00432,
+    0.01006
+   ],
+   "max": [
+    -0.00671,
+    0.01906,
+    0.03243
+   ],
+   "note": ""
+  },
+  {
+   "id": "lat_pterygoid_inf",
+   "name": "Lateral pterygoid (inf. head)",
+   "category": "muscle",
+   "tris": 1532,
+   "center": [
+    -0.01992,
+    0.0015,
+    0.02019
+   ],
+   "min": [
+    -0.02866,
+    -0.00861,
+    0.0083
+   ],
+   "max": [
+    -0.01117,
+    0.01161,
+    0.03209
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_pterygoid",
+   "name": "Medial pterygoid",
+   "category": "muscle",
+   "tris": 1800,
+   "center": [
+    -0.01194,
+    -0.01428,
+    0.02672
+   ],
+   "min": [
+    -0.02457,
+    -0.0377,
+    0.01034
+   ],
+   "max": [
+    0.00069,
+    0.00914,
+    0.0431
+   ],
+   "note": ""
+  },
+  {
+   "id": "scm",
+   "name": "Sternocleidomastoid",
+   "category": "muscle",
+   "tris": 2000,
+   "center": [
+    -0.01963,
+    -0.07087,
+    0.00013
+   ],
+   "min": [
+    -0.04595,
+    -0.15034,
+    -0.04781
+   ],
+   "max": [
+    0.00668,
+    0.00859,
+    0.04807
+   ],
+   "note": ""
+  },
+  {
+   "id": "splenius_cap",
+   "name": "Splenius capitis",
+   "category": "muscle",
+   "tris": 1798,
+   "center": [
+    -0.01313,
+    -0.0713,
+    -0.0546
+   ],
+   "min": [
+    -0.04577,
+    -0.15068,
+    -0.09294
+   ],
+   "max": [
+    0.0195,
+    0.00808,
+    -0.01626
+   ],
+   "note": ""
+  },
+  {
+   "id": "obliquus_inf_cap",
+   "name": "Obliquus capitis inferior",
+   "category": "muscle",
+   "tris": 1600,
+   "center": [
+    -0.00706,
+    -0.03834,
+    -0.03236
+   ],
+   "min": [
+    -0.02604,
+    -0.05478,
+    -0.05117
+   ],
+   "max": [
+    0.01192,
+    -0.02191,
+    -0.01355
+   ],
+   "note": ""
+  },
+  {
+   "id": "obliquus_sup_cap",
+   "name": "Obliquus capitis superior",
+   "category": "muscle",
+   "tris": 654,
+   "center": [
+    -0.02061,
+    -0.01237,
+    -0.04057
+   ],
+   "min": [
+    -0.02777,
+    -0.02384,
+    -0.06549
+   ],
+   "max": [
+    -0.01344,
+    -0.0009,
+    -0.01566
+   ],
+   "note": ""
+  },
+  {
+   "id": "rectus_cap_post_maj",
+   "name": "Rectus capitis post. major",
+   "category": "muscle",
+   "tris": 788,
+   "center": [
+    -0.00291,
+    -0.02723,
+    -0.0489
+   ],
+   "min": [
+    -0.02055,
+    -0.05053,
+    -0.06155
+   ],
+   "max": [
+    0.01474,
+    -0.00392,
+    -0.03625
+   ],
+   "note": ""
+  },
+  {
+   "id": "rectus_cap_post_min",
+   "name": "Rectus capitis post. minor",
+   "category": "muscle",
+   "tris": 432,
+   "center": [
+    0.00314,
+    -0.01349,
+    -0.05593
+   ],
+   "min": [
+    -0.00868,
+    -0.02648,
+    -0.06857
+   ],
+   "max": [
+    0.01496,
+    -0.0005,
+    -0.04328
+   ],
+   "note": ""
+  },
+  {
+   "id": "digastric_ant",
+   "name": "Digastric (anterior belly)",
+   "category": "muscle",
+   "tris": 392,
+   "center": [
+    0.00573,
+    -0.06266,
+    0.05165
+   ],
+   "min": [
+    -0.00026,
+    -0.06583,
+    0.03375
+   ],
+   "max": [
+    0.01172,
+    -0.05949,
+    0.06955
+   ],
+   "note": ""
+  },
+  {
+   "id": "digastric_post",
+   "name": "Digastric (posterior belly)",
+   "category": "muscle",
+   "tris": 1276,
+   "center": [
+    -0.02042,
+    -0.03031,
+    0.0056
+   ],
+   "min": [
+    -0.04389,
+    -0.06237,
+    -0.02594
+   ],
+   "max": [
+    0.00305,
+    0.00175,
+    0.03715
+   ],
+   "note": ""
+  },
+  {
+   "id": "mylohyoid",
+   "name": "Mylohyoid",
+   "category": "muscle",
+   "tris": 1122,
+   "center": [
+    0.00151,
+    -0.05281,
+    0.05351
+   ],
+   "min": [
+    -0.01195,
+    -0.0668,
+    0.03462
+   ],
+   "max": [
+    0.01496,
+    -0.03882,
+    0.0724
+   ],
+   "note": ""
+  },
+  {
+   "id": "frontalis",
+   "name": "Frontalis",
+   "category": "muscle",
+   "tris": 946,
+   "center": [
+    -0.01427,
+    0.07495,
+    0.06596
+   ],
+   "min": [
+    -0.04349,
+    0.04078,
+    0.04274
+   ],
+   "max": [
+    0.01494,
+    0.10913,
+    0.08917
+   ],
+   "note": ""
+  },
+  {
+   "id": "orbicularis_oculi",
+   "name": "Orbicularis oculi",
+   "category": "muscle",
+   "tris": 1198,
+   "center": [
+    -0.01629,
+    0.02728,
+    0.07119
+   ],
+   "min": [
+    -0.03855,
+    0.00239,
+    0.0555
+   ],
+   "max": [
+    0.00598,
+    0.05217,
+    0.08688
+   ],
+   "note": ""
+  },
+  {
+   "id": "orbicularis_oris",
+   "name": "Orbicularis oris",
+   "category": "muscle",
+   "tris": 1194,
+   "center": [
+    -0.00107,
+    -0.03362,
+    0.08135
+   ],
+   "min": [
+    -0.0171,
+    -0.05631,
+    0.06752
+   ],
+   "max": [
+    0.01495,
+    -0.01092,
+    0.09518
+   ],
+   "note": ""
+  },
+  {
+   "id": "zygomaticus_maj",
+   "name": "Zygomaticus major",
+   "category": "muscle",
+   "tris": 798,
+   "center": [
+    -0.02579,
+    -0.01341,
+    0.06317
+   ],
+   "min": [
+    -0.04048,
+    -0.04067,
+    0.05035
+   ],
+   "max": [
+    -0.01109,
+    0.01386,
+    0.07599
+   ],
+   "note": ""
+  },
+  {
+   "id": "zygomaticus_min",
+   "name": "Zygomaticus minor",
+   "category": "muscle",
+   "tris": 432,
+   "center": [
+    -0.01654,
+    -0.003,
+    0.07236
+   ],
+   "min": [
+    -0.03534,
+    -0.01832,
+    0.06005
+   ],
+   "max": [
+    0.00226,
+    0.01231,
+    0.08466
+   ],
+   "note": ""
+  },
+  {
+   "id": "levator_labii_sup",
+   "name": "Levator labii superioris",
+   "category": "muscle",
+   "tris": 540,
+   "center": [
+    -0.01033,
+    -0.00322,
+    0.07644
+   ],
+   "min": [
+    -0.02383,
+    -0.01769,
+    0.06901
+   ],
+   "max": [
+    0.00316,
+    0.01125,
+    0.08388
+   ],
+   "note": ""
+  },
+  {
+   "id": "levator_labii_alae",
+   "name": "Levator labii sup. alaeque nasi",
+   "category": "muscle",
+   "tris": 172,
+   "center": [
+    0.00164,
+    0.00711,
+    0.08076
+   ],
+   "min": [
+    -0.00109,
+    -0.00744,
+    0.07715
+   ],
+   "max": [
+    0.00436,
+    0.02167,
+    0.08438
+   ],
+   "note": ""
+  },
+  {
+   "id": "platysma",
+   "name": "Platysma",
+   "category": "muscle",
+   "tris": 1582,
+   "center": [
+    -0.05363,
+    -0.08439,
+    0.02119
+   ],
+   "min": [
+    -0.12508,
+    -0.14517,
+    -0.04089
+   ],
+   "max": [
+    0.01783,
+    -0.0236,
+    0.08327
+   ],
+   "note": ""
+  },
+  {
+   "id": "masseteric_fascia",
+   "name": "Masseteric fascia",
+   "category": "fascia",
+   "tris": 900,
+   "center": [
+    -0.03465,
+    -0.02034,
+    0.03335
+   ],
+   "min": [
+    -0.04798,
+    -0.05238,
+    0.01111
+   ],
+   "max": [
+    -0.02131,
+    0.01171,
+    0.05559
+   ],
+   "note": ""
+  },
+  {
+   "id": "temp_fascia_sup",
+   "name": "Temporal fascia (superficial)",
+   "category": "fascia",
+   "tris": 1508,
+   "center": [
+    -0.04852,
+    0.05629,
+    0.00578
+   ],
+   "min": [
+    -0.06182,
+    0.01571,
+    -0.04924
+   ],
+   "max": [
+    -0.03523,
+    0.09687,
+    0.0608
+   ],
+   "note": ""
+  },
+  {
+   "id": "inv_cerv_fascia",
+   "name": "Investing cervical fascia",
+   "category": "fascia",
+   "tris": 1640,
+   "center": [
+    -0.05466,
+    -0.06369,
+    -0.01466
+   ],
+   "min": [
+    -0.12241,
+    -0.14486,
+    -0.09896
+   ],
+   "max": [
+    0.0131,
+    0.01748,
+    0.06965
+   ],
+   "note": ""
+  },
+  {
+   "id": "eca",
+   "name": "External carotid artery",
+   "category": "artery",
+   "tris": 1524,
+   "center": [
+    -0.02203,
+    -0.04165,
+    0.00165
+   ],
+   "min": [
+    -0.03096,
+    -0.07931,
+    -0.00363
+   ],
+   "max": [
+    -0.01309,
+    -0.00399,
+    0.00694
+   ],
+   "note": ""
+  },
+  {
+   "id": "ica",
+   "name": "Internal carotid artery",
+   "category": "artery",
+   "tris": 1400,
+   "center": [
+    -0.00748,
+    -0.0197,
+    0.01154
+   ],
+   "min": [
+    -0.0219,
+    -0.07913,
+    -0.00431
+   ],
+   "max": [
+    0.00695,
+    0.03973,
+    0.02739
+   ],
+   "note": ""
+  },
+  {
+   "id": "facial_a",
+   "name": "Facial artery",
+   "category": "artery",
+   "tris": 1400,
+   "center": [
+    -0.0199,
+    -0.03413,
+    0.03703
+   ],
+   "min": [
+    -0.02616,
+    -0.05699,
+    0.00413
+   ],
+   "max": [
+    -0.01364,
+    -0.01126,
+    0.06992
+   ],
+   "note": ""
+  },
+  {
+   "id": "maxillary_a",
+   "name": "Maxillary artery",
+   "category": "artery",
+   "tris": 1394,
+   "center": [
+    -0.01906,
+    -0.00424,
+    0.03137
+   ],
+   "min": [
+    -0.02867,
+    -0.02001,
+    0.00151
+   ],
+   "max": [
+    -0.00944,
+    0.01154,
+    0.06124
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_temp_a",
+   "name": "Superficial temporal artery",
+   "category": "artery",
+   "tris": 1300,
+   "center": [
+    -0.04334,
+    0.05765,
+    -0.00109
+   ],
+   "min": [
+    -0.06052,
+    -0.00554,
+    -0.05709
+   ],
+   "max": [
+    -0.02615,
+    0.12084,
+    0.0549
+   ],
+   "note": ""
+  },
+  {
+   "id": "occipital_a",
+   "name": "Occipital artery",
+   "category": "artery",
+   "tris": 1104,
+   "center": [
+    -0.03201,
+    0.05143,
+    -0.04991
+   ],
+   "min": [
+    -0.04928,
+    -0.01281,
+    -0.10419
+   ],
+   "max": [
+    -0.01474,
+    0.11566,
+    0.00437
+   ],
+   "note": ""
+  },
+  {
+   "id": "infraorbital_a",
+   "name": "Infraorbital artery",
+   "category": "artery",
+   "tris": 1020,
+   "center": [
+    -0.01145,
+    0.00253,
+    0.05943
+   ],
+   "min": [
+    -0.01512,
+    -0.00595,
+    0.04544
+   ],
+   "max": [
+    -0.00779,
+    0.011,
+    0.07342
+   ],
+   "note": ""
+  },
+  {
+   "id": "supraorbital_a",
+   "name": "Supraorbital artery",
+   "category": "artery",
+   "tris": 994,
+   "center": [
+    -0.01149,
+    0.05803,
+    0.06584
+   ],
+   "min": [
+    -0.02193,
+    0.03478,
+    0.04422
+   ],
+   "max": [
+    -0.00105,
+    0.08128,
+    0.08747
+   ],
+   "note": ""
+  },
+  {
+   "id": "supratrochlear_a",
+   "name": "Supratrochlear artery",
+   "category": "artery",
+   "tris": 804,
+   "center": [
+    0.00246,
+    0.04415,
+    0.06072
+   ],
+   "min": [
+    -0.00137,
+    0.03273,
+    0.03393
+   ],
+   "max": [
+    0.00629,
+    0.05557,
+    0.08752
+   ],
+   "note": ""
+  },
+  {
+   "id": "retromandibular_v",
+   "name": "Retromandibular vein",
+   "category": "vein",
+   "tris": 1032,
+   "center": [
+    -0.02998,
+    -0.00899,
+    0.0065
+   ],
+   "min": [
+    -0.03564,
+    -0.01683,
+    0.00432
+   ],
+   "max": [
+    -0.02432,
+    -0.00114,
+    0.00868
+   ],
+   "note": ""
+  },
+  {
+   "id": "facial_v",
+   "name": "Facial vein",
+   "category": "vein",
+   "tris": 1516,
+   "center": [
+    -0.01806,
+    -0.03489,
+    0.03985
+   ],
+   "min": [
+    -0.02361,
+    -0.05837,
+    0.00855
+   ],
+   "max": [
+    -0.01251,
+    -0.01141,
+    0.07115
+   ],
+   "note": ""
+  },
+  {
+   "id": "ejv",
+   "name": "External jugular vein",
+   "category": "vein",
+   "tris": 1400,
+   "center": [
+    -0.02875,
+    -0.08707,
+    0.00574
+   ],
+   "min": [
+    -0.03688,
+    -0.145,
+    -0.00322
+   ],
+   "max": [
+    -0.02063,
+    -0.02914,
+    0.01471
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_temp_v",
+   "name": "Superficial temporal vein",
+   "category": "vein",
+   "tris": 1194,
+   "center": [
+    -0.0489,
+    0.05216,
+    0.00018
+   ],
+   "min": [
+    -0.0649,
+    -0.0031,
+    -0.02185
+   ],
+   "max": [
+    -0.0329,
+    0.10742,
+    0.02221
+   ],
+   "note": ""
+  },
+  {
+   "id": "facial_n",
+   "name": "Facial nerve (VII)",
+   "category": "nerve",
+   "tris": 1434,
+   "center": [
+    -0.01765,
+    0.00095,
+    0.03416
+   ],
+   "min": [
+    -0.05159,
+    -0.05781,
+    -0.01935
+   ],
+   "max": [
+    0.01629,
+    0.05972,
+    0.08767
+   ],
+   "note": ""
+  },
+  {
+   "id": "trigeminal_n",
+   "name": "Trigeminal nerve (V)",
+   "category": "nerve",
+   "tris": 1398,
+   "center": [
+    0.00049,
+    0.0237,
+    -0.00075
+   ],
+   "min": [
+    -0.00989,
+    0.0107,
+    -0.01865
+   ],
+   "max": [
+    0.01088,
+    0.0367,
+    0.01714
+   ],
+   "note": ""
+  },
+  {
+   "id": "ophthalmic_n",
+   "name": "Ophthalmic nerve (V1)",
+   "category": "nerve",
+   "tris": 1194,
+   "center": [
+    -0.00927,
+    0.04965,
+    0.04527
+   ],
+   "min": [
+    -0.02491,
+    0.03076,
+    0.00119
+   ],
+   "max": [
+    0.00638,
+    0.06853,
+    0.08935
+   ],
+   "note": ""
+  },
+  {
+   "id": "maxillary_n",
+   "name": "Maxillary nerve (V2)",
+   "category": "nerve",
+   "tris": 1196,
+   "center": [
+    -0.00701,
+    0.00727,
+    0.04092
+   ],
+   "min": [
+    -0.01938,
+    -0.02131,
+    0.00131
+   ],
+   "max": [
+    0.00537,
+    0.03586,
+    0.08052
+   ],
+   "note": ""
+  },
+  {
+   "id": "mandibular_ant_n",
+   "name": "Mandibular nerve (V3 ant.)",
+   "category": "nerve",
+   "tris": 1032,
+   "center": [
+    -0.01148,
+    0.00555,
+    0.01857
+   ],
+   "min": [
+    -0.01631,
+    -0.00178,
+    0.01372
+   ],
+   "max": [
+    -0.00666,
+    0.01288,
+    0.02341
+   ],
+   "note": ""
+  },
+  {
+   "id": "mandibular_post_n",
+   "name": "Mandibular nerve (V3 post.)",
+   "category": "nerve",
+   "tris": 1200,
+   "center": [
+    -0.01457,
+    -0.00371,
+    0.01732
+   ],
+   "min": [
+    -0.02265,
+    -0.02012,
+    0.01347
+   ],
+   "max": [
+    -0.00649,
+    0.01271,
+    0.02118
+   ],
+   "note": ""
+  },
+  {
+   "id": "inf_alveolar_n",
+   "name": "Inferior alveolar nerve",
+   "category": "nerve",
+   "tris": 1194,
+   "center": [
+    -0.00429,
+    -0.04192,
+    0.05189
+   ],
+   "min": [
+    -0.02334,
+    -0.06536,
+    0.01811
+   ],
+   "max": [
+    0.01476,
+    -0.01847,
+    0.08567
+   ],
+   "note": ""
+  },
+  {
+   "id": "lingual_n",
+   "name": "Lingual nerve",
+   "category": "nerve",
+   "tris": 1140,
+   "center": [
+    -0.00438,
+    -0.02073,
+    0.0381
+   ],
+   "min": [
+    -0.01707,
+    -0.04709,
+    0.01447
+   ],
+   "max": [
+    0.00831,
+    0.00563,
+    0.06173
+   ],
+   "note": ""
+  },
+  {
+   "id": "mental_n",
+   "name": "Mental nerve",
+   "category": "nerve",
+   "tris": 772,
+   "center": [
+    -0.00465,
+    -0.05551,
+    0.07038
+   ],
+   "min": [
+    -0.00801,
+    -0.05772,
+    0.06722
+   ],
+   "max": [
+    -0.00129,
+    -0.0533,
+    0.07354
+   ],
+   "note": ""
+  },
+  {
+   "id": "buccal_n",
+   "name": "Buccal nerve",
+   "category": "nerve",
+   "tris": 1000,
+   "center": [
+    -0.01679,
+    -0.01887,
+    0.04201
+   ],
+   "min": [
+    -0.02005,
+    -0.03731,
+    0.02067
+   ],
+   "max": [
+    -0.01353,
+    -0.00043,
+    0.06335
+   ],
+   "note": ""
+  },
+  {
+   "id": "skin",
+   "name": "Skin",
+   "category": "skin",
+   "tris": 6500,
+   "center": [
+    -0.05458,
+    -0.00042,
+    0.00467
+   ],
+   "min": [
+    -0.125,
+    -0.145,
+    -0.10739
+   ],
+   "max": [
+    0.01583,
+    0.14415,
+    0.11673
+   ],
+   "note": ""
+  },
+  {
+   "id": "semispinalis_cap",
+   "name": "Semispinalis capitis",
+   "category": "muscle",
+   "tris": 2000,
+   "center": [
+    -0.003,
+    -0.05497,
+    -0.05428
+   ],
+   "min": [
+    -0.0226,
+    -0.10115,
+    -0.06567
+   ],
+   "max": [
+    0.01659,
+    -0.00879,
+    -0.0429
+   ],
+   "note": ""
+  },
+  {
+   "id": "greater_occipital_n",
+   "name": "Greater occipital nerve",
+   "category": "nerve",
+   "tris": 140,
+   "center": [
+    -0.00361,
+    -0.02121,
+    -0.0521
+   ],
+   "min": [
+    -0.01267,
+    -0.05253,
+    -0.05591
+   ],
+   "max": [
+    0.00546,
+    0.01012,
+    -0.04829
+   ],
+   "note": ""
+  },
+  {
+   "id": "lesser_occipital_n",
+   "name": "Lesser occipital nerve",
+   "category": "nerve",
+   "tris": 144,
+   "center": [
+    -0.03751,
+    -0.05442,
+    -0.01596
+   ],
+   "min": [
+    -0.04792,
+    -0.12162,
+    -0.05453
+   ],
+   "max": [
+    -0.02711,
+    0.01277,
+    0.02262
+   ],
+   "note": ""
+  },
+  {
+   "id": "great_auricular_n",
+   "name": "Great auricular nerve",
+   "category": "nerve",
+   "tris": 144,
+   "center": [
+    -0.03781,
+    -0.06642,
+    -0.00222
+   ],
+   "min": [
+    -0.04831,
+    -0.13357,
+    -0.03091
+   ],
+   "max": [
+    -0.02731,
+    0.00072,
+    0.02646
+   ],
+   "note": ""
+  },
+  {
+   "id": "supraorbital_n",
+   "name": "Supraorbital nerve",
+   "category": "nerve",
+   "tris": 216,
+   "center": [
+    -0.01074,
+    0.05525,
+    0.06595
+   ],
+   "min": [
+    -0.01752,
+    0.03484,
+    0.04583
+   ],
+   "max": [
+    -0.00397,
+    0.07566,
+    0.08607
+   ],
+   "note": ""
+  },
+  {
+   "id": "supratrochlear_n",
+   "name": "Supratrochlear nerve",
+   "category": "nerve",
+   "tris": 216,
+   "center": [
+    -0.00016,
+    0.04236,
+    0.06153
+   ],
+   "min": [
+    -0.00313,
+    0.03311,
+    0.03694
+   ],
+   "max": [
+    0.00281,
+    0.05161,
+    0.08613
+   ],
+   "note": ""
+  },
+  {
+   "id": "infraorbital_n",
+   "name": "Infraorbital nerve",
+   "category": "nerve",
+   "tris": 216,
+   "center": [
+    -0.01408,
+    0.00498,
+    0.06012
+   ],
+   "min": [
+    -0.0175,
+    -0.00265,
+    0.04702
+   ],
+   "max": [
+    -0.01066,
+    0.01262,
+    0.07322
+   ],
+   "note": ""
+  },
+  {
+   "id": "auriculotemporal_n",
+   "name": "Auriculotemporal nerve",
+   "category": "nerve",
+   "tris": 216,
+   "center": [
+    -0.04679,
+    0.06077,
+    -0.00421
+   ],
+   "min": [
+    -0.05816,
+    0.01254,
+    -0.03519
+   ],
+   "max": [
+    -0.03541,
+    0.109,
+    0.02676
+   ],
+   "note": ""
+  },
+  {
+   "id": "smas_fascia",
+   "name": "SMAS / parotidomasseteric fascia",
+   "category": "fascia",
+   "tris": 1784,
+   "center": [
+    -0.03533,
+    -0.02207,
+    0.03701
+   ],
+   "min": [
+    -0.0487,
+    -0.05317,
+    0.01734
+   ],
+   "max": [
+    -0.02197,
+    0.00904,
+    0.05667
+   ],
+   "note": ""
+  },
+  {
+   "id": "deep_temp_fascia",
+   "name": "Deep temporal fascia",
+   "category": "fascia",
+   "tris": 1524,
+   "center": [
+    -0.04726,
+    0.04904,
+    0.00598
+   ],
+   "min": [
+    -0.06179,
+    0.00173,
+    -0.05005
+   ],
+   "max": [
+    -0.03273,
+    0.09634,
+    0.06201
+   ],
+   "note": ""
+  }
+ ],
+ "landmarks": {
+  "Mastoid process": [
+   -0.05864,
+   -0.03719,
+   -0.01612
+  ],
+  "supraorbital_notch": [
+   -0.00807,
+   0.04426,
+   0.06156
+  ],
+  "infraorbital_foramen": [
+   -0.01167,
+   0.00304,
+   0.06478
+  ],
+  "mental_foramen": [
+   -0.00498,
+   -0.05565,
+   0.07013
+  ],
+  "tmj_condyle": [
+   -0.02985,
+   0.00664,
+   0.00748
+  ],
+  "maxillary_ppf": [
+   -0.00792,
+   0.00097,
+   0.06422
+  ],
+  "parotid_center": [
+   -0.03667,
+   -0.01123,
+   0.01836
+  ],
+  "submand_center": [
+   -0.00745,
+   -0.05006,
+   0.04238
+  ],
+  "occiput_c2": [
+   -0.00319,
+   -0.04056,
+   -0.0362
+  ]
+ }
+}

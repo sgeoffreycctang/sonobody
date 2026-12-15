@@ -558,23 +558,18 @@ void evalNerve(vec3 local, vec3 pw3, vec3 f, vec4 ctx, float cell, float elong, 
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   vec3 lw = local + 0.20 * (pw3 - local);
   mat3 Fn = fibreFrame(f);
-  vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(elong, 12.0)) / clamp(cell, 0.38, 0.65);
+  vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(elong, 12.0)) / clamp(cell, 0.36, 0.65);
   vec3 gw;
   vec3 w2n = worleyGrad(qn, gw);
-  float sept = 1.0 - smoothstep(0.0, 0.16, w2n.y - w2n.x);
-  // Dark round fascicle cores surrounded by bright honeycomb perineurial stroma + epineurium rim
-  float core = 0.18 + 0.12 * vnoise3s(local * 2.6);
-  float epiRim = exp(-pow(dEdge / 0.24, 2.0));
-  m = core + 1.45 * sept;
-  lamAmp = max(0.17 * sept, 0.15 * epiRim * (0.65 + 0.35 * vnoise3s(pw3 * 1.1)));
+  float sept = 1.0 - smoothstep(0.0, 0.21, w2n.y - w2n.x);
+  // Distinct dark hypoechoic fascicle cores separated by bright honeycomb interfascicular septa + crisp epineurial rim
+  float core = 0.14 + 0.09 * vnoise3s(local * 2.8);
+  float epiRim = exp(-pow(dEdge / 0.28, 2.0));
+  m = core + 1.65 * sept + 0.85 * epiRim * (0.75 + 0.25 * vnoise3s(pw3 * 2.2));
+  lamAmp = max(0.20 * sept, 0.28 * epiRim * (0.70 + 0.30 * vnoise3s(pw3 * 1.1)));
   vec2 nW = proj2(gw.x * Fn[0] + gw.y * Fn[1] + (gw.z / max(elong, 12.0)) * Fn[2]);
-  lamN = normalize(mix(nW, nEdge, smoothstep(0.15, 0.75, epiRim)) + vec2(1e-5));
-  cohW = 0.78;
-  if (epiW > 0.001){
-    float epiTex = 0.88 + 0.32 * vnoise3s(pw3 * 3.0);
-    echo = mix(echo, 0.24, epiW * 0.7);
-    m = mix(m, epiTex, epiW * 0.7);
-  }
+  lamN = normalize(mix(nW, nEdge, smoothstep(0.10, 0.65, epiRim)) + vec2(1e-5));
+  cohW = 0.84;
 }
 
 void evalRoot(vec3 local, vec3 pw3, vec3 f, vec4 ctx, float cell, float elong, float epiW,
@@ -743,8 +738,9 @@ void main(){
     lamAmp = 0.0;
     cohW = 0.0;
   } else if (sm1.w > 0.01 && abs(model - 10.0) > 0.5 && abs(model - 11.0) > 0.5){
-    baseAmp = mix(baseAmp, sm1.x * 0.85, sm1.w * 0.55);
-    atten = mix(atten, sm1.y, sm1.w * 0.55);
+    float elevMix = (abs(model - 3.0) < 0.5 || abs(model - 13.0) < 0.5) ? (sm1.w * 0.15) : (sm1.w * 0.55);
+    baseAmp = mix(baseAmp, sm1.x * 0.85, elevMix);
+    atten = mix(atten, sm1.y, elevMix);
   }
 
   // Smooth grad(lnZ) in 1/mm at 1.25-texel step (safe for FP16)
@@ -898,7 +894,7 @@ void main(){
         ifLoss_dB = clamp(-20.0 * log(max(1.0 - R_loc * R_loc, 1e-4)) / log(10.0) * dProf * 1.6, 0.0, 28.0);
         // Refractive lateral-edge acoustic dropout shadows on vessel and rounded nerve/root walls at grazing incidence
         if ((abs(md - 4.0) < 0.5 || abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5) && cosI < 0.36){
-          float eScale = (abs(md - 4.0) < 0.5) ? 5.2 : 1.8;
+          float eScale = (abs(md - 4.0) < 0.5) ? 2.2 : 0.75;
           ifLoss_dB = min(28.0, ifLoss_dB + eScale * (1.0 - cosI / 0.36) * min(gMag * 2.5, 1.0));
         }
       }
@@ -909,7 +905,7 @@ void main(){
       vec2 lamN = normalize(pf2.yz + vec2(1e-5));
       float cohW = pf2.w;
       float cosL = abs(dot(lamN, b2));
-      float angL = mix(0.03, 1.0, pow(cosL, 3.6));
+      float angL = (abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5) ? mix(0.22, 1.0, pow(cosL, 2.2)) : mix(0.03, 1.0, pow(cosL, 3.6));
       float modN = 0.62 + 0.38 * vnoise3s(pmm * 1.55 + 4.3);
       float lamProj = lamAmp * angL * modN * uIfGain;
       sc_spec += lamProj * (0.22 + 0.62 * cohW) * pow(cosL, 1.0);

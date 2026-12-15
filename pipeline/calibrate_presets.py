@@ -18,8 +18,12 @@ MODELS = os.path.join(ROOT, 'public', 'models')
 
 
 def load_pod_meshes(pod):
-    manifest = json.load(open(os.path.join(MODELS, f'{pod}_v1_manifest.json')))
-    scene = trimesh.load(os.path.join(CACHE, f'{pod}_v1_raw.glb'))
+    if pod == 'hip':
+        manifest = json.load(open(os.path.join(MODELS, 'hip_v2_manifest.json')))
+        scene = trimesh.load(os.path.join(CACHE, 'hip_v2_raw.glb'))
+    else:
+        manifest = json.load(open(os.path.join(MODELS, f'{pod}_v1_manifest.json')))
+        scene = trimesh.load(os.path.join(CACHE, f'{pod}_v1_raw.glb'))
     meshes = {}
     # trimesh loads glTF nodes/geometries keyed by node/mesh name
     for name, g in scene.geometry.items():
@@ -54,17 +58,22 @@ def b2t(origin, xyz):
     return np.array([p[0], p[2], -p[1]], dtype=np.float64)
 
 
-def ray_skin_anchor(skin_mesh, target_pt, beam_dir, out_bias=0.0):
+def ray_skin_anchor(skin_mesh, target_pt, beam_dir, out_bias=0.0, ray_len=0.075):
     """Find outer skin contact point by casting ray from outside toward target_pt along beam_dir."""
     beam = np.asarray(beam_dir, dtype=np.float64)
     beam /= np.linalg.norm(beam)
-    ray_orig = np.asarray(target_pt, dtype=np.float64) - beam * 0.25
+    ray_orig = np.asarray(target_pt, dtype=np.float64) - beam * ray_len
     locs, _, _ = skin_mesh.ray.intersects_location(
         ray_origins=ray_orig[None, :],
         ray_directions=beam[None, :],
     )
     if len(locs) == 0:
-        # Fallback: try closest point on skin
+        ray_orig = np.asarray(target_pt, dtype=np.float64) - beam * 0.25
+        locs, _, _ = skin_mesh.ray.intersects_location(
+            ray_origins=ray_orig[None, :],
+            ray_directions=beam[None, :],
+        )
+    if len(locs) == 0:
         closest, _, _ = trimesh.proximity.closest_point(skin_mesh, [target_pt - beam * 0.04])
         return closest[0] - beam * out_bias
     # Pick outermost hit (smallest projection along beam from ray_orig)
@@ -137,23 +146,105 @@ def calibrate_pod(pod):
     orig = manifest['origin_blender']
 
     specs = []
-    if pod == 'thorax_abd':
+    if pod == 'head_face':
+        # 1. GON: Posterior suboccipital oblique over C2 Bifid Spinous / Obliquus capitis inferior / Semispinalis capitis
+        gon_c = np.array([-0.002, -0.036, -0.036])
+        gon_beam = np.array([-0.08, -0.10, 0.99])
+        gon_lat = np.array([0.99, 0.0, 0.08])
+
+        # 2. SON: Superior orbital rim transverse/oblique capturing Supraorbital & Supratrochlear n./a.
+        son_c = pt_center(meshes, 'supraorbital_n')
+        son_beam = np.array([0.22, -0.18, -0.96])
+        son_lat = np.array([0.97, 0.0, 0.22])
+
+        # 3. ION: Anterior maxillary infraorbital foramen
+        ion_c = pt_center(meshes, 'infraorbital_n')
+        ion_beam = np.array([0.35, -0.10, -0.93])
+        ion_lat = np.array([0.93, 0.0, 0.35])
+
+        # 4. MN: Anterior/lateral mandibular body at mental foramen
+        mn_c = pt_center(meshes, 'mental_n')
+        mn_beam = np.array([0.42, -0.05, -0.91])
+        mn_lat = np.array([0.91, 0.0, 0.42])
+
+        # 5. MAX_PPF: Suprazygomatic maxillary nerve (V2) & maxillary artery in pterygopalatine fossa
+        max_c = np.array([-0.010, 0.005, 0.042])
+        max_beam = np.array([0.85, -0.30, 0.43])
+        max_lat = np.array([-0.43, 0.0, 0.85])
+
+        # 6. TMJ_ATN: Preauricular TMJ condyle/disc + Auriculotemporal n. + Superficial temporal a.
+        tmj_c = np.array([-0.034, 0.008, 0.007])
+        tmj_beam = np.array([0.96, 0.04, -0.22])
+        tmj_lat = np.array([0.0, -0.25, 0.96])
+
+        # 7. PAROTID: Preauricular / cheek Parotid gland, SMAS, Retromandibular vein & Facial nerve
+        par_c = pt_center(meshes, 'parotid_gland')
+        par_beam = np.array([0.95, 0.0, -0.31])
+        par_lat = np.array([0.31, 0.0, 0.95])
+
+        # 8. SUBMAND: Submandibular triangle capturing Submandibular gland, Facial a./v., Digastric & Mylohyoid
+        sub_c = pt_center(meshes, 'submand_gland')
+        sub_beam = np.array([0.36, 0.88, -0.31])
+        sub_lat = np.array([0.90, -0.30, 0.32])
+
+        specs = [
+            ('gon',     'linear', 0.044, 0.050, gon_c, gon_lat, gon_beam, ['greater_occipital_n', 'obliquus_inf_cap', 'semispinalis_cap', 'c2_axis']),
+            ('son',     'hockey', 0.032, 0.025, son_c, son_lat, son_beam, ['supraorbital_n', 'supraorbital_a', 'frontalis', 'frontal_bone']),
+            ('ion',     'hockey', 0.032, 0.028, ion_c, ion_lat, ion_beam, ['infraorbital_n', 'infraorbital_a', 'levator_labii_sup', 'maxilla']),
+            ('mn',      'hockey', 0.032, 0.025, mn_c,  mn_lat,  mn_beam,  ['mental_n', 'mandible']),
+            ('max_ppf', 'convex', 0.064, 0.068, max_c, max_lat, max_beam, ['maxillary_n', 'maxillary_a', 'lat_pterygoid_sup', 'temporalis', 'maxilla']),
+            ('tmj_atn', 'linear', 0.044, 0.036, tmj_c, tmj_lat, tmj_beam, ['tmj_capsule', 'tmj_disc', 'auriculotemporal_n', 'sup_temp_a', 'mandible', 'temporal_bone']),
+            ('parotid', 'linear', 0.044, 0.038, par_c, par_lat, par_beam, ['parotid_gland', 'facial_n', 'retromandibular_v', 'smas_fascia', 'masseter_sup']),
+            ('submand', 'linear', 0.044, 0.040, sub_c, sub_lat, sub_beam, ['submand_gland', 'facial_a', 'facial_v', 'mylohyoid', 'digastric_ant', 'mandible']),
+        ]
+
+    elif pod == 'neck_bp':
+        isb_c = pt_center(meshes, 'bp_c6')
+        stb_c = np.array([0.032, 0.028, -0.002])
+        scb_c = np.array([0.024, 0.012, -0.002])
+        ccb_c = np.array([-0.022, -0.012, -0.012])
+        axb_c = np.array([-0.088, -0.115, -0.018])
+        scp_c = pt_center(meshes, 'scp_n')
+        ssb_c = np.array([-0.024, -0.016, -0.042])
+        specs = [
+            ('isb', 'linear', 0.044, 0.042, isb_c, np.array([-0.84, 0.14, -0.52]), np.array([0.62, -0.15, -0.77]), ['bp_c5', 'bp_c6', 'bp_c7', 'scalenus_ant', 'scalenus_med', 'phrenic_n', 'scm', 'cca', 'ijv']),
+            ('stb', 'linear', 0.052, 0.044, stb_c, np.array([0.72, 0.05, 0.69]),  np.array([0.68, -0.14, -0.72]), ['bp_sup_trunk', 'bp_mid_trunk', 'suprascap_n', 'scalenus_ant', 'scalenus_med', 'omohyoid']),
+            ('scb', 'linear', 0.050, 0.048, scb_c, np.array([0.52, -0.28, 0.80]), np.array([0.08, -0.92, -0.38]), ['subclavian_a', 'rib1', 'parietal_pleura', 'bp_sup_trunk', 'bp_mid_trunk', 'bp_inf_trunk']),
+            ('ccb', 'linear', 0.052, 0.064, ccb_c, np.array([0.96, 0.12, 0.25]),  np.array([-0.04, -0.16, -0.986]),['bp_lat_cord', 'bp_post_cord', 'bp_med_cord', 'axillary_a', 'axillary_v', 'subclavius', 'clavipect_fascia', 'rib2']),
+            ('axb', 'linear', 0.050, 0.060, axb_c, np.array([0.98, 0.0, 0.20]),  np.array([0.20, 0.0, -0.98]),   ['brachial_a', 'brachial_v', 'median_n', 'ulnar_n', 'radial_n', 'mcn', 'coracobrach', 'biceps_sh', 'humerus']),
+            ('scp', 'hockey', 0.032, 0.032, scp_c, np.array([0.55, 0.05, 0.83]),  np.array([0.82, -0.06, -0.57]), ['scp_n', 'scm', 'prevert_fascia', 'levator_scap']),
+            ('ssb', 'linear', 0.048, 0.068, ssb_c, np.array([0.98, 0.05, 0.20]),  np.array([0.02, -0.98, 0.19]),  ['suprascap_n', 'suprascap_a', 'stsl', 'supraspinatus', 'scapula']),
+        ]
+
+    elif pod == 'hip':
+        fn_c = pt_center(meshes, 'fn', (-0.030, -0.010))
+        fa_c = pt_center(meshes, 'fa', (-0.030, -0.010))
+        fem_tgt = 0.6 * fn_c + 0.4 * fa_c
+        ificb_tgt = np.array([fn_c[0] - 0.008, -0.008, fn_c[2]])
+        peng_tgt = np.array([0.000, 0.015, 0.044])
+        sficb_tgt = np.array([-0.024, 0.056, 0.044])
+        specs = [
+            ('peng',  'convex', 0.072, 0.065, peng_tgt,  np.array([0.98, 0.0, -0.18]),  np.array([0.0, -0.08, -1.0]), ['hip_bone', 'psoas_tendon', 'psoas', 'iliacus', 'fa', 'fv', 'fn']),
+            ('ificb', 'linear', 0.044, 0.045, ificb_tgt, np.array([1.0, 0.0, 0.0]),    np.array([0.0, 0.0, -1.0]),   ['fn', 'fa', 'iliacus', 'sartorius', 'fascia_iliaca', 'fascia_lata']),
+            ('sficb', 'linear', 0.044, 0.055, sficb_tgt, np.array([0.18, 0.98, 0.0]),   np.array([-0.25, 0.0, -0.97]),['sartorius', 'int_oblique', 'iliacus', 'fascia_iliaca', 'fascia_lata', 'dcia']),
+            ('fem',   'linear', 0.044, 0.042, fem_tgt,   np.array([1.0, 0.0, 0.0]),    np.array([0.0, 0.0, -1.0]),   ['fn', 'fa', 'fv', 'fascia_iliaca', 'fascia_lata', 'iliacus', 'psoas']),
+        ]
+
+    elif pod == 'thorax_abd':
         # PECS I & II: lateral pectoralis minor / 3rd-4th rib anterior axillary fold
         pec_min_c = pt_center(meshes, 'pec_minor', (0.11, 0.19))
         pecs_tgt = np.array([pec_min_c[0] - 0.016, pec_min_c[1] - 0.006, pec_min_c[2]])
         pecs_beam = np.array([0.36, -0.16, -0.92])
         pecs_lat = np.array([0.84, 0.42, 0.34])
 
-        # SAP: mid-axillary chest wall over 5th rib capturing LD over Serratus Anterior
-        rib5_v = np.asarray(meshes['rib5'].vertices)
-        lat_r5 = rib5_v[rib5_v[:, 0] < np.quantile(rib5_v[:, 0], 0.18)].mean(0)
-        sap_tgt = np.array([lat_r5[0], lat_r5[1] + 0.015, -0.042])
-        sap_beam = np.array([0.89, -0.05, 0.45])
-        sap_lat = np.array([0.04, 0.99, 0.08])
+        # SAP: mid-axillary chest wall over 5th-6th rib capturing LD over Serratus Anterior + long thoracic & thoracodorsal nerves
+        sap_tgt = np.array([-0.062, 0.140, -0.055])
+        sap_beam = np.array([0.84, 0.0, 0.54])
+        sap_lat = np.array([-0.35, 0.68, 0.64])
 
-        # ESP: posterior parasagittal ~3.5 cm lateral to T5 midline right over T5 TP tip + rib5 + pleura
+        # ESP: posterior parasagittal ~3.1 cm lateral to T5 midline right over T5 TP tip + rib5 + pleura + dorsal rami
         t5_c = pt_center(meshes, 't5')
-        esp_tgt = np.array([t5_c[0] - 0.035, t5_c[1] + 0.010, t5_c[2]])
+        esp_tgt = np.array([t5_c[0] - 0.031, t5_c[1] + 0.010, t5_c[2]])
         esp_beam = np.array([0.04, 0.0, 0.999])
         esp_lat = np.array([0.0, 1.0, 0.0])
 
@@ -165,7 +256,7 @@ def calibrate_pod(pod):
 
         # RSB: paramedian right Rectus Abdominis just above umbilicus with Linea Alba medial edge
         ra_c = pt_center(meshes, 'rectus_abd', (-0.07, 0.01))
-        rsb_tgt = np.array([ra_c[0] + 0.014, -0.035, ra_c[2]])
+        rsb_tgt = np.array([ra_c[0] + 0.024, -0.035, ra_c[2]])
         rsb_beam = np.array([0.08, 0.0, -0.997])
         rsb_lat = np.array([0.997, 0.0, 0.08])
 
@@ -177,11 +268,11 @@ def calibrate_pod(pod):
         qlb_lat = np.array([-0.54, 0.0, 0.84])
 
         specs = [
-            ('pecs', 'linear', 0.054, 0.062, pecs_tgt, pecs_lat, pecs_beam, ['pec_maj_stern', 'pec_minor', 'serratus_ant', 'clavipect_fascia', 'rib4', 'parietal_pleura']),
-            ('sap',  'linear', 0.052, 0.056, sap_tgt,  sap_lat,  sap_beam,  ['lat_dorsi', 'serratus_ant', 'rib5', 'parietal_pleura']),
-            ('esp',  'linear', 0.054, 0.064, esp_tgt,  esp_lat,  esp_beam,  ['rhomboid_maj', 'longissimus_t', 't5', 'rib5', 'parietal_pleura']),
-            ('tap',  'linear', 0.052, 0.055, tap_tgt,  tap_lat,  tap_beam,  ['ext_obl', 'int_obl', 'trans_abd', 'peritoneum']),
-            ('rsb',  'linear', 0.050, 0.050, rsb_tgt,  rsb_lat,  rsb_beam,  ['linea_alba', 'rectus_abd', 'ant_rectus_sheath', 'post_rectus_sheath', 'peritoneum']),
+            ('pecs', 'linear', 0.054, 0.062, pecs_tgt, pecs_lat, pecs_beam, ['pec_maj_stern', 'pec_minor', 'serratus_ant', 'clavipect_fascia', 'lat_pectoral_n', 'pectoral_branch_a', 'rib4', 'parietal_pleura']),
+            ('sap',  'linear', 0.056, 0.056, sap_tgt,  sap_lat,  sap_beam,  ['lat_dorsi', 'serratus_ant', 'long_thoracic_n', 'thoracodorsal_n', 'rib6', 'parietal_pleura']),
+            ('esp',  'linear', 0.054, 0.064, esp_tgt,  esp_lat,  esp_beam,  ['rhomboid_maj', 'longissimus_t', 'thoracic_dorsal_rami', 't5', 'rib5', 'parietal_pleura']),
+            ('tap',  'linear', 0.052, 0.055, tap_tgt,  tap_lat,  tap_beam,  ['ext_obl', 'int_obl', 'trans_abd', 'intercostal_n', 'peritoneum']),
+            ('rsb',  'linear', 0.050, 0.050, rsb_tgt,  rsb_lat,  rsb_beam,  ['linea_alba', 'rectus_abd', 'ant_rectus_sheath', 'post_rectus_sheath', 'ant_cut_intercostal_n', 'peritoneum']),
             ('qlb',  'convex', 0.072, 0.110, qlb_tgt,  qlb_lat,  qlb_beam,  ['quad_lumb', 'psoas_major', 'iliocostalis_l', 'l3', 'tlf_ant']),
         ]
 
@@ -212,7 +303,7 @@ def calibrate_pod(pod):
         specs = [
             ('l_neur', 'convex', 0.072, 0.105, neur_tgt, neur_lat, neur_beam, ['multifidus_r', 'lig_flavum', 'spinal_dura', 'thecal_sac', 'l4']),
             ('l_mbb',  'convex', 0.068, 0.095, mbb_tgt,  mbb_lat,  mbb_beam,  ['multifidus_r', 'l5', 'l4_medial_branch']),
-            ('sij',    'convex', 0.064, 0.088, ps_c,     sij_lat,  sij_beam,  ['glut_max_r', 'ilium_r', 'sacrum', 'post_si_lig']),
+            ('sij',    'convex', 0.064, 0.088, ps_c,     sij_lat,  sij_beam,  ['glut_max_r', 'ilium_r', 'sacrum', 'post_si_lig', 's1_s3_lat_branches']),
             ('caudal', 'linear', 0.048, 0.055, sc_c,     caud_lat, caud_beam, ['sacrum', 'sacrococcygeal_lig', 'cauda_equina']),
         ]
 
@@ -245,7 +336,7 @@ def calibrate_pod(pod):
         dpn_lat = np.array([0.998, 0.0, 0.06])
 
         specs = [
-            ('acb',       'linear', 0.048, 0.060, fa_c,      acb_lat,   acb_beam,   ['sartorius', 'vasoadductor_mem', 'vastus_med', 'femoral_a', 'saphenous_n']),
+            ('acb',       'linear', 0.048, 0.060, fa_c,      acb_lat,   acb_beam,   ['sartorius', 'vasoadductor_mem', 'vastus_med', 'femoral_a', 'saphenous_n', 'nvm']),
             ('pop',       'linear', 0.050, 0.058, pop_tgt,   pop_lat,   pop_beam,   ['biceps_fem_long', 'semimembranosus', 'tibial_n', 'common_fibular_n', 'vl_paraneural', 'popliteal_a']),
             ('ipack',     'convex', 0.060, 0.062, ipack_tgt, ipack_lat, ipack_beam, ['femur', 'knee_capsule', 'popliteal_a', 'tibial_n']),
             ('ankle_ptn', 'hockey', 0.034, 0.036, ptn_c,     ptn_lat,   ptn_beam,   ['flexor_ret', 'post_tibial_a', 'tibial_n', 'tibia']),
@@ -271,6 +362,10 @@ def calibrate_pod(pod):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--pod', required=True, choices=['thorax_abd', 'spine_pain', 'lower_limb'])
+    ap.add_argument('--pod', required=False, choices=['head_face', 'neck_bp', 'hip', 'thorax_abd', 'spine_pain', 'lower_limb'])
+    ap.add_argument('--all', action='store_true')
     args = ap.parse_args()
-    calibrate_pod(args.pod)
+    pods = ['head_face', 'neck_bp', 'hip', 'thorax_abd', 'spine_pain', 'lower_limb'] if args.all else [args.pod]
+    for p in pods:
+        if p:
+            calibrate_pod(p)

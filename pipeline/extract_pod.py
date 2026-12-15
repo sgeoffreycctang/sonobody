@@ -33,7 +33,7 @@ PIN_NAMES = cat_mod.PIN_NAMES
 ATTACH_PREFIX = cat_mod.ATTACH_PREFIX
 BLEND_PATH = cat_mod.BLEND_PATH
 MIN_R = getattr(cat_mod, 'MIN_R', {})
-DEFAULT_MIN_R = getattr(cat_mod, 'DEFAULT_MIN_R', {'nerve': 0.0010, 'artery': 0.0011, 'vein': 0.0012})
+DEFAULT_MIN_R = getattr(cat_mod, 'DEFAULT_MIN_R', {'nerve': 0.0014, 'artery': 0.0012, 'vein': 0.0012})
 KEEP_X_PINS = set(getattr(cat_mod, 'KEEP_X_PINS', ()))
 SKIN_SUB = getattr(cat_mod, 'SKIN_SUB', 1)
 
@@ -62,6 +62,8 @@ def bake(obj, min_r=None):
         c.use_fill_caps = True
         c.resolution_u = max(c.resolution_u, 18)
         c.bevel_resolution = max(c.bevel_resolution, 5)
+        if min_r and c.bevel_depth <= 0:
+            c.bevel_depth = min_r
         if min_r and c.bevel_depth > 0:
             rmin = min_r / c.bevel_depth
             for sp in c.splines:

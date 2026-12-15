@@ -25,6 +25,12 @@ from process_neck_bp import clean_manifold_components, simplify_cap_watertight  
 from process_pod import crop_roi  # noqa: E402
 
 POD_GROWERS = {
+    'head_face': {
+        'masseter_sup': 3.5, 'masseter_deep': 3.2, 'temporalis': 3.5,
+        'lat_pterygoid_inf': 3.0, 'med_pterygoid': 3.2, 'scm': 3.5,
+        'trapezius_desc': 3.5, 'splenius_cap': 3.5, 'semispinalis_cap': 3.5,
+        'obliquus_inf_cap': 3.2,
+    },
     'thorax_abd': {
         'pec_maj_stern': 4.8, 'pec_maj_clav': 4.8, 'pec_minor': 4.2, 'serratus_ant': 4.5,
         'lat_dorsi': 4.5, 'trapezius_desc': 4.8, 'trapezius_trans': 4.2,

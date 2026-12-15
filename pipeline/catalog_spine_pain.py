@@ -78,7 +78,22 @@ S = [
 
     # Active-side neural/vascular structures (mirrored cleanly with Left laterality)
     ('Sciatic nerve.r', 'sciatic_n', 'Sciatic nerve', 'nerve', 0),
+    ('Spinal ganglion.r', 'spinal_drg_r', 'Dorsal root ganglia (R)', 'nerve', 0),
+    ('Spinal ganglion.l', 'spinal_drg_l', 'Dorsal root ganglia (L)', 'nerve', 0),
+    ('Sympathetic trunk.r', 'symp_trunk', 'Lumbar sympathetic trunk', 'nerve', 0),
+    ('Ganglia of sympathetic trunk.r', 'symp_ganglia', 'Lumbar sympathetic ganglia', 'nerve', 0),
+    ('Femoral nerve.r', 'femoral_n', 'Femoral nerve', 'nerve', 0),
+    ('Obturator nerve.r', 'obturator_n', 'Obturator nerve', 'nerve', 0),
+    ('Lateral femoral cutaneous nerve.r', 'lfcn', 'Lateral femoral cutaneous nerve', 'nerve', 0),
+    ('Genitofemoral nerve.r', 'genitofemoral_n', 'Genitofemoral nerve', 'nerve', 0),
+    ('Iliohypogastric nerve.r', 'iliohypogastric_n', 'Iliohypogastric nerve', 'nerve', 0),
+    ('Ilio-inguinal nerve.r', 'ilioinguinal_n', 'Ilioinguinal nerve', 'nerve', 0),
+    ('Pudendal nerve.r', 'pudendal_n', 'Pudendal nerve', 'nerve', 0),
+    ('Posterior femoral cutaneous nerve.r', 'post_fem_cut_n', 'Posterior femoral cutaneous nerve', 'nerve', 0),
+    ('Nerve to piriformis muscle.r', 'n_piriformis', 'Nerve to piriformis', 'nerve', 0),
+    ('Nerve to quadratus femoris muscle.r', 'nqf', 'Nerve to quadratus femoris', 'nerve', 0),
     ('Superior gluteal artery.r', 'sup_gluteal_a', 'Superior gluteal artery', 'artery', 0),
+    ('Inferior gluteal artery.r', 'inf_gluteal_a', 'Inferior gluteal artery', 'artery', 0),
     ('Superior gluteal nerve.r', 'sup_gluteal_n', 'Superior gluteal nerve', 'nerve', 0),
     ('Median sacral artery', 'median_sacral_a', 'Median sacral artery', 'artery', 0),
 ]
@@ -117,14 +132,21 @@ TENDON_CAP = {
     'psoas_l': (0.014, 0.014),
 }
 
-DEFAULT_MIN_R = {'nerve': 0.0012, 'artery': 0.0014, 'vein': 0.0014}
+DEFAULT_MIN_R = {'nerve': 0.0014, 'artery': 0.0014, 'vein': 0.0014}
 MIN_R = {
     'cauda_equina': 0.0013,
     'ant_root_r': 0.0014, 'post_root_r': 0.0014,
     'ant_root_l': 0.0014, 'post_root_l': 0.0014,
+    'spinal_drg_r': 0.0020, 'spinal_drg_l': 0.0020,
+    'symp_trunk': 0.0014, 'symp_ganglia': 0.0016,
+    'femoral_n': 0.0028, 'obturator_n': 0.0018, 'lfcn': 0.0015,
+    'genitofemoral_n': 0.0014, 'iliohypogastric_n': 0.0014, 'ilioinguinal_n': 0.0014,
+    'pudendal_n': 0.0015, 'post_fem_cut_n': 0.0015,
+    'n_piriformis': 0.0014, 'nqf': 0.0014,
     'sciatic_n': 0.0038,
     'sup_gluteal_n': 0.0016,
     'sup_gluteal_a': 0.0017,
+    'inf_gluteal_a': 0.0016,
     'median_sacral_a': 0.0015,
 }
 
@@ -151,8 +173,17 @@ MAX_TRIS_OVERRIDE = {
     'thecal_sac': 2400,
     'spinal_dura': 2400,
     'cauda_equina': 2200,
+    'l2_medial_branch': 1400,
+    'l3_medial_branch': 1400,
     'l4_medial_branch': 1400,
     'l5_dorsal_ramus': 1400,
+    's1_s3_lat_branches': 1600,
+    'spinal_drg_r': 1400, 'spinal_drg_l': 1400,
+    'symp_trunk': 1400, 'symp_ganglia': 1200,
+    'femoral_n': 1500, 'obturator_n': 1400, 'lfcn': 1300,
+    'genitofemoral_n': 1200, 'iliohypogastric_n': 1300, 'ilioinguinal_n': 1200,
+    'pudendal_n': 1300, 'post_fem_cut_n': 1300,
+    'n_piriformis': 1100, 'nqf': 1200, 'inf_gluteal_a': 1200,
     'multifidus_r': 2400, 'multifidus_l': 2400,
     'iliocostalis_r': 2200, 'iliocostalis_l': 2200,
     'longissimus_r': 2200, 'longissimus_l': 2200,

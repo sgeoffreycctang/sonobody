@@ -1,7 +1,21 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v3.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v3.0.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v3.1.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v3.1.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v3.1.0](https://github.com/sgeoffreycctang/sonobody/releases/tag/v3.1.0) — 2026-12-15 *(Missing Anatomy & Small-Nerve Rebuild + Head & Craniofacial Pod)*
+
+### Highlights
+- **New `head_face` Regional Pod (`head_face_v1.glb`, `827.8 KB`, `78` watertight structures) + 8 Craniofacial Presets (34 Total Presets across 6 Pods):**
+  - Added full Z-Anatomy craniofacial nerves, glands, vessels, muscles, TMJ articular disc & capsule (`tmj_capsule` authored as a thickened `0.70 mm` watertight outer dome), and cranial/maxillofacial bone surfaces.
+  - Added 8 clinically calibrated craniofacial ultrasound protocols: **Greater Occipital Nerve (`gon`)**, **Supraorbital Nerve (`son`)**, **Infraorbital Nerve (`ion`)**, **Mental Nerve (`mn`)**, **Maxillary Nerve / Pterygopalatine Fossa (`max_ppf`)**, **TMJ & Auriculotemporal Nerve (`tmj_atn`)**, **Parotid Gland & Facial Nerve (`parotid`)**, and **Submandibular Gland & Lingual/Hypoglossal Nerves (`submand`)**, with superficial facial probe `press` calibrated (`2–4 mm`).
+- **Missing Anatomical Structures & Small-Nerve Recovery across All 5 Existing Pods:**
+  - Rebuilt **`hip_v2.glb`** (`3.35 MB`, `154` structures) with anatomically separated **Femoral nerve (`fn`)** `13.5 mm` lateral to **Femoral artery (`fa`)**, thickened **`fascia_iliaca`** (`0.64 mm`), and **`fascia_lata`** (`0.98 mm`).
+  - Expanded small-nerve extraction, authoring, and preset framing across `neck_bp_v1.glb` (`180` structures), `thorax_abd_v1.glb` (`120` structures), `spine_pain_v1.glb` (`91` structures), and `lower_limb_v1.glb` (`94` structures) — recovering `suprascap_n` (`ssb`), `radial_n` (`axb`), `saphenous_n` in adductor canal (`acb`), thoracic pectoral/long-thoracic/intercostal/dorsal-rami nerves, lumbar/sacral articular branches, and genicular nerves.
+- **Small-Nerve B-Mode Visibility, Ranking & Whole-Body Integration:**
+  - Upgraded small-nerve B-mode contrast, `RANK.articular_nerve` priority, short-label map (`SHORT`), bilateral **Right / Left Side** mirroring, **Body Scan** Webcam/CV & synthetic craniofacial calibration (Nasion/Glabella + Mastoid/Tragus ToF anchors), **Phone Probe Companion (`294.9 KB`)**, `ServiceWorker` PWA cache (`sonobody-v3.1.0`), and compact **6-Pod Whole-Body Standalone `sonobody.html` (`14.53 MB`)**.
 
 ---
 

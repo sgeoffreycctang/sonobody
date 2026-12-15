@@ -178,6 +178,71 @@ def main():
             )
             add('vl_paraneural', "Vloka's paraneural sheath", 'fascia', Vv, Fv)
 
+    # 4. Separate Saphenous nerve cleanly ~2 mm anterolateral to Femoral artery in adductor canal (z = 0.54..0.78)
+    if 'saphenous_n__V' in raw.files and 'femoral_a__V' in raw.files:
+        Vsn, Fsn = crop_roi(raw['saphenous_n__V'], raw['saphenous_n__F'], True, bounds_mod=cat)
+        Vfa, _ = crop_roi(raw['femoral_a__V'], raw['femoral_a__F'], True, bounds_mod=cat)
+        if Vsn is not None and len(Fsn) >= 4 and Vfa is not None and len(Vfa):
+            Vsn2 = Vsn.copy()
+            zs_sn = Vsn2[:, 2]
+            z_bins = np.linspace(0.51, 0.81, 31)
+            deltas = np.zeros((len(z_bins), 2), dtype=np.float64)
+            for i, zb in enumerate(z_bins):
+                sn_z = Vsn2[np.abs(zs_sn - zb) < 0.015]
+                fa_z = Vfa[np.abs(Vfa[:, 2] - zb) < 0.016]
+                if len(sn_z) >= 3 and len(fa_z) >= 3:
+                    # Smooth ramp w in [0.53..0.57] -> 1 -> [0.75..0.79] -> 0
+                    w_lo = np.clip((zb - 0.53) / 0.04, 0.0, 1.0)
+                    w_hi = np.clip((0.79 - zb) / 0.04, 0.0, 1.0)
+                    w = 0.5 * (1.0 - np.cos(np.pi * min(w_lo, w_hi))) if min(w_lo, w_hi) < 1.0 else 1.0
+                    # Target: 6.0 mm lateral (-X) and 6.2 mm anterior (-Y) from FA center (~2.0 mm wall clearance)
+                    target_xy = fa_z[:, :2].mean(0) + np.array([-0.0060, -0.0062])
+                    cur_xy = sn_z[:, :2].mean(0)
+                    deltas[i] = w * (target_xy - cur_xy)
+            deltas[:, 0] = gaussian_filter(deltas[:, 0], sigma=1.1)
+            deltas[:, 1] = gaussian_filter(deltas[:, 1], sigma=1.1)
+            for vi in range(len(Vsn2)):
+                zv = Vsn2[vi, 2]
+                if 0.51 <= zv <= 0.81:
+                    Vsn2[vi, 0] += float(np.interp(zv, z_bins, deltas[:, 0]))
+                    Vsn2[vi, 1] += float(np.interp(zv, z_bins, deltas[:, 1]))
+            Vsn2, Fsn2 = simplify_cap_watertight(
+                Vsn2, Fsn, cat.MAX_TRIS_OVERRIDE.get('saphenous_n', 2200),
+                require_wt=True, cat='nerve', sid='saphenous_n',
+            )
+            add('saphenous_n', 'Saphenous nerve', 'nerve', Vsn2, Fsn2)
+
+    # 5. Articular genicular nerves (SMGN, SLGN, IMGN) running 3.0 mm companion to their genicular arteries
+    for g_sid, g_name, art_sid, z_off in (
+        ('smgn', 'Superior medial genicular nerve', 'sup_med_gen_a', 0.0032),
+        ('slgn', 'Superior lateral genicular nerve', 'sup_lat_gen_a', 0.0032),
+        ('imgn', 'Inferior medial genicular nerve', 'inf_med_gen_a', -0.0030),
+    ):
+        if f'{art_sid}__V' in raw.files:
+            Va, _ = crop_roi(raw[f'{art_sid}__V'], raw[f'{art_sid}__F'], True, bounds_mod=cat)
+            if Va is not None and len(Va) >= 12:
+                rel = Va - Va.mean(0)
+                _, vecs = np.linalg.eigh(np.cov(rel.T))
+                axis = vecs[:, -1]
+                proj = rel @ axis
+                qs = np.linspace(proj.min(), proj.max(), 13)
+                pts = []
+                for k in range(len(qs) - 1):
+                    m = (proj >= qs[k] - 1e-4) & (proj <= qs[k + 1] + 1e-4)
+                    if m.sum() >= 1:
+                        p = Va[m].mean(0) + np.array([0.0, 0.0, z_off])
+                        pts.append(p)
+                if len(pts) >= 4:
+                    pa = np.asarray(pts, dtype=np.float64)
+                    for col in range(3):
+                        pa[:, col] = gaussian_filter(pa[:, col], sigma=0.7)
+                    Vg, Fg = swept_tube([p for p in pa], [0.0014] * len(pa), n_seg=12)
+                    Vg, Fg = simplify_cap_watertight(
+                        Vg, Fg, cat.MAX_TRIS_OVERRIDE.get(g_sid, 1000),
+                        require_wt=True, cat='articular_nerve', sid=g_sid,
+                    )
+                    add(g_sid, g_name, 'articular_nerve', Vg, Fg)
+
     np.savez_compressed(os.path.join(CACHE, 'lower_limb_authored.npz'), **arrays)
     with open(os.path.join(CACHE, 'lower_limb_authored.json'), 'w') as fp:
         json.dump({'structures': meta_list}, fp, indent=1)

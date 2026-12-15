@@ -6,5 +6,5 @@ cd "$(dirname "$0")/.."
 [ -f pipeline/author.py ] && ~/.venv-sp/bin/python pipeline/author.py | tail -12
 [ "${SKIP_FILL:-0}" = "1" ] || ~/.venv-sp/bin/python pipeline/fill.py | tail -6
 ~/.venv-sp/bin/python pipeline/process.py | grep -E "AO|TOTAL|failed|Traceback|Error" || true
-npx gltfpack -i .cache/hip_v2_raw.glb -o public/models/hip_v2.glb -km -kn -cc -vp 14 -vn 10 -vtf -vc 8 2>&1 | grep -v notice || true
+~/.venv-sp/bin/python pipeline/pack_glb_with_fibres.py .cache/hip_v2_raw.glb public/models/hip_v2.glb
 ls -la public/models/

@@ -119,6 +119,11 @@ S = [
     ('Right subcostal vein', 'subcostal_v', 'Subcostal vein', 'vein', 0),
     ('Iliohypogastric nerve.r', 'iliohypogastric_n', 'Iliohypogastric nerve', 'nerve', 0),
     ('Ilio-inguinal nerve.r', 'ilioinguinal_n', 'Ilioinguinal nerve', 'nerve', 0),
+    ('Genitofemoral nerve.r', 'genitofemoral_n', 'Genitofemoral nerve', 'nerve', 0),
+    ('Sympathetic trunk.r', 'symp_trunk', 'Thoracic sympathetic trunk', 'nerve', 0),
+    ('Ganglia of sympathetic trunk.r', 'symp_ganglia', 'Sympathetic ganglia', 'nerve', 0),
+    ('Vagus nerve (X).r', 'vagus_n', 'Vagus nerve (X)', 'nerve', 0),
+    ('Posterior intercostal arteries.r', 'post_intercostal_a', 'Posterior intercostal arteries', 'artery', 0),
     ('Abdominal aorta', 'abd_aorta', 'Abdominal aorta', 'artery', 0),
     ('Inferior vena cava (abdominal part)', 'ivc', 'Inferior vena cava', 'vein', 0),
 ]
@@ -155,15 +160,20 @@ TENDON_CAP = {
     'psoas_major': (0.016, 0.016),
 }
 
-DEFAULT_MIN_R = {'nerve': 0.0012, 'artery': 0.0014, 'vein': 0.0015}
+DEFAULT_MIN_R = {'nerve': 0.0014, 'artery': 0.0013, 'vein': 0.0015}
 MIN_R = {
-    'long_thoracic_n': 0.0014,
-    'thoracodorsal_n': 0.0013,
-    'lat_pectoral_n': 0.0014,
-    'med_pectoral_n': 0.0014,
-    'intercostal_n': 0.0013,
-    'iliohypogastric_n': 0.0014,
-    'ilioinguinal_n': 0.0014,
+    'long_thoracic_n': 0.0015,
+    'thoracodorsal_n': 0.0015,
+    'lat_pectoral_n': 0.0015,
+    'med_pectoral_n': 0.0015,
+    'intercostal_n': 0.0015,
+    'iliohypogastric_n': 0.0015,
+    'ilioinguinal_n': 0.0015,
+    'genitofemoral_n': 0.0015,
+    'symp_trunk': 0.0014,
+    'symp_ganglia': 0.0015,
+    'vagus_n': 0.0015,
+    'post_intercostal_a': 0.0013,
     'pectoral_branch_a': 0.0015,
     'sup_epigastric_a': 0.0015,
     'inf_epigastric_a': 0.0016,
@@ -205,12 +215,15 @@ MAX_TRIS_OVERRIDE = {
     'sternum_manubrium': 1600, 'sternum_body': 2000, 'xiphoid': 800,
     'pectoral_branch_a': 1400, 'thoracoacromial_a': 1400,
     'lat_thoracic_a': 1500, 'lat_thoracic_v': 1500,
-    'thoracodorsal_a': 1500, 'thoracodorsal_v': 1500, 'thoracodorsal_n': 1400,
-    'long_thoracic_n': 1500, 'lat_pectoral_n': 1300, 'med_pectoral_n': 1300,
+    'thoracodorsal_a': 1500, 'thoracodorsal_v': 1500, 'thoracodorsal_n': 1600,
+    'long_thoracic_n': 1600, 'lat_pectoral_n': 1400, 'med_pectoral_n': 1400,
     'sup_epigastric_a': 1600, 'sup_epigastric_v': 1600,
     'inf_epigastric_a': 1600, 'inf_epigastric_v': 1600,
-    'intercostal_n': 2200, 'subcostal_a': 1400, 'subcostal_v': 1400,
-    'iliohypogastric_n': 1600, 'ilioinguinal_n': 1600,
+    'intercostal_n': 2200, 'post_intercostal_a': 2200, 'subcostal_a': 1400, 'subcostal_v': 1400,
+    'iliohypogastric_n': 1600, 'ilioinguinal_n': 1600, 'genitofemoral_n': 1200,
+    'symp_trunk': 1400, 'symp_ganglia': 1200, 'vagus_n': 1400,
+    'subcostal_n': 1200, 'thoracic_dorsal_rami': 2000,
+    'lat_cut_intercostal_n': 1600, 'ant_cut_intercostal_n': 1600,
 }
 
 

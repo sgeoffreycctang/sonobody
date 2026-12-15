@@ -36,6 +36,7 @@ def inline_css(m):
 models = ROOT / 'public' / 'models'
 pod_files = {
     'shell': ('body_shell_manifest.json', 'body_shell.glb'),
+    'head_face': ('head_face_v1_manifest.json', 'head_face_v1.glb'),
     'neck_bp': ('neck_bp_v1_manifest.json', 'neck_bp_v1.glb'),
     'thorax_abd': ('thorax_abd_v1_manifest.json', 'thorax_abd_v1.glb'),
     'spine_pain': ('spine_pain_v1_manifest.json', 'spine_pain_v1.glb'),
