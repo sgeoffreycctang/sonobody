@@ -1,13 +1,13 @@
 {
   "schemaVersion": "4.0.0",
-  "version": "4.0.0",
-  "manifestRevision": "7ac4bb7f048b",
-  "gitCommit": "9fd57d8a752c002238d5abf4dd3dbdec280ba03f",
+  "version": "5.0.0",
+  "manifestRevision": "dd21f29345bc",
+  "gitCommit": "c064b439655152f32c7c7d512a41deca9d5265a3",
   "gitDirty": true,
-  "generatedAt": "2026-12-15T15:24:40Z",
+  "generatedAt": "2026-12-16T05:38:24Z",
   "distBuilt": true,
-  "totalBytes": 65921418,
-  "precacheBytes": 20072503,
+  "totalBytes": 65921414,
+  "precacheBytes": 20072499,
   "files": [
     {
       "path": "public/sonobody_phone_probe.html",
@@ -23,8 +23,8 @@
       "category": "core",
       "precache": true,
       "optional": false,
-      "sha256": "5ba5acf8099b4cb3135b496efadcb1e3f47b1df9c525ab14f7024078041f18b2",
-      "size": 10937,
+      "sha256": "0f5d52fac0f898684692ba06d146a53eef3fc1de179f9a0d7b4b776d9c49e821",
+      "size": 10933,
       "url": "./index.html"
     },
     {

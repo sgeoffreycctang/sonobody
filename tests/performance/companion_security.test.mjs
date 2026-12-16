@@ -218,7 +218,7 @@ print('RELAY_OK')
 
 test('public/sw.js, public/asset_manifest.json, and public/sonobody_phone_probe.html uphold v4 integrity rules', () => {
   const swSrc = fs.readFileSync(path.join(ROOT, 'public', 'sw.js'), 'utf8');
-  assert.match(swSrc, /sonobody-cache-v4-/);
+  assert.match(swSrc, /sonobody-cache-v5-/);
   assert.match(swSrc, /LKG_NAME/);
   assert.match(swSrc, /SONOBODY_OFFLINE_STATUS/);
   assert.match(swSrc, /k\.startsWith\('sonobody-cache-'\)/);

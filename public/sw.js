@@ -1,8 +1,8 @@
-/* SonoBody v4.0 Scoped & Verified Service Worker */
-const CACHE_PREFIX = 'sonobody-cache-v4-';
-const LKG_NAME = 'sonobody-cache-v4-lkg';
-const OPTIONAL_CACHE_NAME = 'sonobody-cache-v4-optional';
-const FALLBACK_VERSION = '4.0.0';
+/* SonoBody v5.0 Scoped & Verified Service Worker */
+const CACHE_PREFIX = 'sonobody-cache-v5-';
+const LKG_NAME = 'sonobody-cache-v5-lkg';
+const OPTIONAL_CACHE_NAME = 'sonobody-cache-v5-optional';
+const FALLBACK_VERSION = '5.0.0';
 
 const FALLBACK_CORE_URLS = [
   './',
