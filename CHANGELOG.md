@@ -1,11 +1,11 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) track tagged GitHub releases when published; `v5.0.0` is prepared and verified locally pending push authorisation.
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.0.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
 
 ---
 
-## [v5.0.0] — 2026-12-15 *(Whole-Body Atlas Sources, License Compliance, Pre-Bake Curves, `v5` Acoustics & 4-Way Matrix Verification)*
+## [v5.0.0](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.0.0) — 2026-12-15 *(Whole-Body Atlas Sources, License Compliance, Pre-Bake Curves, `v5` Acoustics & 4-Way Matrix Verification)*
 
 > **Education-Only & Controller Disclosure:** SonoBody is a synthetic regional anaesthesia and pain-medicine educational simulator. Smartphones, WebXR 6-DoF devices, ArUco targets, and webcams serve solely as virtual slicing-plane controllers — **not** patient imaging or diagnostic guidance. Physical hardware device trials (`IMPLEMENTED — HARDWARE VALIDATION PENDING`) and blinded clinician validation (`IMPLEMENTED — CLINICAL VALIDATION PENDING`) remain outstanding.
 

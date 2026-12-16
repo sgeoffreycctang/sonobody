@@ -2,9 +2,10 @@
 
 **Whole-Body Regional & Pain Ultrasound Simulator with Multi-Stage WebGL2 Physics, Pre-Bake Atlas Curves, Biomechanical Deformation & Smartphone Controller Fusion**
 
-[![Version](https://img.shields.io/badge/version-v5.0.0-49b6ff?style=flat-square)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v5.0.0-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.0.0)
+[![Live Simulator](https://img.shields.io/badge/live_simulator-GitHub_Pages-ff8a3d?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/)
 [![Meshes](https://img.shields.io/badge/meshes-777_pod_+_3_shell_(0_defects)-3ef095?style=flat-square)](./docs/SOURCE_TO_RUNTIME_GEOMETRY.md)
-[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-15.90_MB_whole--body-3ef095?style=flat-square)](./docs/PERFORMANCE_REPORT.md)
+[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-15.90_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
 [![Clinical Status](https://img.shields.io/badge/clinical_review-pending-ffb347?style=flat-square)](./docs/CLINICAL_VALIDATION.md)
 [![Changelog](https://img.shields.io/badge/docs-CHANGELOG-8d99a6?style=flat-square)](./CHANGELOG.md)
 
@@ -12,10 +13,14 @@
 
 ---
 
-## Build Artifacts & Release Status (`v5.0.0` Ready Locally)
+## Launch Latest Release (`v5.0.0`)
 
-- **Hosted Endpoints (`v4.0.0` until `v5.0.0` is pushed by owner):** <https://sgeoffreycctang.github.io/sonobody/> · [Standalone `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html) · [Phone Probe Companion](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)
-- **Local Verified `v5.0.0` Outputs:** Production bundle (`dist/`), **Whole-Body Standalone HTML** (`dist/sonobody.html`, **`15.90 MB`** / `15,904,454 B`), **Smartphone Probe Companion** (`public/sonobody_phone_probe.html`, `316.4 KB` / `309.0 KiB`), **Pre-Bake Curve Field** (`public/models/neurovascular_curves_v5.json`, `306` structures / `696` splines), and **PWA Asset Manifest** (`29` files, rev `7ac4bb7f048b`).
+All hosted HTML links track the **latest tagged release** ([`v5.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.0.0)), while prior snapshots remain under [**GitHub Tags**](https://github.com/sgeoffreycctang/sonobody/tags):
+
+- **Live Streaming Web Simulator (PWA + Offline Cache):** <https://sgeoffreycctang.github.io/sonobody/>
+- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `15.90 MB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
+- **Smartphone Probe Companion (`sonobody_phone_probe.html`, `316.4 KB` — WebXR 6-DoF + Gyro + AR):** <https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html>
+- **Release Tag & History:** [`v5.0.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.0.0) · [`CHANGELOG.md`](./CHANGELOG.md) · **Pre-Bake Curve Field** (`neurovascular_curves_v5.json`, `306` structures / `696` splines) · **PWA Manifest** (`29` files, rev `7ac4bb7f048b`)
 
 ---
 
