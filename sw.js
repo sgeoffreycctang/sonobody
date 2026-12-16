@@ -23,6 +23,7 @@ const FALLBACK_CORE_URLS = [
   './models/hip_v2.glb',
   './models/lower_limb_v1_manifest.json',
   './models/lower_limb_v1.glb',
+  './models/neurovascular_curves_v5.json',
 ];
 
 let cachedSpecPromise = null;

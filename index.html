@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
   <title>SonoBody v4.0.0 — whole-body regional sonoanatomy simulator</title>
-  <script type="module" crossorigin src="./assets/index-DUvxqcNa.js"></script>
+  <script type="module" crossorigin src="./assets/index-DjEfjb0_.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-By1GNHL0.css">
 </head>
 <body>
@@ -153,6 +153,15 @@
           <select id="variantSel"></select>
         </div>
         <div id="modelProvenanceSummary" class="v4-note"></div>
+      </details>
+      <details class="group v4-grp" id="anatomyDisplayGrp">
+        <summary>Anatomy &amp; 3D Display</summary>
+        <div class="sl" style="grid-template-columns:120px 1fr 54px">
+          <span>Fine Branch Emphasis (3D Only)</span>
+          <input id="ui-branch-emphasis" type="range" min="0" max="1.5" step="0.05" value="0.35" />
+          <output id="branchEmphasisOut">+0.35mm</output>
+        </div>
+        <div class="v4-note">3D view only — physical B-mode radius stays true</div>
       </details>
       <div class="group needle-grp">
         <div class="grp-head">
