@@ -1,15 +1,18 @@
 import * as THREE from 'three';
 import PoseWorker from './poseWorker.ts?worker&inline';
+import type { WorkerFaceAux, WorkerHandAux } from './poseWorker';
 import { OneEuroFilter, type DetectedMarker } from './aruco';
 import type { BodyLaterality, BodyRegionId } from './regions';
 import {
   computeRawHeadOverlayPoints,
   estimateHeadYawFromLandmarks,
+  extractHeadPoseFromFaceMatrix,
   fitHeadEllipsoidFromObject,
   projectHeadFaceToEllipsoid,
   type FaceHeadPose,
   type HeadEllipsoid,
 } from './tracking/headProjection';
+import { BodyRegistrationManager } from './tracking/bodyRegistration';
 import {
   assessMarkerEdgeQuality,
   ImuArucoCarryOver,
@@ -193,6 +196,12 @@ export interface PoseWorkerResult {
   captureTimestampMs?: number;
   receiveTimestampMs?: number;
   tsSec: number;
+  face?: WorkerFaceAux | null;
+  hands?: WorkerHandAux[] | null;
+  avgInferMs?: number;
+  visionBudgetDegraded?: boolean;
+  faceReady?: boolean;
+  handReady?: boolean;
 }
 
 export class PoseWorkerClient {
@@ -206,6 +215,7 @@ export class PoseWorkerClient {
   private latest: PoseWorkerResult | null = null;
   private initPromise: Promise<void> | null = null;
   private submittedCaptureBySeq = new Map<number, number>();
+  private auxReady = { face: false, hand: false };
 
   async init(): Promise<void> {
     if (this.ready) return;
@@ -214,6 +224,8 @@ export class PoseWorkerClient {
     this.initPromise = (async () => {
       let useLocalFull = false;
       let useLocalLite = false;
+      let useLocalFace = false;
+      let useLocalHand = false;
       if (location.protocol.startsWith('http')) {
         try {
           const rFull = await fetch('./mediapipe/pose_landmarker_full.task', { method: 'HEAD', cache: 'no-store' });
@@ -225,9 +237,17 @@ export class PoseWorkerClient {
             useLocalLite = rLite.ok;
           } catch {}
         }
+        try {
+          const rFace = await fetch('./mediapipe/face_landmarker.task', { method: 'HEAD', cache: 'no-store' });
+          useLocalFace = rFace.ok;
+        } catch {}
+        try {
+          const rHand = await fetch('./mediapipe/hand_landmarker.task', { method: 'HEAD', cache: 'no-store' });
+          useLocalHand = rHand.ok;
+        } catch {}
       }
 
-      const wasmBase = (useLocalFull || useLocalLite)
+      const wasmBase = (useLocalFull || useLocalLite || useLocalFace || useLocalHand)
         ? new URL('./mediapipe', location.href).href.replace(/\/$/, '')
         : 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm';
 
@@ -237,6 +257,18 @@ export class PoseWorkerClient {
       modelUrls.push(
         'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
         'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
+      );
+
+      const faceModelUrls: string[] = [];
+      if (useLocalFace) faceModelUrls.push(new URL('./mediapipe/face_landmarker.task', location.href).href);
+      faceModelUrls.push(
+        'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
+      );
+
+      const handModelUrls: string[] = [];
+      if (useLocalHand) handModelUrls.push(new URL('./mediapipe/hand_landmarker.task', location.href).href);
+      handModelUrls.push(
+        'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
       );
 
       const ua = navigator.userAgent || '';
@@ -256,6 +288,7 @@ export class PoseWorkerClient {
             if (!d) return;
             if (d.type === 'ready') {
               this.ready = true;
+              this.auxReady = { face: !!d.faceReady, hand: !!d.handReady };
               resolve();
             } else if (d.type === 'error' && !this.ready) {
               reject(new Error(d.message || 'Pose worker init failed'));
@@ -280,6 +313,12 @@ export class PoseWorkerClient {
                   captureTimestampMs,
                   receiveTimestampMs: recvMs,
                   tsSec: captureTimestampMs / 1000,
+                  face: d.face ?? null,
+                  hands: d.hands ?? null,
+                  avgInferMs: d.avgInferMs,
+                  visionBudgetDegraded: !!d.visionBudgetDegraded,
+                  faceReady: d.faceReady ?? this.auxReady.face,
+                  handReady: d.handReady ?? this.auxReady.hand,
                 };
               }
               if (this.pendingAfterClear && this.worker) {
@@ -300,7 +339,7 @@ export class PoseWorkerClient {
             this.busy = false;
             if (!this.ready) reject(new Error(err.message || 'Pose worker runtime error'));
           };
-          w.postMessage({ type: 'init', wasmBase, modelUrls, preferCpu });
+          w.postMessage({ type: 'init', wasmBase, modelUrls, preferCpu, faceModelUrls, handModelUrls });
         });
       } catch (workerErr) {
         if (this.worker) {
@@ -998,6 +1037,16 @@ export class BodyHipMapper {
   private lastValidProbePx: { pt: PointXY; ts: number; handPts: PointXY[] } | null = null;
   private fProbe2D = new PointFilter2D(0.72, 0.020, 1.6);
 
+  private latestVisionAux: {
+    face?: WorkerFaceAux | null;
+    hands?: WorkerHandAux[] | null;
+    faceReady?: boolean;
+    handReady?: boolean;
+    visionBudgetDegraded?: boolean;
+    tsSec?: number;
+  } | null = null;
+  private headRegMgr = new BodyRegistrationManager();
+
   setPhoneImuHint(
     hint: {
       live: boolean;
@@ -1018,6 +1067,19 @@ export class BodyHipMapper {
       beamWorld: hint.beamWorld ? hint.beamWorld.clone().normalize() : null,
       tsMs: hint.tsMs,
     };
+  }
+
+  setVisionAux(
+    aux: {
+      face?: WorkerFaceAux | null;
+      hands?: WorkerHandAux[] | null;
+      faceReady?: boolean;
+      handReady?: boolean;
+      visionBudgetDegraded?: boolean;
+      tsSec?: number;
+    } | null,
+  ): void {
+    this.latestVisionAux = aux;
   }
 
   // 3D skin-projection & surface-normal filters + physiological slew-rate clamp
@@ -1230,6 +1292,23 @@ export class BodyHipMapper {
   ): BodyScanEstimate | null {
     const lm = this.overridePose?.lm ?? lmRaw;
     const worldLm = this.overridePose?.worldLm ?? worldLmRaw ?? lm;
+
+    const auxRaw = this.latestVisionAux;
+    const auxFresh = auxRaw && (!auxRaw.tsSec || Math.abs(nowSec - auxRaw.tsSec) < 2.0) ? auxRaw : null;
+    const auxFace = auxFresh?.face ?? null;
+    const auxHands = auxFresh?.hands ?? null;
+    const faceReady = !!auxFresh?.faceReady || !!auxFace;
+    const handReady = !!auxFresh?.handReady || !!(auxHands && auxHands.length > 0);
+    const visionBudgetDegraded = !!auxFresh?.visionBudgetDegraded;
+    const faceHeadPose: FaceHeadPose | null = auxFace?.matrix
+      ? extractHeadPoseFromFaceMatrix(auxFace.matrix, this.flipLR, auxFace.confidence)
+      : null;
+    const faceNasionPx = auxFace?.nasion ? { x: auxFace.nasion.x * width, y: auxFace.nasion.y * height } : null;
+    const faceMentonPx = auxFace?.menton ? { x: auxFace.menton.x * width, y: auxFace.menton.y * height } : null;
+    const rawTragL = auxFace?.tragionL ? { x: auxFace.tragionL.x * width, y: auxFace.tragionL.y * height } : null;
+    const rawTragR = auxFace?.tragionR ? { x: auxFace.tragionR.x * width, y: auxFace.tragionR.y * height } : null;
+    const faceTragionLPx = this.flipLR ? rawTragR : rawTragL;
+    const faceTragionRPx = this.flipLR ? rawTragL : rawTragR;
 
     let hipCenterPx!: PointXY;
     let leftHipPx!: PointXY;
@@ -1557,7 +1636,13 @@ export class BodyHipMapper {
           const lockedScaleFloor = this.locked ? this.locked.pxPerMeter * 0.86 : 0;
           const faceEarScale = (!isLateralProfile && interEarPx > 14) ? interEarPx / 0.155 : 0;
           const eyeToShScale = (eyeMidY !== null && shMid.y - eyeMidY > 14) ? (shMid.y - eyeMidY) / 0.235 : 0;
-          faceScaleFloor = Math.max(faceEarScale, eyeToShScale);
+          const faceHeightScale = (faceNasionPx && faceMentonPx)
+            ? (() => {
+                const fh = Math.hypot(faceMentonPx.x - faceNasionPx.x, faceMentonPx.y - faceNasionPx.y);
+                return fh > 16 ? fh / 0.123 : 0;
+              })()
+            : 0;
+          faceScaleFloor = Math.max(faceEarScale, eyeToShScale, faceHeightScale);
           const shBasedScale = Math.max(
             shSpanPx / MODEL_SHOULDER_SPAN_M,
             axialScaleHint,
@@ -1804,12 +1889,44 @@ export class BodyHipMapper {
               rEar: fREarPt ? { ...fREarPt, visibility: rEar?.visibility ?? 0.8 } : null,
               lEye: lEye ? { x: lEye.x * width, y: lEye.y * height, visibility: lEye.visibility } : null,
               rEye: rEye ? { x: rEye.x * width, y: rEye.y * height, visibility: rEye.visibility } : null,
+              nasionPx: faceNasionPx,
+              tragionL: faceTragionLPx,
+              tragionR: faceTragionRPx,
+              faceHeadPose,
               uMedPx,
               pxPerMeter,
               flipLR: this.flipLR,
             });
             headYawRad = yawEst.source !== 'none' ? yawEst.yawRad : 0;
             headCenterPxEst = yawEst.headCenterPx ?? head;
+            const activeTragPx = this.activeSide === 'left'
+              ? (faceTragionLPx ?? fLEarPt)
+              : (faceTragionRPx ?? fREarPt);
+            if (this.activeRegion === 'head_face' && faceNasionPx && faceMentonPx && activeTragPx && headCenterPxEst) {
+              const toLocalM = (pt: PointXY, zFallback: number): [number, number, number] => {
+                const dx = pt.x - headCenterPxEst!.x;
+                const dy = pt.y - headCenterPxEst!.y;
+                const xCam = (dx * uMedPx.x + dy * uMedPx.y) / pxPerMeter;
+                const yRel = (dx * uCranPx.x + dy * uCranPx.y) / pxPerMeter;
+                return [xCam, 0.565 + yRel, zFallback];
+              };
+              const sideX = this.activeSide === 'left' ? 0.078 : -0.078;
+              const tragZ = (auxFace?.tragionR && auxFace?.tragionL) ? 0.002 * Math.cos(headYawRad) : 0.002;
+              this.headRegMgr.registerRegion(
+                {
+                  regionId: 'head_face',
+                  side: this.activeSide,
+                  postureKey: this.aspectOverride === 'POSTERIOR' ? 'POSTERIOR' : 'ANTERIOR',
+                  landmarkIds: ['nasion_glabella_skin', 'tragus_skin', 'menton_chin_skin'],
+                },
+                [
+                  toLocalM(faceNasionPx, 0.095 * Math.cos(headYawRad)),
+                  [toLocalM(activeTragPx, tragZ)[0] || sideX, toLocalM(activeTragPx, tragZ)[1], tragZ],
+                  toLocalM(faceMentonPx, 0.082 * Math.cos(headYawRad)),
+                ],
+                { useUmeyama: false, fromFrame: 'PHYSICAL_SUBJECT', timestampMs: nowSec * 1000 },
+              );
+            }
             const neck = lerpPt(sternum, head, 0.34);
 
             // Match elbow/wrist chains to sorted right/left shoulders by proximity so arms never cross-swap
@@ -2003,6 +2120,9 @@ export class BodyHipMapper {
     let bestHandGrasp: PointXY | null = null;
     let bestHandTip: PointXY | null = null;
     let handLandmarksPx: PointXY[] = [];
+    let fingertipPx: { index: PointXY | null; thumb: PointXY | null } = { index: null, thumb: null };
+    let handConfidence = 0;
+    let usedHandLandmarker = false;
 
     const activeHipAnchorPx = this.activeSide === 'left' ? leftHipPx : hipCenterPx;
     const uMedTowardMid = this.activeSide === 'left' ? { x: -uMedPx.x, y: -uMedPx.y } : uMedPx;
@@ -2067,16 +2187,71 @@ export class BodyHipMapper {
           this.activeHandSide = c.side;
           bestHandGrasp = { x: gx, y: gy };
           bestHandTip = tipCand;
+          handConfidence = Math.min(idx.visibility ?? 0.55, thm.visibility ?? 0.55);
           handLandmarksPx = [
             { x: wx, y: wy },
             { x: pnk.x * width, y: pnk.y * height },
-            { x: idx.x * width, y: idx.y * height },
+            { x: ix, y: iy },
             { x: thm.x * width, y: thm.y * height },
           ];
           if (skeleton) {
             if (c.side === 'R') skeleton.rHand = bestHandGrasp;
             else skeleton.lHand = bestHandGrasp;
           }
+        }
+      }
+    }
+
+    // Prefer dedicated 21-point HandLandmarker fingertip contact whenever active hand is near target region
+    if (auxHands && auxHands.length > 0) {
+      let bestAuxScore = Infinity;
+      let chosenAux: {
+        tip: PointXY;
+        idxPx: PointXY;
+        thmPx: PointXY;
+        wristPx: PointXY;
+        side: 'R' | 'L';
+        conf: number;
+      } | null = null;
+      for (const h of auxHands) {
+        const idxPx = { x: h.indexTip.x * width, y: h.indexTip.y * height };
+        const thmPx = { x: h.thumbTip.x * width, y: h.thumbTip.y * height };
+        const wristPx = { x: h.wrist.x * width, y: h.wrist.y * height };
+        const pinchPt = lerpPt(idxPx, thmPx, 0.35);
+        let dM: number;
+        if (this.activeRegion === 'neck_bp' || this.activeRegion === 'head_face') {
+          const dxPx = pinchPt.x - upperTargetAnchorPx.x;
+          const dyPx = pinchPt.y - upperTargetAnchorPx.y;
+          const yRelM = (dxPx * uCranPx.x + dyPx * uCranPx.y) / pxPerMeter;
+          const latRelM = (dxPx * (-uMedTowardMid.x) + dyPx * (-uMedTowardMid.y)) / pxPerMeter;
+          const maxCranM = this.activeRegion === 'head_face' ? 0.45 : 0.38;
+          if (yRelM > maxCranM || yRelM < -0.32 || latRelM > 0.34 || latRelM < -0.28) continue;
+          dM = Math.hypot(latRelM, yRelM);
+        } else {
+          const dxPx = pinchPt.x - activeHipAnchorPx.x;
+          const dyPx = pinchPt.y - activeHipAnchorPx.y;
+          const yRelM = (dxPx * uCranPx.x + dyPx * uCranPx.y) / pxPerMeter;
+          const sHorizM = (dxPx * uMedTowardMid.x + dyPx * uMedTowardMid.y) / pxPerMeter;
+          if (yRelM > 0.22 || yRelM < -0.36 || sHorizM > 0.35 || sHorizM < -0.32) continue;
+          dM = Math.hypot(sHorizM, yRelM);
+        }
+        const side: 'R' | 'L' = h.handedness === 'Left' ? 'L' : 'R';
+        if (dM < bestAuxScore) {
+          bestAuxScore = dM;
+          chosenAux = { tip: pinchPt, idxPx, thmPx, wristPx, side, conf: h.confidence };
+        }
+      }
+      if (chosenAux) {
+        usedHandLandmarker = true;
+        this.activeHandSide = chosenAux.side;
+        bestHandGrasp = chosenAux.tip;
+        bestHandTip = chosenAux.tip;
+        fingertipPx = { index: chosenAux.idxPx, thumb: chosenAux.thmPx };
+        handConfidence = chosenAux.conf;
+        handLandmarksPx = [chosenAux.wristPx, chosenAux.thmPx, chosenAux.idxPx, chosenAux.tip];
+        if (skeleton) {
+          if (chosenAux.side === 'R') skeleton.rHand = chosenAux.tip;
+          else skeleton.lHand = chosenAux.tip;
         }
       }
     }
@@ -2129,9 +2304,10 @@ export class BodyHipMapper {
       rawProbeTip = this.learnedHandOffset
         ? { x: bestHandGrasp.x + this.learnedHandOffset.x, y: bestHandGrasp.y + this.learnedHandOffset.y }
         : bestHandTip;
+      const handLabel = usedHandLandmarker ? 'HandLandmarker fingertip' : 'Pose hand';
       fallbackReason = mkQual.state === 'edge_on'
-        ? (imuLive ? 'Marker edge-on → Pose hand + phone IMU' : 'Marker edge-on → Hand+Cam Only (phone unlinked)')
-        : (imuLive ? 'No marker → Pose hand + phone IMU' : 'No marker → Hand+Cam Only (phone unlinked)');
+        ? (imuLive ? `Marker edge-on → ${handLabel} + phone IMU` : `Marker edge-on → ${handLabel} only (phone unlinked)`)
+        : (imuLive ? `No marker → ${handLabel} + phone IMU` : `No marker → ${handLabel} only (phone unlinked)`);
     }
 
     let probeTipPx: PointXY | null = null;
@@ -2144,6 +2320,10 @@ export class BodyHipMapper {
       handLandmarksPx = this.lastValidProbePx.handPts;
       probeSource = 'hold';
       if (!fallbackReason) fallbackReason = 'Brief occlusion → holding last probe position';
+    }
+
+    if (!fallbackReason && visionBudgetDegraded) {
+      fallbackReason = 'Frame budget > 45ms → degraded to Pose-only';
     }
 
     const refHipModelY = this.lapCal ? MODEL_RH_CENTER.y : BLAZEPOSE_HIP_MODEL_Y;
@@ -2160,11 +2340,19 @@ export class BodyHipMapper {
       aspect,
       phiViewDeg,
       headYawRad,
+      headPose: faceHeadPose,
       faceMidlinePx: headCenterPxEst ?? skeleton?.head ?? calibratedHeadCenterPx ?? calibratedHeadPx ?? null,
-      tragionPx: { L: lEarPxEst, R: rEarPxEst },
+      tragionPx: { L: faceTragionLPx ?? lEarPxEst, R: faceTragionRPx ?? rEarPxEst },
+      nasionPx: faceNasionPx,
+      mentonPx: faceMentonPx,
+      fingertipPx,
+      handConfidence,
       arucoState: mkQual.state,
       arucoConfidence: mkQual.confidence,
       fallbackReason,
+      visionBudgetDegraded,
+      faceReady,
+      handReady,
       pxPerMeter,
       hipCenterPx,
       leftHipPx,

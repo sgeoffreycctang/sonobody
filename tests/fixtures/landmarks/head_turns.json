@@ -1,0 +1,251 @@
+{
+  "description": "Synthesized FaceLandmarker 4x4 matrices and anatomical skin correspondences for frontal, 45-deg, and 85-deg head turns (WHOLE_BODY +yaw toward anatomical Left)",
+  "frames": [
+    {
+      "id": "frontal_0deg",
+      "groundTruthYawDeg": 0,
+      "pxPerMeter": 800.0,
+      "matrix": [
+        1.0,
+        0,
+        -0.0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.0,
+        0,
+        1.0,
+        0,
+        0,
+        0.04,
+        -0.52,
+        1
+      ],
+      "landmarksPx": {
+        "nasion": {
+          "x": 320.0,
+          "y": 152.0
+        },
+        "menton": {
+          "x": 320.0,
+          "y": 250.4
+        },
+        "tragionL": {
+          "x": 382.4,
+          "y": 202.4
+        },
+        "tragionR": {
+          "x": 257.6,
+          "y": 202.4
+        }
+      },
+      "observedWholeBodyM": {
+        "nasion_glabella_skin": [
+          0.0,
+          0.625,
+          0.095
+        ],
+        "tragus_right_skin": [
+          -0.078,
+          0.562,
+          0.002
+        ],
+        "menton_chin_skin": [
+          0.0,
+          0.502,
+          0.082
+        ]
+      }
+    },
+    {
+      "id": "left_turn_plus45deg",
+      "groundTruthYawDeg": 45,
+      "pxPerMeter": 800.0,
+      "matrix": [
+        0.707107,
+        0,
+        -0.707107,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.707107,
+        0,
+        0.707107,
+        0,
+        0,
+        0.04,
+        -0.52,
+        1
+      ],
+      "landmarksPx": {
+        "nasion": {
+          "x": 373.74,
+          "y": 152.0
+        },
+        "menton": {
+          "x": 366.39,
+          "y": 250.4
+        },
+        "tragionL": {
+          "x": 365.25,
+          "y": 202.4
+        },
+        "tragionR": {
+          "x": 277.01,
+          "y": 202.4
+        }
+      },
+      "observedWholeBodyM": {
+        "nasion_glabella_skin": [
+          0.06718,
+          0.625,
+          0.06718
+        ],
+        "tragus_right_skin": [
+          -0.05374,
+          0.562,
+          0.05657
+        ],
+        "menton_chin_skin": [
+          0.05798,
+          0.502,
+          0.05798
+        ]
+      }
+    },
+    {
+      "id": "right_turn_minus45deg",
+      "groundTruthYawDeg": -45,
+      "pxPerMeter": 800.0,
+      "matrix": [
+        0.707107,
+        0,
+        0.707107,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -0.707107,
+        0,
+        0.707107,
+        0,
+        0,
+        0.04,
+        -0.52,
+        1
+      ],
+      "landmarksPx": {
+        "nasion": {
+          "x": 266.26,
+          "y": 152.0
+        },
+        "menton": {
+          "x": 273.61,
+          "y": 250.4
+        },
+        "tragionL": {
+          "x": 362.99,
+          "y": 202.4
+        },
+        "tragionR": {
+          "x": 274.75,
+          "y": 202.4
+        }
+      },
+      "observedWholeBodyM": {
+        "nasion_glabella_skin": [
+          -0.06718,
+          0.625,
+          0.06718
+        ],
+        "tragus_right_skin": [
+          -0.05657,
+          0.562,
+          -0.05374
+        ],
+        "menton_chin_skin": [
+          -0.05798,
+          0.502,
+          0.05798
+        ]
+      }
+    },
+    {
+      "id": "profile_plus85deg",
+      "groundTruthYawDeg": 85,
+      "pxPerMeter": 800.0,
+      "matrix": [
+        0.087156,
+        0,
+        -0.996195,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.996195,
+        0,
+        0.087156,
+        0,
+        0,
+        0.04,
+        -0.52,
+        1
+      ],
+      "landmarksPx": {
+        "nasion": {
+          "x": 395.71,
+          "y": 152.0
+        },
+        "menton": {
+          "x": 385.35,
+          "y": 250.4
+        },
+        "tragionL": {
+          "x": 327.03,
+          "y": 202.4
+        },
+        "tragionR": {
+          "x": 316.16,
+          "y": 202.4
+        }
+      },
+      "observedWholeBodyM": {
+        "nasion_glabella_skin": [
+          0.09464,
+          0.625,
+          0.00828
+        ],
+        "tragus_right_skin": [
+          -0.00481,
+          0.562,
+          0.07788
+        ],
+        "menton_chin_skin": [
+          0.08169,
+          0.502,
+          0.00715
+        ]
+      }
+    }
+  ],
+  "fingertipContact": {
+    "indexTip": {
+      "x": 262.0,
+      "y": 203.0
+    },
+    "thumbTip": {
+      "x": 266.0,
+      "y": 211.0
+    },
+    "wrist": {
+      "x": 238.0,
+      "y": 258.0
+    }
+  }
+}

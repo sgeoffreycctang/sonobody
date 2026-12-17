@@ -301,3 +301,10 @@ body.controller-mode { margin: 0; padding: 0; overflow: hidden; background: #0b1
 .us-hover-tip small { color: #9ec0dc; font-weight: 500; margin-left: 4px; }
 body.studio .us-hover-tip { display: none !important; }
 
+.pp-vision-badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 3px; }
+.pp-vbadge { padding: 2px 6px; border-radius: 999px; font: 700 9.5px/1.3 monospace; border: 1px solid #2b3c4f; background: #141d28; color: #9db6ce; }
+.pp-vbadge.ok { background: #103522; border-color: #2c8a5c; color: #75f0b2; }
+.pp-vbadge.warn { background: #33220f; border-color: #b46d22; color: #ffd18e; }
+.pp-vbadge.off { background: #22171b; border-color: #5c333b; color: #e2a2ab; }
+.pp-fallback-reason { margin: 3px 0 5px; padding: 4px 8px; border-radius: 6px; background: #261b0f; border: 1px solid #8a561e; color: #ffd79e; font: 600 10.5px/1.35 Inter, system-ui, sans-serif; }
+

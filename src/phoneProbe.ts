@@ -972,6 +972,15 @@ export class HostPhoneTracker {
   private fusionBadgeEl: HTMLElement | null = null;
   private depthCapabilityBadgeEl: HTMLElement | null = null;
   private lastInvalidCalNoticeMs = 0;
+  private lastImuMs = 0;
+  private visionBadgeEls: {
+    face: HTMLElement | null;
+    hand: HTMLElement | null;
+    aruco: HTMLElement | null;
+    imu: HTMLElement | null;
+    mode: HTMLElement | null;
+    fallback: HTMLElement | null;
+  } = { face: null, hand: null, aruco: null, imu: null, mode: null, fallback: null };
 
   private setTelemetry(text: string, force = false): void {
     const now = performance.now();
@@ -987,6 +996,66 @@ export class HostPhoneTracker {
     if (this.fusionBadgeEl) {
       this.fusionBadgeEl.textContent = `STATE: ${st}`;
       this.fusionBadgeEl.className = `pp-fusion-badge st-${st.toLowerCase()}`;
+    }
+  }
+
+  private updateVisionBadges(est: BodyScanEstimate | null, xrLive: boolean): void {
+    const els = this.visionBadgeEls;
+    const setBadge = (el: HTMLElement | null, label: string, tone: 'ok' | 'warn' | 'off') => {
+      if (!el) return;
+      el.textContent = label;
+      el.className = `pp-vbadge ${tone}`;
+    };
+
+    if (est?.headPose || est?.nasionPx) {
+      setBadge(els.face, 'Face ✓', 'ok');
+    } else if (est?.visionBudgetDegraded) {
+      setBadge(els.face, 'Face ✗ (>45ms)', 'warn');
+    } else {
+      setBadge(els.face, 'Face ✗', 'off');
+    }
+
+    if ((est?.handConfidence ?? 0) > 0.35 && est?.fingertipPx?.index) {
+      setBadge(els.hand, 'Hand ✓', 'ok');
+    } else if (est?.visionBudgetDegraded) {
+      setBadge(els.hand, 'Hand ✗ (>45ms)', 'warn');
+    } else {
+      setBadge(els.hand, 'Hand ✗', 'off');
+    }
+
+    const arucoSt = est?.arucoState ?? 'lost';
+    setBadge(
+      els.aruco,
+      `ArUco ${arucoSt}`,
+      arucoSt === 'frontal' ? 'ok' : (arucoSt === 'edge_on' || arucoSt === 'single') ? 'warn' : 'off',
+    );
+
+    const imuLive = this.hasImu && (performance.now() - this.lastImuMs < 1500);
+    setBadge(els.imu, imuLive ? 'Phone IMU live' : 'Phone IMU stale', imuLive ? 'ok' : 'off');
+
+    if (xrLive) {
+      setBadge(els.mode, '6-DoF live', 'ok');
+    } else if (this.xrActive) {
+      setBadge(els.mode, '6-DoF stale', 'warn');
+    } else if (est?.probeSource === 'aruco') {
+      setBadge(els.mode, 'Mode: ArUco+Cam', 'ok');
+    } else if (est?.probeSource === 'hold') {
+      setBadge(els.mode, 'Mode: IMU Carry', 'warn');
+    } else if (est?.probeSource === 'hand') {
+      setBadge(els.mode, 'Mode: Hand+Cam', 'warn');
+    } else {
+      setBadge(els.mode, imuLive ? 'Mode: IMU Only' : 'Mode: Cam Idle', imuLive ? 'warn' : 'off');
+    }
+
+    if (els.fallback) {
+      const reason = est?.fallbackReason ?? (est?.visionBudgetDegraded ? 'Frame budget > 45ms → degraded to Pose-only' : null);
+      if (reason) {
+        els.fallback.hidden = false;
+        els.fallback.textContent = `ℹ ${reason}`;
+      } else {
+        els.fallback.hidden = true;
+        els.fallback.textContent = '';
+      }
     }
   }
 
@@ -1084,6 +1153,14 @@ export class HostPhoneTracker {
             <div class="pp-cal-guide">🚀 WebXR 6-DoF VIO Cal: Tap 1 Sternal Notch → Tap 2 Right Acromion</div>
           </div>
           <div id="ppDepthCapBadge" class="pp-keys" style="margin-top:4px;color:#8fd3ff">Depth: unavailable (6-DoF via WebXR VIO / PnP · model-driven anatomy)</div>
+          <div id="ppVisionBadges" class="pp-vision-badges" aria-label="Vision & Tracking Sensors">
+            <span id="ppBadgeFace" class="pp-vbadge off">Face ✗</span>
+            <span id="ppBadgeHand" class="pp-vbadge off">Hand ✗</span>
+            <span id="ppBadgeAruco" class="pp-vbadge off">ArUco lost</span>
+            <span id="ppBadgeImu" class="pp-vbadge off">Phone IMU stale</span>
+            <span id="ppBadgeMode" class="pp-vbadge off">Mode: Cam Idle</span>
+          </div>
+          <div id="ppFallbackReason" class="pp-fallback-reason" hidden></div>
           <div class="pp-actions">
             <button id="ppCamBtn" class="chip on">📷 Start Body Cam</button>
             <button id="ppDemoBtn" class="chip">🧪 Demo Body</button>
@@ -1139,6 +1216,14 @@ export class HostPhoneTracker {
     this.qrUrlEl = this.drawer.querySelector('#ppQrUrl') as HTMLElement;
     this.openCtrlLink = this.drawer.querySelector('#ppOpenLink') as HTMLAnchorElement;
     this.serverHintEl = this.drawer.querySelector('#ppServerHint') as HTMLElement;
+    this.visionBadgeEls = {
+      face: this.drawer.querySelector('#ppBadgeFace'),
+      hand: this.drawer.querySelector('#ppBadgeHand'),
+      aruco: this.drawer.querySelector('#ppBadgeAruco'),
+      imu: this.drawer.querySelector('#ppBadgeImu'),
+      mode: this.drawer.querySelector('#ppBadgeMode'),
+      fallback: this.drawer.querySelector('#ppFallbackReason'),
+    };
   }
 
   private setSkeletonLockUI(locked: boolean): void {
@@ -2237,6 +2322,7 @@ export class HostPhoneTracker {
       }
     }
 
+    this.lastImuMs = now;
     this.imuCountWindow.push(now);
     while (this.imuCountWindow.length && now - this.imuCountWindow[0] > 1000) {
       this.imuCountWindow.shift();
@@ -3319,11 +3405,37 @@ export class HostPhoneTracker {
         lm = latest.lm;
         worldLm = latest.worldLm;
         bodyPoseInferred = !!latest.inferred;
+        this.bodyMapper.setVisionAux({
+          face: latest.face ?? null,
+          hands: latest.hands ?? null,
+          faceReady: !!latest.faceReady,
+          handReady: !!latest.handReady,
+          visionBudgetDegraded: !!latest.visionBudgetDegraded,
+          tsSec: latest.tsSec,
+        });
+      } else {
+        this.bodyMapper.setVisionAux(null);
+      }
+    } else {
+      const latestAux = this.poseWorker?.isReady() ? this.poseWorker.getLatest() : null;
+      if (latestAux && (performance.now() / 1000 - latestAux.tsSec) < 2.5) {
+        this.bodyMapper.setVisionAux({
+          face: latestAux.face ?? null,
+          hands: latestAux.hands ?? null,
+          faceReady: !!latestAux.faceReady,
+          handReady: !!latestAux.handReady,
+          visionBudgetDegraded: !!latestAux.visionBudgetDegraded,
+          tsSec: latestAux.tsSec,
+        });
+      } else {
+        this.bodyMapper.setVisionAux(null);
       }
     }
 
     const est = this.bodyMapper.estimate(lm, worldLm, markers, srcW, srcH, nowSec);
     this.lastBodyEstimate = est;
+    const xrLive = this.xrActive && (performance.now() - this.xrLastPktMs < 1500);
+    this.updateVisionBadges(est, xrLive);
     if (est?.valid && !bodyPoseInferred) {
       this.fusionEstimator.ingest({
         schemaVersion: SCHEMA_VERSION,
@@ -3341,8 +3453,6 @@ export class HostPhoneTracker {
       });
     }
     let target = null;
-
-    const xrLive = this.xrActive && (performance.now() - this.xrLastPktMs < 1500);
     if (est?.valid) {
       if (!xrLive && this.syncCamera && est.aspect !== this.lastBodyAspect) {
         this.lastBodyAspect = est.aspect;

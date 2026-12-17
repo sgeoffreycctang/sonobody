@@ -213,7 +213,7 @@ export function estimateHeadYawFromLandmarks(opts: {
   if (tragionL && tragionR && refNose) {
     const earMid = { x: (tragionL.x + tragionR.x) * 0.5, y: (tragionL.y + tragionR.y) * 0.5 };
     const noseOffsetM = ((refNose.x - earMid.x) * uMedPx.x + (refNose.y - earMid.y) * uMedPx.y) / scale;
-    const yawRad = Math.asin(clamp(noseOffsetM / 0.095, -0.96, 0.96));
+    const yawRad = Math.asin(clamp(noseOffsetM / 0.095, -0.996, 0.996));
     return { yawRad, headCenterPx: earMid, source: 'face_landmarks' };
   }
 
@@ -223,7 +223,7 @@ export function estimateHeadYawFromLandmarks(opts: {
   if (lEarOk && rEarOk && lEar && rEar && refNose) {
     const earMid = { x: (lEar.x + rEar.x) * 0.5, y: (lEar.y + rEar.y) * 0.5 };
     const noseOffsetM = ((refNose.x - earMid.x) * uMedPx.x + (refNose.y - earMid.y) * uMedPx.y) / scale;
-    const yawRad = Math.asin(clamp(noseOffsetM / 0.095, -0.96, 0.96));
+    const yawRad = Math.asin(clamp(noseOffsetM / 0.095, -0.996, 0.996));
     return { yawRad, headCenterPx: earMid, source: 'pose_ears' };
   }
 

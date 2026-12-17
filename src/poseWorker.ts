@@ -18,13 +18,57 @@ if (typeof self !== 'undefined' && typeof (self as any).document === 'undefined'
   };
 }
 
-import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
+import { FaceLandmarker, FilesetResolver, HandLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision';
 
 export interface Lm2D {
   x: number;
   y: number;
   z: number;
   visibility?: number;
+}
+
+export interface WorkerFaceAux {
+  matrix: number[] | null;
+  nasion: Lm2D | null;
+  menton: Lm2D | null;
+  tragionL: Lm2D | null;
+  tragionR: Lm2D | null;
+  noseTip: Lm2D | null;
+  confidence: number;
+}
+
+export interface WorkerHandAux {
+  indexTip: Lm2D;
+  thumbTip: Lm2D;
+  wrist: Lm2D;
+  handedness: 'Left' | 'Right' | 'Unknown';
+  confidence: number;
+}
+
+export interface VisionBudgetState {
+  samples: number[];
+  consecOverBudget: number;
+  avgInferMs: number;
+  degraded: boolean;
+}
+
+export function createVisionBudgetState(): VisionBudgetState {
+  return { samples: [], consecOverBudget: 0, avgInferMs: 0, degraded: false };
+}
+
+export function updateVisionBudget(
+  state: VisionBudgetState,
+  inferMs: number,
+  budgetMs = 45,
+  consecutiveThreshold = 6,
+): VisionBudgetState {
+  const sample = Number.isFinite(inferMs) && inferMs >= 0 ? inferMs : 0;
+  const samples = state.samples.slice(-(consecutiveThreshold - 1));
+  samples.push(sample);
+  const avgInferMs = samples.reduce((s, v) => s + v, 0) / samples.length;
+  const consecOverBudget = avgInferMs > budgetMs ? state.consecOverBudget + 1 : 0;
+  const degraded = state.degraded || consecOverBudget >= consecutiveThreshold;
+  return { samples, consecOverBudget, avgInferMs, degraded };
 }
 
 export interface PoseWorkerResponse {
@@ -37,6 +81,12 @@ export interface PoseWorkerResponse {
   seeded: boolean;
   inferred: boolean;
   provenance: 'measured' | 'inferred';
+  face?: WorkerFaceAux | null;
+  hands?: WorkerHandAux[] | null;
+  avgInferMs?: number;
+  visionBudgetDegraded?: boolean;
+  faceReady?: boolean;
+  handReady?: boolean;
 }
 
 const WORK_W = 384;
@@ -44,6 +94,8 @@ const WORK_H = 288;
 
 let lmkrVideo: PoseLandmarker | null = null;
 let lmkrSeeded: PoseLandmarker | null = null;
+let faceLmkr: FaceLandmarker | null = null;
+let handLmkr: HandLandmarker | null = null;
 let visionFileset: any = null;
 let activeModelUrl = '';
 let activeDelegate: 'CPU' | 'GPU' = 'CPU';
@@ -51,6 +103,7 @@ let savedModelBuf: ArrayBuffer | null = null;
 let lastVideoTs = -1;
 let lastSeededAttemptMs = -9999;
 let lastSeededCache: { lm: Lm2D[]; worldLm: Lm2D[]; tsMs: number } | null = null;
+let visionBudget: VisionBudgetState = createVisionBudgetState();
 
 const rawCanvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(WORK_W, WORK_H) : null;
 const rawCtx = rawCanvas ? rawCanvas.getContext('2d', { willReadFrequently: true })! : null;
@@ -281,8 +334,16 @@ export function buildPoseWorkerResponse(
   lm: Lm2D[] | null,
   worldLm: Lm2D[] | null,
   seeded: boolean,
+  aux?: {
+    face?: WorkerFaceAux | null;
+    hands?: WorkerHandAux[] | null;
+    avgInferMs?: number;
+    visionBudgetDegraded?: boolean;
+    faceReady?: boolean;
+    handReady?: boolean;
+  },
 ): PoseWorkerResponse {
-  return {
+  const resp: PoseWorkerResponse = {
     type: 'pose',
     seq,
     captureTimestampMs,
@@ -293,6 +354,15 @@ export function buildPoseWorkerResponse(
     inferred: seeded,
     provenance: seeded ? 'inferred' : 'measured',
   };
+  if (aux) {
+    resp.face = aux.face ?? null;
+    resp.hands = aux.hands ?? null;
+    if (typeof aux.avgInferMs === 'number') resp.avgInferMs = aux.avgInferMs;
+    if (typeof aux.visionBudgetDegraded === 'boolean') resp.visionBudgetDegraded = aux.visionBudgetDegraded;
+    if (typeof aux.faceReady === 'boolean') resp.faceReady = aux.faceReady;
+    if (typeof aux.handReady === 'boolean') resp.handReady = aux.handReady;
+  }
+  return resp;
 }
 
 /**
@@ -340,6 +410,138 @@ export async function evaluatePoseWorkerFrame(params: {
   return buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false);
 }
 
+async function initFaceAndHandLandmarkers(
+  faceModelUrls: string[] | undefined,
+  handModelUrls: string[] | undefined,
+  preferCpu: boolean,
+): Promise<void> {
+  if (!visionFileset) return;
+  if (Array.isArray(faceModelUrls)) {
+    for (const url of faceModelUrls) {
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) continue;
+        const buf = await resp.arrayBuffer();
+        const tryMakeFace = async (delegate: 'CPU' | 'GPU') =>
+          FaceLandmarker.createFromOptions(visionFileset, {
+            baseOptions: { modelAssetBuffer: new Uint8Array(buf.slice(0)), delegate },
+            runningMode: 'VIDEO',
+            numFaces: 1,
+            outputFacialTransformationMatrixes: true,
+            minFaceDetectionConfidence: 0.35,
+            minFacePresenceConfidence: 0.35,
+            minTrackingConfidence: 0.35,
+          });
+        if (preferCpu) {
+          faceLmkr = await tryMakeFace('CPU');
+        } else {
+          try { faceLmkr = await tryMakeFace('GPU'); }
+          catch { faceLmkr = await tryMakeFace('CPU'); }
+        }
+        break;
+      } catch {}
+    }
+  }
+  if (Array.isArray(handModelUrls)) {
+    for (const url of handModelUrls) {
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) continue;
+        const buf = await resp.arrayBuffer();
+        const tryMakeHand = async (delegate: 'CPU' | 'GPU') =>
+          HandLandmarker.createFromOptions(visionFileset, {
+            baseOptions: { modelAssetBuffer: new Uint8Array(buf.slice(0)), delegate },
+            runningMode: 'VIDEO',
+            numHands: 2,
+            minHandDetectionConfidence: 0.35,
+            minHandPresenceConfidence: 0.35,
+            minTrackingConfidence: 0.35,
+          });
+        if (preferCpu) {
+          handLmkr = await tryMakeHand('CPU');
+        } else {
+          try { handLmkr = await tryMakeHand('GPU'); }
+          catch { handLmkr = await tryMakeHand('CPU'); }
+        }
+        break;
+      } catch {}
+    }
+  }
+}
+
+function runAuxFaceAndHand(
+  rawImg: ImageData,
+  intTs: number,
+  poseInferMs: number,
+): { face: WorkerFaceAux | null; hands: WorkerHandAux[] | null; avgInferMs: number; visionBudgetDegraded: boolean; faceReady: boolean; handReady: boolean } {
+  let face: WorkerFaceAux | null = null;
+  let hands: WorkerHandAux[] | null = null;
+  if (!visionBudget.degraded && (faceLmkr || handLmkr)) {
+    const tAux0 = performance.now();
+    if (faceLmkr) {
+      try {
+        const fres = faceLmkr.detectForVideo(rawImg, intTs);
+        const flm = fres.faceLandmarks?.[0] as Lm2D[] | undefined;
+        if (flm && flm.length > 454) {
+          const matRaw = fres.facialTransformationMatrixes?.[0]?.data;
+          const matrix = matRaw && matRaw.length >= 16 ? Array.from(matRaw, Number) : null;
+          face = {
+            matrix,
+            nasion: flm[168] ?? null,
+            menton: flm[152] ?? null,
+            tragionR: flm[234] ?? null,
+            tragionL: flm[454] ?? null,
+            noseTip: flm[1] ?? null,
+            confidence: matrix ? 0.92 : 0.80,
+          };
+        }
+      } catch {
+        try { faceLmkr.close(); } catch {}
+        faceLmkr = null;
+      }
+    }
+    if (handLmkr) {
+      try {
+        const hres = handLmkr.detectForVideo(rawImg, intTs);
+        const lms = hres.landmarks;
+        if (lms && lms.length > 0) {
+          hands = [];
+          for (let i = 0; i < lms.length; i++) {
+            const h = lms[i] as Lm2D[];
+            if (!h || h.length < 9) continue;
+            const cat = (hres.handedness?.[i]?.[0] ?? (hres as any).handednesses?.[i]?.[0]) as any;
+            const label = String(cat?.categoryName ?? cat?.displayName ?? 'Unknown');
+            const handedness: 'Left' | 'Right' | 'Unknown' =
+              label === 'Left' ? 'Left' : label === 'Right' ? 'Right' : 'Unknown';
+            const score = typeof cat?.score === 'number' ? cat.score : 0.85;
+            hands.push({
+              wrist: h[0],
+              thumbTip: h[4],
+              indexTip: h[8],
+              handedness,
+              confidence: score,
+            });
+          }
+          if (hands.length === 0) hands = null;
+        }
+      } catch {
+        try { handLmkr.close(); } catch {}
+        handLmkr = null;
+      }
+    }
+    const totalInferMs = poseInferMs + (performance.now() - tAux0);
+    visionBudget = updateVisionBudget(visionBudget, totalInferMs);
+  }
+  return {
+    face,
+    hands,
+    avgInferMs: visionBudget.avgInferMs,
+    visionBudgetDegraded: visionBudget.degraded,
+    faceReady: !!faceLmkr,
+    handReady: !!handLmkr,
+  };
+}
+
 if (typeof self !== 'undefined') {
   self.onmessage = async (ev: MessageEvent) => {
     const msg = ev.data;
@@ -348,15 +550,18 @@ if (typeof self !== 'undefined') {
     if (msg.type === 'reset') {
       lastSeededAttemptMs = -9999;
       lastSeededCache = null;
+      visionBudget = createVisionBudgetState();
       return;
     }
 
     if (msg.type === 'init') {
       try {
-        const { wasmBase, modelUrls, preferCpu } = msg as {
+        const { wasmBase, modelUrls, preferCpu, faceModelUrls, handModelUrls } = msg as {
           wasmBase: string;
           modelUrls: string[];
           preferCpu: boolean;
+          faceModelUrls?: string[];
+          handModelUrls?: string[];
         };
         visionFileset = await FilesetResolver.forVisionTasks(wasmBase);
         let loaded = false;
@@ -399,7 +604,14 @@ if (typeof self !== 'undefined') {
           }
         }
         if (!loaded) throw lastErr || new Error('Failed to load PoseLandmarker model');
-        (self as any).postMessage({ type: 'ready', modelUrl: activeModelUrl, delegate: activeDelegate });
+        await initFaceAndHandLandmarkers(faceModelUrls, handModelUrls, preferCpu);
+        (self as any).postMessage({
+          type: 'ready',
+          modelUrl: activeModelUrl,
+          delegate: activeDelegate,
+          faceReady: !!faceLmkr,
+          handReady: !!handLmkr,
+        });
       } catch (err: any) {
         (self as any).postMessage({ type: 'error', message: err?.message || String(err) });
       }
@@ -432,6 +644,7 @@ if (typeof self !== 'undefined') {
         const intTs = Math.max(lastVideoTs + 1, Math.round(captureTimestampMs));
         lastVideoTs = intTs;
 
+        const tPose0 = performance.now();
         let res: any;
         try {
           res = lmkrVideo.detectForVideo(rawImg, intTs);
@@ -447,19 +660,27 @@ if (typeof self !== 'undefined') {
               minTrackingConfidence: 0.25,
             });
             activeDelegate = 'CPU';
-            (self as any).postMessage({ type: 'ready', modelUrl: activeModelUrl, delegate: 'CPU' });
+            (self as any).postMessage({
+              type: 'ready',
+              modelUrl: activeModelUrl,
+              delegate: 'CPU',
+              faceReady: !!faceLmkr,
+              handReady: !!handLmkr,
+            });
             res = lmkrVideo.detectForVideo(rawImg, intTs);
           } else {
             throw detErr;
           }
         }
+        const poseInferMs = performance.now() - tPose0;
         const candLm = res.landmarks?.[0] as Lm2D[] | undefined;
+        const aux = runAuxFaceAndHand(rawImg, intTs, poseInferMs);
 
         if (candLm && isBiomUpright(candLm)) {
           lastSeededCache = null;
           const worldLm = (res.worldLandmarks?.[0] as Lm2D[] | undefined) ?? candLm;
           (self as any).postMessage(
-            buildPoseWorkerResponse(seq, captureTimestampMs, candLm, worldLm, false),
+            buildPoseWorkerResponse(seq, captureTimestampMs, candLm, worldLm, false, aux),
           );
           return;
         }
@@ -467,7 +688,7 @@ if (typeof self !== 'undefined') {
         // Skip headless torso seeding when a real face/nose is already visible
         if (candLm && (candLm[0]?.visibility ?? 0) >= 0.45) {
           (self as any).postMessage(
-            buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false),
+            buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false, aux),
           );
           return;
         }
@@ -476,11 +697,11 @@ if (typeof self !== 'undefined') {
         if (intTs - lastSeededAttemptMs < 420) {
           if (lastSeededCache && intTs - lastSeededCache.tsMs < 900) {
             (self as any).postMessage(
-              buildPoseWorkerResponse(seq, captureTimestampMs, lastSeededCache.lm, lastSeededCache.worldLm, true),
+              buildPoseWorkerResponse(seq, captureTimestampMs, lastSeededCache.lm, lastSeededCache.worldLm, true, aux),
             );
           } else {
             (self as any).postMessage(
-              buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false),
+              buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false, aux),
             );
           }
           return;
@@ -490,11 +711,11 @@ if (typeof self !== 'undefined') {
         if (rec) {
           lastSeededCache = { lm: rec.lm, worldLm: rec.worldLm, tsMs: intTs };
           (self as any).postMessage(
-            buildPoseWorkerResponse(seq, captureTimestampMs, rec.lm, rec.worldLm, true),
+            buildPoseWorkerResponse(seq, captureTimestampMs, rec.lm, rec.worldLm, true, aux),
           );
         } else {
           (self as any).postMessage(
-            buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false),
+            buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false, aux),
           );
         }
       } catch {
