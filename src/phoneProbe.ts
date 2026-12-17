@@ -2824,6 +2824,22 @@ export class HostPhoneTracker {
     }
   }
 
+  private regionAnchorPx(est: BodyScanEstimate): PointXY {
+    if (this.regionCtx.region === 'head_face') {
+      return est.skeleton?.headCenter ?? est.skeleton?.head ?? est.sternalNotchPx;
+    }
+    if (this.regionCtx.region === 'neck_bp' || this.regionCtx.region === 'thorax_abd') {
+      return est.sternalNotchPx;
+    }
+    if (this.regionCtx.region === 'spine_pain') {
+      return {
+        x: (est.hipCenterPx.x + est.leftHipPx.x) * 0.5,
+        y: (est.hipCenterPx.y + est.leftHipPx.y) * 0.5,
+      };
+    }
+    return this.regionCtx.side === 'left' ? est.leftHipPx : est.hipCenterPx;
+  }
+
   /** Priority 4: Process WebXR ARCore 6-DoF probe stream (Mode A 2-Tap Calibration & Mode B 3.5cm Tag) across any body region & side. */
   private handleXr6Dof(xr: Xr6DofPayload, nowMs: number, isClutchNow: boolean): void {
     this.xrActive = true;
@@ -2903,10 +2919,7 @@ export class HostPhoneTracker {
       this.xrWebcamFiducialOffsetModel.set(0, 0, 0);
       this.xrHybridLastCamMs = 0;
       if (this.lastBodyEstimate?.valid) {
-        const anchorPx =
-          this.regionCtx.region === 'head_face' || this.regionCtx.region === 'neck_bp' || this.regionCtx.region === 'thorax_abd'
-            ? this.lastBodyEstimate.sternalNotchPx
-            : (this.regionCtx.side === 'left' ? this.lastBodyEstimate.leftHipPx : this.lastBodyEstimate.hipCenterPx);
+        const anchorPx = this.regionAnchorPx(this.lastBodyEstimate);
         this.xrCalWebcamRef = { hipPx: { ...anchorPx }, pxPerM: this.lastBodyEstimate.pxPerMeter, tsSec: nowMs / 1000 };
       } else {
         this.xrCalWebcamRef = null;
@@ -3294,18 +3307,7 @@ export class HostPhoneTracker {
 
       if (xrLive) {
         if (this.xrMode === 'asis_pubis') {
-          const pelvisMid = {
-            x: (est.hipCenterPx.x + est.leftHipPx.x) * 0.5,
-            y: (est.hipCenterPx.y + est.leftHipPx.y) * 0.5,
-          };
-          const anchorPx =
-            this.regionCtx.region === 'head_face'
-              ? (est.skeleton?.head ?? est.sternalNotchPx)
-              : this.regionCtx.region === 'neck_bp' || this.regionCtx.region === 'thorax_abd'
-                ? est.sternalNotchPx
-                : this.regionCtx.region === 'spine_pain'
-                  ? pelvisMid
-                  : (this.regionCtx.side === 'left' ? est.leftHipPx : est.hipCenterPx);
+          const anchorPx = this.regionAnchorPx(est);
           if (!this.xrCalWebcamRef) {
             this.xrCalWebcamRef = {
               hipPx: { ...anchorPx },

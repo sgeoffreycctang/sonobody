@@ -90,7 +90,7 @@ export interface RegistrationValidityReport {
 }
 
 export const REGION_POD_OFFSETS_RIGHT: Record<BodyRegionId, Vec3Tuple> = {
-  head_face: [-0.015, 0.565, 0.0],
+  head_face: [0.0, 0.565, 0.0],
   neck_bp: [-0.085, 0.41, -0.005],
   thorax_abd: [-0.065, 0.15, 0.02],
   spine_pain: [0.0, -0.04, -0.04],

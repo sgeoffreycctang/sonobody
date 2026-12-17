@@ -2,6 +2,14 @@ import * as THREE from 'three';
 import PoseWorker from './poseWorker.ts?worker&inline';
 import { OneEuroFilter, type DetectedMarker } from './aruco';
 import type { BodyLaterality, BodyRegionId } from './regions';
+import {
+  computeRawHeadOverlayPoints,
+  estimateHeadYawFromLandmarks,
+  fitHeadEllipsoidFromObject,
+  projectHeadFaceToEllipsoid,
+  type FaceHeadPose,
+  type HeadEllipsoid,
+} from './tracking/headProjection';
 
 /* ------------------------------------------------------------------ Pose Constants */
 
@@ -47,9 +55,12 @@ export type BodyAspect = 'ANTERIOR' | 'LATERAL' | 'POSTERIOR';
 export type AspectOverride = 'auto' | BodyAspect;
 export type BodyTrackingQuality = 'LOCKED' | 'SYNTHESIZED' | 'FROZEN' | 'HELD';
 
-/** Complete 19-landmark synthesized biomechanical skeleton in image pixels. */
+/** Complete synthesized biomechanical skeleton in image pixels. */
 export interface SynthesizedSkeleton {
   head: PointXY;
+  headCenter?: PointXY | null;
+  lEar?: PointXY | null;
+  rEar?: PointXY | null;
   neck: PointXY;
   sternum: PointXY;
   umbilicus: PointXY;
@@ -90,6 +101,19 @@ export interface BodyScanEstimate {
   side: BodyLaterality;
   aspect: BodyAspect;
   phiViewDeg: number; // 0 = Anterior, -90 = Right Lateral, +/-180 = Posterior
+  headYawRad?: number;
+  headPose?: FaceHeadPose | null;
+  faceMidlinePx?: PointXY | null;
+  tragionPx?: { L: PointXY | null; R: PointXY | null };
+  nasionPx?: PointXY | null;
+  mentonPx?: PointXY | null;
+  fingertipPx?: { index: PointXY | null; thumb: PointXY | null };
+  handConfidence?: number;
+  arucoState?: 'frontal' | 'edge_on' | 'single' | 'lost';
+  fallbackReason?: string | null;
+  visionBudgetDegraded?: boolean;
+  faceReady?: boolean;
+  handReady?: boolean;
   pxPerMeter: number;
   hipCenterPx: PointXY;
   leftHipPx: PointXY;
@@ -476,7 +500,7 @@ function lerpPt(a: PointXY, b: PointXY, t: number): PointXY {
 }
 
 export const REGION_LATERAL_CENTER_X: Record<BodyRegionId, number> = {
-  head_face: -0.015,
+  head_face: 0.0,
   neck_bp: -0.085,
   thorax_abd: -0.065,
   spine_pain: 0.0,
@@ -755,6 +779,7 @@ interface LockedSkeletonState {
   pxPerMeter: number;
   torsoLenPx: number;
   phiRad: number;
+  headYawRad?: number;
   ts: number;
   lockCount: number;
 }
@@ -923,6 +948,8 @@ export class BodyHipMapper {
 
   // Low-jitter whole-skeleton landmark filters
   private fHead = new PointFilter2D(0.65, 0.012, 0.8);
+  private fLEar = new PointFilter2D(0.65, 0.015, 0.8);
+  private fREar = new PointFilter2D(0.65, 0.015, 0.8);
   private fSternum = new PointFilter2D(0.65, 0.012, 0.8);
   private fRSh = new PointFilter2D(0.65, 0.012, 0.8);
   private fLSh = new PointFilter2D(0.65, 0.012, 0.8);
@@ -934,6 +961,9 @@ export class BodyHipMapper {
   private fLElbow = new PointFilter2D(0.95, 0.02, 0.6);
   private fRWrist = new PointFilter2D(0.95, 0.02, 0.6);
   private fLWrist = new PointFilter2D(0.95, 0.02, 0.6);
+
+  private cachedHeadSkin: THREE.Object3D | null = null;
+  private cachedHeadEllipsoid: HeadEllipsoid | null = null;
 
   private fScale = new OneEuroFilter(0.75, 0.012);
   private fCosPhi = new OneEuroFilter(0.90, 0.018);
@@ -1075,6 +1105,10 @@ export class BodyHipMapper {
     this.lastTarget3D = null;
 
     this.fHead.reset();
+    this.fLEar.reset();
+    this.fREar.reset();
+    this.cachedHeadSkin = null;
+    this.cachedHeadEllipsoid = null;
     this.fSternum.reset();
     this.fRSh.reset();
     this.fLSh.reset();
@@ -1163,8 +1197,13 @@ export class BodyHipMapper {
     let axillaPx!: PointXY;
 
     let calibratedHeadPx: PointXY | undefined;
+    let calibratedHeadCenterPx: PointXY | undefined;
     let calibratedKneePx: PointXY | undefined;
     let lapLandmarkPair: string | undefined;
+    let headYawRad = 0;
+    let headCenterPxEst: PointXY | null = null;
+    let lEarPxEst: PointXY | null = null;
+    let rEarPxEst: PointXY | null = null;
 
     /* ---------------- Mode A: Region-Specific 2-Click External Skin Calibration ---------------- */
     if (this.lapCal) {
@@ -1269,9 +1308,14 @@ export class BodyHipMapper {
       c6NeckPx = worldToPx(sideSign * -0.040, 0.464);
       axillaPx = worldToPx(sideSign * -0.175, 0.340);
       calibratedHeadPx = worldToPx(0.0, 0.625);
+      calibratedHeadCenterPx = worldToPx(0.0, 0.580);
+      headCenterPxEst = calibratedHeadCenterPx;
+      lEarPxEst = worldToPx(0.078, 0.562);
+      rEarPxEst = worldToPx(-0.078, 0.562);
       calibratedKneePx = worldToPx(sideSign * -0.086, -0.556);
 
       phiRad = isPosterior ? Math.PI : 0;
+      headYawRad = 0;
       this.confirmedAspect = isPosterior ? 'POSTERIOR' : 'ANTERIOR';
       trackingQuality = 'LOCKED';
     } else if (this.skeletonFrozen && this.locked) {
@@ -1287,6 +1331,10 @@ export class BodyHipMapper {
       acromionPx = this.activeSide === 'left' ? skeleton.lAcromion : skeleton.rAcromion;
       c6NeckPx = skeleton.c6Neck;
       axillaPx = this.activeSide === 'left' ? skeleton.lAxilla : skeleton.rAxilla;
+      headCenterPxEst = skeleton.headCenter ?? skeleton.head;
+      lEarPxEst = skeleton.lEar ?? null;
+      rEarPxEst = skeleton.rEar ?? null;
+      headYawRad = this.locked.headYawRad ?? 0;
       trackingQuality = 'FROZEN';
     } else {
       /* ---------------- Mode C: Whole-Skeleton Biomechanical Synthesis & Kinematic Lock ---------------- */
@@ -1306,8 +1354,8 @@ export class BodyHipMapper {
         const nose = lm[POSE_IDX.NOSE];
         const lEye = lm[POSE_IDX.L_EYE];
         const rEye = lm[POSE_IDX.R_EYE];
-        const lEar = lm[POSE_IDX.L_EAR];
-        const rEar = lm[POSE_IDX.R_EAR];
+        let lEar: PoseLandmark2D | undefined = lm[POSE_IDX.L_EAR];
+        let rEar: PoseLandmark2D | undefined = lm[POSE_IDX.R_EAR];
 
         const noseV = nose ? (nose.visibility ?? 0) : 0;
         const lEyeV = lEye ? (lEye.visibility ?? 0) : 0;
@@ -1393,6 +1441,7 @@ export class BodyHipMapper {
           }
           [rh, lh] = enforceLR(rh, lh);
           [rk, lk] = enforceLR(rk, lk);
+          [rEar, lEar] = enforceLR(rEar, lEar);
         }
 
         const shSpanPx = (shouldersOk && rs && ls)
@@ -1686,13 +1735,33 @@ export class BodyHipMapper {
             const fSin = this.fSinPhi.filter(rawSin, nowSec);
             phiRad = Math.atan2(fSin, fCos);
 
-            // Synthesize / filter Head, Neck, and Bilateral Upper-Limb Chains
+            // Synthesize / filter Head, Ears, Neck, and Bilateral Upper-Limb Chains
             const noseVis = nose ? (nose.visibility ?? 0) : 0;
             const headSynthesized = !(nose && noseVis >= 0.35 && nose.y > 0.01 && nose.y * height < sternum.y - 12);
             const rawHead = !headSynthesized && nose
               ? { x: nose.x * width, y: nose.y * height }
               : { x: sternum.x + uCranPx.x * torsoLenPx * 0.46, y: sternum.y + uCranPx.y * torsoLenPx * 0.46 };
             const head = this.fHead.filter(rawHead, nowSec);
+            const fLEarPt = lEar && (lEar.visibility ?? 0) >= 0.25
+              ? this.fLEar.filter({ x: lEar.x * width, y: lEar.y * height }, nowSec)
+              : null;
+            const fREarPt = rEar && (rEar.visibility ?? 0) >= 0.25
+              ? this.fREar.filter({ x: rEar.x * width, y: rEar.y * height }, nowSec)
+              : null;
+            lEarPxEst = fLEarPt;
+            rEarPxEst = fREarPt;
+            const yawEst = estimateHeadYawFromLandmarks({
+              nose: !headSynthesized && nose ? { x: nose.x * width, y: nose.y * height, visibility: noseVis } : head,
+              lEar: fLEarPt ? { ...fLEarPt, visibility: lEar?.visibility ?? 0.8 } : null,
+              rEar: fREarPt ? { ...fREarPt, visibility: rEar?.visibility ?? 0.8 } : null,
+              lEye: lEye ? { x: lEye.x * width, y: lEye.y * height, visibility: lEye.visibility } : null,
+              rEye: rEye ? { x: rEye.x * width, y: rEye.y * height, visibility: rEye.visibility } : null,
+              uMedPx,
+              pxPerMeter,
+              flipLR: this.flipLR,
+            });
+            headYawRad = yawEst.source !== 'none' ? yawEst.yawRad : 0;
+            headCenterPxEst = yawEst.headCenterPx ?? head;
             const neck = lerpPt(sternum, head, 0.34);
 
             // Match elbow/wrist chains to sorted right/left shoulders by proximity so arms never cross-swap
@@ -1745,6 +1814,9 @@ export class BodyHipMapper {
 
             skeleton = {
               head,
+              headCenter: headCenterPxEst,
+              lEar: fLEarPt,
+              rEar: fREarPt,
               neck,
               sternum,
               umbilicus,
@@ -1785,6 +1857,7 @@ export class BodyHipMapper {
               pxPerMeter,
               torsoLenPx,
               phiRad,
+              headYawRad,
               ts: nowSec,
               lockCount: prevLockCount,
             };
@@ -1803,11 +1876,15 @@ export class BodyHipMapper {
           uMedPx = this.locked.uMedPx;
           pxPerMeter = this.locked.pxPerMeter;
           phiRad = this.locked.phiRad;
+          headYawRad = this.locked.headYawRad ?? 0;
           skeleton = this.locked.skeleton;
           sternalNotchPx = skeleton.sternalNotch;
           acromionPx = this.activeSide === 'left' ? skeleton.lAcromion : skeleton.rAcromion;
           c6NeckPx = skeleton.c6Neck;
           axillaPx = this.activeSide === 'left' ? skeleton.lAxilla : skeleton.rAxilla;
+          headCenterPxEst = skeleton.headCenter ?? skeleton.head;
+          lEarPxEst = skeleton.lEar ?? null;
+          rEarPxEst = skeleton.rEar ?? null;
           trackingQuality = 'HELD';
         } else {
           return null;
@@ -1987,6 +2064,9 @@ export class BodyHipMapper {
       side: this.activeSide,
       aspect,
       phiViewDeg,
+      headYawRad,
+      faceMidlinePx: headCenterPxEst ?? skeleton?.head ?? calibratedHeadCenterPx ?? calibratedHeadPx ?? null,
+      tragionPx: { L: lEarPxEst, R: rEarPxEst },
       pxPerMeter,
       hipCenterPx,
       leftHipPx,
@@ -1999,7 +2079,7 @@ export class BodyHipMapper {
       asisPx: this.activeSide === 'left' ? bony.lAsis : bony.rAsis,
       pubisPx: bony.pubis,
       skeleton,
-      calibratedHeadPx,
+      calibratedHeadPx: calibratedHeadCenterPx ?? calibratedHeadPx,
       calibratedKneePx,
       lapLandmarkPair,
       probeTipPx,
@@ -2041,25 +2121,33 @@ export class BodyHipMapper {
     let coreBaseZ: number;
 
     if (est.region === 'head_face') {
-      const headPx = est.skeleton?.head ?? est.calibratedHeadPx ?? {
-        x: est.sternalNotchPx.x + est.uCranPx.x * 0.221 * est.pxPerMeter,
-        y: est.sternalNotchPx.y + est.uCranPx.y * 0.221 * est.pxPerMeter,
+      if (this.cachedHeadSkin !== skin || !this.cachedHeadEllipsoid) {
+        this.cachedHeadSkin = skin;
+        this.cachedHeadEllipsoid = fitHeadEllipsoidFromObject(skin, this.podWorldOffset);
+      }
+      const headCenterPx = est.faceMidlinePx ?? est.skeleton?.headCenter ?? est.skeleton?.head ?? est.calibratedHeadPx ?? {
+        x: est.sternalNotchPx.x + est.uCranPx.x * 0.18 * est.pxPerMeter,
+        y: est.sternalNotchPx.y + est.uCranPx.y * 0.18 * est.pxPerMeter,
       };
-      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
-      const dxPx = est.probeTipPx.x - headPx.x;
-      const dyPx = est.probeTipPx.y - headPx.y;
-      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
-      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
-
-      const latCenterX = Math.abs(this.podWorldOffset.x) > 1e-6 ? this.podWorldOffset.x : REGION_LATERAL_CENTER_X.head_face;
-      const rawLocalY = clamp(0.015 + yRelM + this.tareOffsetM.y, -0.14, 0.16);
-      const rawLocalX = clamp(sMedM + s * this.tareOffsetM.x, -0.10, 0.10);
-      rawModelX = s * (latCenterX + rawLocalX);
-      rawModelY = this.podWorldOffset.y + rawLocalY;
-      rawModelZ = this.podWorldOffset.z + 0.08 * cosP + sMedM * (-sinP) + this.tareOffsetM.z;
-      outDir = new THREE.Vector3(s * sinP * 0.92, 0.04, cosP).normalize();
-      coreBaseX = s * latCenterX;
-      coreBaseZ = this.podWorldOffset.z;
+      const proj = projectHeadFaceToEllipsoid({
+        probeTipPx: est.probeTipPx,
+        headCenterPx,
+        uMedPx: est.uMedPx,
+        uCranPx: est.uCranPx,
+        pxPerMeter: est.pxPerMeter,
+        side: est.side,
+        aspect: est.aspect,
+        ellipsoid: this.cachedHeadEllipsoid,
+        headYawRad: est.headYawRad ?? 0,
+        tareOffsetM: this.tareOffsetM,
+        preferFingertip: est.probeSource === 'hand',
+      });
+      rawModelX = proj.surfacePoint.x;
+      rawModelY = proj.surfacePoint.y;
+      rawModelZ = proj.surfacePoint.z;
+      outDir = proj.outDir;
+      coreBaseX = proj.corePoint.x;
+      coreBaseZ = proj.corePoint.z;
     } else if (est.region === 'neck_bp') {
       const dxPx = est.probeTipPx.x - est.sternalNotchPx.x;
       const dyPx = est.probeTipPx.y - est.sternalNotchPx.y;
@@ -2199,10 +2287,24 @@ export class BodyHipMapper {
 
     if (!hits.length) {
       const core = new THREE.Vector3(coreBaseX, modelY, coreBaseZ);
-      const radialStart = new THREE.Vector3(modelX, modelY, modelZ).addScaledVector(outDir, 0.25);
-      const radialDir = core.clone().sub(radialStart).normalize();
-      this.ray.set(radialStart, radialDir);
-      hits = this.ray.intersectObject(skin, true);
+      if (est.region === 'head_face') {
+        const radialStart = core.clone().addScaledVector(outDir, 0.34);
+        this.ray.set(radialStart, outDir.clone().negate());
+        hits = this.ray.intersectObject(skin, true);
+        if (!hits.length) {
+          for (const dYaw of [-0.22, 0.22]) {
+            const altOut = outDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), dYaw).normalize();
+            this.ray.set(core.clone().addScaledVector(altOut, 0.34), altOut.clone().negate());
+            hits = this.ray.intersectObject(skin, true);
+            if (hits.length) break;
+          }
+        }
+      } else {
+        const radialStart = new THREE.Vector3(modelX, modelY, modelZ).addScaledVector(outDir, 0.25);
+        const radialDir = core.clone().sub(radialStart).normalize();
+        this.ray.set(radialStart, radialDir);
+        hits = this.ray.intersectObject(skin, true);
+      }
     }
     skin.visible = prevVis;
 
@@ -2381,11 +2483,19 @@ export function drawBodyAROverlay(
     };
 
     if (est.region === 'head_face') {
-      const headPt = mapPt(est.skeleton?.head ?? est.sternalNotchPx);
-      const templePt = {
-        x: headPt.x + (est.side === 'left' ? 16 : -16),
-        y: headPt.y - 6,
-      };
+      const rawHeadPts = computeRawHeadOverlayPoints({
+        headPtRaw: est.nasionPx ?? est.skeleton?.head ?? est.faceMidlinePx ?? est.sternalNotchPx,
+        side: est.side,
+        uMedPx: est.uMedPx,
+        uCranPx: est.uCranPx,
+        pxPerMeter: est.pxPerMeter,
+        tragionL: est.tragionPx?.L,
+        tragionR: est.tragionPx?.R,
+        lEar: est.skeleton?.lEar,
+        rEar: est.skeleton?.rEar,
+      });
+      const headPt = mapPt(rawHeadPts.headPtRaw);
+      const templePt = mapPt(rawHeadPts.templePtRaw);
       ctx.strokeStyle = 'rgba(73, 182, 255, 0.88)';
       ctx.lineWidth = 2.2;
       ctx.beginPath();

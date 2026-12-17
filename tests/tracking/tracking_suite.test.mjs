@@ -780,8 +780,8 @@ test('D4: 7-region external skin registration (Kabsch, Umeyama, T_patient_probe,
       if (specifier.includes('?worker')) {
         return { shortCircuit: true, url: 'data:text/javascript,export default class MockWorker {}' };
       }
-      if (specifier === './aruco') {
-        return nextResolve('./aruco.ts', context);
+      if (specifier === './aruco' || specifier.startsWith('./tracking/') || specifier.startsWith('./companion/')) {
+        return nextResolve(specifier + '.ts', context);
       }
       return nextResolve(specifier, context);
     }
