@@ -878,9 +878,9 @@ test('integration edge cases: convex probe curvature contact, smoothElevDiff cla
   assert.ok(outlineCalls.length > 0);
   assert.ok(Math.abs(outlineCalls[0].alpha - 0.4 * 0.72) < 1e-6);
 
-  // Validate all 34 presets in presets_manifest.json evaluate cleanly with exact reverse-scrubbing identity
+  // Validate all 38 presets in presets_manifest.json evaluate cleanly with exact reverse-scrubbing identity
   const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'src/education/presets_manifest.json'), 'utf8'));
-  assert.equal(manifest.presets.length, 34);
+  assert.equal(manifest.presets.length, 38);
   for (const p of manifest.presets) {
     const a = evaluatePresetSweep(p.sweep, 0.37, 'right');
     const b = evaluatePresetSweep(p.sweep, 0.81, 'right');

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-POD="${1:?usage: build_pod.sh <head_face|thorax_abd|spine_pain|lower_limb>}"
+POD="${1:?usage: build_pod.sh <head_face|thorax_abd|spine_pain|lower_limb|upper_limb>}"
 cd "$(dirname "$0")/.."
 PY_BIN="${SONOBODY_PYTHON:-python3}"
 BLENDER_BIN="${SONOBODY_BLENDER:-blender}"

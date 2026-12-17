@@ -15,6 +15,7 @@ from process_neck_bp import (
     clean_manifold_components,
     is_strictly_manifold_watertight,
     keep_multi_for,
+    manifold_simplify,
     mesh_topology_stats,
     repair_mesh,
     simplify_cap_watertight,
@@ -212,58 +213,71 @@ def _narrow_band_sdf_sheet(
     F = np.asarray(comp.faces, dtype=np.int64)
     if len(F) < 4:
         return None
-    half = max(0.5 * float(thickness), 0.00038)
-    pitch = min(half * 0.65, 0.00045)
+    for seed, sigma, pscale in ((7, 0.65, 1.0), (17, 0.85, 1.05)):
+        half = max(0.5 * float(thickness), 0.00038)
+        pitch = min(half * 0.65, 0.00045) * pscale
 
-    lo = V.min(0) - half - 3.0 * pitch
-    hi = V.max(0) + half + 3.0 * pitch
-    shape = np.ceil((hi - lo) / pitch).astype(int) + 1
-    while int(np.prod(shape)) > 8_000_000:
-        pitch *= 1.12
-        half = max(half, 0.85 * pitch)
         lo = V.min(0) - half - 3.0 * pitch
         hi = V.max(0) + half + 3.0 * pitch
         shape = np.ceil((hi - lo) / pitch).astype(int) + 1
+        while int(np.prod(shape)) > 8_000_000:
+            pitch *= 1.12
+            half = max(half, 0.85 * pitch)
+            lo = V.min(0) - half - 3.0 * pitch
+            hi = V.max(0) + half + 3.0 * pitch
+            shape = np.ceil((hi - lo) / pitch).astype(int) + 1
 
-    # Oversample mid-surface triangles to avoid gaps at pitch resolution
-    n_pts = max(35000, min(180000, int(comp.area / max(pitch * pitch, 1e-10) * 3.0)))
-    pts, _ = trimesh.sample.sample_surface(comp, n_pts, seed=7)
-    pts = np.vstack([pts, V])
-    grid = np.zeros(shape, dtype=bool)
-    idx = np.clip(np.floor((pts - lo) / pitch + 0.5).astype(int), 0, shape - 1)
-    grid[idx[:, 0], idx[:, 1], idx[:, 2]] = True
+        # Oversample mid-surface triangles to avoid gaps at pitch resolution
+        n_pts = max(35000, min(180000, int(comp.area / max(pitch * pitch, 1e-10) * 3.0)))
+        pts, _ = trimesh.sample.sample_surface(comp, n_pts, seed=seed)
+        pts = np.vstack([pts, V])
+        grid = np.zeros(shape, dtype=bool)
+        idx = np.clip(np.floor((pts - lo) / pitch + 0.5).astype(int), 0, shape - 1)
+        grid[idx[:, 0], idx[:, 1], idx[:, 2]] = True
 
-    dist = distance_transform_edt(~grid) * pitch
-    sdf = dist - half
-    sdf = gaussian_filter(np.pad(sdf, 2, constant_values=half + pitch), sigma=0.65)
-    lo_pad = lo - 2.0 * pitch
+        dist = distance_transform_edt(~grid) * pitch
+        sdf = dist - half
+        sdf = gaussian_filter(np.pad(sdf, 2, constant_values=half + pitch), sigma=sigma)
+        lo_pad = lo - 2.0 * pitch
 
-    try:
-        Vm, Fm, _, _ = marching_cubes(sdf, level=0.0, spacing=(pitch, pitch, pitch))
-    except Exception:
-        return None
-    Vm = Vm + lo_pad
-    mm = trimesh.Trimesh(Vm, Fm, process=True, validate=False)
-    repair_mesh(mm)
-    if mm.is_watertight and mm.volume < 0:
-        mm.faces = mm.faces[:, ::-1].copy()
-    mm = clean_manifold_components(mm, keep_multi=keep_multi)
-    try:
-        Vs, Fs = simplify_cap_watertight(
-            np.asarray(mm.vertices, np.float64),
-            np.asarray(mm.faces, np.int64),
-            int(target_tris),
-            require_wt=True,
-            cat='fascia',
-            allow_remesh=False,
-            sid=sid,
-        )
-        ms = trimesh.Trimesh(Vs, Fs, process=False)
-        if ms.is_watertight and ms.volume < 0:
-            ms.faces = ms.faces[:, ::-1].copy()
-        return ms
-    except Exception:
-        return mm if _is_valid_manifold_solid(mm) else None
+        try:
+            Vm, Fm, _, _ = marching_cubes(sdf, level=0.0, spacing=(pitch, pitch, pitch), allow_degenerate=False)
+        except Exception:
+            continue
+        Vm = Vm + lo_pad
+        mm = trimesh.Trimesh(Vm, Fm, process=False)
+        if mm.is_watertight and mm.volume < 0:
+            mm.faces = mm.faces[:, ::-1].copy()
+        if not _is_valid_manifold_solid(mm):
+            mm = trimesh.Trimesh(Vm, Fm, process=True, validate=False)
+            repair_mesh(mm)
+            if mm.is_watertight and mm.volume < 0:
+                mm.faces = mm.faces[:, ::-1].copy()
+            mm = clean_manifold_components(mm, keep_multi=keep_multi)
+        if not _is_valid_manifold_solid(mm):
+            continue
+        if len(mm.faces) > int(target_tris * 1.5):
+            ms0 = manifold_simplify(mm, int(target_tris), keep_multi=keep_multi)
+            if ms0 is not None and _is_valid_manifold_solid(ms0):
+                mm = ms0
+        try:
+            Vs, Fs = simplify_cap_watertight(
+                np.asarray(mm.vertices, np.float64),
+                np.asarray(mm.faces, np.int64),
+                int(target_tris),
+                require_wt=True,
+                cat='fascia',
+                allow_remesh=False,
+                sid=sid,
+            )
+            ms = trimesh.Trimesh(Vs, Fs, process=False)
+            if ms.is_watertight and ms.volume < 0:
+                ms.faces = ms.faces[:, ::-1].copy()
+            if _is_valid_manifold_solid(ms) and len(ms.faces) <= max(int(target_tris * 2.5), 4000):
+                return ms
+        except Exception:
+            pass
+    return None
 
 
 def extrude_surface_to_thin_sheet(

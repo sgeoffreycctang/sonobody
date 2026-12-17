@@ -317,6 +317,40 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
       'sternohyoid_l',
     ],
   },
+  {
+    id: 'knee_suprapatellar',
+    region: 'lower_limb',
+    shortLabel: '🦵 Knee Suprapatellar',
+    title: 'Suprapatellar Pouch — Quadriceps Tendon, Patella & Femoral Condyle',
+    description:
+      'Longitudinal anterior midline scan superior to the upper pole of the patella demonstrating rectus femoris / quadriceps tendon inserting onto patella, suprapatellar bursa recess deep to prefemoral fat, knee capsule, and anterior femoral cortex.',
+    probe: 'linear',
+    depthM: 0.055,
+    focusM: 0.042,
+    gainDb: -1,
+    pressMm: 2,
+    anchorLocalM: [-0.0856, 0.1074, 0.0776],
+    lat: [0.0, 0.9987, -0.05],
+    beam: [0.0, -0.05, -0.9987],
+    labels: ['suprapatellar_bursa', 'patella', 'rectus_fem', 'vastus_int', 'knee_capsule', 'femur', 'fascia_lata'],
+  },
+  {
+    id: 'foot_plantar',
+    region: 'lower_limb',
+    shortLabel: '🦶 Plantar Fascia',
+    title: 'Plantar Aponeurosis & Calcaneal Enthesis',
+    description:
+      'Longitudinal plantar heel scan over the medial calcaneal tubercle demonstrating echogenic fibrillar plantar aponeurosis (fascia), flexor digitorum brevis, quadratus plantae, abductor digiti minimi, lateral plantar artery, and acoustic calcaneal cortex.',
+    probe: 'linear',
+    depthM: 0.045,
+    focusM: 0.015,
+    gainDb: -2,
+    pressMm: 1,
+    anchorLocalM: [-0.0848, -0.3743, -0.0165],
+    lat: [0.0, -0.172, 0.985],
+    beam: [0.0, 0.985, 0.172],
+    labels: ['plantar_aponeurosis', 'flexor_digitorum_brev', 'quadratus_plantae', 'calcaneus', 'abductor_digiti_min_foot', 'lat_plantar_a', 'ankle_tarsal_ligs', 'cuboid'],
+  },
 ];
 
 export function getDiagnosticView(id: string): DiagnosticViewSpec | undefined {

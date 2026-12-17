@@ -287,3 +287,53 @@ _BASE_ATTACH_PREFIX = {
 ATTACH_PREFIX = dict(_BASE_ATTACH_PREFIX)
 for _k, _v in _BASE_ATTACH_PREFIX.items():
     ATTACH_PREFIX[f'{_k}_l'] = list(_v)
+
+# ---------------- v5.3 Pelvic Symphysis, Bursa, Perineal & Lymph Node Additions ----------------
+add('Pubic symphysis', 'pubic_symphysis', 'Pubic symphysis', 'cartilage', 0)
+GROUPS.append((
+    ('Superior pubic ligament', 'Inferior pubic ligament', 'Intercornual ligament.r', 'Intercornual ligament.l'),
+    'pubic_sacral_ligs', 'Pubic & sacrococcygeal ligaments', 'ligament', 0,
+))
+add_pair('Superior bursa of biceps femoris muscle', 'biceps_fem_sup_bursa', 'Superior bursa of biceps femoris', 'bursa', 0)
+
+add('Testis.r', 'testis_r', 'Testis (R)', 'gland', 0)
+add('Testis.l', 'testis_l', 'Testis (L)', 'gland', 0)
+add('Epididymis.r', 'epididymis_r', 'Epididymis (R)', 'gland', 0)
+add('Epididymis.l', 'epididymis_l', 'Epididymis (L)', 'gland', 0)
+add('Ejaculatory duct.r', 'ejaculatory_duct_r', 'Ejaculatory duct (R)', 'fluid_viscus', 0)
+add('Ejaculatory duct.l', 'ejaculatory_duct_l', 'Ejaculatory duct (L)', 'fluid_viscus', 0)
+add('Corpus cavernosum of penis', 'corpus_cavernosum', 'Corpus cavernosum', 'viscus', 0)
+add('Corpus spongiosum of penis', 'corpus_spongiosum', 'Corpus spongiosum', 'viscus', 0)
+add('Glans penis', 'glans_penis', 'Glans penis', 'viscus', 0)
+
+add('Right testicular artery.r', 'testicular_a_r', 'Testicular artery (R)', 'artery', 0)
+add('Left testicular artery', 'testicular_a_l', 'Testicular artery (L)', 'artery', 0)
+add('Right testicular vein', 'testicular_v_r', 'Testicular vein (R)', 'vein', 0)
+add('Left testicular vein', 'testicular_v_l', 'Testicular vein (L)', 'vein', 0)
+add('Superior anorectal artery', 'sup_rectal_a', 'Superior rectal (anorectal) a.', 'artery', 0)
+GROUPS.append((
+    ('Deep artery of penis.r', 'Dorsal artery of penis.r', 'Deep artery of penis.l', 'Dorsal artery of penis.l'),
+    'penile_arteries', 'Cavernosal & dorsal penile aa.', 'artery', 0,
+))
+GROUPS.append((
+    ('Deep dorsal vein of penis', 'Superficial dorsal veins of penis'),
+    'penile_veins', 'Dorsal penile veins', 'vein', 0,
+))
+GROUPS.append((('Inferior epigastric nodes.r', 'Inferior epigastric nodes.l'), 'ln_inf_epigastric', 'Inferior epigastric lymph nodes', 'node', 0))
+GROUPS.append((('Lateral sacral nodes.r', 'Lateral sacral nodes.l'), 'ln_lat_sacral', 'Lateral sacral lymph nodes', 'node', 0))
+GROUPS.append((('Lateral vesical nodes.r', 'Lateral vesical nodes.l', 'Prevesical nodes', 'Postvesical nodes'), 'ln_vesical', 'Vesical lymph nodes', 'node', 0))
+GROUPS.append((('Pararectal nodes',), 'ln_pararectal', 'Pararectal lymph nodes', 'node', 0))
+
+MAX_TRIS_OVERRIDE = {
+    'pubic_symphysis': 550,
+    'pubic_sacral_ligs': 500,
+    'biceps_fem_sup_bursa': 320, 'biceps_fem_sup_bursa_l': 320,
+    'testis_r': 450, 'testis_l': 450,
+    'epididymis_r': 320, 'epididymis_l': 320,
+    'ejaculatory_duct_r': 320, 'ejaculatory_duct_l': 320,
+    'corpus_cavernosum': 650, 'corpus_spongiosum': 550, 'glans_penis': 550,
+    'testicular_a_r': 450, 'testicular_a_l': 450,
+    'testicular_v_r': 450, 'testicular_v_l': 450,
+    'sup_rectal_a': 450, 'penile_arteries': 550, 'penile_veins': 500,
+    'ln_inf_epigastric': 320, 'ln_lat_sacral': 360, 'ln_vesical': 420, 'ln_pararectal': 320,
+}

@@ -78,7 +78,18 @@ export const REGION_POD_SPECS: Record<BodyRegionId, RegionPodSpec> = {
     originBlender: [0.0, 0.025, 0.38],
     podWorldOffset: [0.0, -0.62, -0.025],
     asymmetricBilateral: true,
-    expectedMinimumStructures: 90,
+    expectedMinimumStructures: 120,
+  },
+  upper_limb: {
+    id: 'upper_limb',
+    stem: 'upper_limb_v1',
+    label: 'Upper Limb & Hand',
+    glbPath: 'models/upper_limb_v1.glb',
+    manifestPath: 'models/upper_limb_v1_manifest.json',
+    originBlender: [0.0, 0.025, 0.96],
+    podWorldOffset: [0.0, -0.04, -0.025],
+    asymmetricBilateral: true,
+    expectedMinimumStructures: 120,
   },
 };
 
@@ -89,6 +100,7 @@ export const ALL_REGION_IDS: readonly BodyRegionId[] = [
   'spine_pain',
   'hip',
   'lower_limb',
+  'upper_limb',
 ];
 
 export interface StructureProvenanceRecord {

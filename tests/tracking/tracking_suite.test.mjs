@@ -593,8 +593,8 @@ test('D3: Pivot calibration SVD conditioning gate, RMS/p95/max, held-out evaluat
 
 /* ================================================================ D4: 6-Region External Skin Registration & bodyScan.ts Audit */
 
-test('D4: 6-region external skin registration (Kabsch, Umeyama, T_patient_probe, XR-webcam, invalidation) + bodyScan 6-region fix', async () => {
-  const regions = ['head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb'];
+test('D4: 7-region external skin registration (Kabsch, Umeyama, T_patient_probe, XR-webcam, invalidation) + bodyScan 7-region fix', async () => {
+  const regions = ['head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb', 'upper_limb'];
   const rng = mulberry32(2026);
   const qTrue = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.18, -0.42, 0.09)).normalize();
   const qInv = qTrue.clone().invert();

@@ -663,6 +663,11 @@ export class USDisplay {
     return { x: 0.5 * w + u * this.pxPerM, y: this.padTop + (v - this.vTop) * this.pxPerM };
   }
 
+  /** viewport px (top-left origin, CSS-like) -> plane (u,v) metres */
+  cssToPlane(cssX: number, cssY: number, w: number) {
+    return { uM: (cssX - 0.5 * w) / this.pxPerM, vM: this.vTop + (cssY - this.padTop) / this.pxPerM };
+  }
+
   render(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget | null, w: number, h: number, dpr = 1) {
     this.ensureAnatomy(renderer);
     const u = this.mat.uniforms;

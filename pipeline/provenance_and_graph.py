@@ -211,6 +211,32 @@ CANONICAL_ZOBJ_MASTER_ID: dict[str, str] = {
     'Epicranial aponeurosis.r': 'epicranial_aponeurosis',
     'Articular capsule of temporomandibular joint.r': 'tmj_capsule',
     'Cauda equina': 'cauda_equina',
+    'Humerus.r': 'humerus',
+    'Humerus.l': 'humerus_l',
+    'Deltoid fascia.r': 'deltoid_fascia',
+    'Deltoid fascia.l': 'deltoid_fascia_l',
+    'Brachial fascia.r': 'brachial_fascia',
+    'Brachial fascia.l': 'brachial_fascia_l',
+    'Brachial artery.r': 'brachial_a',
+    'Brachial artery.l': 'brachial_a_l',
+    'Brachial veins.r': 'brachial_v',
+    'Brachial veins.l': 'brachial_v_l',
+    'Cephalic vein.r': 'cephalic_v',
+    'Cephalic vein.l': 'cephalic_v_l',
+    'Basilic vein.r': 'basilic_v',
+    'Basilic vein.l': 'basilic_v_l',
+    'Median nerve.r': 'median_n',
+    'Median nerve.l': 'median_n_l',
+    'Ulnar nerve.r': 'ulnar_n',
+    'Ulnar nerve.l': 'ulnar_n_l',
+    'Radial nerve.r': 'radial_n',
+    'Radial nerve.l': 'radial_n_l',
+    'Musculocutaneous nerve.r': 'mcn',
+    'Musculocutaneous nerve.l': 'mcn_l',
+    'Medial brachial cutaneous nerve.r': 'mbcn',
+    'Medial brachial cutaneous nerve.l': 'mbcn_l',
+    'Medial antebrachial cutaneous nerve.r': 'mabcn',
+    'Medial antebrachial cutaneous nerve.l': 'mabcn_l',
 }
 
 # Directed parent -> child anatomical graph edges across all 6 regions
@@ -385,17 +411,39 @@ GRAPH_EDGE_SPECS: list[tuple[str, str, str, str, str, bool]] = [
     ('lower_limb', 'fibular_v', 'post_tibial_v', 'vascular_branch', 'vascular', True),
     ('lower_limb', 'ant_tibial_v', 'popliteal_v', 'continuation', 'vascular', True),
     ('lower_limb', 'popliteal_v', 'femoral_v', 'continuation', 'vascular', True),
+
+    # ---- upper_limb ----
+    ('upper_limb', 'brachial_a', 'radial_a', 'bifurcation', 'vascular', True),
+    ('upper_limb', 'brachial_a', 'ulnar_a', 'bifurcation', 'vascular', True),
+    ('upper_limb', 'brachial_a', 'prof_brach_a', 'vascular_branch', 'vascular', True),
+    ('upper_limb', 'ulnar_a', 'comm_inteross_a', 'vascular_branch', 'vascular', True),
+    ('upper_limb', 'radial_n', 'deep_radial_n', 'bifurcation', 'brachial_terminal', True),
+    ('upper_limb', 'radial_n', 'sup_radial_n', 'bifurcation', 'brachial_terminal', True),
+    ('upper_limb', 'deep_radial_n', 'pin_n', 'continuation', 'brachial_terminal', True),
+    ('upper_limb', 'median_n', 'ain_n', 'plexus_branch', 'brachial_terminal', True),
+    ('upper_limb', 'median_n', 'palmar_median_n', 'plexus_branch', 'brachial_terminal', False),
+    ('upper_limb', 'ulnar_n', 'palmar_ulnar_n', 'plexus_branch', 'brachial_terminal', False),
+    ('upper_limb', 'ulnar_n', 'dorsal_ulnar_n', 'plexus_branch', 'brachial_terminal', False),
+    ('upper_limb', 'ulnar_n', 'sup_ulnar_n', 'bifurcation', 'brachial_terminal', True),
+    ('upper_limb', 'sup_ulnar_n', 'deep_ulnar_n', 'bifurcation', 'brachial_terminal', True),
+    ('upper_limb', 'mcn', 'labcn', 'continuation', 'brachial_terminal', True),
 ]
 
 FOV_EXIT_SPECS: dict[tuple[str, str], list[dict[str, Any]]] = {
-    ('neck_bp', 'median_n'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb_distal', 'note': 'Exits neck_bp inferior arm ROI toward cubital fossa/forearm.'}],
-    ('neck_bp', 'ulnar_n'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb_distal', 'note': 'Exits neck_bp inferior arm ROI along medial arm.'}],
-    ('neck_bp', 'radial_n'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb_distal', 'note': 'Exits neck_bp inferior arm ROI in spiral groove.'}],
-    ('neck_bp', 'mcn'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb_distal', 'note': 'Exits neck_bp inferior arm ROI toward lateral forearm (LABCN).'}],
-    ('neck_bp', 'mabcn'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb_distal', 'note': 'Exits neck_bp inferior arm ROI along basilic vein.'}],
-    ('neck_bp', 'mbcn'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb_distal', 'note': 'Exits neck_bp inferior arm ROI.'}],
-    ('neck_bp', 'brachial_a'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb_distal', 'note': 'Exits neck_bp inferior arm ROI.'}],
-    ('neck_bp', 'brachial_v'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb_distal', 'note': 'Exits neck_bp inferior arm ROI.'}],
+    ('neck_bp', 'median_n'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb', 'note': 'Continues distally from neck_bp arm into upper_limb cubital fossa/forearm/carpal tunnel.'}],
+    ('neck_bp', 'ulnar_n'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb', 'note': 'Continues distally from neck_bp medial arm into upper_limb cubital tunnel/forearm/wrist.'}],
+    ('neck_bp', 'radial_n'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb', 'note': 'Continues distally through spiral groove into upper_limb elbow/forearm.'}],
+    ('neck_bp', 'mcn'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb', 'note': 'Continues distally into upper_limb lateral forearm (LABCN).'}],
+    ('neck_bp', 'mabcn'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb', 'note': 'Continues distally along basilic vein in upper_limb.'}],
+    ('neck_bp', 'mbcn'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb', 'note': 'Continues distally into upper_limb arm.'}],
+    ('neck_bp', 'brachial_a'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb', 'note': 'Continues distally into upper_limb cubital fossa (radial/ulnar bifurcation).'}],
+    ('neck_bp', 'brachial_v'): [{'boundary': 'distal_fov', 'targetRegion': 'upper_limb', 'note': 'Continuous distally with brachial veins in upper_limb.'}],
+    ('upper_limb', 'median_n'): [{'boundary': 'superior', 'targetRegion': 'neck_bp', 'note': 'Continuous proximally with median_n from brachial plexus cords in neck_bp.'}],
+    ('upper_limb', 'ulnar_n'): [{'boundary': 'superior', 'targetRegion': 'neck_bp', 'note': 'Continuous proximally with ulnar_n from medial cord in neck_bp.'}],
+    ('upper_limb', 'radial_n'): [{'boundary': 'superior', 'targetRegion': 'neck_bp', 'note': 'Continuous proximally with radial_n from posterior cord in neck_bp.'}],
+    ('upper_limb', 'mcn'): [{'boundary': 'superior', 'targetRegion': 'neck_bp', 'note': 'Continuous proximally with mcn from lateral cord in neck_bp.'}],
+    ('upper_limb', 'brachial_a'): [{'boundary': 'superior', 'targetRegion': 'neck_bp', 'note': 'Continuous proximally with axillary/brachial artery in neck_bp.'}],
+    ('upper_limb', 'brachial_v'): [{'boundary': 'superior', 'targetRegion': 'neck_bp', 'note': 'Continuous proximally with brachial/axillary vein in neck_bp.'}],
     ('neck_bp', 'long_thor_n'): [{'boundary': 'inferior', 'targetRegion': 'thorax_abd', 'note': 'Descends onto serratus anterior into thorax_abd pod.'}],
     ('neck_bp', 'thoracodorsal_n'): [{'boundary': 'inferior', 'targetRegion': 'thorax_abd', 'note': 'Descends to latissimus dorsi in thorax_abd pod.'}],
     ('neck_bp', 'phrenic_n'): [{'boundary': 'inferior', 'targetRegion': 'thorax_abd', 'note': 'Enters superior thoracic aperture anterior to subclavian artery.'}],
@@ -467,6 +515,8 @@ def classify_system_and_track(region: str, sid: str, cat: str) -> tuple[str, str
     if cat in ('lung', 'airway', 'gland', 'node'):
         return 'visceral', 'other', False
     if cat in ('nerve', 'articular_nerve'):
+        if region == 'upper_limb':
+            return 'brachial_plexus_distal', 'brachial_terminal', False
         if region == 'head_face':
             return 'cranial', 'non_bp_cranial', False
         if region == 'spine_pain' and sid in (
@@ -832,7 +882,7 @@ def build_neurovascular_curves_v5(
                 # Only merge Z-Anatomy distal splines when authored geometry genuinely keeps & extends Z-Anatomy splines
                 MERGE_DISTAL_ZOBJ_SIDS = {
                     'occipital_a', 'mcn', 'median_n', 'ulnar_n', 'radial_n', 'axillary_n',
-                    'dorsal_scap_n', 'long_thor_n', 'lat_pec_n', 'med_pec_n', 'mbcn',
+                    'dorsal_scap_n', 'long_thor_n', 'lat_pec_n', 'med_pec_n', 'mbcn', 'mabcn',
                     'sup_subscap_n', 'inf_subscap_n', 'thoracodorsal_n',
                 }
                 if z_obj and z_obj in src_curves and sid.removesuffix('_l') in MERGE_DISTAL_ZOBJ_SIDS:

@@ -83,6 +83,16 @@ MULTI_COMPONENT_SIDS = {
     'cervical_spinal_roots', 'cervical_drg', 'hypothalamus',
     'septum_pellucidum', 'midbrain_nuclei', 'trigeminal_roots',
     'intercavernous_sinus', 'shell_eyes',
+    'aortic_valve', 'pulmonary_valve', 'mitral_valve', 'tricuspid_valve',
+    'papillary_muscles_rv', 'papillary_muscles_lv', 'taeniae_coli',
+    'lumbar_nuclei_pulposi', 'thoracic_nuclei_pulposi',
+    'hoffa_fat_pad', 'plantar_aponeurosis', 'palmar_aponeurosis',
+    'carpal_bones_prox', 'carpal_bones_dist', 'metacarpals',
+    'tarsal_cuneiforms', 'metatarsals',
+    'thoracic_spinal_cord_tracts', 'interspinales_lumb',
+    'intertransversarii_lumb_dors', 'intertransversarii_lumb_vent',
+    'transversus_thoracis', 'serratus_post_inf',
+    'hand_intrinsic_deep', 'lumbricals_hand', 'interossei_hand',
 }
 
 
@@ -92,10 +102,9 @@ def keep_multi_for(sid, cat=''):
     return (
         sid in MULTI_COMPONENT_SIDS
         or sid_base in MULTI_COMPONENT_SIDS
-        or cat in ('nerve', 'articular_nerve', 'artery', 'vein', 'node', 'lymph', 'bowel')
-        or sid.startswith('ln_')
-        or sid.startswith('disc_')
-        or sid_base.startswith('cn_')
+        or cat in ('nerve', 'articular_nerve', 'artery', 'vein', 'node', 'lymph', 'bowel', 'ligament', 'bursa', 'capsule', 'airway', 'fluid_viscus')
+        or sid.startswith(('ln_', 'disc_', 'group_', 'foot_', 'hand_', 'phalang', 'metacarp', 'metatars', 'bronch', 'tendon_sheath'))
+        or sid_base.startswith(('cn_', 'foot_', 'hand_', 'phalang', 'metacarp', 'metatars', 'carpal_', 'tarsal_', 'tendon_sheath', 'sesamoid', 'inteross'))
     )
 
 

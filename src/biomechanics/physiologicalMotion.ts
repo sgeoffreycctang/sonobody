@@ -125,7 +125,7 @@ export function cardiacWallStrain(phase: number): number {
 
 function visceralRegionScale(region: string): number {
   const r = region.trim().toLowerCase();
-  if (r === 'head_face' || r === 'lower_limb') return 0;
+  if (r === 'head_face' || r === 'lower_limb' || r === 'upper_limb') return 0;
   if (r === 'neck_bp' || r === 'neck') return 0.25;
   if (r === 'spine_pain' || r === 'spine') return 0.18;
   if (r === 'hip' || r === 'pelvis') return 0.07;
@@ -159,6 +159,7 @@ function regionRespirationScale(regionId?: BodyRegionId): { slideMm: number; lif
       return { slideMm: 0.35, liftMm: 0.15, venousMod: 0.05 };
     case 'head_face':
     case 'lower_limb':
+    case 'upper_limb':
       return { slideMm: 0.1, liftMm: 0.05, venousMod: 0.03 };
     default:
       return { slideMm: 2.2, liftMm: 0.9, venousMod: 0.10 };

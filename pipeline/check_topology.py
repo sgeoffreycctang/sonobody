@@ -24,7 +24,7 @@ from mesh_repair import welded_topology_stats  # noqa: E402
 from process_neck_bp import keep_multi_for, mesh_topology_stats  # noqa: E402
 from sheet_utils import mean_sheet_thickness  # noqa: E402
 
-ALL_PODS = ('hip', 'head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'lower_limb')
+ALL_PODS = ('hip', 'head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'lower_limb', 'upper_limb')
 
 
 def check_pod(pod: str) -> int:
@@ -114,7 +114,10 @@ def check_pod(pod: str) -> int:
                 max_th = 0.00220
             if th < 0.00025 or th > max_th:
                 bad.append(f'thick={th*1000:.2f}mm')
-            min_ext = 0.018 if sid_base == 'tmj_capsule' else 0.025
+            min_ext = 0.018 if sid_base == 'tmj_capsule' else (
+                0.010 if any(k in sid_base for k in ('carpal', 'tarsal', 'hand_', 'foot_', 'wrist_', 'elbow_', 'ankle_', 'retinaculum', 'pubic_', 'mcp', 'pip', 'dip', 'mtp', 'ip_'))
+                else 0.025
+            )
             if max_ext < min_ext:
                 bad.append(f'ext={max_ext*1000:.1f}mm<{min_ext*1000:.0f}mm')
 

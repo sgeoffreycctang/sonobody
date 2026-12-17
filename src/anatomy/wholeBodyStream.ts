@@ -23,6 +23,7 @@ export interface PrefetchHint {
   reason:
     | 'c2_c3_cervicocranial_junction'
     | 'clavicle_t1_thoracic_inlet'
+    | 'axilla_arm_junction'
     | 'l1_umbilicus_pelvic_junction'
     | 'inguinal_midthigh_junction'
     | 'adjacent_corridor';
@@ -96,7 +97,7 @@ export const WHOLE_BODY_REGION_BOUNDS: Record<BodyRegionId, RegionBoundingVolume
     zMin: -0.160,
     zMax: 0.160,
     priority: 2,
-    adjacentRegions: ['head_face', 'thorax_abd'],
+    adjacentRegions: ['head_face', 'thorax_abd', 'upper_limb'],
   },
   thorax_abd: {
     region: 'thorax_abd',
@@ -142,6 +143,17 @@ export const WHOLE_BODY_REGION_BOUNDS: Record<BodyRegionId, RegionBoundingVolume
     priority: 1,
     adjacentRegions: ['hip', 'spine_pain'],
   },
+  upper_limb: {
+    region: 'upper_limb',
+    label: 'Upper Extremity, Elbow, Forearm & Hand',
+    xAbsMax: 0.39,
+    yMin: -0.340,
+    yMax: 0.360,
+    zMin: -0.180,
+    zMax: 0.180,
+    priority: 2,
+    adjacentRegions: ['neck_bp'],
+  },
 };
 
 export const WHOLE_BODY_REGION_IDS: readonly BodyRegionId[] = [
@@ -151,6 +163,7 @@ export const WHOLE_BODY_REGION_IDS: readonly BodyRegionId[] = [
   'spine_pain',
   'hip',
   'lower_limb',
+  'upper_limb',
 ];
 
 function clamp01(v: number): number {
@@ -160,6 +173,11 @@ function clamp01(v: number): number {
 function isBilateralAxillaryPocket(x: number, y: number, z: number): boolean {
   const ax = Math.abs(x);
   return ax >= 0.145 && ax <= 0.42 && y >= 0.270 && y < 0.365 && z >= -0.095 && z <= 0.125;
+}
+
+function isUpperLimbCorridor(x: number, y: number): boolean {
+  const ax = Math.abs(x);
+  return ax >= 0.175 && y >= -0.340 && y < 0.320;
 }
 
 function isPosteriorSpineCorridor(x: number, y: number, z: number): boolean {
@@ -173,6 +191,7 @@ function isPosteriorSpineCorridor(x: number, y: number, z: number): boolean {
 export function classifyWholeBodyRegion(x: number, y: number, z: number): BodyRegionId {
   if (y >= 0.488) return 'head_face';
   if (y >= 0.355 || isBilateralAxillaryPocket(x, y, z)) return 'neck_bp';
+  if (isUpperLimbCorridor(x, y)) return 'upper_limb';
   if (isPosteriorSpineCorridor(x, y, z)) return 'spine_pain';
   if (y >= 0.005) return 'thorax_abd';
   if (y >= -0.270) {
@@ -211,7 +230,8 @@ export function regionBoundarySignedMarginM(region: BodyRegionId, x: number, y: 
       const axillaCut = (ax >= 0.145 && y >= 0.270 && y < 0.365 && z >= -0.095 && z <= 0.125)
         ? -Math.min(ax - 0.145, 0.365 - y, y - 0.270)
         : 1.0;
-      return Math.min(top, bot, spineCut, axillaCut);
+      const armCut = (ax >= 0.175 && y >= 0.005 && y < 0.320) ? -(ax - 0.175) : 1.0;
+      return Math.min(top, bot, spineCut, axillaCut, armCut);
     }
     case 'spine_pain': {
       const topY = (z < -0.045 ? 0.035 : 0.005) - y;
@@ -226,10 +246,15 @@ export function regionBoundarySignedMarginM(region: BodyRegionId, x: number, y: 
       if (ax <= 0.160 && y >= -0.220 && z < -0.035) {
         return -Math.min(0.160 - ax, -0.035 - z, y - (-0.220));
       }
+      if (ax >= 0.175 && y >= -0.270 && y < 0.005) {
+        return -(ax - 0.175);
+      }
       return Math.min(topY, botY);
     }
     case 'lower_limb':
       return -0.270 - y;
+    case 'upper_limb':
+      return Math.min(ax - 0.175, 0.320 - y, y - (-0.340));
   }
 }
 
@@ -421,6 +446,17 @@ export class WholeBodyStreamManager<TPod = unknown> {
         ? Math.max(0, 0.145 - ax)
         : Number.POSITIVE_INFINITY;
       addHint('neck_bp', 'clavicle_t1_thoracic_inlet', Math.min(distY, distAx, dClav));
+    }
+
+    // 2b. Axillary / humeral neck_bp <-> upper_limb junction (|x| ~ 0.145..0.220, y in [-0.34, 0.36])
+    if (currentRegion === 'neck_bp') {
+      const distLat = Math.max(0, 0.175 - ax);
+      const distVert = Math.max(0, y - 0.34);
+      addHint('upper_limb', 'axilla_arm_junction', Math.hypot(distLat, distVert));
+    } else if (currentRegion === 'upper_limb') {
+      const distVert = Math.max(0, 0.25 - y);
+      const distMed = Math.max(0, ax - 0.22);
+      addHint('neck_bp', 'axilla_arm_junction', Math.hypot(distVert, distMed));
     }
 
     // 3. L1 / umbilicus thoracolumbar-pelvic junction (y ~ 0.005..0.040) & spine/hip AP border

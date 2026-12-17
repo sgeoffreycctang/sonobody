@@ -214,18 +214,24 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="SonoBody v4.0.0 full browser E2E verification suite")
     ap.add_argument("--dist-dir", type=Path, default=ROOT / "dist")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "tmp_v4_e2e")
-    ap.add_argument("--stage", choices=("all", "part1", "part2", "part2a", "part2b", "part3"), default="all")
+    ap.add_argument(
+        "--stage",
+        choices=("all", "part1", "part1a", "part1b", "part1c", "part2", "part2a", "part2b", "part3"),
+        default="all",
+    )
     args = ap.parse_args()
 
     dist_dir = args.dist_dir.resolve()
     out_dir = args.out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+    part1a_path = out_dir / "e2e_report_part1a.json"
+    part1b_path = out_dir / "e2e_report_part1b.json"
     part1_path = out_dir / "e2e_report_part1.json"
     part2_path = out_dir / "e2e_report_part2.json"
 
     manifest = json.loads((ROOT / "src/education/presets_manifest.json").read_text())
     all_presets: List[Dict[str, Any]] = manifest["presets"]
-    assert len(all_presets) == 34, f"Expected 34 presets, found {len(all_presets)}"
+    assert len(all_presets) == 38, f"Expected 38 presets, found {len(all_presets)}"
 
     from playwright.sync_api import sync_playwright
 
@@ -237,16 +243,41 @@ def main() -> int:
         "errors": [],
         "checks": {},
     }
-    if args.stage in ("part2", "part2a") and part1_path.is_file():
-        prev = json.loads(part1_path.read_text())
-        report["checks"].update(prev.get("checks", {}))
+
+    def merge_prev(prev_path: Path) -> None:
+        if not prev_path.is_file():
+            return
+        prev = json.loads(prev_path.read_text())
+        for k, v in prev.get("checks", {}).items():
+            if k == "all_presets_both_sides" and isinstance(v, dict):
+                cur = report["checks"].get("all_presets_both_sides", {})
+                rr = max(int(cur.get("right_runs", 0)), int(v.get("right_runs", 0)))
+                lr = max(int(cur.get("left_runs", 0)), int(v.get("left_runs", 0)))
+                stills = sorted(set(cur.get("benchmark_stills", [])) | set(v.get("benchmark_stills", [])))
+                timings = {**cur.get("benchmark_timings", {}), **v.get("benchmark_timings", {})}
+                report["checks"]["all_presets_both_sides"] = {
+                    **cur,
+                    **v,
+                    "right_runs": rr,
+                    "left_runs": lr,
+                    "runs": rr + lr,
+                    "passed": rr == len(all_presets) and lr == len(all_presets),
+                    "benchmark_stills": stills,
+                    "benchmark_timings": timings,
+                }
+            else:
+                report["checks"][k] = v
         report["errors"].extend(prev.get("errors", []))
+
+    if args.stage == "part1b":
+        merge_prev(part1a_path)
+    elif args.stage == "part1c":
+        merge_prev(part1b_path if part1b_path.is_file() else part1a_path)
+    elif args.stage in ("part2", "part2a"):
+        merge_prev(part1_path)
     elif args.stage in ("part2b", "part3"):
-        src_prev = part2_path if part2_path.is_file() else (part1_path if part1_path.is_file() else None)
-        if src_prev is not None:
-            prev = json.loads(src_prev.read_text())
-            report["checks"].update(prev.get("checks", {}))
-            report["errors"].extend(prev.get("errors", []))
+        merge_prev(part1_path)
+        merge_prev(part2_path)
 
     try:
         with sync_playwright() as p:
@@ -270,9 +301,9 @@ def main() -> int:
             page.goto(f"{base_url}/?preset=isb&static=1&seed=1337", wait_until="domcontentloaded")
             wait_app_ready(page)
 
-            if args.stage in ("all", "part1"):
+            if args.stage in ("all", "part1", "part1a"):
                 # ------------------------------------------------------------------
-                # 1. R01: Capture fresh, traverse all 6 regions on both sides, compare pixels
+                # 1. R01: Capture fresh, traverse all 7 regions on both sides, compare pixels
                 # ------------------------------------------------------------------
                 print("[E2E 1/5] R01 multi-region integrity, delayed load race & pixel parity...", flush=True)
                 neck_fresh = page.evaluate("() => window.__SP_APP.getPodTissueIntegrity('neck_bp')")
@@ -280,7 +311,7 @@ def main() -> int:
                 fresh_us = out_dir / "v4_isb_fresh.png"
                 save_us_png(page, fresh_us)
 
-                region_order = ["head_face", "thorax_abd", "spine_pain", "hip", "lower_limb", "neck_bp"]
+                region_order = ["head_face", "thorax_abd", "spine_pain", "hip", "lower_limb", "upper_limb", "neck_bp"]
                 seen_hashes: Dict[str, str] = {"neck_bp": neck_fresh["hash"]}
                 page.evaluate("() => window.__SP_APP.setQualityTier('compat')")
                 for r in region_order:
@@ -355,16 +386,34 @@ def main() -> int:
                     "delayed_load_race": race_res,
                 }
 
+                if args.stage == "part1a":
+                    assert len(page_errors) == 0, f"Uncaught page errors during part1a: {page_errors}"
+                    part1a_path.write_text(json.dumps(report, indent=2))
+                    print(f"PASS: verify_v4_e2e.py --stage part1a completed cleanly -> {part1a_path}", flush=True)
+                    browser.close()
+                    return 0
+
+            if args.stage in ("all", "part1", "part1b", "part1c"):
                 # ------------------------------------------------------------------
-                # 2a. All 34 Presets on Right Side + 9 High-Quality Benchmark Stills
+                # 2a. All Presets on Right Side + 9 High-Quality Benchmark Stills
                 # ------------------------------------------------------------------
-                print("[E2E 2a/5] Checking all 34 presets (Right side) + 9 high-quality stills...", flush=True)
+                mid = len(all_presets) // 2
+                if args.stage == "part1b":
+                    right_presets = all_presets[:mid]
+                elif args.stage == "part1c":
+                    right_presets = all_presets[mid:]
+                else:
+                    right_presets = all_presets
+                print(
+                    f"[E2E 2a/5] Checking {len(right_presets)}/{len(all_presets)} presets (Right side, stage={args.stage}) + 9 high-quality stills...",
+                    flush=True,
+                )
                 key_captures = {"isb", "stb", "scb", "ccb", "axb", "gon", "tmj_atn", "acb", "fem"}
                 benchmark_timings: Dict[str, Any] = {}
                 right_runs = 0
                 page.evaluate("() => window.__SP_APP.setSide('right')")
                 settle_frame(page)
-                for pr in all_presets:
+                for pr in right_presets:
                     pid = pr["id"]
                     want_high = pid in key_captures
                     page.evaluate(
@@ -389,23 +438,34 @@ def main() -> int:
                         save_us_png(page, out_dir / f"v4_{pid}.png")
                         if pid in ("isb", "ccb", "fem"):
                             save_full_gl_png(page, out_dir / f"v4_{pid}_full.png")
+                prev_both = report["checks"].get("all_presets_both_sides", {})
+                total_right = int(prev_both.get("right_runs", 0)) + right_runs
+                left_existing = int(prev_both.get("left_runs", 0))
+                merged_timings = {**prev_both.get("benchmark_timings", {}), **benchmark_timings}
                 report["checks"]["all_presets_both_sides"] = {
-                    "passed": False,
-                    "right_runs": right_runs,
-                    "left_runs": 0,
-                    "runs": right_runs,
+                    **prev_both,
+                    "passed": total_right == len(all_presets) and left_existing == len(all_presets),
+                    "right_runs": total_right,
+                    "left_runs": left_existing,
+                    "runs": total_right + left_existing,
                     "benchmark_stills": sorted(key_captures),
-                    "benchmark_timings": benchmark_timings,
+                    "benchmark_timings": merged_timings,
                 }
-                if args.stage == "part1":
-                    assert len(page_errors) == 0, f"Uncaught page errors during part1: {page_errors}"
+                if args.stage == "part1b":
+                    assert len(page_errors) == 0, f"Uncaught page errors during part1b: {page_errors}"
+                    part1b_path.write_text(json.dumps(report, indent=2))
+                    print(f"PASS: verify_v4_e2e.py --stage part1b completed cleanly -> {part1b_path}", flush=True)
+                    browser.close()
+                    return 0
+                if args.stage in ("part1", "part1c"):
+                    assert len(page_errors) == 0, f"Uncaught page errors during {args.stage}: {page_errors}"
                     part1_path.write_text(json.dumps(report, indent=2))
-                    print(f"PASS: verify_v4_e2e.py --stage part1 completed cleanly -> {part1_path}", flush=True)
+                    print(f"PASS: verify_v4_e2e.py --stage {args.stage} completed cleanly -> {part1_path}", flush=True)
                     browser.close()
                     return 0
 
             if args.stage in ("all", "part2", "part2a"):
-                print("[E2E 2b/5] Checking all 34 presets (Left side)...", flush=True)
+                print(f"[E2E 2b/5] Checking all {len(all_presets)} presets (Left side)...", flush=True)
                 left_runs = 0
                 for side in ("right", "left"):
                     page.evaluate("async (sd) => { await window.__SP_APP.setSide(sd); }", side)
@@ -629,7 +689,7 @@ def main() -> int:
                 standalone_path = dist_dir / "sonobody.html"
                 assert standalone_path.is_file(), f"Missing {standalone_path}"
                 sa_size_mb = standalone_path.stat().st_size / (1024 * 1024)
-                assert sa_size_mb <= 26.0, f"Standalone bundle too large: {sa_size_mb:.2f} MB"
+                assert sa_size_mb <= 42.0, f"Standalone bundle too large: {sa_size_mb:.2f} MB"
                 sa_page = context.new_page()
                 sa_errors: List[str] = []
                 sa_page.on("pageerror", lambda err: sa_errors.append(str(err)))
@@ -643,7 +703,7 @@ def main() -> int:
                       presetId: window.__SP_STATE.presetId,
                     })"""
                 )
-                assert sa_info["hasBundle"] and len(sa_info["pods"]) >= 6
+                assert sa_info["hasBundle"] and len(sa_info["pods"]) >= 7
                 assert sa_info["offline"]["verified"] is True
                 assert len(sa_errors) == 0, f"Standalone pageerrors: {sa_errors}"
                 sa_page.close()

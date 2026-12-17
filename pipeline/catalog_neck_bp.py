@@ -382,7 +382,19 @@ GROUPS = [
         ],
         'cervical_nuclei_pulposi', 'Cervical/upper-thoracic nuclei pulposi', 'cartilage', 0,
     ),
+    (['Anterior axillary nodes.r', 'Posterior axillary nodes.r', 'Lateral axillary nodes.r', 'Apical axillary nodes.r'], 'ln_axillary_grp', 'Axillary lymph nodes (all groups)', 'node', 0),
+    (['Anterior axillary nodes.l', 'Posterior axillary nodes.l', 'Lateral axillary nodes.l', 'Apical axillary nodes.l'], 'ln_axillary_grp_l', 'Axillary lymph nodes (all groups L)', 'node', 0),
+    (['Interpectoral nodes.r', 'Brachial nodes.r'], 'ln_interpect_brach', 'Interpectoral & brachial nodes', 'node', 0),
+    (['Interpectoral nodes.l', 'Brachial nodes.l'], 'ln_interpect_brach_l', 'Interpectoral & brachial nodes (L)', 'node', 0),
 ]
+
+add('Anterior longitudinal ligament', 'cerv_ant_long_lig', 'Anterior longitudinal ligament', 'ligament', 0)
+add('Posterior longitudinal ligament', 'cerv_post_long_lig', 'Posterior longitudinal ligament', 'ligament', 0)
+add('Supraspinous ligament', 'cerv_supraspinous_lig', 'Supraspinous ligament', 'ligament', 0)
+add('Interspinous ligaments', 'cerv_interspinous_lig', 'Interspinous ligaments', 'ligament', 0)
+add_pair('Circumflex scapular artery', 'circumflex_scap_a', 'Circumflex scapular artery', 'artery', 0)
+add_pair('Circumflex scapular vein', 'circumflex_scap_v', 'Circumflex scapular vein', 'vein', 0)
+add_pair('Subtendinous bursa of teres major muscle', 'subtend_teres_maj_bursa', 'Subtendinous bursa of teres major', 'bursa', 0)
 
 _SKIN_BASES = [
     'Carotid triangle', 'Muscular triangle', 'Submandibular triangle', 'Submental triangle',
@@ -493,5 +505,12 @@ MAX_TRIS_OVERRIDE.update({
     'cervical_spinal_dura': 1400, 'cervical_spinal_cord': 1400,
     'cervical_nuclei_pulposi': 600,
     'ln_paratrach_cerv': 380, 'ln_sup_ant_cerv': 360, 'ln_brachioceph': 400,
+    'ln_axillary_grp': 420, 'ln_axillary_grp_l': 420,
+    'ln_interpect_brach': 360, 'ln_interpect_brach_l': 360,
+    'cerv_ant_long_lig': 450, 'cerv_post_long_lig': 450,
+    'cerv_supraspinous_lig': 400, 'cerv_interspinous_lig': 450,
+    'circumflex_scap_a': 450, 'circumflex_scap_a_l': 450,
+    'circumflex_scap_v': 450, 'circumflex_scap_v_l': 450,
+    'subtend_teres_maj_bursa': 320, 'subtend_teres_maj_bursa_l': 320,
     'skin': 10000,
 })

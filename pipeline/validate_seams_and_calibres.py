@@ -39,6 +39,7 @@ from config import (  # noqa: E402
 SEAMS: list[tuple[str, str]] = [
     ('head_face', 'neck_bp'),
     ('neck_bp', 'thorax_abd'),
+    ('neck_bp', 'upper_limb'),
     ('thorax_abd', 'spine_pain'),
     ('hip', 'spine_pain'),
     ('hip', 'lower_limb'),
@@ -171,8 +172,9 @@ def main() -> None:
             if ca and cb:
                 roi_a = roi_by_pod[pa]
                 roi_b = roi_by_pod[pb]
-                # Authored proximal brachial-plexus continuation bridges in neck_bp start on BP cords (absent in thorax_abd)
+                # Authored proximal brachial-plexus continuation bridges in neck_bp start on BP cords (absent in thorax_abd / upper_limb)
                 skip_bp_bridge = (pa == 'neck_bp' and pb == 'thorax_abd' and sa.removesuffix('_l') in ('lat_pec_n', 'med_pec_n', 'thoracodorsal_n', 'long_thor_n'))
+                skip_bp_bridge_ul = (pa == 'neck_bp' and pb == 'upper_limb' and sa.removesuffix('_l') in ('mcn', 'median_n', 'ulnar_n', 'radial_n', 'mabcn', 'mbcn'))
                 # hip:fn models the widened flat-oval fascia-iliaca trunk (z=720..1020) while spine_pain:femoral_n is raw psoas roots
                 skip_hip_spine_fn = (pa == 'hip' and pb == 'spine_pain' and mid.removesuffix('_l') == 'femoral_n')
 
@@ -180,6 +182,8 @@ def main() -> None:
                 steps_ab: list[float] = []
                 if not skip_hip_spine_fn:
                     for sp in ca['splines']:
+                        if skip_bp_bridge_ul and sp is not ca['splines'][0]:
+                            continue
                         pts = sp['pointsMasterMm']
                         rads = sp['radiiMm']
                         for end_idx in (0, -1):
@@ -278,7 +282,7 @@ def main() -> None:
         for e in errors:
             print('  ERROR:', e)
         sys.exit(1)
-    print('[validate_seams_and_calibres] ALL 5 SEAMS & CALIBRE CHECKS PASSED!')
+    print('[validate_seams_and_calibres] ALL 6 SEAMS & CALIBRE CHECKS PASSED!')
 
 
 if __name__ == '__main__':

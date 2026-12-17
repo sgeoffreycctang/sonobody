@@ -1,21 +1,22 @@
-# SonoBody v5.1 Complete Source-to-Production Anatomical Audit
+# SonoBody v5.3 Complete Source-to-Production Anatomical Audit
 
-- Generated: `2026-12-17T02:06:21Z`
+- Generated: `2026-12-17T08:11:07Z`
 - Z-Anatomy `Startup.blend` total objects audited: **7,184**
-- Z-Anatomy objects included in production pods: **2,080**
-- Z-Anatomy objects excluded (annotations, distal extremities, empty helpers, NC guards): **5,104** (`132` CC-BY-NC / NC-SA guarded)
-- Shipped production mesh entries across 6 regional GLBs: **1,990** (of which `149` are clean-room NLM VH reference or procedural sheets/structures)
+- Z-Anatomy objects included in production pods: **3,079**
+- Z-Anatomy objects excluded (annotations, empty helpers, NC guards): **4,105** (`132` CC-BY-NC / NC-SA guarded)
+- Shipped production mesh entries across 7 regional GLBs: **2,405** (of which `149` are clean-room NLM VH reference or procedural sheets/structures)
 
 ## Production Coverage by Regional Pod
 
 | Region Pod | Shipped Structures | Clean-Room Kidneys | Zero NC Z-Anatomy Leaks |
 |---|---:|---:|:---:|
 | `head_face` | 482 | n/a | PASS |
-| `neck_bp` | 518 | n/a | PASS |
-| `thorax_abd` | 307 | kidney, kidney_l (VH Female clean-room) | PASS |
-| `spine_pain` | 153 | kidney_r, kidney_l (VH Female clean-room) | PASS |
-| `hip` | 327 | n/a | PASS |
-| `lower_limb` | 203 | n/a | PASS |
+| `neck_bp` | 532 | n/a | PASS |
+| `thorax_abd` | 366 | kidney, kidney_l (VH Female clean-room) | PASS |
+| `spine_pain` | 174 | kidney_r, kidney_l (VH Female clean-room) | PASS |
+| `hip` | 351 | n/a | PASS |
+| `lower_limb` | 281 | n/a | PASS |
+| `upper_limb` | 219 | n/a | PASS |
 
 ## Machine-Readable Complete Inventories
 
@@ -100,7 +101,15 @@
 | `thorax_abd` | `renal_v_l` | `z_anatomy` | `MODEL 4: BLOOD (Z=1.55 MRayl, att=0.05 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
 | `thorax_abd` | `ureter_r` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.51 MRayl, att=0.05 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
 | `thorax_abd` | `ureter_l` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.51 MRayl, att=0.05 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `thorax_abd` | `accessory_pancreatic_duct` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.50 MRayl, att=0.03 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `thorax_abd` | `meso_appendix` | `z_anatomy` | `MODEL 0: FAT (Z=1.42 MRayl, att=0.62 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
 | `thorax_abd` | `myocardium` | `z_anatomy` | `MODEL 21: MYOCARDIUM (Z=1.68 MRayl, att=0.68 dB/cm/MHz)` | Organ-specific B-mode parenchyma (MYOCARDIUM) | `unreviewed_synthetic_v5_1` |
+| `thorax_abd` | `papillary_muscles_rv` | `z_anatomy` | `MODEL 21: MYOCARDIUM (Z=1.68 MRayl, att=0.68 dB/cm/MHz)` | Organ-specific B-mode parenchyma (MYOCARDIUM) | `unreviewed_synthetic_v5_1` |
+| `thorax_abd` | `papillary_muscles_lv` | `z_anatomy` | `MODEL 21: MYOCARDIUM (Z=1.68 MRayl, att=0.68 dB/cm/MHz)` | Organ-specific B-mode parenchyma (MYOCARDIUM) | `unreviewed_synthetic_v5_1` |
+| `thorax_abd` | `renal_branch_a_r` | `z_anatomy` | `MODEL 4: BLOOD (Z=1.58 MRayl, att=0.05 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `thorax_abd` | `renal_branch_a_l` | `z_anatomy` | `MODEL 4: BLOOD (Z=1.58 MRayl, att=0.05 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `thorax_abd` | `taeniae_coli` | `z_anatomy` | `MODEL 20: BOWEL_GAS (Z=0.10 MRayl, att=1.20 dB/cm/MHz)` | Multilayer wall interface + luminal dirty gas shadow & ring-down | `unreviewed_synthetic_v5_1` |
+| `thorax_abd` | `thoracic_spinal_cord_tracts` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.58 MRayl, att=0.58 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `thorax_abd` | `parietal_pleura` | `clean_room_authored` | `MODEL 2: FIBROUS (Z=1.90 MRayl, att=1.00 dB/cm/MHz)` | Bright pleural line + lung A-line reverberation / airway ring-down | `unreviewed_synthetic_v5_1` |
 | `thorax_abd` | `parietal_pleura_l` | `clean_room_authored` | `MODEL 2: FIBROUS (Z=1.90 MRayl, att=1.00 dB/cm/MHz)` | Bright pleural line + lung A-line reverberation / airway ring-down | `unreviewed_synthetic_v5_1` |
 | `thorax_abd` | `kidney` | `clean_room_vh` | `MODEL 17: KIDNEY (Z=1.64 MRayl, att=0.58 dB/cm/MHz)` | Organ-specific B-mode parenchyma (KIDNEY) | `unreviewed_synthetic_v5_1` |
@@ -135,5 +144,12 @@
 | `hip` | `ureter_r` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.51 MRayl, att=0.05 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
 | `hip` | `ureter_l` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.51 MRayl, att=0.05 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
 | `hip` | `sigmoid_colon` | `z_anatomy` | `MODEL 20: BOWEL_GAS (Z=0.09 MRayl, att=1.25 dB/cm/MHz)` | Multilayer wall interface + luminal dirty gas shadow & ring-down | `unreviewed_synthetic_v5_1` |
+| `hip` | `ejaculatory_duct_r` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.50 MRayl, att=0.03 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `hip` | `ejaculatory_duct_l` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.50 MRayl, att=0.03 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `hip` | `corpus_cavernosum` | `z_anatomy` | `MODEL 15: LIVER (Z=1.65 MRayl, att=0.54 dB/cm/MHz)` | Organ-specific B-mode parenchyma (LIVER) | `unreviewed_synthetic_v5_1` |
+| `hip` | `corpus_spongiosum` | `z_anatomy` | `MODEL 15: LIVER (Z=1.65 MRayl, att=0.54 dB/cm/MHz)` | Organ-specific B-mode parenchyma (LIVER) | `unreviewed_synthetic_v5_1` |
+| `hip` | `glans_penis` | `z_anatomy` | `MODEL 15: LIVER (Z=1.65 MRayl, att=0.54 dB/cm/MHz)` | Organ-specific B-mode parenchyma (LIVER) | `unreviewed_synthetic_v5_1` |
 | `hip` | `cecum_appendix` | `z_anatomy` | `MODEL 20: BOWEL_GAS (Z=0.11 MRayl, att=1.22 dB/cm/MHz)` | Multilayer wall interface + luminal dirty gas shadow & ring-down | `unreviewed_synthetic_v5_1` |
 | `hip` | `rectum` | `clean_room_authored` | `MODEL 20: BOWEL_GAS (Z=0.09 MRayl, att=1.25 dB/cm/MHz)` | Multilayer wall interface + luminal dirty gas shadow & ring-down | `unreviewed_synthetic_v5_1` |
+| `lower_limb` | `hoffa_fat_pad` | `z_anatomy` | `MODEL 0: FAT (Z=1.44 MRayl, att=0.62 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
+| `lower_limb` | `hoffa_fat_pad_l` | `z_anatomy` | `MODEL 0: FAT (Z=1.44 MRayl, att=0.62 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |

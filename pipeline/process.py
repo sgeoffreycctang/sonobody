@@ -452,7 +452,9 @@ def main():
             attrs['aux'] = np.clip(smooth_scalar(n, F, cart / np.maximum(cnt, 1), iters=3), 0, 1)
 
         watertight = cat != 'skin'
-        max_t = HIP_MAX_TRIS.get(cat, 3000)
+        max_tris_ovr = getattr(_cat_hip, 'MAX_TRIS_OVERRIDE', {})
+        sid_base = sid[:-2] if sid.endswith('_l') else sid
+        max_t = int(max_tris_ovr.get(sid, max_tris_ovr.get(sid_base, HIP_MAX_TRIS.get(cat, 3000))))
         if watertight:
             m_pre = trimesh.Trimesh(V, F, process=True, validate=False)
             if sid in ('piriformis_fascia', 'piriformis_fascia_l'):
@@ -497,8 +499,8 @@ def main():
                         attrs2 = {k: a[nn] for k, a in attrs2.items()}
                     V2, F2 = V2_r, F2_r
             if not is_strictly_manifold_watertight(mc0):
-                if cat in ('fascia', 'capsule') and not mc0.is_watertight:
-                    thick = 0.0012 if cat == 'capsule' else (0.0022 if sid in ('it_tract', 'it_tract_l') else 0.0007)
+                if cat in ('fascia', 'capsule', 'ligament', 'bursa') and not mc0.is_watertight:
+                    thick = 0.0012 if cat == 'capsule' else (0.0009 if cat in ('ligament', 'bursa') else (0.0022 if sid in ('it_tract', 'it_tract_l') else 0.0007))
                     V2_s, F2_s = extrude_surface_to_thin_sheet(
                         np.asarray(mc0.vertices, np.float64), np.asarray(mc0.faces, np.int64),
                         thickness=thick, target_tris=max_t, keep_multi=keep_multi_for(sid, cat), sid=sid,
@@ -511,7 +513,7 @@ def main():
                     if not is_strictly_manifold_watertight(trimesh.Trimesh(V2_s, F2_s, process=False)):
                         V2_s, F2_s = sdf_watertight_shell_or_solid(
                             np.asarray(mc0.vertices, np.float64), np.asarray(mc0.faces, np.int64),
-                            cat, max_t, thin_shell=(cat in ('fascia', 'capsule')), sid=sid,
+                            cat, max_t, thin_shell=(cat in ('fascia', 'capsule', 'ligament', 'bursa')), sid=sid,
                         )
                 if len(F2_s) >= 8:
                     if attrs2:
@@ -522,7 +524,7 @@ def main():
         if len(F2) > int(max_t * 1.08):
             try:
                 if watertight:
-                    V_s, F_s = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=True, sid=sid)
+                    V_s, F_s = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=(cat not in ('fascia', 'pleura', 'meninges')), sid=sid)
                 else:
                     import fast_simplification
                     red = float(np.clip(1.0 - float(max_t) / len(F2), 0.0, 0.96))

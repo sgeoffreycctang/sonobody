@@ -21,10 +21,11 @@ const POD_STEMS = [
   ['thorax_abd', 'thorax_abd_v1'],
   ['spine_pain', 'spine_pain_v1'],
   ['lower_limb', 'lower_limb_v1'],
+  ['upper_limb', 'upper_limb_v1'],
 ];
 
-const MAX_TOTAL_RAW_MB = 22.0;
-const MAX_TOTAL_GZ_MB = 18.0;
+const MAX_TOTAL_RAW_MB = 38.0;
+const MAX_TOTAL_GZ_MB = 29.0;
 
 await MeshoptDecoder.ready;
 

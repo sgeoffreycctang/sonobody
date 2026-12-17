@@ -378,23 +378,27 @@ for side in ('r', 'l'):
     m_fi_chk = trimesh.Trimesh(V_fi, F_fi, process=False)
     print(f'fascia_iliaca{sfx:4s} fascia           tris={len(F_fi)} wt={is_strictly_manifold_watertight(m_fi_chk)} th={mean_sheet_thickness(m_fi_chk)*1000:.2f}mm')
 
-    # 3. Watertight 0.65 mm Fascia Lata
-    V_fl_raw = np.asarray(FL_.vertices, dtype=np.float64)
-    F_fl_raw = np.asarray(FL_.faces, dtype=np.int64)
-    V_fl, F_fl = extrude_surface_to_thin_sheet(
-        V_fl_raw, F_fl_raw, thickness=0.00065, target_tris=3400, keep_multi=False, sid=f'fascia_lata{sfx}',
-    )
-    OUT[f'fascia_lata{sfx}__V'] = np.asarray(V_fl, np.float32)
-    OUT[f'fascia_lata{sfx}__F'] = np.asarray(F_fl, np.int32)
-    OUT[f'fascia_lata{sfx}__FL'] = np.zeros(len(F_fl), np.uint8)
-    S.append({
-        'id': f'fascia_lata{sfx}',
-        'name': 'Fascia lata' if side == 'r' else 'Fascia lata (L)',
-        'category': 'fascia',
-        'note': 'Watertight thin fascial stocking superficial to femoral vessels and fascia iliaca.',
-    })
-    m_fl_chk = trimesh.Trimesh(V_fl, F_fl, process=False)
-    print(f'fascia_lata{sfx:6s} fascia           tris={len(F_fl)} wt={is_strictly_manifold_watertight(m_fl_chk)} th={mean_sheet_thickness(m_fl_chk)*1000:.2f}mm')
+    # 3. Watertight thin Fascia Lata (keep Z-Anatomy's 0.99 mm watertight sheet when valid; re-extrude only if invalid/thick)
+    if is_strictly_manifold_watertight(FL_) and 0.00025 <= mean_sheet_thickness(FL_) <= 0.00150:
+        m_fl_chk = FL_
+        print(f'fascia_lata{sfx:6s} fascia           kept raw Z-Anatomy tris={len(FL_.faces)} wt=True th={mean_sheet_thickness(FL_)*1000:.2f}mm')
+    else:
+        V_fl_raw = np.asarray(FL_.vertices, dtype=np.float64)
+        F_fl_raw = np.asarray(FL_.faces, dtype=np.int64)
+        V_fl, F_fl = extrude_surface_to_thin_sheet(
+            V_fl_raw, F_fl_raw, thickness=0.00065, target_tris=3400, keep_multi=False, sid=f'fascia_lata{sfx}',
+        )
+        OUT[f'fascia_lata{sfx}__V'] = np.asarray(V_fl, np.float32)
+        OUT[f'fascia_lata{sfx}__F'] = np.asarray(F_fl, np.int32)
+        OUT[f'fascia_lata{sfx}__FL'] = np.zeros(len(F_fl), np.uint8)
+        S.append({
+            'id': f'fascia_lata{sfx}',
+            'name': 'Fascia lata' if side == 'r' else 'Fascia lata (L)',
+            'category': 'fascia',
+            'note': 'Watertight thin fascial stocking superficial to femoral vessels and fascia iliaca.',
+        })
+        m_fl_chk = trimesh.Trimesh(V_fl, F_fl, process=False)
+        print(f'fascia_lata{sfx:6s} fascia           tris={len(F_fl)} wt={is_strictly_manifold_watertight(m_fl_chk)} th={mean_sheet_thickness(m_fl_chk)*1000:.2f}mm')
 
     # 4. FN articular branches
     fn_hi = fn_c_pts[np.argmin(np.abs(z_fn - 0.90))]

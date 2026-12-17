@@ -18,7 +18,8 @@ function loadManifest(region) {
   return { spec, doc, byId };
 }
 
-test('all six pods share midline X=0 origin and asymmetric bilateral registration', () => {
+test('all seven pods share midline X=0 origin and asymmetric bilateral registration', () => {
+  assert.equal(ALL_REGION_IDS.length, 7);
   for (const region of ALL_REGION_IDS) {
     const spec = REGION_POD_SPECS[region];
     assert.equal(spec.podWorldOffset[0], 0, `${region} podWorldOffset[0] must be 0.0`);
@@ -129,6 +130,16 @@ test('hip & spine_pain preserve bilateral nerves and asymmetric pelvic/retroperi
   const sp = loadManifest('spine_pain').byId;
   for (const req of ['abd_aorta', 'ivc', 'kidney_r', 'kidney_l']) {
     assert.ok(sp.has(req), `spine_pain missing anterior retroperitoneal structure: ${req}`);
+  }
+
+  const ll = loadManifest('lower_limb').byId;
+  for (const req of ['hoffa_fat_pad', 'suprapatellar_bursa', 'plantar_aponeurosis', 'tendon_sheaths_foot']) {
+    assert.ok(ll.has(req), `lower_limb missing v5.3 structure: ${req}`);
+  }
+
+  const ul = loadManifest('upper_limb').byId;
+  for (const req of ['humerus', 'radius', 'ulna', 'median_n', 'ulnar_n', 'radial_n', 'brachial_a', 'radial_a', 'ulnar_a', 'flexor_retinaculum_hand', 'palmar_aponeurosis', 'median_n_l']) {
+    assert.ok(ul.has(req), `upper_limb missing v5.3 structure: ${req}`);
   }
 });
 

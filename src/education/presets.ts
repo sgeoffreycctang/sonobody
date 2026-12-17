@@ -106,6 +106,7 @@ export const EXPECTED_PRESET_IDS_BY_REGION: Readonly<Record<BodyRegionId, readon
   spine_pain: Object.freeze(['l_neur', 'l_mbb', 'sij', 'caudal']),
   lower_limb: Object.freeze(['acb', 'pop', 'ipack', 'ankle_ptn', 'ankle_dpn']),
   head_face: Object.freeze(['gon', 'son', 'ion', 'mn', 'max_ppf', 'tmj_atn', 'parotid', 'submand']),
+  upper_limb: Object.freeze(['elbow_median', 'elbow_radial', 'forearm_ulnar', 'wrist_carpal']),
 });
 
 const rawManifest = presetsManifest as unknown as PresetsManifestDocument;
@@ -142,7 +143,7 @@ export function validatePresetManifestCompleteness(): {
     }
   }
   return {
-    ok: missingIds.length === 0 && regionMismatches.length === 0 && PRESET_MANIFEST_ENTRIES.length === 34,
+    ok: missingIds.length === 0 && regionMismatches.length === 0 && PRESET_MANIFEST_ENTRIES.length === 38,
     totalCount: PRESET_MANIFEST_ENTRIES.length,
     missingIds,
     regionMismatches,

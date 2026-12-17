@@ -591,7 +591,7 @@ def reconcile_v5() -> None:
         })
 
     rr['regions'] = []
-    for reg in ['body_shell', 'head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb']:
+    for reg in ['body_shell', 'head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb', 'upper_limb']:
         bd = region_breakdowns.get(reg, {})
         tot_r = sum(bd.values())
         rr['regions'].append({

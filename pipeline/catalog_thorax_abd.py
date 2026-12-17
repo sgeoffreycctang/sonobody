@@ -297,6 +297,28 @@ S = [
     ('Lumbar veins.l', 'lumbar_v_l', 'Lumbar veins (L)', 'vein', 0),
     ('Right ascending lumbar vein', 'asc_lumbar_v', 'Ascending lumbar vein (R)', 'vein', 0),
     ('Left ascending lumbar vein', 'asc_lumbar_v_l', 'Ascending lumbar vein (L)', 'vein', 0),
+
+    # ---------------- v5.3 Added Wall/Lumbar Muscles, Ducts & Shoulder/Viscera Structures ----------------
+    ('(Abdominal part of pectoralis major muscle).r', 'pec_maj_abd', 'Pectoralis major (abdominal R)', 'muscle', 0),
+    ('(Abdominal part of pectoralis major muscle).l', 'pec_maj_abd_l', 'Pectoralis major (abdominal L)', 'muscle', 0),
+    ('Transversus thoracis muscle.r', 'transversus_thoracis', 'Transversus thoracis (R)', 'muscle', 0),
+    ('Transversus thoracis muscle.l', 'transversus_thoracis_l', 'Transversus thoracis (L)', 'muscle', 0),
+    ('Serratus posterior inferior muscle.r', 'serratus_post_inf', 'Serratus posterior inferior (R)', 'muscle', 0),
+    ('Serratus posterior inferior muscle.l', 'serratus_post_inf_l', 'Serratus posterior inferior (L)', 'muscle', 0),
+    ('Interspinales lumborum muscles.r', 'interspinales_lumb', 'Interspinales lumborum (R)', 'muscle', 0),
+    ('Interspinales lumborum muscles.l', 'interspinales_lumb_l', 'Interspinales lumborum (L)', 'muscle', 0),
+    ('Dorsal parts of lateral intertransversarii lumborum muscles.r', 'intertransversarii_lumb_dors', 'Intertransversarii lumborum dorsal (R)', 'muscle', 0),
+    ('Dorsal parts of lateral intertransversarii lumborum muscles.l', 'intertransversarii_lumb_dors_l', 'Intertransversarii lumborum dorsal (L)', 'muscle', 0),
+    ('Ventral parts of lateral intertransversarii lumborum muscles.r', 'intertransversarii_lumb_vent', 'Intertransversarii lumborum ventral (R)', 'muscle', 0),
+    ('Ventral parts of lateral intertransversarii lumborum muscles.l', 'intertransversarii_lumb_vent_l', 'Intertransversarii lumborum ventral (L)', 'muscle', 0),
+    ('Accessory pancreatic duct', 'accessory_pancreatic_duct', 'Accessory pancreatic duct', 'fluid_viscus', 0),
+    ('Meso-appendix', 'meso_appendix', 'Meso-appendix', 'fat', 0),
+    ('Circumflex scapular artery.r', 'circumflex_scap_a', 'Circumflex scapular artery (R)', 'artery', 0),
+    ('Circumflex scapular artery.l', 'circumflex_scap_a_l', 'Circumflex scapular artery (L)', 'artery', 0),
+    ('Circumflex scapular vein.r', 'circumflex_scap_v', 'Circumflex scapular vein (R)', 'vein', 0),
+    ('Circumflex scapular vein.l', 'circumflex_scap_v_l', 'Circumflex scapular vein (L)', 'vein', 0),
+    ('Inferior suprarenal artery.r', 'inf_suprarenal_a', 'Inferior suprarenal artery (R)', 'artery', 0),
+    ('Inferior suprarenal artery.l', 'inf_suprarenal_a_l', 'Inferior suprarenal artery (L)', 'artery', 0),
 ]
 
 GROUPS = [
@@ -306,12 +328,56 @@ GROUPS = [
         'myocardium', 'Myocardium (heart wall)', 'heart', 0,
     ),
     (
+        ('Left coronary leaflet', 'Right coronary leaflet', 'Non-coronary leaflet'),
+        'aortic_valve', 'Aortic valve leaflets', 'ligament', 0,
+    ),
+    (
+        (
+            'Anterior semilunar leaflet of pulmonary valve',
+            'Left semilunar leaflet of pulmonary valve',
+            'Right semilunar leaflet of pulmonary valve',
+        ),
+        'pulmonary_valve', 'Pulmonary valve leaflets', 'ligament', 0,
+    ),
+    (
+        ('Posterior leaflet of left atrioventricular valve',),
+        'mitral_valve', 'Mitral valve leaflet', 'ligament', 0,
+    ),
+    (
+        (
+            'Inferior leaflet of right atrioventricular valve',
+            'Septal leaflet of right atrioventricular valve',
+        ),
+        'tricuspid_valve', 'Tricuspid valve leaflets', 'ligament', 0,
+    ),
+    (
+        (
+            'Anterior papillary muscle of right ventricle',
+            'Inferior papillary muscle of right ventricle',
+            'Septal papillary muscle of right ventricle',
+        ),
+        'papillary_muscles_rv', 'Right ventricular papillary mm.', 'heart', 0,
+    ),
+    (
+        ('Inferior papillary muscle of left ventricle',),
+        'papillary_muscles_lv', 'Left ventricular papillary m.', 'heart', 0,
+    ),
+    (
         (
             'Left coronary artery', 'Anterior interventricular artery',
             'Circumflex artery of heart', 'Right coronary artery',
             'Right inferolateral branch of right coronary artery',
+            'Septal branches of anterior interventricular artery',
         ),
         'coronary_arteries', 'Coronary arteries', 'artery', 0,
+    ),
+    (
+        (
+            'Coronary sinus', 'Great cardiac vein', 'Middle cardiac vein',
+            'Inferior vein of left ventricle',
+            "Inferior vein of left ventricle (//Posterior '')",
+        ),
+        'coronary_veins', 'Coronary sinus & cardiac veins', 'vein', 0,
     ),
     (
         ('Pulmonary trunk', 'Bifurcation of pulmonary trunk'),
@@ -329,12 +395,210 @@ GROUPS = [
         'pulmonary_v', 'Pulmonary veins', 'vein', 0,
     ),
     (
+        (
+            'Superior lobar artery of right lung', 'Middle lobar artery of right lung',
+            'Inferior lobar artery of right lung',
+            'Apical segmental artery of right lung', 'Posterior segmental artery of right lung',
+            'Anterior segmental artery of right lung', 'Lateral segmental artery of right lung',
+            'Medial segmental artery of right lung', 'Superior segmental artery of right lung',
+            'Medial basal segmental artery of right lung', 'Anterior basal segmental artery of right lung',
+            'Lateral basal segmental artery of right lung', 'Posterior basal segmental artery of right lung',
+        ),
+        'pulmonary_seg_a_r', 'Right pulmonary lobar/seg. arteries', 'artery', 0,
+    ),
+    (
+        (
+            'Apical segmental artery of left lung', 'Posterior segmental artery of left lung',
+            'Anterior segmental artery of left lung', 'Superior lingular artery of left lung',
+            'Inferior lingular artery of left lung', 'Superior segmental artery of left lung',
+            'Medial basal segmental artery of left lung', 'Anterior basal segmental artery of left lung',
+            'Lateral basal segmental artery of left lung', 'Posterior basal segmental artery of left lung',
+        ),
+        'pulmonary_seg_a_l', 'Left pulmonary lobar/seg. arteries', 'artery', 0,
+    ),
+    (
+        (
+            'Superior vein of right lung', 'Apical vein of right lung',
+            'Posterior vein of right lung', 'Anterior vein of right lung',
+            'Lateral vein of right lung', 'Medial vein of right lung',
+            'Superior basal vein of right lung', 'Inferior basal vein of right lung',
+        ),
+        'pulmonary_seg_v_r', 'Right pulmonary segmental veins', 'vein', 0,
+    ),
+    (
+        (
+            'Superior vein of left lung', 'Apicoposterior vein of left lung',
+            'Anterior vein of left lung', 'Lingular vein of left lung',
+            'Superior lingular vein of left lung', 'Inferior lingular vein of left lung',
+            'Superior basal vein of left lung', 'Inferior basal vein of left lung',
+        ),
+        'pulmonary_seg_v_l', 'Left pulmonary segmental veins', 'vein', 0,
+    ),
+    (
+        (
+            'Right main bronchus', 'Right superior lobar bronchus', 'Intermediate bronchus.r',
+            'Middle lobar bronchus.r', 'Right inferior lobar bronchus',
+        ),
+        'main_lobar_bronchi_r', 'Right main & lobar bronchi', 'airway', 0,
+    ),
+    (
+        ('Left main bronchus', 'Left superior lobar bronchus', 'Left inferior lobar bronchus'),
+        'main_lobar_bronchi_l', 'Left main & lobar bronchi', 'airway', 0,
+    ),
+    (
+        (
+            'Apical segmental bronchus of right lung (BI)', 'Posterior segmental bronchus of right lung (BII)',
+            'Anterior segmental bronchus of right lung (BIII)', 'Lateral segmental bronchus of right lung (BIV)',
+            'Medial segmental bronchus of right lung (BV)', 'Superior segmental bronchus of right lung (BVI)',
+            'Medial basal segmental bronchus of right lung (BVII)', 'Anterior basal segmental bronchus of right lung (BVIII)',
+            'Lateral basal segmental bronchus of right lung (BIX)', 'Posterior basal segmental bronchus of right lung (BX)',
+        ),
+        'segmental_bronchi_r', 'Right segmental bronchi (BI–BX)', 'airway', 0,
+    ),
+    (
+        (
+            'Apicoposterior segmental bronchus of left lung (BI+BII)',
+            'Anterior segmental bronchus of left lung (BIII)',
+            'Superior lingular segmental bronchus of left lung (BIV)',
+            'Inferior lingular segmental bronchus of left lung (BV)',
+            'Superior segmental bronchus of left lung (BVI)',
+            'Medial basal segmental bronchus of left lung (BVII)',
+            '(Anteromedial basal segmental bronchus of left lung)',
+            'Anterior basal segmental bronchus of left lung (BVIII)',
+            'Lateral basal segmental bronchus of left lung (BIX)',
+            'Posterior basal segmental bronchus of left lung (BX)',
+        ),
+        'segmental_bronchi_l', 'Left segmental bronchi (BI–BX)', 'airway', 0,
+    ),
+    (
         ('Hemi-azygos vein', 'Accessory hemi-azygos vein'),
         'hemiazygos_v', 'Hemiazygos veins', 'vein', 0,
     ),
     (
         ('Common hepatic artery', 'Proper hepatic artery'),
         'hepatic_arteries', 'Hepatic arteries', 'artery', 0,
+    ),
+    (
+        ('Superior phrenic arteries', 'Inferior phrenic artery'),
+        'phrenic_a', 'Phrenic arteries', 'artery', 0,
+    ),
+    (
+        ('Right superior phrenic vein',),
+        'phrenic_v_r', 'Right superior phrenic vein', 'vein', 0,
+    ),
+    (
+        ('Anterior branch of renal artery.r', 'Posterior branch of renal artery.r'),
+        'renal_branch_a_r', 'Renal artery segmental branches (R)', 'artery', 0,
+    ),
+    (
+        ('Anterior branch of renal artery.l', 'Posterior branch of renal artery.l'),
+        'renal_branch_a_l', 'Renal artery segmental branches (L)', 'artery', 0,
+    ),
+    (
+        (
+            'Left gastric artery', 'Gastroduodenal artery',
+            'Anterior inferior pancreaticoduodenal artery', 'Inferior pancreaticoduodenal artery',
+        ),
+        'gastroduodenal_a', 'Gastric & pancreaticoduodenal aa.', 'artery', 0,
+    ),
+    (
+        ('Left gastro-omental vein', 'Right gastro-omental vein'),
+        'gastro_omental_v', 'Gastro-omental veins', 'vein', 0,
+    ),
+    (
+        (
+            'Ileocolic artery', 'Colic branch of ileocolic artery',
+            'Ileal branch of ileocolic artery', 'Appendicular artery',
+            'Right colic artery', 'Middle colic artery', 'Left colic artery',
+            'Ascending branch of left colic artery', 'Descending branch of left colic artery',
+            'Marginal artery', 'Sigmoid arteries',
+        ),
+        'colic_mesenteric_a', 'Colic & sigmoid arterial arcades', 'artery', 0,
+    ),
+    (
+        ('Right colic vein', 'Middle colic vein', 'Sigmoid veins'),
+        'colic_mesenteric_v', 'Colic & sigmoid veins', 'vein', 0,
+    ),
+    (
+        ('Free taenia', 'Mesocolic taenia', 'Omental taenia'),
+        'taeniae_coli', 'Taeniae coli', 'bowel', 0,
+    ),
+    (
+        ('Intra-articular ligament of head of rib.r', 'Radiate ligament of head of rib.r'),
+        'costovertebral_ligs_r', 'Costovertebral & radiate ligs. (R)', 'ligament', 0,
+    ),
+    (
+        ('Intra-articular ligament of head of rib', 'Radiate ligament of head of rib.l'),
+        'costovertebral_ligs_l', 'Costovertebral & radiate ligs. (L)', 'ligament', 0,
+    ),
+    (
+        (
+            'Nucleus pulposus T4-T5', 'Nucleus pulposus T5-T6', 'Nucleus pulposus T6-T7',
+            'Nucleus pulposus T7-T8', 'Nucleus pulposus T8-T9', 'Nucleus pulposus T9-T10',
+            'Nucleus pulposus T10-T11', 'Nucleus pulposus T11-T12', 'Nucleus pulposus T12-L1',
+            'Nucleus pulposus L1-L2', 'Nucleus pulposus L2-L3', 'Nucleus pulposus L3-L4',
+            'Nucleus pulposus L4-L5', 'Nucleus pulposus L5-S1',
+        ),
+        'thoracic_nuclei_pulposi', 'Thoracolumbar nuclei pulposi', 'cartilage', 0,
+    ),
+    (
+        (
+            'Intermediolateral nucleus', 'Intermediomedial nucleus',
+            'Lateral intermediate substance', 'Nucleus proprius',
+            'Posterolateral tract', 'Spinal reticular process',
+        ),
+        'thoracic_spinal_cord_tracts', 'Thoracic spinal cord grey/tracts', 'brain', 0,
+    ),
+    (
+        (
+            'Inferior tracheobronchial nodes', 'Superior tracheobronchial nodes',
+            'Paratracheal thoracic nodes', 'Node of arch of azygos vein',
+            'Node of ligamentum arteriosum', 'Prepericardial nodes',
+            'Lateral pericardial nodes', 'Superior diaphragmatic nodes',
+            'Inferior diaphragmatic nodes', 'Juxta-oesophageal nodes', 'Prevertebral nodes',
+            'Intrapulmonary nodes',
+        ),
+        'ln_mediastinal', 'Mediastinal & pulmonary lymph nodes', 'node', 0,
+    ),
+    (('Parasternal nodes.r',), 'ln_parasternal_r', 'Parasternal lymph nodes (R)', 'node', 0),
+    (('Parasternal nodes.l',), 'ln_parasternal_l', 'Parasternal lymph nodes (L)', 'node', 0),
+    (('Intercostal nodes.r',), 'ln_intercostal_r', 'Intercostal lymph nodes (R)', 'node', 0),
+    (('Intercostal nodes.l',), 'ln_intercostal_l', 'Intercostal lymph nodes (L)', 'node', 0),
+    (('Interpectoral nodes.r', 'Anterior axillary nodes.r', 'Apical axillary nodes.r'), 'ln_pect_ax_r', 'Interpectoral & ant. axillary nodes (R)', 'node', 0),
+    (('Interpectoral nodes.l', 'Anterior axillary nodes.l', 'Apical axillary nodes.l'), 'ln_pect_ax_l', 'Interpectoral & ant. axillary nodes (L)', 'node', 0),
+    (
+        (
+            'Coeliac nodes', 'Cystic node', 'Right gastric nodes', 'Right gastro-omental nodes',
+            'Splenic nodes', 'Superior pancreatic nodes', 'Inferior pancreatic nodes',
+            'Superior pancreaticoduodenal nodes', '(Retropyloric nodes)', '(Subpyloric nodes)', '(Suprapyloric node)',
+        ),
+        'ln_upper_abd', 'Celiac, gastric & pancreatic lymph nodes', 'node', 0,
+    ),
+    (
+        (
+            'Central superior mesenteric nodes', 'Juxta-intestinal mesenteric nodes',
+            'Paracolic superior mesenteric nodes', 'Ileocolic nodes', 'Precaecal nodes',
+            'Retrocaecal nodes', 'Appendicular nodes', 'Right colic nodes',
+            'Middle colic nodes', 'Left colic nodes', 'Sigmoid nodes',
+        ),
+        'ln_mesenteric', 'Mesenteric & colic lymph nodes', 'node', 0,
+    ),
+    (
+        (
+            'Lateral aortic nodes', 'Pre-aortic nodes', 'Retro-aortic nodes',
+            'Intermediate lumbar nodes', 'Lateral caval nodes', 'Precaval nodes',
+            'Retrocaval nodes', 'Subaortic nodes',
+        ),
+        'ln_lumbar_aortocaval', 'Para-aortic & pericaval lymph nodes', 'node', 0,
+    ),
+    (
+        (
+            'Lateral common iliac nodes', 'Intermediate common iliac nodes',
+            'Medial common iliac nodes',
+            'Superior gluteal nodes.r', 'Superior gluteal nodes.l',
+            'Inferior gluteal nodes.r', 'Inferior gluteal nodes.l',
+        ),
+        'ln_iliac_gluteal', 'Common iliac & gluteal lymph nodes', 'node', 0,
     ),
 ]
 
@@ -529,6 +793,35 @@ MAX_TRIS_OVERRIDE = {
     'thoracic_dorsal_rami': 1800, 'thoracic_dorsal_rami_l': 1800,
     'lat_cut_intercostal_n': 1400, 'lat_cut_intercostal_n_l': 1400,
     'ant_cut_intercostal_n': 1400, 'ant_cut_intercostal_n_l': 1400,
+    # v5.3 added structures (compact triangle budgets)
+    'pec_maj_abd': 1100, 'pec_maj_abd_l': 1100,
+    'transversus_thoracis': 900, 'transversus_thoracis_l': 900,
+    'serratus_post_inf': 1200, 'serratus_post_inf_l': 1200,
+    'interspinales_lumb': 450, 'interspinales_lumb_l': 450,
+    'intertransversarii_lumb_dors': 450, 'intertransversarii_lumb_dors_l': 450,
+    'intertransversarii_lumb_vent': 450, 'intertransversarii_lumb_vent_l': 450,
+    'accessory_pancreatic_duct': 450, 'meso_appendix': 350,
+    'circumflex_scap_a': 500, 'circumflex_scap_a_l': 500,
+    'circumflex_scap_v': 500, 'circumflex_scap_v_l': 500,
+    'inf_suprarenal_a': 500, 'inf_suprarenal_a_l': 500,
+    'aortic_valve': 550, 'pulmonary_valve': 550, 'mitral_valve': 550, 'tricuspid_valve': 550,
+    'papillary_muscles_rv': 700, 'papillary_muscles_lv': 450, 'coronary_veins': 900,
+    'pulmonary_seg_a_r': 900, 'pulmonary_seg_a_l': 900,
+    'pulmonary_seg_v_r': 900, 'pulmonary_seg_v_l': 900,
+    'main_lobar_bronchi_r': 700, 'main_lobar_bronchi_l': 600,
+    'segmental_bronchi_r': 1000, 'segmental_bronchi_l': 1000,
+    'phrenic_a': 650, 'phrenic_v_r': 450,
+    'renal_branch_a_r': 550, 'renal_branch_a_l': 550,
+    'gastroduodenal_a': 650, 'gastro_omental_v': 550,
+    'colic_mesenteric_a': 1100, 'colic_mesenteric_v': 650,
+    'taeniae_coli': 650,
+    'costovertebral_ligs_r': 450, 'costovertebral_ligs_l': 450,
+    'thoracic_nuclei_pulposi': 750, 'thoracic_spinal_cord_tracts': 450,
+    'ln_mediastinal': 700, 'ln_parasternal_r': 350, 'ln_parasternal_l': 350,
+    'ln_intercostal_r': 400, 'ln_intercostal_l': 400,
+    'ln_pect_ax_r': 400, 'ln_pect_ax_l': 400,
+    'ln_upper_abd': 650, 'ln_mesenteric': 750,
+    'ln_lumbar_aortocaval': 650, 'ln_iliac_gluteal': 550,
 }
 
 

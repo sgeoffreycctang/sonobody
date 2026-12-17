@@ -143,6 +143,49 @@ S = [
     ('Duodenum', 'duodenum', 'Duodenum', 'bowel', 0),
     ('Pancreas', 'pancreas', 'Pancreas', 'gland', 0),
     ('Urinary bladder', 'urinary_bladder', 'Urinary bladder (dome)', 'fluid_viscus', 0),
+
+    # v5.3 Lumbar muscles & retroperitoneal iliac/mesenteric continuity
+    ('Serratus posterior inferior muscle.r', 'serratus_post_inf_r', 'Serratus posterior inferior (R)', 'muscle', 0),
+    ('Serratus posterior inferior muscle.l', 'serratus_post_inf_l', 'Serratus posterior inferior (L)', 'muscle', 0),
+    ('Interspinales lumborum muscles.r', 'interspinales_lumb_r', 'Interspinales lumborum (R)', 'muscle', 0),
+    ('Interspinales lumborum muscles.l', 'interspinales_lumb_l', 'Interspinales lumborum (L)', 'muscle', 0),
+    ('Dorsal parts of lateral intertransversarii lumborum muscles.r', 'intertransversarii_lumb_dors_r', 'Intertransversarii lumborum dorsal (R)', 'muscle', 0),
+    ('Dorsal parts of lateral intertransversarii lumborum muscles.l', 'intertransversarii_lumb_dors_l', 'Intertransversarii lumborum dorsal (L)', 'muscle', 0),
+    ('Ventral parts of lateral intertransversarii lumborum muscles.r', 'intertransversarii_lumb_vent_r', 'Intertransversarii lumborum ventral (R)', 'muscle', 0),
+    ('Ventral parts of lateral intertransversarii lumborum muscles.l', 'intertransversarii_lumb_vent_l', 'Intertransversarii lumborum ventral (L)', 'muscle', 0),
+    ('Common iliac artery.r', 'cia', 'Common iliac artery (R)', 'artery', 0),
+    ('Common iliac artery.l', 'cia_l', 'Common iliac artery (L)', 'artery', 0),
+    ('Common iliac vein.r', 'civ', 'Common iliac vein (R)', 'vein', 0),
+    ('Common iliac vein.l', 'civ_l', 'Common iliac vein (L)', 'vein', 0),
+    ('Internal iliac artery.r', 'iia', 'Internal iliac artery (R)', 'artery', 0),
+    ('Internal iliac artery.l', 'iia_l', 'Internal iliac artery (L)', 'artery', 0),
+    ('Internal iliac vein.r', 'iiv', 'Internal iliac vein (R)', 'vein', 0),
+    ('Internal iliac vein.l', 'iiv_l', 'Internal iliac vein (L)', 'vein', 0),
+    ('Inferior mesenteric artery', 'ima', 'Inferior mesenteric artery', 'artery', 0),
+    ('Inferior mesenteric vein', 'imv', 'Inferior mesenteric vein', 'vein', 0),
+]
+
+GROUPS = [
+    (
+        (
+            'Nucleus pulposus T12-L1', 'Nucleus pulposus L1-L2', 'Nucleus pulposus L2-L3',
+            'Nucleus pulposus L3-L4', 'Nucleus pulposus L4-L5', 'Nucleus pulposus L5-S1',
+        ),
+        'lumbar_nuclei_pulposi', 'Lumbar & lumbosacral nuclei pulposi', 'cartilage', 0,
+    ),
+    (
+        ('Intercornual ligament.r', 'Intercornual ligament.l'),
+        'intercornual_ligs', 'Sacrococcygeal intercornual ligs.', 'ligament', 0,
+    ),
+    (
+        (
+            'Intermediate lumbar nodes', 'Lateral aortic nodes', 'Pre-aortic nodes', 'Retro-aortic nodes',
+            'Lateral caval nodes', 'Precaval nodes', 'Retrocaval nodes', 'Subaortic nodes',
+            'Lateral common iliac nodes', 'Intermediate common iliac nodes', 'Medial common iliac nodes',
+            'Lateral sacral nodes.r', 'Lateral sacral nodes.l',
+        ),
+        'ln_lumbar_sacral', 'Lumbar, common iliac & sacral lymph nodes', 'node', 0,
+    ),
 ]
 
 SKIN_REGIONS = [
@@ -267,6 +310,16 @@ MAX_TRIS_OVERRIDE = {
     'renal_sinus_r': 1200, 'renal_sinus_l': 1200,
     'renal_pelvis_r': 1200, 'renal_pelvis_l': 1200,
     'perirenal_fascia_r': 2000, 'perirenal_fascia_l': 2000,
+    'serratus_post_inf_r': 1100, 'serratus_post_inf_l': 1100,
+    'interspinales_lumb_r': 450, 'interspinales_lumb_l': 450,
+    'intertransversarii_lumb_dors_r': 450, 'intertransversarii_lumb_dors_l': 450,
+    'intertransversarii_lumb_vent_r': 450, 'intertransversarii_lumb_vent_l': 450,
+    'cia': 750, 'cia_l': 750, 'civ': 750, 'civ_l': 750,
+    'iia': 650, 'iia_l': 650, 'iiv': 650, 'iiv_l': 650,
+    'ima': 650, 'imv': 650,
+    'lumbar_nuclei_pulposi': 550,
+    'intercornual_ligs': 360,
+    'ln_lumbar_sacral': 650,
 }
 
 

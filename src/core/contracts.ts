@@ -4,7 +4,7 @@ import type { DbPerCmMHz, Decibels, Megahertz, Metres, Milliseconds, RaylsMKS_MR
 
 export const SCHEMA_VERSION = '4.0.0' as const;
 
-export type BodyRegionId = 'head_face' | 'neck_bp' | 'thorax_abd' | 'spine_pain' | 'hip' | 'lower_limb';
+export type BodyRegionId = 'head_face' | 'neck_bp' | 'thorax_abd' | 'spine_pain' | 'hip' | 'lower_limb' | 'upper_limb';
 export type BodyLaterality = 'right' | 'left';
 export type ProbeKind = 'convex' | 'linear' | 'hockey';
 export type QualityTier = 'compat' | 'standard' | 'high' | 'research';

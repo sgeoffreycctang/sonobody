@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type BodyRegionId = 'head_face' | 'neck_bp' | 'thorax_abd' | 'spine_pain' | 'hip' | 'lower_limb';
+export type BodyRegionId = 'head_face' | 'neck_bp' | 'thorax_abd' | 'spine_pain' | 'hip' | 'lower_limb' | 'upper_limb';
 export type BodyLaterality = 'right' | 'left';
 
 export interface PresetPositioning {
@@ -98,7 +98,15 @@ export const REGION_VALIDATION_DISCLOSURES: Readonly<Record<BodyRegionId, Region
   },
   lower_limb: {
     regionId: 'lower_limb',
-    provenanceSummary: 'Bilateral midline Z-Anatomy thigh/popliteal/ankle structures + peripheral cutaneous/genicular branches & retinacula.',
+    provenanceSummary: 'Bilateral midline Z-Anatomy thigh/popliteal/ankle structures + peripheral cutaneous/genicular branches, Hoffa fat pad, bursae & intrinsic plantar foot anatomy.',
+    validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
+    clinicalValidationPending: true,
+    hardwareTrackingValidationPending: true,
+    educationNotice: 'Synthetic anatomical simulation for educational training only; not patient-specific or clinical procedure guidance.',
+  },
+  upper_limb: {
+    regionId: 'upper_limb',
+    provenanceSummary: 'Bilateral midline Z-Anatomy arm, cubital fossa, forearm, wrist & hand bones/muscles/fasciae/retinaculum/vessels/nerves continuing from neck_bp.',
     validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
     clinicalValidationPending: true,
     hardwareTrackingValidationPending: true,
@@ -252,16 +260,18 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       { name: 'Pleura & Lung', cats: ['pleura', 'lung'], color: '#9ee6ff', on: true },
       {
         name: 'Thoracic & Abdominal Viscera',
-        cats: ['heart', 'blood', 'viscus', 'gland', 'fluid_viscus'],
-        ids: ['renal_sinus_r', 'renal_sinus_l', 'greater_omentum', 'lesser_omentum', 'mesocolon'],
+        cats: ['heart', 'blood', 'viscus', 'gland', 'fluid_viscus', 'fat', 'brain'],
+        ids: ['renal_sinus_r', 'renal_sinus_l', 'greater_omentum', 'lesser_omentum', 'mesocolon', 'meso_appendix'],
         color: '#a84745',
         on: true,
       },
+      { name: 'Bronchial Tree & Airway', cats: ['airway'], color: '#8ac5e0', on: true },
       { name: 'GI & Bowel', cats: ['bowel'], color: '#d48d7a', on: true },
-      { name: 'Ligaments', cats: ['ligament'], color: '#e3dac4', on: true },
+      { name: 'Valves & Ligaments', cats: ['ligament'], color: '#e3dac4', on: true },
       { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
       { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
       { name: 'Nerves', cats: ['nerve'], color: '#efc531', on: true },
+      { name: 'Lymph nodes', cats: ['node'], color: '#c8a3c2', on: false },
       { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
     ],
     dissectHide: [
@@ -299,8 +309,11 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       { name: 'Dura & Fascia', cats: ['fascia'], color: '#dfe8ef', on: false },
       { name: 'Thecal Sac (CSF)', cats: ['capsule'], color: '#73c6ea', on: true },
       { name: 'Ligaments', cats: ['ligament'], color: '#e3dac4', on: true },
+      { name: 'Retroperitoneal Viscera', cats: ['viscus', 'fluid_viscus', 'gland', 'bowel', 'fat'], color: '#a84745', on: false },
       { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
+      { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
       { name: 'Nerves & Cauda', cats: ['nerve', 'articular_nerve'], color: '#efc531', on: true },
+      { name: 'Lymph nodes', cats: ['node'], color: '#c8a3c2', on: false },
       { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
     ],
     dissectHide: [
@@ -336,7 +349,7 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       },
       {
         name: 'Pelvic Viscera',
-        cats: ['viscus', 'fluid_viscus', 'bowel'],
+        cats: ['viscus', 'fluid_viscus', 'bowel', 'gland'],
         ids: ['urinary_bladder', 'rectum', 'prostate', 'seminal_vesicle_r', 'seminal_vesicle_l', 'urethra', 'ureter_r', 'ureter_l'],
         color: '#79b8d9',
         on: true,
@@ -375,11 +388,14 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       { name: 'Bone', cats: ['bone'], color: '#ece1c8', on: true },
       { name: 'Menisci', cats: ['cartilage'], color: '#a9d2e6', on: true },
       { name: 'Muscle', cats: ['muscle'], color: '#b8473f', on: true },
-      { name: 'Fasciae & Sheaths', cats: ['fascia'], color: '#dfe8ef', on: false },
+      { name: "Hoffa's Fat Pad", cats: ['fat'], color: '#e6c86e', on: true },
+      { name: 'Fasciae & Retinacula', cats: ['fascia'], color: '#dfe8ef', on: false },
       { name: 'Capsule / Ligament', cats: ['capsule', 'ligament'], color: '#e3dac4', on: true },
+      { name: 'Bursae & Sheaths', cats: ['bursa'], color: '#9fd7ee', on: false },
       { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
       { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
       { name: 'Nerves', cats: ['nerve', 'articular_nerve'], color: '#efc531', on: true },
+      { name: 'Lymph nodes', cats: ['node'], color: '#c8a3c2', on: false },
       { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
     ],
     dissectHide: [
@@ -388,6 +404,38 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       [
         'fascia_lata', 'it_tract', 'crural_fascia', 'popliteal_fascia', 'vasoadductor_mem',
         'sartorius', 'rectus_fem', 'gracilis', 'biceps_fem_long', 'semitendinosus', 'gastroc_med', 'gastroc_lat', 'soleus',
+      ],
+    ],
+  },
+  upper_limb: {
+    id: 'upper_limb',
+    label: 'Upper Limb & Hand',
+    shortLabel: 'Upper Limb',
+    ready: true,
+    asymmetricBilateral: true,
+    manifestPath: 'models/upper_limb_v1_manifest.json',
+    glbPath: 'models/upper_limb_v1.glb',
+    podOriginBlender: [0.0, 0.025, 0.960],
+    podWorldOffset: [0.0, -0.040, -0.025],
+    overviewCam: { pos: [-0.46, -0.02, 0.54], target: [-0.14, -0.04, -0.025] },
+    layerDefs: [
+      { name: 'Bone', cats: ['bone'], color: '#ece1c8', on: true },
+      { name: 'Muscle', cats: ['muscle'], color: '#b8473f', on: true },
+      { name: 'Fasciae & Retinacula', cats: ['fascia'], color: '#dfe8ef', on: false },
+      { name: 'Capsules & Ligaments', cats: ['capsule', 'ligament'], color: '#e3dac4', on: true },
+      { name: 'Bursae & Tendon Sheaths', cats: ['bursa'], color: '#9fd7ee', on: false },
+      { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
+      { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
+      { name: 'Nerves', cats: ['nerve', 'articular_nerve'], color: '#efc531', on: true },
+      { name: 'Lymph nodes', cats: ['node'], color: '#c8a3c2', on: false },
+      { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
+    ],
+    dissectHide: [
+      [],
+      ['deltoid_fascia', 'brachial_fascia', 'antebrachial_fascia', 'palmar_aponeurosis', 'flexor_retinaculum_hand'],
+      [
+        'deltoid_fascia', 'brachial_fascia', 'antebrachial_fascia', 'palmar_aponeurosis', 'dorsal_fascia_hand',
+        'deltoid_clav', 'deltoid_acrom', 'deltoid_spin', 'biceps_sh', 'biceps_lh', 'brachioradialis', 'palmaris_longus', 'fcr',
       ],
     ],
   },

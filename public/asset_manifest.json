@@ -1,21 +1,21 @@
 {
   "schemaVersion": "4.0.0",
-  "version": "5.2.0",
-  "manifestRevision": "29c639526722",
-  "gitCommit": "f10a4053a54321652b9f596ead75329b39b5baad",
+  "version": "5.3.0",
+  "manifestRevision": "2e0c554bf232",
+  "gitCommit": "d1337fb4da20952f2c0a26ed4d159b73c34168b0",
   "gitDirty": true,
-  "generatedAt": "2026-12-17T02:36:25Z",
+  "generatedAt": "2026-12-17T08:18:38Z",
   "distBuilt": true,
-  "totalBytes": 78625184,
-  "precacheBytes": 32776180,
+  "totalBytes": 87378226,
+  "precacheBytes": 41514682,
   "files": [
     {
       "path": "public/sonobody_phone_probe.html",
       "category": "companion",
       "precache": true,
       "optional": false,
-      "sha256": "47fa31d9a84e02bc63db161b64ad489bdcc3cbf998eff2351299743b9836a021",
-      "size": 316402,
+      "sha256": "5086fce1ed32771fe14f6e4f2fe70de575b1db28147306170161574d42272fba",
+      "size": 316463,
       "url": "./sonobody_phone_probe.html"
     },
     {
@@ -23,8 +23,8 @@
       "category": "core",
       "precache": true,
       "optional": false,
-      "sha256": "5b5fb3beadec83ef2b8fe43508f64c37096a06789de870e63af745d57638f662",
-      "size": 10933,
+      "sha256": "1b394322da1a72a82964157770c4eb9a7ede9741ecbfa4b8f659d5f25762bc36",
+      "size": 10995,
       "url": "./index.html"
     },
     {
@@ -32,27 +32,27 @@
       "category": "curves",
       "precache": true,
       "optional": false,
-      "sha256": "03e7056bd01d14e2875166c6e5d95954a2f005a96d652315ef3c24db77f5c687",
-      "size": 6222222,
+      "sha256": "6392a43878772bdc94b4f12d800c06ba7f339446f09630ddd92f2f977a7c5dcb",
+      "size": 6865261,
       "url": "./models/neurovascular_curves_v5.json"
     },
     {
-      "path": "dist/assets/index-8gbILldN.css",
+      "path": "dist/assets/index-BBTBa0WG.js",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "d80e8d6fc9ede103692e61e7818365db93ca63479f1d631caba0f34e85d55401",
-      "size": 21263,
-      "url": "./assets/index-8gbILldN.css"
+      "sha256": "1dcfd6cea86c44322dde45d296aabe8468b7f93e054700511c42588a8378b535",
+      "size": 1960673,
+      "url": "./assets/index-BBTBa0WG.js"
     },
     {
-      "path": "dist/assets/index-CS5E8MuK.js",
+      "path": "dist/assets/index-BM3tX1VL.css",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "a5df81fbd4b9398a22530bba4c48e64fb6822e2ba99cfba90e7ccb39b67ffbe2",
-      "size": 1938222,
-      "url": "./assets/index-CS5E8MuK.js"
+      "sha256": "5158bea807e118153a8ed0ecf02c27af9b2befb8fffeb1b62e21e664fd178785",
+      "size": 21633,
+      "url": "./assets/index-BM3tX1VL.css"
     },
     {
       "path": "dist/assets/vision_bundle-CnWbrpHF.js",
@@ -68,8 +68,8 @@
       "category": "graph",
       "precache": true,
       "optional": false,
-      "sha256": "87e97c0b8ce2e1c41a4b59a1495e514ede848054ad71e5bc750415817ce4c2e3",
-      "size": 1468778,
+      "sha256": "971820b42583a613e5a04f2ae3581f9ce002bcc30e2bbf43fc4e3f3e98a0312f",
+      "size": 1759724,
       "url": "./models/anatomical_graph_v4.json"
     },
     {
@@ -77,8 +77,8 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "8c3d19b09c034be43a4c00269b99539d83d56d12364c6e4e5283f031fc4f3295",
-      "size": 5736,
+      "sha256": "774f333386b0b07f80f1f7f7556c2de9b2d989a06ceafec0c0109bba17407967",
+      "size": 6014,
       "url": "./models/body_shell_manifest.json"
     },
     {
@@ -95,8 +95,8 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "e3ce99fb1d204752584be0539b0ecd9b1e17bfefef9bacc7a915a109bcde8971",
-      "size": 102290,
+      "sha256": "ac54155ba76572f90935c40cc718bb17a73557f36411b4bc9266e3c0424e7469",
+      "size": 109362,
       "url": "./models/hip_v2_manifest.json"
     },
     {
@@ -104,8 +104,8 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "371edd68a223e420d3aa2d767e6ee2aa1113452f961d917419a2f73285bca5da",
-      "size": 63111,
+      "sha256": "fcda7d5de79bbe9f0e9021fc2a4b305dfd330a09cd64154036f4bfe3932e334a",
+      "size": 87505,
       "url": "./models/lower_limb_v1_manifest.json"
     },
     {
@@ -113,8 +113,8 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "4edfe0bbc6058710158cbc22a88c2c312cf579236a3dab97afc1967d18bedb5a",
-      "size": 159249,
+      "sha256": "0f996be4818dcdfaa649235460b5b2de68bbd65de96ea84bea2908c9713aefd0",
+      "size": 163668,
       "url": "./models/neck_bp_v1_manifest.json"
     },
     {
@@ -122,8 +122,8 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "be532ebb36bd624d030c3bbf4ca2197aad4883ec68dbb5115ad33213a511c6bd",
-      "size": 126022,
+      "sha256": "e5299dd6aeb92e26d76fce605e8487e8fed776a84d7591f5ce1e5c10b192e342",
+      "size": 140586,
       "url": "./models/presets_manifest.json"
     },
     {
@@ -131,8 +131,8 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "81f7119194f584b99b99f23e8394878e4be13114b75e11f4fe5422da56e03831",
-      "size": 46742,
+      "sha256": "0b814db2b2352a91709cb1752cddf8cf7b89a6fc1e5f7d1c3bb9f3d9edf1b518",
+      "size": 53179,
       "url": "./models/spine_pain_v1_manifest.json"
     },
     {
@@ -140,17 +140,26 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "50906b1df36049926b53ab0587744dcc0b886a25a72e2b4fdcb29f16cbc35c9a",
-      "size": 92860,
+      "sha256": "c8668040476703b93800033bd08850203618c7b6688843268cfe1f5d61a1b27f",
+      "size": 111355,
       "url": "./models/thorax_abd_v1_manifest.json"
+    },
+    {
+      "path": "public/models/upper_limb_v1_manifest.json",
+      "category": "manifest",
+      "precache": true,
+      "optional": false,
+      "sha256": "9717732be9d37265ea0501dac76cad07b75dd87a2273ff7cedfd459b6ce3699e",
+      "size": 68306,
+      "url": "./models/upper_limb_v1_manifest.json"
     },
     {
       "path": "src/education/presets_manifest.json",
       "category": "manifest",
       "precache": false,
       "optional": false,
-      "sha256": "be532ebb36bd624d030c3bbf4ca2197aad4883ec68dbb5115ad33213a511c6bd",
-      "size": 126022
+      "sha256": "67dc3fcff9487cafd0be99eb8e0a604318d4c09cef452f54aa1e53720091fcbd",
+      "size": 140562
     },
     {
       "path": "public/mediapipe/pose_landmarker_full.task",
@@ -229,8 +238,8 @@
       "category": "model",
       "precache": true,
       "optional": false,
-      "sha256": "61a0d8171e1a929ac6452a4b9104e5ee548ead2f8f7af42ee022557459435540",
-      "size": 3735652,
+      "sha256": "8ef1a531ec1d986a6311d5f9b46cfbe22c146d84f884bf57d463589ec7e205f0",
+      "size": 5083180,
       "url": "./models/hip_v2.glb"
     },
     {
@@ -238,8 +247,8 @@
       "category": "model",
       "precache": true,
       "optional": false,
-      "sha256": "bc955c40ff7e165bfccffe47975e86bb5530c80dc3328ecc0d79c7163f45db90",
-      "size": 1873516,
+      "sha256": "af0a72b681de18c416c5b541b5d27190ae38864127c98a746553ef7def5abaec",
+      "size": 3534488,
       "url": "./models/lower_limb_v1.glb"
     },
     {
@@ -247,8 +256,8 @@
       "category": "model",
       "precache": true,
       "optional": false,
-      "sha256": "5fb807c55ffd43a521da86caf590204c8c0321a51389a754709e20f53358bc78",
-      "size": 6921428,
+      "sha256": "2b46dd6427095b1f275bb1daab60d9ce80f27ac3302996ca6e8c74c423b2c267",
+      "size": 6974972,
       "url": "./models/neck_bp_v1.glb"
     },
     {
@@ -256,8 +265,8 @@
       "category": "model",
       "precache": true,
       "optional": false,
-      "sha256": "6ee3f2705831d1470f81f01016e9a36a5a3dcbafbdb9a96ee3d4f54ae2a630af",
-      "size": 1387268,
+      "sha256": "57ff7a69e702f8e9e456bc03a822de7002f8ab6ed2b53dac703d76600e39c3f9",
+      "size": 1981248,
       "url": "./models/spine_pain_v1.glb"
     },
     {
@@ -265,9 +274,18 @@
       "category": "model",
       "precache": true,
       "optional": false,
-      "sha256": "9adb99779e2ce7207dd184c8437dd85da8a2de817c7c79958774fbcb9673bd6b",
-      "size": 3490164,
+      "sha256": "c10fadbe598929dcba72319a4a1006d8f2f08636e2a29745bddd827518705633",
+      "size": 5385780,
       "url": "./models/thorax_abd_v1.glb"
+    },
+    {
+      "path": "public/models/upper_limb_v1.glb",
+      "category": "model",
+      "precache": true,
+      "optional": false,
+      "sha256": "28ae3a4f53874af616ec03d6d2c111fb22e2acdf0aefe67c6922ac1529d026ae",
+      "size": 2085968,
+      "url": "./models/upper_limb_v1.glb"
     }
   ]
 }

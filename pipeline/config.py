@@ -70,6 +70,11 @@ POD_SPECS = {
         'origin_blender': [0.000, 0.025, 0.380],
         'pod_world_offset': [0.000, -0.620, -0.025],
     },
+    'upper_limb': {
+        'stem': 'upper_limb_v1',
+        'origin_blender': [0.000, 0.025, 0.960],
+        'pod_world_offset': [0.000, -0.040, -0.025],
+    },
 }
 
 

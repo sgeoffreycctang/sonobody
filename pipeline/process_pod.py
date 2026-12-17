@@ -206,13 +206,13 @@ def main():
                 repair_mesh(mc_pre)
                 Vc, Fc = np.asarray(mc_pre.vertices, np.float64), np.asarray(mc_pre.faces, np.int64)
             V2, F2 = simplify_cap_watertight(Vc, Fc, max_t, require_wt=watertight, cat=cat, allow_remesh=watertight, sid=sid)
-        elif cat in ('fascia', 'meninges') or (cat == 'capsule' and not m_orig.is_watertight) or (sid_base == 'oblique_popliteal_lig' and not m_orig.is_watertight):
+        elif cat in ('fascia', 'meninges') or (cat in ('capsule', 'ligament', 'bursa') and not m_orig.is_watertight) or (sid_base == 'oblique_popliteal_lig' and not m_orig.is_watertight):
             Vc, Fc = crop_roi(V_orig, F_orig, False)
             if Vc is None or len(Fc) < 4:
                 print(f'  [{POD}] cropped away {sid}')
                 continue
             from sheet_utils import extrude_surface_to_thin_sheet
-            thick_s = 0.00120 if sid_base == 'oblique_popliteal_lig' else 0.00065
+            thick_s = 0.00120 if sid_base == 'oblique_popliteal_lig' else (0.00090 if cat in ('ligament', 'bursa', 'capsule') else 0.00065)
             V2, F2 = extrude_surface_to_thin_sheet(
                 Vc, Fc, thickness=thick_s, target_tris=max_t, keep_multi=keep_multi_for(sid, cat), sid=sid,
             )
@@ -225,10 +225,10 @@ def main():
             if watertight:
                 mc = trimesh.Trimesh(V2, F2, process=False)
                 if not is_strictly_manifold_watertight(mc):
-                    V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura', 'meninges')), sid=sid)
+                    V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura', 'meninges', 'ligament', 'bursa', 'capsule')), sid=sid)
 
         if watertight and not is_strictly_manifold_watertight(trimesh.Trimesh(V2, F2, process=False)):
-            V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura', 'meninges')), sid=sid)
+            V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura', 'meninges', 'ligament', 'bursa', 'capsule')), sid=sid)
 
         if watertight and cat not in ('fascia', 'pleura', 'meninges') and len(F2) > int(max_t * 1.5):
             Vd, Fd = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=False, sid=sid)

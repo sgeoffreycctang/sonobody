@@ -482,6 +482,7 @@ export const REGION_LATERAL_CENTER_X: Record<BodyRegionId, number> = {
   spine_pain: 0.0,
   hip: -0.082,
   lower_limb: -0.078,
+  upper_limb: -0.235,
 };
 
 export const MODEL_STERNAL_WORLD = new THREE.Vector3(0.0, 0.4039, 0.0408);
@@ -511,7 +512,7 @@ export function aspectCameraPose(
     }
     return { pos: [s * -0.18, ty + 0.07, 0.44], target: [tx, ty, 0.02] };
   }
-  const d = region === 'head_face' ? 0.42 : (region === 'thorax_abd' || region === 'lower_limb' ? 0.58 : 0.46);
+  const d = region === 'head_face' ? 0.42 : (region === 'thorax_abd' || region === 'lower_limb' ? 0.58 : (region === 'upper_limb' ? 0.54 : 0.46));
   if (aspect === 'POSTERIOR') {
     return { pos: [ox + s * -0.18, oy + 0.08, oz - d], target: [ox, oy - 0.02, oz - 0.02] };
   }
@@ -700,6 +701,33 @@ export function classifyHeadFaceZone(
   return { zone: 'Anterior Mandible · Mental Nerve', autoPressMm: 3 };
 }
 
+export function classifyUpperLimbZone(
+  hitPt: THREE.Vector3,
+  outNormal: THREE.Vector3,
+  side: BodyLaterality = 'right',
+  podWorldOffset?: THREE.Vector3
+): { zone: string; autoPressMm: number } {
+  const ly = podWorldOffset ? (hitPt.y - podWorldOffset.y) : hitPt.y;
+  const nz = outNormal.z;
+
+  if (ly > 0.22) {
+    return { zone: 'Mid-Arm · Brachial / Radial Spiral Groove', autoPressMm: 5 };
+  }
+  if (ly >= 0.09) {
+    if (nz < -0.25) {
+      return { zone: 'Posterolateral Elbow · Cubital Tunnel / Radial n.', autoPressMm: 4 };
+    }
+    return { zone: 'Cubital Fossa · Median n. & Brachial a.', autoPressMm: 4 };
+  }
+  if (ly >= -0.06) {
+    return { zone: 'Mid-Forearm · Ulnar & Anterior Interosseous', autoPressMm: 4 };
+  }
+  if (ly >= -0.16) {
+    return { zone: 'Volar Wrist · Carpal Tunnel (Median n.) / Guyon Canal', autoPressMm: 3 };
+  }
+  return { zone: 'Palmar / Dorsal Hand · Metacarpal & Digital Bundles', autoPressMm: 3 };
+}
+
 export function classifyRegionZone(
   region: BodyRegionId,
   hitPt: THREE.Vector3,
@@ -712,6 +740,7 @@ export function classifyRegionZone(
   if (region === 'thorax_abd') return classifyThoraxAbdZone(hitPt, outNormal, side, podWorldOffset);
   if (region === 'spine_pain') return classifySpinePainZone(hitPt, outNormal, side, podWorldOffset);
   if (region === 'lower_limb') return classifyLowerLimbZone(hitPt, outNormal, side, podWorldOffset);
+  if (region === 'upper_limb') return classifyUpperLimbZone(hitPt, outNormal, side, podWorldOffset);
   return classifyRightHipZone(hitPt, outNormal, side, podWorldOffset);
 }
 
@@ -811,6 +840,12 @@ const REGION_SKIN_CALIBRATION_PAIRS: Record<BodyRegionId, RegionCalibrationAncho
     pairId: 'med_fem_condyle_to_med_malleolus_skin',
     p1WorldRightM: [-0.038, -0.548, 0.008],
     p2WorldRightM: [-0.032, -0.915, -0.010],
+    posterior: false,
+  },
+  upper_limb: {
+    pairId: 'lat_epicondyle_to_ulnar_styloid_skin',
+    p1WorldRightM: [-0.255, 0.115, -0.032],
+    p2WorldRightM: [-0.265, -0.145, -0.025],
     posterior: false,
   },
 };
@@ -978,6 +1013,10 @@ export class BodyHipMapper {
       if (this.activeRegion === 'lower_limb') {
         const knee = this.activeSide === 'left' ? sk.lKnee : sk.rKnee;
         return knee ?? (this.activeSide === 'left' ? this.locked.leftHipPx : this.locked.hipCenterPx);
+      }
+      if (this.activeRegion === 'upper_limb') {
+        const elbow = this.activeSide === 'left' ? sk.lElbow : sk.rElbow;
+        return elbow ?? (this.activeSide === 'left' ? sk.lAcromion : sk.rAcromion);
       }
       return this.activeSide === 'left' ? this.locked.leftHipPx : this.locked.hipCenterPx;
     }
@@ -2097,6 +2136,27 @@ export class BodyHipMapper {
       outDir = new THREE.Vector3(s * sinP * 0.94, 0, cosP).normalize();
       coreBaseX = s * latCenterX;
       coreBaseZ = this.podWorldOffset.z;
+    } else if (est.region === 'upper_limb') {
+      const shPx = est.acromionPx;
+      const rawElbow = est.side === 'left' ? est.skeleton?.lElbow : est.skeleton?.rElbow;
+      const elbowPx = rawElbow
+        ? rawElbow
+        : { x: shPx.x - est.uCranPx.x * 0.295 * est.pxPerMeter, y: shPx.y - est.uCranPx.y * 0.295 * est.pxPerMeter };
+      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
+      const dxPx = est.probeTipPx.x - elbowPx.x;
+      const dyPx = est.probeTipPx.y - elbowPx.y;
+      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
+      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
+
+      const latCenterX = REGION_LATERAL_CENTER_X.upper_limb;
+      const rawLocalY = clamp(0.14 + yRelM + this.tareOffsetM.y, -0.30, 0.42);
+      const rawLocalX = clamp(sMedM + s * this.tareOffsetM.x, -0.10, 0.10);
+      rawModelX = s * (latCenterX + rawLocalX);
+      rawModelY = this.podWorldOffset.y + rawLocalY;
+      rawModelZ = this.podWorldOffset.z + 0.045 * cosP + this.tareOffsetM.z;
+      outDir = new THREE.Vector3(s * sinP * 0.94, 0, cosP).normalize();
+      coreBaseX = s * latCenterX;
+      coreBaseZ = this.podWorldOffset.z;
     } else {
       const activeHipPx = est.side === 'left' ? est.leftHipPx : est.hipCenterPx;
       const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
@@ -2405,6 +2465,23 @@ export function drawBodyAROverlay(
       drawDot(activeHip, '#49b6ff', est.side === 'left' ? 'L.Thigh' : 'R.Thigh');
       drawDot(kneePt, '#ff8a3d', 'Knee');
       drawDot(anklePt, '#ffd84a', 'Ankle');
+    } else if (est.region === 'upper_limb') {
+      const sideTag = est.side === 'left' ? 'L.' : 'R.';
+      const shPt = mapPt(est.acromionPx);
+      const rawElbow = est.side === 'left' ? est.skeleton?.lElbow : est.skeleton?.rElbow;
+      const elbowPt = rawElbow ? mapPt(rawElbow) : { x: shPt.x, y: shPt.y + 62 };
+      const rawWrist = est.side === 'left' ? est.skeleton?.lWrist : est.skeleton?.rWrist;
+      const wristPt = rawWrist ? mapPt(rawWrist) : { x: elbowPt.x, y: Math.min(outH - 12, elbowPt.y + 56) };
+      ctx.strokeStyle = 'rgba(73, 182, 255, 0.85)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(shPt.x, shPt.y);
+      ctx.lineTo(elbowPt.x, elbowPt.y);
+      ctx.lineTo(wristPt.x, wristPt.y);
+      ctx.stroke();
+      drawDot(shPt, '#49b6ff', sideTag + 'Acromion');
+      drawDot(elbowPt, '#ff8a3d', 'Elbow');
+      drawDot(wristPt, '#ffd84a', 'Wrist');
     } else {
       // Pelvic baseline bar
       ctx.strokeStyle = 'rgba(73, 182, 255, 0.85)';
@@ -2550,6 +2627,7 @@ export function renderSyntheticBodyScanFrame(
     spine_pain: 'Lumbar PSO / Caudal',
     hip: 'PENG',
     lower_limb: 'Adductor Canal / POP',
+    upper_limb: 'Cubital Median / Carpal',
   };
   let phaseName = synthNames[region] ?? 'Scan';
   let elbowAbducted = false;
@@ -2676,6 +2754,9 @@ export function renderSyntheticBodyScanFrame(
       if (side === 'right') rElbowPx = { x: rShX - 92, y: shY - 8 };
       else lElbowPx = { x: lShX + 92, y: shY - 8 };
     }
+  } else if (region === 'upper_limb') {
+    tipX = (side === 'left' ? lShX + 42 : rShX - 42);
+    tipY = shY + 52 + Math.sin(cycle * Math.PI / 8) * 32;
   } else {
     const anchorHipX = side === 'left' ? lhX : rhX;
     tipX = anchorHipX + medSign * sideMult * relDx * pxPerM;
@@ -2683,7 +2764,7 @@ export function renderSyntheticBodyScanFrame(
   }
 
   const wristX = tipX - medSign * sideMult * 26;
-  const wristY = tipY + (region === 'neck_bp' || region === 'head_face' ? 22 : -22);
+  const wristY = tipY + (region === 'neck_bp' || region === 'head_face' || region === 'upper_limb' ? 22 : -22);
 
   ctx.fillStyle = '#1b222c';
   ctx.fillRect(0, 0, w, h);

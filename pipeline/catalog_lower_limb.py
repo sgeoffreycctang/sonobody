@@ -114,12 +114,192 @@ _R_ITEMS = [
     ('Sural nerve.r', 'sural_n', 'Sural nerve', 'nerve', 0),
     ('Medial plantar nerve.r', 'med_plantar_n', 'Medial plantar nerve', 'nerve', 0),
     ('Lateral plantar nerve.r', 'lat_plantar_n', 'Lateral plantar nerve', 'nerve', 0),
+
+    # v5.3 Foot bones, Hoffa's fat pad, plantar aponeurosis, intrinsic muscles, key bursae & distal vessels
+    ('Cuboid bone.r', 'cuboid', 'Cuboid bone', 'bone', 0),
+    ('First metatarsal bone.r', 'metatarsal_1', '1st metatarsal bone', 'bone', 0),
+    ('Second metatarsal bone.r', 'metatarsal_2', '2nd metatarsal bone', 'bone', 0),
+    ('Third metatarsal bone.r', 'metatarsal_3', '3rd metatarsal bone', 'bone', 0),
+    ('Fourth metatarsal bone.r', 'metatarsal_4', '4th metatarsal bone', 'bone', 0),
+    ('Fifth metatarsal bone.r', 'metatarsal_5', '5th metatarsal bone', 'bone', 0),
+    ('Sesamoid bones of foot.r', 'foot_sesamoids', 'Hallucial sesamoid bones', 'bone', 0),
+    ('Infrapatellar fat pad.r', 'hoffa_fat_pad', "Hoffa's (infrapatellar) fat pad", 'fat', 0),
+    ('Plantar aponeurosis.r', 'plantar_aponeurosis', 'Plantar aponeurosis (fascia)', 'fascia', 0),
+    ('Abductor hallucis.r', 'abductor_hallucis', 'Abductor hallucis', 'muscle', 0),
+    ('Flexor digitorum brevis.r', 'flexor_digitorum_brev', 'Flexor digitorum brevis', 'muscle', 0),
+    ('Quadratus plantae muscle.r', 'quadratus_plantae', 'Quadratus plantae', 'muscle', 0),
+    ('Extensor digitorum brevis.r', 'ext_digitorum_brev', 'Extensor digitorum brevis', 'muscle', 0),
+    ('Extensor hallucis brevis.r', 'ext_hallucis_brev', 'Extensor hallucis brevis', 'muscle', 0),
+    ('Fibularis tertius muscle.r', 'fibularis_tertius', 'Fibularis (peroneus) tertius', 'muscle', 0),
+    ('Abductor digiti minimi of foot.r', 'abductor_digiti_min_foot', 'Abductor digiti minimi (foot)', 'muscle', 0),
+    ('Suprapatellar bursa.r', 'suprapatellar_bursa', 'Suprapatellar bursa (recess)', 'bursa', 0),
+    ('Deep infrapatellar bursa.r', 'deep_infrapatellar_bursa', 'Deep infrapatellar bursa', 'bursa', 0),
+    ('Subcutaneous prepatellar bursa.r', 'prepatellar_bursa', 'Prepatellar bursa', 'bursa', 0),
+    ('Anserine bursa.r', 'anserine_bursa', 'Pes anserine bursa', 'bursa', 0),
+    ('Subtendinous calcaneal bursa.r', 'retrocalcaneal_bursa', 'Retrocalcaneal bursa', 'bursa', 0),
+    ('Medial plantar artery.r', 'med_plantar_a', 'Medial plantar artery', 'artery', 0),
+    ('Lateral plantar artery.r', 'lat_plantar_a', 'Lateral plantar artery', 'artery', 0),
+    ('Plantar arch.r', 'plantar_arch_a', 'Deep plantar arterial arch', 'artery', 0),
+    ('Arcuate artery.r', 'arcuate_a', 'Arcuate artery', 'artery', 0),
+    ('Dorsal venous arch of foot.r', 'dorsal_venous_arch_foot', 'Dorsal venous arch of foot', 'vein', 0),
 ]
 
 S = []
 for _bl_r, _sid, _lbl, _cat, _sub in _R_ITEMS:
     S.append((_bl_r, _sid, f'{_lbl} (R)', _cat, _sub))
     S.append((_bl_r[:-2] + '.l', f'{_sid}_l', f'{_lbl} (L)', _cat, _sub))
+
+_R_GROUPS = [
+    (('Medial cuneiform bone', 'Intermediate cuneiform bone', 'Lateral cuneiform bone'), 'tarsal_cuneiforms', 'Cuneiform bones', 'bone'),
+    (
+        (
+            'Proximal phalanx of first finger of foot', 'Distal phalanx of first finger of foot',
+            'Proximal phalanx of second finger of foot', 'Middle phalanx of second finger of foot', 'Distal phalanx of second finger of foot',
+            'Proximal phalanx of third finger of foot', 'Middle phalanx of third finger of foot', 'Distal phalanx of third finger of foot',
+            'Proximal phalanx of fourth finger of foot', 'Middle phalanx of fourth finger of foot', 'Distal phalanx of fourth finger of foot',
+            'Proximal phalanx of fifth finger of foot', 'Middle phalanx of fifth finger of foot', 'Distal phalanx of fifth finger of foot',
+        ),
+        'foot_phalanges', 'Phalanges of toes (I–V)', 'bone',
+    ),
+    (
+        (
+            'Deep part of tibial collateral ligament', 'Arcuate popliteal ligament', 'Popliteofibular ligament',
+            'Transverse ligament of knee', 'Meniscopatellar ligament',
+            'Anterior meniscotibial ligament (Medial meniscus)', 'Posterior meniscotibial ligament (Medial meniscus)',
+            'Anterior meniscotibial ligament (Lateral meniscus)', 'Posterior meniscotibial ligament (Lateral meniscus)',
+            'Articular capsule of superior tibiofibular joint', 'Anterior ligament of fibular head', 'Posterior ligament of fibular head',
+        ),
+        'knee_ligs_extra', 'Deep knee & tibiofibular ligaments', 'ligament',
+    ),
+    (
+        (
+            'Anterior talofibular ligament', 'Posterior talofibular ligament', 'Calcaneofibular ligament',
+            'Anterior tibiofibular ligament', 'Posterior tibiofibular ligament', 'Transverse tibiofibular ligament',
+            'Anterior talocalcaneal ligament', 'Posterior talocalcaneal ligament',
+            'Medial talocalcaneal ligament', 'Lateral talocalcaneal ligament', 'Talocalcaneal interosseous ligament',
+            'Tibionavicular ligament', 'Tibiocalcaneal ligament', 'Posterior tibiotalar ligament',
+            'Talonavicular ligament', 'Long plantar ligament', 'Plantar calcaneonavicular ligament',
+        ),
+        'ankle_tarsal_ligs', 'Ankle collateral & tarsal ligaments', 'ligament',
+    ),
+    (
+        (
+            'Calcaneocuboid ligament', 'Calcaneonavicular ligament',
+            'Dorsal calcaneocuboid ligament', 'Plantar calcaneocuboid ligament',
+            'Dorsal cuboideonavicular ligament', 'Plantar cuboideonavicular ligament',
+            'Dorsal cuneocuboid ligament', 'Plantar cuneocuboid ligament', 'Cuneocuboid interosseous ligament',
+            'Dorsal cuneonavicular ligaments', 'Plantar cuneonavicular ligaments',
+            'Dorsal intercuneiform ligaments', 'Plantar intercuneiform ligaments', 'Intercuneiform interosseous ligaments',
+            'Dorsal tarsometatarsal ligaments', 'Plantar tarsometatarsal ligaments', 'Cuneometatarsal interosseous ligaments',
+            'Dorsal metatarsal ligaments', 'Plantar metatarsal ligaments', 'Metatarsal interosseous ligaments',
+            'Deep transverse metatarsal ligament', 'Superficial transverse metatarsal ligament',
+            'Intersesamoid ligament', 'Collateral metatarsophalangeal ligaments', 'Plantar metatarsophalangeal ligaments',
+            'Collateral interphalangeal ligaments of foot', 'Plantar interphalangeal ligaments',
+            'Articular capsule of interphalangeal joint of great toe',
+            'Articular capsules of metatarsophalangeal joints',
+            'Articular capsules of proximal interphalangeal joints of foot',
+            'Articular capsules of distal interphalangeal joints of foot',
+        ),
+        'foot_joint_ligs', 'Foot, MTP & interphalangeal ligs./capsules', 'ligament',
+    ),
+    (
+        (
+            'Flexor digiti minimi of foot', '(Opponens digiti minimi muscle of foot)',
+            'Medial head of flexor hallucis brevis', 'Lateral head of flexor hallucis brevis',
+            'Oblique head of adductor hallucis', 'Transverse head of adductor hallucis',
+            'Lumbrical muscles of foot', 'Dorsal interossei muscles of foot', 'Plantar interossei muscles',
+        ),
+        'foot_intrinsic_deep', 'Deep intrinsic plantar & interosseous mm.', 'muscle',
+    ),
+    (
+        (
+            'Subfacial prepatellar bursa', 'Subtendinous prepatellar bursa',
+            'Subcutaneous infrapatellar bursa', 'Subcutaneous bursa of tuberosity of tibia',
+            'Subtendinous bursa of sartorius muscle', 'Semimembranosus bursa',
+            'Inferior subtendinous bursa of biceps femoris muscle',
+            'Lateral subtendinous bursa of gastrocnemius muscle',
+            'Medial subtendinous bursa of gastrocnemius muscle',
+        ),
+        'knee_bursae_other', 'Perigenicular & hamstring bursae', 'bursa',
+    ),
+    (
+        (
+            'Subcutaneous calcaneal bursa', 'Subcutaneous bursa of lateral malleolus',
+            'Subcutaneous bursa of medial malleolus', 'Subtendinous bursa of tibialis anterior',
+        ),
+        'ankle_foot_bursae_other', 'Malleolar & calcaneal bursae', 'bursa',
+    ),
+    (
+        (
+            'Common tendon sheath of fibularis muscles', 'Plantar tendon sheath of fibularis longus muscle',
+            'Tendon sheath of extensor digitorum longus',
+            'Tendon sheath of flexor digitorum longus', 'Tendon sheath of flexor hallucis longus',
+            'Tendon sheath of tibialis anterior', 'Tendon sheath of tibialis posterior muscle',
+            'Tendon of extensor digitorum longus',
+        ),
+        'tendon_sheaths_foot', 'Ankle/foot tendon sheaths & EDL tendons', 'bursa',
+    ),
+    (
+        (
+            'Patellar anastomosis', 'Calcaneal branches of fibular artery', 'Calcaneal branches of posterior tibial artery',
+            'Lateral tarsal artery', 'Deep plantar artery', 'Superficial branch of medial plantar artery',
+            'Dorsal metatarsal arteries', 'Dorsal digital arteries of foot',
+            'Plantar metatarsal arteries', 'Common plantar digital arteries',
+            'Proper plantar digital arteries', 'Perforating branches of plantar metatarsal arteries',
+        ),
+        'foot_arteries_distal', 'Ankle/foot metatarsal & digital aa.', 'artery',
+    ),
+    (
+        (
+            'Dorsal metatarsal veins', 'Dorsal digital veins of foot', 'Intercapitular veins of foot',
+            'Lateral plantar veins', 'Medial plantar veins', 'Plantar venous arch',
+            'Plantar metatarsal veins', 'Plantar digital veins',
+        ),
+        'foot_veins_distal', 'Plantar/dorsal foot & digital veins', 'vein',
+    ),
+    (
+        (
+            '(Anterior tibial node)', '(Fibular node)', '(Posterior tibial node)',
+            'Deep popliteal nodes', 'Superficial popliteal nodes',
+        ),
+        'ln_popliteal_crural', 'Popliteal & tibial lymph nodes', 'node',
+    ),
+]
+
+GROUPS = []
+for _bases, _sid, _lbl, _cat in _R_GROUPS:
+    GROUPS.append((tuple(f'{b}.r' for b in _bases), _sid, f'{_lbl} (R)', _cat, 0))
+    GROUPS.append((tuple(f'{b}.l' for b in _bases), f'{_sid}_l', f'{_lbl} (L)', _cat, 0))
+
+# Distal foot nerves (note right-side 'Common plantar digital branches of medial plantar nerve' lacks '.r' in Z-Anatomy)
+GROUPS.append((
+    (
+        'Intermediate dorsal cutaneous nerve of foot.r',
+        'Medial dorsal cutaneous nerve of foot.r',
+        'Dorsal digital branches of deep fibular nerve.r',
+        'Dorsal digital branches of superficial fibular nerve.r',
+        'Muscular branches of deep fibular nerve.r',
+        'Common plantar digital branches of lateral plantar nerve.r',
+        'Common plantar digital branches of medial plantar nerve',
+        'Proper plantar digital branches of lateral plantar nerve.r',
+        'Proper plantar digital branches of medial plantar nerve.r',
+    ),
+    'foot_nerves_distal', 'Cutaneous & digital nerves of foot (R)', 'nerve', 0,
+))
+GROUPS.append((
+    (
+        'Intermediate dorsal cutaneous nerve of foot.l',
+        'Medial dorsal cutaneous nerve of foot.l',
+        'Dorsal digital branches of deep fibular nerve.l',
+        'Dorsal digital branches of superficial fibular nerve.l',
+        'Muscular branches of deep fibular nerve.l',
+        'Common plantar digital branches of lateral plantar nerve.l',
+        'Common plantar digital branches of medial plantar nerve.l',
+        'Proper plantar digital branches of lateral plantar nerve.l',
+        'Proper plantar digital branches of medial plantar nerve.l',
+    ),
+    'foot_nerves_distal_l', 'Cutaneous & digital nerves of foot (L)', 'nerve', 0,
+))
 
 SKIN_REGIONS = [
     f'{_base}.{_sfx}'
@@ -274,6 +454,23 @@ _BASE_MAX_TRIS = {
     'ant_tibial_a': 1600,
     'post_tibial_a': 1600,
     'dorsalis_pedis_a': 1400,
+    # v5.3 Foot bones, Hoffa's fat pad, intrinsic muscles, bursae, sheaths, distal neurovascular
+    'cuboid': 550, 'metatarsal_1': 500, 'metatarsal_2': 450, 'metatarsal_3': 450,
+    'metatarsal_4': 450, 'metatarsal_5': 450, 'foot_sesamoids': 300,
+    'tarsal_cuneiforms': 600, 'foot_phalanges': 900,
+    'hoffa_fat_pad': 750, 'plantar_aponeurosis': 750,
+    'abductor_hallucis': 650, 'flexor_digitorum_brev': 750, 'quadratus_plantae': 550,
+    'ext_digitorum_brev': 650, 'ext_hallucis_brev': 450, 'fibularis_tertius': 450,
+    'abductor_digiti_min_foot': 550, 'foot_intrinsic_deep': 900,
+    'suprapatellar_bursa': 550, 'deep_infrapatellar_bursa': 360, 'prepatellar_bursa': 420,
+    'anserine_bursa': 360, 'retrocalcaneal_bursa': 360,
+    'knee_bursae_other': 650, 'ankle_foot_bursae_other': 450,
+    'tendon_sheaths_foot': 850,
+    'knee_ligs_extra': 650, 'ankle_tarsal_ligs': 750, 'foot_joint_ligs': 900,
+    'med_plantar_a': 550, 'lat_plantar_a': 550, 'plantar_arch_a': 450, 'arcuate_a': 450,
+    'dorsal_venous_arch_foot': 600,
+    'foot_arteries_distal': 800, 'foot_veins_distal': 800,
+    'foot_nerves_distal': 850, 'ln_popliteal_crural': 420,
 }
 MAX_TRIS_OVERRIDE = {'skin': 9000}
 for _k, _v in _BASE_MAX_TRIS.items():

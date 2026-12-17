@@ -102,6 +102,22 @@ POD_GROWERS = {
         'gastroc_med': 5.2, 'gastroc_lat': 5.0, 'soleus': 5.2,
         'tibialis_post': 4.5, 'fdl': 4.0, 'fhl': 4.0,
     },
+    'upper_limb': {
+        'biceps_sh': 4.2, 'biceps_sh_l': 4.2,
+        'biceps_lh': 4.2, 'biceps_lh_l': 4.2,
+        'brachialis': 4.5, 'brachialis_l': 4.5,
+        'triceps_lh': 4.5, 'triceps_lh_l': 4.5,
+        'triceps_lat': 4.2, 'triceps_lat_l': 4.2,
+        'triceps_med': 4.2, 'triceps_med_l': 4.2,
+        'brachioradialis': 3.8, 'brachioradialis_l': 3.8,
+        'pronator_teres_hum': 3.8, 'pronator_teres_hum_l': 3.8,
+        'fcr': 3.6, 'fcr_l': 3.6,
+        'fcu_hum': 3.6, 'fcu_hum_l': 3.6,
+        'fds_hu': 3.8, 'fds_hu_l': 3.8,
+        'fdp': 3.8, 'fdp_l': 3.8,
+        'ecrl': 3.6, 'ecrl_l': 3.6,
+        'extensor_digitorum': 3.6, 'extensor_digitorum_l': 3.6,
+    },
 }
 GROW_LIMITS = POD_GROWERS
 

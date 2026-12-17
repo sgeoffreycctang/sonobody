@@ -72,8 +72,8 @@ test('anatomicalVariants supports canonical + C5 piercing + high median/ulnar + 
   assert.equal(getAnatomicalVariant('c5_anterior_scalene_piercing').region, 'neck_bp');
 });
 
-test('anatomyRegistry registers all 6 regional pod specs cleanly', () => {
-  assert.equal(ALL_REGION_IDS.length, 6);
+test('anatomyRegistry registers all 7 regional pod specs cleanly', () => {
+  assert.equal(ALL_REGION_IDS.length, 7);
   const reg = new AnatomyRegistry();
   for (const r of ALL_REGION_IDS) {
     const spec = reg.getPodSpec(r);
@@ -87,8 +87,9 @@ test('anatomyRegistry registers all 6 regional pod specs cleanly', () => {
       validationStatus: 'z_anatomy_measured',
     });
   }
-  assert.equal(reg.count(), 6);
+  assert.equal(reg.count(), 7);
   assert.equal(REGION_POD_SPECS.hip.stem, 'hip_v2');
+  assert.equal(REGION_POD_SPECS.upper_limb.stem, 'upper_limb_v1');
 });
 
 test('spatialQueries computes exact surface distances and plane slice hits', () => {

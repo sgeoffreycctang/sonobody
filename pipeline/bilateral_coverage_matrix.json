@@ -1,6 +1,6 @@
 {
   "schemaVersion": "5.0.0",
-  "generatedAt": "2026-12-17T02:06:20Z",
+  "generatedAt": "2026-12-17T08:11:07Z",
   "sourceBlendAudit": {
     "totalObjects": 7184,
     "totalCollections": 1944,
@@ -230,45 +230,45 @@
     "v5AfterRecovery": {
       "artery": {
         "total": 161,
-        "v4Matched": 88,
-        "v5Matched": 88,
+        "v4Matched": 98,
+        "v5Matched": 98,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 73
+        "v5Unmatched": 63
       },
       "vein": {
         "total": 72,
-        "v4Matched": 58,
-        "v5Matched": 58,
+        "v4Matched": 63,
+        "v5Matched": 63,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 14
+        "v5Unmatched": 9
       },
       "nerve": {
         "total": 118,
-        "v4Matched": 74,
-        "v5Matched": 74,
+        "v4Matched": 85,
+        "v5Matched": 85,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 44
+        "v5Unmatched": 33
       },
       "fascia": {
         "total": 38,
-        "v4Matched": 31,
-        "v5Matched": 31,
+        "v4Matched": 37,
+        "v5Matched": 37,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 7
+        "v5Unmatched": 1
       },
       "total": {
         "total": 389,
-        "v4Matched": 251,
-        "v5Matched": 251,
+        "v4Matched": 283,
+        "v5Matched": 283,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 138
+        "v5Unmatched": 106
       },
       "v5RemainingUnmatchedReasons": {
-        "outside_pod_roi": 81,
+        "outside_pod_roi": 52,
         "non_target_cns_nucleus": 44,
         "grouped_into_parent_structure": 4,
-        "deferred_sub_resolution": 8,
-        "recovered_in_v5": 1
+        "recovered_in_v5": 1,
+        "deferred_sub_resolution": 5
       },
       "v5RecoveredKeywordItems": []
     }
@@ -1198,10 +1198,14 @@
       "blenderName": "Antebrachial fascia.r",
       "type": "MESH",
       "keywordGroup": "fascia",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:antebrachial_fascia"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -1217,8 +1221,9 @@
         "Right upper limb",
         "Superficial muscles"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Anterior branch of medial antebrachial cutaneous nerve.r",
@@ -1644,10 +1649,14 @@
       "blenderName": "Anterior interosseous nerve of forearm.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:ain_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -1664,8 +1673,9 @@
         "Peripheral nervous system",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Anterior jugular vein.r",
@@ -1916,10 +1926,14 @@
       "blenderName": "Arcuate artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "lower_limb"
+      ],
+      "matchedIds": [
+        "lower_limb:arcuate_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal foot/toe or perineal/gonadal structure outside SonoBody pod ultrasound ROIs.",
       "hasBilateralLPair": true,
@@ -1935,8 +1949,9 @@
         "Right lower limb",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Artery of central sulcus.r",
@@ -2154,10 +2169,12 @@
       "keywordGroup": "vein",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:basilic_v"
+        "neck_bp:basilic_v",
+        "upper_limb:basilic_v"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -2183,10 +2200,12 @@
       "keywordGroup": "artery",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:brachial_a"
+        "neck_bp:brachial_a",
+        "upper_limb:brachial_a"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -2212,10 +2231,12 @@
       "keywordGroup": "fascia",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:brachial_fascia"
+        "neck_bp:brachial_fascia",
+        "upper_limb:brachial_fascia"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -2242,10 +2263,12 @@
       "keywordGroup": "vein",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:brachial_v"
+        "neck_bp:brachial_v",
+        "upper_limb:brachial_v"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -2446,10 +2469,12 @@
       "keywordGroup": "vein",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:cephalic_v"
+        "neck_bp:cephalic_v",
+        "upper_limb:cephalic_v"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -2473,10 +2498,16 @@
       "blenderName": "Circumflex scapular artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "neck_bp",
+        "thorax_abd"
+      ],
+      "matchedIds": [
+        "neck_bp:circumflex_scap_a",
+        "thorax_abd:circumflex_scap_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -2491,17 +2522,24 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Circumflex scapular vein.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "neck_bp",
+        "thorax_abd"
+      ],
+      "matchedIds": [
+        "neck_bp:circumflex_scap_v",
+        "thorax_abd:circumflex_scap_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -2516,8 +2554,9 @@
         "Right upper limb",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Clavipectoral fascia.r",
@@ -2618,9 +2657,11 @@
       "keywordGroup": "artery",
       "matched": true,
       "matchedPods": [
-        "hip"
+        "hip",
+        "spine_pain"
       ],
       "matchedIds": [
+        "spine_pain:cia",
         "hip:cia"
       ],
       "classification": "matched",
@@ -2648,9 +2689,11 @@
       "keywordGroup": "vein",
       "matched": true,
       "matchedPods": [
-        "hip"
+        "hip",
+        "spine_pain"
       ],
       "matchedIds": [
+        "spine_pain:civ",
         "hip:civ"
       ],
       "classification": "matched",
@@ -2675,10 +2718,14 @@
       "blenderName": "Common interosseous artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:comm_inteross_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -2693,8 +2740,9 @@
         "Right upper limb",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Common palmar digital arteries.r",
@@ -2893,10 +2941,12 @@
       "keywordGroup": "artery",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:prof_brach_a"
+        "neck_bp:prof_brach_a",
+        "upper_limb:prof_brach_a"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -2920,10 +2970,14 @@
       "blenderName": "Deep branch of radial nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:deep_radial_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -2941,17 +2995,22 @@
         "Radial nerve",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Deep branch of ulnar nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:deep_ulnar_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -2968,8 +3027,9 @@
         "Right upper limb",
         "Ulnar nerve"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Deep cervical artery.r",
@@ -3155,10 +3215,12 @@
       "keywordGroup": "fascia",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:deltoid_fascia"
+        "neck_bp:deltoid_fascia",
+        "upper_limb:deltoid_fascia"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -3241,10 +3303,14 @@
       "blenderName": "Dorsal branch of ulnar nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:dorsal_ulnar_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -3262,8 +3328,9 @@
         "Right upper limb",
         "Ulnar nerve"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Dorsal carpal branch of ulnar artery.r",
@@ -3510,10 +3577,14 @@
       "blenderName": "Dorsal fascia of hand.r",
       "type": "MESH",
       "keywordGroup": "fascia",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:dorsal_fascia_hand"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -3528,8 +3599,9 @@
         "Fascia",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Dorsal metacarpal arteries.r",
@@ -3705,10 +3777,14 @@
       "blenderName": "Extensor retinaculum of wrist.r",
       "type": "MESH",
       "keywordGroup": "fascia",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:extensor_retinaculum_hand"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -3724,8 +3800,9 @@
         "Muscles",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "External carotid artery.r",
@@ -4264,10 +4341,14 @@
       "blenderName": "Flexor retinaculum of wrist.r",
       "type": "MESH",
       "keywordGroup": "fascia",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:flexor_retinaculum_hand"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -4283,8 +4364,9 @@
         "Muscles",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Frontal branch of superficial temporal artery.r",
@@ -5238,10 +5320,14 @@
       "blenderName": "Inferior suprarenal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "thorax_abd"
+      ],
+      "matchedIds": [
+        "thorax_abd:inf_suprarenal_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -5257,8 +5343,9 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Inferior thyroid artery.r",
@@ -5535,9 +5622,11 @@
       "keywordGroup": "artery",
       "matched": true,
       "matchedPods": [
-        "hip"
+        "hip",
+        "spine_pain"
       ],
       "matchedIds": [
+        "spine_pain:iia",
         "hip:iia"
       ],
       "classification": "matched",
@@ -5565,9 +5654,11 @@
       "keywordGroup": "vein",
       "matched": true,
       "matchedPods": [
-        "hip"
+        "hip",
+        "spine_pain"
       ],
       "matchedIds": [
+        "spine_pain:iiv",
         "hip:iiv"
       ],
       "classification": "matched",
@@ -5808,10 +5899,14 @@
       "blenderName": "Lateral antebrachial cutaneous nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:labcn"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -5828,8 +5923,9 @@
         "Peripheral nervous system",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Lateral circumflex femoral artery.r",
@@ -5989,10 +6085,12 @@
       "keywordGroup": "fascia",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:lat_im_septum_arm"
+        "neck_bp:lat_im_septum_arm",
+        "upper_limb:lat_im_septum_arm"
       ],
       "classification": "recovered_in_v5",
       "targetRef": "neck_bp",
@@ -6109,10 +6207,14 @@
       "blenderName": "Lateral plantar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "lower_limb"
+      ],
+      "matchedIds": [
+        "lower_limb:lat_plantar_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal foot/toe or perineal/gonadal structure outside SonoBody pod ultrasound ROIs.",
       "hasBilateralLPair": true,
@@ -6128,8 +6230,9 @@
         "Right lower limb",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Lateral plantar nerve.r",
@@ -6685,10 +6788,12 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:mabcn"
+        "neck_bp:mabcn",
+        "upper_limb:mabcn"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -6716,10 +6821,12 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:mbcn"
+        "neck_bp:mbcn",
+        "upper_limb:mbcn"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -6896,10 +7003,12 @@
       "keywordGroup": "fascia",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:med_im_septum_arm"
+        "neck_bp:med_im_septum_arm",
+        "upper_limb:med_im_septum_arm"
       ],
       "classification": "recovered_in_v5",
       "targetRef": "neck_bp",
@@ -7016,10 +7125,14 @@
       "blenderName": "Medial plantar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "lower_limb"
+      ],
+      "matchedIds": [
+        "lower_limb:med_plantar_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal foot/toe or perineal/gonadal structure outside SonoBody pod ultrasound ROIs.",
       "hasBilateralLPair": true,
@@ -7035,8 +7148,9 @@
         "Right lower limb",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Medial plantar nerve.r",
@@ -7160,10 +7274,14 @@
       "blenderName": "Median antebrachial vein.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:med_antebrach_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -7178,17 +7296,22 @@
         "Right upper limb",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Median cubital vein.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:med_cubital_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -7203,8 +7326,9 @@
         "Right upper limb",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Median nerve.r",
@@ -7212,10 +7336,12 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:median_n"
+        "neck_bp:median_n",
+        "upper_limb:median_n"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -7699,10 +7825,12 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:mcn"
+        "neck_bp:mcn",
+        "upper_limb:mcn"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -8369,10 +8497,14 @@
       "blenderName": "Palmar aponeurosis.r",
       "type": "MESH",
       "keywordGroup": "fascia",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:palmar_aponeurosis"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -8387,17 +8519,22 @@
         "Fascia",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Palmar branch of median nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:palmar_median_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -8414,17 +8551,22 @@
         "Peripheral nervous system",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Palmar branch of ulnar nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:palmar_ulnar_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -8441,8 +8583,9 @@
         "Right upper limb",
         "Ulnar nerve"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Palmar carpal branch of radial artery.r",
@@ -8781,10 +8924,14 @@
       "blenderName": "Plantar aponeurosis.r",
       "type": "MESH",
       "keywordGroup": "fascia",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "lower_limb"
+      ],
+      "matchedIds": [
+        "lower_limb:plantar_aponeurosis"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal foot/toe or perineal/gonadal structure outside SonoBody pod ultrasound ROIs.",
       "hasBilateralLPair": true,
@@ -8801,8 +8948,9 @@
         "Right lower limb",
         "Superficial muscles"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Plantar digital veins.r",
@@ -8974,10 +9122,14 @@
       "blenderName": "Posterior antebrachial cutaneous nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:pabcn"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -8994,8 +9146,9 @@
         "Radial nerve",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Posterior auricular vein.r",
@@ -9503,10 +9656,14 @@
       "blenderName": "Posterior interosseous artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:post_inteross_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -9521,17 +9678,22 @@
         "Right upper limb",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Posterior interosseous nerve of forearm.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:pin_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -9549,8 +9711,9 @@
         "Radial nerve",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Posterior lateral nasal branches of sphenopalatine artery..r",
@@ -10072,10 +10235,14 @@
       "blenderName": "Radial artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:radial_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -10090,8 +10257,9 @@
         "Right upper limb",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Radial collateral artery.r",
@@ -10124,10 +10292,12 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:radial_n"
+        "neck_bp:radial_n",
+        "upper_limb:radial_n"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -10153,10 +10323,14 @@
       "blenderName": "Radial veins.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:radial_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Forearm companion veins inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -10170,8 +10344,9 @@
         "5: Cardiovascular system",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Recurrent interosseous artery.r",
@@ -10231,10 +10406,14 @@
       "blenderName": "Right testicular artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "hip"
+      ],
+      "matchedIds": [
+        "hip:testicular_a_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal foot/toe or perineal/gonadal structure outside SonoBody pod ultrasound ROIs.",
       "hasBilateralLPair": false,
@@ -10250,8 +10429,9 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Saphenous nerve.r",
@@ -10712,10 +10892,14 @@
       "blenderName": "Superficial branch of radial nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:sup_radial_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -10733,17 +10917,22 @@
         "Right upper limb",
         "Superficial branch of radial nerve"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Superficial branch of ulnar nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:sup_ulnar_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -10761,8 +10950,9 @@
         "Superficial branch of ulnar nerve",
         "Ulnar nerve"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Superficial epigastric artery.r",
@@ -12170,10 +12360,14 @@
       "blenderName": "Ulnar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:ulnar_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -12188,8 +12382,9 @@
         "Right upper limb",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Ulnar nerve.r",
@@ -12197,10 +12392,12 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
-        "neck_bp"
+        "neck_bp",
+        "upper_limb"
       ],
       "matchedIds": [
-        "neck_bp:ulnar_n"
+        "neck_bp:ulnar_n",
+        "upper_limb:ulnar_n"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -12226,10 +12423,14 @@
       "blenderName": "Ulnar veins.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:ulnar_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -12244,8 +12445,9 @@
         "Right upper limb",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Vagus nerve (X).r",
@@ -12403,8 +12605,8 @@
     }
   ],
   "v5ModelSummary": {
-    "totalRegionalStructures": 1990,
-    "totalShippedMeshesWithShell": 2001,
+    "totalRegionalStructures": 2405,
+    "totalShippedMeshesWithShell": 2416,
     "ncConflictCount": 0
   }
 }

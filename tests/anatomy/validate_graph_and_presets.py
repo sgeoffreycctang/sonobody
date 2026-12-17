@@ -29,7 +29,7 @@ from config import (  # noqa: E402
     pod_raw_glb_path,
 )
 
-ALL_REGIONS = ('head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb')
+ALL_REGIONS = ('head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb', 'upper_limb')
 NON_BP_CERVICAL = {
     'phrenic_n', 'vagus_n', 'symp_trunk', 'symp_ganglia', 'rec_laryngeal_n',
     'scp_n', 'accessory_n', 'glossophar_n', 'hypoglossal_n',

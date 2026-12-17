@@ -393,9 +393,44 @@ const SHORT: Record<string, string> = {
   cricothyroid_m: 'Cricothyroid m.', thyroarytenoid_m: 'Vocal fold (TA) m.', lat_cricoarytenoid_m: 'Lat. cricoarytenoid', post_cricoarytenoid_m: 'Post. cricoarytenoid', arytenoid_m: 'Arytenoid m.',
   lingual_a: 'Lingual a.', lingual_v: 'Lingual v.', sup_thyroid_a: 'Sup. thyroid a.', sup_thyroid_v: 'Sup. thyroid v.',
   mid_meningeal_a: 'Mid. meningeal a.', asc_pharyngeal_a: 'Asc. pharyngeal a.',
+  buccal_a: 'Buccal a.', deep_temp_ant_a: 'Deep temp. a. (ant.)', deep_temp_post_a: 'Deep temp. a. (post.)',
+  pterygoid_canal_a: 'Pterygoid canal a.', buccinator: 'Buccinator m.',
   costocervical_t: 'Costocervical trunk', ant_spinal_a: 'Ant. spinal a.',
   cervical_spinal_cord: 'Cervical spinal cord', cervical_spinal_dura: 'Spinal dura', cervical_spinal_roots: 'Spinal nerve roots', cervical_drg: 'Cervical DRG',
   pituitary_gland: 'Pituitary gland', pineal_gland: 'Pineal gland', glenoid_labrum: 'Glenoid labrum',
+  // v5.3 Upper Limb, Foot/Knee, Cardiac Valves, Bronchi & Pelvic Organ Additions
+  radius: 'Radius', ulna: 'Ulna', scaphoid: 'Scaphoid', lunate: 'Lunate', triquetrum: 'Triquetrum',
+  pisiform: 'Pisiform', trapezium: 'Trapezium', trapezoid: 'Trapezoid', capitate: 'Capitate', hamate: 'Hamate',
+  elbow_capsule: 'Elbow capsule', wrist_capsule: 'Wrist capsule', inteross_mem_forearm: 'Interosseous memb.',
+  antebrachial_fascia: 'Antebrachial fascia', flexor_retinaculum_hand: 'Flexor retinaculum (TCL)',
+  extensor_retinaculum_hand: 'Extensor retinaculum', palmar_aponeurosis: 'Palmar aponeurosis',
+  dorsal_fascia_hand: 'Dorsal hand fascia',
+  brachialis: 'Brachialis', brachioradialis: 'Brachioradialis', anconeus: 'Anconeus',
+  pronator_teres_hum: 'Pronator teres', pronator_teres_uln: 'Pronator teres (deep)',
+  supinator: 'Supinator', pronator_quadratus: 'Pronator quadratus',
+  fcr: 'FCR', palmaris_longus: 'Palmaris longus', fcu_hum: 'FCU', fcu_uln: 'FCU (ulnar)',
+  fds_hu: 'FDS', fds_rad: 'FDS (radial)', fdp: 'FDP', fpl: 'FPL',
+  ecrl: 'ECRL', ecrb: 'ECRB', extensor_digitorum: 'Ext. digitorum',
+  extensor_digiti_min: 'EDM', ecu_hum: 'ECU', ecu_uln: 'ECU (ulnar)',
+  apl: 'APL', epb: 'EPB', epl: 'EPL', extensor_indicis: 'Ext. indicis',
+  apb: 'Thenar (APB)', adm_hand: 'Hypothenar (ADM)',
+  bicipitoradial_bursa: 'Bicipitoradial bursa', triceps_bursa: 'Olecranon bursa',
+  carpal_flexor_sheath: 'Carpal flexor sheath',
+  radial_a: 'Radial a.', ulnar_a: 'Ulnar a.', comm_inteross_a: 'Common inteross. a.', post_inteross_a: 'Post. inteross. a.',
+  radial_v: 'Radial vv.', ulnar_v: 'Ulnar vv.', med_cubital_v: 'Med. cubital v.', med_antebrach_v: 'Med. antebrachial v.',
+  deep_radial_n: 'PIN (deep radial n.)', sup_radial_n: 'Superficial radial n.',
+  ant_inteross_n: 'AIN', lat_antebrach_cut_n: 'LABCN', post_antebrach_cut_n: 'PABCN',
+  palmar_cut_median_n: 'Palmar cut. median n.', dorsal_cut_ulnar_n: 'Dorsal cut. ulnar n.',
+  hoffa_fat_pad: 'Hoffa fat pad', suprapatellar_bursa: 'Suprapatellar bursa',
+  plantar_aponeurosis: 'Plantar aponeurosis', tendon_sheaths_foot: 'Foot tendon sheaths',
+  tendon_sheaths_hand: 'Hand tendon sheaths',
+  aortic_valve: 'Aortic valve', mitral_valve: 'Mitral valve', tricuspid_valve: 'Tricuspid valve', pulmonary_valve: 'Pulmonary valve',
+  papillary_muscles_rv: 'RV papillary mm.', papillary_muscles_lv: 'LV papillary mm.',
+  main_lobar_bronchi_r: 'R. bronchi', main_lobar_bronchi_l: 'L. bronchi',
+  segmental_bronchi_r: 'R. seg. bronchi', segmental_bronchi_l: 'L. seg. bronchi',
+  pubic_symphysis: 'Pubic symphysis', biceps_fem_sup_bursa: 'Biceps fem. bursa',
+  corpus_cavernosum_r: 'R. corpus cavernosum', corpus_cavernosum_l: 'L. corpus cavernosum',
+  corpus_spongiosum: 'Corpus spongiosum', testis_r: 'R. testis', testis_l: 'L. testis',
 };
 
 async function decodeGzB64(b64: string): Promise<ArrayBuffer> {
@@ -644,7 +679,7 @@ let lastContactMetrics: ContactMetrics = {
 let lastOfflineStatus: { verified: boolean; missing: string[]; version: string } = {
   verified: false,
   missing: ['unverified'],
-  version: '5.2.0',
+  version: '5.3.0',
 };
 let classifiedStructures: ClassifiedSliceStructure[] = [];
 let lastAppliedDeformRev = -1;
@@ -655,7 +690,7 @@ let activeDiagnosticView: DiagnosticViewSpec | null = null;
 function rebuildStructIdxMap() {
   structIdxMap = new Map(structs.map((s, i) => [s.id, i + 1]));
 }
-type Lab = { text: string; ax: number; ay: number; color: string; pri: number; visibilityClass?: string };
+type Lab = { text: string; ax: number; ay: number; color: string; pri: number; visibilityClass?: string; sid?: string; category?: string; area?: number };
 let labels: Lab[] = [];
 const prevLabelState = new Map<string, { ax: number; ay: number; dirIdx: number; dist: number }>();
 
@@ -902,6 +937,7 @@ async function boot() {
   void loadNeurovascularCurves();
   initProbeDrag();
   initSplitDrag();
+  initUSInspector();
 
   const validTiers: QualityTier[] = ['compat', 'standard', 'high', 'research'];
   if (qTier && validTiers.includes(qTier as QualityTier)) {
@@ -1239,6 +1275,17 @@ async function boot() {
       controls.update();
       dirty3D = true;
     },
+    inspectUsAtPlane: (uM: number, vM: number) => lookupSliceHitAtPlane(uM, vM),
+    getSliceLabels: () =>
+      labels.map((l) => ({
+        text: l.text,
+        sid: l.sid ?? '',
+        category: l.category ?? '',
+        area: l.area ?? 0,
+        pri: Number(l.pri.toFixed(2)),
+        ax: l.ax,
+        ay: l.ay,
+      })),
   };
   updateViewportRects();
   requestAnimationFrame(loop);
@@ -1274,7 +1321,7 @@ function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; ve
 function initOfflineSupport() {
   const badge = $('offlineBadge');
   if (window.__SB_BUNDLE) {
-    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.2.0-standalone' });
+    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.3.0-standalone' });
     return;
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1284,7 +1331,7 @@ function initOfflineSupport() {
         updateOfflineBadgeUI({
           verified: !!data.verified,
           missing: Array.isArray(data.missing) ? data.missing : [],
-          version: String(data.version ?? '5.2.0'),
+          version: String(data.version ?? '5.3.0'),
         });
         if (window.__SP_STATE) window.__SP_STATE.offlineStatus = lastOfflineStatus;
       }
@@ -1315,7 +1362,7 @@ function initOfflineSupport() {
       }
       void navigator.serviceWorker.ready.then(() => askStatus());
     }).catch(() => {
-      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.2.0' });
+      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.3.0' });
     });
   }
 }
@@ -1696,6 +1743,7 @@ function rebuildPresetChips() {
       spine_pain: '⚡',
       hip: '🩺',
       lower_limb: '🦵',
+      upper_limb: '💪',
     };
     b.textContent = wholeBodyOverview ? `${rIcon[p.region]} ${p.short}` : p.short;
     b.title = `${p.name} (${REGION_DEFS[p.region].shortLabel})`;
@@ -2006,6 +2054,7 @@ function buildUI() {
       ['spine_pain', 'Spine·Pain'],
       ['hip', 'Hip'],
       ['lower_limb', 'Lower Limb'],
+      ['upper_limb', 'Upper Limb'],
     ],
     wholeBodyOverview ? 'whole_body' : activeRegion,
     (v) => {
@@ -2587,6 +2636,83 @@ function initSplitDrag() {
   const stop = (e: PointerEvent) => { if (!down) return; down = false; try { viewUS.releasePointerCapture(e.pointerId); } catch {} };
   viewUS.addEventListener('pointerup', stop);
   viewUS.addEventListener('pointercancel', stop);
+}
+
+function lookupSliceHitAtPlane(uM: number, vM: number) {
+  if (!hasLabelBuf || !frame || !sim) return null;
+  const b = planeToBeam(uM, vM, sim.getTransducerProfile(), sim.probe.depth);
+  if (!b.inside) return null;
+  const hit = hitTestSliceStructure(
+    b.s,
+    b.t,
+    centralIdsBuf,
+    LABEL_W,
+    LABEL_H,
+    { uMin: 0, uMax: 1, vMin: 0, vMax: 1 },
+    structs,
+  );
+  if (!hit) return null;
+  const baseKey = hit.id.replace(/_(r|l)$/, '');
+  const shortLabel = SHORT[hit.id] ?? SHORT[baseKey] ?? hit.name.replace(/\s+\((R|L)\)$/, '');
+  return {
+    id: hit.id,
+    name: hit.name,
+    shortLabel,
+    category: hit.category,
+    depthMm: Number((vM * 1000).toFixed(2)),
+    uMm: Number((uM * 1000).toFixed(2)),
+  };
+}
+
+function initUSInspector() {
+  const viewUS = $('viewUS');
+  const tip = document.getElementById('usHoverTip') as HTMLElement | null;
+  if (!tip) return;
+  const hide = () => { tip.hidden = true; };
+  viewUS.addEventListener('pointerleave', hide);
+  viewUS.addEventListener('pointercancel', hide);
+  viewUS.addEventListener('pointermove', (e) => {
+    if (
+      cleanImage ||
+      !examController.isRevealed() ||
+      wholeBodyOverview ||
+      !hasLabelBuf ||
+      !frame ||
+      !display ||
+      (e.buttons & 1) ||
+      (e.target as HTMLElement).closest('.panel-tools, .sweep-bar')
+    ) {
+      hide();
+      return;
+    }
+    const ru = rectOf(viewUS);
+    const rect = display.planeRect();
+    const layout = {
+      w: ru.w,
+      h: Math.max(16, ru.h - 30),
+      pxPerM: display.pxPerM,
+      vTop: rect.vTop,
+      padTop: display.padTop,
+    };
+    const px = e.clientX - ru.left;
+    const py = e.clientY - ru.top;
+    const uv = pxToPlaneCss(px, py, layout);
+    const info = lookupSliceHitAtPlane(uv.uM, uv.vM);
+    if (!info) {
+      hide();
+      return;
+    }
+    tip.textContent = `${info.shortLabel} `;
+    const metaEl = document.createElement('small');
+    metaEl.textContent = `· ${info.category} · ${info.depthMm.toFixed(1)} mm`;
+    tip.appendChild(metaEl);
+    tip.hidden = false;
+    const tw = tip.offsetWidth || 160;
+    const left = Math.max(8, Math.min(ru.w - tw - 10, px + 14));
+    const top = Math.max(54, Math.min(ru.h - 70, py - 28));
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  });
 }
 
 /* ------------------------------------------------------ needle & injectate */
@@ -3193,30 +3319,43 @@ function computeLabels(readGpu = true) {
     eye: '#9de0fa', meninges: '#d8edf9', fluid_viscus: '#7fd4f7', fat: '#f2dfa6',
   };
   const soft: Lab[] = [];
+  let totalSlicePixels = 0;
+  for (const [key, a] of acc) {
+    if (key === 'hip_bone' || key === 'hip_bone_l' || key === 'femur' || key === 'femur_l') continue;
+    totalSlicePixels += a.n;
+  }
+  const minDominantArea = Math.max(140, totalSlicePixels * 0.01);
+  const DOMINANT_CATS = new Set(['muscle', 'viscus', 'heart', 'lung', 'brain', 'gland', 'bowel', 'fluid_viscus', 'eye']);
   for (const [key, a] of acc) {
     if (key === 'hip_bone' || key === 'hip_bone_l' || key === 'femur' || key === 'femur_l') continue;
     const meta = structs[(idx.get(key) ?? 1) - 1];
     if (!meta) continue;
     if (meta.category === 'articular_nerve' && display.mode === MODES.SONO) continue;
     const inPreset = wantSet.has(key);
-    const minN = inPreset ? 3 : 10;
+    const minN = inPreset ? 3 : (meta.category === 'artery' || meta.category === 'vein' || meta.category === 'nerve' ? 8 : 10);
     if (a.n < minN) continue;
     const q = nearest(a.pts, a.su / a.n, a.sv / a.n)!;
     const t = tissueFor(meta);
     const basePri = key === 'psoas_tendon' || key === 'psoas_tendon_l' ? 9.5 : (t.priority ?? 1);
     const labelIdx = activeLabelList.indexOf(key);
     const orderBoost = labelIdx >= 0 && !userMovedProbe ? Math.max(0, 1.8 - labelIdx * 0.14) : 0;
-    const pri = basePri + (inPreset && !userMovedProbe ? 3.0 : (inPreset ? 1.0 : 0)) + orderBoost + Math.min(1.5, a.n / 120);
+    const areaBoost = Math.min(3.4, Math.log1p(a.n / 35) * 1.15);
+    const isNamedFat = meta.category === 'fat' && (meta.id.startsWith('orbital_fat') || meta.id.startsWith('infrapatellar_fat'));
+    const dominantBoost = (DOMINANT_CATS.has(meta.category) || isNamedFat) && a.n >= minDominantArea ? 2.2 : 0;
+    const pri = basePri + (inPreset && !userMovedProbe ? 3.0 : (inPreset ? 1.0 : 0)) + orderBoost + areaBoost + dominantBoost;
     const baseKey = key.replace(/_(r|l)$/, '');
     soft.push({
-      text: SHORT[key] ?? SHORT[baseKey] ?? meta.name,
+      text: SHORT[key] ?? SHORT[baseKey] ?? meta.name.replace(/\s+\((R|L)\)$/, ''),
       ax: q[0], ay: q[1],
       color: key === 'psoas_tendon' || key === 'psoas_tendon_l' ? '#f6f0e0' : (catColor[meta.category] ?? '#ffffff'),
       pri,
       visibilityClass: classById.get(key) ?? 'central_plane_visible',
+      sid: meta.id,
+      category: meta.category,
+      area: a.n,
     });
   }
-  const out = soft.sort((a, b) => b.pri - a.pri).slice(0, 11);
+  const out = soft.sort((a, b) => b.pri - a.pri).slice(0, 22);
 
   // cortical bony landmarks for hip pod transformed into active side probe coordinates over shared bilateral pelvis
   const wideScan = userMovedProbe || sweepPlaying || sweepT < 0.98 || Math.hypot(pose.slide, pose.shift) > 20;
@@ -3414,35 +3553,50 @@ function drawHUD() {
 }
 
 function drawLabels(g: CanvasRenderingContext2D, W: number, H: number) {
-  g.font = '600 12px Inter, system-ui, sans-serif';
+  const compact = labels.length > 12;
+  g.font = compact ? '600 11px Inter, system-ui, sans-serif' : '600 12px Inter, system-ui, sans-serif';
   const boxes: { x: number; y: number; w: number; h: number }[] = [];
   const anchors = labels.map((l) => display.planeToCss(l.ax, l.ay, W));
-  const hit = (b: { x: number; y: number; w: number; h: number }) =>
+  const hit = (b: { x: number; y: number; w: number; h: number }, skipAnchorIdx = -1) =>
     b.x < 4 || b.y < 58 || b.x + b.w > W - 30 || b.y + b.h > H - 48 ||
     boxes.some((o) => !(b.x + b.w + 3 < o.x || o.x + o.w + 3 < b.x || b.y + b.h + 2 < o.y || o.y + o.h + 2 < b.y)) ||
-    anchors.some((a) => a.x > b.x - 3 && a.x < b.x + b.w + 3 && a.y > b.y - 3 && a.y < b.y + b.h + 3);
-  const dirs = [[1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]];
+    anchors.some((an, ai) => ai !== skipAnchorIdx && an.x > b.x - 3 && an.x < b.x + b.w + 3 && an.y > b.y - 3 && an.y < b.y + b.h + 3);
+  const dirs = [
+    [1, -1], [-1, -1], [1, 1], [-1, 1],
+    [1, 0], [-1, 0], [0, -1], [0, 1],
+    [1, -0.45], [-1, -0.45], [1, 0.45], [-1, 0.45],
+  ];
+  const padX = compact ? 8 : 10;
+  const th = compact ? 16 : 18;
   labels.forEach((l, i) => {
     const a = anchors[i];
-    let tw = labelWidthCache.get(l.text);
+    const cacheKey = `${compact ? '11:' : '12:'}${l.text}`;
+    let tw = labelWidthCache.get(cacheKey);
     if (tw === undefined) {
-      tw = g.measureText(l.text).width + 10;
-      labelWidthCache.set(l.text, tw);
+      tw = g.measureText(l.text).width + padX;
+      labelWidthCache.set(cacheKey, tw);
     }
-    const th = 18;
     const makeBox = (di: number, dist: number) => {
       const [dx, dy] = dirs[di];
-      const cx = a.x + dx * dist, cy = a.y + dy * dist * 0.7;
+      const cx = a.x + dx * dist, cy = a.y + dy * dist * 0.72;
       return { x: dx > 0 ? cx : dx < 0 ? cx - tw : cx - tw / 2, y: cy - th / 2, w: tw, h: th };
     };
     const st = prevLabelState.get(l.text);
     let placed: { x: number; y: number; w: number; h: number } | null = null;
-    if (st && st.dirIdx >= 0 && st.dirIdx < dirs.length) {
+    let isDirect = false;
+    if ((l.area ?? 0) >= 240) {
+      const bDirect = { x: a.x - tw * 0.5, y: a.y - th * 0.5, w: tw, h: th };
+      if (!hit(bDirect, i)) {
+        placed = bDirect;
+        isDirect = true;
+      }
+    }
+    if (!placed && st && st.dirIdx >= 0 && st.dirIdx < dirs.length) {
       const bPrev = makeBox(st.dirIdx, st.dist);
       if (!hit(bPrev)) placed = bPrev;
     }
     if (!placed) {
-      for (const dist of [22, 36, 54, 76, 100]) {
+      for (const dist of [16, 28, 42, 60, 82, 108]) {
         for (let di = 0; di < dirs.length; di++) {
           const b = makeBox(di, dist);
           if (!hit(b)) {
@@ -3456,14 +3610,16 @@ function drawLabels(g: CanvasRenderingContext2D, W: number, H: number) {
     }
     if (!placed) return;
     boxes.push(placed);
-    const ex = Math.max(placed.x, Math.min(a.x, placed.x + placed.w)), ey = Math.max(placed.y, Math.min(a.y, placed.y + placed.h));
-    g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(ex, ey); g.stroke();
-    g.fillStyle = l.color; g.beginPath(); g.arc(a.x, a.y, 2.4, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(10,13,17,0.72)';
+    if (!isDirect) {
+      const ex = Math.max(placed.x, Math.min(a.x, placed.x + placed.w)), ey = Math.max(placed.y, Math.min(a.y, placed.y + placed.h));
+      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(ex, ey); g.stroke();
+      g.fillStyle = l.color; g.beginPath(); g.arc(a.x, a.y, compact ? 2.1 : 2.4, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = isDirect ? 'rgba(10,13,17,0.62)' : 'rgba(10,13,17,0.74)';
     g.beginPath(); g.roundRect(placed.x, placed.y, placed.w, placed.h, 4); g.fill();
     g.fillStyle = l.color; g.textBaseline = 'middle';
-    g.fillText(l.text, placed.x + 5, placed.y + th / 2 + 0.5);
+    g.fillText(l.text, placed.x + padX * 0.5, placed.y + th / 2 + 0.5);
   });
 }
 

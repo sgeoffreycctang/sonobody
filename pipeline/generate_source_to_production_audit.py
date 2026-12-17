@@ -54,6 +54,7 @@ RAW_JSON_NAME = {
     'thorax_abd': 'thorax_abd_raw.json',
     'spine_pain': 'spine_pain_raw.json',
     'lower_limb': 'lower_limb_raw.json',
+    'upper_limb': 'upper_limb_raw.json',
 }
 
 MODEL_NAMES = {
@@ -373,13 +374,13 @@ def main() -> None:
             w.writerow(row)
 
     md_lines = [
-        '# SonoBody v5.1 Complete Source-to-Production Anatomical Audit',
+        '# SonoBody v5.3 Complete Source-to-Production Anatomical Audit',
         '',
         f'- Generated: `{summary["generatedAt"]}`',
         f'- Z-Anatomy `Startup.blend` total objects audited: **{summary["sourceBlendObjectsTotal"]:,}**',
         f'- Z-Anatomy objects included in production pods: **{summary["sourceBlendObjectsIncluded"]:,}**',
-        f'- Z-Anatomy objects excluded (annotations, distal extremities, empty helpers, NC guards): **{summary["sourceBlendObjectsExcluded"]:,}** (`{nc_blocked_count}` CC-BY-NC / NC-SA guarded)',
-        f'- Shipped production mesh entries across 6 regional GLBs: **{summary["productionStructuresTotal"]:,}** (of which `{summary["productionCleanRoomAndAuthored"]}` are clean-room NLM VH reference or procedural sheets/structures)',
+        f'- Z-Anatomy objects excluded (annotations, empty helpers, NC guards): **{summary["sourceBlendObjectsExcluded"]:,}** (`{nc_blocked_count}` CC-BY-NC / NC-SA guarded)',
+        f'- Shipped production mesh entries across 7 regional GLBs: **{summary["productionStructuresTotal"]:,}** (of which `{summary["productionCleanRoomAndAuthored"]}` are clean-room NLM VH reference or procedural sheets/structures)',
         '',
         '## Production Coverage by Regional Pod',
         '',

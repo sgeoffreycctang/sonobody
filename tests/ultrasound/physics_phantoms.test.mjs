@@ -756,7 +756,7 @@ test('v5 ?modelsBase= validation, 3D-only Fine Branch Emphasis, and Mandibular V
   });
 });
 
-test('12. Shipped neurovascular_curves_v5.json: 6-region multi-spline calibre & sub-resolution query', async () => {
+test('12. Shipped neurovascular_curves_v5.json: 7-region multi-spline calibre & sub-resolution query', async () => {
   await withTsExtensionHook(async () => {
     const {
       parseNeurovascularCurvesPayload,
@@ -767,7 +767,7 @@ test('12. Shipped neurovascular_curves_v5.json: 6-region multi-spline calibre & 
     const raw = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
     const dataset = parseNeurovascularCurvesPayload(raw, '/models/neurovascular_curves_v5.json');
 
-    for (const region of ['head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb']) {
+    for (const region of ['head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb', 'upper_limb']) {
       assert.ok((dataset.curvesByRegion[region]?.length ?? 0) > 0, `Expected curves in ${region}`);
     }
     assert.ok(dataset.allCurves.length >= 300, `Expected >= 300 spline records, got ${dataset.allCurves.length}`);

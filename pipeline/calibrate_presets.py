@@ -352,6 +352,41 @@ def calibrate_pod(pod):
             ('ankle_dpn', 'hockey', 0.034, 0.030, dpn_tgt,   dpn_lat,   dpn_beam,   ['ant_tibial_a', 'deep_fibular_n', 'tibia']),
         ]
 
+    elif pod == 'upper_limb':
+        # ELBOW_MEDIAN: Anterior cubital fossa transverse (median n., brachial a., pronator teres, brachialis, humerus)
+        em_med = pt_center(meshes, 'median_n', (0.11, 0.16))
+        em_bra = pt_center(meshes, 'brachial_a', (0.11, 0.16))
+        em_tgt = 0.5 * em_med + 0.5 * em_bra
+        em_beam = np.array([0.08, 0.0, -0.997])
+        em_lat = np.array([0.997, 0.0, 0.08])
+
+        # ELBOW_RADIAL: Anterolateral distal humerus / radial spiral groove (radial n., brachioradialis, brachialis, humerus)
+        er_rad = pt_center(meshes, 'radial_n', (0.13, 0.19))
+        er_tgt = np.array([er_rad[0], er_rad[1], er_rad[2]])
+        er_beam = np.array([0.74, 0.0, -0.67])
+        er_lat = np.array([0.67, 0.0, 0.74])
+
+        # FOREARM_ULNAR: Anteromedial mid-forearm (ulnar n., ulnar a., FCU, FDS, FDP, ulna)
+        fu_uln = pt_center(meshes, 'ulnar_n', (0.00, 0.06))
+        fu_ua = pt_center(meshes, 'ulnar_a', (0.00, 0.06))
+        fu_tgt = 0.5 * fu_uln + 0.5 * fu_ua
+        fu_beam = np.array([-0.38, 0.0, -0.925])
+        fu_lat = np.array([0.925, 0.0, -0.38])
+
+        # WRIST_CARPAL: Volar proximal carpal tunnel crease (median n., flexor retinaculum, FDS, FDP, FPL, ulnar a., scaphoid/radius/ulna)
+        wc_med = pt_center(meshes, 'median_n', (-0.102, -0.092))
+        wc_ua = pt_center(meshes, 'ulnar_a', (-0.102, -0.092))
+        wc_tgt = np.array([0.55 * wc_med[0] + 0.45 * wc_ua[0], -0.097, 0.5 * (wc_med[2] + wc_ua[2])])
+        wc_beam = np.array([0.05, 0.0, -0.9987])
+        wc_lat = np.array([0.9987, 0.0, 0.05])
+
+        specs = [
+            ('elbow_median',  'linear', 0.044, 0.042, em_tgt, em_lat, em_beam, ['median_n', 'brachial_a', 'brachialis', 'pronator_teres_hum', 'humerus']),
+            ('elbow_radial',  'linear', 0.044, 0.040, er_tgt, er_lat, er_beam, ['radial_n', 'brachioradialis', 'brachialis', 'humerus']),
+            ('forearm_ulnar', 'linear', 0.044, 0.042, fu_tgt, fu_lat, fu_beam, ['ulnar_n', 'ulnar_a', 'fcu_hum', 'fds_hu', 'fdp', 'ulna']),
+            ('wrist_carpal',  'hockey', 0.034, 0.034, wc_tgt, wc_lat, wc_beam, ['median_n', 'flexor_retinaculum_hand', 'fds_hu', 'fdp', 'fpl', 'ulnar_a']),
+        ]
+
     press_by_id = {}
     if os.path.exists(str(PRESETS_MANIFEST_PATH)):
         pm = json.load(open(str(PRESETS_MANIFEST_PATH)))
@@ -384,7 +419,7 @@ def verify_and_write_presets_manifest() -> int:
 
     pm = json.loads(open(str(PRESETS_MANIFEST_PATH)).read())
     out_pm = json.loads(json.dumps(pm))
-    out_pm['schemaVersion'] = '5.1.0'
+    out_pm['schemaVersion'] = '5.3.0'
     out_pm['generatedFrom'] = 'pipeline/calibrate_presets.py + public/models/*_manifest.json'
 
     meshes_by_region = {}
@@ -550,11 +585,11 @@ def verify_and_write_presets_manifest() -> int:
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--pod', required=False, choices=['head_face', 'neck_bp', 'hip', 'thorax_abd', 'spine_pain', 'lower_limb'])
+    ap.add_argument('--pod', required=False, choices=['head_face', 'neck_bp', 'hip', 'thorax_abd', 'spine_pain', 'lower_limb', 'upper_limb'])
     ap.add_argument('--all', action='store_true')
     args = ap.parse_args()
     if args.all:
-        for p in ['head_face', 'neck_bp', 'hip', 'thorax_abd', 'spine_pain', 'lower_limb']:
+        for p in ['head_face', 'neck_bp', 'hip', 'thorax_abd', 'spine_pain', 'lower_limb', 'upper_limb']:
             calibrate_pod(p)
         sys.exit(verify_and_write_presets_manifest())
     elif args.pod:

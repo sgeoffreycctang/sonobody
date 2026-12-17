@@ -1948,7 +1948,8 @@ export class HostPhoneTracker {
       thorax_abd: 'Thorax / Abdomen',
       spine_pain: 'Lumbar Spine / Sacrum',
       hip: 'Hip',
-      lower_limb: 'Thigh / Knee / Ankle',
+      lower_limb: 'Thigh / Knee / Ankle / Foot',
+      upper_limb: 'Arm / Elbow / Forearm / Hand',
     };
     const targetName = `${ctx.side === 'left' ? 'Left' : 'Right'} ${regionLabelMap[ctx.region]}`;
     if (this.keysEl) {
@@ -2998,7 +2999,13 @@ export class HostPhoneTracker {
     } else if (reg === 'lower_limb') {
       core = new THREE.Vector3(
         this.regionCtx.podCenter.x,
-        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.36, this.regionCtx.podCenter.y + 0.36),
+        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.50, this.regionCtx.podCenter.y + 0.36),
+        this.regionCtx.podCenter.z
+      );
+    } else if (reg === 'upper_limb') {
+      core = new THREE.Vector3(
+        this.regionCtx.podCenter.x + sign * -0.235,
+        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.32, this.regionCtx.podCenter.y + 0.42),
         this.regionCtx.podCenter.z
       );
     } else {

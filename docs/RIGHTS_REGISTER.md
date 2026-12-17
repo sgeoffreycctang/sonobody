@@ -1,17 +1,17 @@
-# SonoBody v5.2 Source Licensing & Per-Asset Rights Register
+# SonoBody v5.3 Source Licensing & Per-Asset Rights Register
 
-**Machine-Readable Register:** [`pipeline/rights_register.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/rights_register.json) (`2,001` audited shipped v5.2 meshes: `1,990` regional pod structures + `11` `body_shell` meshes; reconciled against `720` v4.0 baseline)  
+**Machine-Readable Register:** [`pipeline/rights_register.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/rights_register.json) (`2,416` audited shipped v5.3 meshes: `2,405` regional pod structures across 7 pods + `11` `body_shell` meshes; reconciled against `720` v4.0 baseline)  
 **Verification Script:** [`pipeline/fetch_external_references.py`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/fetch_external_references.py)  
 **Source Provenance Anchor:** Z-Anatomy `Startup.blend` (`306,838,281` bytes, SHA-256 `9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513ea35afcd`, 2023 pre-2027 snapshot)
 
 ---
 
-## 1. Executive Summary & v5.2 Compliance Gate
+## 1. Executive Summary & v5.3 Compliance Gate
 
 | Posture | Status | Governing Constraint | Required Action |
 | :--- | :--- | :--- | :--- |
-| **v4.0 Historical Baseline** | **BLOCKED BY NC CONFLICT (RESOLVED IN v5)** | `thorax_abd:kidney` (`Kidney.r` from Z-Anatomy) derived from **Lissie Cowley "Kidney" (`CC BY-NC 4.0`)**, incompatible with both open ShareAlike (`CC BY-SA 4.0`) and commercial distribution. | **Replaced in v5.0 / v5.1 / v5.2** with original NLM Visible Human Female (`avf1588a` / `avf1645a`)-referenced bilateral watertight procedural kidneys (`12` renal parenchyma/sinus/pelvis meshes across `thorax_abd` & `spine_pain`, `0` Z-Anatomy derivatives). |
-| **v5.2 Open Distribution (Web + Offline HTML)** | **PERMITTED UNDER CC BY-SA 4.0 / CC BY-SA 3.0 (`0` NC BLOCKERS)** | Pre-2027 Z-Anatomy models (`CC BY-SA 4.0`), UW Brainder/White Matter cranial anatomy (`CC BY-SA 3.0`), plus Z-LICENSE FAQ broad app-source sharing clause (*"integration of (a part of) the model inside an app made to read it requires sharing the modified model and the code of this app"*). | Keep full SonoBody source + modified GLBs open under compatible `CC BY-SA 4.0` / `CC BY-SA 3.0` / GPLv3 notices, preserve `Kidney.r/l` exclusion, and display complete upstream credits. |
+| **v4.0 Historical Baseline** | **BLOCKED BY NC CONFLICT (RESOLVED IN v5)** | `thorax_abd:kidney` (`Kidney.r` from Z-Anatomy) derived from **Lissie Cowley "Kidney" (`CC BY-NC 4.0`)**, incompatible with both open ShareAlike (`CC BY-SA 4.0`) and commercial distribution. | **Replaced in v5.0–v5.3** with original NLM Visible Human Female (`avf1588a` / `avf1645a`)-referenced bilateral watertight procedural kidneys (`12` renal parenchyma/sinus/pelvis meshes across `thorax_abd` & `spine_pain`, `0` Z-Anatomy derivatives). |
+| **v5.3 Open Distribution (Web + Offline HTML)** | **PERMITTED UNDER CC BY-SA 4.0 / CC BY-SA 3.0 (`0` NC BLOCKERS)** | Pre-2027 Z-Anatomy models (`CC BY-SA 4.0`), UW Brainder/White Matter cranial anatomy (`CC BY-SA 3.0`), plus Z-LICENSE FAQ broad app-source sharing clause (*"integration of (a part of) the model inside an app made to read it requires sharing the modified model and the code of this app"*). | Keep full SonoBody source + modified GLBs open under compatible `CC BY-SA 4.0` / `CC BY-SA 3.0` / GPLv3 notices, preserve `Kidney.r/l` & `Inner Ear` exclusion, and display complete upstream credits. |
 | **Proprietary / Closed-Source Commercial Distribution** | **BLOCKED ON Z-ANATOMY** | Blocked by Z-Anatomy `CC BY-SA 4.0` / Brainder `CC BY-SA 3.0` copyleft + FAQ app-sharing clause (and 2027+ Z-Anatomy `CC BY-NC-SA 4.0` split). | Execute the **Clean-Room Proprietary Rebuild Blueprint** (Section 6) excluding all `CC BY-SA` Z-Anatomy/Brainder geometry and rebuilding directly from **BodyParts3D (`CC BY 4.0`)** + **NLM VH Female (Public Domain)** + **HuBMAP HRA (`CC BY 4.0`)** + **Original Authored** geometry. |
 
 ---
@@ -35,41 +35,42 @@ All URLs below were fetched and checksummed by [`pipeline/fetch_external_referen
 
 ## 3. Explicit Third-Party Non-Commercial (`CC-BY-NC`) Screen
 
-Screening all `2,001` rebuilt v5.2 shipped mesh entries (`1,990` regional pod structures in [`pipeline/provenance.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/provenance.json) + `11` `body_shell` meshes in `public/models/body_shell_manifest.json`) against the non-commercial third-party embeddings disclosed in Z-Anatomy's `Readme.md` / `Z-LICENSE`:
+Screening all `2,416` rebuilt v5.3 shipped mesh entries (`2,405` regional pod structures across 7 pods in [`pipeline/provenance.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/provenance.json) + `11` `body_shell` meshes in `public/models/body_shell_manifest.json`) against the non-commercial third-party embeddings disclosed in Z-Anatomy's `Readme.md` / `Z-LICENSE`:
 
-| Third-Party Embed in Z-Anatomy | Upstream License | Found in SonoBody v5.2? | Shipped Mesh Impact | v5.2 Disposition |
+| Third-Party Embed in Z-Anatomy | Upstream License | Found in SonoBody v5.3? | Shipped Mesh Impact | v5.3 Disposition |
 | :--- | :--- | :--- | :--- | :--- |
 | **Lissie Cowley — `Kidney`** | `CC BY-NC 4.0` | **NO** (`0` matches; v4 `Kidney.r` `2,322` tris removed) | **Eliminated** — bilateral `thorax_abd` (`kidney`, `kidney_l`, `renal_sinus_r/l`, `renal_pelvis_r/l`) and `spine_pain` (`kidney_r/l`, `renal_sinus_r/l`, `renal_pelvis_r/l`) are `original_authored_vh_reference` (`12` meshes total) plus `perirenal_fascia_r/l`. | **RESOLVED & VERIFIED CLEAN** (`0` Z-Anatomy Kidney / Renal pelvis derivatives). |
-| **Univ. of Dundee School of Medicine — `Anatomy of the Inner Ear`** | `CC BY-NC-SA 4.0` | **NO** (`0` matches across all `2,001` shipped meshes) | None (no cochlea, vestibule, semicircular canals, or ossicles shipped). | **NOT USED** — Excluded from `head_face` catalog. |
+| **Univ. of Dundee School of Medicine — `Anatomy of the Inner Ear`** | `CC BY-NC-SA 4.0` | **NO** (`0` matches across all `2,416` shipped meshes) | None (no cochlea, vestibule, semicircular canals, or ossicles shipped). | **NOT USED** — Excluded from `head_face` catalog. |
 | **Univ. of Dundee CAHID — `Cranial Nerves and Foramina`** | `CC BY 4.0` | **YES** (cranial nerves & skull base foramina in `head_face` & `neck_bp`) | Compatible with both `CC BY-SA 4.0` and commercial `CC BY 4.0` clean-room use. | Retain credit in attribution notice. |
-| **Univ. of Washington — `Brainder` & `White matter`** | `CC BY-SA 3.0` (Attribution & ShareAlike required) | **YES** (`head_face` bilateral brain cortex/white matter/cerebellum/corpus callosum meshes shipped) | `corpus_callosum` and cranial brain parenchyma/white-matter/cerebellar meshes (`brain_cerebrum_r/l`, `brain_white_matter_r/l`, `cerebellum_r/l`, `thalamus_basal_r/l`, `brainstem`) are compatible with v5.2 `CC BY-SA 4.0` / `CC BY-SA 3.0` distribution. | Credited in `provenance.json`, `rights_register.json`, and notice; commercial proprietary rebuild (Section 6) excludes all `CC BY-SA` Z-Anatomy/Brainder geometry. |
+| **Univ. of Washington — `Brainder` & `White matter`** | `CC BY-SA 3.0` (Attribution & ShareAlike required) | **YES** (`head_face` bilateral brain cortex/white matter/cerebellum/corpus callosum meshes shipped) | `corpus_callosum` and cranial brain parenchyma/white-matter/cerebellar meshes (`brain_cerebrum_r/l`, `brain_white_matter_r/l`, `cerebellum_r/l`, `thalamus_basal_r/l`, `brainstem`) are compatible with v5.3 `CC BY-SA 4.0` / `CC BY-SA 3.0` distribution. | Credited in `provenance.json`, `rights_register.json`, and notice; commercial proprietary rebuild (Section 6) excludes all `CC BY-SA` Z-Anatomy/Brainder geometry. |
 
 ---
 
-## 4. Per-Region & Per-Asset-Category Rights Matrix (`2,001` v5.2 Shipped Meshes)
+## 4. Per-Region & Per-Asset-Category Rights Matrix (`2,416` v5.3 Shipped Meshes)
 
 ### 4.1 By Asset Category (`provenanceClass`)
 
 | Asset Category (`provenanceClass`) | Shipped Count | Reference Rights | Adaptation Rights | Web / Offline Distribution Rights | Commercial Distribution Status |
 | :--- | :---: | :--- | :--- | :--- | :--- |
-| `z_anatomy_direct` | `1,528` (`1,517` pod + `11` `body_shell`) | `CC BY-SA 4.0` / `CC BY-SA 3.0` (pre-2027 Z-Anatomy & UW Brainder; `Kidney.r/l` removed) | Permitted under `CC BY-SA 4.0` / `CC BY-SA 3.0` | Permitted under `CC BY-SA 4.0` / `CC BY-SA 3.0` (with app/model source sharing per FAQ) | ShareAlike open-only unless rebuilt directly from BodyParts3D (`CC BY 4.0`) |
-| `z_anatomy_compartment_filled` | `120` | Derived from `Startup.blend` (`CC BY-SA 4.0`) | Derivative under `CC BY-SA 4.0` | Permitted under `CC BY-SA 4.0` (with source sharing) | ShareAlike open-only until SDF fill is re-run on BodyParts3D (`CC BY 4.0`) base |
-| `z_anatomy_extruded_sheet` | `83` | Derived from `Startup.blend` (`CC BY-SA 4.0`) | Derivative under `CC BY-SA 4.0` | Permitted under `CC BY-SA 4.0` (with source sharing) | ShareAlike open-only until re-extruded from BodyParts3D (`CC BY 4.0`) base |
+| `z_anatomy_direct` | `1,895` (`1,884` pod + `11` `body_shell`) | `CC BY-SA 4.0` / `CC BY-SA 3.0` (pre-2027 Z-Anatomy & UW Brainder; `Kidney.r/l` removed) | Permitted under `CC BY-SA 4.0` / `CC BY-SA 3.0` | Permitted under `CC BY-SA 4.0` / `CC BY-SA 3.0` (with app/model source sharing per FAQ) | ShareAlike open-only unless rebuilt directly from BodyParts3D (`CC BY 4.0`) |
+| `z_anatomy_compartment_filled` | `148` | Derived from `Startup.blend` (`CC BY-SA 4.0`) | Derivative under `CC BY-SA 4.0` | Permitted under `CC BY-SA 4.0` (with source sharing) | ShareAlike open-only until SDF fill is re-run on BodyParts3D (`CC BY 4.0`) base |
+| `z_anatomy_extruded_sheet` | `105` | Derived from `Startup.blend` (`CC BY-SA 4.0`) | Derivative under `CC BY-SA 4.0` | Permitted under `CC BY-SA 4.0` (with source sharing) | ShareAlike open-only until re-extruded from BodyParts3D (`CC BY 4.0`) base |
 | `reconstructed_from_references` | `209` | Original SonoBody swept tubes informed by NLM VH Female (PD) & HuBMAP HRA (`CC BY 4.0`) | Full SonoBody author rights | Permitted; co-packaged inside pod GLBs carrying Z-Anatomy `CC BY-SA 4.0` meshes | **Clean-room portable** (proprietary-ready once packaged into BodyParts3D + VH + HRA GLB) |
-| `procedural_sheet` | `49` | Procedural shells; sheets offset from Z-Anatomy surfaces inherit SA coupling | Original algorithm; SA coupling follows parent mesh | Permitted under `CC BY-SA 4.0` (with source sharing) | Clean-room portable once offset from BodyParts3D / VH parent meshes |
+| `procedural_sheet` | `47` | Procedural shells; sheets offset from Z-Anatomy surfaces inherit SA coupling | Original algorithm; SA coupling follows parent mesh | Permitted under `CC BY-SA 4.0` (with source sharing) | Clean-room portable once offset from BodyParts3D / VH parent meshes |
 | `original_authored_vh_reference` | `12` (`kidney`/`kidney_l`/`renal_sinus_r,l`/`renal_pelvis_r,l` across `thorax_abd` + `spine_pain`) | Clean-room NLM VH Female (`avf1588a`, `avf1645a`) anatomical reference | Full SonoBody author rights (`0` Z-Anatomy vertices) | Permitted; zero NC restrictions | **Clean-room portable** |
 
-### 4.2 By Shipped Region (`2,001` Total = `1,990` Pod + `11` Shell)
+### 4.2 By Shipped Region (`2,416` Total = `2,405` Pod + `11` Shell)
 
-| Region | Meshes | `z_anatomy_*` (`direct` / `filled` / `sheet`) | Original / Procedural (`reconstructed` / `sheet` / `vh_ref`) | NC Conflicts | v5.2 Posture & Open Release Status |
+| Region | Meshes | `z_anatomy_*` (`direct` / `filled` / `sheet`) | Original / Procedural (`reconstructed` / `sheet` / `vh_ref`) | NC Conflicts | v5.3 Posture & Open Release Status |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | `body_shell` | `11` | `11 / 0 / 0` | `0 / 0 / 0` | `0` | `CC BY-SA 4.0` clean open release (skeleton, bilateral lungs, trachea, heart, liver, spleen, stomach, bladder, eyes, tongue, skin) |
 | `head_face` | `482` | `394 / 8 / 6` | `57 / 17 / 0` | `0` | `CC BY-SA 4.0 / CC BY-SA 3.0` (includes multi-part eyes/orbit, tongue/oral/pharynx, Dundee CAHID `CC BY 4.0` CNs & UW Brainder `CC BY-SA 3.0` cranial brain/white matter) |
-| `neck_bp` | `518` | `383 / 40 / 14` | `77 / 4 / 0` | `0` | `CC BY-SA 4.0` clean open release (includes pharynx, laryngeal airway, vocal/arytenoid muscles, cervical cord/roots/dura & shoulder ligaments/bursae) |
-| `thorax_abd` | `307` | `212 / 38 / 16` | `24 / 11 / 6` | **`0`** | **`CC BY-SA 4.0` clean open release** (`Kidney.r/l` replaced by bilateral `original_authored_vh_reference` kidneys, sinuses & pelves) |
-| `spine_pain` | `153` | `111 / 10 / 6` | `13 / 7 / 6` | **`0`** | **`CC BY-SA 4.0` clean open release** (includes bilateral `original_authored_vh_reference` kidneys, sinuses & pelves) |
-| `hip` | `327` | `276 / 6 / 13` | `26 / 6 / 0` | `0` | `CC BY-SA 4.0` clean open release |
-| `lower_limb` | `203` | `141 / 18 / 28` | `12 / 4 / 0` | `0` | `CC BY-SA 4.0` clean open release |
+| `neck_bp` | `532` | `397 / 40 / 14` | `77 / 4 / 0` | `0` | `CC BY-SA 4.0` clean open release (includes pharynx, laryngeal airway, vocal/arytenoid muscles, cervical cord/roots/dura, shoulder ligaments/bursae & distal arm transition) |
+| `thorax_abd` | `366` | `271 / 38 / 16` | `24 / 11 / 6` | **`0`** | **`CC BY-SA 4.0` clean open release** (`Kidney.r/l` replaced by bilateral `original_authored_vh_reference` kidneys, sinuses & pelves) |
+| `spine_pain` | `174` | `132 / 10 / 6` | `13 / 7 / 6` | **`0`** | **`CC BY-SA 4.0` clean open release** (includes bilateral `original_authored_vh_reference` kidneys, sinuses & pelves) |
+| `hip` | `351` | `300 / 6 / 15` | `26 / 4 / 0` | `0` | `CC BY-SA 4.0` clean open release |
+| `lower_limb` | `281` | `217 / 18 / 30` | `12 / 4 / 0` | `0` | `CC BY-SA 4.0` clean open release |
+| `upper_limb` | `219` | `173 / 28 / 18` | `0 / 0 / 0` | `0` | `CC BY-SA 4.0` clean open release (new 7th pod: bilateral arm, elbow, forearm, wrist & hand skeleton/compartments/tunnels/neurovasculature) |
 
 ---
 
@@ -89,4 +90,4 @@ If closed-source commercial licensing without `CC BY-SA 4.0` / `Z-LICENSE` FAQ a
 2. **Kidney, Habitus & Cross-Sectional Organ/Fascial Planes → NLM Visible Human Female (`0.33 mm`, Public Domain):** Author original watertight kidney mesh (`thorax_abd`), Gerota/thoracolumbar fascial planes, and female subcutaneous/adipose compartments directly from NLM cryosections (`"Courtesy of the U.S. National Library of Medicine"`).
 3. **Vascular Trees & Ontology Crosswalks → HuBMAP HRA (`CC BY 4.0`):** Use `blood-vasculature-female/v1.3` & `male/v1.3` GLBs + `ASCT+B` tables (`PNS v1.4`, `BV v1.11`, `Muscular v1.4`) with DOI citations and modification log.
 4. **Knee Validation / Reference → Open Anatomy SPL Knee (`3D Slicer License Part B`):** Optional geometry/labelmap reference with Part B preface notice and research-only disclaimer.
-5. **Original SonoBody Authored Layer (Proprietary):** Re-run [`pipeline/nerve_profiles.py`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/nerve_profiles.py), [`pipeline/sheet_utils.py`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/sheet_utils.py), [`pipeline/fill_pod.py`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/fill_pod.py), and [`pipeline/fill_neck_bp.py`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/fill_neck_bp.py) in standalone Python (`trimesh` + `manifold3d`, **not** Blender GPLv3 add-ons) against BodyParts3D + NLM VH Female + HuBMAP HRA parent surfaces, preserving 100% of `src/` ultrasound physics, biomechanics, tracking, and 34 presets as proprietary-capable code.
+5. **Original SonoBody Authored Layer (Proprietary):** Re-run [`pipeline/nerve_profiles.py`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/nerve_profiles.py), [`pipeline/sheet_utils.py`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/sheet_utils.py), [`pipeline/fill_pod.py`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/fill_pod.py), and [`pipeline/fill_neck_bp.py`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/fill_neck_bp.py) in standalone Python (`trimesh` + `manifold3d`, **not** Blender GPLv3 add-ons) against BodyParts3D + NLM VH Female + HuBMAP HRA parent surfaces, preserving 100% of `src/` ultrasound physics, biomechanics, tracking, and 38 presets as proprietary-capable code.

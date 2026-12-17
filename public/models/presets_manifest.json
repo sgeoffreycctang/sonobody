@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "5.1.0",
+  "schemaVersion": "5.3.0",
   "generatedFrom": "pipeline/calibrate_presets.py + public/models/*_manifest.json",
-  "count": 34,
+  "count": 38,
   "transducers": {
     "convex": {
       "kind": "convex",
@@ -5009,6 +5009,600 @@
         ]
       },
       "caption": "Submandibular triangle oblique scan tucking beneath the inferior Mandible border looking cranially onto the encapsulated homogeneous Submandibular gland nested beside pulsatile Facial artery/vein, Mylohyoid sling, and Anterior belly of digastric."
+    },
+    {
+      "id": "elbow_median",
+      "region": "upper_limb",
+      "name": "Elbow median nerve & brachial a.",
+      "short": "ELB-MED",
+      "probe": "linear",
+      "apertureWidthM": 0.044,
+      "transducerWidthM": 0.048,
+      "radiusM": 0,
+      "thetaMaxRad": 0,
+      "freqMHz": 10,
+      "depthM": 0.042,
+      "focusM": 0.015,
+      "gainDb": -2,
+      "pressMm": 0,
+      "poseMode": "static_local",
+      "rightLocalPose": {
+        "anchor": [
+          -0.2184,
+          0.1402,
+          0.0212
+        ],
+        "lat": [
+          0.9968,
+          0.0,
+          0.08
+        ],
+        "beam": [
+          0.08,
+          0.0,
+          -0.9968
+        ]
+      },
+      "requiredTargets": [
+        "median_n",
+        "brachial_a",
+        "brachialis",
+        "pronator_teres_hum",
+        "humerus"
+      ],
+      "conditionalTargets": [
+        "brachial_v",
+        "med_cubital_v",
+        "cephalic_v",
+        "basilic_v",
+        "biceps_lh",
+        "elbow_capsule",
+        "antebrachial_fascia",
+        "mcn",
+        "radial_n",
+        "arm_elbow_collateral_a",
+        "fcr",
+        "ulna"
+      ],
+      "optionalContext": [],
+      "expectedOccluded": [],
+      "labels": [
+        "median_n",
+        "brachial_a",
+        "brachialis",
+        "pronator_teres_hum",
+        "humerus",
+        "brachial_v",
+        "med_cubital_v",
+        "biceps_lh",
+        "elbow_capsule",
+        "antebrachial_fascia"
+      ],
+      "boneLabels": [
+        "Humerus",
+        "Ulna"
+      ],
+      "camera": {
+        "pos": [
+          -0.36,
+          0.22,
+          0.3
+        ],
+        "target": [
+          -0.218,
+          0.14,
+          0.01
+        ]
+      },
+      "ready": true,
+      "positioning": {
+        "regionId": "upper_limb",
+        "calTap1Base": "Lateral epicondyle",
+        "calTap2Base": "Ulnar styloid",
+        "tap1SidePrefix": true,
+        "tap2SidePrefix": true,
+        "calWorld1": [
+          -0.255,
+          0.115,
+          -0.032
+        ],
+        "calWorld2": [
+          -0.265,
+          -0.145,
+          -0.025
+        ],
+        "tagHint": "Proximal medial volar forearm or sternum reference",
+        "nonNeutral": false,
+        "postureTitle": "Supine \u00b7 Forearm Supinated \u00b7 Cubital Crease",
+        "postureSteps": "Supinate the forearm with the elbow gently extended and palpate the cubital crease before registering lateral epicondyle and ulnar styloid."
+      },
+      "sweep": [
+        {
+          "t": 0,
+          "slide": 12,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "1. Start slightly proximally at the distal humeral shaft tracking Brachial artery & Median nerve."
+        },
+        {
+          "t": 0.5,
+          "slide": 6,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "2. Slide distally onto the antecubital crease above the humeral trochlea."
+        },
+        {
+          "t": 1,
+          "slide": 0,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "3. Target ELB-MED view: fascicular Median n. medial to pulsatile Brachial a. over Brachialis."
+        }
+      ],
+      "needle": {
+        "entry": [
+          0.016,
+          0.004
+        ],
+        "tip": [
+          0.006,
+          0.01
+        ],
+        "injRadii": [
+          0.0055,
+          0.0022
+        ]
+      },
+      "caption": "Transverse anterior antecubital fossa scan identifying the honeycombed Median nerve just medial to the pulsatile Brachial artery and venae comitantes, superficial to Brachialis and anterior Humeral condyle, beside Pronator teres."
+    },
+    {
+      "id": "elbow_radial",
+      "region": "upper_limb",
+      "name": "Elbow radial nerve (lateral)",
+      "short": "ELB-RAD",
+      "probe": "linear",
+      "apertureWidthM": 0.044,
+      "transducerWidthM": 0.048,
+      "radiusM": 0,
+      "thetaMaxRad": 0,
+      "freqMHz": 10,
+      "depthM": 0.04,
+      "focusM": 0.015,
+      "gainDb": -2,
+      "pressMm": 0,
+      "poseMode": "static_local",
+      "rightLocalPose": {
+        "anchor": [
+          -0.2495,
+          0.1589,
+          0.0157
+        ],
+        "lat": [
+          0.6712,
+          0.0,
+          0.7413
+        ],
+        "beam": [
+          0.7413,
+          0.0,
+          -0.6712
+        ]
+      },
+      "requiredTargets": [
+        "radial_n",
+        "brachioradialis",
+        "brachialis",
+        "humerus"
+      ],
+      "conditionalTargets": [
+        "antebrachial_fascia",
+        "cephalic_v",
+        "ecrl",
+        "biceps_lh",
+        "elbow_capsule",
+        "brachial_a",
+        "brachial_v",
+        "mcn",
+        "ecrb"
+      ],
+      "optionalContext": [],
+      "expectedOccluded": [],
+      "labels": [
+        "radial_n",
+        "brachioradialis",
+        "brachialis",
+        "humerus",
+        "cephalic_v",
+        "antebrachial_fascia",
+        "ecrl",
+        "elbow_capsule"
+      ],
+      "boneLabels": [
+        "Humerus"
+      ],
+      "camera": {
+        "pos": [
+          -0.42,
+          0.24,
+          0.26
+        ],
+        "target": [
+          -0.245,
+          0.155,
+          0.01
+        ]
+      },
+      "ready": true,
+      "positioning": {
+        "regionId": "upper_limb",
+        "calTap1Base": "Lateral epicondyle",
+        "calTap2Base": "Ulnar styloid",
+        "tap1SidePrefix": true,
+        "tap2SidePrefix": true,
+        "calWorld1": [
+          -0.255,
+          0.115,
+          -0.032
+        ],
+        "calWorld2": [
+          -0.265,
+          -0.145,
+          -0.025
+        ],
+        "tagHint": "Proximal forearm lateral aspect",
+        "nonNeutral": false,
+        "postureTitle": "Anterolateral Distal Arm \u00b7 Radial Tunnel",
+        "postureSteps": "Keep forearm in mild supination-neutral and sweep proximally from the lateral epicondyle over Brachioradialis."
+      },
+      "sweep": [
+        {
+          "t": 0,
+          "slide": 14,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "1. Begin proximal above lateral supracondylar ridge tracking Radial n. exiting spiral groove."
+        },
+        {
+          "t": 0.5,
+          "slide": 7,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "2. Slide caudally into the intermuscular cleft between Brachioradialis and Brachialis."
+        },
+        {
+          "t": 1,
+          "slide": 0,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "3. Target ELB-RAD view: Radial nerve nestled between Brachioradialis and Brachialis."
+        }
+      ],
+      "needle": {
+        "entry": [
+          -0.016,
+          0.005
+        ],
+        "tip": [
+          -0.001,
+          0.012
+        ],
+        "injRadii": [
+          0.005,
+          0.0022
+        ]
+      },
+      "caption": "Transverse anterolateral distal arm scan proximal to the lateral epicondyle demonstrating the Radial nerve in the fascial plane between Brachioradialis and Brachialis anterior to the lateral Humerus cortex."
+    },
+    {
+      "id": "forearm_ulnar",
+      "region": "upper_limb",
+      "name": "Forearm ulnar nerve & artery",
+      "short": "FA-ULN",
+      "probe": "linear",
+      "apertureWidthM": 0.044,
+      "transducerWidthM": 0.048,
+      "radiusM": 0,
+      "thetaMaxRad": 0,
+      "freqMHz": 10,
+      "depthM": 0.042,
+      "focusM": 0.022,
+      "gainDb": -1,
+      "pressMm": 0,
+      "poseMode": "static_local",
+      "rightLocalPose": {
+        "anchor": [
+          -0.2055,
+          0.0291,
+          0.0355
+        ],
+        "lat": [
+          0.925,
+          0.0,
+          -0.38
+        ],
+        "beam": [
+          -0.38,
+          0.0,
+          -0.925
+        ]
+      },
+      "requiredTargets": [
+        "ulnar_n",
+        "ulnar_a",
+        "fcu_hum",
+        "fds_hu",
+        "fdp",
+        "ulna"
+      ],
+      "conditionalTargets": [
+        "antebrachial_fascia",
+        "median_n",
+        "ulnar_v",
+        "basilic_v",
+        "fcr",
+        "palmaris_longus",
+        "fcu_uln",
+        "ecu_uln",
+        "inteross_mem_forearm"
+      ],
+      "optionalContext": [],
+      "expectedOccluded": [],
+      "labels": [
+        "ulnar_n",
+        "ulnar_a",
+        "fcu_hum",
+        "fds_hu",
+        "fdp",
+        "ulna",
+        "median_n",
+        "ulnar_v",
+        "antebrachial_fascia"
+      ],
+      "boneLabels": [
+        "Ulna"
+      ],
+      "camera": {
+        "pos": [
+          -0.32,
+          0.1,
+          0.3
+        ],
+        "target": [
+          -0.205,
+          0.029,
+          0.02
+        ]
+      },
+      "ready": true,
+      "positioning": {
+        "regionId": "upper_limb",
+        "calTap1Base": "Lateral epicondyle",
+        "calTap2Base": "Ulnar styloid",
+        "tap1SidePrefix": true,
+        "tap2SidePrefix": true,
+        "calWorld1": [
+          -0.255,
+          0.115,
+          -0.032
+        ],
+        "calWorld2": [
+          -0.265,
+          -0.145,
+          -0.025
+        ],
+        "tagHint": "Mid-forearm volar ulnar aspect",
+        "nonNeutral": false,
+        "postureTitle": "Supine \u00b7 Volar Ulnar Mid-Forearm",
+        "postureSteps": "Supinate forearm exposing the medial-volar contour between Flexor carpi ulnaris and Flexor digitorum superficialis."
+      },
+      "sweep": [
+        {
+          "t": 0,
+          "slide": -15,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "1. Start distally over wrist crease where Ulnar nerve & Ulnar artery lie closely paired radial to FCU."
+        },
+        {
+          "t": 0.5,
+          "slide": -7,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "2. Slide proximally to watch Ulnar artery diverge radially toward brachial bifurcation."
+        },
+        {
+          "t": 1,
+          "slide": 0,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "3. Target FA-ULN mid-forearm window: Ulnar n. deep to FCU separated safely from Ulnar a."
+        }
+      ],
+      "needle": {
+        "entry": [
+          0.02,
+          0.012
+        ],
+        "tip": [
+          0.016,
+          0.024
+        ],
+        "injRadii": [
+          0.005,
+          0.0022
+        ]
+      },
+      "caption": "Transverse anteromedial mid-forearm scan showing the Ulnar nerve safely separated from the pulsatile Ulnar artery in the fascial plane beneath Flexor carpi ulnaris and Flexor digitorum superficialis over FDP and Ulna."
+    },
+    {
+      "id": "wrist_carpal",
+      "region": "upper_limb",
+      "name": "Wrist carpal tunnel (median n.)",
+      "short": "CARPAL",
+      "probe": "hockey",
+      "apertureWidthM": 0.034,
+      "transducerWidthM": 0.034,
+      "radiusM": 0,
+      "thetaMaxRad": 0,
+      "freqMHz": 13,
+      "depthM": 0.034,
+      "focusM": 0.012,
+      "gainDb": -2,
+      "pressMm": 0,
+      "poseMode": "static_local",
+      "rightLocalPose": {
+        "anchor": [
+          -0.2552,
+          -0.097,
+          0.0618
+        ],
+        "lat": [
+          0.9987,
+          0.0,
+          0.05
+        ],
+        "beam": [
+          0.05,
+          0.0,
+          -0.9987
+        ]
+      },
+      "requiredTargets": [
+        "median_n",
+        "flexor_retinaculum_hand",
+        "fds_hu",
+        "fdp",
+        "fpl",
+        "ulnar_a"
+      ],
+      "conditionalTargets": [
+        "carpal_flexor_sheath",
+        "fcr",
+        "fds_rad",
+        "palmar_median_n",
+        "palmar_ulnar_n",
+        "wrist_capsule",
+        "wrist_radiocarpal_ligs",
+        "scaphoid",
+        "radius",
+        "ulna",
+        "fcu_hum"
+      ],
+      "optionalContext": [],
+      "expectedOccluded": [],
+      "labels": [
+        "median_n",
+        "flexor_retinaculum_hand",
+        "carpal_flexor_sheath",
+        "fds_hu",
+        "fdp",
+        "fpl",
+        "ulnar_a",
+        "scaphoid",
+        "radius",
+        "ulna"
+      ],
+      "boneLabels": [
+        "Scaphoid",
+        "Radius",
+        "Ulna"
+      ],
+      "camera": {
+        "pos": [
+          -0.36,
+          -0.02,
+          0.3
+        ],
+        "target": [
+          -0.255,
+          -0.097,
+          0.04
+        ]
+      },
+      "ready": true,
+      "positioning": {
+        "regionId": "upper_limb",
+        "calTap1Base": "Lateral epicondyle",
+        "calTap2Base": "Ulnar styloid",
+        "tap1SidePrefix": true,
+        "tap2SidePrefix": true,
+        "calWorld1": [
+          -0.255,
+          0.115,
+          -0.032
+        ],
+        "calWorld2": [
+          -0.265,
+          -0.145,
+          -0.025
+        ],
+        "tagHint": "Volar distal wrist crease",
+        "nonNeutral": false,
+        "postureTitle": "Supine \u00b7 Wrist Supinated \u00b7 Carpal Tunnel Inlet",
+        "postureSteps": "Rest dorsum of wrist on bolster with palm facing upward and hover the hockey-stick transducer across the proximal wrist crease."
+      },
+      "sweep": [
+        {
+          "t": 0,
+          "slide": 10,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "1. Start proximal over distal forearm radius/pronator quadratus locating the Median nerve between FDS and FPL."
+        },
+        {
+          "t": 0.5,
+          "slide": 5,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "2. Slide distally to watch the Median nerve flatten beneath the echogenic Flexor retinaculum."
+        },
+        {
+          "t": 1,
+          "slide": 0,
+          "shift": 0,
+          "rotate": 0,
+          "tilt": 0,
+          "rock": 0,
+          "note": "3. Target CARPAL view: oval honeycombed Median n. directly beneath Flexor retinaculum beside Guyon canal Ulnar a."
+        }
+      ],
+      "needle": {
+        "entry": [
+          -0.015,
+          0.004
+        ],
+        "tip": [
+          -0.003,
+          0.008
+        ],
+        "injRadii": [
+          0.0045,
+          0.002
+        ]
+      },
+      "caption": "High-frequency hockey-stick scan at the proximal carpal tunnel inlet demonstrating the fascicular Median nerve directly beneath the hyperechoic Flexor retinaculum (transverse carpal ligament) and superficial to FDS, FDP, and FPL tendons within the synovial sheath, ulnarly flanked by the Ulnar artery."
     }
   ]
 }
