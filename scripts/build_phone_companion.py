@@ -42,11 +42,17 @@ with tempfile.TemporaryDirectory() as tmp:
     )
     jsqr_js = jsqr_min_path.read_text(encoding="utf-8").replace("</script", "<\\/script")
 
+    sb_entry_path = Path(tmp) / "sb_bundle_entry.ts"
+    sb_entry_path.write_text(
+        f'export * from "{(ROOT / "src/companion/protocol.ts").as_posix()}";\n'
+        f'export * from "{(ROOT / "src/companion/onboarding.ts").as_posix()}";\n',
+        encoding="utf-8",
+    )
     protocol_min_path = Path(tmp) / "sb_protocol.min.js"
     subprocess.run(
         ROLLDOWN_CMD
         + [
-            str(ROOT / "src/companion/protocol.ts"),
+            str(sb_entry_path),
             "--format",
             "iife",
             "--name",
@@ -516,10 +522,101 @@ HTML_TEMPLATE = """<!doctype html>
     .tag-preview-card img, .tag-preview-card canvas {
       width: 35mm; height: 35mm; border: 1px solid #334; display: block;
     }
+
+    /* Forced Onboarding Checklist Bar & Full-Screen Wizard + Showcase HUD */
+    .ob-checklist-bar {
+      width: 100%; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px;
+      padding: 4px 6px; border-radius: 7px; border: 1px solid #2b3d52;
+      background: #101923; color: #c7daec; font: 700 10px/1.2 monospace; cursor: pointer;
+    }
+    .ob-chip { padding: 2px 5px; border-radius: 999px; border: 1px solid #2f4358; background: #162230; color: #b6cbe0; }
+    .ob-chip.ok { background: #103724; border-color: #2f8b5d; color: #79f2b4; }
+    .ob-chip.warn { background: #3b260f; border-color: #a86b24; color: #ffd38e; }
+    .ob-chip.off { background: #2c171c; border-color: #6b343e; color: #f2a2ae; }
+
+    .probe-shell.is-onboarding .ctrl-deck,
+    .probe-shell.is-onboarding .probe-window,
+    .probe-shell.is-onboarding .probe-footprint {
+      pointer-events: none !important;
+      opacity: 0.28;
+      filter: grayscale(0.4);
+    }
+
+    .ob-wizard {
+      position: fixed; left: 0; right: 0; bottom: 0; top: 72px; z-index: 55;
+      background: radial-gradient(120% 90% at 50% 10%, rgba(18, 28, 40, 0.98), rgba(8, 12, 18, 0.99));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 14px; overflow-y: auto;
+    }
+    .ob-wizard[hidden] { display: none !important; }
+    .ob-card {
+      width: 100%; max-width: 390px; border-radius: 16px; padding: 16px;
+      background: #121c27; border: 1.5px solid #2d445d;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .ob-steps { display: flex; gap: 4px; align-items: center; justify-content: space-between; }
+    .ob-dot { flex: 1; height: 5px; border-radius: 999px; background: #213040; transition: background 0.15s; }
+    .ob-dot.done { background: #3fd98c; }
+    .ob-dot.cur { background: #ff8a3d; }
+    .ob-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .ob-step-tag { font: 800 10px/1 monospace; color: #7ec8ff; letter-spacing: 0.08em; }
+    .ob-plat-tag { font: 700 10px/1 monospace; color: #9cb2c9; }
+    .ob-title { margin: 0; font: 800 17px/1.25 Inter, system-ui, sans-serif; color: #f2f7fc; }
+    .ob-instr { margin: 0; font: 500 12.5px/1.45 Inter, system-ui, sans-serif; color: #bfd2e6; }
+    .ob-status { padding: 8px 10px; border-radius: 9px; background: #0d141d; border: 1px solid #27394d; font: 600 11.5px/1.35 monospace; color: #9fd8ff; }
+    .ob-alert { padding: 9px 11px; border-radius: 9px; background: #3d161b; border: 1.5px solid #d1495b; color: #ffd1d7; font: 700 12px/1.35 Inter, system-ui, sans-serif; }
+    .ob-alert[hidden] { display: none !important; }
+    .ob-cta {
+      width: 100%; padding: 14px 12px; border-radius: 12px; border: 0;
+      background: linear-gradient(135deg, #ff8a3d, #ff6c1a); color: #190a02;
+      font: 800 15px/1.2 Inter, system-ui, sans-serif; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 138, 61, 0.35);
+    }
+    .ob-cta:disabled { opacity: 0.45; cursor: not-allowed; }
+    .ob-sec-btn {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #35587a;
+      background: #162638; color: #cbe4fa; font: 700 12.5px/1.2 Inter, system-ui, sans-serif; cursor: pointer;
+    }
+    .ob-sec-btn.warn { background: #36220e; border-color: #b46d22; color: #ffe0ae; }
+    .ob-manual-row { display: flex; gap: 6px; align-items: center; }
+    .ob-manual-inp {
+      flex: 1; padding: 9px 10px; border-radius: 9px; border: 1px solid #344a61;
+      background: #0b1118; color: #fff; font: 700 13px/1 monospace; text-transform: uppercase;
+    }
+    .ob-still-wrap { display: flex; align-items: center; gap: 10px; }
+    .ob-still-bar { flex: 1; height: 10px; border-radius: 999px; background: #1d2a38; overflow: hidden; border: 1px solid #31485f; }
+    .ob-still-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff8a3d, #4ce896); transition: width 0.08s; }
+    .ob-confirm-box {
+      padding: 10px; border-radius: 10px; background: #261b0e; border: 1px solid #966223;
+      display: flex; flex-direction: column; gap: 8px; font-size: 11.5px; color: #ffe2b3;
+    }
+    .ob-confirm-box[hidden] { display: none !important; }
+    .ob-dist-readout { font: 700 12px/1.3 monospace; color: #75f0b2; text-align: center; }
+
+    /* Showcase IMU + Pressure HUD inside .ctrl-deck */
+    .showcase-hud {
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px;
+      padding: 5px 8px; border-radius: 8px; background: #0e1620; border: 1px solid #26394d;
+    }
+    .sc-horizon {
+      width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #416282;
+      background: radial-gradient(circle at 50% 50%, #192b3d, #0a1017); position: relative; overflow: hidden;
+    }
+    .sc-horizon-ball {
+      position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+      border-radius: 50%; background: #4ce896; box-shadow: 0 0 6px #4ce896;
+    }
+    .sc-mid { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .sc-pressure-row { display: flex; align-items: center; gap: 6px; font: 700 10.5px/1 monospace; color: #b7d8f6; }
+    .sc-pressure-row input[type="range"] { flex: 1; accent-color: #ff8a3d; min-width: 60px; }
+    .sc-stab-row { display: flex; align-items: center; gap: 6px; font: 700 9.5px/1 monospace; color: #8fb4d4; }
+    .sc-stab-bar { flex: 1; height: 4px; border-radius: 999px; background: #1d2c3c; overflow: hidden; }
+    .sc-stab-fill { height: 100%; width: 85%; background: #4ce896; }
   </style>
 </head>
 <body>
-  <div id="ctrlShell" class="probe-shell body-grip">
+  <div id="ctrlShell" class="probe-shell body-grip is-onboarding">
     <!-- Top Status Collar (always reachable at top edge) -->
     <header class="probe-collar">
       <div class="collar-bar">
@@ -530,6 +627,13 @@ HTML_TEMPLATE = """<!doctype html>
           <button id="topLockBtn" type="button" class="collar-lock-btn" title="Lock controls against accidental touch">🔒</button>
         </div>
       </div>
+      <button id="onboardChecklistBar" type="button" class="ob-checklist-bar" aria-label="Setup checklist — tap to inspect or recalibrate">
+        <span id="obChipLink" class="ob-chip off">Link ✗</span>
+        <span id="obChipImu" class="ob-chip off">IMU ✗</span>
+        <span id="obChipTare" class="ob-chip off">Tare ✗</span>
+        <span id="obChipMode" class="ob-chip off">Mode —</span>
+        <span id="obChipCal" class="ob-chip off">Cal —</span>
+      </button>
       <div id="pairControls" class="pair-controls">
         <button id="scanQrBtn" type="button" class="scan-btn">📷 Scan Laptop QR</button>
         <input id="roomInput" class="room-inp" type="text" maxlength="64" placeholder="ROOM CODE" aria-label="Laptop Room Code" />
@@ -553,6 +657,22 @@ HTML_TEMPLATE = """<!doctype html>
           <div class="probe-inclinometer">
             <span class="ctrl-room">ROOM <b id="roomLabel">----</b></span>
             <span id="ctrlImuReadout" class="ctrl-angles">IMU Starting…</span>
+          </div>
+
+          <div id="showcaseHud" class="showcase-hud">
+            <div class="sc-horizon" title="IMU Attitude Reticle"><div id="scHorizonBall" class="sc-horizon-ball"></div></div>
+            <div class="sc-mid">
+              <div class="sc-pressure-row">
+                <span>PRESS</span>
+                <input id="pressureSlider" type="range" min="2" max="25" step="0.5" value="6" aria-label="Probe Skin Compression (mm)" />
+                <span id="pressureVal">6.0 mm</span>
+              </div>
+              <div class="sc-stab-row">
+                <span id="scHzBadge">IMU 0 Hz</span>
+                <div class="sc-stab-bar"><div id="scStabilityFill" class="sc-stab-fill"></div></div>
+                <span id="scModeTag">SETUP</span>
+              </div>
+            </div>
           </div>
 
           <div class="ctrl-thumb-row">
@@ -626,6 +746,47 @@ HTML_TEMPLATE = """<!doctype html>
       <div id="footprintTitle" class="footprint-title">▼ ACOUSTIC FOOTPRINT · PRESS EDGE ONTO RIGHT NECK / SHOULDER ▼</div>
     </footer>
   </div>
+
+  <!-- Forced Guided Onboarding Overlay (blocks deck until S7_READY; z-index below #qrModal) -->
+  <section id="onboardWizard" class="ob-wizard" role="dialog" aria-modal="true" aria-label="SonoBody Probe Setup Wizard">
+    <div class="ob-card">
+      <div id="obStepsBar" class="ob-steps">
+        <span class="ob-dot cur"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span>
+        <span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span>
+      </div>
+      <div class="ob-head">
+        <span id="obStepTag" class="ob-step-tag">STEP S0 · PREFLIGHT</span>
+        <span id="obPlatTag" class="ob-plat-tag">DETECTING…</span>
+      </div>
+      <h2 id="obTitle" class="ob-title">Checking Mobile Sensors…</h2>
+      <p id="obInstr" class="ob-instr">Verifying HTTPS context, PeerJS link, motion sensors, and optional WebXR support.</p>
+      <div id="obAlertBanner" class="ob-alert" hidden></div>
+      <div id="obStatusLine" class="ob-status">Initialising…</div>
+
+      <div id="obManualRow" class="ob-manual-row" hidden>
+        <input id="obRoomInp" class="ob-manual-inp" type="text" maxlength="64" placeholder="4-LETTER ROOM CODE" aria-label="Manual Room Code" />
+        <button id="obManualLinkBtn" type="button" class="ob-sec-btn" style="width:auto;padding:9px 14px">Link</button>
+      </div>
+
+      <div id="obStillRow" class="ob-still-wrap" hidden>
+        <div class="ob-still-bar"><div id="obStillFill" class="ob-still-fill"></div></div>
+        <span id="obStillPct" style="font:700 11px/1 monospace;color:#8ff2be">0%</span>
+      </div>
+
+      <div id="obCalDistReadout" class="ob-dist-readout" hidden>Tap 1 → Tap 2 baseline: waiting…</div>
+
+      <button id="obPrimaryBtn" type="button" class="ob-cta">Checking…</button>
+      <button id="obSecondaryBtn" type="button" class="ob-sec-btn" hidden>✨ Switch to Showcase IMU + Webcam Mode</button>
+
+      <div id="obConfirmShowcasePanel" class="ob-confirm-box" hidden>
+        <div id="obConfirmText">Confirm running in Showcase IMU + Webcam Fusion Mode (without WebXR room 6-DoF tracking)?</div>
+        <div style="display:flex;gap:8px">
+          <button id="obConfirmShowcaseBtn" type="button" class="ob-sec-btn warn">✓ Confirm Showcase Mode</button>
+          <button id="obCancelShowcaseBtn" type="button" class="ob-sec-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Top-Zone Accidental-Touch Lock Shield (1.2s Hold to Unlock) -->
   <div id="touchLockShield" class="touch-lock-shield" hidden>
@@ -885,6 +1046,41 @@ HTML_TEMPLATE = """<!doctype html>
     var qrPhotoBtn = document.getElementById("qrPhotoBtn");
     var qrCloseBtn = document.getElementById("qrCloseBtn");
 
+    var onboardChecklistBar = document.getElementById("onboardChecklistBar");
+    var obChipLink = document.getElementById("obChipLink");
+    var obChipImu = document.getElementById("obChipImu");
+    var obChipTare = document.getElementById("obChipTare");
+    var obChipMode = document.getElementById("obChipMode");
+    var obChipCal = document.getElementById("obChipCal");
+    var onboardWizard = document.getElementById("onboardWizard");
+    var obStepsBar = document.getElementById("obStepsBar");
+    var obStepTag = document.getElementById("obStepTag");
+    var obPlatTag = document.getElementById("obPlatTag");
+    var obTitle = document.getElementById("obTitle");
+    var obInstr = document.getElementById("obInstr");
+    var obAlertBanner = document.getElementById("obAlertBanner");
+    var obStatusLine = document.getElementById("obStatusLine");
+    var obManualRow = document.getElementById("obManualRow");
+    var obRoomInp = document.getElementById("obRoomInp");
+    var obManualLinkBtn = document.getElementById("obManualLinkBtn");
+    var obStillRow = document.getElementById("obStillRow");
+    var obStillFill = document.getElementById("obStillFill");
+    var obStillPct = document.getElementById("obStillPct");
+    var obCalDistReadout = document.getElementById("obCalDistReadout");
+    var obPrimaryBtn = document.getElementById("obPrimaryBtn");
+    var obSecondaryBtn = document.getElementById("obSecondaryBtn");
+    var obConfirmShowcasePanel = document.getElementById("obConfirmShowcasePanel");
+    var obConfirmText = document.getElementById("obConfirmText");
+    var obConfirmShowcaseBtn = document.getElementById("obConfirmShowcaseBtn");
+    var obCancelShowcaseBtn = document.getElementById("obCancelShowcaseBtn");
+    var showcaseHud = document.getElementById("showcaseHud");
+    var scHorizonBall = document.getElementById("scHorizonBall");
+    var scHzBadge = document.getElementById("scHzBadge");
+    var scStabilityFill = document.getElementById("scStabilityFill");
+    var scModeTag = document.getElementById("scModeTag");
+    var pressureSlider = document.getElementById("pressureSlider");
+    var pressureVal = document.getElementById("pressureVal");
+
     var rawRoomParam = getParam(location.search, "room") || getParam(location.hash, "room") || "";
     var room = rawRoomParam ? sanitizeRoom(rawRoomParam) : "";
     var sessionToken = (getParam(location.search, "token") || getParam(location.hash, "token") || "").trim();
@@ -896,6 +1092,7 @@ HTML_TEMPLATE = """<!doctype html>
     var grip = "body";
     var clutch = false;
     var freeze = false;
+    var pressMm = 6.0;
     var tareSeq = 0;
     var seq = 0;
     var lastPostMs = 0;
@@ -935,11 +1132,234 @@ HTML_TEMPLATE = """<!doctype html>
       leverArmM: [0.012, -0.118, 0.004]
     };
 
+    var detectedPlatform = PROTO.detectPlatformFromUA
+      ? PROTO.detectPlatformFromUA(navigator.userAgent || "", navigator.maxTouchPoints || 0)
+      : "other";
+    var ob = new PROTO.PhoneOnboardingMachine({
+      secureContext: !!window.isSecureContext,
+      platform: detectedPlatform,
+      hasMotionApi: !!deviceCapabilities.hasImu,
+      hasRoom: !!room
+    });
+    var wizardPinnedOpen = false;
+    var pendingShowcaseConfirmReason = "";
+    var lastRenderedObKey = "";
+    var imuWindowMs = [];
+    var currentOmegaMag = 0;
+    var lastImuTickMs = 0;
+    var prevStepQuat = null;
+    var obHeartbeatLastMs = 0;
+
+    ob.evaluateChecks({
+      secureContext: !!window.isSecureContext,
+      platform: detectedPlatform,
+      xrSupported: false,
+      hasMotionApi: !!deviceCapabilities.hasImu,
+      nowMs: Date.now()
+    });
+    if (room) ob.onRoomSelected(room, Date.now());
+
+    function sendRawToHost(obj) {
+      if (bc) { try { bc.postMessage(obj); } catch (e) {} }
+      if (bcCompat && (!bcPrimaryHostSeen || bcCompatHostSeen)) { try { bcCompat.postMessage(obj); } catch (e) {} }
+      if (rtcConn && rtcConn.open) { try { rtcConn.send(obj); } catch (e) {} }
+    }
+
+    function emitOnboardingState(force) {
+      var now = Date.now();
+      if (!force && now - obHeartbeatLastMs < 950) return;
+      obHeartbeatLastMs = now;
+      var pkt = ob.toPacket(room || "LINK", sessionId);
+      sendRawToHost(pkt);
+    }
+
+    function setDeckBlocked(blocked) {
+      var btns = [tareBtn, clutchBtn, lockBtn, gyroBtn, freezeBtn, gripBtn, arBtn, padBtn];
+      for (var i = 0; i < btns.length; i++) {
+        if (btns[i]) btns[i].disabled = !!blocked;
+      }
+      var ctrlDeckEl = document.getElementById("ctrlDeck");
+      if (ctrlDeckEl) {
+        if (blocked) ctrlDeckEl.setAttribute("inert", "");
+        else ctrlDeckEl.removeAttribute("inert");
+      }
+      shellEl.classList.toggle("is-onboarding", !!blocked);
+    }
+
+    function updateChecklistChips() {
+      var s = ob.state;
+      var setChip = function (el, txt, tone) {
+        if (!el) return;
+        el.textContent = txt;
+        el.className = "ob-chip " + tone;
+      };
+      setChip(obChipLink, (s.linked && s.hostAcked) ? "Link ✓" : (s.linked ? "Link …" : "Link ✗"),
+        (s.linked && s.hostAcked) ? "ok" : (s.linked ? "warn" : "off"));
+      setChip(obChipImu, s.imuLive ? ("IMU " + s.imuHz + "Hz") : "IMU ✗", s.imuLive ? "ok" : "off");
+      setChip(obChipTare, s.tared ? "Tare ✓" : "Tare ✗", s.tared ? "ok" : "off");
+      if (s.showcaseMode) {
+        setChip(obChipMode, s.platform === "ios" ? "Showcase(iOS)" : "Showcase ✓", "warn");
+        setChip(obChipCal, "IMU+Cam ✓", "ok");
+      } else if (s.xrActive) {
+        setChip(obChipMode, "6-DoF AR ✓", "ok");
+        setChip(obChipCal, s.calValid ? "Cal ✓" : ("Cal " + s.calStep + "/2"), s.calValid ? "ok" : "warn");
+      } else {
+        setChip(obChipMode, s.xrSupported ? "Mode …" : "Showcase?", "off");
+        setChip(obChipCal, "Cal —", "off");
+      }
+    }
+
+    var STEP_ORDER = ["S0_CHECK", "S1_LINK", "S2_LINKED", "S3_MOTION", "S4_TARE", "S5_XR", "S6_CAL", "S7_READY"];
+    function renderOnboardingWizard(forceEmit) {
+      var s = ob.state;
+      updateChecklistChips();
+      var showWizard = wizardPinnedOpen || !ob.isDeckUnlocked();
+      onboardWizard.hidden = !showWizard;
+      setDeckBlocked(showWizard);
+
+      if (scHzBadge) scHzBadge.textContent = "IMU " + s.imuHz + " Hz";
+      if (scModeTag) scModeTag.textContent = s.xrActive ? "6-DoF AR" : (s.showcaseMode ? "SHOWCASE" : s.step);
+
+      var errText = s.errors.map(function (e) { return e.msg; }).join(" · ");
+      if (obAlertBanner) {
+        obAlertBanner.hidden = !errText;
+        if (errText) obAlertBanner.textContent = "⚠ " + errText;
+      }
+
+      if (obPlatTag) {
+        obPlatTag.textContent = (s.platform === "ios" ? "iOS Safari" : s.platform === "android" ? "Android" : "Mobile") +
+          (s.xrSupported ? " · WebXR Ready" : " · Showcase IMU");
+      }
+      var idx = STEP_ORDER.indexOf(s.step);
+      if (obStepsBar) {
+        var dots = obStepsBar.children;
+        for (var i = 0; i < dots.length; i++) {
+          dots[i].className = "ob-dot" + (i < idx ? " done" : (i === idx ? " cur" : ""));
+        }
+      }
+
+      obManualRow.hidden = true;
+      obStillRow.hidden = true;
+      obCalDistReadout.hidden = true;
+      obSecondaryBtn.hidden = true;
+      obPrimaryBtn.disabled = false;
+      obConfirmShowcasePanel.hidden = !pendingShowcaseConfirmReason;
+
+      if (s.step === "S0_CHECK") {
+        obStepTag.textContent = "STEP S0 · HTTPS & DEVICE CHECK";
+        obTitle.textContent = s.secureContext ? "Checking Browser Capabilities" : "HTTPS Connection Required";
+        obInstr.textContent = s.secureContext
+          ? "Press Continue once ready."
+          : "Mobile browsers block camera & IMU on plain HTTP. Open the HTTPS URL shown on the laptop.";
+        obStatusLine.textContent = s.secureContext ? "Secure context verified ✓" : "Blocked: window.isSecureContext === false";
+        obPrimaryBtn.textContent = "↻ Retry Context Check";
+      } else if (s.step === "S1_LINK") {
+        obStepTag.textContent = "STEP S1 · SCAN LAPTOP QR";
+        obTitle.textContent = "Connect Phone to Desktop SonoBody";
+        obInstr.textContent = "Tap below to scan the pairing QR code shown in the laptop Phone & Vision tab, or enter the room code.";
+        obStatusLine.textContent = room ? ("Room " + room + " selected · awaiting link") : "Not linked yet · scan laptop QR";
+        obManualRow.hidden = false;
+        obPrimaryBtn.textContent = "📷 Scan Laptop QR";
+      } else if (s.step === "S2_LINKED") {
+        obStepTag.textContent = "STEP S2 · LAPTOP HANDSHAKE";
+        obTitle.textContent = "Verifying Laptop Tab Response…";
+        obInstr.textContent = "Waiting for SonoBody desktop to acknowledge room " + (room || "----") + ".";
+        obStatusLine.textContent = s.linked ? "Channel open · waiting hello_ack…" : "Connecting WebRTC / PeerJS…";
+        obPrimaryBtn.textContent = "↻ Send Hello Again";
+        obSecondaryBtn.hidden = false;
+        obSecondaryBtn.className = "ob-sec-btn";
+        obSecondaryBtn.textContent = "← Change Room / Re-scan QR";
+      } else if (s.step === "S3_MOTION") {
+        obStepTag.textContent = "STEP S3 · ENABLE 60 HZ IMU";
+        obTitle.textContent = "Activate Phone Motion Sensors";
+        obInstr.textContent = s.platform === "ios"
+          ? "Tap Enable Motion Sensors and allow iOS Safari Motion & Orientation access."
+          : "Tap Enable Motion Sensors so gyro tilt/rock stream at 30–60 Hz.";
+        obStatusLine.textContent = "IMU stream: " + (s.imuLive ? (s.imuHz + " Hz ✓") : "waiting for sensor events…");
+        obPrimaryBtn.textContent = "🧭 Enable Motion Sensors";
+        if (s.errors.some(function (e) { return e.code === "MOTION_BLOCKED"; })) {
+          obSecondaryBtn.hidden = false;
+          obSecondaryBtn.className = "ob-sec-btn warn";
+          obSecondaryBtn.textContent = "👆 Continue in Touch Gimbal Mode";
+        }
+      } else if (s.step === "S4_TARE") {
+        obStepTag.textContent = "STEP S4 · NEUTRAL PROBE TARE";
+        obTitle.textContent = "Tare on " + calGuide.tap1Label;
+        obInstr.textContent = "Place the phone bottom edge neutral against your " + calGuide.tap1Label +
+          " (" + calGuide.side + " " + calGuide.region + ") and hold still 2 s.";
+        var pct = Math.min(100, Math.round((s.tareStillMs / 1500) * 100));
+        obStillRow.hidden = false;
+        obStillFill.style.width = pct + "%";
+        obStillPct.textContent = pct + "%";
+        obStatusLine.textContent = ob.canFinishTare()
+          ? "Probe steady ✓ — tap Capture Neutral Tare below"
+          : ("Hold probe steady… (" + (s.tareStillMs / 1000).toFixed(1) + " / 1.5 s)");
+        obPrimaryBtn.textContent = "🎯 Capture Neutral Tare";
+      } else if (s.step === "S5_XR") {
+        obStepTag.textContent = "STEP S5 · TRACKING MODE";
+        if (s.platform === "ios" || !s.xrSupported) {
+          obTitle.textContent = "Showcase IMU + Webcam Mode";
+          obInstr.textContent = s.platform === "ios"
+            ? "Apple iOS Safari does not support WebXR 6-DoF AR yet (planned for native iOS app). Showcase Mode fuses 60 Hz phone IMU + touch compression + laptop Face/Hand webcam CV."
+            : "This browser does not expose WebXR immersive-ar. Use Showcase IMU + Webcam Fusion Mode (60 Hz gyro + compression slider + laptop CV).";
+          obStatusLine.textContent = "depthSensing: unavailable · Local 6-DoF ARCore: unsupported (" + s.platform + ")";
+          obPrimaryBtn.textContent = "✨ Continue in Showcase IMU+Webcam Mode";
+        } else {
+          obTitle.textContent = "Choose Showcase or 6-DoF ARCore";
+          obInstr.textContent = "Full Showcase IMU + Webcam Mode works immediately without calibration, or optionally start Local 6-DoF ARCore (VIO pose) + 2-point calibration.";
+          obStatusLine.textContent = "Android WebXR immersive-ar available · depthSensing: " + deviceCapabilities.depthSensing;
+          obPrimaryBtn.textContent = "🚀 Enable Local 6-DoF ARCore";
+          obSecondaryBtn.hidden = false;
+          obSecondaryBtn.className = "ob-sec-btn";
+          obSecondaryBtn.textContent = "✨ Launch Showcase IMU + Webcam Mode";
+        }
+      } else if (s.step === "S6_CAL") {
+        obStepTag.textContent = "STEP S6 · 2-POINT CALIBRATION";
+        obTitle.textContent = "Calibrate " + calGuide.presetShort + " (" + calGuide.side + ")";
+        obInstr.textContent = s.calStep === 0
+          ? ("Press bottom edge firmly on " + calGuide.tap1Label + ", then tap Tap 1.")
+          : ("Now press bottom edge on " + calGuide.tap2Label + ", then tap Tap 2.");
+        obCalDistReadout.hidden = false;
+        var minCm = Math.round((calGuide.minDistM || 0.05) * 100);
+        var maxCm = Math.round((calGuide.maxDistM || 0.60) * 100);
+        obCalDistReadout.textContent = typeof s.calDistanceM === "number"
+          ? ("Measured: " + (s.calDistanceM * 100).toFixed(1) + " cm (valid " + minCm + "–" + maxCm + " cm)")
+          : ("Bounds for " + calGuide.region + ": " + minCm + "–" + maxCm + " cm");
+        obStatusLine.textContent = "Local 6-DoF ARCore active · depthSensing: " + s.depth.source;
+        obPrimaryBtn.textContent = s.calStep === 0 ? ("📍 Tap 1: " + calGuide.tap1Label) : ("📍 Tap 2: " + calGuide.tap2Label);
+        obSecondaryBtn.hidden = false;
+        obSecondaryBtn.className = "ob-sec-btn warn";
+        obSecondaryBtn.textContent = "✨ Switch to Showcase IMU + Webcam Mode";
+      } else {
+        obStepTag.textContent = "STEP S7 · READY";
+        obTitle.textContent = "Ready to Scan";
+        obInstr.textContent = s.showcaseMode
+          ? "Showcase IMU + Webcam Fusion Mode active. Close wizard to unlock probe controls."
+          : "Local 6-DoF ARCore calibrated and streaming.";
+        obStatusLine.textContent = "All setup checks passed ✓";
+        obPrimaryBtn.textContent = "✓ Return to Probe Controls";
+      }
+
+      var sig = JSON.stringify([s.step, s.linked, s.hostAcked, s.imuLive, s.tared, s.xrActive, s.calStep, s.calValid, s.showcaseMode, s.depth.source, errText, showWizard, pendingShowcaseConfirmReason]);
+      if (forceEmit || sig !== lastRenderedObKey) {
+        lastRenderedObKey = sig;
+        emitOnboardingState(true);
+      }
+    }
+
     if (navigator.xr && typeof navigator.xr.isSessionSupported === "function") {
       navigator.xr.isSessionSupported("immersive-ar").then(function (ok) {
         deviceCapabilities.hasWebXr = !!ok;
         deviceCapabilities.hasDepthApi = false;
         deviceCapabilities.depthSensing = "unavailable";
+        ob.evaluateChecks({
+          secureContext: !!window.isSecureContext,
+          platform: detectedPlatform,
+          xrSupported: !!ok,
+          hasMotionApi: !!deviceCapabilities.hasImu,
+          nowMs: Date.now()
+        });
+        renderOnboardingWizard(false);
         if (rtcConn && rtcConn.open) sendHelloPacket();
       }).catch(function () {});
     }
@@ -954,6 +1374,8 @@ HTML_TEMPLATE = """<!doctype html>
       nonNeutral: true,
       tap1Label: "Sternal Notch",
       tap2Label: "Right Acromion",
+      minDistM: 0.09,
+      maxDistM: 0.30,
       tagHint: "3.5 cm sternum/clavicle tag",
       calMethodLabel: "Local 6-DoF ARCore (depthSensing: unavailable)"
     };
@@ -1003,10 +1425,11 @@ HTML_TEMPLATE = """<!doctype html>
         footprintTitle.textContent = "▼ ACOUSTIC FOOTPRINT · PRESS EDGE ONTO " +
           calGuide.side.toUpperCase() + " " + (rLblMap[calGuide.region] || "BODY") + " ▼";
       }
+      var depthLbl = deviceCapabilities.depthSensing || "unavailable";
       if (xrState.calStep === 0) {
         arCalBtn.textContent = "📍 Tap 1: " + calGuide.tap1Label;
         arCalBtn.className = "ar-hud-btn prim";
-        arStatusText.textContent = "Local 6-DoF ARCore (depthSensing: unavailable) · Touch " + calGuide.tap1Label + " (Tap 1)";
+        arStatusText.textContent = "Local 6-DoF ARCore (depthSensing: " + depthLbl + ") · Touch " + calGuide.tap1Label + " (Tap 1)";
         xrReticleCoords.textContent = "Tap 1 " + calGuide.tap1Label + " → Tap 2 " + calGuide.tap2Label + ", or aim at " + calGuide.tagHint;
       } else if (xrState.calStep === 1) {
         arCalBtn.textContent = "📍 Tap 2: " + calGuide.tap2Label;
@@ -1038,6 +1461,8 @@ HTML_TEMPLATE = """<!doctype html>
       if (typeof g.nonNeutral === "boolean") calGuide.nonNeutral = g.nonNeutral;
       if (g.tap1Label) calGuide.tap1Label = g.tap1Label;
       if (g.tap2Label) calGuide.tap2Label = g.tap2Label;
+      if (typeof g.minDistM === "number" && g.minDistM > 0) calGuide.minDistM = g.minDistM;
+      if (typeof g.maxDistM === "number" && g.maxDistM > calGuide.minDistM) calGuide.maxDistM = g.maxDistM;
       if (g.tagHint) calGuide.tagHint = g.tagHint;
       if (g.calMethodLabel) calGuide.calMethodLabel = sanitizeMethodLabel(g.calMethodLabel);
       if (landmarksChanged && xrState.calStep > 0) {
@@ -1046,7 +1471,12 @@ HTML_TEMPLATE = """<!doctype html>
         xrState.tap2Pubis = null;
         xrState.asisInTag = null;
       }
+      ob.onHostActivity(Date.now());
+      if (landmarksChanged && (ob.state.calValid || ob.state.tared)) {
+        ob.onRecalibrateRequired({ region: calGuide.region, side: calGuide.side, reason: "cal_guide_change" });
+      }
       refreshArCalUiFromGuide();
+      renderOnboardingWizard(false);
     }
 
     function showToast(msg, ms) {
@@ -1263,7 +1693,31 @@ HTML_TEMPLATE = """<!doctype html>
         if (!rxDeduper.accept(String(msg.sessionId), "host", msg.seq)) return;
       }
 
-      if (msg.type === "host_cal_guide" || msg.type === "cal_guide") {
+      ob.onHostActivity(Date.now());
+
+      if (msg.type === "hello_ack" || msg.type === "ack") {
+        ob.onHostHelloAck({
+          hostVersion: msg.hostVersion,
+          region: msg.region,
+          side: msg.side,
+          nowMs: Date.now()
+        });
+        renderOnboardingWizard(true);
+      } else if (msg.type === "recalibrate_required") {
+        xrState.calStep = 0;
+        xrState.tap1Asis = null;
+        xrState.tap2Pubis = null;
+        xrState.asisInTag = null;
+        refreshArCalUiFromGuide();
+        ob.onRecalibrateRequired({
+          region: msg.region,
+          side: msg.side,
+          reason: msg.reason,
+          detail: msg.detail
+        });
+        if (navigator.vibrate) navigator.vibrate(100);
+        renderOnboardingWizard(true);
+      } else if (msg.type === "host_cal_guide" || msg.type === "cal_guide") {
         applyHostCalGuide(msg);
       } else if (msg.type === "pong") {
         var tRecv = Date.now();
@@ -1311,6 +1765,7 @@ HTML_TEMPLATE = """<!doctype html>
       room = sanitizeRoom(newRoom || "LINK");
       roomLabel.textContent = room;
       roomInput.value = room;
+      if (obRoomInp) obRoomInp.value = room;
       document.title = "SonoBody Probe · " + room;
       bcPrimaryHostSeen = false;
       bcCompatHostSeen = false;
@@ -1322,7 +1777,9 @@ HTML_TEMPLATE = """<!doctype html>
         bc.onmessage = function (ev) { handleIncomingHostMessage(ev.data, "bc"); };
         bcCompat = new BroadcastChannel("sonopelvis-probe-" + room);
         bcCompat.onmessage = function (ev) { handleIncomingHostMessage(ev.data, "bc_compat"); };
+        ob.onRoomSelected(room, Date.now());
         sendHelloPacket();
+        emitOnboardingState(true);
       }
     }
 
@@ -1452,12 +1909,16 @@ HTML_TEMPLATE = """<!doctype html>
           streamingStopped = false;
           rtcConn = conn;
           if (!isAutoRetry && navigator.vibrate) navigator.vibrate(40);
+          ob.onPeerOpen(Date.now());
           updateLinkBadge();
           sendHelloPacket();
+          emitOnboardingState(true);
+          renderOnboardingWizard(false);
           emitPacket(true, "pose");
           if (!isAutoRetry) showToast("✅ Probe Linked · Tap 🔒 LOCK before scanning", 2600);
         });
         conn.on("data", function (msg) {
+          ob.onHostActivity(Date.now());
           updateLinkBadge();
           handleIncomingHostMessage(msg, "rtc");
         });
@@ -1468,7 +1929,10 @@ HTML_TEMPLATE = """<!doctype html>
           if (!userIntendedLink) {
             stopAllStreams();
           }
-          updateLinkBadge();
+          ob.onPeerClosed();
+          renderOnboardingWizard(true);
+          if (navigator.vibrate) navigator.vibrate(120);
+          updateLinkBadge("Link Lost", true);
         });
         conn.on("error", function () {
           connectingRtc = false;
@@ -1716,6 +2180,7 @@ HTML_TEMPLATE = """<!doctype html>
         frozen: freeze,
         grip: grip,
         clutch: clutch,
+        pressMm: Math.max(2, Math.min(25, pressMm)),
         tareSeq: tareSeq,
         freeze: freeze,
         sensor: sensorSource,
@@ -1750,6 +2215,57 @@ HTML_TEMPLATE = """<!doctype html>
     var relSensor = null;
     var relSensorGotReading = false;
     var doeAttached = false;
+    var devMotionAttached = false;
+    var lastDevMotionMs = 0;
+
+    function recordImuTelemetry(nowMs, qSample) {
+      var prevTick = lastImuTickMs || nowMs;
+      var dtMs = Math.max(1, Math.min(250, nowMs - prevTick));
+      lastImuTickMs = nowMs;
+
+      imuWindowMs.push(nowMs);
+      while (imuWindowMs.length && nowMs - imuWindowMs[0] > 1000) imuWindowMs.shift();
+      var hz = imuWindowMs.length;
+
+      if (qSample && nowMs - lastDevMotionMs > 400) {
+        if (prevStepQuat) {
+          var dot = Math.min(1, Math.abs(
+            prevStepQuat[0] * qSample[0] + prevStepQuat[1] * qSample[1] +
+            prevStepQuat[2] * qSample[2] + prevStepQuat[3] * qSample[3]
+          ));
+          var angRad = 2 * Math.acos(dot);
+          currentOmegaMag = currentOmegaMag * 0.6 + (angRad / (dtMs / 1000)) * 0.4;
+        }
+        prevStepQuat = [qSample[0], qSample[1], qSample[2], qSample[3]];
+      }
+
+      var prevStep = ob.state.step;
+      ob.onImuSample({ hz: hz, nowMs: nowMs });
+      if (ob.state.step === "S4_TARE") {
+        ob.onTareStillness({ omegaMagRadS: currentOmegaMag, dtMs: dtMs });
+      }
+      if (scHzBadge) scHzBadge.textContent = "IMU " + ob.state.imuHz + " Hz";
+      if (scStabilityFill) {
+        var stabPct = Math.max(15, Math.min(100, Math.round(100 - currentOmegaMag * 90)));
+        scStabilityFill.style.width = stabPct + "%";
+      }
+      if (prevStep !== ob.state.step || ob.state.step === "S3_MOTION" || ob.state.step === "S4_TARE") {
+        renderOnboardingWizard(false);
+      }
+    }
+
+    function attachDeviceMotionListener() {
+      if (devMotionAttached || typeof window.addEventListener !== "function") return;
+      devMotionAttached = true;
+      window.addEventListener("devicemotion", function (ev) {
+        var rr = ev && ev.rotationRate;
+        if (!rr) return;
+        var a = rr.alpha || 0, b = rr.beta || 0, g = rr.gamma || 0;
+        if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(g)) return;
+        lastDevMotionMs = Date.now();
+        currentOmegaMag = Math.hypot(a, b, g) * (Math.PI / 180);
+      });
+    }
 
     function wrap180(deg) {
       return ((deg + 540) % 360) - 180;
@@ -1774,11 +2290,17 @@ HTML_TEMPLATE = """<!doctype html>
       var relRot = wrap180(cur.rot - imuRefAngles.rot);
       var relTilt = wrap180(cur.tilt - imuRefAngles.tilt);
       imuReadout.textContent = "ROT " + relRot.toFixed(0) + "° · TILT " + relTilt.toFixed(0) + "°";
+      if (scHorizonBall) {
+        var hx = Math.max(-9, Math.min(9, relRot * 0.22));
+        var hy = Math.max(-9, Math.min(9, -relTilt * 0.22));
+        scHorizonBall.style.transform = "translate(" + hx.toFixed(1) + "px," + hy.toFixed(1) + "px)";
+      }
     }
 
     function applyEulerOrientation(alpha, beta, gamma) {
       quat = w3cEulerToQuat(alpha, beta, gamma);
       updateReadoutFromQuat(quat);
+      recordImuTelemetry(Date.now(), quat);
       emitPacket(false);
     }
 
@@ -1799,6 +2321,7 @@ HTML_TEMPLATE = """<!doctype html>
     }
 
     function startPrimaryOrientationSensor() {
+      attachDeviceMotionListener();
       if (relSensor) {
         if (!relSensorGotReading) attachDeviceOrientationFallback();
         return;
@@ -1822,6 +2345,7 @@ HTML_TEMPLATE = """<!doctype html>
             gyroBtn.textContent = "✅ 60Hz IMU";
             gyroBtn.classList.add("active");
             updateReadoutFromQuat(quat);
+            recordImuTelemetry(Date.now(), quat);
             emitPacket(false);
           });
           relSensor.addEventListener("error", function () {
@@ -1840,22 +2364,28 @@ HTML_TEMPLATE = """<!doctype html>
       attachDeviceOrientationFallback();
     }
 
-    gyroBtn.onclick = async function () {
-      if (touchLocked) return;
+    async function activateMotionPermissionAndStart(ignoreTouchLock) {
+      if (touchLocked && !ignoreTouchLock) return false;
       keepScreenAwakeGesture();
       if (!window.isSecureContext) {
         imuReadout.textContent = "Needs HTTPS · Gimbal On";
         setPadVisible(true);
-        return;
+        return false;
       }
+      ob.startMotionCheck(Date.now());
       try {
         if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
           var res = await DeviceOrientationEvent.requestPermission();
           if (res !== "granted") {
             imuReadout.textContent = "Gyro denied · Gimbal On";
             setPadVisible(true);
-            return;
+            ob.tickWatchdogs(Date.now() + 2000);
+            renderOnboardingWizard(true);
+            return false;
           }
+        }
+        if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+          try { await DeviceMotionEvent.requestPermission(); } catch (e) {}
         }
         gyroBtn.textContent = "✅ Gyro";
         gyroBtn.classList.add("active");
@@ -1867,11 +2397,15 @@ HTML_TEMPLATE = """<!doctype html>
             setPadVisible(true);
           }
         }, 1200);
+        return true;
       } catch (err) {
         imuReadout.textContent = "Needs HTTPS · Gimbal On";
         setPadVisible(true);
+        return false;
       }
-    };
+    }
+
+    gyroBtn.onclick = function () { void activateMotionPermissionAndStart(false); };
 
     if (window.isSecureContext && typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") {
       startPrimaryOrientationSensor();
@@ -1936,18 +2470,40 @@ HTML_TEMPLATE = """<!doctype html>
         if (xrState.latestTipInTag) xrState.asisInTag = xrState.latestTipInTag.slice();
         if (xrState.latestCamPitch !== null) xrState.xrRefPitch = xrState.latestCamPitch;
         xrState.calStep = 1;
+        ob.onCalTap(1);
         refreshArCalUiFromGuide();
+        renderOnboardingWizard(true);
         if (navigator.vibrate) navigator.vibrate(30);
       } else if (xrState.calStep === 1) {
         tapStep = 2;
-        xrState.tap2Pubis = xrState.latestTipLocal ? xrState.latestTipLocal.slice() : [0.12, -0.09, -0.35];
+        var p1 = xrState.tap1Asis || [0, 0, -0.35];
+        var p2 = xrState.latestTipLocal ? xrState.latestTipLocal.slice() : [0.12, -0.09, -0.35];
+        var distM = Math.hypot(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
+        var minD = typeof calGuide.minDistM === "number" ? calGuide.minDistM : 0.05;
+        var maxD = typeof calGuide.maxDistM === "number" ? calGuide.maxDistM : 0.60;
+        if (!Number.isFinite(distM) || distM < minD || distM > maxD) {
+          xrState.calStep = 0;
+          xrState.tap1Asis = null;
+          xrState.tap2Pubis = null;
+          var errMsg = "Points " + (distM < minD ? "too close" : "too far") + " (" + (distM * 100).toFixed(1) + " cm; need " + Math.round(minD * 100) + "–" + Math.round(maxD * 100) + " cm) — repeat Tap 1 → Tap 2";
+          ob.onCalTap(2, distM, false, errMsg);
+          arStatusText.textContent = "⚠ " + errMsg;
+          showToast("⚠ " + errMsg, 3000);
+          if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+          refreshArCalUiFromGuide();
+          renderOnboardingWizard(true);
+          return;
+        }
+        xrState.tap2Pubis = p2;
         var ant2 = xrState.latestNegBeamLocal || [0, 0, 1];
         var ant1 = xrState.tap1Ant || [0, 0, 1];
         xrState.antHint = normVec3([ant1[0] + ant2[0], ant1[1] + ant2[1], ant1[2] + ant2[2]]);
         if (xrState.latestCamPitch !== null) xrState.xrRefPitch = xrState.latestCamPitch;
         xrState.calStep = 2;
+        ob.onCalTap(2, distM, true);
         refreshArCalUiFromGuide();
-        arStatusText.textContent = calGuide.presetShort + " (" + calGuide.side + ") Local 6-DoF ARCore Calibrated ✓";
+        renderOnboardingWizard(true);
+        arStatusText.textContent = calGuide.presetShort + " (" + calGuide.side + ") Local 6-DoF ARCore Calibrated ✓ (" + (distM * 100).toFixed(1) + " cm)";
         if (navigator.vibrate) navigator.vibrate([25, 35, 25]);
       }
       if (xrState.active) {
@@ -1987,7 +2543,33 @@ HTML_TEMPLATE = """<!doctype html>
 
       if (!xrState.refSpace) return;
       var vp = frame.getViewerPose(xrState.refSpace);
-      if (!vp || !vp.transform) return;
+      if (!vp || !vp.transform) {
+        var prevXrStep = ob.state.step;
+        ob.onXrPoseState({ hasPose: false, emulated: false, nowMs: Date.now() });
+        if (prevXrStep !== ob.state.step) renderOnboardingWizard(true);
+        return;
+      }
+      if (vp.emulatedPosition) {
+        ob.onXrPoseState({ hasPose: true, emulated: true, nowMs: Date.now() });
+        renderOnboardingWizard(true);
+      } else {
+        ob.onXrPoseState({ hasPose: true, emulated: false, nowMs: Date.now() });
+      }
+
+      // Check real WebXR Depth Sensing API only if depth-sensing enabled AND frame returns non-null depthInfo
+      if (typeof frame.getDepthInformation === "function" && vp.views && vp.views.length > 0 && !deviceCapabilities.hasDepthApi) {
+        try {
+          var depthInfo = frame.getDepthInformation(vp.views[0]);
+          if (depthInfo) {
+            var dsSrc = session.depthUsage === "gpu-optimized" ? "webxr-depth-gpu" : "webxr-depth-cpu";
+            deviceCapabilities.hasDepthApi = true;
+            deviceCapabilities.depthSensing = dsSrc;
+            ob.onXrDepthFrame(dsSrc);
+            refreshArCalUiFromGuide();
+            renderOnboardingWizard(false);
+          }
+        } catch (e) {}
+      }
 
       var pos = vp.transform.position;
       var ori = vp.transform.orientation;
@@ -2044,8 +2626,9 @@ HTML_TEMPLATE = """<!doctype html>
           antHint: xrState.antHint,
           depthProvenance: "webxr_vio_pose"
         };
+        var dsLabel = deviceCapabilities.depthSensing || "unavailable";
         if (xrState.calStep === 0) {
-          xrReticleBadge.textContent = "🚀 Local 6-DoF ARCore (depthSensing: unavailable) · Touch " + calGuide.tap1Label;
+          xrReticleBadge.textContent = "🚀 Local 6-DoF ARCore (depthSensing: " + dsLabel + ") · Touch " + calGuide.tap1Label;
           xrReticleCoords.textContent = "Tap 📍 Tap 1: " + calGuide.tap1Label + ", then Tap 2: " + calGuide.tap2Label;
         } else if (xrState.calStep === 1) {
           xrReticleBadge.textContent = "🚀 " + calGuide.tap1Label + " Set · Touch " + calGuide.tap2Label;
@@ -2068,18 +2651,19 @@ HTML_TEMPLATE = """<!doctype html>
       emitPacket(false);
     }
 
-    async function toggleWebXr6Dof() {
-      if (touchLocked) return;
+    async function toggleWebXr6Dof(ignoreTouchLock) {
+      if (touchLocked && !ignoreTouchLock) return false;
       keepScreenAwakeGesture();
+      stopQrScanner();
       if (xrState.active || xrState.session) {
         stopXrSession();
-        return;
+        return false;
       }
       if (!navigator.xr || typeof navigator.xr.isSessionSupported !== "function") {
         arHudPanel.hidden = false;
-        arStatusText.textContent = "WebXR immersive-ar requires Chrome Android on ARCore device (e.g. S25)";
+        arStatusText.textContent = "WebXR immersive-ar requires Chrome Android on ARCore device";
         showToast("WebXR immersive-ar not supported in this browser", 2600);
-        return;
+        return false;
       }
       try {
         var supported = await navigator.xr.isSessionSupported("immersive-ar");
@@ -2087,7 +2671,7 @@ HTML_TEMPLATE = """<!doctype html>
           arHudPanel.hidden = false;
           arStatusText.textContent = "ARCore immersive-ar unavailable on this device";
           showToast("WebXR immersive-ar unavailable on this device", 2600);
-          return;
+          return false;
         }
         var waistCanvas = buildWaistbandTagCanvas(512);
         var waistBitmap = null;
@@ -2097,7 +2681,11 @@ HTML_TEMPLATE = """<!doctype html>
 
         var sessionOpts = {
           requiredFeatures: ["local"],
-          optionalFeatures: ["dom-overlay", "image-tracking"],
+          optionalFeatures: ["dom-overlay", "image-tracking", "depth-sensing"],
+          depthSensing: {
+            usagePreference: ["cpu-optimized", "gpu-optimized"],
+            dataFormatPreference: ["luminance-alpha", "float32"]
+          },
           domOverlay: { root: shellEl }
         };
         if (waistBitmap) {
@@ -2109,6 +2697,7 @@ HTML_TEMPLATE = """<!doctype html>
           session = await navigator.xr.requestSession("immersive-ar", sessionOpts);
         } catch (firstErr) {
           delete sessionOpts.trackedImages;
+          delete sessionOpts.depthSensing;
           sessionOpts.optionalFeatures = ["dom-overlay"];
           session = await navigator.xr.requestSession("immersive-ar", sessionOpts);
         }
@@ -2125,24 +2714,34 @@ HTML_TEMPLATE = """<!doctype html>
           await session.updateRenderState({ baseLayer: new window.XRWebGLLayer(session, xrGl) });
         }
 
+        deviceCapabilities.hasDepthApi = false;
+        deviceCapabilities.depthSensing = "unavailable";
         xrState.session = session;
         xrState.refSpace = await session.requestReferenceSpace("local");
         xrState.calStep = 0;
         sensorSource = "webxr";
         updateXrUiState(true);
+        ob.onXrStarted({ depthSource: "unavailable" });
+        renderOnboardingWizard(true);
         session.addEventListener("end", function () {
           xrState.session = null;
           xrState.refSpace = null;
+          deviceCapabilities.hasDepthApi = false;
+          deviceCapabilities.depthSensing = "unavailable";
           updateXrUiState(false);
+          ob.onXrEnded();
+          renderOnboardingWizard(true);
         });
         session.requestAnimationFrame(onXrFrame);
+        return true;
       } catch (err) {
         arHudPanel.hidden = false;
         arStatusText.textContent = "WebXR error: " + (err && err.message ? err.message : String(err));
+        return false;
       }
     }
 
-    arBtn.onclick = function () { toggleWebXr6Dof(); };
+    arBtn.onclick = function () { void toggleWebXr6Dof(false); };
     arExitBtn.onclick = function () { stopXrSession(); };
     arCalBtn.onclick = function () { handleXrCalTap(); };
     arMarkerBtn.onclick = function () {
@@ -2223,16 +2822,26 @@ HTML_TEMPLATE = """<!doctype html>
       freezeBtn.textContent = freeze ? "❄ Frozen" : "❄ Freeze";
       emitPacket(true, "freeze");
     };
-    tareBtn.onclick = function () {
-      if (touchLocked) return;
+    function captureNeutralTare(ignoreTouchLock) {
+      if (touchLocked && !ignoreTouchLock) return false;
+      if (ob.state.step === "S4_TARE" && !ob.canFinishTare()) {
+        var pct = Math.min(100, Math.round((ob.state.tareStillMs || 0) / 10));
+        showToast("Hold phone steady for 1 s before Tare (" + pct + "%)", 2000);
+        renderOnboardingWizard(true);
+        return false;
+      }
       tareSeq++;
       imuRefAngles = computeAnglesFromQuat(quat);
       if (xrState.latestCamPitch !== null) xrState.xrRefPitch = xrState.latestCamPitch;
       if (!xrState.active) updateReadoutFromQuat(quat);
       tareBtn.classList.add("flash");
       setTimeout(function () { tareBtn.classList.remove("flash"); }, 180);
+      ob.onTareCaptured();
       emitPacket(true, "tare");
-    };
+      renderOnboardingWizard(true);
+      return true;
+    }
+    tareBtn.onclick = function () { captureNeutralTare(false); };
     function setClutchState(held) {
       if (clutch === held) return;
       clutch = held;
@@ -2257,11 +2866,168 @@ HTML_TEMPLATE = """<!doctype html>
       }
     }, 500);
 
+    function setPressureMmValue(rawMm) {
+      var n = Number(rawMm);
+      if (!isFinite(n)) n = 8;
+      pressMm = Math.max(2, Math.min(25, Math.round(n)));
+      if (pressureSlider) pressureSlider.value = String(pressMm);
+      if (pressureVal) pressureVal.textContent = pressMm + " mm";
+      emitPacket(true);
+    }
+    if (pressureSlider) {
+      pressureSlider.addEventListener("input", function () { setPressureMmValue(pressureSlider.value); });
+      pressureSlider.addEventListener("change", function () { setPressureMmValue(pressureSlider.value); });
+    }
+
+    if (onboardChecklistBar) {
+      onboardChecklistBar.onclick = function () {
+        wizardPinnedOpen = true;
+        ob.reopenAtFailedStep();
+        renderOnboardingWizard(false);
+      };
+    }
+
+    function handleManualLinkSubmit() {
+      var raw = obRoomInp ? String(obRoomInp.value || "").trim() : "";
+      if (!raw) {
+        showToast("Enter a Room code or SonoBody pairing URL", 1800);
+        return;
+      }
+      var parsed = (typeof parsePairingPayload === "function") ? parsePairingPayload(raw) : null;
+      if (parsed && parsed.room) {
+        connectToHostPeer(parsed.room, parsed.peer || parsed.hostPeerId || parsed.host || "", true, parsed.token || parsed.sessionToken || "");
+      } else {
+        connectToHostPeer(raw.toUpperCase(), "", true, "");
+      }
+      renderOnboardingWizard(true);
+    }
+    if (obManualLinkBtn) obManualLinkBtn.onclick = handleManualLinkSubmit;
+    if (obRoomInp) {
+      obRoomInp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleManualLinkSubmit();
+        }
+      });
+    }
+
+    if (obPrimaryBtn) {
+      obPrimaryBtn.onclick = function () {
+        var st = ob.state.step;
+        if (st === "S0_CHECK") {
+          var plat = (window.SBProtocol && typeof window.SBProtocol.detectPlatformFromUA === "function")
+            ? window.SBProtocol.detectPlatformFromUA(navigator.userAgent || "")
+            : ob.state.platform;
+          ob.evaluateChecks({
+            secureContext: !!window.isSecureContext,
+            platform: plat,
+            xrSupported: !!(deviceCapabilities && deviceCapabilities.xr),
+            hasMotionApi: !!(window.DeviceOrientationEvent || window.DeviceMotionEvent || window.RelativeOrientationSensor),
+            nowMs: Date.now()
+          });
+          renderOnboardingWizard(true);
+        } else if (st === "S1_LINK") {
+          if (typeof startQrScanner === "function") startQrScanner();
+        } else if (st === "S2_LINKED") {
+          if (typeof sendHelloPacket === "function") sendHelloPacket();
+          renderOnboardingWizard(true);
+        } else if (st === "S3_MOTION") {
+          void activateMotionPermissionAndStart(true);
+        } else if (st === "S4_TARE") {
+          captureNeutralTare(true);
+        } else if (st === "S5_XR") {
+          if (ob.state.xrSupported && ob.state.platform !== "ios") {
+            void toggleWebXr6Dof(true);
+          } else {
+            pendingShowcaseConfirmReason = ob.state.platform === "ios" ? "no_webxr_ios" : "no_webxr_browser";
+            if (obConfirmShowcasePanel) obConfirmShowcasePanel.hidden = false;
+            renderOnboardingWizard(false);
+          }
+        } else if (st === "S6_CAL") {
+          handleXrCalTap();
+        } else if (st === "S7_READY") {
+          wizardPinnedOpen = false;
+          renderOnboardingWizard(false);
+        }
+      };
+    }
+
+    if (obSecondaryBtn) {
+      obSecondaryBtn.onclick = function () {
+        var st = ob.state.step;
+        if (st === "S1_LINK") {
+          if (obRoomInp && String(obRoomInp.value || "").trim()) {
+            handleManualLinkSubmit();
+          } else if (obRoomInp) {
+            obRoomInp.focus();
+          }
+        } else if (st === "S5_XR") {
+          pendingShowcaseConfirmReason = ob.state.platform === "ios"
+            ? "no_webxr_ios"
+            : (ob.state.xrSupported ? "manual_showcase" : "no_webxr_browser");
+          if (obConfirmShowcasePanel) obConfirmShowcasePanel.hidden = false;
+          renderOnboardingWizard(false);
+        } else if (st === "S6_CAL") {
+          stopXrSession();
+          pendingShowcaseConfirmReason = "manual_showcase";
+          if (obConfirmShowcasePanel) obConfirmShowcasePanel.hidden = false;
+          renderOnboardingWizard(true);
+        } else {
+          wizardPinnedOpen = false;
+          renderOnboardingWizard(false);
+        }
+      };
+    }
+
+    if (obConfirmShowcaseBtn) {
+      obConfirmShowcaseBtn.onclick = function () {
+        if (xrState.active) stopXrSession();
+        var reason = pendingShowcaseConfirmReason || (ob.state.platform === "ios" ? "no_webxr_ios" : "manual_showcase");
+        pendingShowcaseConfirmReason = null;
+        ob.confirmShowcaseMode(reason);
+        if (obConfirmShowcasePanel) obConfirmShowcasePanel.hidden = true;
+        wizardPinnedOpen = false;
+        renderOnboardingWizard(true);
+      };
+    }
+
+    if (obCancelShowcaseBtn) {
+      obCancelShowcaseBtn.onclick = function () {
+        pendingShowcaseConfirmReason = null;
+        if (obConfirmShowcasePanel) obConfirmShowcasePanel.hidden = true;
+        renderOnboardingWizard(false);
+      };
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        ob.onVisibilityHidden();
+        if (xrState.active) stopXrSession();
+        renderOnboardingWizard(true);
+      }
+    });
+
+    setInterval(function () {
+      if (streamingStopped) return;
+      if (ob.tickWatchdogs(Date.now())) {
+        renderOnboardingWizard(true);
+      }
+    }, 250);
+
+    setInterval(function () {
+      if (streamingStopped) return;
+      var hasActiveLink = (rtcConn && rtcConn.open) || serverRelayAvailable || bcPrimaryHostSeen || bcCompatHostSeen;
+      if (hasActiveLink || userIntendedLink) {
+        emitOnboardingState(false);
+      }
+    }, 1000);
+
     if (hostPeerId && room) {
       connectToHostPeer(room, hostPeerId, false, sessionToken);
     } else {
       updateLinkBadge();
     }
+    renderOnboardingWizard(false);
 
     window.__SP_CTRL = {
       setOrientation: function (a, b, g) { streamingStopped = false; applyEulerOrientation(a, b, g); },
@@ -2348,6 +3114,36 @@ HTML_TEMPLATE = """<!doctype html>
         });
       },
       simulateHostCalGuide: function (g) { applyHostCalGuide(g); },
+      getOnboardingState: function () { return ob.toPacket(room || "LINK", sessionId); },
+      reopenWizard: function () {
+        wizardPinnedOpen = true;
+        ob.reopenAtFailedStep();
+        renderOnboardingWizard(false);
+        return ob.toPacket(room || "LINK", sessionId);
+      },
+      setPressureMm: function (mm) { setPressureMmValue(mm); return pressMm; },
+      triggerWatchdogTick: function (nowMs) {
+        var changed = ob.tickWatchdogs(typeof nowMs === "number" ? nowMs : Date.now());
+        if (changed) renderOnboardingWizard(true);
+        return ob.toPacket(room || "LINK", sessionId);
+      },
+      simulateImuSample: function (hz, omegaMag, dtMs) {
+        var now = Date.now();
+        ob.onImuSample({ hz: typeof hz === "number" ? hz : 60, nowMs: now });
+        ob.onTareStillness({ omegaMagRadS: typeof omegaMag === "number" ? omegaMag : 0.01, dtMs: typeof dtMs === "number" ? dtMs : 120 });
+        renderOnboardingWizard(false);
+        return ob.toPacket(room || "LINK", sessionId);
+      },
+      simulateHostHelloAck: function (msg) {
+        ob.onHostHelloAck(Object.assign({
+          hostVersion: "5.4.0",
+          region: calGuide ? calGuide.region : "neck_bp",
+          side: calGuide ? calGuide.side : "right",
+          nowMs: Date.now()
+        }, msg || {}));
+        renderOnboardingWizard(true);
+        return ob.toPacket(room || "LINK", sessionId);
+      },
       getState: function () {
         return {
           room: room,
@@ -2357,6 +3153,7 @@ HTML_TEMPLATE = """<!doctype html>
           clutch: clutch,
           tareSeq: tareSeq,
           freeze: freeze,
+          pressMm: pressMm,
           locked: touchLocked,
           wakeLocked: wakeLocked || noSleepActive,
           brightBoost: brightBoost,
@@ -2370,6 +3167,7 @@ HTML_TEMPLATE = """<!doctype html>
           streamingStopped: streamingStopped,
           rttMs: lastRttMs,
           clockOffsetMs: clockOffsetMs,
+          onboarding: ob.toPacket(room || "LINK", sessionId),
           q: [quat[0], quat[1], quat[2], quat[3]]
         };
       }

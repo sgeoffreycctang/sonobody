@@ -5,8 +5,16 @@
  * and private-host validation never drift.
  */
 import type { BodyLaterality, BodyRegionId } from '../core/contracts';
+import type {
+  OnboardingDepthSource,
+  OnboardingError,
+  OnboardingPlatform,
+  OnboardingStep,
+  OnboardingTrackingState,
+} from './onboarding';
 
 export const COMPANION_PROTOCOL_VERSION = 4 as const;
+export const ONBOARDING_PROTOCOL_VERSION = 2 as const;
 export type CompanionSourceKind = 'webxr' | 'aruco' | 'imu' | 'touch' | 'cal_tap';
 
 export interface CompanionXrPayload {
@@ -44,6 +52,7 @@ export interface CompanionPacketV4 {
   xr?: CompanionXrPayload;
   tap?: CompanionCalTapPayload;
   frozen?: boolean;
+  pressMm?: number;
   capabilities?: {
     hasImu: boolean;
     hasWebXr: boolean;
@@ -57,7 +66,8 @@ export interface CompanionPacketV4 {
 
 export interface CalGuidePacket {
   v: typeof COMPANION_PROTOCOL_VERSION;
-  type: 'cal_guide';
+  type: 'cal_guide' | 'host_cal_guide';
+  region?: BodyRegionId;
   regionId: BodyRegionId;
   side: BodyLaterality;
   presetId: string;
@@ -65,11 +75,119 @@ export interface CalGuidePacket {
   calRev: number;
   tap1Label: string;
   tap2Label: string;
+  minDistM?: number;
+  maxDistM?: number;
   postureTitle: string;
   postureSteps: string;
   nonNeutral: boolean;
   tagHint: string;
   calMethodLabel: string; // Never says raw hardware ToF unless native depth sensor is verified
+}
+
+export interface OnboardingStatePacket {
+  v: typeof ONBOARDING_PROTOCOL_VERSION;
+  type: 'onboarding_state';
+  room: string;
+  sessionId: string;
+  step: OnboardingStep;
+  linked: boolean;
+  imuLive: boolean;
+  imuHz: number;
+  tared: boolean;
+  xrSupported: boolean;
+  xrActive: boolean;
+  trackingState: OnboardingTrackingState;
+  depth: { available: boolean; source: OnboardingDepthSource };
+  calStep: 0 | 1 | 2;
+  calValid: boolean;
+  calDistanceM?: number;
+  showcaseMode?: boolean;
+  degraded: string[];
+  errors: OnboardingError[];
+  platform: OnboardingPlatform;
+  region?: string;
+  side?: BodyLaterality;
+}
+
+export interface HelloAckPacket {
+  v: typeof COMPANION_PROTOCOL_VERSION;
+  type: 'hello_ack';
+  room: string;
+  hostVersion: string;
+  region: BodyRegionId;
+  side: BodyLaterality;
+}
+
+export interface RecalibrateRequiredPacket {
+  v: typeof COMPANION_PROTOCOL_VERSION;
+  type: 'recalibrate_required';
+  room: string;
+  region: BodyRegionId;
+  side: BodyLaterality;
+  reason: 'region_change' | 'side_change' | 'host_reset' | 'invalid_distance';
+  detail?: string;
+}
+
+const VALID_STEPS: ReadonlySet<string> = new Set([
+  'S0_CHECK', 'S1_LINK', 'S2_LINKED', 'S3_MOTION', 'S4_TARE', 'S5_XR', 'S6_CAL', 'S7_READY',
+]);
+
+export function parseOnboardingPacket(raw: unknown): {
+  ok: boolean;
+  version: 1 | 2;
+  legacyOutdated: boolean;
+  state?: OnboardingStatePacket;
+} {
+  if (!raw || typeof raw !== 'object') {
+    return { ok: false, version: 1, legacyOutdated: false };
+  }
+  const obj = raw as Record<string, unknown>;
+  if (obj.type !== 'onboarding_state') {
+    // Legacy v1 companion emits hello / pose / cal_tap without onboarding_state
+    const looksLegacy = typeof obj.type === 'string' && ('q' in obj || obj.type === 'hello' || obj.type === 'pose');
+    return { ok: looksLegacy, version: 1, legacyOutdated: looksLegacy };
+  }
+  const step = typeof obj.step === 'string' && VALID_STEPS.has(obj.step) ? (obj.step as OnboardingStep) : 'S0_CHECK';
+  const depthRaw = (obj.depth && typeof obj.depth === 'object' ? obj.depth : {}) as Record<string, unknown>;
+  const depthSource: OnboardingDepthSource =
+    depthRaw.source === 'webxr-depth-cpu' || depthRaw.source === 'webxr-depth-gpu'
+      ? depthRaw.source
+      : 'unavailable';
+  const trackingRaw = obj.trackingState;
+  const trackingState: OnboardingTrackingState =
+    trackingRaw === 'tracking' || trackingRaw === 'limited' || trackingRaw === 'lost' ? trackingRaw : 'none';
+  const platRaw = obj.platform;
+  const platform: OnboardingPlatform = platRaw === 'android' || platRaw === 'ios' ? platRaw : 'other';
+
+  const state: OnboardingStatePacket = {
+    v: ONBOARDING_PROTOCOL_VERSION,
+    type: 'onboarding_state',
+    room: String(obj.room ?? 'LINK'),
+    sessionId: String(obj.sessionId ?? ''),
+    step,
+    linked: Boolean(obj.linked),
+    imuLive: Boolean(obj.imuLive),
+    imuHz: Number.isFinite(Number(obj.imuHz)) ? Number(obj.imuHz) : 0,
+    tared: Boolean(obj.tared),
+    xrSupported: Boolean(obj.xrSupported),
+    xrActive: Boolean(obj.xrActive),
+    trackingState,
+    depth: { available: Boolean(depthRaw.available) && depthSource !== 'unavailable', source: depthSource },
+    calStep: obj.calStep === 1 ? 1 : obj.calStep === 2 ? 2 : 0,
+    calValid: Boolean(obj.calValid),
+    calDistanceM: typeof obj.calDistanceM === 'number' && Number.isFinite(obj.calDistanceM) ? obj.calDistanceM : undefined,
+    showcaseMode: Boolean(obj.showcaseMode),
+    degraded: Array.isArray(obj.degraded) ? obj.degraded.map(String) : [],
+    errors: Array.isArray(obj.errors)
+      ? obj.errors
+          .filter((e): e is Record<string, unknown> => !!e && typeof e === 'object')
+          .map((e) => ({ code: String(e.code ?? 'ERR'), msg: String(e.msg ?? '') }))
+      : [],
+    platform,
+    region: typeof obj.region === 'string' ? obj.region : undefined,
+    side: obj.side === 'left' || obj.side === 'right' ? obj.side : undefined,
+  };
+  return { ok: true, version: 2, legacyOutdated: false, state };
 }
 
 /**
