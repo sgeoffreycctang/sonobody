@@ -4,6 +4,7 @@ import type { BodyRegionId } from '../regions';
 export interface DiagnosticViewSpec {
   id: string;
   region: BodyRegionId;
+  shortLabel?: string;
   title: string;
   description: string;
   probe: ProbeKind;
@@ -14,6 +15,7 @@ export interface DiagnosticViewSpec {
   anchorLocalM: [number, number, number];
   lat: [number, number, number];
   beam: [number, number, number];
+  camera?: { pos: [number, number, number]; target: [number, number, number] };
   labels: string[];
 }
 
@@ -21,6 +23,7 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
   {
     id: 'head_vertex_scalp',
     region: 'head_face',
+    shortLabel: 'Scalp Vertex',
     title: 'Vertex Scalp — Continuous Layers & Calvarium',
     description:
       'Coronal high-frequency view across the vertex showing continuous scalp layers (subcutis, galea aponeurotica, loose areolar plane, pericranium) over outer calvarial table and superior sagittal sinus.',
@@ -50,29 +53,70 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
   {
     id: 'head_orbit',
     region: 'head_face',
-    title: 'Transorbital — Globe, Optic Nerve & Retrobulbar Fat',
+    shortLabel: '👁 Orbit · Eye',
+    title: 'Transorbital — Globe, Lens, Iris, Optic Nerve & Vessels',
     description:
-      'Oblique transorbital scan across the right globe toward the orbital apex showing intraocular fluid space, extraocular muscles, retrobulbar fat, and optic nerve course.',
+      'Oblique transorbital scan across the right cornea, anterior chamber, iris, crystalline lens, vitreous body, retina/sclera, extraocular muscles, ophthalmic artery, and optic nerve.',
     probe: 'linear',
-    depthM: 0.06,
+    depthM: 0.065,
     focusM: 0.03,
     gainDb: -2,
     pressMm: 2,
-    anchorLocalM: [-0.03, 0.026, 0.0785],
-    lat: [0.93016, 0.0, 0.36717],
-    beam: [0.35857, 0.21514, -0.90837],
+    anchorLocalM: [-0.0304, 0.0365, 0.0811],
+    lat: [0.38652, 0.92036, -0.05944],
+    beam: [0.28136, -0.17905, -0.94275],
+    camera: { pos: [-0.09, 0.62, 0.24], target: [-0.03, 0.59, 0.05] },
     labels: [
+      'cornea_r',
+      'anterior_chamber_r',
+      'iris_r',
+      'lens_r',
       'eyeball_r',
+      'sclera_r',
+      'retina_r',
       'optic_nerve_r',
+      'ophthalmic_a_r',
+      'sup_rectus_r',
+      'inf_rectus_r',
+      'med_rectus_r',
       'orbital_fat_r',
-      'orbital_muscles_r',
       'sphenoid_bone',
       'cranial_dura',
     ],
   },
   {
+    id: 'head_tongue',
+    region: 'head_face',
+    shortLabel: '👅 Tongue · Floor',
+    title: 'Submental — Tongue, Floor of Mouth & Lingual Arteries',
+    description:
+      'Coronal oblique submental scan between mandibular rami showing anterior digastric, mylohyoid sling, geniohyoid, hyoglossus, genioglossus, tongue body, sublingual glands, and bilateral lingual arteries.',
+    probe: 'convex',
+    depthM: 0.085,
+    focusM: 0.038,
+    gainDb: 1,
+    pressMm: 3,
+    anchorLocalM: [0.0, -0.088, 0.0645],
+    lat: [1, 0, 0],
+    beam: [0.0, 0.94038, -0.34014],
+    camera: { pos: [-0.20, 0.56, 0.30], target: [0.0, 0.525, 0.03] },
+    labels: [
+      'digastric_ant',
+      'mylohyoid',
+      'geniohyoid',
+      'hyoglossus',
+      'genioglossus',
+      'tongue',
+      'lingual_a',
+      'lingual_a_l',
+      'sublingual_gland',
+      'mandible',
+    ],
+  },
+  {
     id: 'head_transcranial',
     region: 'head_face',
+    shortLabel: 'Cranial TCD',
     title: 'Transtemporal Cranial — Calvarial Shadow vs Intracranial Anatomy',
     description:
       'Transtemporal B-mode preserves calvarial cortical reflection and posterior acoustic shadowing; switch to ANATOMY or Dissection to inspect cerebral hemispheres, ventricles, thalamus, brainstem, and meninges.',
@@ -106,6 +150,7 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
   {
     id: 'thorax_cardiac',
     region: 'thorax_abd',
+    shortLabel: 'Cardiac PLAX',
     title: 'Parasternal Cardiac Window — Myocardium & Four Chambers',
     description:
       'Asymmetric left thoracic parasternal oblique view showing right and left ventricles, atria, myocardium, pericardium, and adjacent left lung and pleural border.',
@@ -131,6 +176,7 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
   {
     id: 'thorax_lung_r',
     region: 'thorax_abd',
+    shortLabel: 'R. Lung',
     title: 'Right Anterior Thorax — Pleural Line & Upper/Middle Lung',
     description:
       'Longitudinal right anterior intercostal window demonstrating rib acoustic shadows, intercostal muscle, pleural line, and right upper/middle lobes.',
@@ -147,6 +193,7 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
   {
     id: 'thorax_lung_l',
     region: 'thorax_abd',
+    shortLabel: 'L. Lung',
     title: 'Left Anterior Thorax — Left Pleural Line & Cardiac Notch',
     description:
       'Longitudinal left anterior intercostal window demonstrating distinct left two-lobed lung anatomy, left parietal pleura, and adjacent myocardial border.',
@@ -163,6 +210,7 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
   {
     id: 'ruq_morison',
     region: 'thorax_abd',
+    shortLabel: 'RUQ Morison',
     title: 'Right Upper Quadrant (Morison Pouch) — Liver & Right Kidney',
     description:
       'Right coronal oblique abdominal view demonstrating hepatic parenchyma, hepatorenal interface, lower-lying right kidney, right adrenal, and ascending colon.',
@@ -179,6 +227,7 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
   {
     id: 'luq_splenorenal',
     region: 'thorax_abd',
+    shortLabel: 'LUQ Spleen',
     title: 'Left Upper Quadrant — Spleen, Left Kidney & Stomach',
     description:
       'Left coronal oblique abdominal view confirming true organ asymmetry: homogeneous spleen, higher left kidney and renal pelvis, stomach, left adrenal, and left pleura/lower lung without mirrored liver.',
@@ -195,6 +244,7 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
   {
     id: 'epigastric_pancreas',
     region: 'thorax_abd',
+    shortLabel: 'Epigastric',
     title: 'Epigastric Transverse — Pancreas, Duct, Liver, IVC & Aorta',
     description:
       'Midline transverse epigastric scan showing left hepatic lobe, gallbladder, duodenum, pancreas and pancreatic duct anterior to SMV, SMA, IVC (right), and abdominal aorta (left).',
@@ -223,6 +273,7 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
   {
     id: 'pelvis_bladder',
     region: 'hip',
+    shortLabel: 'Pelvis Bladder',
     title: 'Anterior Pelvis — Urinary Bladder, Prostate & Rectum',
     description:
       'Suprapubic sagittal midline view showing anechoic urinary bladder with posterior enhancement anterior to urethra, prostate, rectum, endopelvic fascia, and pelvic peritoneum.',
@@ -235,6 +286,36 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
     lat: [0, 0.96823, -0.25006],
     beam: [0, -0.25006, -0.96823],
     labels: ['urinary_bladder', 'urethra', 'prostate', 'rectum', 'endopelvic_fascia', 'peritoneum_pelvic'],
+  },
+  {
+    id: 'neck_airway',
+    region: 'neck_bp',
+    shortLabel: '🫁 Airway · Larynx',
+    title: 'Larynx & Vocal Cords — Thyroid Cartilage & Airway',
+    description:
+      'Anterior transverse laryngeal scan at the true vocal cord level showing thyroid cartilage laminae, bilateral thyroarytenoid (vocalis) muscles, arytenoid cartilages, glottic airway, thyroid gland, strap muscles, and superior thyroid vessels.',
+    probe: 'linear',
+    depthM: 0.055,
+    focusM: 0.025,
+    gainDb: -2,
+    pressMm: 2,
+    anchorLocalM: [0.0, 0.0695, 0.0544],
+    lat: [1, 0, 0],
+    beam: [0, 0, -1],
+    camera: { pos: [-0.08, 0.50, 0.28], target: [0.0, 0.479, 0.020] },
+    labels: [
+      'thyroid_cart',
+      'thyroarytenoid_m',
+      'thyroarytenoid_m_l',
+      'arytenoid_cart',
+      'arytenoid_cart_l',
+      'laryngopharynx',
+      'thyroid_gland',
+      'sup_thyroid_a',
+      'cca_l',
+      'sternohyoid',
+      'sternohyoid_l',
+    ],
   },
 ];
 

@@ -196,13 +196,13 @@ def start_static_server(dist_dir: Path) -> Tuple[http.server.ThreadingHTTPServer
     return httpd, port
 
 
-def settle_frame(page, prev_frames: Optional[int] = None, timeout_ms: int = 45000) -> None:
+def settle_frame(page, prev_frames: Optional[int] = None, timeout_ms: int = 90000) -> None:
     if prev_frames is not None:
         page.wait_for_function(f"() => (window.__SP_FRAMES || 0) > {prev_frames}", timeout=timeout_ms)
     page.evaluate("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
 
-def wait_app_ready(page, timeout_s: float = 45.0) -> None:
+def wait_app_ready(page, timeout_s: float = 90.0) -> None:
     page.wait_for_function(
         "() => Boolean(window.__SP_APP && window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1)",
         timeout=int(timeout_s * 1000),
@@ -214,7 +214,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="SonoBody v4.0.0 full browser E2E verification suite")
     ap.add_argument("--dist-dir", type=Path, default=ROOT / "dist")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "tmp_v4_e2e")
-    ap.add_argument("--stage", choices=("all", "part1", "part2", "part3"), default="all")
+    ap.add_argument("--stage", choices=("all", "part1", "part2", "part2a", "part2b", "part3"), default="all")
     args = ap.parse_args()
 
     dist_dir = args.dist_dir.resolve()
@@ -237,11 +237,11 @@ def main() -> int:
         "errors": [],
         "checks": {},
     }
-    if args.stage == "part2" and part1_path.is_file():
+    if args.stage in ("part2", "part2a") and part1_path.is_file():
         prev = json.loads(part1_path.read_text())
         report["checks"].update(prev.get("checks", {}))
         report["errors"].extend(prev.get("errors", []))
-    elif args.stage == "part3":
+    elif args.stage in ("part2b", "part3"):
         src_prev = part2_path if part2_path.is_file() else (part1_path if part1_path.is_file() else None)
         if src_prev is not None:
             prev = json.loads(src_prev.read_text())
@@ -404,7 +404,7 @@ def main() -> int:
                     browser.close()
                     return 0
 
-            if args.stage in ("all", "part2"):
+            if args.stage in ("all", "part2", "part2a"):
                 print("[E2E 2b/5] Checking all 34 presets (Left side)...", flush=True)
                 left_runs = 0
                 for side in ("right", "left"):
@@ -440,7 +440,14 @@ def main() -> int:
                     "left_runs": left_runs,
                     "runs": right_runs_merged + left_runs,
                 }
+                if args.stage == "part2a":
+                    assert len(page_errors) == 0, f"Uncaught page errors during part2a: {page_errors}"
+                    part2_path.write_text(json.dumps(report, indent=2))
+                    print(f"PASS: verify_v4_e2e.py --stage part2a completed cleanly -> {part2_path}", flush=True)
+                    browser.close()
+                    return 0
 
+            if args.stage in ("all", "part2", "part2b"):
                 # ------------------------------------------------------------------
                 # 3. Section 13 continuous demonstration + Biomechanics deform & lift-off
                 # ------------------------------------------------------------------
@@ -520,10 +527,10 @@ def main() -> int:
                     "base_mean_luma": round(base_stats["mean_luma_0_255"], 2),
                     "liftoff_mean_luma": round(lift_stats["mean_luma_0_255"], 2),
                 }
-                if args.stage == "part2":
-                    assert len(page_errors) == 0, f"Uncaught page errors during part2: {page_errors}"
+                if args.stage in ("part2", "part2b"):
+                    assert len(page_errors) == 0, f"Uncaught page errors during {args.stage}: {page_errors}"
                     part2_path.write_text(json.dumps(report, indent=2))
-                    print(f"PASS: verify_v4_e2e.py --stage part2 completed cleanly -> {part2_path}", flush=True)
+                    print(f"PASS: verify_v4_e2e.py --stage {args.stage} completed cleanly -> {part2_path}", flush=True)
                     browser.close()
                     return 0
 

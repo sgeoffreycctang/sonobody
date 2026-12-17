@@ -49,6 +49,7 @@ from process_neck_bp import (  # noqa: E402
     is_strictly_manifold_watertight,
     mesh_topology_stats,
     simplify_cap_watertight,
+    keep_multi_for,
 )
 
 MAX_TRIS_BY_CAT = {
@@ -211,7 +212,6 @@ def main():
                 print(f'  [{POD}] cropped away {sid}')
                 continue
             from sheet_utils import extrude_surface_to_thin_sheet
-            from process_neck_bp import keep_multi_for
             thick_s = 0.00120 if sid_base == 'oblique_popliteal_lig' else 0.00065
             V2, F2 = extrude_surface_to_thin_sheet(
                 Vc, Fc, thickness=thick_s, target_tris=max_t, keep_multi=keep_multi_for(sid, cat), sid=sid,
@@ -240,6 +240,17 @@ def main():
 
         mc_check = trimesh.Trimesh(V2, F2, process=False)
         if watertight and mc_check.is_watertight:
+            if not keep_multi_for(sid, cat) and mc_check.body_count > 1:
+                sp_wt = [c for c in mc_check.split(only_watertight=True) if len(c.faces) >= 4]
+                if len(sp_wt) > 1:
+                    vols = [abs(float(c.volume)) for c in sp_wt]
+                    tot_v = sum(vols)
+                    best_i = int(np.argmax(vols))
+                    if tot_v > 0 and vols[best_i] / tot_v >= 0.98:
+                        best_c = sp_wt[best_i]
+                        V2 = np.asarray(best_c.vertices, np.float64)
+                        F2 = np.asarray(best_c.faces, np.int64)
+                        mc_check = trimesh.Trimesh(V2, F2, process=False)
             if not mc_check.is_winding_consistent:
                 trimesh.repair.fix_normals(mc_check)
                 F2 = np.asarray(mc_check.faces, np.int64)

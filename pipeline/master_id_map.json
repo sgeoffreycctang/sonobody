@@ -1,6 +1,6 @@
 {
  "version": "5.1.0",
- "generatedAt": "2026-12-16T10:33:06Z",
+ "generatedAt": "2026-12-17T02:05:37Z",
  "coordinateFrame": "Z-Anatomy master world mm (-X right, +X left, -Y anterior, +Y posterior, +Z cranial)",
  "podSpecs": {
   "head_face": {
@@ -112,8 +112,8 @@
    ]
   }
  },
- "totalUniqueMasterIds": 1344,
- "sharedCrossPodCount": 239,
+ "totalUniqueMasterIds": 1657,
+ "sharedCrossPodCount": 304,
  "entries": {
   "mandible": {
    "masterId": "mandible",
@@ -413,7 +413,8 @@
    "zAnatomyObject": "Intervertebral disc C2-C3",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "disc_c23"
+    "head_face": "disc_c23",
+    "neck_bp": "disc_c23"
    }
   },
   "disc_c34": {
@@ -536,7 +537,8 @@
    "zAnatomyObject": "Submandibular gland.r",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "submand_gland"
+    "head_face": "submand_gland",
+    "neck_bp": "submand_gland"
    }
   },
   "submand_gland_l": {
@@ -547,7 +549,8 @@
    "zAnatomyObject": "Submandibular gland.l",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "submand_gland_l"
+    "head_face": "submand_gland_l",
+    "neck_bp": "submand_gland_l"
    }
   },
   "sublingual_gland": {
@@ -558,7 +561,8 @@
    "zAnatomyObject": "Sublingual gland.r",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "sublingual_gland"
+    "head_face": "sublingual_gland",
+    "neck_bp": "sublingual_gland"
    }
   },
   "sublingual_gland_l": {
@@ -569,7 +573,8 @@
    "zAnatomyObject": "Sublingual gland.l",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "sublingual_gland_l"
+    "head_face": "sublingual_gland_l",
+    "neck_bp": "sublingual_gland_l"
    }
   },
   "lacrimal_gland_r": {
@@ -962,7 +967,8 @@
    "zAnatomyObject": "Anterior belly of digastric muscle.r",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "digastric_ant"
+    "head_face": "digastric_ant",
+    "neck_bp": "digastric_ant"
    }
   },
   "digastric_ant_l": {
@@ -973,7 +979,8 @@
    "zAnatomyObject": "Anterior belly of digastric muscle.l",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "digastric_ant_l"
+    "head_face": "digastric_ant_l",
+    "neck_bp": "digastric_ant_l"
    }
   },
   "digastric_post": {
@@ -984,7 +991,8 @@
    "zAnatomyObject": "Posterior belly of digastric muscle.r",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "digastric_post"
+    "head_face": "digastric_post",
+    "neck_bp": "digastric_post"
    }
   },
   "digastric_post_l": {
@@ -995,7 +1003,8 @@
    "zAnatomyObject": "Posterior belly of digastric muscle.l",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "digastric_post_l"
+    "head_face": "digastric_post_l",
+    "neck_bp": "digastric_post_l"
    }
   },
   "mylohyoid": {
@@ -1006,7 +1015,8 @@
    "zAnatomyObject": "Mylohyoid muscle.r",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "mylohyoid"
+    "head_face": "mylohyoid",
+    "neck_bp": "mylohyoid"
    }
   },
   "mylohyoid_l": {
@@ -1017,7 +1027,8 @@
    "zAnatomyObject": "Mylohyoid muscle.l",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "mylohyoid_l"
+    "head_face": "mylohyoid_l",
+    "neck_bp": "mylohyoid_l"
    }
   },
   "frontalis": {
@@ -1242,6 +1253,1431 @@
     "neck_bp": "platysma_l"
    }
   },
+  "sclera_r": {
+   "masterId": "sclera_r",
+   "name": "Sclera (R)",
+   "category": "eye",
+   "side": "r",
+   "zAnatomyObject": "Sclera.r",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "sclera_r"
+   }
+  },
+  "sclera_l": {
+   "masterId": "sclera_l",
+   "name": "Sclera (L)",
+   "category": "eye",
+   "side": "l",
+   "zAnatomyObject": "Sclera.l",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "sclera_l"
+   }
+  },
+  "cornea_r": {
+   "masterId": "cornea_r",
+   "name": "Cornea (R)",
+   "category": "eye",
+   "side": "r",
+   "zAnatomyObject": "Cornea.r",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "cornea_r"
+   }
+  },
+  "cornea_l": {
+   "masterId": "cornea_l",
+   "name": "Cornea (L)",
+   "category": "eye",
+   "side": "l",
+   "zAnatomyObject": "Cornea.l",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "cornea_l"
+   }
+  },
+  "iris_r": {
+   "masterId": "iris_r",
+   "name": "Iris (R)",
+   "category": "eye",
+   "side": "r",
+   "zAnatomyObject": "Iris.r",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "iris_r"
+   }
+  },
+  "iris_l": {
+   "masterId": "iris_l",
+   "name": "Iris (L)",
+   "category": "eye",
+   "side": "l",
+   "zAnatomyObject": "Iris.l",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "iris_l"
+   }
+  },
+  "lens_r": {
+   "masterId": "lens_r",
+   "name": "Lens (R)",
+   "category": "eye",
+   "side": "r",
+   "zAnatomyObject": "Lens.r",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "lens_r"
+   }
+  },
+  "lens_l": {
+   "masterId": "lens_l",
+   "name": "Lens (L)",
+   "category": "eye",
+   "side": "l",
+   "zAnatomyObject": "Lens.l",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "lens_l"
+   }
+  },
+  "eyeball_r": {
+   "masterId": "eyeball_r",
+   "name": "Vitreous body / globe (R)",
+   "category": "eye",
+   "side": "r",
+   "zAnatomyObject": "Vitreous body.r",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "eyeball_r"
+   }
+  },
+  "eyeball_l": {
+   "masterId": "eyeball_l",
+   "name": "Vitreous body / globe (L)",
+   "category": "eye",
+   "side": "l",
+   "zAnatomyObject": "Vitreous body.l",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "eyeball_l"
+   }
+  },
+  "anterior_chamber_r": {
+   "masterId": "anterior_chamber_r",
+   "name": "Anterior chamber (R)",
+   "category": "fluid_viscus",
+   "side": "r",
+   "zAnatomyObject": "Anterior chamber of eyeball.r",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "anterior_chamber_r"
+   }
+  },
+  "anterior_chamber_l": {
+   "masterId": "anterior_chamber_l",
+   "name": "Anterior chamber (L)",
+   "category": "fluid_viscus",
+   "side": "l",
+   "zAnatomyObject": "Anterior chamber of eyeball.l",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "anterior_chamber_l"
+   }
+  },
+  "retina_r": {
+   "masterId": "retina_r",
+   "name": "Retina & posterior cup (R)",
+   "category": "eye",
+   "side": "r",
+   "zAnatomyObject": "Retina.r",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "retina_r"
+   }
+  },
+  "retina_l": {
+   "masterId": "retina_l",
+   "name": "Retina & posterior cup (L)",
+   "category": "eye",
+   "side": "l",
+   "zAnatomyObject": "Retina.l",
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "retina_l"
+   }
+  },
+  "suspensory_lig_eye_r": {
+   "masterId": "suspensory_lig_eye_r",
+   "name": "Suspensory ligament of lens (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Suspensory ligament of eyeball.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "suspensory_lig_eye_r"
+   }
+  },
+  "suspensory_lig_eye_l": {
+   "masterId": "suspensory_lig_eye_l",
+   "name": "Suspensory ligament of lens (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Suspensory ligament of eyeball.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "suspensory_lig_eye_l"
+   }
+  },
+  "sup_rectus_r": {
+   "masterId": "sup_rectus_r",
+   "name": "Superior rectus m. (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Superior rectus muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_rectus_r"
+   }
+  },
+  "sup_rectus_l": {
+   "masterId": "sup_rectus_l",
+   "name": "Superior rectus m. (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Superior rectus muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_rectus_l"
+   }
+  },
+  "inf_rectus_r": {
+   "masterId": "inf_rectus_r",
+   "name": "Inferior rectus m. (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Inferior rectus muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_rectus_r"
+   }
+  },
+  "inf_rectus_l": {
+   "masterId": "inf_rectus_l",
+   "name": "Inferior rectus m. (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Inferior rectus muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_rectus_l"
+   }
+  },
+  "med_rectus_r": {
+   "masterId": "med_rectus_r",
+   "name": "Medial rectus m. (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Medial rectus muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "med_rectus_r"
+   }
+  },
+  "med_rectus_l": {
+   "masterId": "med_rectus_l",
+   "name": "Medial rectus m. (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Medial rectus muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "med_rectus_l"
+   }
+  },
+  "lat_rectus_r": {
+   "masterId": "lat_rectus_r",
+   "name": "Lateral rectus m. (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Lateral rectus muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lat_rectus_r"
+   }
+  },
+  "lat_rectus_l": {
+   "masterId": "lat_rectus_l",
+   "name": "Lateral rectus m. (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Lateral rectus muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lat_rectus_l"
+   }
+  },
+  "sup_oblique_r": {
+   "masterId": "sup_oblique_r",
+   "name": "Superior oblique m. (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Superior oblique muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_oblique_r"
+   }
+  },
+  "sup_oblique_l": {
+   "masterId": "sup_oblique_l",
+   "name": "Superior oblique m. (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Superior oblique muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_oblique_l"
+   }
+  },
+  "inf_oblique_r": {
+   "masterId": "inf_oblique_r",
+   "name": "Inferior oblique m. (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Inferior oblique muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_oblique_r"
+   }
+  },
+  "inf_oblique_l": {
+   "masterId": "inf_oblique_l",
+   "name": "Inferior oblique m. (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Inferior oblique muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_oblique_l"
+   }
+  },
+  "levator_palpebrae_r": {
+   "masterId": "levator_palpebrae_r",
+   "name": "Levator palpebrae sup. (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Levator palpebrae superioris.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "levator_palpebrae_r"
+   }
+  },
+  "levator_palpebrae_l": {
+   "masterId": "levator_palpebrae_l",
+   "name": "Levator palpebrae sup. (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Levator palpebrae superioris.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "levator_palpebrae_l"
+   }
+  },
+  "common_tendinous_ring_r": {
+   "masterId": "common_tendinous_ring_r",
+   "name": "Common tendinous ring (Zinn R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Common tendinous ring.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "common_tendinous_ring_r"
+   }
+  },
+  "common_tendinous_ring_l": {
+   "masterId": "common_tendinous_ring_l",
+   "name": "Common tendinous ring (Zinn L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Common tendinous ring.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "common_tendinous_ring_l"
+   }
+  },
+  "trochlea_so_r": {
+   "masterId": "trochlea_so_r",
+   "name": "Trochlea of sup. oblique (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Trochlea of superior oblique muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "trochlea_so_r"
+   }
+  },
+  "trochlea_so_l": {
+   "masterId": "trochlea_so_l",
+   "name": "Trochlea of sup. oblique (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Trochlea of superior oblique muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "trochlea_so_l"
+   }
+  },
+  "orbicularis_oculi_palp_r": {
+   "masterId": "orbicularis_oculi_palp_r",
+   "name": "Orbicularis oculi (palpebral R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Palpebral part of orbicularis oculi.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "orbicularis_oculi_palp_r"
+   }
+  },
+  "orbicularis_oculi_palp_l": {
+   "masterId": "orbicularis_oculi_palp_l",
+   "name": "Orbicularis oculi (palpebral L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Palpebral part of orbicularis oculi.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "orbicularis_oculi_palp_l"
+   }
+  },
+  "sup_tarsus_r": {
+   "masterId": "sup_tarsus_r",
+   "name": "Superior tarsal plate (R)",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": "Superior tarsus.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_tarsus_r"
+   }
+  },
+  "sup_tarsus_l": {
+   "masterId": "sup_tarsus_l",
+   "name": "Superior tarsal plate (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": "Superior tarsus.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_tarsus_l"
+   }
+  },
+  "inf_tarsus_r": {
+   "masterId": "inf_tarsus_r",
+   "name": "Inferior tarsal plate (R)",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": "Inferior tarsus.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_tarsus_r"
+   }
+  },
+  "inf_tarsus_l": {
+   "masterId": "inf_tarsus_l",
+   "name": "Inferior tarsal plate (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": "Inferior tarsus.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_tarsus_l"
+   }
+  },
+  "nasolacrimal_duct_r": {
+   "masterId": "nasolacrimal_duct_r",
+   "name": "Nasolacrimal duct (R)",
+   "category": "gland",
+   "side": "r",
+   "zAnatomyObject": "Nasolacrimal duct.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "nasolacrimal_duct_r"
+   }
+  },
+  "nasolacrimal_duct_l": {
+   "masterId": "nasolacrimal_duct_l",
+   "name": "Nasolacrimal duct (L)",
+   "category": "gland",
+   "side": "l",
+   "zAnatomyObject": "Nasolacrimal duct.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "nasolacrimal_duct_l"
+   }
+  },
+  "tongue": {
+   "masterId": "tongue",
+   "name": "Tongue (body & intrinsic m.)",
+   "category": "muscle",
+   "side": "mid",
+   "zAnatomyObject": "Tongue",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "tongue",
+    "neck_bp": "tongue"
+   }
+  },
+  "genioglossus": {
+   "masterId": "genioglossus",
+   "name": "Genioglossus (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Genioglossus muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "genioglossus",
+    "neck_bp": "genioglossus"
+   }
+  },
+  "genioglossus_l": {
+   "masterId": "genioglossus_l",
+   "name": "Genioglossus (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Genioglossus muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "genioglossus_l",
+    "neck_bp": "genioglossus_l"
+   }
+  },
+  "hyoglossus": {
+   "masterId": "hyoglossus",
+   "name": "Hyoglossus (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Hyoglossus muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "hyoglossus",
+    "neck_bp": "hyoglossus"
+   }
+  },
+  "hyoglossus_l": {
+   "masterId": "hyoglossus_l",
+   "name": "Hyoglossus (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Hyoglossus muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "hyoglossus_l",
+    "neck_bp": "hyoglossus_l"
+   }
+  },
+  "geniohyoid": {
+   "masterId": "geniohyoid",
+   "name": "Geniohyoid (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Geniohyoid muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "geniohyoid",
+    "neck_bp": "geniohyoid"
+   }
+  },
+  "geniohyoid_l": {
+   "masterId": "geniohyoid_l",
+   "name": "Geniohyoid (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Geniohyoid muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "geniohyoid_l",
+    "neck_bp": "geniohyoid_l"
+   }
+  },
+  "stylohyoid": {
+   "masterId": "stylohyoid",
+   "name": "Stylohyoid (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Stylohyoid muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "stylohyoid",
+    "neck_bp": "stylohyoid"
+   }
+  },
+  "stylohyoid_l": {
+   "masterId": "stylohyoid_l",
+   "name": "Stylohyoid (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Stylohyoid muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "stylohyoid_l",
+    "neck_bp": "stylohyoid_l"
+   }
+  },
+  "digastric_tendon": {
+   "masterId": "digastric_tendon",
+   "name": "Digastric intermediate tendon (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Intermediate tendon of digastric muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "digastric_tendon",
+    "neck_bp": "digastric_tendon"
+   }
+  },
+  "digastric_tendon_l": {
+   "masterId": "digastric_tendon_l",
+   "name": "Digastric intermediate tendon (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Intermediate tendon of digastric muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "digastric_tendon_l",
+    "neck_bp": "digastric_tendon_l"
+   }
+  },
+  "submand_duct": {
+   "masterId": "submand_duct",
+   "name": "Submandibular duct (Wharton R)",
+   "category": "gland",
+   "side": "r",
+   "zAnatomyObject": "Submandibular duct.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "submand_duct",
+    "neck_bp": "submand_duct"
+   }
+  },
+  "submand_duct_l": {
+   "masterId": "submand_duct_l",
+   "name": "Submandibular duct (Wharton L)",
+   "category": "gland",
+   "side": "l",
+   "zAnatomyObject": "Submandibular duct.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "submand_duct_l",
+    "neck_bp": "submand_duct_l"
+   }
+  },
+  "accessory_parotid": {
+   "masterId": "accessory_parotid",
+   "name": "Accessory parotid gland (R)",
+   "category": "gland",
+   "side": "r",
+   "zAnatomyObject": "(Accessory parotid gland).r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "accessory_parotid"
+   }
+  },
+  "accessory_parotid_l": {
+   "masterId": "accessory_parotid_l",
+   "name": "Accessory parotid gland (L)",
+   "category": "gland",
+   "side": "l",
+   "zAnatomyObject": "(Accessory parotid gland).l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "accessory_parotid_l"
+   }
+  },
+  "gingiva": {
+   "masterId": "gingiva",
+   "name": "Gingiva",
+   "category": "viscus",
+   "side": "mid",
+   "zAnatomyObject": "Gingiva",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "gingiva"
+   }
+  },
+  "soft_palate": {
+   "masterId": "soft_palate",
+   "name": "Soft palate",
+   "category": "muscle",
+   "side": "mid",
+   "zAnatomyObject": "Soft palate",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "soft_palate"
+   }
+  },
+  "uvula": {
+   "masterId": "uvula",
+   "name": "Uvula of palate",
+   "category": "muscle",
+   "side": "mid",
+   "zAnatomyObject": "Uvula of palate",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "uvula"
+   }
+  },
+  "palatine_tonsil": {
+   "masterId": "palatine_tonsil",
+   "name": "Palatine tonsil (R)",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Palatine tonsil.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "palatine_tonsil"
+   }
+  },
+  "palatine_tonsil_l": {
+   "masterId": "palatine_tonsil_l",
+   "name": "Palatine tonsil (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Palatine tonsil.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "palatine_tonsil_l"
+   }
+  },
+  "nasopharynx": {
+   "masterId": "nasopharynx",
+   "name": "Nasopharynx (airway)",
+   "category": "airway",
+   "side": "mid",
+   "zAnatomyObject": "Nasopharynx",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "nasopharynx"
+   }
+  },
+  "oropharynx": {
+   "masterId": "oropharynx",
+   "name": "Oropharynx (airway)",
+   "category": "airway",
+   "side": "mid",
+   "zAnatomyObject": "Oropharynx",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "oropharynx",
+    "neck_bp": "oropharynx"
+   }
+  },
+  "laryngopharynx": {
+   "masterId": "laryngopharynx",
+   "name": "Laryngopharynx (airway)",
+   "category": "airway",
+   "side": "mid",
+   "zAnatomyObject": "Laryngopharynx",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "laryngopharynx",
+    "neck_bp": "laryngopharynx"
+   }
+  },
+  "epiglottis": {
+   "masterId": "epiglottis",
+   "name": "Epiglottis",
+   "category": "cartilage",
+   "side": "mid",
+   "zAnatomyObject": "Epiglottis",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "epiglottis",
+    "neck_bp": "epiglottis"
+   }
+  },
+  "sup_pharyngeal_constrictor": {
+   "masterId": "sup_pharyngeal_constrictor",
+   "name": "Superior pharyngeal constrictor (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Superior pharyngeal constrictor.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_pharyngeal_constrictor",
+    "neck_bp": "sup_pharyngeal_constrictor"
+   }
+  },
+  "sup_pharyngeal_constrictor_l": {
+   "masterId": "sup_pharyngeal_constrictor_l",
+   "name": "Superior pharyngeal constrictor (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Superior pharyngeal constrictor.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_pharyngeal_constrictor_l",
+    "neck_bp": "sup_pharyngeal_constrictor_l"
+   }
+  },
+  "mid_pharyngeal_constrictor": {
+   "masterId": "mid_pharyngeal_constrictor",
+   "name": "Middle pharyngeal constrictor (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Middle pharyngeal constrictor.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "mid_pharyngeal_constrictor",
+    "neck_bp": "mid_pharyngeal_constrictor"
+   }
+  },
+  "mid_pharyngeal_constrictor_l": {
+   "masterId": "mid_pharyngeal_constrictor_l",
+   "name": "Middle pharyngeal constrictor (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Middle pharyngeal constrictor.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "mid_pharyngeal_constrictor_l",
+    "neck_bp": "mid_pharyngeal_constrictor_l"
+   }
+  },
+  "inf_pharyngeal_constrictor": {
+   "masterId": "inf_pharyngeal_constrictor",
+   "name": "Inferior pharyngeal constrictor (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Inferior pharyngeal constrictor.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_pharyngeal_constrictor",
+    "neck_bp": "inf_pharyngeal_constrictor"
+   }
+  },
+  "inf_pharyngeal_constrictor_l": {
+   "masterId": "inf_pharyngeal_constrictor_l",
+   "name": "Inferior pharyngeal constrictor (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Inferior pharyngeal constrictor.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_pharyngeal_constrictor_l",
+    "neck_bp": "inf_pharyngeal_constrictor_l"
+   }
+  },
+  "palatopharyngeus": {
+   "masterId": "palatopharyngeus",
+   "name": "Palatopharyngeus (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Palatopharyngeus muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "palatopharyngeus",
+    "neck_bp": "palatopharyngeus"
+   }
+  },
+  "palatopharyngeus_l": {
+   "masterId": "palatopharyngeus_l",
+   "name": "Palatopharyngeus (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Palatopharyngeus muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "palatopharyngeus_l",
+    "neck_bp": "palatopharyngeus_l"
+   }
+  },
+  "stylopharyngeus": {
+   "masterId": "stylopharyngeus",
+   "name": "Stylopharyngeus (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Stylopharyngeus muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "stylopharyngeus",
+    "neck_bp": "stylopharyngeus"
+   }
+  },
+  "stylopharyngeus_l": {
+   "masterId": "stylopharyngeus_l",
+   "name": "Stylopharyngeus (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Stylopharyngeus muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "stylopharyngeus_l",
+    "neck_bp": "stylopharyngeus_l"
+   }
+  },
+  "auditory_tube": {
+   "masterId": "auditory_tube",
+   "name": "Pharyngotympanic tube cart. (R)",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": "Auditory tube.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "auditory_tube"
+   }
+  },
+  "auditory_tube_l": {
+   "masterId": "auditory_tube_l",
+   "name": "Pharyngotympanic tube cart. (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": "Auditory tube.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "auditory_tube_l"
+   }
+  },
+  "inf_nasal_concha": {
+   "masterId": "inf_nasal_concha",
+   "name": "Inferior nasal concha (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": "Inferior nasal concha bone.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_nasal_concha"
+   }
+  },
+  "inf_nasal_concha_l": {
+   "masterId": "inf_nasal_concha_l",
+   "name": "Inferior nasal concha (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": "Inferior nasal concha bone.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_nasal_concha_l"
+   }
+  },
+  "nasal_mucosa": {
+   "masterId": "nasal_mucosa",
+   "name": "Nasal cavity mucosa (airway)",
+   "category": "airway",
+   "side": "mid",
+   "zAnatomyObject": "Mucosa of nasal cavity",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "nasal_mucosa"
+   }
+  },
+  "frontal_sinus": {
+   "masterId": "frontal_sinus",
+   "name": "Frontal paranasal sinus",
+   "category": "airway",
+   "side": "mid",
+   "zAnatomyObject": "Sinus of frontal bone",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "frontal_sinus"
+   }
+  },
+  "sphenoid_sinus": {
+   "masterId": "sphenoid_sinus",
+   "name": "Sphenoid paranasal sinus",
+   "category": "airway",
+   "side": "mid",
+   "zAnatomyObject": "Sinus of sphenoid bone",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sphenoid_sinus"
+   }
+  },
+  "corrugator_supercilii": {
+   "masterId": "corrugator_supercilii",
+   "name": "Corrugator supercilii (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Corrugator supercilii.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "corrugator_supercilii"
+   }
+  },
+  "corrugator_supercilii_l": {
+   "masterId": "corrugator_supercilii_l",
+   "name": "Corrugator supercilii (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Corrugator supercilii.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "corrugator_supercilii_l"
+   }
+  },
+  "procerus": {
+   "masterId": "procerus",
+   "name": "Procerus (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Procerus muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "procerus"
+   }
+  },
+  "procerus_l": {
+   "masterId": "procerus_l",
+   "name": "Procerus (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Procerus muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "procerus_l"
+   }
+  },
+  "nasalis": {
+   "masterId": "nasalis",
+   "name": "Nasalis (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Nasalis muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "nasalis"
+   }
+  },
+  "nasalis_l": {
+   "masterId": "nasalis_l",
+   "name": "Nasalis (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Nasalis muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "nasalis_l"
+   }
+  },
+  "depressor_septi_nasi": {
+   "masterId": "depressor_septi_nasi",
+   "name": "Depressor septi nasi (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Depressor septi nasi.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "depressor_septi_nasi"
+   }
+  },
+  "depressor_septi_nasi_l": {
+   "masterId": "depressor_septi_nasi_l",
+   "name": "Depressor septi nasi (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Depressor septi nasi.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "depressor_septi_nasi_l"
+   }
+  },
+  "levator_anguli_oris": {
+   "masterId": "levator_anguli_oris",
+   "name": "Levator anguli oris (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Levator anguli oris.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "levator_anguli_oris"
+   }
+  },
+  "levator_anguli_oris_l": {
+   "masterId": "levator_anguli_oris_l",
+   "name": "Levator anguli oris (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Levator anguli oris.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "levator_anguli_oris_l"
+   }
+  },
+  "risorius": {
+   "masterId": "risorius",
+   "name": "Risorius (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Risorius muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "risorius"
+   }
+  },
+  "risorius_l": {
+   "masterId": "risorius_l",
+   "name": "Risorius (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Risorius muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "risorius_l"
+   }
+  },
+  "depressor_anguli_oris": {
+   "masterId": "depressor_anguli_oris",
+   "name": "Depressor anguli oris (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Depressor anguli oris.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "depressor_anguli_oris"
+   }
+  },
+  "depressor_anguli_oris_l": {
+   "masterId": "depressor_anguli_oris_l",
+   "name": "Depressor anguli oris (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Depressor anguli oris.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "depressor_anguli_oris_l"
+   }
+  },
+  "depressor_labii_inf": {
+   "masterId": "depressor_labii_inf",
+   "name": "Depressor labii inferioris (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Depressor labii inferioris.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "depressor_labii_inf"
+   }
+  },
+  "depressor_labii_inf_l": {
+   "masterId": "depressor_labii_inf_l",
+   "name": "Depressor labii inferioris (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Depressor labii inferioris.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "depressor_labii_inf_l"
+   }
+  },
+  "mentalis": {
+   "masterId": "mentalis",
+   "name": "Mentalis (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Mentalis muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "mentalis"
+   }
+  },
+  "mentalis_l": {
+   "masterId": "mentalis_l",
+   "name": "Mentalis (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Mentalis muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "mentalis_l"
+   }
+  },
+  "rectus_cap_ant": {
+   "masterId": "rectus_cap_ant",
+   "name": "Rectus capitis anterior (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Rectus anterior capitis muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "rectus_cap_ant"
+   }
+  },
+  "rectus_cap_ant_l": {
+   "masterId": "rectus_cap_ant_l",
+   "name": "Rectus capitis anterior (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Rectus anterior capitis muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "rectus_cap_ant_l"
+   }
+  },
+  "rectus_cap_lat": {
+   "masterId": "rectus_cap_lat",
+   "name": "Rectus capitis lateralis (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Rectus lateralis capitis muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "rectus_cap_lat"
+   }
+  },
+  "rectus_cap_lat_l": {
+   "masterId": "rectus_cap_lat_l",
+   "name": "Rectus capitis lateralis (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Rectus lateralis capitis muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "rectus_cap_lat_l"
+   }
+  },
+  "spinalis_cap": {
+   "masterId": "spinalis_cap",
+   "name": "Spinalis capitis (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Spinalis capitis muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "spinalis_cap",
+    "neck_bp": "spinalis_cap"
+   }
+  },
+  "spinalis_cap_l": {
+   "masterId": "spinalis_cap_l",
+   "name": "Spinalis capitis (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Spinalis capitis muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "spinalis_cap_l",
+    "neck_bp": "spinalis_cap_l"
+   }
+  },
+  "splenius_colli": {
+   "masterId": "splenius_colli",
+   "name": "Splenius colli (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Splenius colli muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "splenius_colli",
+    "neck_bp": "splenius_colli"
+   }
+  },
+  "splenius_colli_l": {
+   "masterId": "splenius_colli_l",
+   "name": "Splenius colli (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Splenius colli muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "splenius_colli_l",
+    "neck_bp": "splenius_colli_l"
+   }
+  },
+  "longissimus_colli": {
+   "masterId": "longissimus_colli",
+   "name": "Longissimus colli (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Longissimus colli muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "longissimus_colli",
+    "neck_bp": "longissimus_colli"
+   }
+  },
+  "longissimus_colli_l": {
+   "masterId": "longissimus_colli_l",
+   "name": "Longissimus colli (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Longissimus colli muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "longissimus_colli_l",
+    "neck_bp": "longissimus_colli_l"
+   }
+  },
+  "multifidus_colli": {
+   "masterId": "multifidus_colli",
+   "name": "Multifidus colli (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Multifidus colli muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "multifidus_colli",
+    "neck_bp": "multifidus_colli"
+   }
+  },
+  "multifidus_colli_l": {
+   "masterId": "multifidus_colli_l",
+   "name": "Multifidus colli (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Multifidus colli muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "multifidus_colli_l",
+    "neck_bp": "multifidus_colli_l"
+   }
+  },
+  "interspinales_colli": {
+   "masterId": "interspinales_colli",
+   "name": "Interspinales colli (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Interspinales colli muscles.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "interspinales_colli",
+    "neck_bp": "interspinales_colli"
+   }
+  },
+  "interspinales_colli_l": {
+   "masterId": "interspinales_colli_l",
+   "name": "Interspinales colli (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Interspinales colli muscles.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "interspinales_colli_l",
+    "neck_bp": "interspinales_colli_l"
+   }
+  },
+  "lat_tmj_lig": {
+   "masterId": "lat_tmj_lig",
+   "name": "Lateral TMJ ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Lateral temporomandibular ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lat_tmj_lig"
+   }
+  },
+  "lat_tmj_lig_l": {
+   "masterId": "lat_tmj_lig_l",
+   "name": "Lateral TMJ ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Lateral temporomandibular ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lat_tmj_lig_l"
+   }
+  },
+  "sphenomandibular_lig": {
+   "masterId": "sphenomandibular_lig",
+   "name": "Sphenomandibular ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Sphenomandibular ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sphenomandibular_lig"
+   }
+  },
+  "sphenomandibular_lig_l": {
+   "masterId": "sphenomandibular_lig_l",
+   "name": "Sphenomandibular ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Sphenomandibular ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sphenomandibular_lig_l"
+   }
+  },
+  "stylomandibular_lig": {
+   "masterId": "stylomandibular_lig",
+   "name": "Stylomandibular ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Stylomandibular ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "stylomandibular_lig"
+   }
+  },
+  "stylomandibular_lig_l": {
+   "masterId": "stylomandibular_lig_l",
+   "name": "Stylomandibular ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Stylomandibular ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "stylomandibular_lig_l"
+   }
+  },
+  "stylohyoid_lig": {
+   "masterId": "stylohyoid_lig",
+   "name": "Stylohyoid ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Stylohyoid ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "stylohyoid_lig",
+    "neck_bp": "stylohyoid_lig"
+   }
+  },
+  "stylohyoid_lig_l": {
+   "masterId": "stylohyoid_lig_l",
+   "name": "Stylohyoid ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Stylohyoid ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "stylohyoid_lig_l",
+    "neck_bp": "stylohyoid_lig_l"
+   }
+  },
+  "pterygospinous_lig": {
+   "masterId": "pterygospinous_lig",
+   "name": "Pterygospinous ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Pterygospinous ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "pterygospinous_lig"
+   }
+  },
+  "pterygospinous_lig_l": {
+   "masterId": "pterygospinous_lig_l",
+   "name": "Pterygospinous ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Pterygospinous ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "pterygospinous_lig_l"
+   }
+  },
+  "nuchal_lig": {
+   "masterId": "nuchal_lig",
+   "name": "Nuchal ligament",
+   "category": "ligament",
+   "side": "mid",
+   "zAnatomyObject": "Nuchal ligament",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "nuchal_lig",
+    "neck_bp": "nuchal_lig"
+   }
+  },
   "masseteric_fascia": {
    "masterId": "masseteric_fascia",
    "name": "Masseteric fascia (R)",
@@ -1321,6 +2757,18 @@
     "head_face": "falx_cerebri"
    }
   },
+  "cervical_spinal_dura": {
+   "masterId": "cervical_spinal_dura",
+   "name": "Cervical spinal dura mater",
+   "category": "meninges",
+   "side": "mid",
+   "zAnatomyObject": "Spinal dura",
+   "provenanceClass": "procedural_sheet",
+   "podMembers": {
+    "head_face": "cervical_spinal_dura",
+    "neck_bp": "cervical_spinal_dura"
+   }
+  },
   "brain_white_matter_r": {
    "masterId": "brain_white_matter_r",
    "name": "Cerebral white matter (R)",
@@ -1352,6 +2800,39 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "head_face": "corpus_callosum"
+   }
+  },
+  "pineal_gland": {
+   "masterId": "pineal_gland",
+   "name": "Pineal gland",
+   "category": "gland",
+   "side": "mid",
+   "zAnatomyObject": "Pineal gland",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "pineal_gland"
+   }
+  },
+  "choroid_plexus_r": {
+   "masterId": "choroid_plexus_r",
+   "name": "Choroid plexus (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": "Choroid plexus.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "choroid_plexus_r"
+   }
+  },
+  "choroid_plexus_l": {
+   "masterId": "choroid_plexus_l",
+   "name": "Choroid plexus (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": "Choroid plexus.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "choroid_plexus_l"
    }
   },
   "external_carotid_a": {
@@ -1534,6 +3015,28 @@
     "head_face": "sup_temp_a_l"
    }
   },
+  "sup_temp_frontal_a": {
+   "masterId": "sup_temp_frontal_a",
+   "name": "Sup. temporal a. (frontal br. R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Frontal branch of superficial temporal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_temp_frontal_a"
+   }
+  },
+  "sup_temp_frontal_a_l": {
+   "masterId": "sup_temp_frontal_a_l",
+   "name": "Sup. temporal a. (frontal br. L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Frontal branch of superficial temporal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_temp_frontal_a_l"
+   }
+  },
   "occipital_a": {
    "masterId": "occipital_a",
    "name": "Occipital artery (R)",
@@ -1620,6 +3123,384 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "head_face": "supratrochlear_a_l"
+   }
+  },
+  "ophthalmic_a_r": {
+   "masterId": "ophthalmic_a_r",
+   "name": "Ophthalmic artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Ophthalmic artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ophthalmic_a_r"
+   }
+  },
+  "ophthalmic_a_l": {
+   "masterId": "ophthalmic_a_l",
+   "name": "Ophthalmic artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Ophthalmic artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ophthalmic_a_l"
+   }
+  },
+  "central_retinal_a_r": {
+   "masterId": "central_retinal_a_r",
+   "name": "Central retinal artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Central retinal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "central_retinal_a_r"
+   }
+  },
+  "central_retinal_a_l": {
+   "masterId": "central_retinal_a_l",
+   "name": "Central retinal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Central retinal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "central_retinal_a_l"
+   }
+  },
+  "lacrimal_a_r": {
+   "masterId": "lacrimal_a_r",
+   "name": "Lacrimal artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Lacrimal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lacrimal_a_r"
+   }
+  },
+  "lacrimal_a_l": {
+   "masterId": "lacrimal_a_l",
+   "name": "Lacrimal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Lacrimal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lacrimal_a_l"
+   }
+  },
+  "sup_labial_a": {
+   "masterId": "sup_labial_a",
+   "name": "Superior labial artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Superior labial artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_labial_a"
+   }
+  },
+  "sup_labial_a_l": {
+   "masterId": "sup_labial_a_l",
+   "name": "Superior labial artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Superior labial artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_labial_a_l"
+   }
+  },
+  "inf_labial_a": {
+   "masterId": "inf_labial_a",
+   "name": "Inferior labial artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Inferior labial artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_labial_a"
+   }
+  },
+  "inf_labial_a_l": {
+   "masterId": "inf_labial_a_l",
+   "name": "Inferior labial artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Inferior labial artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_labial_a_l"
+   }
+  },
+  "inf_alveolar_a": {
+   "masterId": "inf_alveolar_a",
+   "name": "Inferior alveolar artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Inferior alveolar artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_alveolar_a"
+   }
+  },
+  "inf_alveolar_a_l": {
+   "masterId": "inf_alveolar_a_l",
+   "name": "Inferior alveolar artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Inferior alveolar artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_alveolar_a_l"
+   }
+  },
+  "mental_a": {
+   "masterId": "mental_a",
+   "name": "Mental artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Mental branch of inferior alveolar artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "mental_a"
+   }
+  },
+  "mental_a_l": {
+   "masterId": "mental_a_l",
+   "name": "Mental artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Mental branch of inferior alveolar artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "mental_a_l"
+   }
+  },
+  "mylohyoid_a": {
+   "masterId": "mylohyoid_a",
+   "name": "Mylohyoid artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Mylohyoid branch of inferior alveolar artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "mylohyoid_a"
+   }
+  },
+  "mylohyoid_a_l": {
+   "masterId": "mylohyoid_a_l",
+   "name": "Mylohyoid artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Mylohyoid branch of inferior alveolar artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "mylohyoid_a_l"
+   }
+  },
+  "post_sup_alveolar_a": {
+   "masterId": "post_sup_alveolar_a",
+   "name": "Post. superior alveolar artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Posterior superior alveolar artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "post_sup_alveolar_a"
+   }
+  },
+  "post_sup_alveolar_a_l": {
+   "masterId": "post_sup_alveolar_a_l",
+   "name": "Post. superior alveolar artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Posterior superior alveolar artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "post_sup_alveolar_a_l"
+   }
+  },
+  "buccal_a": {
+   "masterId": "buccal_a",
+   "name": "Buccal artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Buccal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "buccal_a"
+   }
+  },
+  "buccal_a_l": {
+   "masterId": "buccal_a_l",
+   "name": "Buccal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Buccal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "buccal_a_l"
+   }
+  },
+  "deep_temp_ant_a": {
+   "masterId": "deep_temp_ant_a",
+   "name": "Anterior deep temporal artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Anterior deep temporal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "deep_temp_ant_a"
+   }
+  },
+  "deep_temp_ant_a_l": {
+   "masterId": "deep_temp_ant_a_l",
+   "name": "Anterior deep temporal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Anterior deep temporal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "deep_temp_ant_a_l"
+   }
+  },
+  "deep_temp_post_a": {
+   "masterId": "deep_temp_post_a",
+   "name": "Posterior deep temporal artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Posterior deep temporal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "deep_temp_post_a"
+   }
+  },
+  "deep_temp_post_a_l": {
+   "masterId": "deep_temp_post_a_l",
+   "name": "Posterior deep temporal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Posterior deep temporal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "deep_temp_post_a_l"
+   }
+  },
+  "desc_palatine_a": {
+   "masterId": "desc_palatine_a",
+   "name": "Descending palatine artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Descending palatine artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "desc_palatine_a"
+   }
+  },
+  "desc_palatine_a_l": {
+   "masterId": "desc_palatine_a_l",
+   "name": "Descending palatine artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Descending palatine artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "desc_palatine_a_l"
+   }
+  },
+  "greater_palatine_a": {
+   "masterId": "greater_palatine_a",
+   "name": "Greater palatine artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Greater palatine artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "greater_palatine_a"
+   }
+  },
+  "greater_palatine_a_l": {
+   "masterId": "greater_palatine_a_l",
+   "name": "Greater palatine artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Greater palatine artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "greater_palatine_a_l"
+   }
+  },
+  "asc_pharyngeal_a": {
+   "masterId": "asc_pharyngeal_a",
+   "name": "Ascending pharyngeal artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Ascending pharyngeal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "asc_pharyngeal_a",
+    "neck_bp": "asc_pharyngeal_a"
+   }
+  },
+  "asc_pharyngeal_a_l": {
+   "masterId": "asc_pharyngeal_a_l",
+   "name": "Ascending pharyngeal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Ascending pharyngeal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "asc_pharyngeal_a_l",
+    "neck_bp": "asc_pharyngeal_a_l"
+   }
+  },
+  "pterygoid_canal_a": {
+   "masterId": "pterygoid_canal_a",
+   "name": "Artery of pterygoid canal (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Artery of pterygoid canal.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "pterygoid_canal_a"
+   }
+  },
+  "pterygoid_canal_a_l": {
+   "masterId": "pterygoid_canal_a_l",
+   "name": "Artery of pterygoid canal (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Artery of pterygoid canal.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "pterygoid_canal_a_l"
+   }
+  },
+  "ant_spinal_a": {
+   "masterId": "ant_spinal_a",
+   "name": "Anterior spinal artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Anterior spinal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ant_spinal_a",
+    "neck_bp": "ant_spinal_a"
+   }
+  },
+  "ant_spinal_a_l": {
+   "masterId": "ant_spinal_a_l",
+   "name": "Anterior spinal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Anterior spinal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ant_spinal_a_l",
+    "neck_bp": "ant_spinal_a_l"
    }
   },
   "retromandibular_v": {
@@ -1776,6 +3657,140 @@
     "head_face": "submental_v_l"
    }
   },
+  "lingual_v": {
+   "masterId": "lingual_v",
+   "name": "Lingual vein (R)",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": "Lingual vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lingual_v",
+    "neck_bp": "lingual_v"
+   }
+  },
+  "lingual_v_l": {
+   "masterId": "lingual_v_l",
+   "name": "Lingual vein (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": "Lingual vein.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lingual_v_l",
+    "neck_bp": "lingual_v_l"
+   }
+  },
+  "sup_labial_v": {
+   "masterId": "sup_labial_v",
+   "name": "Superior labial vein (R)",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": "Superior labial vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_labial_v"
+   }
+  },
+  "sup_labial_v_l": {
+   "masterId": "sup_labial_v_l",
+   "name": "Superior labial vein (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": "Superior labial vein.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_labial_v_l"
+   }
+  },
+  "inf_labial_v": {
+   "masterId": "inf_labial_v",
+   "name": "Inferior labial veins (R)",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": "Inferior labial veins.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_labial_v"
+   }
+  },
+  "inf_labial_v_l": {
+   "masterId": "inf_labial_v_l",
+   "name": "Inferior labial veins (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": "Inferior labial veins.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_labial_v_l"
+   }
+  },
+  "maxillary_v": {
+   "masterId": "maxillary_v",
+   "name": "Maxillary veins / pterygoid plexus (R)",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": "Maxillary veins.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "maxillary_v"
+   }
+  },
+  "maxillary_v_l": {
+   "masterId": "maxillary_v_l",
+   "name": "Maxillary veins / pterygoid plexus (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": "Maxillary veins.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "maxillary_v_l"
+   }
+  },
+  "sup_ophthalmic_v_r": {
+   "masterId": "sup_ophthalmic_v_r",
+   "name": "Superior ophthalmic vein (R)",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": "Superior ophthalmic vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_ophthalmic_v_r"
+   }
+  },
+  "sup_ophthalmic_v_l": {
+   "masterId": "sup_ophthalmic_v_l",
+   "name": "Superior ophthalmic vein (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": "Superior ophthalmic vein.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sup_ophthalmic_v_l"
+   }
+  },
+  "inf_ophthalmic_v_r": {
+   "masterId": "inf_ophthalmic_v_r",
+   "name": "Inferior ophthalmic vein (R)",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": "Inferior ophthalmic vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_ophthalmic_v_r"
+   }
+  },
+  "inf_ophthalmic_v_l": {
+   "masterId": "inf_ophthalmic_v_l",
+   "name": "Inferior ophthalmic vein (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": "Inferior ophthalmic vein.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "inf_ophthalmic_v_l"
+   }
+  },
   "ejv": {
    "masterId": "ejv",
    "name": "External jugular vein (R)",
@@ -1846,6 +3861,28 @@
     "head_face": "sup_temp_v_l"
    }
   },
+  "post_auricular_v": {
+   "masterId": "post_auricular_v",
+   "name": "Posterior auricular vein (R)",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": "Posterior auricular vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "post_auricular_v"
+   }
+  },
+  "post_auricular_v_l": {
+   "masterId": "post_auricular_v_l",
+   "name": "Posterior auricular vein (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": "Posterior auricular vein.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "post_auricular_v_l"
+   }
+  },
   "occipital_v": {
    "masterId": "occipital_v",
    "name": "Occipital vein (R)",
@@ -1901,6 +3938,28 @@
     "head_face": "straight_sinus"
    }
   },
+  "occipital_sinus": {
+   "masterId": "occipital_sinus",
+   "name": "Occipital sinus",
+   "category": "vein",
+   "side": "mid",
+   "zAnatomyObject": "Occipital sinus",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "occipital_sinus"
+   }
+  },
+  "basilar_venous_plexus": {
+   "masterId": "basilar_venous_plexus",
+   "name": "Basilar venous plexus",
+   "category": "vein",
+   "side": "mid",
+   "zAnatomyObject": "Basilar venous plexus",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "basilar_venous_plexus"
+   }
+  },
   "cavernous_sinus_r": {
    "masterId": "cavernous_sinus_r",
    "name": "Cavernous sinus (R)",
@@ -1921,6 +3980,76 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "head_face": "cavernous_sinus_l"
+   }
+  },
+  "ln_submental": {
+   "masterId": "ln_submental",
+   "name": "Submental lymph nodes (R)",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Submental nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_submental",
+    "neck_bp": "ln_submental"
+   }
+  },
+  "ln_submental_l": {
+   "masterId": "ln_submental_l",
+   "name": "Submental lymph nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Submental nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_submental_l",
+    "neck_bp": "ln_submental_l"
+   }
+  },
+  "ln_jugulodigastric": {
+   "masterId": "ln_jugulodigastric",
+   "name": "Jugulodigastric lymph node (R)",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Jugulodigastric node.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_jugulodigastric",
+    "neck_bp": "ln_jugulodigastric"
+   }
+  },
+  "ln_jugulodigastric_l": {
+   "masterId": "ln_jugulodigastric_l",
+   "name": "Jugulodigastric lymph node (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Jugulodigastric node.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_jugulodigastric_l",
+    "neck_bp": "ln_jugulodigastric_l"
+   }
+  },
+  "ln_retropharyngeal": {
+   "masterId": "ln_retropharyngeal",
+   "name": "Retropharyngeal lymph nodes (R)",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Retropharyngeal nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_retropharyngeal"
+   }
+  },
+  "ln_retropharyngeal_l": {
+   "masterId": "ln_retropharyngeal_l",
+   "name": "Retropharyngeal lymph nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Retropharyngeal nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_retropharyngeal_l"
    }
   },
   "olfactory_n": {
@@ -2275,6 +4404,28 @@
     "head_face": "facial_n_l"
    }
   },
+  "chorda_tympani": {
+   "masterId": "chorda_tympani",
+   "name": "Chorda tympani (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": "Chorda tympani.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "chorda_tympani"
+   }
+  },
+  "chorda_tympani_l": {
+   "masterId": "chorda_tympani_l",
+   "name": "Chorda tympani (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": "Chorda tympani.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "chorda_tympani_l"
+   }
+  },
   "glossophar_n": {
    "masterId": "glossophar_n",
    "name": "Glossopharyngeal nerve (IX R)",
@@ -2521,10 +4672,131 @@
    "name": "Intracranial arteries (Circle of Willis)",
    "category": "artery",
    "side": "mid",
-   "zAnatomyObject": "GROUP:30",
+   "zAnatomyObject": "GROUP:68",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "head_face": "intracranial_arteries"
+   }
+  },
+  "mid_meningeal_a": {
+   "masterId": "mid_meningeal_a",
+   "name": "Middle meningeal artery (R)",
+   "category": "artery",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "mid_meningeal_a"
+   }
+  },
+  "mid_meningeal_a_l": {
+   "masterId": "mid_meningeal_a_l",
+   "name": "Middle meningeal artery (L)",
+   "category": "artery",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "mid_meningeal_a_l"
+   }
+  },
+  "ciliary_a_r": {
+   "masterId": "ciliary_a_r",
+   "name": "Posterior ciliary arteries (R)",
+   "category": "artery",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ciliary_a_r"
+   }
+  },
+  "ciliary_a_l": {
+   "masterId": "ciliary_a_l",
+   "name": "Posterior ciliary arteries (L)",
+   "category": "artery",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ciliary_a_l"
+   }
+  },
+  "ant_ethmoidal_a_r": {
+   "masterId": "ant_ethmoidal_a_r",
+   "name": "Anterior ethmoidal artery (R)",
+   "category": "artery",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ant_ethmoidal_a_r"
+   }
+  },
+  "ant_ethmoidal_a_l": {
+   "masterId": "ant_ethmoidal_a_l",
+   "name": "Anterior ethmoidal artery (L)",
+   "category": "artery",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ant_ethmoidal_a_l"
+   }
+  },
+  "post_ethmoidal_a_r": {
+   "masterId": "post_ethmoidal_a_r",
+   "name": "Posterior ethmoidal artery (R)",
+   "category": "artery",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "post_ethmoidal_a_r"
+   }
+  },
+  "post_ethmoidal_a_l": {
+   "masterId": "post_ethmoidal_a_l",
+   "name": "Posterior ethmoidal artery (L)",
+   "category": "artery",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "post_ethmoidal_a_l"
+   }
+  },
+  "sphenopalatine_a": {
+   "masterId": "sphenopalatine_a",
+   "name": "Sphenopalatine artery (R)",
+   "category": "artery",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sphenopalatine_a"
+   }
+  },
+  "sphenopalatine_a_l": {
+   "masterId": "sphenopalatine_a_l",
+   "name": "Sphenopalatine artery (L)",
+   "category": "artery",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "sphenopalatine_a_l"
+   }
+  },
+  "intercavernous_sinus": {
+   "masterId": "intercavernous_sinus",
+   "name": "Intercavernous sinuses",
+   "category": "vein",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "intercavernous_sinus"
    }
   },
   "optic_chiasm": {
@@ -2538,48 +4810,291 @@
     "head_face": "optic_chiasm"
    }
   },
-  "eyeball_r": {
-   "masterId": "eyeball_r",
-   "name": "Eyeball (R)",
-   "category": "eye",
+  "optic_tract_r": {
+   "masterId": "optic_tract_r",
+   "name": "Optic tract & geniculate bodies (R)",
+   "category": "nerve",
    "side": "mid",
-   "zAnatomyObject": "GROUP:4",
-   "provenanceClass": "reconstructed_from_references",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "eyeball_r"
+    "head_face": "optic_tract_r"
    }
   },
-  "eyeball_l": {
-   "masterId": "eyeball_l",
-   "name": "Eyeball (L)",
-   "category": "eye",
+  "optic_tract_l": {
+   "masterId": "optic_tract_l",
+   "name": "Optic tract & geniculate bodies (L)",
+   "category": "nerve",
    "side": "mid",
-   "zAnatomyObject": "GROUP:4",
-   "provenanceClass": "reconstructed_from_references",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "eyeball_l"
+    "head_face": "optic_tract_l"
    }
   },
-  "orbital_muscles_r": {
-   "masterId": "orbital_muscles_r",
-   "name": "Extraocular muscles (R)",
-   "category": "muscle",
+  "lacrimal_sac_r": {
+   "masterId": "lacrimal_sac_r",
+   "name": "Lacrimal sac & canaliculi (R)",
+   "category": "gland",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lacrimal_sac_r"
+   }
+  },
+  "lacrimal_sac_l": {
+   "masterId": "lacrimal_sac_l",
+   "name": "Lacrimal sac & canaliculi (L)",
+   "category": "gland",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lacrimal_sac_l"
+   }
+  },
+  "upper_teeth": {
+   "masterId": "upper_teeth",
+   "name": "Maxillary dentition (R)",
+   "category": "bone",
    "side": "mid",
    "zAnatomyObject": "GROUP:7",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "orbital_muscles_r"
+    "head_face": "upper_teeth"
    }
   },
-  "orbital_muscles_l": {
-   "masterId": "orbital_muscles_l",
-   "name": "Extraocular muscles (L)",
-   "category": "muscle",
+  "upper_teeth_l": {
+   "masterId": "upper_teeth_l",
+   "name": "Maxillary dentition (L)",
+   "category": "bone",
    "side": "mid",
    "zAnatomyObject": "GROUP:7",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "orbital_muscles_l"
+    "head_face": "upper_teeth_l"
+   }
+  },
+  "lower_teeth": {
+   "masterId": "lower_teeth",
+   "name": "Mandibular dentition (R)",
+   "category": "bone",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:7",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lower_teeth"
+   }
+  },
+  "lower_teeth_l": {
+   "masterId": "lower_teeth_l",
+   "name": "Mandibular dentition (L)",
+   "category": "bone",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:7",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "lower_teeth_l"
+   }
+  },
+  "nasal_septal_cart": {
+   "masterId": "nasal_septal_cart",
+   "name": "Nasal cartilages & septum",
+   "category": "cartilage",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:5",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "nasal_septal_cart"
+   }
+  },
+  "ethmoid_air_cells": {
+   "masterId": "ethmoid_air_cells",
+   "name": "Ethmoid air cells (R)",
+   "category": "airway",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ethmoid_air_cells"
+   }
+  },
+  "ethmoid_air_cells_l": {
+   "masterId": "ethmoid_air_cells_l",
+   "name": "Ethmoid air cells (L)",
+   "category": "airway",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ethmoid_air_cells_l"
+   }
+  },
+  "pituitary_gland": {
+   "masterId": "pituitary_gland",
+   "name": "Pituitary gland (hypophysis)",
+   "category": "gland",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "pituitary_gland"
+   }
+  },
+  "hypothalamus": {
+   "masterId": "hypothalamus",
+   "name": "Hypothalamus & limbic nuclei",
+   "category": "brain",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:5",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "hypothalamus"
+   }
+  },
+  "septum_pellucidum": {
+   "masterId": "septum_pellucidum",
+   "name": "Septum pellucidum & commissures",
+   "category": "brain",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:6",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "septum_pellucidum"
+   }
+  },
+  "midbrain_nuclei": {
+   "masterId": "midbrain_nuclei",
+   "name": "Brainstem cranial nerve nuclei & colliculi",
+   "category": "brain",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:32",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "midbrain_nuclei"
+   }
+  },
+  "cervical_spinal_cord": {
+   "masterId": "cervical_spinal_cord",
+   "name": "Cervical spinal cord",
+   "category": "brain",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:20",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "cervical_spinal_cord",
+    "neck_bp": "cervical_spinal_cord"
+   }
+  },
+  "trigeminal_roots": {
+   "masterId": "trigeminal_roots",
+   "name": "Trigeminal roots & meningeal br. (R)",
+   "category": "nerve",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "trigeminal_roots"
+   }
+  },
+  "trigeminal_roots_l": {
+   "masterId": "trigeminal_roots_l",
+   "name": "Trigeminal roots & meningeal br. (L)",
+   "category": "nerve",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "trigeminal_roots_l"
+   }
+  },
+  "ln_parotid": {
+   "masterId": "ln_parotid",
+   "name": "Parotid & pre-auricular lymph nodes (R)",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_parotid"
+   }
+  },
+  "ln_parotid_l": {
+   "masterId": "ln_parotid_l",
+   "name": "Parotid & pre-auricular lymph nodes (L)",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_parotid_l"
+   }
+  },
+  "ln_submand": {
+   "masterId": "ln_submand",
+   "name": "Submandibular lymph nodes (R)",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_submand"
+   }
+  },
+  "ln_submand_l": {
+   "masterId": "ln_submand_l",
+   "name": "Submandibular lymph nodes (L)",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_submand_l"
+   }
+  },
+  "ln_facial": {
+   "masterId": "ln_facial",
+   "name": "Facial / buccinator lymph nodes (R)",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_facial"
+   }
+  },
+  "ln_facial_l": {
+   "masterId": "ln_facial_l",
+   "name": "Facial / buccinator lymph nodes (L)",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_facial_l"
+   }
+  },
+  "ln_mastoid_occip": {
+   "masterId": "ln_mastoid_occip",
+   "name": "Mastoid & occipital lymph nodes (R)",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_mastoid_occip"
+   }
+  },
+  "ln_mastoid_occip_l": {
+   "masterId": "ln_mastoid_occip_l",
+   "name": "Mastoid & occipital lymph nodes (L)",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "head_face": "ln_mastoid_occip_l"
    }
   },
   "skin_head_face": {
@@ -2824,6 +5339,18 @@
     "head_face": "occipital_fascia"
    }
   },
+  "lingual_a": {
+   "masterId": "lingual_a",
+   "name": "Lingual artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "lingual_a",
+    "neck_bp": "lingual_a"
+   }
+  },
   "suboccipital_fascia_l": {
    "masterId": "suboccipital_fascia_l",
    "name": "Suboccipital intermuscular fascia (L)",
@@ -2978,6 +5505,18 @@
     "head_face": "occipital_fascia_l"
    }
   },
+  "lingual_a_l": {
+   "masterId": "lingual_a_l",
+   "name": "Lingual artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "head_face": "lingual_a_l",
+    "neck_bp": "lingual_a_l"
+   }
+  },
   "c4": {
    "masterId": "c4",
    "name": "C4 vertebra",
@@ -3112,6 +5651,29 @@
     "neck_bp": "disc_t12"
    }
   },
+  "disc_t23": {
+   "masterId": "disc_t23",
+   "name": "T2\u2013T3 disc",
+   "category": "cartilage",
+   "side": "mid",
+   "zAnatomyObject": "Intervertebral disc T2-T3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "disc_t23"
+   }
+  },
+  "disc_t34": {
+   "masterId": "disc_t34",
+   "name": "T3\u2013T4 disc",
+   "category": "cartilage",
+   "side": "mid",
+   "zAnatomyObject": "Intervertebral disc T3-T4",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "disc_t34",
+    "thorax_abd": "disc_t34"
+   }
+  },
   "thyroid_cart": {
    "masterId": "thyroid_cart",
    "name": "Thyroid cartilage",
@@ -3132,6 +5694,17 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "cricoid_cart"
+   }
+  },
+  "cricothyroid_lig": {
+   "masterId": "cricothyroid_lig",
+   "name": "Median cricothyroid lig.",
+   "category": "ligament",
+   "side": "mid",
+   "zAnatomyObject": "Median cricothyroid ligament",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cricothyroid_lig"
    }
   },
   "sternum_manubrium": {
@@ -3543,6 +6116,39 @@
     "neck_bp": "lung_inf_l"
    }
   },
+  "ln_paratrach_cerv": {
+   "masterId": "ln_paratrach_cerv",
+   "name": "Paratracheal cervical lymph nodes",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "Paratracheal cervical nodes",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_paratrach_cerv"
+   }
+  },
+  "ln_sup_ant_cerv": {
+   "masterId": "ln_sup_ant_cerv",
+   "name": "Sup. ant. cervical lymph nodes",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "Superficial anterior cervical nodes",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_sup_ant_cerv"
+   }
+  },
+  "ln_brachioceph": {
+   "masterId": "ln_brachioceph",
+   "name": "Brachiocephalic lymph nodes",
+   "category": "node",
+   "side": "mid",
+   "zAnatomyObject": "Brachiocephalic nodes",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_brachioceph"
+   }
+  },
   "ln_jug_sup": {
    "masterId": "ln_jug_sup",
    "name": "Deep cervical lymph node",
@@ -3697,6 +6303,72 @@
     "neck_bp": "ln_ax_cent_l"
    }
   },
+  "ln_thyroid": {
+   "masterId": "ln_thyroid",
+   "name": "Thyroid lymph nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Thyroid nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_thyroid"
+   }
+  },
+  "ln_thyroid_l": {
+   "masterId": "ln_thyroid_l",
+   "name": "Thyroid lymph nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Thyroid nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_thyroid_l"
+   }
+  },
+  "neck_bp__ln_submand": {
+   "masterId": "neck_bp__ln_submand",
+   "name": "Submandibular lymph nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Submandibular nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_submand"
+   }
+  },
+  "neck_bp__ln_submand_l": {
+   "masterId": "neck_bp__ln_submand_l",
+   "name": "Submandibular lymph nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Submandibular nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_submand_l"
+   }
+  },
+  "ln_infraclav": {
+   "masterId": "ln_infraclav",
+   "name": "Infraclavicular lymph nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Infraclavicular nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_infraclav"
+   }
+  },
+  "ln_infraclav_l": {
+   "masterId": "ln_infraclav_l",
+   "name": "Infraclavicular lymph nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Infraclavicular nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_infraclav_l"
+   }
+  },
   "gh_capsule": {
    "masterId": "gh_capsule",
    "name": "Glenohumeral capsule",
@@ -3717,6 +6389,28 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "gh_capsule_l"
+   }
+  },
+  "glenoid_labrum": {
+   "masterId": "glenoid_labrum",
+   "name": "Glenoid labrum",
+   "category": "labrum",
+   "side": "r",
+   "zAnatomyObject": "Glenoid labrum.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "glenoid_labrum"
+   }
+  },
+  "glenoid_labrum_l": {
+   "masterId": "glenoid_labrum_l",
+   "name": "Glenoid labrum (L)",
+   "category": "labrum",
+   "side": "l",
+   "zAnatomyObject": "Glenoid labrum.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "glenoid_labrum_l"
    }
   },
   "sghl": {
@@ -3785,6 +6479,50 @@
     "neck_bp": "ighl_l"
    }
   },
+  "coracohumeral_lig": {
+   "masterId": "coracohumeral_lig",
+   "name": "Coracohumeral ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Coracohumeral ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "coracohumeral_lig"
+   }
+  },
+  "coracohumeral_lig_l": {
+   "masterId": "coracohumeral_lig_l",
+   "name": "Coracohumeral ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Coracohumeral ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "coracohumeral_lig_l"
+   }
+  },
+  "transverse_humeral_lig": {
+   "masterId": "transverse_humeral_lig",
+   "name": "Transverse humeral ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Transverse humeral ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "transverse_humeral_lig"
+   }
+  },
+  "transverse_humeral_lig_l": {
+   "masterId": "transverse_humeral_lig_l",
+   "name": "Transverse humeral ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Transverse humeral ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "transverse_humeral_lig_l"
+   }
+  },
   "ac_capsule": {
    "masterId": "ac_capsule",
    "name": "AC joint capsule",
@@ -3829,6 +6567,94 @@
     "neck_bp": "ac_lig_l"
    }
   },
+  "ac_disc": {
+   "masterId": "ac_disc",
+   "name": "AC joint articular disc",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": "Articular disc of acromioclavicular joint.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ac_disc"
+   }
+  },
+  "ac_disc_l": {
+   "masterId": "ac_disc_l",
+   "name": "AC joint articular disc (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": "Articular disc of acromioclavicular joint.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ac_disc_l"
+   }
+  },
+  "conoid_lig": {
+   "masterId": "conoid_lig",
+   "name": "Conoid ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Conoid ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "conoid_lig"
+   }
+  },
+  "conoid_lig_l": {
+   "masterId": "conoid_lig_l",
+   "name": "Conoid ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Conoid ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "conoid_lig_l"
+   }
+  },
+  "trapezoid_lig": {
+   "masterId": "trapezoid_lig",
+   "name": "Trapezoid ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Trapezoid ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "trapezoid_lig"
+   }
+  },
+  "trapezoid_lig_l": {
+   "masterId": "trapezoid_lig_l",
+   "name": "Trapezoid ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Trapezoid ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "trapezoid_lig_l"
+   }
+  },
+  "coracoacromial_lig": {
+   "masterId": "coracoacromial_lig",
+   "name": "Coracoacromial ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Coraco-acromial ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "coracoacromial_lig"
+   }
+  },
+  "coracoacromial_lig_l": {
+   "masterId": "coracoacromial_lig_l",
+   "name": "Coracoacromial ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Coraco-acromial ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "coracoacromial_lig_l"
+   }
+  },
   "sc_capsule": {
    "masterId": "sc_capsule",
    "name": "SC joint capsule",
@@ -3849,6 +6675,94 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "sc_capsule_l"
+   }
+  },
+  "sc_ant_lig": {
+   "masterId": "sc_ant_lig",
+   "name": "Ant. sternoclavicular lig.",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Anterior sternoclavicular ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "sc_ant_lig"
+   }
+  },
+  "sc_ant_lig_l": {
+   "masterId": "sc_ant_lig_l",
+   "name": "Ant. sternoclavicular lig. (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Anterior sternoclavicular ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "sc_ant_lig_l"
+   }
+  },
+  "sc_post_lig": {
+   "masterId": "sc_post_lig",
+   "name": "Post. sternoclavicular lig.",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Posterior sternoclavicular ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "sc_post_lig"
+   }
+  },
+  "sc_post_lig_l": {
+   "masterId": "sc_post_lig_l",
+   "name": "Post. sternoclavicular lig. (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Posterior sternoclavicular ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "sc_post_lig_l"
+   }
+  },
+  "interclav_lig": {
+   "masterId": "interclav_lig",
+   "name": "Interclavicular ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Interclavicular ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "interclav_lig"
+   }
+  },
+  "interclav_lig_l": {
+   "masterId": "interclav_lig_l",
+   "name": "Interclavicular ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Interclavicular ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "interclav_lig_l"
+   }
+  },
+  "sc_disc": {
+   "masterId": "sc_disc",
+   "name": "SC joint articular disc",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": "Articular disc of sternoclavicular joint.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "sc_disc"
+   }
+  },
+  "sc_disc_l": {
+   "masterId": "sc_disc_l",
+   "name": "SC joint articular disc (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": "Articular disc of sternoclavicular joint.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "sc_disc_l"
    }
   },
   "cc_lig": {
@@ -3917,6 +6831,50 @@
     "neck_bp": "itsl_l"
    }
   },
+  "quadrangular_mem": {
+   "masterId": "quadrangular_mem",
+   "name": "Quadrangular membrane",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Quadrangular membrane.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "quadrangular_mem"
+   }
+  },
+  "quadrangular_mem_l": {
+   "masterId": "quadrangular_mem_l",
+   "name": "Quadrangular membrane (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Quadrangular membrane.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "quadrangular_mem_l"
+   }
+  },
+  "cricopharyn_lig": {
+   "masterId": "cricopharyn_lig",
+   "name": "Cricopharyngeal ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Cricopharyngeal ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cricopharyn_lig"
+   }
+  },
+  "cricopharyn_lig_l": {
+   "masterId": "cricopharyn_lig_l",
+   "name": "Cricopharyngeal ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Cricopharyngeal ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cricopharyn_lig_l"
+   }
+  },
   "subacromial_bursa": {
    "masterId": "subacromial_bursa",
    "name": "Subacromial bursa",
@@ -3959,6 +6917,94 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "subdeltoid_bursa_l"
+   }
+  },
+  "coracobrach_bursa": {
+   "masterId": "coracobrach_bursa",
+   "name": "Coracobrachial bursa",
+   "category": "bursa",
+   "side": "r",
+   "zAnatomyObject": "Coracobrachial bursa.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "coracobrach_bursa"
+   }
+  },
+  "coracobrach_bursa_l": {
+   "masterId": "coracobrach_bursa_l",
+   "name": "Coracobrachial bursa (L)",
+   "category": "bursa",
+   "side": "l",
+   "zAnatomyObject": "Coracobrachial bursa.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "coracobrach_bursa_l"
+   }
+  },
+  "subcut_acrom_bursa": {
+   "masterId": "subcut_acrom_bursa",
+   "name": "Subcutaneous acromial bursa",
+   "category": "bursa",
+   "side": "r",
+   "zAnatomyObject": "Subcutaneous acromial bursa.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "subcut_acrom_bursa"
+   }
+  },
+  "subcut_acrom_bursa_l": {
+   "masterId": "subcut_acrom_bursa_l",
+   "name": "Subcutaneous acromial bursa (L)",
+   "category": "bursa",
+   "side": "l",
+   "zAnatomyObject": "Subcutaneous acromial bursa.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "subcut_acrom_bursa_l"
+   }
+  },
+  "subtend_infra_bursa": {
+   "masterId": "subtend_infra_bursa",
+   "name": "Infraspinatus subtendinous bursa",
+   "category": "bursa",
+   "side": "r",
+   "zAnatomyObject": "Subtendinous bursa of infraspinatus muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "subtend_infra_bursa"
+   }
+  },
+  "subtend_infra_bursa_l": {
+   "masterId": "subtend_infra_bursa_l",
+   "name": "Infraspinatus subtendinous bursa (L)",
+   "category": "bursa",
+   "side": "l",
+   "zAnatomyObject": "Subtendinous bursa of infraspinatus muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "subtend_infra_bursa_l"
+   }
+  },
+  "subtend_trap_bursa": {
+   "masterId": "subtend_trap_bursa",
+   "name": "Trapezius subtendinous bursa",
+   "category": "bursa",
+   "side": "r",
+   "zAnatomyObject": "Subtendinous bursa of trapezius muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "subtend_trap_bursa"
+   }
+  },
+  "subtend_trap_bursa_l": {
+   "masterId": "subtend_trap_bursa_l",
+   "name": "Trapezius subtendinous bursa (L)",
+   "category": "bursa",
+   "side": "l",
+   "zAnatomyObject": "Subtendinous bursa of trapezius muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "subtend_trap_bursa_l"
    }
   },
   "pec_fascia": {
@@ -4095,6 +7141,28 @@
    "provenanceClass": "z_anatomy_extruded_sheet",
    "podMembers": {
     "neck_bp": "med_im_septum_arm_l"
+   }
+  },
+  "iliocostalis_colli": {
+   "masterId": "iliocostalis_colli",
+   "name": "Iliocostalis colli",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Iliocostalis colli muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "iliocostalis_colli"
+   }
+  },
+  "iliocostalis_colli_l": {
+   "masterId": "iliocostalis_colli_l",
+   "name": "Iliocostalis colli (L)",
+   "category": "muscle",
+   "side": "mid",
+   "zAnatomyObject": "Iliocostalis colli muscle",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "iliocostalis_colli_l"
    }
   },
   "scalenus_ant": {
@@ -4251,6 +7319,50 @@
     "neck_bp": "thyrohyoid_l"
    }
   },
+  "lat_cricoarytenoid_m": {
+   "masterId": "lat_cricoarytenoid_m",
+   "name": "Lateral cricoarytenoid m.",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Lateral crico-arytenoid muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "lat_cricoarytenoid_m"
+   }
+  },
+  "lat_cricoarytenoid_m_l": {
+   "masterId": "lat_cricoarytenoid_m_l",
+   "name": "Lateral cricoarytenoid m. (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Lateral crico-arytenoid muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "lat_cricoarytenoid_m_l"
+   }
+  },
+  "post_cricoarytenoid_m": {
+   "masterId": "post_cricoarytenoid_m",
+   "name": "Posterior cricoarytenoid m.",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Posterior crico-arytenoid muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "post_cricoarytenoid_m"
+   }
+  },
+  "post_cricoarytenoid_m_l": {
+   "masterId": "post_cricoarytenoid_m_l",
+   "name": "Posterior cricoarytenoid m. (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Posterior crico-arytenoid muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "post_cricoarytenoid_m_l"
+   }
+  },
   "longus_colli": {
    "masterId": "longus_colli",
    "name": "Longus colli",
@@ -4293,6 +7405,138 @@
    "provenanceClass": "z_anatomy_compartment_filled",
    "podMembers": {
     "neck_bp": "longus_cap_l"
+   }
+  },
+  "spinalis_colli": {
+   "masterId": "spinalis_colli",
+   "name": "Spinalis colli",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Spinalis colli muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "spinalis_colli"
+   }
+  },
+  "spinalis_colli_l": {
+   "masterId": "spinalis_colli_l",
+   "name": "Spinalis colli (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Spinalis colli muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "spinalis_colli_l"
+   }
+  },
+  "interspinales_thor": {
+   "masterId": "interspinales_thor",
+   "name": "Interspinales thoracis",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Interspinales thoracis muscles.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "interspinales_thor"
+   }
+  },
+  "interspinales_thor_l": {
+   "masterId": "interspinales_thor_l",
+   "name": "Interspinales thoracis (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Interspinales thoracis muscles.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "interspinales_thor_l"
+   }
+  },
+  "rotatores_cerv": {
+   "masterId": "rotatores_cerv",
+   "name": "Rotatores colli/thoracis",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Rotatores.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "rotatores_cerv"
+   }
+  },
+  "rotatores_cerv_l": {
+   "masterId": "rotatores_cerv_l",
+   "name": "Rotatores colli/thoracis (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Rotatores.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "rotatores_cerv_l"
+   }
+  },
+  "serratus_post_sup": {
+   "masterId": "serratus_post_sup",
+   "name": "Serratus post. superior",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Serratus posterior superior muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "serratus_post_sup"
+   }
+  },
+  "serratus_post_sup_l": {
+   "masterId": "serratus_post_sup_l",
+   "name": "Serratus post. superior (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Serratus posterior superior muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "serratus_post_sup_l"
+   }
+  },
+  "levatores_costarum_brev": {
+   "masterId": "levatores_costarum_brev",
+   "name": "Levatores costarum breves",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Levatores breves costarum.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "levatores_costarum_brev"
+   }
+  },
+  "levatores_costarum_brev_l": {
+   "masterId": "levatores_costarum_brev_l",
+   "name": "Levatores costarum breves (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Levatores breves costarum.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "levatores_costarum_brev_l"
+   }
+  },
+  "levatores_costarum_long": {
+   "masterId": "levatores_costarum_long",
+   "name": "Levatores costarum longi",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Levatores longi costarum.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "levatores_costarum_long"
+   }
+  },
+  "levatores_costarum_long_l": {
+   "masterId": "levatores_costarum_long_l",
+   "name": "Levatores costarum longi (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Levatores longi costarum.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "levatores_costarum_long_l"
    }
   },
   "levator_scap": {
@@ -5063,6 +8307,28 @@
     "neck_bp": "trans_cerv_sup_a_l"
    }
   },
+  "costocervical_t": {
+   "masterId": "costocervical_t",
+   "name": "Costocervical trunk",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Costocervical trunk.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "costocervical_t"
+   }
+  },
+  "costocervical_t_l": {
+   "masterId": "costocervical_t_l",
+   "name": "Costocervical trunk (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Costocervical trunk.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "costocervical_t_l"
+   }
+  },
   "deep_cervical_a": {
    "masterId": "deep_cervical_a",
    "name": "Deep cervical artery",
@@ -5083,6 +8349,72 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "deep_cervical_a_l"
+   }
+  },
+  "supreme_intercostal_a": {
+   "masterId": "supreme_intercostal_a",
+   "name": "Supreme intercostal artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Supreme intercostal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "supreme_intercostal_a"
+   }
+  },
+  "supreme_intercostal_a_l": {
+   "masterId": "supreme_intercostal_a_l",
+   "name": "Supreme intercostal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Supreme intercostal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "supreme_intercostal_a_l"
+   }
+  },
+  "post_intercostal_1_a": {
+   "masterId": "post_intercostal_1_a",
+   "name": "1st posterior intercostal artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "First posterior intercostal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "post_intercostal_1_a"
+   }
+  },
+  "post_intercostal_1_a_l": {
+   "masterId": "post_intercostal_1_a_l",
+   "name": "1st posterior intercostal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "First posterior intercostal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "post_intercostal_1_a_l"
+   }
+  },
+  "post_intercostal_2_a": {
+   "masterId": "post_intercostal_2_a",
+   "name": "2nd posterior intercostal artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": "Second posterior intercostal artery.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "post_intercostal_2_a"
+   }
+  },
+  "post_intercostal_2_a_l": {
+   "masterId": "post_intercostal_2_a_l",
+   "name": "2nd posterior intercostal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": "Second posterior intercostal artery.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "post_intercostal_2_a_l"
    }
   },
   "suprascapular_a": {
@@ -5407,6 +8739,28 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "ajv_l"
+   }
+  },
+  "sup_thyroid_v": {
+   "masterId": "sup_thyroid_v",
+   "name": "Superior thyroid vein",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": "Superior thyroid vein.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "sup_thyroid_v"
+   }
+  },
+  "sup_thyroid_v_l": {
+   "masterId": "sup_thyroid_v_l",
+   "name": "Superior thyroid vein (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": "Superior thyroid vein.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "sup_thyroid_v_l"
    }
   },
   "vert_v": {
@@ -6348,6 +9702,28 @@
     "neck_bp": "symp_nerves_l"
    }
   },
+  "cervical_drg": {
+   "masterId": "cervical_drg",
+   "name": "Cervical dorsal root ganglia",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": "Spinal ganglion.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cervical_drg"
+   }
+  },
+  "cervical_drg_l": {
+   "masterId": "cervical_drg_l",
+   "name": "Cervical dorsal root ganglia (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": "Spinal ganglion.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cervical_drg_l"
+   }
+  },
   "sup_lat_brach_cut_n": {
    "masterId": "sup_lat_brach_cut_n",
    "name": "Superior lateral brachial cutaneous nerve",
@@ -6414,6 +9790,127 @@
    "podMembers": {
     "neck_bp": "intercostal_n_l",
     "thorax_abd": "intercostal_n_l"
+   }
+  },
+  "arytenoid_cart": {
+   "masterId": "arytenoid_cart",
+   "name": "Arytenoid & corniculate cartilages",
+   "category": "cartilage",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "arytenoid_cart"
+   }
+  },
+  "arytenoid_cart_l": {
+   "masterId": "arytenoid_cart_l",
+   "name": "Arytenoid & corniculate cartilages (L)",
+   "category": "cartilage",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "arytenoid_cart_l"
+   }
+  },
+  "thyrohyoid_lig": {
+   "masterId": "thyrohyoid_lig",
+   "name": "Thyrohyoid membrane & ligs.",
+   "category": "ligament",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "thyrohyoid_lig"
+   }
+  },
+  "cricothyroid_m": {
+   "masterId": "cricothyroid_m",
+   "name": "Cricothyroid muscle",
+   "category": "muscle",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cricothyroid_m"
+   }
+  },
+  "cricothyroid_m_l": {
+   "masterId": "cricothyroid_m_l",
+   "name": "Cricothyroid muscle (L)",
+   "category": "muscle",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cricothyroid_m_l"
+   }
+  },
+  "thyroarytenoid_m": {
+   "masterId": "thyroarytenoid_m",
+   "name": "Thyroarytenoid (vocal fold) m.",
+   "category": "muscle",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "thyroarytenoid_m"
+   }
+  },
+  "thyroarytenoid_m_l": {
+   "masterId": "thyroarytenoid_m_l",
+   "name": "Thyroarytenoid (vocal fold) m. (L)",
+   "category": "muscle",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "thyroarytenoid_m_l"
+   }
+  },
+  "arytenoid_m": {
+   "masterId": "arytenoid_m",
+   "name": "Arytenoid & aryepiglottic mm.",
+   "category": "muscle",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:3",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "arytenoid_m"
+   }
+  },
+  "cervical_spinal_roots": {
+   "masterId": "cervical_spinal_roots",
+   "name": "Cervical spinal nerve roots",
+   "category": "nerve",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cervical_spinal_roots"
+   }
+  },
+  "cervical_spinal_roots_l": {
+   "masterId": "cervical_spinal_roots_l",
+   "name": "Cervical spinal nerve roots (L)",
+   "category": "nerve",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:2",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cervical_spinal_roots_l"
+   }
+  },
+  "cervical_nuclei_pulposi": {
+   "masterId": "cervical_nuclei_pulposi",
+   "name": "Cervical/upper-thoracic nuclei pulposi",
+   "category": "cartilage",
+   "side": "mid",
+   "zAnatomyObject": "GROUP:9",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cervical_nuclei_pulposi"
    }
   },
   "skin_neck_bp": {
@@ -6713,6 +10210,28 @@
    "provenanceClass": "procedural_sheet",
    "podMembers": {
     "neck_bp": "prevert_fascia_l"
+   }
+  },
+  "sup_thyroid_a": {
+   "masterId": "sup_thyroid_a",
+   "name": "Superior thyroid artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "neck_bp": "sup_thyroid_a"
+   }
+  },
+  "sup_thyroid_a_l": {
+   "masterId": "sup_thyroid_a_l",
+   "name": "Superior thyroid artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "reconstructed_from_references",
+   "podMembers": {
+    "neck_bp": "sup_thyroid_a_l"
    }
   },
   "xiphoid": {
@@ -7205,17 +10724,6 @@
     "thorax_abd": "l5",
     "spine_pain": "l5",
     "hip": "l5"
-   }
-  },
-  "disc_t34": {
-   "masterId": "disc_t34",
-   "name": "T3-T4 intervertebral disc",
-   "category": "cartilage",
-   "side": "mid",
-   "zAnatomyObject": "Intervertebral disc T3-T4",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "thorax_abd": "disc_t34"
    }
   },
   "disc_t45": {
@@ -15271,6 +18779,132 @@
    "levator_labii_alae_l": "levator_labii_alae_l",
    "platysma": "platysma",
    "platysma_l": "platysma_l",
+   "sclera_r": "sclera_r",
+   "sclera_l": "sclera_l",
+   "cornea_r": "cornea_r",
+   "cornea_l": "cornea_l",
+   "iris_r": "iris_r",
+   "iris_l": "iris_l",
+   "lens_r": "lens_r",
+   "lens_l": "lens_l",
+   "eyeball_r": "eyeball_r",
+   "eyeball_l": "eyeball_l",
+   "anterior_chamber_r": "anterior_chamber_r",
+   "anterior_chamber_l": "anterior_chamber_l",
+   "retina_r": "retina_r",
+   "retina_l": "retina_l",
+   "suspensory_lig_eye_r": "suspensory_lig_eye_r",
+   "suspensory_lig_eye_l": "suspensory_lig_eye_l",
+   "sup_rectus_r": "sup_rectus_r",
+   "sup_rectus_l": "sup_rectus_l",
+   "inf_rectus_r": "inf_rectus_r",
+   "inf_rectus_l": "inf_rectus_l",
+   "med_rectus_r": "med_rectus_r",
+   "med_rectus_l": "med_rectus_l",
+   "lat_rectus_r": "lat_rectus_r",
+   "lat_rectus_l": "lat_rectus_l",
+   "sup_oblique_r": "sup_oblique_r",
+   "sup_oblique_l": "sup_oblique_l",
+   "inf_oblique_r": "inf_oblique_r",
+   "inf_oblique_l": "inf_oblique_l",
+   "levator_palpebrae_r": "levator_palpebrae_r",
+   "levator_palpebrae_l": "levator_palpebrae_l",
+   "common_tendinous_ring_r": "common_tendinous_ring_r",
+   "common_tendinous_ring_l": "common_tendinous_ring_l",
+   "trochlea_so_r": "trochlea_so_r",
+   "trochlea_so_l": "trochlea_so_l",
+   "orbicularis_oculi_palp_r": "orbicularis_oculi_palp_r",
+   "orbicularis_oculi_palp_l": "orbicularis_oculi_palp_l",
+   "sup_tarsus_r": "sup_tarsus_r",
+   "sup_tarsus_l": "sup_tarsus_l",
+   "inf_tarsus_r": "inf_tarsus_r",
+   "inf_tarsus_l": "inf_tarsus_l",
+   "nasolacrimal_duct_r": "nasolacrimal_duct_r",
+   "nasolacrimal_duct_l": "nasolacrimal_duct_l",
+   "tongue": "tongue",
+   "genioglossus": "genioglossus",
+   "genioglossus_l": "genioglossus_l",
+   "hyoglossus": "hyoglossus",
+   "hyoglossus_l": "hyoglossus_l",
+   "geniohyoid": "geniohyoid",
+   "geniohyoid_l": "geniohyoid_l",
+   "stylohyoid": "stylohyoid",
+   "stylohyoid_l": "stylohyoid_l",
+   "digastric_tendon": "digastric_tendon",
+   "digastric_tendon_l": "digastric_tendon_l",
+   "submand_duct": "submand_duct",
+   "submand_duct_l": "submand_duct_l",
+   "accessory_parotid": "accessory_parotid",
+   "accessory_parotid_l": "accessory_parotid_l",
+   "gingiva": "gingiva",
+   "soft_palate": "soft_palate",
+   "uvula": "uvula",
+   "palatine_tonsil": "palatine_tonsil",
+   "palatine_tonsil_l": "palatine_tonsil_l",
+   "nasopharynx": "nasopharynx",
+   "oropharynx": "oropharynx",
+   "laryngopharynx": "laryngopharynx",
+   "epiglottis": "epiglottis",
+   "sup_pharyngeal_constrictor": "sup_pharyngeal_constrictor",
+   "sup_pharyngeal_constrictor_l": "sup_pharyngeal_constrictor_l",
+   "mid_pharyngeal_constrictor": "mid_pharyngeal_constrictor",
+   "mid_pharyngeal_constrictor_l": "mid_pharyngeal_constrictor_l",
+   "inf_pharyngeal_constrictor": "inf_pharyngeal_constrictor",
+   "inf_pharyngeal_constrictor_l": "inf_pharyngeal_constrictor_l",
+   "palatopharyngeus": "palatopharyngeus",
+   "palatopharyngeus_l": "palatopharyngeus_l",
+   "stylopharyngeus": "stylopharyngeus",
+   "stylopharyngeus_l": "stylopharyngeus_l",
+   "auditory_tube": "auditory_tube",
+   "auditory_tube_l": "auditory_tube_l",
+   "inf_nasal_concha": "inf_nasal_concha",
+   "inf_nasal_concha_l": "inf_nasal_concha_l",
+   "nasal_mucosa": "nasal_mucosa",
+   "frontal_sinus": "frontal_sinus",
+   "sphenoid_sinus": "sphenoid_sinus",
+   "corrugator_supercilii": "corrugator_supercilii",
+   "corrugator_supercilii_l": "corrugator_supercilii_l",
+   "procerus": "procerus",
+   "procerus_l": "procerus_l",
+   "nasalis": "nasalis",
+   "nasalis_l": "nasalis_l",
+   "depressor_septi_nasi": "depressor_septi_nasi",
+   "depressor_septi_nasi_l": "depressor_septi_nasi_l",
+   "levator_anguli_oris": "levator_anguli_oris",
+   "levator_anguli_oris_l": "levator_anguli_oris_l",
+   "risorius": "risorius",
+   "risorius_l": "risorius_l",
+   "depressor_anguli_oris": "depressor_anguli_oris",
+   "depressor_anguli_oris_l": "depressor_anguli_oris_l",
+   "depressor_labii_inf": "depressor_labii_inf",
+   "depressor_labii_inf_l": "depressor_labii_inf_l",
+   "mentalis": "mentalis",
+   "mentalis_l": "mentalis_l",
+   "rectus_cap_ant": "rectus_cap_ant",
+   "rectus_cap_ant_l": "rectus_cap_ant_l",
+   "rectus_cap_lat": "rectus_cap_lat",
+   "rectus_cap_lat_l": "rectus_cap_lat_l",
+   "spinalis_cap": "spinalis_cap",
+   "spinalis_cap_l": "spinalis_cap_l",
+   "splenius_colli": "splenius_colli",
+   "splenius_colli_l": "splenius_colli_l",
+   "longissimus_colli": "longissimus_colli",
+   "longissimus_colli_l": "longissimus_colli_l",
+   "multifidus_colli": "multifidus_colli",
+   "multifidus_colli_l": "multifidus_colli_l",
+   "interspinales_colli": "interspinales_colli",
+   "interspinales_colli_l": "interspinales_colli_l",
+   "lat_tmj_lig": "lat_tmj_lig",
+   "lat_tmj_lig_l": "lat_tmj_lig_l",
+   "sphenomandibular_lig": "sphenomandibular_lig",
+   "sphenomandibular_lig_l": "sphenomandibular_lig_l",
+   "stylomandibular_lig": "stylomandibular_lig",
+   "stylomandibular_lig_l": "stylomandibular_lig_l",
+   "stylohyoid_lig": "stylohyoid_lig",
+   "stylohyoid_lig_l": "stylohyoid_lig_l",
+   "pterygospinous_lig": "pterygospinous_lig",
+   "pterygospinous_lig_l": "pterygospinous_lig_l",
+   "nuchal_lig": "nuchal_lig",
    "masseteric_fascia": "masseteric_fascia",
    "masseteric_fascia_l": "masseteric_fascia_l",
    "temp_fascia_sup": "temp_fascia_sup",
@@ -15278,9 +18912,13 @@
    "inv_cerv_fascia": "inv_cerv_fascia",
    "inv_cerv_fascia_l": "inv_cerv_fascia_l",
    "falx_cerebri": "falx_cerebri",
+   "cervical_spinal_dura": "cervical_spinal_dura",
    "brain_white_matter_r": "brain_white_matter_r",
    "brain_white_matter_l": "brain_white_matter_l",
    "corpus_callosum": "corpus_callosum",
+   "pineal_gland": "pineal_gland",
+   "choroid_plexus_r": "choroid_plexus_r",
+   "choroid_plexus_l": "choroid_plexus_l",
    "eca": "external_carotid_a",
    "eca_l": "eca_l",
    "ica": "internal_carotid_a",
@@ -15297,6 +18935,8 @@
    "maxillary_a_l": "maxillary_a_l",
    "sup_temp_a": "sup_temp_a",
    "sup_temp_a_l": "sup_temp_a_l",
+   "sup_temp_frontal_a": "sup_temp_frontal_a",
+   "sup_temp_frontal_a_l": "sup_temp_frontal_a_l",
    "occipital_a": "occipital_a",
    "occipital_a_l": "occipital_a_l",
    "infraorbital_a": "infraorbital_a",
@@ -15305,6 +18945,40 @@
    "supraorbital_a_l": "supraorbital_a_l",
    "supratrochlear_a": "supratrochlear_a",
    "supratrochlear_a_l": "supratrochlear_a_l",
+   "ophthalmic_a_r": "ophthalmic_a_r",
+   "ophthalmic_a_l": "ophthalmic_a_l",
+   "central_retinal_a_r": "central_retinal_a_r",
+   "central_retinal_a_l": "central_retinal_a_l",
+   "lacrimal_a_r": "lacrimal_a_r",
+   "lacrimal_a_l": "lacrimal_a_l",
+   "sup_labial_a": "sup_labial_a",
+   "sup_labial_a_l": "sup_labial_a_l",
+   "inf_labial_a": "inf_labial_a",
+   "inf_labial_a_l": "inf_labial_a_l",
+   "inf_alveolar_a": "inf_alveolar_a",
+   "inf_alveolar_a_l": "inf_alveolar_a_l",
+   "mental_a": "mental_a",
+   "mental_a_l": "mental_a_l",
+   "mylohyoid_a": "mylohyoid_a",
+   "mylohyoid_a_l": "mylohyoid_a_l",
+   "post_sup_alveolar_a": "post_sup_alveolar_a",
+   "post_sup_alveolar_a_l": "post_sup_alveolar_a_l",
+   "buccal_a": "buccal_a",
+   "buccal_a_l": "buccal_a_l",
+   "deep_temp_ant_a": "deep_temp_ant_a",
+   "deep_temp_ant_a_l": "deep_temp_ant_a_l",
+   "deep_temp_post_a": "deep_temp_post_a",
+   "deep_temp_post_a_l": "deep_temp_post_a_l",
+   "desc_palatine_a": "desc_palatine_a",
+   "desc_palatine_a_l": "desc_palatine_a_l",
+   "greater_palatine_a": "greater_palatine_a",
+   "greater_palatine_a_l": "greater_palatine_a_l",
+   "asc_pharyngeal_a": "asc_pharyngeal_a",
+   "asc_pharyngeal_a_l": "asc_pharyngeal_a_l",
+   "pterygoid_canal_a": "pterygoid_canal_a",
+   "pterygoid_canal_a_l": "pterygoid_canal_a_l",
+   "ant_spinal_a": "ant_spinal_a",
+   "ant_spinal_a_l": "ant_spinal_a_l",
    "retromandibular_v": "retromandibular_v",
    "retromandibular_v_l": "retromandibular_v_l",
    "retromandibular_ant_v": "retromandibular_ant_v",
@@ -15319,19 +18993,41 @@
    "angular_v_l": "angular_v_l",
    "submental_v": "submental_v",
    "submental_v_l": "submental_v_l",
+   "lingual_v": "lingual_v",
+   "lingual_v_l": "lingual_v_l",
+   "sup_labial_v": "sup_labial_v",
+   "sup_labial_v_l": "sup_labial_v_l",
+   "inf_labial_v": "inf_labial_v",
+   "inf_labial_v_l": "inf_labial_v_l",
+   "maxillary_v": "maxillary_v",
+   "maxillary_v_l": "maxillary_v_l",
+   "sup_ophthalmic_v_r": "sup_ophthalmic_v_r",
+   "sup_ophthalmic_v_l": "sup_ophthalmic_v_l",
+   "inf_ophthalmic_v_r": "inf_ophthalmic_v_r",
+   "inf_ophthalmic_v_l": "inf_ophthalmic_v_l",
    "ejv": "ejv",
    "ejv_l": "ejv_l",
    "ijv": "ijv",
    "ijv_l": "ijv_l",
    "sup_temp_v": "sup_temp_v",
    "sup_temp_v_l": "sup_temp_v_l",
+   "post_auricular_v": "post_auricular_v",
+   "post_auricular_v_l": "post_auricular_v_l",
    "occipital_v": "occipital_v",
    "occipital_v_l": "occipital_v_l",
    "sup_sagittal_sinus": "sup_sagittal_sinus",
    "inf_sagittal_sinus": "inf_sagittal_sinus",
    "straight_sinus": "straight_sinus",
+   "occipital_sinus": "occipital_sinus",
+   "basilar_venous_plexus": "basilar_venous_plexus",
    "cavernous_sinus_r": "cavernous_sinus_r",
    "cavernous_sinus_l": "cavernous_sinus_l",
+   "ln_submental": "ln_submental",
+   "ln_submental_l": "ln_submental_l",
+   "ln_jugulodigastric": "ln_jugulodigastric",
+   "ln_jugulodigastric_l": "ln_jugulodigastric_l",
+   "ln_retropharyngeal": "ln_retropharyngeal",
+   "ln_retropharyngeal_l": "ln_retropharyngeal_l",
    "olfactory_n": "olfactory_n",
    "olfactory_n_l": "olfactory_n_l",
    "optic_nerve_r": "optic_nerve_r",
@@ -15364,6 +19060,8 @@
    "abducens_n_l": "abducens_n_l",
    "facial_n": "facial_n",
    "facial_n_l": "facial_n_l",
+   "chorda_tympani": "chorda_tympani",
+   "chorda_tympani_l": "chorda_tympani_l",
    "glossophar_n": "glossophar_n",
    "glossophar_n_l": "glossophar_n_l",
    "vagus_n": "vagus_n",
@@ -15386,11 +19084,44 @@
    "transverse_sigmoid_sinus_r": "transverse_sigmoid_sinus_r",
    "transverse_sigmoid_sinus_l": "transverse_sigmoid_sinus_l",
    "intracranial_arteries": "intracranial_arteries",
+   "mid_meningeal_a": "mid_meningeal_a",
+   "mid_meningeal_a_l": "mid_meningeal_a_l",
+   "ciliary_a_r": "ciliary_a_r",
+   "ciliary_a_l": "ciliary_a_l",
+   "ant_ethmoidal_a_r": "ant_ethmoidal_a_r",
+   "ant_ethmoidal_a_l": "ant_ethmoidal_a_l",
+   "post_ethmoidal_a_r": "post_ethmoidal_a_r",
+   "post_ethmoidal_a_l": "post_ethmoidal_a_l",
+   "sphenopalatine_a": "sphenopalatine_a",
+   "sphenopalatine_a_l": "sphenopalatine_a_l",
+   "intercavernous_sinus": "intercavernous_sinus",
    "optic_chiasm": "optic_chiasm",
-   "eyeball_r": "eyeball_r",
-   "eyeball_l": "eyeball_l",
-   "orbital_muscles_r": "orbital_muscles_r",
-   "orbital_muscles_l": "orbital_muscles_l",
+   "optic_tract_r": "optic_tract_r",
+   "optic_tract_l": "optic_tract_l",
+   "lacrimal_sac_r": "lacrimal_sac_r",
+   "lacrimal_sac_l": "lacrimal_sac_l",
+   "upper_teeth": "upper_teeth",
+   "upper_teeth_l": "upper_teeth_l",
+   "lower_teeth": "lower_teeth",
+   "lower_teeth_l": "lower_teeth_l",
+   "nasal_septal_cart": "nasal_septal_cart",
+   "ethmoid_air_cells": "ethmoid_air_cells",
+   "ethmoid_air_cells_l": "ethmoid_air_cells_l",
+   "pituitary_gland": "pituitary_gland",
+   "hypothalamus": "hypothalamus",
+   "septum_pellucidum": "septum_pellucidum",
+   "midbrain_nuclei": "midbrain_nuclei",
+   "cervical_spinal_cord": "cervical_spinal_cord",
+   "trigeminal_roots": "trigeminal_roots",
+   "trigeminal_roots_l": "trigeminal_roots_l",
+   "ln_parotid": "ln_parotid",
+   "ln_parotid_l": "ln_parotid_l",
+   "ln_submand": "ln_submand",
+   "ln_submand_l": "ln_submand_l",
+   "ln_facial": "ln_facial",
+   "ln_facial_l": "ln_facial_l",
+   "ln_mastoid_occip": "ln_mastoid_occip",
+   "ln_mastoid_occip_l": "ln_mastoid_occip_l",
    "skin": "skin_head_face",
    "cranial_dura": "cranial_dura",
    "csf_subarachnoid": "csf_subarachnoid",
@@ -15413,6 +19144,7 @@
    "parotid_fascia": "parotid_fascia",
    "deep_temp_fascia": "deep_temp_fascia",
    "occipital_fascia": "occipital_fascia",
+   "lingual_a": "lingual_a",
    "suboccipital_fascia_l": "suboccipital_fascia_l",
    "semispinalis_cap_l": "semispinalis_cap_l",
    "greater_occipital_n_l": "greater_occipital_n_l",
@@ -15426,7 +19158,8 @@
    "smas_fascia_l": "smas_fascia_l",
    "parotid_fascia_l": "parotid_fascia_l",
    "deep_temp_fascia_l": "deep_temp_fascia_l",
-   "occipital_fascia_l": "occipital_fascia_l"
+   "occipital_fascia_l": "occipital_fascia_l",
+   "lingual_a_l": "lingual_a_l"
   },
   "neck_bp": {
    "c1": "c1",
@@ -15440,15 +19173,21 @@
    "t2": "t2",
    "t3": "t3",
    "t4": "t4",
+   "disc_c23": "disc_c23",
    "disc_c34": "disc_c34",
    "disc_c45": "disc_c45",
    "disc_c56": "disc_c56",
    "disc_c67": "disc_c67",
    "disc_c7t1": "disc_c7t1",
    "disc_t12": "disc_t12",
+   "disc_t23": "disc_t23",
+   "disc_t34": "disc_t34",
    "hyoid": "hyoid",
    "thyroid_cart": "thyroid_cart",
    "cricoid_cart": "cricoid_cart",
+   "epiglottis": "epiglottis",
+   "cricothyroid_lig": "cricothyroid_lig",
+   "nuchal_lig": "nuchal_lig",
    "manubrium": "sternum_manubrium",
    "sternum_body": "sternum_body",
    "clavicle": "clavicle",
@@ -15479,11 +19218,23 @@
    "parathyroid_sup_l": "parathyroid_sup_l",
    "parathyroid_inf_l": "parathyroid_inf_l",
    "trachea": "trachea",
+   "oropharynx": "oropharynx",
+   "laryngopharynx": "laryngopharynx",
+   "tongue": "tongue",
    "esophagus": "esophagus",
    "lung_sup": "lung_sup_r",
    "lung_mid": "lung_mid_r",
    "lung_sup_l": "lung_sup_l",
    "lung_inf_l": "lung_inf_l",
+   "ln_paratrach_cerv": "ln_paratrach_cerv",
+   "ln_sup_ant_cerv": "ln_sup_ant_cerv",
+   "ln_brachioceph": "ln_brachioceph",
+   "submand_gland": "submand_gland",
+   "submand_gland_l": "submand_gland_l",
+   "sublingual_gland": "sublingual_gland",
+   "sublingual_gland_l": "sublingual_gland_l",
+   "submand_duct": "submand_duct",
+   "submand_duct_l": "submand_duct_l",
    "ln_jug_sup": "ln_jug_sup",
    "ln_jug_sup_l": "ln_jug_sup_l",
    "ln_jug_inf": "ln_jug_inf",
@@ -15498,30 +19249,78 @@
    "ln_pretrach_l": "ln_pretrach_l",
    "ln_ax_cent": "ln_ax_cent",
    "ln_ax_cent_l": "ln_ax_cent_l",
+   "ln_jugulodigastric": "ln_jugulodigastric",
+   "ln_jugulodigastric_l": "ln_jugulodigastric_l",
+   "ln_thyroid": "ln_thyroid",
+   "ln_thyroid_l": "ln_thyroid_l",
+   "ln_submand": "neck_bp__ln_submand",
+   "ln_submand_l": "neck_bp__ln_submand_l",
+   "ln_submental": "ln_submental",
+   "ln_submental_l": "ln_submental_l",
+   "ln_infraclav": "ln_infraclav",
+   "ln_infraclav_l": "ln_infraclav_l",
    "gh_capsule": "gh_capsule",
    "gh_capsule_l": "gh_capsule_l",
+   "glenoid_labrum": "glenoid_labrum",
+   "glenoid_labrum_l": "glenoid_labrum_l",
    "sghl": "sghl",
    "sghl_l": "sghl_l",
    "mghl": "mghl",
    "mghl_l": "mghl_l",
    "ighl": "ighl",
    "ighl_l": "ighl_l",
+   "coracohumeral_lig": "coracohumeral_lig",
+   "coracohumeral_lig_l": "coracohumeral_lig_l",
+   "transverse_humeral_lig": "transverse_humeral_lig",
+   "transverse_humeral_lig_l": "transverse_humeral_lig_l",
    "ac_capsule": "ac_capsule",
    "ac_capsule_l": "ac_capsule_l",
    "ac_lig": "ac_lig",
    "ac_lig_l": "ac_lig_l",
+   "ac_disc": "ac_disc",
+   "ac_disc_l": "ac_disc_l",
+   "conoid_lig": "conoid_lig",
+   "conoid_lig_l": "conoid_lig_l",
+   "trapezoid_lig": "trapezoid_lig",
+   "trapezoid_lig_l": "trapezoid_lig_l",
+   "coracoacromial_lig": "coracoacromial_lig",
+   "coracoacromial_lig_l": "coracoacromial_lig_l",
    "sc_capsule": "sc_capsule",
    "sc_capsule_l": "sc_capsule_l",
+   "sc_ant_lig": "sc_ant_lig",
+   "sc_ant_lig_l": "sc_ant_lig_l",
+   "sc_post_lig": "sc_post_lig",
+   "sc_post_lig_l": "sc_post_lig_l",
+   "interclav_lig": "interclav_lig",
+   "interclav_lig_l": "interclav_lig_l",
+   "sc_disc": "sc_disc",
+   "sc_disc_l": "sc_disc_l",
    "cc_lig": "cc_lig",
    "cc_lig_l": "cc_lig_l",
    "stsl": "stsl",
    "stsl_l": "stsl_l",
    "itsl": "itsl",
    "itsl_l": "itsl_l",
+   "quadrangular_mem": "quadrangular_mem",
+   "quadrangular_mem_l": "quadrangular_mem_l",
+   "cricopharyn_lig": "cricopharyn_lig",
+   "cricopharyn_lig_l": "cricopharyn_lig_l",
+   "stylohyoid_lig": "stylohyoid_lig",
+   "stylohyoid_lig_l": "stylohyoid_lig_l",
+   "digastric_tendon": "digastric_tendon",
+   "digastric_tendon_l": "digastric_tendon_l",
    "subacromial_bursa": "subacromial_bursa",
    "subacromial_bursa_l": "subacromial_bursa_l",
    "subdeltoid_bursa": "subdeltoid_bursa",
    "subdeltoid_bursa_l": "subdeltoid_bursa_l",
+   "coracobrach_bursa": "coracobrach_bursa",
+   "coracobrach_bursa_l": "coracobrach_bursa_l",
+   "subcut_acrom_bursa": "subcut_acrom_bursa",
+   "subcut_acrom_bursa_l": "subcut_acrom_bursa_l",
+   "subtend_infra_bursa": "subtend_infra_bursa",
+   "subtend_infra_bursa_l": "subtend_infra_bursa_l",
+   "subtend_trap_bursa": "subtend_trap_bursa",
+   "subtend_trap_bursa_l": "subtend_trap_bursa_l",
    "inv_cerv_fascia": "inv_cerv_fascia",
    "inv_cerv_fascia_l": "inv_cerv_fascia_l",
    "pec_fascia": "pec_fascia",
@@ -15536,6 +19335,8 @@
    "lat_im_septum_arm_l": "lat_im_septum_arm_l",
    "med_im_septum_arm": "med_im_septum_arm",
    "med_im_septum_arm_l": "med_im_septum_arm_l",
+   "iliocostalis_colli": "iliocostalis_colli",
+   "iliocostalis_colli_l": "iliocostalis_colli_l",
    "scalenus_ant": "scalenus_ant",
    "scalenus_ant_l": "scalenus_ant_l",
    "scalenus_med": "scalenus_med",
@@ -15552,12 +19353,62 @@
    "sternothyroid_l": "sternothyroid_l",
    "thyrohyoid": "thyrohyoid",
    "thyrohyoid_l": "thyrohyoid_l",
+   "digastric_ant": "digastric_ant",
+   "digastric_ant_l": "digastric_ant_l",
+   "digastric_post": "digastric_post",
+   "digastric_post_l": "digastric_post_l",
+   "mylohyoid": "mylohyoid",
+   "mylohyoid_l": "mylohyoid_l",
+   "geniohyoid": "geniohyoid",
+   "geniohyoid_l": "geniohyoid_l",
+   "stylohyoid": "stylohyoid",
+   "stylohyoid_l": "stylohyoid_l",
+   "genioglossus": "genioglossus",
+   "genioglossus_l": "genioglossus_l",
+   "hyoglossus": "hyoglossus",
+   "hyoglossus_l": "hyoglossus_l",
+   "sup_pharyngeal_constrictor": "sup_pharyngeal_constrictor",
+   "sup_pharyngeal_constrictor_l": "sup_pharyngeal_constrictor_l",
+   "mid_pharyngeal_constrictor": "mid_pharyngeal_constrictor",
+   "mid_pharyngeal_constrictor_l": "mid_pharyngeal_constrictor_l",
+   "inf_pharyngeal_constrictor": "inf_pharyngeal_constrictor",
+   "inf_pharyngeal_constrictor_l": "inf_pharyngeal_constrictor_l",
+   "palatopharyngeus": "palatopharyngeus",
+   "palatopharyngeus_l": "palatopharyngeus_l",
+   "stylopharyngeus": "stylopharyngeus",
+   "stylopharyngeus_l": "stylopharyngeus_l",
+   "lat_cricoarytenoid_m": "lat_cricoarytenoid_m",
+   "lat_cricoarytenoid_m_l": "lat_cricoarytenoid_m_l",
+   "post_cricoarytenoid_m": "post_cricoarytenoid_m",
+   "post_cricoarytenoid_m_l": "post_cricoarytenoid_m_l",
    "longus_colli": "longus_colli",
    "longus_colli_l": "longus_colli_l",
    "longus_cap": "longus_cap",
    "longus_cap_l": "longus_cap_l",
    "semispinalis_colli": "semispinalis_colli",
    "semispinalis_colli_l": "semispinalis_colli_l",
+   "longissimus_colli": "longissimus_colli",
+   "longissimus_colli_l": "longissimus_colli_l",
+   "spinalis_colli": "spinalis_colli",
+   "spinalis_colli_l": "spinalis_colli_l",
+   "spinalis_cap": "spinalis_cap",
+   "spinalis_cap_l": "spinalis_cap_l",
+   "splenius_colli": "splenius_colli",
+   "splenius_colli_l": "splenius_colli_l",
+   "multifidus_colli": "multifidus_colli",
+   "multifidus_colli_l": "multifidus_colli_l",
+   "interspinales_colli": "interspinales_colli",
+   "interspinales_colli_l": "interspinales_colli_l",
+   "interspinales_thor": "interspinales_thor",
+   "interspinales_thor_l": "interspinales_thor_l",
+   "rotatores_cerv": "rotatores_cerv",
+   "rotatores_cerv_l": "rotatores_cerv_l",
+   "serratus_post_sup": "serratus_post_sup",
+   "serratus_post_sup_l": "serratus_post_sup_l",
+   "levatores_costarum_brev": "levatores_costarum_brev",
+   "levatores_costarum_brev_l": "levatores_costarum_brev_l",
+   "levatores_costarum_long": "levatores_costarum_long",
+   "levatores_costarum_long_l": "levatores_costarum_long_l",
    "levator_scap": "levator_scap",
    "levator_scap_l": "levator_scap_l",
    "platysma": "platysma",
@@ -15622,8 +19473,12 @@
    "ica_l": "ica_l",
    "eca": "external_carotid_a",
    "eca_l": "eca_l",
+   "asc_pharyngeal_a": "asc_pharyngeal_a",
+   "asc_pharyngeal_a_l": "asc_pharyngeal_a_l",
    "vert_a": "vert_a",
    "vert_a_l": "vert_a_l",
+   "ant_spinal_a": "ant_spinal_a",
+   "ant_spinal_a_l": "ant_spinal_a_l",
    "thyrocerv_t": "thyrocerv_t",
    "thyrocerv_t_l": "thyrocerv_t_l",
    "inf_thyroid_a": "inf_thyroid_a",
@@ -15634,8 +19489,16 @@
    "trans_cerv_deep_a_l": "trans_cerv_deep_a_l",
    "trans_cerv_sup_a": "trans_cerv_sup_a",
    "trans_cerv_sup_a_l": "trans_cerv_sup_a_l",
+   "costocervical_t": "costocervical_t",
+   "costocervical_t_l": "costocervical_t_l",
    "deep_cervical_a": "deep_cervical_a",
    "deep_cervical_a_l": "deep_cervical_a_l",
+   "supreme_intercostal_a": "supreme_intercostal_a",
+   "supreme_intercostal_a_l": "supreme_intercostal_a_l",
+   "post_intercostal_1_a": "post_intercostal_1_a",
+   "post_intercostal_1_a_l": "post_intercostal_1_a_l",
+   "post_intercostal_2_a": "post_intercostal_2_a",
+   "post_intercostal_2_a_l": "post_intercostal_2_a_l",
    "suprascap_a": "suprascapular_a",
    "suprascap_a_l": "suprascap_a_l",
    "axillary_a": "axillary_a",
@@ -15669,6 +19532,10 @@
    "ejv_l": "ejv_l",
    "ajv": "ajv",
    "ajv_l": "ajv_l",
+   "sup_thyroid_v": "sup_thyroid_v",
+   "sup_thyroid_v_l": "sup_thyroid_v_l",
+   "lingual_v": "lingual_v",
+   "lingual_v_l": "lingual_v_l",
    "vert_v": "vert_v",
    "vert_v_l": "vert_v_l",
    "suprascap_v": "suprascap_v",
@@ -15691,6 +19558,7 @@
    "cephalic_v_l": "cephalic_v_l",
    "basilic_v": "basilic_v",
    "basilic_v_l": "basilic_v_l",
+   "cervical_spinal_dura": "cervical_spinal_dura",
    "bp_roots": "bp_roots",
    "bp_roots_l": "bp_roots_l",
    "bp_sup_trunk": "bp_sup_trunk",
@@ -15761,12 +19629,26 @@
    "glossophar_n_l": "glossophar_n_l",
    "hypoglossal_n": "hypoglossal_n",
    "hypoglossal_n_l": "hypoglossal_n_l",
+   "cervical_drg": "cervical_drg",
+   "cervical_drg_l": "cervical_drg_l",
    "sup_lat_brach_cut_n": "sup_lat_brach_cut_n",
    "sup_lat_brach_cut_n_l": "sup_lat_brach_cut_n_l",
    "inf_lat_brach_cut_n": "inf_lat_brach_cut_n",
    "inf_lat_brach_cut_n_l": "inf_lat_brach_cut_n_l",
    "intercostal_n": "intercostal_n",
    "intercostal_n_l": "intercostal_n_l",
+   "arytenoid_cart": "arytenoid_cart",
+   "arytenoid_cart_l": "arytenoid_cart_l",
+   "thyrohyoid_lig": "thyrohyoid_lig",
+   "cricothyroid_m": "cricothyroid_m",
+   "cricothyroid_m_l": "cricothyroid_m_l",
+   "thyroarytenoid_m": "thyroarytenoid_m",
+   "thyroarytenoid_m_l": "thyroarytenoid_m_l",
+   "arytenoid_m": "arytenoid_m",
+   "cervical_spinal_cord": "cervical_spinal_cord",
+   "cervical_spinal_roots": "cervical_spinal_roots",
+   "cervical_spinal_roots_l": "cervical_spinal_roots_l",
+   "cervical_nuclei_pulposi": "cervical_nuclei_pulposi",
    "skin": "skin_neck_bp",
    "parietal_pleura": "parietal_pleura_r",
    "parietal_pleura_l": "parietal_pleura_l",
@@ -15793,7 +19675,11 @@
    "rec_laryngeal_n_l": "rec_laryngeal_n_l",
    "phrenic_n_l": "phrenic_n_l",
    "scp_n_l": "scp_n_l",
-   "prevert_fascia_l": "prevert_fascia_l"
+   "prevert_fascia_l": "prevert_fascia_l",
+   "sup_thyroid_a": "sup_thyroid_a",
+   "lingual_a": "lingual_a",
+   "sup_thyroid_a_l": "sup_thyroid_a_l",
+   "lingual_a_l": "lingual_a_l"
   },
   "thorax_abd": {
    "sternum_manubrium": "sternum_manubrium",

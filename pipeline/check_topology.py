@@ -106,7 +106,7 @@ def check_pod(pod: str) -> int:
                 max_th = 0.00300
             elif sid_base in ('iliopect_arch', 'pericardium', 'perirenal_fascia', 'endopelvic_fascia', 'peritoneum', 'peritoneum_pelvic'):
                 max_th = 0.00350
-            elif sid_base in ('cranial_dura', 'falx_cerebri', 'tentorium_cerebelli', 'epicranial_aponeurosis', 'galea_aponeurotica', 'pericranium', 'loose_areolar_scalp'):
+            elif sid_base in ('cranial_dura', 'falx_cerebri', 'tentorium_cerebelli', 'cervical_spinal_dura', 'epicranial_aponeurosis', 'galea_aponeurotica', 'pericranium', 'loose_areolar_scalp'):
                 max_th = 0.00420
             elif cat == 'capsule':
                 max_th = 0.00350

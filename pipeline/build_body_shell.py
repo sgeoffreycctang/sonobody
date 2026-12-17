@@ -63,6 +63,8 @@ LIVER_OBJS = ['Liver']
 SPLEEN_OBJS = ['Spleen']
 STOMACH_OBJS = ['Stomach']
 BLADDER_OBJS = ['Urinary bladder']
+EYES_OBJS = ['Sclera.r', 'Sclera.l', 'Cornea.r', 'Cornea.l', 'Iris.r', 'Iris.l']
+TONGUE_OBJS = ['Tongue']
 
 ORGAN_GROUPS = {
     'lung': LUNG_OBJS,
@@ -72,6 +74,8 @@ ORGAN_GROUPS = {
     'spleen': SPLEEN_OBJS,
     'stomach': STOMACH_OBJS,
     'bladder': BLADDER_OBJS,
+    'eyes': EYES_OBJS,
+    'tongue': TONGUE_OBJS,
 }
 
 LANDMARK_OBJS = [
@@ -267,6 +271,8 @@ def run_process():
         ('spleen', 'shell_spleen', 'Spleen', 'gland', 900, False),
         ('stomach', 'shell_stomach', 'Stomach', 'bowel', 1200, False),
         ('bladder', 'shell_bladder', 'Urinary bladder', 'fluid_viscus', 600, False),
+        ('eyes', 'shell_eyes', 'Eyes (bilateral globes)', 'eye', 1200, False),
+        ('tongue', 'shell_tongue', 'Tongue', 'muscle', 600, False),
         ('skin', 'shell_skin', 'Full-body skin envelope', 'skin', 28000, True),
     ]
 

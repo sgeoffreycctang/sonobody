@@ -41,6 +41,7 @@ from process_pod import crop_roi  # noqa: E402
 from process_neck_bp import (  # noqa: E402
     clean_manifold_components,
     repair_mesh,
+    sdf_watertight_shell_or_solid,
     simplify_cap_watertight,
 )
 from sheet_utils import (  # noqa: E402
@@ -606,9 +607,14 @@ def main():
                 gw = _rasterize(m_w, lo_i, sh_i, h_icv, n_s=100000) & (d_in >= 0.0022) & x_mask
                 gw = _largest_bool_component(binary_fill_holes(binary_closing(gw, iterations=2)))
                 mw = _mc_to_mesh(gaussian_filter(np.pad(gw, 2).astype(np.float32), sigma=0.70), lo_i, h_icv, pad=2, level=0.5, keep_multi=False)
+                max_tw = cat.MAX_TRIS_OVERRIDE.get(sid_w, 9000)
+                if len(mw.faces) > int(max_tw * 1.25):
+                    gw_c = _largest_bool_component(gw[::2, ::2, ::2])
+                    lo_wc = lo_i + 0.5 * h_icv
+                    mw = _mc_to_mesh(gaussian_filter(np.pad(gw_c, 2).astype(np.float32), sigma=0.70), lo_wc, h_icv * 2.0, pad=2, level=0.5, keep_multi=False)
                 Vw, Fw = simplify_cap_watertight(
                     np.asarray(mw.vertices, np.float64), np.asarray(mw.faces, np.int64),
-                    cat.MAX_TRIS_OVERRIDE.get(sid_w, 9000), require_wt=True, cat='brain', sid=sid_w,
+                    max_tw, require_wt=True, cat='brain', sid=sid_w,
                 )
                 add(sid_w, name_w, 'brain', Vw, Fw)
 
@@ -715,29 +721,63 @@ def main():
             add(sid_sc, name_sc, cat_sc, Vs, Fs)
 
     # =========================================================================
-    # SECTION C: Bilateral Orbits (1-component eyeballs & retrobulbar orbital fat)
+    # SECTION C: Bilateral Orbits (multi-part eye solids/shells & retrobulbar fat)
     # =========================================================================
+    def _author_eye_solid(sid_s, name_s, cat_s, h_s=0.00050, n_s=60000, default_t=900):
+        m_raw = get_cropped(sid_s, False)
+        if m_raw is None:
+            return None
+        vs = np.asarray(m_raw.vertices)
+        lo_s = vs.min(0) - 0.0025
+        hi_s = vs.max(0) + 0.0025
+        sh_s = tuple(np.ceil((hi_s - lo_s) / h_s).astype(int) + 1)
+        gs = _largest_bool_component(binary_fill_holes(_rasterize(m_raw, lo_s, sh_s, h_s, n_s=n_s)))
+        if gs.sum() < 12:
+            return None
+        ms = _mc_to_mesh(gaussian_filter(np.pad(gs, 2).astype(np.float32), sigma=0.68), lo_s, h_s, pad=2, level=0.5, keep_multi=False)
+        Vs, Fs = simplify_cap_watertight(
+            np.asarray(ms.vertices, np.float64), np.asarray(ms.faces, np.int64),
+            cat.MAX_TRIS_OVERRIDE.get(sid_s, default_t), require_wt=True, cat=cat_s, sid=sid_s,
+        )
+        add(sid_s, name_s, cat_s, Vs, Fs)
+        return trimesh.Trimesh(Vs, Fs, process=False)
+
+    def _author_eye_shell(sid_h, name_h, cat_h='eye', h_h=0.00042, n_s=90000, dil_iter=1, level=0.45, default_t=900):
+        m_raw = get_cropped(sid_h, False)
+        if m_raw is None:
+            return None
+        vh = np.asarray(m_raw.vertices)
+        lo_h = vh.min(0) - 0.0025
+        hi_h = vh.max(0) + 0.0025
+        sh_h = tuple(np.ceil((hi_h - lo_h) / h_h).astype(int) + 1)
+        gh = _rasterize_surface_only(m_raw, lo_h, sh_h, h_h, n_s=n_s)
+        gh = binary_closing(gh, iterations=1)
+        if dil_iter > 0:
+            gh = binary_dilation(gh, iterations=dil_iter)
+        gh = _largest_bool_component(gh)
+        if gh.sum() < 12:
+            return None
+        mh = _mc_to_mesh(gaussian_filter(np.pad(gh, 2).astype(np.float32), sigma=0.60), lo_h, h_h, pad=2, level=level, keep_multi=False)
+        Vh, Fh = simplify_cap_watertight(
+            np.asarray(mh.vertices, np.float64), np.asarray(mh.faces, np.int64),
+            cat.MAX_TRIS_OVERRIDE.get(sid_h, default_t), require_wt=True, cat=cat_h, sid=sid_h,
+        )
+        add(sid_h, name_h, cat_h, Vh, Fh)
+        return trimesh.Trimesh(Vh, Fh, process=False)
+
     orb_bones = [m for m in (fro, sph, eth, zyg_r, zyg_l, max_r, max_l, lac_r, lac_l, pal_r, pal_l) if m is not None]
     for side, sx, sfx, tag in (('r', -1.0, '_r', '(R)'), ('l', 1.0, '_l', '(L)')):
-        eye_raw = get_cropped(f'eyeball{sfx}', False)
-        eye_wt = None
-        if eye_raw is not None:
-            ve = np.asarray(eye_raw.vertices)
-            lo_e = ve.min(0) - 0.003
-            hi_e = ve.max(0) + 0.003
-            he = 0.0006
-            sh_e = tuple(np.ceil((hi_e - lo_e) / he).astype(int) + 1)
-            ge = _largest_bool_component(binary_fill_holes(_rasterize(eye_raw, lo_e, sh_e, he, n_s=60000)))
-            me = _mc_to_mesh(gaussian_filter(np.pad(ge, 2).astype(np.float32), sigma=0.70), lo_e, he, pad=2, level=0.5, keep_multi=False)
-            Ve, Fe = simplify_cap_watertight(
-                np.asarray(me.vertices, np.float64), np.asarray(me.faces, np.int64),
-                cat.MAX_TRIS_OVERRIDE.get(f'eyeball{sfx}', 1800), require_wt=True, cat='eye', sid=f'eyeball{sfx}',
-            )
-            eye_wt = trimesh.Trimesh(Ve, Fe, process=False)
-            add(f'eyeball{sfx}', f'Eyeball {tag}', 'eye', Ve, Fe)
+        eye_wt = _author_eye_solid(f'eyeball{sfx}', f'Vitreous body / globe {tag}', 'eye', h_s=0.00055, n_s=60000, default_t=900)
+        _author_eye_solid(f'lens{sfx}', f'Lens {tag}', 'eye', h_s=0.00042, n_s=45000, default_t=600)
+        _author_eye_solid(f'anterior_chamber{sfx}', f'Anterior chamber {tag}', 'fluid_viscus', h_s=0.00042, n_s=45000, default_t=550)
+        sclera_wt = _author_eye_shell(f'sclera{sfx}', f'Sclera {tag}', 'eye', h_h=0.00042, n_s=90000, dil_iter=1, level=0.46, default_t=1100)
+        cornea_wt = _author_eye_shell(f'cornea{sfx}', f'Cornea {tag}', 'eye', h_h=0.00040, n_s=70000, dil_iter=1, level=0.45, default_t=750)
+        _author_eye_shell(f'iris{sfx}', f'Iris {tag}', 'eye', h_h=0.00038, n_s=70000, dil_iter=1, level=0.44, default_t=900)
+        _author_eye_shell(f'retina{sfx}', f'Retina & posterior cup {tag}', 'eye', h_h=0.00042, n_s=80000, dil_iter=1, level=0.46, default_t=850)
 
-        if eye_wt is not None and orb_bones:
-            ce = np.asarray(eye_wt.vertices).mean(0)
+        fat_ref = sclera_wt if sclera_wt is not None else eye_wt
+        if fat_ref is not None and orb_bones:
+            ce = np.asarray(fat_ref.vertices).mean(0)
             ho = 0.00095
             lo_o = np.array([min(ce[0] - 0.024, sx * 0.008) - 0.003, min(ce[1] - 0.010, -0.074), 1.568], dtype=np.float64)
             hi_o = np.array([max(ce[0] + 0.024, sx * 0.008) + 0.003, -0.022, 1.622], dtype=np.float64)
@@ -762,11 +802,19 @@ def main():
             block_o = np.zeros(sh_o, dtype=bool)
             for bm in orb_bones:
                 block_o |= binary_dilation(_rasterize(bm, lo_o, sh_o, ho, n_s=45000), iterations=1)
-            block_o |= binary_dilation(_rasterize(eye_wt, lo_o, sh_o, ho, n_s=45000), iterations=2)
-            for sid_o in (f'optic_nerve{sfx}', f'orbital_muscles{sfx}', f'lacrimal_gland{sfx}'):
+            for ew in (eye_wt, sclera_wt, cornea_wt):
+                if ew is not None:
+                    block_o |= binary_dilation(_rasterize(ew, lo_o, sh_o, ho, n_s=45000), iterations=2)
+            for sid_o in (
+                f'optic_nerve{sfx}',
+                f'sup_rectus{sfx}', f'inf_rectus{sfx}', f'med_rectus{sfx}', f'lat_rectus{sfx}',
+                f'sup_oblique{sfx}', f'inf_oblique{sfx}', f'levator_palpebrae{sfx}',
+                f'common_tendinous_ring{sfx}', f'lacrimal_gland{sfx}',
+                f'ophthalmic_a{sfx}', f'sup_ophthalmic_v{sfx}', f'inf_ophthalmic_v{sfx}',
+            ):
                 om = get_cropped(sid_o, False)
                 if om is not None:
-                    block_o |= binary_dilation(_rasterize(om, lo_o, sh_o, ho, n_s=45000), iterations=1)
+                    block_o |= binary_dilation(_rasterize(om, lo_o, sh_o, ho, n_s=35000), iterations=1)
 
             g_fat = _largest_bool_component(binary_fill_holes(binary_closing(g_fat & ~block_o, iterations=1)))
             if g_fat.sum() > 24:
@@ -953,10 +1001,11 @@ def main():
 
             tz_t = np.clip((Zt - 1.408) / (1.564 - 1.408), 0.0, 1.0)
             abs_lat = 0.058 - 0.024 * tz_t
+            seam_ramp = np.clip((1.428 - Zt) / 0.018, 0.0, 1.0)
             g_trap = (
                 (sx * Xt <= abs_lat)
-                & (sx * Xt >= 0.0025)
-                & (Yt >= Y_sk_3 - 0.0072)
+                & (sx * Xt >= 0.0020)
+                & (Yt >= Y_sk_3 - (0.0072 + 0.0045 * seam_ramp))
                 & (Yt <= Y_sk_3 - 0.0018)
                 & (Zt >= 1.408)
                 & (Zt <= 1.562)
@@ -967,7 +1016,7 @@ def main():
                 v_ntd = neck_fill[ntd_key].astype(np.float64)
                 f_ntd = neck_fill[ntd_key.replace('__V', '__F')].astype(np.int64)
                 m_ntd = trimesh.Trimesh(v_ntd, f_ntd, process=True, validate=False)
-                g_ntd = _rasterize(m_ntd, lo_t, sh_t, h_t, 50000) & (Zt >= 1.408) & (Zt <= 1.418) & (sx * Xt >= 0.0020)
+                g_ntd = binary_dilation(_rasterize(m_ntd, lo_t, sh_t, h_t, 50000), iterations=1) & (Zt >= 1.408) & (Zt <= 1.420) & (sx * Xt >= 0.0020)
                 g_trap |= g_ntd
 
             block_t = np.zeros(sh_t, dtype=bool)
@@ -1227,27 +1276,44 @@ def main():
             except Exception as exc:
                 print(f'[author_head_face] {sid_tc} skipped:', exc)
 
-        # 14. Reuse neck_bp_authored bilateral IJV mesh & curve for 0mm skull-base seam continuity
-        sid_ijv = f'ijv{sfx}'
+        # 14. Reuse neck_bp_authored bilateral IJV & lingual_a meshes/curves for 0mm skull-base seam continuity
         neck_auth_npz = os.path.join(CACHE, 'neck_bp_authored.npz')
         neck_auth_cv = os.path.join(CACHE, 'neck_bp_authored_curves.json')
+        nac = json.loads(open(neck_auth_cv).read()).get('curves', {}) if os.path.exists(neck_auth_cv) else {}
         if os.path.exists(neck_auth_npz):
             with np.load(neck_auth_npz) as na:
-                if f'{sid_ijv}__V' in na.files and f'{sid_ijv}__F' in na.files:
-                    V_ijv, F_ijv = simplify_cap_watertight(
-                        na[f'{sid_ijv}__V'].astype(np.float64),
-                        na[f'{sid_ijv}__F'].astype(np.int64),
-                        cat.MAX_TRIS_OVERRIDE.get(sid_ijv, 1500),
-                        require_wt=True,
-                        cat='vein',
-                        allow_remesh=False,
-                        sid=sid_ijv,
-                    )
-                    add(sid_ijv, f'Internal jugular vein {tag}', 'vein', V_ijv, F_ijv)
-        if os.path.exists(neck_auth_cv):
-            nac = json.loads(open(neck_auth_cv).read()).get('curves', {})
-            if sid_ijv in nac:
-                authored_curves[sid_ijv] = nac[sid_ijv]
+                for sid_shared, name_shared, cat_shared, def_t in (
+                    (f'ijv{sfx}', f'Internal jugular vein {tag}', 'vein', 1500),
+                    (f'lingual_a{sfx}', f'Lingual artery {tag}', 'artery', 800),
+                ):
+                    if f'{sid_shared}__V' in na.files and f'{sid_shared}__F' in na.files:
+                        V_sh, F_sh = simplify_cap_watertight(
+                            na[f'{sid_shared}__V'].astype(np.float64),
+                            na[f'{sid_shared}__F'].astype(np.int64),
+                            cat.MAX_TRIS_OVERRIDE.get(sid_shared, def_t),
+                            require_wt=True,
+                            cat=cat_shared,
+                            allow_remesh=False,
+                            sid=sid_shared,
+                        )
+                        add(sid_shared, name_shared, cat_shared, V_sh, F_sh)
+                    if sid_shared in nac:
+                        authored_curves[sid_shared] = nac[sid_shared]
+
+    # =========================================================================
+    # SECTION E: Midline Cervical Spinal Dura Thin-Shell Watertight Tube
+    # =========================================================================
+    dura_raw = get_cropped('cervical_spinal_dura', False)
+    if dura_raw is not None:
+        Vd, Fd = sdf_watertight_shell_or_solid(
+            np.asarray(dura_raw.vertices, dtype=np.float64),
+            np.asarray(dura_raw.faces, dtype=np.int64),
+            'meninges',
+            cat.MAX_TRIS_OVERRIDE.get('cervical_spinal_dura', 1400),
+            thin_shell=True,
+            sid='cervical_spinal_dura',
+        )
+        add('cervical_spinal_dura', 'Cervical spinal dura mater', 'meninges', Vd, Fd)
 
     np.savez_compressed(os.path.join(CACHE, 'head_face_authored.npz'), **arrays)
     with open(os.path.join(CACHE, 'head_face_authored.json'), 'w') as fp:

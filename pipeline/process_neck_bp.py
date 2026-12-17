@@ -77,6 +77,12 @@ MULTI_COMPONENT_SIDS = {
     'pulmonary_v', 'pulmonary_a', 'orbital_muscles', 'brain_cerebrum',
     'brain_cerebellum', 'intracranial_veins_sinuses', 'intracranial_arteries',
     'cranial_nerve_branches', 'cn_trigeminal_branches', 'cn_facial_branches',
+    'upper_teeth', 'lower_teeth', 'ethmoid_air_cells', 'nasal_septal_cart',
+    'thyrohyoid_lig', 'arytenoid_cart', 'lacrimal_sac', 'arytenoid_m',
+    'cricothyroid_m', 'thyroarytenoid_m', 'cervical_spinal_cord',
+    'cervical_spinal_roots', 'cervical_drg', 'hypothalamus',
+    'septum_pellucidum', 'midbrain_nuclei', 'trigeminal_roots',
+    'intercavernous_sinus', 'shell_eyes',
 }
 
 

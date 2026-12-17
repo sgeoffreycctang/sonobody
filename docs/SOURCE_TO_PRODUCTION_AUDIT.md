@@ -1,17 +1,17 @@
 # SonoBody v5.1 Complete Source-to-Production Anatomical Audit
 
-- Generated: `2026-12-16T10:34:08Z`
+- Generated: `2026-12-17T02:06:21Z`
 - Z-Anatomy `Startup.blend` total objects audited: **7,184**
-- Z-Anatomy objects included in production pods: **1,612**
-- Z-Anatomy objects excluded (annotations, distal extremities, empty helpers, NC guards): **5,572** (`132` CC-BY-NC / NC-SA guarded)
-- Shipped production mesh entries across 6 regional GLBs: **1,612** (of which `143` are clean-room NLM VH reference or procedural sheets/structures)
+- Z-Anatomy objects included in production pods: **2,080**
+- Z-Anatomy objects excluded (annotations, distal extremities, empty helpers, NC guards): **5,104** (`132` CC-BY-NC / NC-SA guarded)
+- Shipped production mesh entries across 6 regional GLBs: **1,990** (of which `149` are clean-room NLM VH reference or procedural sheets/structures)
 
 ## Production Coverage by Regional Pod
 
 | Region Pod | Shipped Structures | Clean-Room Kidneys | Zero NC Z-Anatomy Leaks |
 |---|---:|---:|:---:|
-| `head_face` | 257 | n/a | PASS |
-| `neck_bp` | 365 | n/a | PASS |
+| `head_face` | 482 | n/a | PASS |
+| `neck_bp` | 518 | n/a | PASS |
 | `thorax_abd` | 307 | kidney, kidney_l (VH Female clean-room) | PASS |
 | `spine_pain` | 153 | kidney_r, kidney_l (VH Female clean-room) | PASS |
 | `hip` | 327 | n/a | PASS |
@@ -20,16 +20,34 @@
 ## Machine-Readable Complete Inventories
 
 - Full 7,184-object + authored JSON audit: [`pipeline/source_to_production_audit.json`](../pipeline/source_to_production_audit.json)
-- Spreadsheet CSV audit (`7,327` rows): [`pipeline/source_to_production_audit.csv`](../pipeline/source_to_production_audit.csv)
+- Spreadsheet CSV audit (`7,333` rows): [`pipeline/source_to_production_audit.csv`](../pipeline/source_to_production_audit.csv)
 
 ## Highlighted v5.1 Restored Cranial, Thoracic, Abdominal & Pelvic Structures
 
 | Pod | Structure ID | Source Kind | Acoustic Model | Sonographic Visibility | Clinical Review |
 |---|---|---|---|---|---|
+| `head_face` | `sclera_r` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.66 MRayl, att=0.88 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
+| `head_face` | `sclera_l` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.66 MRayl, att=0.88 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
+| `head_face` | `cornea_r` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.62 MRayl, att=0.22 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
+| `head_face` | `cornea_l` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.62 MRayl, att=0.22 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
+| `head_face` | `iris_r` | `z_anatomy` | `MODEL 1: MUSCLE (Z=1.58 MRayl, att=0.42 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
+| `head_face` | `iris_l` | `z_anatomy` | `MODEL 1: MUSCLE (Z=1.58 MRayl, att=0.42 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
+| `head_face` | `lens_r` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.64 MRayl, att=0.35 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `head_face` | `lens_l` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.64 MRayl, att=0.35 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `head_face` | `eyeball_r` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.51 MRayl, att=0.04 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `head_face` | `eyeball_l` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.51 MRayl, att=0.04 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `head_face` | `anterior_chamber_r` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.50 MRayl, att=0.03 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `head_face` | `anterior_chamber_l` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.50 MRayl, att=0.03 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `head_face` | `retina_r` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.64 MRayl, att=0.52 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
+| `head_face` | `retina_l` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.64 MRayl, att=0.52 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
+| `head_face` | `gingiva` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.68 MRayl, att=0.95 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
 | `head_face` | `falx_cerebri` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.92 MRayl, att=1.00 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
+| `head_face` | `cervical_spinal_dura` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.88 MRayl, att=0.96 dB/cm/MHz)` | Anisotropic specular fibrillar interface | `unreviewed_synthetic_v5_1` |
 | `head_face` | `brain_white_matter_r` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.60 MRayl, att=0.62 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `head_face` | `brain_white_matter_l` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.60 MRayl, att=0.62 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `head_face` | `corpus_callosum` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.60 MRayl, att=0.60 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
+| `head_face` | `choroid_plexus_r` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.58 MRayl, att=0.58 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
+| `head_face` | `choroid_plexus_l` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.58 MRayl, att=0.58 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `head_face` | `epicranial_aponeurosis` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.88 MRayl, att=0.95 dB/cm/MHz)` | Anisotropic specular fibrillar interface | `unreviewed_synthetic_v5_1` |
 | `head_face` | `brain_cerebrum_r` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.58 MRayl, att=0.56 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `head_face` | `brain_cerebrum_l` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.58 MRayl, att=0.56 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
@@ -41,8 +59,10 @@
 | `head_face` | `lateral_ventricles` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.49 MRayl, att=0.02 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `head_face` | `third_fourth_ventricle` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.49 MRayl, att=0.02 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `head_face` | `tentorium_cerebelli` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.91 MRayl, att=0.98 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
-| `head_face` | `eyeball_r` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.51 MRayl, att=0.04 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
-| `head_face` | `eyeball_l` | `z_anatomy` | `MODEL 19: FLUID_VISCUS (Z=1.51 MRayl, att=0.04 dB/cm/MHz)` | Anechoic lumen + echogenic wall + posterior acoustic enhancement | `unreviewed_synthetic_v5_1` |
+| `head_face` | `hypothalamus` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.58 MRayl, att=0.58 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
+| `head_face` | `septum_pellucidum` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.58 MRayl, att=0.58 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
+| `head_face` | `midbrain_nuclei` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.58 MRayl, att=0.58 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
+| `head_face` | `cervical_spinal_cord` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.60 MRayl, att=0.62 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `head_face` | `cranial_dura` | `clean_room_authored` | `MODEL 14: FASCIA (Z=1.90 MRayl, att=0.98 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `head_face` | `csf_subarachnoid` | `clean_room_authored` | `MODEL 19: FLUID_VISCUS (Z=1.49 MRayl, att=0.02 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `head_face` | `pericranium` | `clean_room_authored` | `MODEL 14: FASCIA (Z=1.88 MRayl, att=0.95 dB/cm/MHz)` | Anisotropic specular fibrillar interface | `unreviewed_synthetic_v5_1` |
@@ -50,6 +70,8 @@
 | `head_face` | `scalp_subcutis` | `clean_room_authored` | `MODEL 0: FAT (Z=1.44 MRayl, att=0.64 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
 | `head_face` | `orbital_fat_r` | `clean_room_authored` | `MODEL 0: FAT (Z=1.44 MRayl, att=0.62 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
 | `head_face` | `orbital_fat_l` | `clean_room_authored` | `MODEL 0: FAT (Z=1.44 MRayl, att=0.62 dB/cm/MHz)` | Directly resolved soft-tissue B-mode parenchyma/interface | `unreviewed_synthetic_v5_1` |
+| `neck_bp` | `cervical_spinal_dura` | `z_anatomy` | `MODEL 14: FASCIA (Z=1.88 MRayl, att=0.96 dB/cm/MHz)` | Anisotropic specular fibrillar interface | `unreviewed_synthetic_v5_1` |
+| `neck_bp` | `cervical_spinal_cord` | `z_anatomy` | `MODEL 22: BRAIN (Z=1.60 MRayl, att=0.62 dB/cm/MHz)` | Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window | `unreviewed_synthetic_v5_1` |
 | `neck_bp` | `parietal_pleura` | `clean_room_authored` | `MODEL 2: FIBROUS (Z=1.90 MRayl, att=1.00 dB/cm/MHz)` | Bright pleural line + lung A-line reverberation / airway ring-down | `unreviewed_synthetic_v5_1` |
 | `neck_bp` | `parietal_pleura_l` | `clean_room_authored` | `MODEL 2: FIBROUS (Z=1.90 MRayl, att=1.00 dB/cm/MHz)` | Bright pleural line + lung A-line reverberation / airway ring-down | `unreviewed_synthetic_v5_1` |
 | `thorax_abd` | `lung_l_sup` | `z_anatomy` | `MODEL 10: LUNG (Z=0.03 MRayl, att=0.70 dB/cm/MHz)` | Bright pleural line + lung A-line reverberation / airway ring-down | `unreviewed_synthetic_v5_1` |

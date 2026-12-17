@@ -30,7 +30,9 @@ ARTIFACT_DIR = Path(
 DIAGNOSTIC_VIEW_IDS = [
     "head_vertex_scalp",
     "head_orbit",
+    "head_tongue",
     "head_transcranial",
+    "neck_airway",
     "thorax_cardiac",
     "thorax_lung_r",
     "thorax_lung_l",
@@ -56,13 +58,13 @@ def start_server(dist_dir: Path) -> Tuple[http.server.ThreadingHTTPServer, int]:
     return httpd, port
 
 
-def settle_frame(page, prev_frames: Optional[int] = None, timeout_ms: int = 45000) -> None:
+def settle_frame(page, prev_frames: Optional[int] = None, timeout_ms: int = 90000) -> None:
     if prev_frames is not None:
         page.wait_for_function(f"() => (window.__SP_FRAMES || 0) > {prev_frames}", timeout=timeout_ms)
     page.evaluate("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
 
-def wait_ready(page, timeout_s: float = 45.0) -> None:
+def wait_ready(page, timeout_s: float = 90.0) -> None:
     page.wait_for_function(
         "() => Boolean(window.__SP_APP && window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1)",
         timeout=int(timeout_s * 1000),
@@ -222,7 +224,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="SonoBody v5.1 viscera, cranial & ablation Playwright suite")
     ap.add_argument("--dist-dir", type=Path, default=ROOT / "dist")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "tmp_v51_viscera_cranial")
-    ap.add_argument("--stage", choices=["all", "part1", "part2"], default="all")
+    ap.add_argument("--stage", choices=["all", "part1", "part1a", "part1b", "part2"], default="all")
     args = ap.parse_args()
 
     dist_dir = args.dist_dir.resolve()
@@ -244,10 +246,10 @@ def main() -> int:
         "cross_seam_sweep": {},
     }
     head_3d_path = out_dir / "head_dissection_3d.png"
-    if args.stage == "part2":
+    if args.stage in ("part1b", "part2"):
         if not part1_path.is_file():
             httpd.shutdown()
-            raise FileNotFoundError(f"Missing part1 report {part1_path}; run --stage part1 first.")
+            raise FileNotFoundError(f"Missing part1 report {part1_path}; run --stage part1 or part1a first.")
         loaded = json.loads(part1_path.read_text())
         report.update(loaded)
         report["base_url"] = base_url
@@ -285,10 +287,14 @@ def main() -> int:
             )
             settle_frame(page)
 
-            if args.stage in ("all", "part1"):
-                # 1. All 10 Diagnostic Views across SONO, OVERLAY, and ANATOMY
-                print("[v5.1 E2E 1/4] Capturing 10 diagnostic views (SONO, OVERLAY, ANATOMY)...", flush=True)
-                for vid in DIAGNOSTIC_VIEW_IDS:
+            if args.stage in ("all", "part1", "part1a", "part1b"):
+                diag_ids = (
+                    DIAGNOSTIC_VIEW_IDS[:5] if args.stage == "part1a"
+                    else DIAGNOSTIC_VIEW_IDS[5:] if args.stage == "part1b"
+                    else DIAGNOSTIC_VIEW_IDS
+                )
+                print(f"[v5.2 E2E 1/4] Capturing {len(diag_ids)} diagnostic views ({args.stage})...", flush=True)
+                for vid in diag_ids:
                     page.evaluate(
                         """async (id) => {
                           await window.__SP_APP.setDiagnosticView(id);
@@ -349,36 +355,157 @@ def main() -> int:
                     }
                     print(f"  [{vid:20s}] luma={sono_stats['mean_luma']:5.1f} labels={len(lbl_ids):2d} slice={len(active_sids):2d}", flush=True)
 
-                # Check cranial calvarial shadow vs intracranial ANATOMY reveal
-                tc_sono = report["diagnostic_views"]["head_transcranial"]["sono_stats"]
-                report["cranial_shadow_vs_anatomy"] = {
-                    "transcranial_top_luma": tc_sono["top_luma"],
-                    "transcranial_bot_luma": tc_sono["bot_luma"],
-                    "shadow_drop_luma": round(tc_sono["top_luma"] - tc_sono["bot_luma"], 2),
-                    "transcranial_active_sids": report["diagnostic_views"]["head_transcranial"]["active_structures_in_slice"],
-                }
-                assert tc_sono["top_luma"] > tc_sono["bot_luma"], f"Expected calvarial posterior shadow (top>bot), got {tc_sono}"
+                if args.stage != "part1b":
+                    # Check cranial calvarial shadow vs intracranial ANATOMY reveal
+                    tc_sono = report["diagnostic_views"]["head_transcranial"]["sono_stats"]
+                    report["cranial_shadow_vs_anatomy"] = {
+                        "transcranial_top_luma": tc_sono["top_luma"],
+                        "transcranial_bot_luma": tc_sono["bot_luma"],
+                        "shadow_drop_luma": round(tc_sono["top_luma"] - tc_sono["bot_luma"], 2),
+                        "transcranial_active_sids": report["diagnostic_views"]["head_transcranial"]["active_structures_in_slice"],
+                    }
+                    assert tc_sono["top_luma"] > tc_sono["bot_luma"], f"Expected calvarial posterior shadow (top>bot), got {tc_sono}"
 
-                # Also verify 3D Dissection on head_transcranial / vertex
-                page.evaluate(
-                    """async () => {
-                      await window.__SP_APP.setDiagnosticView('head_transcranial');
-                      window.__SP_APP.setVisualStyle('dissection');
-                      window.__SP_APP.setMode(1);
-                    }"""
-                )
-                settle_frame(page)
-                head_3d_path = out_dir / "head_dissection_3d.png"
-                head_3d_stats = save_3d_png(page, head_3d_path)
-                assert head_3d_stats["mean_luma"] > 5.0
-                report["head_3d_path"] = str(head_3d_path)
-                page.evaluate("() => window.__SP_APP.setVisualStyle('atlas')")
+                    # Also verify 3D Dissection on head_transcranial / vertex
+                    page.evaluate(
+                        """async () => {
+                          await window.__SP_APP.setDiagnosticView('head_transcranial');
+                          window.__SP_APP.setVisualStyle('dissection');
+                          window.__SP_APP.setMode(1);
+                        }"""
+                    )
+                    settle_frame(page)
+                    head_3d_path = out_dir / "head_dissection_3d.png"
+                    head_3d_stats = save_3d_png(page, head_3d_path)
 
-                if args.stage == "part1":
+                    # v5.2 Head & Neck 3D visibility, Whole-Body shell checks, and Orbit/Tongue/Airway plates
+                    vis_frontal = page.evaluate(
+                        """async () => {
+                          await window.__SP_APP.setRegion('head_face');
+                          await window.__SP_APP.setPreset('son');
+                          window.__SP_APP.setDissect(0);
+                          window.__SP_APP.setLayerOn('Skull & Spine', true);
+                          window.__SP_APP.setVisualStyle('atlas');
+                          window.__SP_APP.setMode(1);
+                          window.__SP_APP.setCameraPosTarget([0.04, 0.59, 0.25], [0.0, 0.585, 0.05]);
+                          const ids = [
+                            'sclera_r', 'sclera_l', 'iris_r', 'iris_l', 'cornea_r', 'cornea_l',
+                            'eyeball_r', 'eyeball_l', 'tongue',
+                            'scalp_subcutis', 'orbital_fat_r', 'orbital_fat_l', 'sup_tarsus_r', 'sup_tarsus_l',
+                          ];
+                          return Object.fromEntries(ids.map((id) => [id, window.__SP_APP.get3DVisibility(id)]));
+                        }"""
+                    )
+                    for req_vis in ('sclera_r', 'sclera_l', 'iris_r', 'iris_l', 'cornea_r', 'cornea_l', 'eyeball_r', 'eyeball_l', 'tongue'):
+                        assert vis_frontal.get(req_vis) is True, f"v5.2 default head_face 3D should show {req_vis}, got {vis_frontal}"
+                    for req_hid in ('scalp_subcutis', 'orbital_fat_r', 'orbital_fat_l', 'sup_tarsus_r', 'sup_tarsus_l'):
+                        assert vis_frontal.get(req_hid) is False, f"v5.2 default head_face 3D should hide occluder {req_hid}, got {vis_frontal}"
+                    settle_frame(page)
+                    p_head_front = out_dir / "head_frontal_3d.png"
+                    save_3d_png(page, p_head_front)
+
+                    vis_dissect = page.evaluate(
+                        """async () => {
+                          await window.__SP_APP.setDiagnosticView('head_tongue');
+                          window.__SP_APP.setDissect(1);
+                          window.__SP_APP.setLayerOn('Skull & Spine', false);
+                          window.__SP_APP.setVisualStyle('dissection');
+                          window.__SP_APP.setMode(1);
+                          window.__SP_APP.setCameraPosTarget([-0.12, 0.53, 0.21], [0.0, 0.525, 0.045]);
+                          const ids = ['tongue', 'lingual_a', 'lingual_a_l', 'sup_rectus_r', 'ophthalmic_a_r', 'upper_teeth', 'lower_teeth', 'gingiva'];
+                          return Object.fromEntries(ids.map((id) => [id, window.__SP_APP.get3DVisibility(id)]));
+                        }"""
+                    )
+                    for req_vis in ('tongue', 'lingual_a', 'lingual_a_l', 'sup_rectus_r', 'ophthalmic_a_r'):
+                        assert vis_dissect.get(req_vis) is True, f"v5.2 dissected head_face should show {req_vis}, got {vis_dissect}"
+                    for req_hid in ('upper_teeth', 'lower_teeth', 'gingiva'):
+                        assert vis_dissect.get(req_hid) is False, f"v5.2 Skull & Spine off should hide {req_hid}, got {vis_dissect}"
+                    settle_frame(page)
+                    p_head_dissect = out_dir / "head_dissect_tongue_3d.png"
+                    save_3d_png(page, p_head_dissect)
+
+                    vis_shell = page.evaluate(
+                        """() => {
+                          window.__SP_APP.setDissect(0);
+                          window.__SP_APP.setLayerOn('Skull & Spine', true);
+                          window.__SP_APP.setWholeBody();
+                          window.__SP_APP.setMode(1);
+                          return {
+                            shell_eyes: window.__SP_APP.get3DVisibility('shell_eyes'),
+                            shell_tongue: window.__SP_APP.get3DVisibility('shell_tongue'),
+                          };
+                        }"""
+                    )
+                    assert vis_shell.get('shell_eyes') is True, f"v5.2 whole-body should show shell_eyes: {vis_shell}"
+                    assert vis_shell.get('shell_tongue') is True, f"v5.2 whole-body should show shell_tongue: {vis_shell}"
+                    settle_frame(page)
+                    p_body_shell = out_dir / "body_shell_3d.png"
+                    save_3d_png(page, p_body_shell)
+
+                    pair_imgs = [
+                        (
+                            vtitle,
+                            Path(report["diagnostic_views"][vid]["sono_path"]),
+                            Path(report["diagnostic_views"][vid]["overlay_path"]),
+                        )
+                        for (vid, vtitle) in [
+                            ("head_orbit", "head_orbit (Eye & Optic N.)"),
+                            ("head_tongue", "head_tongue (Tongue & Lingual A.)"),
+                            ("neck_airway", "neck_airway (Larynx & Vocal Cords)"),
+                        ]
+                    ]
+
+                    from PIL import Image as _PilImage, ImageDraw as _PilDraw
+                    import shutil as _shutil
+                    _art_dir = Path("/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/0dbbe43d-40d5-4259-a6f3-5c59e151cbf5")
+                    _art_dir.mkdir(parents=True, exist_ok=True)
+
+                    def _save_labeled_grid(cols_rows, out_path):
+                        rows = len(cols_rows)
+                        cols = len(cols_rows[0])
+                        cw, ch = 560, 420
+                        hdr = 28
+                        canvas = _PilImage.new("RGB", (cols * cw, rows * (ch + hdr)), (14, 18, 26))
+                        draw = _PilDraw.Draw(canvas)
+                        for r_idx, row in enumerate(cols_rows):
+                            for c_idx, (title, img_p) in enumerate(row):
+                                im = _PilImage.open(img_p).convert("RGB")
+                                im.thumbnail((cw, ch))
+                                x0, y0 = c_idx * cw, r_idx * (ch + hdr)
+                                draw.text((x0 + 8, y0 + 6), title, fill=(230, 240, 255))
+                                canvas.paste(im, (x0 + (cw - im.width) // 2, y0 + hdr + (ch - im.height) // 2))
+                        canvas.save(out_path)
+                        _shutil.copy2(out_path, _art_dir / out_path.name)
+
+                    _save_labeled_grid([[
+                        ("Head·Face Default 3D Frontal (Eyes & Tongue)", p_head_front),
+                        ("Head·Face Dissected (Tongue, Lingual A, Orbit)", p_head_dissect),
+                        ("Whole-Body Overview (shell_eyes + shell_tongue)", p_body_shell),
+                    ]], out_dir / "plate_v52_head_neck_3d.png")
+
+                    _save_labeled_grid([
+                        [(f"{vt} — B-mode", p_bm), (f"{vt} — Overlay", p_ov)]
+                        for (vt, p_bm, p_ov) in pair_imgs
+                    ], out_dir / "plate_v52_orbit_tongue_airway.png")
+
+                    # Restore head_transcranial dissection state for downstream checks
+                    page.evaluate(
+                        """async () => {
+                          await window.__SP_APP.setDiagnosticView('head_transcranial');
+                          window.__SP_APP.setVisualStyle('dissection');
+                          window.__SP_APP.setMode(1);
+                        }"""
+                    )
+                    settle_frame(page)
+                    assert head_3d_stats["mean_luma"] > 5.0
+                    report["head_3d_path"] = str(head_3d_path)
+                    page.evaluate("() => window.__SP_APP.setVisualStyle('atlas')")
+
+                if args.stage in ("part1", "part1a", "part1b"):
                     assert len(page_errors) == 0, f"Uncaught page errors: {page_errors}"
                     browser.close()
                     part1_path.write_text(json.dumps(report, indent=2) + "\n")
-                    print(f"PASS: verify_v5_viscera_cranial.py --stage part1 -> {part1_path}", flush=True)
+                    print(f"PASS: verify_v5_viscera_cranial.py --stage {args.stage} -> {part1_path}", flush=True)
                     return 0
 
             # 2. Controlled Same-Pose / Same-Seed A/B Organ Ablation

@@ -351,6 +351,51 @@ const SHORT: Record<string, string> = {
   thymus: 'Thymus', sup_sagittal_sinus: 'Sup. sagittal sinus', inf_sagittal_sinus: 'Inf. sagittal sinus',
   straight_sinus: 'Straight sinus', transverse_sigmoid_sinus: 'Transverse sinus',
   intracranial_arteries: 'Intracranial aa. (CoW)', optic_chiasm: 'Optic chiasm',
+  // v5.2 Multi-part Eye, Tongue/Oral/Airway, Spinal & Small Vessels
+  sclera: 'Sclera', sclera_r: 'R. sclera', sclera_l: 'L. sclera',
+  cornea: 'Cornea', cornea_r: 'R. cornea', cornea_l: 'L. cornea',
+  iris: 'Iris', iris_r: 'R. iris', iris_l: 'L. iris',
+  lens: 'Lens', lens_r: 'R. lens', lens_l: 'L. lens',
+  retina: 'Retina', retina_r: 'R. retina', retina_l: 'L. retina',
+  anterior_chamber: 'Ant. chamber', anterior_chamber_r: 'R. ant. chamber', anterior_chamber_l: 'L. ant. chamber',
+  suspensory_lig_eye: 'Zonular lig.', suspensory_lig_eye_r: 'R. zonular lig.', suspensory_lig_eye_l: 'L. zonular lig.',
+  sup_rectus: 'Sup. rectus m.', sup_rectus_r: 'R. sup. rectus m.', sup_rectus_l: 'L. sup. rectus m.',
+  inf_rectus: 'Inf. rectus m.', inf_rectus_r: 'R. inf. rectus m.', inf_rectus_l: 'L. inf. rectus m.',
+  med_rectus: 'Med. rectus m.', med_rectus_r: 'R. med. rectus m.', med_rectus_l: 'L. med. rectus m.',
+  lat_rectus: 'Lat. rectus m.', lat_rectus_r: 'R. lat. rectus m.', lat_rectus_l: 'L. lat. rectus m.',
+  sup_oblique: 'Sup. oblique m.', sup_oblique_r: 'R. sup. oblique m.', sup_oblique_l: 'L. sup. oblique m.',
+  inf_oblique: 'Inf. oblique m.', inf_oblique_r: 'R. inf. oblique m.', inf_oblique_l: 'L. inf. oblique m.',
+  levator_palpebrae: 'Levator palpebrae', levator_palpebrae_r: 'R. levator palpebrae', levator_palpebrae_l: 'L. levator palpebrae',
+  common_tendinous_ring_r: 'R. annulus of Zinn', common_tendinous_ring_l: 'L. annulus of Zinn',
+  trochlea_so_r: 'R. trochlea', trochlea_so_l: 'L. trochlea',
+  sup_tarsus_r: 'R. sup. tarsus', sup_tarsus_l: 'L. sup. tarsus',
+  inf_tarsus_r: 'R. inf. tarsus', inf_tarsus_l: 'L. inf. tarsus',
+  lacrimal_sac_r: 'R. lacrimal sac', lacrimal_sac_l: 'L. lacrimal sac',
+  nasolacrimal_duct_r: 'R. nasolacrimal duct', nasolacrimal_duct_l: 'L. nasolacrimal duct',
+  ophthalmic_a_r: 'R. ophthalmic a.', ophthalmic_a_l: 'L. ophthalmic a.',
+  central_retinal_a_r: 'R. central retinal a.', central_retinal_a_l: 'L. central retinal a.',
+  lacrimal_a_r: 'R. lacrimal a.', lacrimal_a_l: 'L. lacrimal a.',
+  post_ciliary_a_r: 'R. post. ciliary a.', post_ciliary_a_l: 'L. post. ciliary a.',
+  ant_ethmoidal_a_r: 'R. ant. ethmoidal a.', ant_ethmoidal_a_l: 'L. ant. ethmoidal a.',
+  post_ethmoidal_a_r: 'R. post. ethmoidal a.', post_ethmoidal_a_l: 'L. post. ethmoidal a.',
+  sup_ophthalmic_v_r: 'R. sup. ophthalmic v.', sup_ophthalmic_v_l: 'L. sup. ophthalmic v.',
+  inf_ophthalmic_v_r: 'R. inf. ophthalmic v.', inf_ophthalmic_v_l: 'L. inf. ophthalmic v.',
+  tongue: 'Tongue', genioglossus: 'Genioglossus m.', hyoglossus: 'Hyoglossus m.',
+  geniohyoid: 'Geniohyoid m.', stylohyoid: 'Stylohyoid m.', digastric_tendon: 'Digastric tendon',
+  submand_duct: 'Wharton duct', soft_palate: 'Soft palate', uvula: 'Uvula',
+  gingiva: 'Gingiva', palatine_tonsil: 'Palatine tonsil',
+  upper_teeth: 'Maxillary teeth', lower_teeth: 'Mandibular teeth',
+  sup_pharyngeal_constrictor: 'Sup. constrictor', mid_pharyngeal_constrictor: 'Mid. constrictor', inf_pharyngeal_constrictor: 'Inf. constrictor',
+  palatopharyngeus: 'Palatopharyngeus', stylopharyngeus: 'Stylopharyngeus',
+  nasopharynx: 'Nasopharynx', oropharynx: 'Oropharynx', laryngopharynx: 'Laryngopharynx',
+  frontal_sinus: 'Frontal sinus', sphenoid_sinus: 'Sphenoid sinus', ethmoid_air_cells: 'Ethmoid air cells', nasal_mucosa: 'Nasal mucosa',
+  epiglottis: 'Epiglottis', arytenoid_cart: 'Arytenoid cart.', cricothyroid_lig: 'Cricothyroid lig.', thyrohyoid_lig: 'Thyrohyoid memb.',
+  cricothyroid_m: 'Cricothyroid m.', thyroarytenoid_m: 'Vocal fold (TA) m.', lat_cricoarytenoid_m: 'Lat. cricoarytenoid', post_cricoarytenoid_m: 'Post. cricoarytenoid', arytenoid_m: 'Arytenoid m.',
+  lingual_a: 'Lingual a.', lingual_v: 'Lingual v.', sup_thyroid_a: 'Sup. thyroid a.', sup_thyroid_v: 'Sup. thyroid v.',
+  mid_meningeal_a: 'Mid. meningeal a.', asc_pharyngeal_a: 'Asc. pharyngeal a.',
+  costocervical_t: 'Costocervical trunk', ant_spinal_a: 'Ant. spinal a.',
+  cervical_spinal_cord: 'Cervical spinal cord', cervical_spinal_dura: 'Spinal dura', cervical_spinal_roots: 'Spinal nerve roots', cervical_drg: 'Cervical DRG',
+  pituitary_gland: 'Pituitary gland', pineal_gland: 'Pineal gland', glenoid_labrum: 'Glenoid labrum',
 };
 
 async function decodeGzB64(b64: string): Promise<ArrayBuffer> {
@@ -599,7 +644,7 @@ let lastContactMetrics: ContactMetrics = {
 let lastOfflineStatus: { verified: boolean; missing: string[]; version: string } = {
   verified: false,
   missing: ['unverified'],
-  version: '4.0.0',
+  version: '5.2.0',
 };
 let classifiedStructures: ClassifiedSliceStructure[] = [];
 let lastAppliedDeformRev = -1;
@@ -666,22 +711,32 @@ async function loadBodyShell(): Promise<void> {
     shellGroup = res.root;
     shellMeshes = {};
     for (const m of res.materials.values()) m.dispose();
+    const shellPalette: Record<string, { color: string; rough: number; frontSide?: boolean; overviewOpacity?: number }> = {
+      shell_skeleton: { color: '#e6dac4', rough: 0.65 },
+      shell_lungs: { color: '#7fcbe9', rough: 0.35, overviewOpacity: 0.48 },
+      shell_trachea: { color: '#8fc2dc', rough: 0.30, overviewOpacity: 0.62 },
+      shell_heart: { color: '#b03030', rough: 0.32, overviewOpacity: 0.78 },
+      shell_liver: { color: '#8a352b', rough: 0.28, overviewOpacity: 0.76 },
+      shell_spleen: { color: '#6d2c48', rough: 0.30, overviewOpacity: 0.78 },
+      shell_stomach: { color: '#d18374', rough: 0.32, overviewOpacity: 0.74 },
+      shell_bladder: { color: '#d2ab7e', rough: 0.32, overviewOpacity: 0.76 },
+      shell_eyes: { color: '#edf4fa', rough: 0.16, overviewOpacity: 0.92 },
+      shell_tongue: { color: '#cf6c6b', rough: 0.38, overviewOpacity: 0.88 },
+      shell_skin: { color: '#dfb89e', rough: 0.72, frontSide: true, overviewOpacity: 0.16 },
+    };
     for (const s of res.structures) {
       s.mesh.castShadow = false;
       s.mesh.receiveShadow = false;
       s.mesh.renderOrder = s.meta.id === 'shell_skin' ? 2 : 1;
-      const mat = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false });
-      if (s.meta.id === 'shell_skeleton') {
-        mat.color.set('#e6dac4');
-        mat.roughness = 0.65;
-      } else if (s.meta.id === 'shell_lungs') {
-        mat.color.set('#7fcbe9');
-        mat.roughness = 0.35;
-      } else if (s.meta.id === 'shell_skin') {
-        mat.color.set('#dfb89e');
-        mat.roughness = 0.72;
-        mat.side = THREE.FrontSide;
-      }
+      const spec = shellPalette[s.meta.id] ?? { color: '#c4cdd6', rough: 0.5, overviewOpacity: 0.6 };
+      const mat = new THREE.MeshStandardMaterial({
+        color: spec.color,
+        roughness: spec.rough,
+        transparent: true,
+        depthWrite: false,
+        side: spec.frontSide ? THREE.FrontSide : THREE.DoubleSide,
+      });
+      mat.userData.overviewOpacity = spec.overviewOpacity ?? 0.6;
       s.mesh.material = mat;
       shellMeshes[s.meta.id] = s.mesh;
     }
@@ -694,20 +749,15 @@ async function loadBodyShell(): Promise<void> {
 
 function updateShellAppearance() {
   if (!shellGroup) return;
-  const sk = shellMeshes['shell_skeleton'];
-  const lg = shellMeshes['shell_lungs'];
-  const skinMesh = shellMeshes['shell_skin'];
-  if (sk) {
-    sk.visible = true;
-    (sk.material as THREE.MeshStandardMaterial).opacity = wholeBodyOverview ? 0.84 : 0.16;
-  }
-  if (lg) {
-    lg.visible = wholeBodyOverview;
-    (lg.material as THREE.MeshStandardMaterial).opacity = wholeBodyOverview ? 0.48 : 0.0;
-  }
-  if (skinMesh) {
-    skinMesh.visible = wholeBodyOverview;
-    (skinMesh.material as THREE.MeshStandardMaterial).opacity = wholeBodyOverview ? 0.16 : 0.0;
+  for (const [sid, mesh] of Object.entries(shellMeshes)) {
+    const mat = mesh.material as THREE.MeshStandardMaterial;
+    if (sid === 'shell_skeleton') {
+      mesh.visible = true;
+      mat.opacity = wholeBodyOverview ? 0.84 : 0.16;
+    } else {
+      mesh.visible = wholeBodyOverview;
+      mat.opacity = wholeBodyOverview ? Number(mat.userData.overviewOpacity ?? 0.6) : 0.0;
+    }
   }
 }
 
@@ -1150,54 +1200,44 @@ async function boot() {
       lastProbeWorld: wholeBodyStream.getLastProbeWorld(),
     }),
     diagnosticViews: DIAGNOSTIC_VIEWS,
-    setDiagnosticView: async (id: string) => {
-      const v = getDiagnosticView(id);
-      if (!v) throw new Error(`Unknown diagnostic view: ${id}`);
-      if (v.region !== activeRegion || wholeBodyOverview) {
-        await activateRegion(v.region);
-      }
-      diagnosticOverrideActive = true;
-      activeDiagnosticView = v;
-      sim?.setExcludedSids([]);
-      userMovedProbe = false;
-      extraIndentMm = 0;
-      bpContinuousSweep = false;
-      contactSolver.reset();
-      prevLabelState.clear();
-      sweepPlaying = false;
-      sweepT = 1;
-      updateSweepBtn();
-      ui.kind = v.probe;
-      ui.depthCm = v.depthM * 100;
-      ui.gain = v.gainDb;
-      ui.focusCm = Number((v.focusM * 100).toFixed(1));
-      const fEl = document.getElementById('focusCm') as HTMLInputElement | null;
-      const fOut = document.getElementById('focusCmOut');
-      if (fEl) fEl.value = String(ui.focusCm);
-      if (fOut) fOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
-      display.gain = v.gainDb;
-      seg($('probeKind'), [['convex', 'Curvilinear 2–5'], ['linear', 'Linear 6–13'], ['hockey', 'Hockey 13 MHz']], ui.kind, (val) => {
-        ui.kind = val as ProbeKind;
-        ui.depthCm = ui.kind === 'hockey' ? 3.2 : ui.kind === 'linear' ? 4.5 : 6.5;
-        ui.focusCm = Number((Math.min((ui.depthCm / 100) * 0.68, PROBES[ui.kind].focus * 1.4) * 100).toFixed(1));
-        if (fEl) fEl.value = String(ui.focusCm);
-        if (fOut) fOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
-        syncSliders();
-        setProbe();
+    setDiagnosticView: (id: string) => applyDiagnosticView(id),
+    get3DVisibility: (sid: string) => {
+      const checkAncestors = (obj: THREE.Object3D | null | undefined): boolean => {
+        let cur: THREE.Object3D | null | undefined = obj;
+        while (cur) {
+          if (!cur.visible) return false;
+          cur = cur.parent;
+        }
+        return Boolean(obj);
+      };
+      const st = anatomy?.structures.find((s) => s.meta.id === sid);
+      if (st) return checkAncestors(st.mesh);
+      const named = scene.getObjectByName(sid);
+      return named ? checkAncestors(named) : false;
+    },
+    setDissect: (level: number) => {
+      dissect = Math.max(0, Math.min(DISSECT_LEVELS.length - 1, Math.round(level)));
+      document.querySelectorAll('.seg.dissect button').forEach((b) => {
+        b.classList.toggle('on', (b as HTMLElement).dataset.v === String(dissect));
       });
-      syncSliders();
-      setProbe();
-      const aW = anatomyLocalToWorld(new THREE.Vector3(...v.anchorLocalM), v.region);
-      pose.setExplicitWorldFrame(aW, new THREE.Vector3(...v.lat), new THREE.Vector3(...v.beam), v.pressMm, skin);
-      wholeBodyStream.updateProbePosition(aW.x, aW.y, aW.z);
-      $('capTitle').textContent = v.title;
-      $('caption').textContent = v.description;
-      camAuto = true;
-      dirtySim = true;
+      applyLayers();
       dirty3D = true;
-      dirtyUS = true;
-      runSim(true);
-      return { id: v.id, region: v.region };
+    },
+    getLayerStates: () => LAYERS.map((l) => ({ name: l.name, on: l.on })),
+    setLayerOn: (name: string, on: boolean) => {
+      const idx = LAYERS.findIndex((l) => l.name === name);
+      if (idx < 0) return false;
+      LAYERS[idx].on = on;
+      rebuildLayerControls();
+      applyLayers();
+      dirty3D = true;
+      return true;
+    },
+    setCameraPosTarget: (pos: [number, number, number], target: [number, number, number]) => {
+      camera.position.set(pos[0], pos[1], pos[2]);
+      controls.target.set(target[0], target[1], target[2]);
+      controls.update();
+      dirty3D = true;
     },
   };
   updateViewportRects();
@@ -1234,7 +1274,7 @@ function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; ve
 function initOfflineSupport() {
   const badge = $('offlineBadge');
   if (window.__SB_BUNDLE) {
-    updateOfflineBadgeUI({ verified: true, missing: [], version: '4.0.0-standalone' });
+    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.2.0-standalone' });
     return;
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1244,7 +1284,7 @@ function initOfflineSupport() {
         updateOfflineBadgeUI({
           verified: !!data.verified,
           missing: Array.isArray(data.missing) ? data.missing : [],
-          version: String(data.version ?? '4.0.0'),
+          version: String(data.version ?? '5.2.0'),
         });
         if (window.__SP_STATE) window.__SP_STATE.offlineStatus = lastOfflineStatus;
       }
@@ -1275,7 +1315,7 @@ function initOfflineSupport() {
       }
       void navigator.serviceWorker.ready.then(() => askStatus());
     }).catch(() => {
-      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '4.0.0' });
+      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.2.0' });
     });
   }
 }
@@ -1659,9 +1699,27 @@ function rebuildPresetChips() {
     };
     b.textContent = wholeBodyOverview ? `${rIcon[p.region]} ${p.short}` : p.short;
     b.title = `${p.name} (${REGION_DEFS[p.region].shortLabel})`;
-    if (!wholeBodyOverview && p.id === preset.id) b.classList.add('on');
+    if (!wholeBodyOverview && !diagnosticOverrideActive && p.id === preset.id) b.classList.add('on');
     b.onclick = () => void applyPreset(p);
     nav.appendChild(b);
+  }
+  if (!wholeBodyOverview) {
+    const diagViews = DIAGNOSTIC_VIEWS.filter((v) => v.region === activeRegion);
+    if (diagViews.length) {
+      const sep = document.createElement('span');
+      sep.className = 'diag-sep';
+      nav.appendChild(sep);
+      for (const dv of diagViews) {
+        const b = document.createElement('button');
+        b.className = 'chip diag-chip';
+        b.dataset.diagId = dv.id;
+        b.textContent = dv.shortLabel ?? dv.title.split('—')[0].trim();
+        b.title = `${dv.title} — ${dv.description}`;
+        if (diagnosticOverrideActive && activeDiagnosticView?.id === dv.id) b.classList.add('on');
+        b.onclick = () => void applyDiagnosticView(dv.id);
+        nav.appendChild(b);
+      }
+    }
   }
 }
 
@@ -2731,6 +2789,63 @@ async function applyPreset(p: Preset): Promise<void> {
       tagHint: p.positioning.tagHint,
     });
   }
+}
+
+async function applyDiagnosticView(id: string): Promise<{ id: string; region: BodyRegionId }> {
+  const v = getDiagnosticView(id);
+  if (!v) throw new Error(`Unknown diagnostic view: ${id}`);
+  if (v.region !== activeRegion || wholeBodyOverview) {
+    await activateRegion(v.region);
+  }
+  diagnosticOverrideActive = true;
+  activeDiagnosticView = v;
+  document.querySelectorAll('#presets .chip').forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.diagId === v.id));
+  sim?.setExcludedSids([]);
+  userMovedProbe = false;
+  extraIndentMm = 0;
+  bpContinuousSweep = false;
+  contactSolver.reset();
+  prevLabelState.clear();
+  sweepPlaying = false;
+  sweepT = 1;
+  updateSweepBtn();
+  ui.kind = v.probe;
+  ui.depthCm = v.depthM * 100;
+  ui.gain = v.gainDb;
+  ui.focusCm = Number((v.focusM * 100).toFixed(1));
+  const fEl = document.getElementById('focusCm') as HTMLInputElement | null;
+  const fOut = document.getElementById('focusCmOut');
+  if (fEl) fEl.value = String(ui.focusCm);
+  if (fOut) fOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
+  display.gain = v.gainDb;
+  seg($('probeKind'), [['convex', 'Curvilinear 2–5'], ['linear', 'Linear 6–13'], ['hockey', 'Hockey 13 MHz']], ui.kind, (val) => {
+    ui.kind = val as ProbeKind;
+    ui.depthCm = ui.kind === 'hockey' ? 3.2 : ui.kind === 'linear' ? 4.5 : 6.5;
+    ui.focusCm = Number((Math.min((ui.depthCm / 100) * 0.68, PROBES[ui.kind].focus * 1.4) * 100).toFixed(1));
+    if (fEl) fEl.value = String(ui.focusCm);
+    if (fOut) fOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
+    syncSliders();
+    setProbe();
+  });
+  syncSliders();
+  setProbe();
+  const aW = anatomyLocalToWorld(new THREE.Vector3(...v.anchorLocalM), v.region);
+  pose.setExplicitWorldFrame(aW, new THREE.Vector3(...v.lat), new THREE.Vector3(...v.beam), v.pressMm, skin);
+  wholeBodyStream.updateProbePosition(aW.x, aW.y, aW.z);
+  $('capTitle').textContent = v.title;
+  $('caption').textContent = v.description;
+  camAuto = !v.camera;
+  dirtySim = true;
+  dirty3D = true;
+  dirtyUS = true;
+  runSim(true);
+  if (v.camera) {
+    camera.position.set(...v.camera.pos);
+    controls.target.set(...v.camera.target);
+    controls.update();
+    dirty3D = true;
+  }
+  return { id: v.id, region: v.region };
 }
 
 /* ---------------------------------------------------------------- layout */

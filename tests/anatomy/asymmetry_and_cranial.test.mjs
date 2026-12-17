@@ -72,7 +72,7 @@ test('thorax_abd exhibits true asymmetric right/left visceral anatomy', () => {
   assert.ok(byId.get('parietal_pleura').center[0] < 0 && byId.get('parietal_pleura_l').center[0] > 0);
 });
 
-test('head_face restores complete scalp-to-vertex, orbital, meningeal, CSF & brain anatomy', () => {
+test('head_face restores complete scalp-to-vertex, multi-part eye, oral/tongue, spinal & cranial anatomy', () => {
   const { spec, byId } = loadManifest('head_face');
   const skin = byId.get('skin');
   assert.ok(skin, 'head_face missing skin');
@@ -84,14 +84,39 @@ test('head_face restores complete scalp-to-vertex, orbital, meningeal, CSF & bra
     'cranial_dura', 'falx_cerebri', 'tentorium_cerebelli', 'csf_subarachnoid',
     'brain_cerebrum_r', 'brain_cerebrum_l', 'cerebellum_r', 'cerebellum_l',
     'brainstem', 'corpus_callosum', 'lateral_ventricles', 'third_fourth_ventricle',
-    'sup_sagittal_sinus', 'intracranial_arteries',
-    'eyeball_r', 'eyeball_l', 'optic_nerve_r', 'optic_nerve_l',
-    'orbital_fat_r', 'orbital_fat_l',
+    'sup_sagittal_sinus', 'intracranial_arteries', 'mid_meningeal_a', 'mid_meningeal_a_l',
+    'sclera_r', 'sclera_l', 'cornea_r', 'cornea_l', 'iris_r', 'iris_l',
+    'lens_r', 'lens_l', 'eyeball_r', 'eyeball_l', 'anterior_chamber_r', 'anterior_chamber_l',
+    'retina_r', 'retina_l', 'optic_nerve_r', 'optic_nerve_l', 'orbital_fat_r', 'orbital_fat_l',
+    'sup_rectus_r', 'inf_rectus_r', 'med_rectus_r', 'lat_rectus_r',
+    'sup_oblique_r', 'inf_oblique_r', 'levator_palpebrae_r',
+    'sup_rectus_l', 'inf_rectus_l', 'med_rectus_l', 'lat_rectus_l',
+    'sup_oblique_l', 'inf_oblique_l', 'levator_palpebrae_l',
+    'ophthalmic_a_r', 'ophthalmic_a_l', 'central_retinal_a_r', 'central_retinal_a_l',
+    'tongue', 'genioglossus', 'genioglossus_l', 'hyoglossus', 'hyoglossus_l', 'geniohyoid', 'geniohyoid_l',
+    'lingual_a', 'lingual_a_l', 'cervical_spinal_cord', 'cervical_spinal_dura',
   ]) {
-    assert.ok(byId.has(req), `head_face missing cranial/orbital structure: ${req}`);
+    assert.ok(byId.has(req), `head_face missing v5.2 cranial/orbital/oral structure: ${req}`);
   }
   assert.ok(byId.get('brain_cerebrum_r').center[0] < 0 && byId.get('brain_cerebrum_l').center[0] > 0);
+  assert.ok(byId.get('sclera_r').center[0] < -0.015 && byId.get('sclera_l').center[0] > 0.015);
   assert.ok(byId.get('eyeball_r').center[0] < -0.015 && byId.get('eyeball_l').center[0] > 0.015);
+});
+
+test('neck_bp & body_shell include complete larynx, oral floor, spinal cord, small vessels & shell eyes/tongue', () => {
+  const neck = loadManifest('neck_bp').byId;
+  for (const req of [
+    'epiglottis', 'arytenoid_cart', 'thyroarytenoid_m', 'cricothyroid_m',
+    'sup_thyroid_a', 'sup_thyroid_a_l', 'lingual_a', 'lingual_a_l',
+    'tongue', 'cervical_spinal_cord', 'cervical_spinal_dura', 'glenoid_labrum',
+  ]) {
+    assert.ok(neck.has(req), `neck_bp missing v5.2 structure: ${req}`);
+  }
+
+  const shellDoc = JSON.parse(fs.readFileSync(path.join(MODELS_DIR, 'body_shell_manifest.json'), 'utf8'));
+  const shellIds = new Set(shellDoc.structures.map((s) => s.id));
+  assert.ok(shellIds.has('shell_eyes'), 'body_shell missing shell_eyes');
+  assert.ok(shellIds.has('shell_tongue'), 'body_shell missing shell_tongue');
 });
 
 test('hip & spine_pain preserve bilateral nerves and asymmetric pelvic/retroperitoneal viscera', () => {

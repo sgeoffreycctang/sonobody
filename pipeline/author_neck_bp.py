@@ -923,6 +923,103 @@ for side in ('r', 'l'):
     trimesh.smoothing.filter_taubin(mpv, lamb=0.45, nu=-0.48, iterations=5)
     add_mesh(f'prevert_fascia{sfx}', f'Prevertebral fascia{side_lbl}', 'fascia', np.asarray(mpv.vertices), np.asarray(mpv.faces))
 
+# ---------------------------------------------------------------------------
+# 5. Bilateral Superior Thyroid & Lingual Arteries (variable-calibre branches of ECA)
+# ---------------------------------------------------------------------------
+hyoid_m = get_mesh('hyoid') if has_raw('hyoid') else None
+tongue_m = get_mesh('tongue') if has_raw('tongue') else None
+th_v_all = np.asarray(m_th.vertices, dtype=np.float64)
+
+for side in ('r', 'l'):
+    sfx = '' if side == 'r' else '_l'
+    sx = -1.0 if side == 'r' else 1.0
+    side_lbl = '' if side == 'r' else ' (L)'
+
+    if not has_raw(f'eca{sfx}'):
+        continue
+    eca_v = np.asarray(get_mesh(f'eca{sfx}').vertices, dtype=np.float64)
+    stv_v = np.asarray(get_mesh(f'sup_thyroid_v{sfx}').vertices, dtype=np.float64) if has_raw(f'sup_thyroid_v{sfx}') else None
+    lv_v = np.asarray(get_mesh(f'lingual_v{sfx}').vertices, dtype=np.float64) if has_raw(f'lingual_v{sfx}') else None
+
+    # 5a. Superior thyroid artery: ECA -> descending anteromedially along inf. thyroid vein contour to superior thyroid pole
+    z_eca_lo = float(np.quantile(eca_v[:, 2], 0.14))
+    p0_eca = eca_v[np.abs(eca_v[:, 2] - z_eca_lo) < 0.004]
+    p_orig_st = p0_eca.mean(0) if len(p0_eca) else np.array([sx * 0.031, -0.008, 1.498])
+    side_th = th_v_all[(th_v_all[:, 0] * sx) > 0.008]
+    if len(side_th):
+        top_th = side_th[side_th[:, 2] >= np.quantile(side_th[:, 2], 0.90)]
+        p_end_st = top_th.mean(0) + np.array([-sx * 0.0005, -0.001, -0.002])
+    else:
+        p_end_st = np.array([sx * 0.020, -0.014, 1.471])
+
+    pts_st = [p_orig_st]
+    for frac in (0.20, 0.42, 0.65, 0.84):
+        zq = float(p_orig_st[2] * (1.0 - frac) + p_end_st[2] * frac)
+        p_lin = p_orig_st * (1.0 - frac) + p_end_st * frac
+        if stv_v is not None and len(stv_v):
+            sub_v = stv_v[np.abs(stv_v[:, 2] - zq) < 0.005]
+            if len(sub_v):
+                vc = sub_v.mean(0)
+                # Keep slightly medial to superior thyroid vein to mirror paired neurovascular bundle
+                target_xy = np.array([vc[0] - sx * 0.0018, vc[1] - 0.0012])
+                p_lin[:2] = 0.40 * p_lin[:2] + 0.60 * target_xy
+        p_lin[2] = zq
+        pts_st.append(p_lin)
+    pts_st.append(p_end_st)
+    pts_st = np.asarray(pts_st, dtype=np.float64)
+    if hyoid_m is not None:
+        pts_st = snap_interior_only(pts_st, hyoid_m, 0.0012)
+    r_st_a = np.linspace(0.00125, 0.00078, len(pts_st))
+    r_st_b = np.linspace(0.00115, 0.00074, len(pts_st))
+    V_sta, F_sta, sum_sta = build_variable_tube(
+        f'sup_thyroid_a{sfx}', pts_st, r_st_a, r_st_b, roll_rad=0.0,
+        ref_normal=(0.0, -1.0, 0.0), ds=0.0007, n_seg=16,
+    )
+    PROFILES[f'sup_thyroid_a{sfx}'] = sum_sta
+    _record_curve(f'sup_thyroid_a{sfx}', 'artery', [pts_st], [r_st_a], [r_st_b])
+    add_mesh(f'sup_thyroid_a{sfx}', f'Superior thyroid artery{side_lbl}', 'artery', V_sta, F_sta,
+             note='Authored superior thyroid artery branching from ECA to superior pole of thyroid lobe.')
+
+    # 5b. Lingual artery: ECA above greater horn of hyoid -> anteromedial deep to hyoglossus -> tongue body
+    z_eca_la = float(np.quantile(eca_v[:, 2], 0.34))
+    p0_la = eca_v[np.abs(eca_v[:, 2] - z_eca_la) < 0.004]
+    p_orig_la = p0_la.mean(0) if len(p0_la) else np.array([sx * 0.032, -0.006, 1.508])
+    if tongue_m is not None and len(tongue_m.vertices):
+        tv = np.asarray(tongue_m.vertices, dtype=np.float64)
+        sub_t = tv[(tv[:, 0] * sx > 0.006) & (tv[:, 0] * sx < 0.022) & (tv[:, 2] > 1.505) & (tv[:, 2] < 1.530)]
+        p_end_la = sub_t.mean(0) if len(sub_t) else np.array([sx * 0.011, -0.044, 1.522])
+    else:
+        p_end_la = np.array([sx * 0.011, -0.044, 1.522])
+
+    pts_la = [p_orig_la]
+    for idx_f, frac in enumerate((0.20, 0.42, 0.65, 0.84)):
+        yq = float(p_orig_la[1] * (1.0 - frac) + p_end_la[1] * frac)
+        p_lin = p_orig_la * (1.0 - frac) + p_end_la * frac
+        # Gentle characteristic upward loop above hyoid greater horn at frac ~ 0.25-0.45
+        p_lin[2] += 0.0038 * np.sin(np.pi * frac)
+        if lv_v is not None and len(lv_v):
+            sub_lv = lv_v[np.abs(lv_v[:, 1] - yq) < 0.006]
+            if len(sub_lv):
+                lvc = sub_lv.mean(0)
+                p_lin[0] = 0.35 * p_lin[0] + 0.65 * (lvc[0] - sx * 0.0014)
+                p_lin[2] = 0.45 * p_lin[2] + 0.55 * (lvc[2] + 0.0018)
+        p_lin[1] = yq
+        pts_la.append(p_lin)
+    pts_la.append(p_end_la)
+    pts_la = np.asarray(pts_la, dtype=np.float64)
+    if hyoid_m is not None:
+        pts_la = snap_interior_only(pts_la, hyoid_m, 0.0013)
+    r_la_a = np.linspace(0.00135, 0.00080, len(pts_la))
+    r_la_b = np.linspace(0.00125, 0.00076, len(pts_la))
+    V_la, F_la, sum_la = build_variable_tube(
+        f'lingual_a{sfx}', pts_la, r_la_a, r_la_b, roll_rad=0.0,
+        ref_normal=(0.0, 0.0, 1.0), ds=0.0007, n_seg=16,
+    )
+    PROFILES[f'lingual_a{sfx}'] = sum_la
+    _record_curve(f'lingual_a{sfx}', 'artery', [pts_la], [r_la_a], [r_la_b])
+    add_mesh(f'lingual_a{sfx}', f'Lingual artery{side_lbl}', 'artery', V_la, F_la,
+             note='Authored lingual artery branching from ECA over hyoid greater horn into intrinsic tongue.')
+
 np.savez_compressed(os.path.join(CACHE, 'neck_bp_authored.npz'), **OUT)
 with open(os.path.join(CACHE, 'neck_bp_authored.json'), 'w') as fp:
     json.dump({'structures': S}, fp, indent=1)

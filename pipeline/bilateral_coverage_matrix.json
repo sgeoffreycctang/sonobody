@@ -1,6 +1,6 @@
 {
   "schemaVersion": "5.0.0",
-  "generatedAt": "2026-12-16T10:33:26Z",
+  "generatedAt": "2026-12-17T02:06:20Z",
   "sourceBlendAudit": {
     "totalObjects": 7184,
     "totalCollections": 1944,
@@ -230,88 +230,47 @@
     "v5AfterRecovery": {
       "artery": {
         "total": 161,
-        "v4Matched": 67,
-        "v5Matched": 67,
+        "v4Matched": 88,
+        "v5Matched": 88,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 94
+        "v5Unmatched": 73
       },
       "vein": {
         "total": 72,
-        "v4Matched": 50,
-        "v5Matched": 50,
+        "v4Matched": 58,
+        "v5Matched": 58,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 22
+        "v5Unmatched": 14
       },
       "nerve": {
         "total": 118,
-        "v4Matched": 69,
+        "v4Matched": 74,
         "v5Matched": 74,
-        "v5RecoveredDelta": 5,
+        "v5RecoveredDelta": 0,
         "v5Unmatched": 44
       },
       "fascia": {
         "total": 38,
-        "v4Matched": 32,
+        "v4Matched": 31,
         "v5Matched": 31,
         "v5RecoveredDelta": 0,
         "v5Unmatched": 7
       },
       "total": {
         "total": 389,
-        "v4Matched": 218,
-        "v5Matched": 222,
-        "v5RecoveredDelta": 5,
-        "v5Unmatched": 167
+        "v4Matched": 251,
+        "v5Matched": 251,
+        "v5RecoveredDelta": 0,
+        "v5Unmatched": 138
       },
       "v5RemainingUnmatchedReasons": {
         "outside_pod_roi": 81,
-        "non_target_cns_nucleus": 50,
-        "grouped_into_parent_structure": 8,
-        "deferred_sub_resolution": 27,
+        "non_target_cns_nucleus": 44,
+        "grouped_into_parent_structure": 4,
+        "deferred_sub_resolution": 8,
         "recovered_in_v5": 1
       },
-      "v5RecoveredKeywordItems": [
-        {
-          "blenderName": "Abducens nerve (VI).r",
-          "keywordGroup": "nerve",
-          "priorClassification": "non_target_cns_nucleus",
-          "matchedIds": [
-            "head_face:abducens_n"
-          ]
-        },
-        {
-          "blenderName": "Oculomotor nerve (III).r",
-          "keywordGroup": "nerve",
-          "priorClassification": "non_target_cns_nucleus",
-          "matchedIds": [
-            "head_face:oculomotor_n"
-          ]
-        },
-        {
-          "blenderName": "Olfactory nerve (I).r",
-          "keywordGroup": "nerve",
-          "priorClassification": "non_target_cns_nucleus",
-          "matchedIds": [
-            "head_face:olfactory_n"
-          ]
-        },
-        {
-          "blenderName": "Optic nerve (II).r",
-          "keywordGroup": "nerve",
-          "priorClassification": "non_target_cns_nucleus",
-          "matchedIds": [
-            "head_face:optic_nerve_r"
-          ]
-        },
-        {
-          "blenderName": "Trochlear nerve (IV).r",
-          "keywordGroup": "nerve",
-          "priorClassification": "non_target_cns_nucleus",
-          "matchedIds": [
-            "head_face:trochlear_n"
-          ]
-        }
-      ]
+      "v5RecoveredKeywordItems": []
     }
   },
   "runtimeMirrorTransformCoverage": {
@@ -365,8 +324,11 @@
       "bboxZMaxMm": 1520.159,
       "rawRadiusMinMm": 0.5,
       "rawRadiusMaxMm": 0.5,
-      "v5Matched": false,
-      "matchedIds": []
+      "v5Matched": true,
+      "matchedIds": [
+        "head_face:submand_duct",
+        "neck_bp:submand_duct"
+      ]
     }
   ],
   "trueAnatomicalAsymmetries": [
@@ -1074,7 +1036,7 @@
         "Nerves",
         "Peripheral nervous system"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
@@ -1472,10 +1434,14 @@
       "blenderName": "Anterior deep temporal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:deep_temp_ant_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -1492,8 +1458,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Anterior division of internal iliac artery.r",
@@ -1858,10 +1825,16 @@
       "blenderName": "Anterior spinal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face",
+        "neck_bp"
+      ],
+      "matchedIds": [
+        "head_face:ant_spinal_a",
+        "neck_bp:ant_spinal_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -1876,8 +1849,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Anterior tibial artery.r",
@@ -2022,10 +1996,14 @@
       "blenderName": "Artery of pterygoid canal.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:pterygoid_canal_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -2042,17 +2020,24 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Ascending pharyngeal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face",
+        "neck_bp"
+      ],
+      "matchedIds": [
+        "head_face:asc_pharyngeal_a",
+        "neck_bp:asc_pharyngeal_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -2069,8 +2054,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Axillary artery.r",
@@ -2283,10 +2269,14 @@
       "blenderName": "Buccal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:buccal_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -2303,8 +2293,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Buccal nerve.r",
@@ -2421,10 +2412,14 @@
       "blenderName": "Central retinal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:central_retinal_a_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -2441,8 +2436,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Cephalic vein.r",
@@ -3187,10 +3183,14 @@
       "blenderName": "Descending palatine artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:desc_palatine_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -3207,8 +3207,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Dorsal artery of penis.r",
@@ -3696,7 +3697,7 @@
         "Muscles of head",
         "Superficial muscles"
       ],
-      "v4Matched": true,
+      "v4Matched": false,
       "v5Matched": false,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -4203,10 +4204,14 @@
       "blenderName": "First posterior intercostal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "grouped_into_parent_structure",
+      "matched": true,
+      "matchedPods": [
+        "neck_bp"
+      ],
+      "matchedIds": [
+        "neck_bp:post_intercostal_1_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": "thorax_abd:post_intercostal_a",
       "rationale": "Superior intercostal segment grouped with Posterior intercostal arteries.r",
       "hasBilateralLPair": true,
@@ -4221,8 +4226,9 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
     {
       "blenderName": "Flexor retinaculum of ankle.r",
@@ -4284,10 +4290,14 @@
       "blenderName": "Frontal branch of superficial temporal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "grouped_into_parent_structure",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:sup_temp_frontal_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": "head_face:sup_temp_a",
       "rationale": "Terminal branch grouped under Superficial temporal artery.r",
       "hasBilateralLPair": true,
@@ -4304,8 +4314,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
     {
       "blenderName": "Frontal branches of callosomarginal artery.r",
@@ -4507,10 +4518,14 @@
       "blenderName": "Greater palatine artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:greater_palatine_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -4527,8 +4542,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Hypoglossal nerve (XII).r",
@@ -4760,10 +4776,14 @@
       "blenderName": "Inferior alveolar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:inf_alveolar_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -4780,8 +4800,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Inferior alveolar nerve.r",
@@ -5004,10 +5025,14 @@
       "blenderName": "Inferior labial artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:inf_labial_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -5024,17 +5049,22 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Inferior labial veins.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:inf_labial_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -5049,8 +5079,9 @@
         "Head",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Inferior lateral brachial cutaneous nerve.r",
@@ -5146,10 +5177,14 @@
       "blenderName": "Inferior ophthalmic vein.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:inf_ophthalmic_v_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -5164,8 +5199,9 @@
         "Head",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Inferior subscapular nerve.r",
@@ -5740,10 +5776,14 @@
       "blenderName": "Lacrimal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:lacrimal_a_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -5760,8 +5800,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Lateral antebrachial cutaneous nerve.r",
@@ -6328,10 +6369,16 @@
       "blenderName": "Lingual vein.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face",
+        "neck_bp"
+      ],
+      "matchedIds": [
+        "head_face:lingual_v",
+        "neck_bp:lingual_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -6346,8 +6393,9 @@
         "Head",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Long posterior ciliary arteries.r",
@@ -6605,10 +6653,14 @@
       "blenderName": "Maxillary veins.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:maxillary_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -6623,8 +6675,9 @@
         "Head",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Medial antebrachial cutaneous nerve.r",
@@ -7216,10 +7269,14 @@
       "blenderName": "Mental branch of inferior alveolar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:mental_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -7236,8 +7293,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Mental nerve.r",
@@ -7730,10 +7788,14 @@
       "blenderName": "Mylohyoid branch of inferior alveolar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:mylohyoid_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -7750,8 +7812,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Nerve to mylohyoid muscle.r",
@@ -8141,7 +8204,7 @@
         "Oculomotor nerve (III)",
         "Peripheral nervous system"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
@@ -8174,7 +8237,7 @@
         "Olfactory nerve (I)",
         "Peripheral nervous system"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
@@ -8182,10 +8245,14 @@
       "blenderName": "Ophthalmic artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:ophthalmic_a_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -8202,8 +8269,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Ophthalmic nerve.r",
@@ -8266,7 +8334,7 @@
         "Optic nerve (II)",
         "Peripheral nervous system"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
@@ -8933,10 +9001,14 @@
       "blenderName": "Posterior auricular vein.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:post_auricular_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -8951,8 +9023,9 @@
         "Head",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Posterior branch of medial antebrachial cutaneous nerve.r",
@@ -9156,10 +9229,14 @@
       "blenderName": "Posterior deep temporal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:deep_temp_post_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -9176,8 +9253,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Posterior division of internal iliac artery.r",
@@ -9679,10 +9757,14 @@
       "blenderName": "Posterior superior alveolar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:post_sup_alveolar_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -9699,8 +9781,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Posterior tibial artery.r",
@@ -10245,10 +10328,14 @@
       "blenderName": "Second posterior intercostal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "grouped_into_parent_structure",
+      "matched": true,
+      "matchedPods": [
+        "neck_bp"
+      ],
+      "matchedIds": [
+        "neck_bp:post_intercostal_2_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": "thorax_abd:post_intercostal_a",
       "rationale": "Superior intercostal segment grouped with Posterior intercostal arteries.r",
       "hasBilateralLPair": true,
@@ -10263,8 +10350,9 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
     {
       "blenderName": "Sensory root of trigeminal nerve.r",
@@ -11165,10 +11253,14 @@
       "blenderName": "Superior labial artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:sup_labial_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -11185,17 +11277,22 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Superior labial vein.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:sup_labial_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -11210,8 +11307,9 @@
         "Head",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Superior lateral brachial cutaneous nerve.r",
@@ -11306,10 +11404,14 @@
       "blenderName": "Superior ophthalmic vein.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:sup_ophthalmic_v_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -11324,8 +11426,9 @@
         "Head",
         "Systemic veins"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Superior subscapular nerve.r",
@@ -11362,10 +11465,14 @@
       "blenderName": "Superior thyroid vein.r",
       "type": "CURVE",
       "keywordGroup": "vein",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "deferred_sub_resolution",
+      "matched": true,
+      "matchedPods": [
+        "neck_bp"
+      ],
+      "matchedIds": [
+        "neck_bp:sup_thyroid_v"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Small in-ROI mucosal, dental, or terminal tributary branch (<~1.0 mm diameter) deferred for sub-resolution physics or clutter control.",
       "hasBilateralLPair": true,
@@ -11381,8 +11488,9 @@
         "Systemic veins",
         "Trunk"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
     {
       "blenderName": "Superior ulnar collateral artery.r",
@@ -11566,10 +11674,14 @@
       "blenderName": "Supreme intercostal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "grouped_into_parent_structure",
+      "matched": true,
+      "matchedPods": [
+        "neck_bp"
+      ],
+      "matchedIds": [
+        "neck_bp:supreme_intercostal_a"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": "thorax_abd:post_intercostal_a",
       "rationale": "Superior intercostal trunk grouped with Posterior intercostal arteries.r",
       "hasBilateralLPair": true,
@@ -11584,8 +11696,9 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
     {
       "blenderName": "Sural communicating branch of common fibular nerve.r",
@@ -12049,7 +12162,7 @@
         "Nerves",
         "Peripheral nervous system"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
@@ -12290,8 +12403,8 @@
     }
   ],
   "v5ModelSummary": {
-    "totalRegionalStructures": 1612,
-    "totalShippedMeshesWithShell": 1621,
+    "totalRegionalStructures": 1990,
+    "totalShippedMeshesWithShell": 2001,
     "ncConflictCount": 0
   }
 }
