@@ -4827,21 +4827,21 @@
    "id": "longus_colli",
    "name": "Longus colli",
    "category": "muscle",
-   "tris": 3322,
+   "tris": 3302,
    "center": [
-    -0.01437,
-    0.05545,
-    -0.00741
+    -0.01479,
+    0.05596,
+    -0.00693
    ],
    "min": [
     -0.02869,
-    -0.02414,
-    -0.02479
+    -0.02313,
+    -0.02374
    ],
    "max": [
-    -5e-05,
-    0.13505,
-    0.00996
+    -0.00089,
+    0.13504,
+    0.00988
    ],
    "note": ""
   },
@@ -4849,21 +4849,21 @@
    "id": "longus_colli_l",
    "name": "Longus colli (L)",
    "category": "muscle",
-   "tris": 3260,
+   "tris": 3248,
    "center": [
-    0.01476,
-    0.05544,
-    -0.00747
+    0.01495,
+    0.05578,
+    -0.00681
    ],
    "min": [
-    0.00084,
-    -0.0244,
-    -0.02481
+    0.00116,
+    -0.02343,
+    -0.02352
    ],
    "max": [
-    0.02868,
-    0.13528,
-    0.00987
+    0.02873,
+    0.135,
+    0.0099
    ],
    "note": ""
   },
@@ -5531,9 +5531,9 @@
    "id": "trapezius_desc",
    "name": "Trapezius (descending)",
    "category": "muscle",
-   "tris": 3666,
+   "tris": 3630,
    "center": [
-    -0.06949,
+    -0.06957,
     -0.11131,
     -0.08432
    ],
@@ -5543,7 +5543,7 @@
     -0.10416
    ],
    "max": [
-    0.00228,
+    0.00214,
     0.00608,
     -0.06449
    ],
@@ -5553,7 +5553,7 @@
    "id": "trapezius_desc_l",
    "name": "Trapezius (descending) (L)",
    "category": "muscle",
-   "tris": 3644,
+   "tris": 3678,
    "center": [
     0.06934,
     -0.11138,
@@ -6235,21 +6235,21 @@
    "id": "coracobrach",
    "name": "Coracobrachialis",
    "category": "muscle",
-   "tris": 3246,
+   "tris": 3250,
    "center": [
-    -0.16517,
+    -0.16519,
     -0.0986,
-    -0.01261
+    -0.01256
    ],
    "min": [
     -0.19722,
-    -0.17795,
-    -0.0337
+    -0.17803,
+    -0.03363
    ],
    "max": [
-    -0.13311,
-    -0.01926,
-    0.00848
+    -0.13317,
+    -0.01918,
+    0.00851
    ],
    "note": ""
   },
@@ -6259,18 +6259,18 @@
    "category": "muscle",
    "tris": 3250,
    "center": [
-    0.16503,
+    0.16481,
     -0.09846,
     -0.01268
    ],
    "min": [
-    0.13312,
+    0.13267,
     -0.17785,
     -0.03364
    ],
    "max": [
     0.19694,
-    -0.01907,
+    -0.01906,
     0.00827
    ],
    "note": ""
@@ -6279,7 +6279,7 @@
    "id": "biceps_sh",
    "name": "Biceps brachii (short head)",
    "category": "muscle",
-   "tris": 3090,
+   "tris": 3120,
    "center": [
     -0.17492,
     -0.12118,
@@ -6301,7 +6301,7 @@
    "id": "biceps_sh_l",
    "name": "Biceps brachii (short head) (L)",
    "category": "muscle",
-   "tris": 2584,
+   "tris": 2632,
    "center": [
     0.17493,
     -0.12121,
@@ -10456,6 +10456,226 @@
    "note": ""
   },
   {
+   "id": "cerv_ant_long_lig",
+   "name": "Anterior longitudinal ligament",
+   "category": "ligament",
+   "tris": 448,
+   "center": [
+    0.00026,
+    -0.04981,
+    -0.01612
+   ],
+   "min": [
+    -0.01898,
+    -0.23002,
+    -0.04012
+   ],
+   "max": [
+    0.0195,
+    0.1304,
+    0.00787
+   ],
+   "note": ""
+  },
+  {
+   "id": "cerv_post_long_lig",
+   "name": "Posterior longitudinal ligament",
+   "category": "ligament",
+   "tris": 448,
+   "center": [
+    -0.00068,
+    -0.05604,
+    -0.03655
+   ],
+   "min": [
+    -0.01149,
+    -0.23001,
+    -0.0635
+   ],
+   "max": [
+    0.01013,
+    0.11793,
+    -0.00959
+   ],
+   "note": ""
+  },
+  {
+   "id": "cerv_supraspinous_lig",
+   "name": "Supraspinous ligament",
+   "category": "ligament",
+   "tris": 400,
+   "center": [
+    -0.0,
+    -0.09472,
+    -0.08282
+   ],
+   "min": [
+    -0.00385,
+    -0.23,
+    -0.09708
+   ],
+   "max": [
+    0.00385,
+    0.04057,
+    -0.06855
+   ],
+   "note": ""
+  },
+  {
+   "id": "cerv_interspinous_lig",
+   "name": "Interspinous ligaments",
+   "category": "ligament",
+   "tris": 412,
+   "center": [
+    0.0,
+    -0.05082,
+    -0.06174
+   ],
+   "min": [
+    -0.00025,
+    -0.23,
+    -0.09599
+   ],
+   "max": [
+    0.00025,
+    0.12835,
+    -0.02748
+   ],
+   "note": ""
+  },
+  {
+   "id": "circumflex_scap_a",
+   "name": "Circumflex scapular artery",
+   "category": "artery",
+   "tris": 510,
+   "center": [
+    -0.13698,
+    -0.05558,
+    -0.02992
+   ],
+   "min": [
+    -0.1438,
+    -0.06528,
+    -0.05018
+   ],
+   "max": [
+    -0.13017,
+    -0.04588,
+    -0.00967
+   ],
+   "note": ""
+  },
+  {
+   "id": "circumflex_scap_a_l",
+   "name": "Circumflex scapular artery (L)",
+   "category": "artery",
+   "tris": 510,
+   "center": [
+    0.13681,
+    -0.05557,
+    -0.02992
+   ],
+   "min": [
+    0.12995,
+    -0.06522,
+    -0.0502
+   ],
+   "max": [
+    0.14366,
+    -0.04592,
+    -0.00965
+   ],
+   "note": ""
+  },
+  {
+   "id": "circumflex_scap_v",
+   "name": "Circumflex scapular vein",
+   "category": "vein",
+   "tris": 450,
+   "center": [
+    -0.14026,
+    -0.05348,
+    -0.02324
+   ],
+   "min": [
+    -0.14629,
+    -0.06431,
+    -0.05034
+   ],
+   "max": [
+    -0.13423,
+    -0.04265,
+    0.00386
+   ],
+   "note": ""
+  },
+  {
+   "id": "circumflex_scap_v_l",
+   "name": "Circumflex scapular vein (L)",
+   "category": "vein",
+   "tris": 450,
+   "center": [
+    0.14026,
+    -0.05354,
+    -0.02323
+   ],
+   "min": [
+    0.13427,
+    -0.06442,
+    -0.05025
+   ],
+   "max": [
+    0.14625,
+    -0.04265,
+    0.00379
+   ],
+   "note": ""
+  },
+  {
+   "id": "subtend_teres_maj_bursa",
+   "name": "Subtendinous bursa of teres major",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    -0.18271,
+    -0.0855,
+    -0.01822
+   ],
+   "min": [
+    -0.18884,
+    -0.09863,
+    -0.02306
+   ],
+   "max": [
+    -0.17658,
+    -0.07238,
+    -0.01337
+   ],
+   "note": ""
+  },
+  {
+   "id": "subtend_teres_maj_bursa_l",
+   "name": "Subtendinous bursa of teres major (L)",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    0.18272,
+    -0.08545,
+    -0.0181
+   ],
+   "min": [
+    0.17664,
+    -0.09859,
+    -0.02279
+   ],
+   "max": [
+    0.1888,
+    -0.07232,
+    -0.01341
+   ],
+   "note": ""
+  },
+  {
    "id": "arytenoid_cart",
    "name": "Arytenoid & corniculate cartilages",
    "category": "cartilage",
@@ -10716,6 +10936,94 @@
     0.00311,
     -0.00064,
     -0.02737
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_axillary_grp",
+   "name": "Axillary lymph nodes (all groups)",
+   "category": "node",
+   "tris": 414,
+   "center": [
+    -0.14231,
+    -0.07112,
+    0.00601
+   ],
+   "min": [
+    -0.17382,
+    -0.10661,
+    -0.03337
+   ],
+   "max": [
+    -0.1108,
+    -0.03563,
+    0.0454
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_axillary_grp_l",
+   "name": "Axillary lymph nodes (all groups L)",
+   "category": "node",
+   "tris": 418,
+   "center": [
+    0.14241,
+    -0.07115,
+    0.00596
+   ],
+   "min": [
+    0.11077,
+    -0.10668,
+    -0.03352
+   ],
+   "max": [
+    0.17405,
+    -0.03562,
+    0.04545
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_interpect_brach",
+   "name": "Interpectoral & brachial nodes",
+   "category": "node",
+   "tris": 360,
+   "center": [
+    -0.13637,
+    -0.06404,
+    0.03817
+   ],
+   "min": [
+    -0.16454,
+    -0.09669,
+    0.01208
+   ],
+   "max": [
+    -0.1082,
+    -0.03138,
+    0.06426
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_interpect_brach_l",
+   "name": "Interpectoral & brachial nodes (L)",
+   "category": "node",
+   "tris": 360,
+   "center": [
+    0.13654,
+    -0.06405,
+    0.03816
+   ],
+   "min": [
+    0.1081,
+    -0.09671,
+    0.01223
+   ],
+   "max": [
+    0.16497,
+    -0.03138,
+    0.0641
    ],
    "note": ""
   },

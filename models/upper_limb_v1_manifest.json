@@ -1,0 +1,4924 @@
+{
+ "origin_blender": [
+  0.0,
+  0.025,
+  0.96
+ ],
+ "structures": [
+  {
+   "id": "humerus",
+   "name": "Humerus (R)",
+   "category": "bone",
+   "tris": 3200,
+   "center": [
+    -0.20521,
+    0.26373,
+    -0.00879
+   ],
+   "min": [
+    -0.24912,
+    0.12713,
+    -0.02979
+   ],
+   "max": [
+    -0.16129,
+    0.40033,
+    0.01221
+   ],
+   "note": ""
+  },
+  {
+   "id": "humerus_l",
+   "name": "Humerus (L)",
+   "category": "bone",
+   "tris": 3200,
+   "center": [
+    0.20537,
+    0.26372,
+    -0.0085
+   ],
+   "min": [
+    0.16111,
+    0.12711,
+    -0.02932
+   ],
+   "max": [
+    0.24963,
+    0.40034,
+    0.01232
+   ],
+   "note": ""
+  },
+  {
+   "id": "radius",
+   "name": "Radius (R)",
+   "category": "bone",
+   "tris": 784,
+   "center": [
+    -0.25777,
+    0.01483,
+    0.01739
+   ],
+   "min": [
+    -0.28867,
+    -0.10368,
+    -0.01694
+   ],
+   "max": [
+    -0.22688,
+    0.13333,
+    0.05173
+   ],
+   "note": ""
+  },
+  {
+   "id": "radius_l",
+   "name": "Radius (L)",
+   "category": "bone",
+   "tris": 784,
+   "center": [
+    0.25777,
+    0.01483,
+    0.01739
+   ],
+   "min": [
+    0.22688,
+    -0.10368,
+    -0.01694
+   ],
+   "max": [
+    0.28867,
+    0.13333,
+    0.05173
+   ],
+   "note": ""
+  },
+  {
+   "id": "ulna",
+   "name": "Ulna (R)",
+   "category": "bone",
+   "tris": 904,
+   "center": [
+    -0.22943,
+    0.0233,
+    0.00623
+   ],
+   "min": [
+    -0.25563,
+    -0.10442,
+    -0.03539
+   ],
+   "max": [
+    -0.20324,
+    0.15102,
+    0.04785
+   ],
+   "note": ""
+  },
+  {
+   "id": "ulna_l",
+   "name": "Ulna (L)",
+   "category": "bone",
+   "tris": 904,
+   "center": [
+    0.22943,
+    0.0233,
+    0.00623
+   ],
+   "min": [
+    0.20324,
+    -0.10442,
+    -0.03539
+   ],
+   "max": [
+    0.25563,
+    0.15102,
+    0.04785
+   ],
+   "note": ""
+  },
+  {
+   "id": "scaphoid",
+   "name": "Scaphoid bone (R)",
+   "category": "bone",
+   "tris": 390,
+   "center": [
+    -0.26981,
+    -0.1054,
+    0.04307
+   ],
+   "min": [
+    -0.28209,
+    -0.1135,
+    0.03513
+   ],
+   "max": [
+    -0.25753,
+    -0.09729,
+    0.05101
+   ],
+   "note": ""
+  },
+  {
+   "id": "scaphoid_l",
+   "name": "Scaphoid bone (L)",
+   "category": "bone",
+   "tris": 390,
+   "center": [
+    0.26981,
+    -0.1054,
+    0.04307
+   ],
+   "min": [
+    0.25753,
+    -0.1135,
+    0.03513
+   ],
+   "max": [
+    0.28209,
+    -0.09729,
+    0.05101
+   ],
+   "note": ""
+  },
+  {
+   "id": "lunate",
+   "name": "Lunate bone (R)",
+   "category": "bone",
+   "tris": 522,
+   "center": [
+    -0.25255,
+    -0.10561,
+    0.04284
+   ],
+   "min": [
+    -0.26114,
+    -0.11227,
+    0.03453
+   ],
+   "max": [
+    -0.24395,
+    -0.09896,
+    0.05116
+   ],
+   "note": ""
+  },
+  {
+   "id": "lunate_l",
+   "name": "Lunate bone (L)",
+   "category": "bone",
+   "tris": 522,
+   "center": [
+    0.25249,
+    -0.1057,
+    0.04289
+   ],
+   "min": [
+    0.24396,
+    -0.11221,
+    0.03456
+   ],
+   "max": [
+    0.26103,
+    -0.09918,
+    0.05122
+   ],
+   "note": ""
+  },
+  {
+   "id": "triquetrum",
+   "name": "Triquetrum bone (R)",
+   "category": "bone",
+   "tris": 176,
+   "center": [
+    -0.24524,
+    -0.11399,
+    0.0464
+   ],
+   "min": [
+    -0.25079,
+    -0.12112,
+    0.03843
+   ],
+   "max": [
+    -0.23969,
+    -0.10685,
+    0.05436
+   ],
+   "note": ""
+  },
+  {
+   "id": "triquetrum_l",
+   "name": "Triquetrum bone (L)",
+   "category": "bone",
+   "tris": 176,
+   "center": [
+    0.24524,
+    -0.11399,
+    0.0464
+   ],
+   "min": [
+    0.23969,
+    -0.12112,
+    0.03843
+   ],
+   "max": [
+    0.25079,
+    -0.10685,
+    0.05436
+   ],
+   "note": ""
+  },
+  {
+   "id": "pisiform",
+   "name": "Pisiform bone (R)",
+   "category": "bone",
+   "tris": 450,
+   "center": [
+    -0.24384,
+    -0.1142,
+    0.05712
+   ],
+   "min": [
+    -0.24809,
+    -0.12023,
+    0.0519
+   ],
+   "max": [
+    -0.23959,
+    -0.10816,
+    0.06235
+   ],
+   "note": ""
+  },
+  {
+   "id": "pisiform_l",
+   "name": "Pisiform bone (L)",
+   "category": "bone",
+   "tris": 450,
+   "center": [
+    0.24385,
+    -0.11427,
+    0.05711
+   ],
+   "min": [
+    0.23959,
+    -0.12041,
+    0.05189
+   ],
+   "max": [
+    0.2481,
+    -0.10813,
+    0.06232
+   ],
+   "note": ""
+  },
+  {
+   "id": "trapezium",
+   "name": "Trapezium bone (R)",
+   "category": "bone",
+   "tris": 500,
+   "center": [
+    -0.28222,
+    -0.11392,
+    0.05044
+   ],
+   "min": [
+    -0.29106,
+    -0.12432,
+    0.04168
+   ],
+   "max": [
+    -0.27339,
+    -0.10352,
+    0.0592
+   ],
+   "note": ""
+  },
+  {
+   "id": "trapezium_l",
+   "name": "Trapezium bone (L)",
+   "category": "bone",
+   "tris": 500,
+   "center": [
+    0.28222,
+    -0.11392,
+    0.05044
+   ],
+   "min": [
+    0.27339,
+    -0.12432,
+    0.04168
+   ],
+   "max": [
+    0.29106,
+    -0.10352,
+    0.0592
+   ],
+   "note": ""
+  },
+  {
+   "id": "trapezoid",
+   "name": "Trapezoid bone (R)",
+   "category": "bone",
+   "tris": 364,
+   "center": [
+    -0.27651,
+    -0.12088,
+    0.04505
+   ],
+   "min": [
+    -0.28237,
+    -0.12744,
+    0.03728
+   ],
+   "max": [
+    -0.27066,
+    -0.11431,
+    0.05282
+   ],
+   "note": ""
+  },
+  {
+   "id": "trapezoid_l",
+   "name": "Trapezoid bone (L)",
+   "category": "bone",
+   "tris": 364,
+   "center": [
+    0.27651,
+    -0.12088,
+    0.04505
+   ],
+   "min": [
+    0.27066,
+    -0.12744,
+    0.03728
+   ],
+   "max": [
+    0.28237,
+    -0.11431,
+    0.05282
+   ],
+   "note": ""
+  },
+  {
+   "id": "capitate",
+   "name": "Capitate bone (R)",
+   "category": "bone",
+   "tris": 472,
+   "center": [
+    -0.26485,
+    -0.11642,
+    0.04296
+   ],
+   "min": [
+    -0.27316,
+    -0.12812,
+    0.03397
+   ],
+   "max": [
+    -0.25655,
+    -0.10471,
+    0.05194
+   ],
+   "note": ""
+  },
+  {
+   "id": "capitate_l",
+   "name": "Capitate bone (L)",
+   "category": "bone",
+   "tris": 472,
+   "center": [
+    0.26485,
+    -0.11642,
+    0.04296
+   ],
+   "min": [
+    0.25655,
+    -0.12812,
+    0.03397
+   ],
+   "max": [
+    0.27316,
+    -0.10471,
+    0.05194
+   ],
+   "note": ""
+  },
+  {
+   "id": "hamate",
+   "name": "Hamate bone (R)",
+   "category": "bone",
+   "tris": 536,
+   "center": [
+    -0.25228,
+    -0.11896,
+    0.04676
+   ],
+   "min": [
+    -0.26033,
+    -0.12906,
+    0.03505
+   ],
+   "max": [
+    -0.24423,
+    -0.10886,
+    0.05846
+   ],
+   "note": ""
+  },
+  {
+   "id": "hamate_l",
+   "name": "Hamate bone (L)",
+   "category": "bone",
+   "tris": 536,
+   "center": [
+    0.25228,
+    -0.11896,
+    0.04676
+   ],
+   "min": [
+    0.24423,
+    -0.12906,
+    0.03505
+   ],
+   "max": [
+    0.26033,
+    -0.10886,
+    0.05846
+   ],
+   "note": ""
+  },
+  {
+   "id": "metacarpal_1",
+   "name": "1st metacarpal bone (R)",
+   "category": "bone",
+   "tris": 500,
+   "center": [
+    -0.30049,
+    -0.13141,
+    0.06331
+   ],
+   "min": [
+    -0.31979,
+    -0.15063,
+    0.04756
+   ],
+   "max": [
+    -0.28118,
+    -0.11218,
+    0.07906
+   ],
+   "note": ""
+  },
+  {
+   "id": "metacarpal_1_l",
+   "name": "1st metacarpal bone (L)",
+   "category": "bone",
+   "tris": 500,
+   "center": [
+    0.30049,
+    -0.13144,
+    0.06329
+   ],
+   "min": [
+    0.28118,
+    -0.15066,
+    0.04756
+   ],
+   "max": [
+    0.31979,
+    -0.11222,
+    0.07902
+   ],
+   "note": ""
+  },
+  {
+   "id": "metacarpal_2",
+   "name": "2nd metacarpal bone (R)",
+   "category": "bone",
+   "tris": 448,
+   "center": [
+    -0.28612,
+    -0.15815,
+    0.05439
+   ],
+   "min": [
+    -0.3021,
+    -0.19334,
+    0.04093
+   ],
+   "max": [
+    -0.27015,
+    -0.12296,
+    0.06785
+   ],
+   "note": ""
+  },
+  {
+   "id": "metacarpal_2_l",
+   "name": "2nd metacarpal bone (L)",
+   "category": "bone",
+   "tris": 444,
+   "center": [
+    0.28644,
+    -0.15819,
+    0.05424
+   ],
+   "min": [
+    0.27025,
+    -0.19342,
+    0.04093
+   ],
+   "max": [
+    0.30263,
+    -0.12296,
+    0.06755
+   ],
+   "note": ""
+  },
+  {
+   "id": "metacarpal_3",
+   "name": "3rd metacarpal bone (R)",
+   "category": "bone",
+   "tris": 446,
+   "center": [
+    -0.27095,
+    -0.15807,
+    0.0519
+   ],
+   "min": [
+    -0.2814,
+    -0.19142,
+    0.03607
+   ],
+   "max": [
+    -0.26049,
+    -0.12473,
+    0.06772
+   ],
+   "note": ""
+  },
+  {
+   "id": "metacarpal_3_l",
+   "name": "3rd metacarpal bone (L)",
+   "category": "bone",
+   "tris": 448,
+   "center": [
+    0.27096,
+    -0.15806,
+    0.05186
+   ],
+   "min": [
+    0.26059,
+    -0.19142,
+    0.03601
+   ],
+   "max": [
+    0.28133,
+    -0.1247,
+    0.06772
+   ],
+   "note": ""
+  },
+  {
+   "id": "metacarpal_4",
+   "name": "4th metacarpal bone (R)",
+   "category": "bone",
+   "tris": 448,
+   "center": [
+    -0.25573,
+    -0.15577,
+    0.0533
+   ],
+   "min": [
+    -0.26227,
+    -0.18688,
+    0.03972
+   ],
+   "max": [
+    -0.24918,
+    -0.12466,
+    0.06689
+   ],
+   "note": ""
+  },
+  {
+   "id": "metacarpal_4_l",
+   "name": "4th metacarpal bone (L)",
+   "category": "bone",
+   "tris": 448,
+   "center": [
+    0.25571,
+    -0.15576,
+    0.05328
+   ],
+   "min": [
+    0.24918,
+    -0.18685,
+    0.03972
+   ],
+   "max": [
+    0.26224,
+    -0.12466,
+    0.06683
+   ],
+   "note": ""
+  },
+  {
+   "id": "metacarpal_5",
+   "name": "5th metacarpal bone (R)",
+   "category": "bone",
+   "tris": 512,
+   "center": [
+    -0.24298,
+    -0.15139,
+    0.05669
+   ],
+   "min": [
+    -0.25343,
+    -0.17987,
+    0.04394
+   ],
+   "max": [
+    -0.23252,
+    -0.12291,
+    0.06945
+   ],
+   "note": ""
+  },
+  {
+   "id": "metacarpal_5_l",
+   "name": "5th metacarpal bone (L)",
+   "category": "bone",
+   "tris": 512,
+   "center": [
+    0.24298,
+    -0.15139,
+    0.05669
+   ],
+   "min": [
+    0.23252,
+    -0.17987,
+    0.04394
+   ],
+   "max": [
+    0.25343,
+    -0.12291,
+    0.06945
+   ],
+   "note": ""
+  },
+  {
+   "id": "elbow_capsule",
+   "name": "Elbow joint capsule (R)",
+   "category": "capsule",
+   "tris": 1400,
+   "center": [
+    -0.21946,
+    0.147,
+    -0.01192
+   ],
+   "min": [
+    -0.24999,
+    0.12033,
+    -0.03318
+   ],
+   "max": [
+    -0.18894,
+    0.17367,
+    0.00935
+   ],
+   "note": ""
+  },
+  {
+   "id": "elbow_capsule_l",
+   "name": "Elbow joint capsule (L)",
+   "category": "capsule",
+   "tris": 1400,
+   "center": [
+    0.21946,
+    0.14685,
+    -0.01192
+   ],
+   "min": [
+    0.18894,
+    0.12033,
+    -0.03318
+   ],
+   "max": [
+    0.24999,
+    0.17337,
+    0.00935
+   ],
+   "note": ""
+  },
+  {
+   "id": "wrist_capsule",
+   "name": "Radiocarpal (wrist) capsule (R)",
+   "category": "capsule",
+   "tris": 1068,
+   "center": [
+    -0.26622,
+    -0.10798,
+    0.04574
+   ],
+   "min": [
+    -0.29242,
+    -0.13735,
+    0.03161
+   ],
+   "max": [
+    -0.24001,
+    -0.07861,
+    0.05986
+   ],
+   "note": ""
+  },
+  {
+   "id": "wrist_capsule_l",
+   "name": "Radiocarpal (wrist) capsule (L)",
+   "category": "capsule",
+   "tris": 1068,
+   "center": [
+    0.26622,
+    -0.10798,
+    0.04574
+   ],
+   "min": [
+    0.24001,
+    -0.13735,
+    0.03161
+   ],
+   "max": [
+    0.29242,
+    -0.07861,
+    0.05986
+   ],
+   "note": ""
+  },
+  {
+   "id": "inteross_mem_forearm",
+   "name": "Interosseous membrane of forearm (R)",
+   "category": "ligament",
+   "tris": 998,
+   "center": [
+    -0.24778,
+    -0.00664,
+    0.01742
+   ],
+   "min": [
+    -0.25911,
+    -0.08734,
+    -0.00745
+   ],
+   "max": [
+    -0.23646,
+    0.07406,
+    0.04229
+   ],
+   "note": ""
+  },
+  {
+   "id": "inteross_mem_forearm_l",
+   "name": "Interosseous membrane of forearm (L)",
+   "category": "ligament",
+   "tris": 992,
+   "center": [
+    0.24768,
+    -0.00662,
+    0.01735
+   ],
+   "min": [
+    0.23646,
+    -0.08725,
+    -0.00749
+   ],
+   "max": [
+    0.25889,
+    0.07401,
+    0.04219
+   ],
+   "note": ""
+  },
+  {
+   "id": "deltoid_fascia",
+   "name": "Deltoid fascia (R)",
+   "category": "fascia",
+   "tris": 1248,
+   "center": [
+    -0.18122,
+    0.35297,
+    -0.01673
+   ],
+   "min": [
+    -0.23345,
+    0.30722,
+    -0.07955
+   ],
+   "max": [
+    -0.12899,
+    0.39872,
+    0.04609
+   ],
+   "note": ""
+  },
+  {
+   "id": "deltoid_fascia_l",
+   "name": "Deltoid fascia (L)",
+   "category": "fascia",
+   "tris": 1248,
+   "center": [
+    0.18122,
+    0.35297,
+    -0.01673
+   ],
+   "min": [
+    0.12899,
+    0.30722,
+    -0.07955
+   ],
+   "max": [
+    0.23345,
+    0.39872,
+    0.04609
+   ],
+   "note": ""
+  },
+  {
+   "id": "brachial_fascia",
+   "name": "Brachial fascia (R)",
+   "category": "fascia",
+   "tris": 1700,
+   "center": [
+    -0.20278,
+    0.26284,
+    -0.01438
+   ],
+   "min": [
+    -0.24678,
+    0.16412,
+    -0.06446
+   ],
+   "max": [
+    -0.15879,
+    0.36156,
+    0.0357
+   ],
+   "note": ""
+  },
+  {
+   "id": "brachial_fascia_l",
+   "name": "Brachial fascia (L)",
+   "category": "fascia",
+   "tris": 1700,
+   "center": [
+    0.20278,
+    0.26284,
+    -0.01438
+   ],
+   "min": [
+    0.15879,
+    0.16412,
+    -0.06446
+   ],
+   "max": [
+    0.24678,
+    0.36156,
+    0.0357
+   ],
+   "note": ""
+  },
+  {
+   "id": "lat_im_septum_arm",
+   "name": "Lateral intermuscular septum of arm (R)",
+   "category": "fascia",
+   "tris": 404,
+   "center": [
+    -0.22813,
+    0.24864,
+    -0.01049
+   ],
+   "min": [
+    -0.2426,
+    0.2021,
+    -0.0184
+   ],
+   "max": [
+    -0.21366,
+    0.29519,
+    -0.00259
+   ],
+   "note": ""
+  },
+  {
+   "id": "lat_im_septum_arm_l",
+   "name": "Lateral intermuscular septum of arm (L)",
+   "category": "fascia",
+   "tris": 404,
+   "center": [
+    0.22813,
+    0.24864,
+    -0.01049
+   ],
+   "min": [
+    0.21366,
+    0.2021,
+    -0.0184
+   ],
+   "max": [
+    0.2426,
+    0.29519,
+    -0.00259
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_im_septum_arm",
+   "name": "Medial intermuscular septum of arm (R)",
+   "category": "fascia",
+   "tris": 752,
+   "center": [
+    -0.18508,
+    0.23772,
+    -0.00695
+   ],
+   "min": [
+    -0.19991,
+    0.17085,
+    -0.01365
+   ],
+   "max": [
+    -0.17025,
+    0.30458,
+    -0.00025
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_im_septum_arm_l",
+   "name": "Medial intermuscular septum of arm (L)",
+   "category": "fascia",
+   "tris": 752,
+   "center": [
+    0.18508,
+    0.23772,
+    -0.00695
+   ],
+   "min": [
+    0.17025,
+    0.17085,
+    -0.01365
+   ],
+   "max": [
+    0.19991,
+    0.30458,
+    -0.00025
+   ],
+   "note": ""
+  },
+  {
+   "id": "antebrachial_fascia",
+   "name": "Antebrachial fascia (R)",
+   "category": "fascia",
+   "tris": 1836,
+   "center": [
+    -0.23508,
+    0.04898,
+    0.00656
+   ],
+   "min": [
+    -0.28526,
+    -0.08935,
+    -0.04149
+   ],
+   "max": [
+    -0.18489,
+    0.18732,
+    0.05462
+   ],
+   "note": ""
+  },
+  {
+   "id": "antebrachial_fascia_l",
+   "name": "Antebrachial fascia (L)",
+   "category": "fascia",
+   "tris": 1836,
+   "center": [
+    0.23508,
+    0.04898,
+    0.00656
+   ],
+   "min": [
+    0.18489,
+    -0.08935,
+    -0.04149
+   ],
+   "max": [
+    0.28526,
+    0.18732,
+    0.05462
+   ],
+   "note": ""
+  },
+  {
+   "id": "flexor_retinaculum_hand",
+   "name": "Flexor retinaculum (transverse carpal lig.) (R)",
+   "category": "fascia",
+   "tris": 524,
+   "center": [
+    -0.26376,
+    -0.10212,
+    0.04862
+   ],
+   "min": [
+    -0.29395,
+    -0.12269,
+    0.03146
+   ],
+   "max": [
+    -0.23357,
+    -0.08156,
+    0.06577
+   ],
+   "note": ""
+  },
+  {
+   "id": "flexor_retinaculum_hand_l",
+   "name": "Flexor retinaculum (transverse carpal lig.) (L)",
+   "category": "fascia",
+   "tris": 524,
+   "center": [
+    0.26376,
+    -0.10212,
+    0.04862
+   ],
+   "min": [
+    0.23357,
+    -0.12269,
+    0.03146
+   ],
+   "max": [
+    0.29395,
+    -0.08156,
+    0.06577
+   ],
+   "note": ""
+  },
+  {
+   "id": "extensor_retinaculum_hand",
+   "name": "Extensor retinaculum (wrist) (R)",
+   "category": "fascia",
+   "tris": 368,
+   "center": [
+    -0.26515,
+    -0.10316,
+    0.03219
+   ],
+   "min": [
+    -0.29397,
+    -0.12316,
+    0.02061
+   ],
+   "max": [
+    -0.23633,
+    -0.08316,
+    0.04377
+   ],
+   "note": ""
+  },
+  {
+   "id": "extensor_retinaculum_hand_l",
+   "name": "Extensor retinaculum (wrist) (L)",
+   "category": "fascia",
+   "tris": 368,
+   "center": [
+    0.26515,
+    -0.10316,
+    0.03219
+   ],
+   "min": [
+    0.23633,
+    -0.12316,
+    0.02061
+   ],
+   "max": [
+    0.29397,
+    -0.08316,
+    0.04377
+   ],
+   "note": ""
+  },
+  {
+   "id": "palmar_aponeurosis",
+   "name": "Palmar aponeurosis (R)",
+   "category": "fascia",
+   "tris": 888,
+   "center": [
+    -0.28152,
+    -0.18191,
+    0.09033
+   ],
+   "min": [
+    -0.33345,
+    -0.25723,
+    0.06177
+   ],
+   "max": [
+    -0.22959,
+    -0.10659,
+    0.1189
+   ],
+   "note": ""
+  },
+  {
+   "id": "palmar_aponeurosis_l",
+   "name": "Palmar aponeurosis (L)",
+   "category": "fascia",
+   "tris": 888,
+   "center": [
+    0.28152,
+    -0.18191,
+    0.09033
+   ],
+   "min": [
+    0.22959,
+    -0.25723,
+    0.06177
+   ],
+   "max": [
+    0.33345,
+    -0.10659,
+    0.1189
+   ],
+   "note": ""
+  },
+  {
+   "id": "dorsal_fascia_hand",
+   "name": "Dorsal fascia of hand (R)",
+   "category": "fascia",
+   "tris": 876,
+   "center": [
+    -0.28068,
+    -0.1838,
+    0.07346
+   ],
+   "min": [
+    -0.33422,
+    -0.25737,
+    0.03214
+   ],
+   "max": [
+    -0.22714,
+    -0.11023,
+    0.11478
+   ],
+   "note": ""
+  },
+  {
+   "id": "dorsal_fascia_hand_l",
+   "name": "Dorsal fascia of hand (L)",
+   "category": "fascia",
+   "tris": 876,
+   "center": [
+    0.28068,
+    -0.1838,
+    0.07346
+   ],
+   "min": [
+    0.22714,
+    -0.25737,
+    0.03214
+   ],
+   "max": [
+    0.33422,
+    -0.11023,
+    0.11478
+   ],
+   "note": ""
+  },
+  {
+   "id": "deltoid_clav",
+   "name": "Deltoid (clavicular) (R)",
+   "category": "muscle",
+   "tris": 1026,
+   "center": [
+    -0.18612,
+    0.35412,
+    0.02399
+   ],
+   "min": [
+    -0.21047,
+    0.30824,
+    0.00279
+   ],
+   "max": [
+    -0.16177,
+    0.4,
+    0.04518
+   ],
+   "note": ""
+  },
+  {
+   "id": "deltoid_clav_l",
+   "name": "Deltoid (clavicular) (L)",
+   "category": "muscle",
+   "tris": 1026,
+   "center": [
+    0.18612,
+    0.35412,
+    0.02399
+   ],
+   "min": [
+    0.16177,
+    0.30824,
+    0.00279
+   ],
+   "max": [
+    0.21047,
+    0.4,
+    0.04518
+   ],
+   "note": ""
+  },
+  {
+   "id": "deltoid_acrom",
+   "name": "Deltoid (acromial) (R)",
+   "category": "muscle",
+   "tris": 1466,
+   "center": [
+    -0.21501,
+    0.3543,
+    -0.00193
+   ],
+   "min": [
+    -0.23491,
+    0.30861,
+    -0.0294
+   ],
+   "max": [
+    -0.1951,
+    0.4,
+    0.02553
+   ],
+   "note": ""
+  },
+  {
+   "id": "deltoid_acrom_l",
+   "name": "Deltoid (acromial) (L)",
+   "category": "muscle",
+   "tris": 1468,
+   "center": [
+    0.21501,
+    0.3543,
+    -0.00193
+   ],
+   "min": [
+    0.1951,
+    0.30861,
+    -0.0294
+   ],
+   "max": [
+    0.23491,
+    0.4,
+    0.02553
+   ],
+   "note": ""
+  },
+  {
+   "id": "deltoid_spin",
+   "name": "Deltoid (spinal) (R)",
+   "category": "muscle",
+   "tris": 1198,
+   "center": [
+    -0.17445,
+    0.34542,
+    -0.03787
+   ],
+   "min": [
+    -0.22696,
+    0.29082,
+    -0.07772
+   ],
+   "max": [
+    -0.12195,
+    0.40002,
+    0.00198
+   ],
+   "note": ""
+  },
+  {
+   "id": "deltoid_spin_l",
+   "name": "Deltoid (spinal) (L)",
+   "category": "muscle",
+   "tris": 1198,
+   "center": [
+    0.17441,
+    0.34553,
+    -0.03799
+   ],
+   "min": [
+    0.12188,
+    0.29104,
+    -0.07783
+   ],
+   "max": [
+    0.22693,
+    0.40001,
+    0.00185
+   ],
+   "note": ""
+  },
+  {
+   "id": "coracobrach",
+   "name": "Coracobrachialis (R)",
+   "category": "muscle",
+   "tris": 1052,
+   "center": [
+    -0.16962,
+    0.33649,
+    0.00656
+   ],
+   "min": [
+    -0.19567,
+    0.27298,
+    -0.01092
+   ],
+   "max": [
+    -0.14358,
+    0.4,
+    0.02404
+   ],
+   "note": ""
+  },
+  {
+   "id": "coracobrach_l",
+   "name": "Coracobrachialis (L)",
+   "category": "muscle",
+   "tris": 1052,
+   "center": [
+    0.16962,
+    0.33649,
+    0.00656
+   ],
+   "min": [
+    0.14358,
+    0.27298,
+    -0.01092
+   ],
+   "max": [
+    0.19567,
+    0.4,
+    0.02404
+   ],
+   "note": ""
+  },
+  {
+   "id": "biceps_sh",
+   "name": "Biceps brachii (short head) (R)",
+   "category": "muscle",
+   "tris": 1892,
+   "center": [
+    -0.18778,
+    0.28789,
+    0.01405
+   ],
+   "min": [
+    -0.21782,
+    0.16922,
+    -0.00495
+   ],
+   "max": [
+    -0.15774,
+    0.40656,
+    0.03304
+   ],
+   "note": ""
+  },
+  {
+   "id": "biceps_sh_l",
+   "name": "Biceps brachii (short head) (L)",
+   "category": "muscle",
+   "tris": 1892,
+   "center": [
+    0.18834,
+    0.28782,
+    0.01436
+   ],
+   "min": [
+    0.15824,
+    0.16945,
+    -0.00431
+   ],
+   "max": [
+    0.21844,
+    0.40619,
+    0.03304
+   ],
+   "note": ""
+  },
+  {
+   "id": "biceps_lh",
+   "name": "Biceps brachii (long head) (R)",
+   "category": "muscle",
+   "tris": 1800,
+   "center": [
+    -0.20766,
+    0.24986,
+    0.01565
+   ],
+   "min": [
+    -0.23761,
+    0.09376,
+    -0.00362
+   ],
+   "max": [
+    -0.1777,
+    0.40595,
+    0.03492
+   ],
+   "note": ""
+  },
+  {
+   "id": "biceps_lh_l",
+   "name": "Biceps brachii (long head) (L)",
+   "category": "muscle",
+   "tris": 1800,
+   "center": [
+    0.20739,
+    0.24978,
+    0.01588
+   ],
+   "min": [
+    0.17725,
+    0.09394,
+    -0.00346
+   ],
+   "max": [
+    0.23753,
+    0.40562,
+    0.03523
+   ],
+   "note": ""
+  },
+  {
+   "id": "triceps_lh",
+   "name": "Triceps (long head) (R)",
+   "category": "muscle",
+   "tris": 1800,
+   "center": [
+    -0.17498,
+    0.27104,
+    -0.03453
+   ],
+   "min": [
+    -0.2235,
+    0.13529,
+    -0.06175
+   ],
+   "max": [
+    -0.12646,
+    0.4068,
+    -0.00731
+   ],
+   "note": ""
+  },
+  {
+   "id": "triceps_lh_l",
+   "name": "Triceps (long head) (L)",
+   "category": "muscle",
+   "tris": 1798,
+   "center": [
+    0.17466,
+    0.27087,
+    -0.03467
+   ],
+   "min": [
+    0.12637,
+    0.13496,
+    -0.06161
+   ],
+   "max": [
+    0.22296,
+    0.40677,
+    -0.00773
+   ],
+   "note": ""
+  },
+  {
+   "id": "triceps_lat",
+   "name": "Triceps (lateral head) (R)",
+   "category": "muscle",
+   "tris": 1600,
+   "center": [
+    -0.20578,
+    0.26731,
+    -0.03384
+   ],
+   "min": [
+    -0.23659,
+    0.13518,
+    -0.05939
+   ],
+   "max": [
+    -0.17497,
+    0.39943,
+    -0.0083
+   ],
+   "note": ""
+  },
+  {
+   "id": "triceps_lat_l",
+   "name": "Triceps (lateral head) (L)",
+   "category": "muscle",
+   "tris": 1600,
+   "center": [
+    0.20523,
+    0.26788,
+    -0.03475
+   ],
+   "min": [
+    0.17389,
+    0.13518,
+    -0.06039
+   ],
+   "max": [
+    0.23657,
+    0.40057,
+    -0.0091
+   ],
+   "note": ""
+  },
+  {
+   "id": "triceps_med",
+   "name": "Triceps (medial head) (R)",
+   "category": "muscle",
+   "tris": 1808,
+   "center": [
+    -0.19905,
+    0.24482,
+    -0.0182
+   ],
+   "min": [
+    -0.23183,
+    0.1279,
+    -0.03349
+   ],
+   "max": [
+    -0.16627,
+    0.36174,
+    -0.0029
+   ],
+   "note": ""
+  },
+  {
+   "id": "triceps_med_l",
+   "name": "Triceps (medial head) (L)",
+   "category": "muscle",
+   "tris": 1816,
+   "center": [
+    0.19897,
+    0.24477,
+    -0.0183
+   ],
+   "min": [
+    0.16598,
+    0.12771,
+    -0.03337
+   ],
+   "max": [
+    0.23195,
+    0.36184,
+    -0.00324
+   ],
+   "note": ""
+  },
+  {
+   "id": "brachialis",
+   "name": "Brachialis (R)",
+   "category": "muscle",
+   "tris": 2292,
+   "center": [
+    -0.21216,
+    0.20786,
+    -0.00403
+   ],
+   "min": [
+    -0.24338,
+    0.09376,
+    -0.0181
+   ],
+   "max": [
+    -0.18094,
+    0.32196,
+    0.01003
+   ],
+   "note": ""
+  },
+  {
+   "id": "brachialis_l",
+   "name": "Brachialis (L)",
+   "category": "muscle",
+   "tris": 2292,
+   "center": [
+    0.21224,
+    0.20763,
+    -0.00388
+   ],
+   "min": [
+    0.1812,
+    0.09325,
+    -0.01795
+   ],
+   "max": [
+    0.24328,
+    0.32202,
+    0.01018
+   ],
+   "note": ""
+  },
+  {
+   "id": "brachioradialis",
+   "name": "Brachioradialis (R)",
+   "category": "muscle",
+   "tris": 1798,
+   "center": [
+    -0.25417,
+    0.07469,
+    0.01158
+   ],
+   "min": [
+    -0.29105,
+    -0.0964,
+    -0.02237
+   ],
+   "max": [
+    -0.2173,
+    0.24578,
+    0.04553
+   ],
+   "note": ""
+  },
+  {
+   "id": "brachioradialis_l",
+   "name": "Brachioradialis (L)",
+   "category": "muscle",
+   "tris": 1800,
+   "center": [
+    0.25353,
+    0.07438,
+    0.01158
+   ],
+   "min": [
+    0.21739,
+    -0.09688,
+    -0.02237
+   ],
+   "max": [
+    0.28968,
+    0.24564,
+    0.04554
+   ],
+   "note": ""
+  },
+  {
+   "id": "anconeus",
+   "name": "Anconeus (R)",
+   "category": "muscle",
+   "tris": 898,
+   "center": [
+    -0.22497,
+    0.10761,
+    -0.02367
+   ],
+   "min": [
+    -0.23694,
+    0.05524,
+    -0.03673
+   ],
+   "max": [
+    -0.21301,
+    0.15998,
+    -0.01062
+   ],
+   "note": ""
+  },
+  {
+   "id": "anconeus_l",
+   "name": "Anconeus (L)",
+   "category": "muscle",
+   "tris": 894,
+   "center": [
+    0.225,
+    0.10753,
+    -0.02375
+   ],
+   "min": [
+    0.21303,
+    0.05524,
+    -0.03686
+   ],
+   "max": [
+    0.23696,
+    0.15983,
+    -0.01064
+   ],
+   "note": ""
+  },
+  {
+   "id": "pronator_teres_hum",
+   "name": "Pronator teres (humeral head) (R)",
+   "category": "muscle",
+   "tris": 1400,
+   "center": [
+    -0.23007,
+    0.09113,
+    0.01078
+   ],
+   "min": [
+    -0.26769,
+    0.01965,
+    -0.00847
+   ],
+   "max": [
+    -0.19246,
+    0.1626,
+    0.03003
+   ],
+   "note": ""
+  },
+  {
+   "id": "pronator_teres_hum_l",
+   "name": "Pronator teres (humeral head) (L)",
+   "category": "muscle",
+   "tris": 1400,
+   "center": [
+    0.22947,
+    0.09294,
+    0.01048
+   ],
+   "min": [
+    0.19214,
+    0.0227,
+    -0.00873
+   ],
+   "max": [
+    0.2668,
+    0.16317,
+    0.02968
+   ],
+   "note": ""
+  },
+  {
+   "id": "pronator_teres_uln",
+   "name": "Pronator teres (ulnar head) (R)",
+   "category": "muscle",
+   "tris": 900,
+   "center": [
+    -0.23777,
+    0.07271,
+    0.0092
+   ],
+   "min": [
+    -0.26469,
+    0.02412,
+    -0.00363
+   ],
+   "max": [
+    -0.21085,
+    0.1213,
+    0.02202
+   ],
+   "note": ""
+  },
+  {
+   "id": "pronator_teres_uln_l",
+   "name": "Pronator teres (ulnar head) (L)",
+   "category": "muscle",
+   "tris": 900,
+   "center": [
+    0.23774,
+    0.07265,
+    0.0093
+   ],
+   "min": [
+    0.2108,
+    0.02412,
+    -0.00342
+   ],
+   "max": [
+    0.26469,
+    0.12119,
+    0.02202
+   ],
+   "note": ""
+  },
+  {
+   "id": "supinator",
+   "name": "Supinator (R)",
+   "category": "muscle",
+   "tris": 1370,
+   "center": [
+    -0.24607,
+    0.09101,
+    -0.00415
+   ],
+   "min": [
+    -0.26253,
+    0.02739,
+    -0.02184
+   ],
+   "max": [
+    -0.22961,
+    0.15463,
+    0.01355
+   ],
+   "note": ""
+  },
+  {
+   "id": "supinator_l",
+   "name": "Supinator (L)",
+   "category": "muscle",
+   "tris": 1370,
+   "center": [
+    0.24608,
+    0.09098,
+    -0.0042
+   ],
+   "min": [
+    0.22962,
+    0.02733,
+    -0.02195
+   ],
+   "max": [
+    0.26253,
+    0.15462,
+    0.01355
+   ],
+   "note": ""
+  },
+  {
+   "id": "pronator_quadratus",
+   "name": "Pronator quadratus (R)",
+   "category": "muscle",
+   "tris": 1020,
+   "center": [
+    -0.2574,
+    -0.06282,
+    0.03803
+   ],
+   "min": [
+    -0.28072,
+    -0.08889,
+    0.0257
+   ],
+   "max": [
+    -0.23407,
+    -0.03675,
+    0.05037
+   ],
+   "note": ""
+  },
+  {
+   "id": "pronator_quadratus_l",
+   "name": "Pronator quadratus (L)",
+   "category": "muscle",
+   "tris": 1020,
+   "center": [
+    0.2574,
+    -0.06282,
+    0.03803
+   ],
+   "min": [
+    0.23407,
+    -0.08889,
+    0.0257
+   ],
+   "max": [
+    0.28072,
+    -0.03675,
+    0.05037
+   ],
+   "note": ""
+  },
+  {
+   "id": "fcr",
+   "name": "Flexor carpi radialis (FCR) (R)",
+   "category": "muscle",
+   "tris": 1400,
+   "center": [
+    -0.23153,
+    0.01763,
+    0.02859
+   ],
+   "min": [
+    -0.27231,
+    -0.11741,
+    -0.00403
+   ],
+   "max": [
+    -0.19076,
+    0.15268,
+    0.0612
+   ],
+   "note": ""
+  },
+  {
+   "id": "fcr_l",
+   "name": "Flexor carpi radialis (FCR) (L)",
+   "category": "muscle",
+   "tris": 1396,
+   "center": [
+    0.23439,
+    0.01267,
+    0.02847
+   ],
+   "min": [
+    0.19082,
+    -0.127,
+    -0.00391
+   ],
+   "max": [
+    0.27795,
+    0.15235,
+    0.06085
+   ],
+   "note": ""
+  },
+  {
+   "id": "palmaris_longus",
+   "name": "Palmaris longus (R)",
+   "category": "muscle",
+   "tris": 244,
+   "center": [
+    -0.2183,
+    0.03541,
+    0.02519
+   ],
+   "min": [
+    -0.25124,
+    -0.08092,
+    -0.00566
+   ],
+   "max": [
+    -0.18536,
+    0.15174,
+    0.05604
+   ],
+   "note": ""
+  },
+  {
+   "id": "palmaris_longus_l",
+   "name": "Palmaris longus (L)",
+   "category": "muscle",
+   "tris": 1112,
+   "center": [
+    0.24264,
+    -0.01296,
+    0.03434
+   ],
+   "min": [
+    0.18536,
+    -0.17766,
+    -0.00596
+   ],
+   "max": [
+    0.29993,
+    0.15174,
+    0.07464
+   ],
+   "note": ""
+  },
+  {
+   "id": "fcu_hum",
+   "name": "Flexor carpi ulnaris (humeral) (R)",
+   "category": "muscle",
+   "tris": 1400,
+   "center": [
+    -0.21791,
+    0.00847,
+    0.02212
+   ],
+   "min": [
+    -0.25303,
+    -0.12772,
+    -0.01612
+   ],
+   "max": [
+    -0.18279,
+    0.14467,
+    0.06036
+   ],
+   "note": ""
+  },
+  {
+   "id": "fcu_hum_l",
+   "name": "Flexor carpi ulnaris (humeral) (L)",
+   "category": "muscle",
+   "tris": 1356,
+   "center": [
+    0.21862,
+    0.01336,
+    0.02217
+   ],
+   "min": [
+    0.18318,
+    -0.11812,
+    -0.01624
+   ],
+   "max": [
+    0.25407,
+    0.14484,
+    0.06057
+   ],
+   "note": ""
+  },
+  {
+   "id": "fcu_uln",
+   "name": "Flexor carpi ulnaris (ulnar) (R)",
+   "category": "muscle",
+   "tris": 720,
+   "center": [
+    -0.21601,
+    0.03212,
+    0.00412
+   ],
+   "min": [
+    -0.23658,
+    -0.07767,
+    -0.03091
+   ],
+   "max": [
+    -0.19544,
+    0.1419,
+    0.03915
+   ],
+   "note": ""
+  },
+  {
+   "id": "fcu_uln_l",
+   "name": "Flexor carpi ulnaris (ulnar) (L)",
+   "category": "muscle",
+   "tris": 712,
+   "center": [
+    0.21601,
+    0.03212,
+    0.00412
+   ],
+   "min": [
+    0.19544,
+    -0.07767,
+    -0.03091
+   ],
+   "max": [
+    0.23658,
+    0.1419,
+    0.03915
+   ],
+   "note": ""
+  },
+  {
+   "id": "fds_hu",
+   "name": "Flexor digitorum superficialis (humeroulnar) (R)",
+   "category": "muscle",
+   "tris": 1866,
+   "center": [
+    -0.22979,
+    -0.00748,
+    0.02632
+   ],
+   "min": [
+    -0.27478,
+    -0.16385,
+    -0.01202
+   ],
+   "max": [
+    -0.18481,
+    0.14889,
+    0.06467
+   ],
+   "note": ""
+  },
+  {
+   "id": "fds_hu_l",
+   "name": "Flexor digitorum superficialis (humeroulnar) (L)",
+   "category": "muscle",
+   "tris": 1880,
+   "center": [
+    0.22984,
+    -0.00366,
+    0.02454
+   ],
+   "min": [
+    0.18419,
+    -0.15621,
+    -0.01208
+   ],
+   "max": [
+    0.27548,
+    0.14889,
+    0.06115
+   ],
+   "note": ""
+  },
+  {
+   "id": "fds_rad",
+   "name": "Flexor digitorum superficialis (radial) (R)",
+   "category": "muscle",
+   "tris": 1100,
+   "center": [
+    -0.24778,
+    -0.00325,
+    0.03089
+   ],
+   "min": [
+    -0.26228,
+    -0.09582,
+    0.00427
+   ],
+   "max": [
+    -0.23328,
+    0.08933,
+    0.05752
+   ],
+   "note": ""
+  },
+  {
+   "id": "fds_rad_l",
+   "name": "Flexor digitorum superficialis (radial) (L)",
+   "category": "muscle",
+   "tris": 1100,
+   "center": [
+    0.24784,
+    -0.00336,
+    0.03089
+   ],
+   "min": [
+    0.23339,
+    -0.09582,
+    0.00427
+   ],
+   "max": [
+    0.26228,
+    0.08909,
+    0.05752
+   ],
+   "note": ""
+  },
+  {
+   "id": "fdp",
+   "name": "Flexor digitorum profundus (FDP) (R)",
+   "category": "muscle",
+   "tris": 1712,
+   "center": [
+    -0.24922,
+    -0.02743,
+    0.02774
+   ],
+   "min": [
+    -0.2882,
+    -0.1685,
+    -0.00902
+   ],
+   "max": [
+    -0.21023,
+    0.11365,
+    0.06451
+   ],
+   "note": ""
+  },
+  {
+   "id": "fdp_l",
+   "name": "Flexor digitorum profundus (FDP) (L)",
+   "category": "muscle",
+   "tris": 1750,
+   "center": [
+    0.24615,
+    -0.01737,
+    0.02587
+   ],
+   "min": [
+    0.21011,
+    -0.14894,
+    -0.00909
+   ],
+   "max": [
+    0.28219,
+    0.11421,
+    0.06083
+   ],
+   "note": ""
+  },
+  {
+   "id": "fpl",
+   "name": "Flexor pollicis longus (FPL) (R)",
+   "category": "muscle",
+   "tris": 1392,
+   "center": [
+    -0.28532,
+    -0.0573,
+    0.05099
+   ],
+   "min": [
+    -0.32432,
+    -0.17636,
+    0.01062
+   ],
+   "max": [
+    -0.24631,
+    0.06177,
+    0.09136
+   ],
+   "note": ""
+  },
+  {
+   "id": "fpl_l",
+   "name": "Flexor pollicis longus (FPL) (L)",
+   "category": "muscle",
+   "tris": 1384,
+   "center": [
+    0.28527,
+    -0.0573,
+    0.05103
+   ],
+   "min": [
+    0.24631,
+    -0.17636,
+    0.01064
+   ],
+   "max": [
+    0.32423,
+    0.06177,
+    0.09142
+   ],
+   "note": ""
+  },
+  {
+   "id": "ecrl",
+   "name": "Extensor carpi radialis longus (ECRL) (R)",
+   "category": "muscle",
+   "tris": 1392,
+   "center": [
+    -0.25639,
+    0.04725,
+    0.00519
+   ],
+   "min": [
+    -0.28432,
+    -0.10512,
+    -0.02566
+   ],
+   "max": [
+    -0.22846,
+    0.19963,
+    0.03604
+   ],
+   "note": ""
+  },
+  {
+   "id": "ecrl_l",
+   "name": "Extensor carpi radialis longus (ECRL) (L)",
+   "category": "muscle",
+   "tris": 1398,
+   "center": [
+    0.25725,
+    0.03614,
+    0.00892
+   ],
+   "min": [
+    0.22915,
+    -0.1278,
+    -0.0253
+   ],
+   "max": [
+    0.28535,
+    0.20009,
+    0.04313
+   ],
+   "note": ""
+  },
+  {
+   "id": "ecrb",
+   "name": "Extensor carpi radialis brevis (ECRB) (R)",
+   "category": "muscle",
+   "tris": 1190,
+   "center": [
+    -0.25929,
+    0.02194,
+    0.00574
+   ],
+   "min": [
+    -0.28188,
+    -0.13451,
+    -0.02828
+   ],
+   "max": [
+    -0.23669,
+    0.17839,
+    0.03977
+   ],
+   "note": ""
+  },
+  {
+   "id": "ecrb_l",
+   "name": "Extensor carpi radialis brevis (ECRB) (L)",
+   "category": "muscle",
+   "tris": 1200,
+   "center": [
+    0.25882,
+    0.02197,
+    0.00565
+   ],
+   "min": [
+    0.23617,
+    -0.13444,
+    -0.02842
+   ],
+   "max": [
+    0.28148,
+    0.17838,
+    0.03971
+   ],
+   "note": ""
+  },
+  {
+   "id": "extensor_digitorum",
+   "name": "Extensor digitorum (EDC) (R)",
+   "category": "muscle",
+   "tris": 1510,
+   "center": [
+    -0.27385,
+    -0.03503,
+    0.02118
+   ],
+   "min": [
+    -0.31224,
+    -0.22669,
+    -0.03369
+   ],
+   "max": [
+    -0.23546,
+    0.15662,
+    0.07604
+   ],
+   "note": ""
+  },
+  {
+   "id": "extensor_digitorum_l",
+   "name": "Extensor digitorum (EDC) (L)",
+   "category": "muscle",
+   "tris": 1328,
+   "center": [
+    0.2581,
+    -0.00098,
+    0.0073
+   ],
+   "min": [
+    0.23555,
+    -0.1582,
+    -0.03352
+   ],
+   "max": [
+    0.28065,
+    0.15623,
+    0.04812
+   ],
+   "note": ""
+  },
+  {
+   "id": "extensor_digiti_min",
+   "name": "Extensor digiti minimi (R)",
+   "category": "muscle",
+   "tris": 900,
+   "center": [
+    -0.24269,
+    -0.0195,
+    0.02171
+   ],
+   "min": [
+    -0.25089,
+    -0.18756,
+    -0.02467
+   ],
+   "max": [
+    -0.23448,
+    0.14856,
+    0.06809
+   ],
+   "note": ""
+  },
+  {
+   "id": "extensor_digiti_min_l",
+   "name": "Extensor digiti minimi (L)",
+   "category": "muscle",
+   "tris": 898,
+   "center": [
+    0.24286,
+    -0.01968,
+    0.02176
+   ],
+   "min": [
+    0.23457,
+    -0.18771,
+    -0.02451
+   ],
+   "max": [
+    0.25116,
+    0.14836,
+    0.06803
+   ],
+   "note": ""
+  },
+  {
+   "id": "ecu_hum",
+   "name": "Extensor carpi ulnaris (humeral) (R)",
+   "category": "muscle",
+   "tris": 830,
+   "center": [
+    -0.23539,
+    0.02598,
+    0.00409
+   ],
+   "min": [
+    -0.24496,
+    -0.11849,
+    -0.03458
+   ],
+   "max": [
+    -0.22583,
+    0.17044,
+    0.04277
+   ],
+   "note": ""
+  },
+  {
+   "id": "ecu_hum_l",
+   "name": "Extensor carpi ulnaris (humeral) (L)",
+   "category": "muscle",
+   "tris": 830,
+   "center": [
+    0.23539,
+    0.02598,
+    0.00409
+   ],
+   "min": [
+    0.22583,
+    -0.11849,
+    -0.03458
+   ],
+   "max": [
+    0.24496,
+    0.17044,
+    0.04277
+   ],
+   "note": ""
+  },
+  {
+   "id": "ecu_uln",
+   "name": "Extensor carpi ulnaris (ulnar) (R)",
+   "category": "muscle",
+   "tris": 582,
+   "center": [
+    -0.23184,
+    -0.02821,
+    0.02129
+   ],
+   "min": [
+    -0.24338,
+    -0.13067,
+    -0.0072
+   ],
+   "max": [
+    -0.22031,
+    0.07425,
+    0.04979
+   ],
+   "note": ""
+  },
+  {
+   "id": "ecu_uln_l",
+   "name": "Extensor carpi ulnaris (ulnar) (L)",
+   "category": "muscle",
+   "tris": 582,
+   "center": [
+    0.23184,
+    -0.02821,
+    0.02129
+   ],
+   "min": [
+    0.22031,
+    -0.13067,
+    -0.0072
+   ],
+   "max": [
+    0.24338,
+    0.07425,
+    0.04979
+   ],
+   "note": ""
+  },
+  {
+   "id": "apl",
+   "name": "Abductor pollicis longus (APL) (R)",
+   "category": "muscle",
+   "tris": 1000,
+   "center": [
+    -0.26693,
+    -0.02722,
+    0.0241
+   ],
+   "min": [
+    -0.29891,
+    -0.12118,
+    -0.00768
+   ],
+   "max": [
+    -0.23494,
+    0.06675,
+    0.05589
+   ],
+   "note": ""
+  },
+  {
+   "id": "apl_l",
+   "name": "Abductor pollicis longus (APL) (L)",
+   "category": "muscle",
+   "tris": 996,
+   "center": [
+    0.26694,
+    -0.02702,
+    0.02412
+   ],
+   "min": [
+    0.23498,
+    -0.12077,
+    -0.00761
+   ],
+   "max": [
+    0.29889,
+    0.06673,
+    0.05584
+   ],
+   "note": ""
+  },
+  {
+   "id": "epb",
+   "name": "Extensor pollicis brevis (EPB) (R)",
+   "category": "muscle",
+   "tris": 788,
+   "center": [
+    -0.28212,
+    -0.08249,
+    0.04329
+   ],
+   "min": [
+    -0.32159,
+    -0.15257,
+    0.01398
+   ],
+   "max": [
+    -0.24264,
+    -0.01242,
+    0.0726
+   ],
+   "note": ""
+  },
+  {
+   "id": "epb_l",
+   "name": "Extensor pollicis brevis (EPB) (L)",
+   "category": "muscle",
+   "tris": 798,
+   "center": [
+    0.28215,
+    -0.08237,
+    0.04329
+   ],
+   "min": [
+    0.24264,
+    -0.15232,
+    0.01398
+   ],
+   "max": [
+    0.32165,
+    -0.01242,
+    0.0726
+   ],
+   "note": ""
+  },
+  {
+   "id": "epl",
+   "name": "Extensor pollicis longus (EPL) (R)",
+   "category": "muscle",
+   "tris": 892,
+   "center": [
+    -0.28088,
+    -0.07408,
+    0.04343
+   ],
+   "min": [
+    -0.33,
+    -0.17848,
+    -0.00186
+   ],
+   "max": [
+    -0.23177,
+    0.03033,
+    0.08872
+   ],
+   "note": ""
+  },
+  {
+   "id": "epl_l",
+   "name": "Extensor pollicis longus (EPL) (L)",
+   "category": "muscle",
+   "tris": 892,
+   "center": [
+    0.28089,
+    -0.07412,
+    0.04342
+   ],
+   "min": [
+    0.23177,
+    -0.17857,
+    -0.00185
+   ],
+   "max": [
+    0.33001,
+    0.03033,
+    0.08869
+   ],
+   "note": ""
+  },
+  {
+   "id": "extensor_indicis",
+   "name": "Extensor indicis (R)",
+   "category": "muscle",
+   "tris": 798,
+   "center": [
+    -0.27738,
+    -0.14221,
+    0.05884
+   ],
+   "min": [
+    -0.31772,
+    -0.24534,
+    0.01829
+   ],
+   "max": [
+    -0.23705,
+    -0.03908,
+    0.09939
+   ],
+   "note": ""
+  },
+  {
+   "id": "extensor_indicis_l",
+   "name": "Extensor indicis (L)",
+   "category": "muscle",
+   "tris": 800,
+   "center": [
+    0.27742,
+    -0.14214,
+    0.05877
+   ],
+   "min": [
+    0.23705,
+    -0.2452,
+    0.01829
+   ],
+   "max": [
+    0.31779,
+    -0.03908,
+    0.09924
+   ],
+   "note": ""
+  },
+  {
+   "id": "apb",
+   "name": "Abductor pollicis brevis (thenar) (R)",
+   "category": "muscle",
+   "tris": 624,
+   "center": [
+    -0.29232,
+    -0.1209,
+    0.06253
+   ],
+   "min": [
+    -0.31266,
+    -0.14065,
+    0.04722
+   ],
+   "max": [
+    -0.27199,
+    -0.10116,
+    0.07784
+   ],
+   "note": ""
+  },
+  {
+   "id": "apb_l",
+   "name": "Abductor pollicis brevis (thenar) (L)",
+   "category": "muscle",
+   "tris": 624,
+   "center": [
+    0.29232,
+    -0.1209,
+    0.06253
+   ],
+   "min": [
+    0.27199,
+    -0.14065,
+    0.04722
+   ],
+   "max": [
+    0.31266,
+    -0.10116,
+    0.07784
+   ],
+   "note": ""
+  },
+  {
+   "id": "adm_hand",
+   "name": "Abductor digiti minimi (hypothenar) (R)",
+   "category": "muscle",
+   "tris": 672,
+   "center": [
+    -0.2369,
+    -0.14852,
+    0.06452
+   ],
+   "min": [
+    -0.24599,
+    -0.18205,
+    0.05504
+   ],
+   "max": [
+    -0.22781,
+    -0.115,
+    0.074
+   ],
+   "note": ""
+  },
+  {
+   "id": "adm_hand_l",
+   "name": "Abductor digiti minimi (hypothenar) (L)",
+   "category": "muscle",
+   "tris": 672,
+   "center": [
+    0.2369,
+    -0.14852,
+    0.06452
+   ],
+   "min": [
+    0.22781,
+    -0.18205,
+    0.05504
+   ],
+   "max": [
+    0.24599,
+    -0.115,
+    0.074
+   ],
+   "note": ""
+  },
+  {
+   "id": "bicipitoradial_bursa",
+   "name": "Bicipitoradial bursa (R)",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    -0.23872,
+    0.10031,
+    0.01258
+   ],
+   "min": [
+    -0.24222,
+    0.09264,
+    0.00928
+   ],
+   "max": [
+    -0.23523,
+    0.10799,
+    0.01588
+   ],
+   "note": ""
+  },
+  {
+   "id": "bicipitoradial_bursa_l",
+   "name": "Bicipitoradial bursa (L)",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    0.23876,
+    0.10028,
+    0.01262
+   ],
+   "min": [
+    0.23522,
+    0.09264,
+    0.00924
+   ],
+   "max": [
+    0.2423,
+    0.10791,
+    0.016
+   ],
+   "note": ""
+  },
+  {
+   "id": "triceps_bursa",
+   "name": "Olecranon / triceps subtendinous bursa (R)",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    -0.21589,
+    0.14875,
+    -0.03006
+   ],
+   "min": [
+    -0.23103,
+    0.13363,
+    -0.03823
+   ],
+   "max": [
+    -0.20075,
+    0.16387,
+    -0.02188
+   ],
+   "note": ""
+  },
+  {
+   "id": "triceps_bursa_l",
+   "name": "Olecranon / triceps subtendinous bursa (L)",
+   "category": "bursa",
+   "tris": 366,
+   "center": [
+    0.21595,
+    0.14875,
+    -0.03003
+   ],
+   "min": [
+    0.20061,
+    0.13361,
+    -0.03821
+   ],
+   "max": [
+    0.23129,
+    0.16388,
+    -0.02186
+   ],
+   "note": ""
+  },
+  {
+   "id": "carpal_flexor_sheath",
+   "name": "Common flexor tendon sheath (ulnar bursa) (R)",
+   "category": "bursa",
+   "tris": 656,
+   "center": [
+    -0.26292,
+    -0.1436,
+    0.06803
+   ],
+   "min": [
+    -0.2921,
+    -0.20146,
+    0.0519
+   ],
+   "max": [
+    -0.23375,
+    -0.08573,
+    0.08415
+   ],
+   "note": ""
+  },
+  {
+   "id": "carpal_flexor_sheath_l",
+   "name": "Common flexor tendon sheath (ulnar bursa) (L)",
+   "category": "bursa",
+   "tris": 676,
+   "center": [
+    0.26314,
+    -0.1444,
+    0.06745
+   ],
+   "min": [
+    0.23461,
+    -0.20005,
+    0.05126
+   ],
+   "max": [
+    0.29167,
+    -0.08875,
+    0.08364
+   ],
+   "note": ""
+  },
+  {
+   "id": "brachial_a",
+   "name": "Brachial artery (R)",
+   "category": "artery",
+   "tris": 1400,
+   "center": [
+    -0.18045,
+    0.26483,
+    0.0068
+   ],
+   "min": [
+    -0.2262,
+    0.12967,
+    -0.00221
+   ],
+   "max": [
+    -0.13469,
+    0.4,
+    0.01581
+   ],
+   "note": ""
+  },
+  {
+   "id": "brachial_a_l",
+   "name": "Brachial artery (L)",
+   "category": "artery",
+   "tris": 1400,
+   "center": [
+    0.18066,
+    0.26484,
+    0.00673
+   ],
+   "min": [
+    0.13474,
+    0.12964,
+    -0.0023
+   ],
+   "max": [
+    0.22658,
+    0.40003,
+    0.01576
+   ],
+   "note": ""
+  },
+  {
+   "id": "prof_brach_a",
+   "name": "Profunda brachii artery (R)",
+   "category": "artery",
+   "tris": 1100,
+   "center": [
+    -0.18807,
+    0.26365,
+    -0.00986
+   ],
+   "min": [
+    -0.20564,
+    0.23215,
+    -0.0218
+   ],
+   "max": [
+    -0.1705,
+    0.29515,
+    0.00207
+   ],
+   "note": ""
+  },
+  {
+   "id": "prof_brach_a_l",
+   "name": "Profunda brachii artery (L)",
+   "category": "artery",
+   "tris": 1100,
+   "center": [
+    0.18807,
+    0.26368,
+    -0.00986
+   ],
+   "min": [
+    0.1705,
+    0.23215,
+    -0.0218
+   ],
+   "max": [
+    0.20564,
+    0.29521,
+    0.00207
+   ],
+   "note": ""
+  },
+  {
+   "id": "radial_a",
+   "name": "Radial artery (R)",
+   "category": "artery",
+   "tris": 1400,
+   "center": [
+    -0.2552,
+    0.00734,
+    0.03003
+   ],
+   "min": [
+    -0.28754,
+    -0.1159,
+    0.0103
+   ],
+   "max": [
+    -0.22286,
+    0.13057,
+    0.04976
+   ],
+   "note": ""
+  },
+  {
+   "id": "radial_a_l",
+   "name": "Radial artery (L)",
+   "category": "artery",
+   "tris": 1398,
+   "center": [
+    0.25528,
+    0.00722,
+    0.02971
+   ],
+   "min": [
+    0.22302,
+    -0.11597,
+    0.00968
+   ],
+   "max": [
+    0.28754,
+    0.1304,
+    0.04975
+   ],
+   "note": ""
+  },
+  {
+   "id": "ulnar_a",
+   "name": "Ulnar artery (R)",
+   "category": "artery",
+   "tris": 1400,
+   "center": [
+    -0.2369,
+    0.01503,
+    0.03084
+   ],
+   "min": [
+    -0.25389,
+    -0.10051,
+    0.00841
+   ],
+   "max": [
+    -0.21992,
+    0.13058,
+    0.05326
+   ],
+   "note": ""
+  },
+  {
+   "id": "ulnar_a_l",
+   "name": "Ulnar artery (L)",
+   "category": "artery",
+   "tris": 1398,
+   "center": [
+    0.23698,
+    0.01505,
+    0.03078
+   ],
+   "min": [
+    0.21992,
+    -0.10046,
+    0.0083
+   ],
+   "max": [
+    0.25404,
+    0.13057,
+    0.05326
+   ],
+   "note": ""
+  },
+  {
+   "id": "comm_inteross_a",
+   "name": "Common interosseous artery (R)",
+   "category": "artery",
+   "tris": 528,
+   "center": [
+    -0.23202,
+    0.0747,
+    0.01608
+   ],
+   "min": [
+    -0.23452,
+    0.07009,
+    0.01415
+   ],
+   "max": [
+    -0.22952,
+    0.07931,
+    0.018
+   ],
+   "note": ""
+  },
+  {
+   "id": "comm_inteross_a_l",
+   "name": "Common interosseous artery (L)",
+   "category": "artery",
+   "tris": 528,
+   "center": [
+    0.23202,
+    0.0747,
+    0.01608
+   ],
+   "min": [
+    0.22952,
+    0.07009,
+    0.01415
+   ],
+   "max": [
+    0.23452,
+    0.07931,
+    0.018
+   ],
+   "note": ""
+  },
+  {
+   "id": "post_inteross_a",
+   "name": "Posterior interosseous artery (R)",
+   "category": "artery",
+   "tris": 700,
+   "center": [
+    -0.24199,
+    0.00908,
+    0.0263
+   ],
+   "min": [
+    -0.25145,
+    -0.05266,
+    0.01237
+   ],
+   "max": [
+    -0.23253,
+    0.07082,
+    0.04022
+   ],
+   "note": ""
+  },
+  {
+   "id": "post_inteross_a_l",
+   "name": "Posterior interosseous artery (L)",
+   "category": "artery",
+   "tris": 700,
+   "center": [
+    0.24192,
+    0.00905,
+    0.02626
+   ],
+   "min": [
+    0.23241,
+    -0.0527,
+    0.01235
+   ],
+   "max": [
+    0.25142,
+    0.07079,
+    0.04018
+   ],
+   "note": ""
+  },
+  {
+   "id": "brachial_v",
+   "name": "Brachial veins (R)",
+   "category": "vein",
+   "tris": 1200,
+   "center": [
+    -0.19188,
+    0.23243,
+    0.0113
+   ],
+   "min": [
+    -0.23201,
+    0.11348,
+    -0.00128
+   ],
+   "max": [
+    -0.15176,
+    0.35138,
+    0.02389
+   ],
+   "note": ""
+  },
+  {
+   "id": "brachial_v_l",
+   "name": "Brachial veins (L)",
+   "category": "vein",
+   "tris": 1200,
+   "center": [
+    0.19166,
+    0.23226,
+    0.01146
+   ],
+   "min": [
+    0.1515,
+    0.11341,
+    -0.00128
+   ],
+   "max": [
+    0.23182,
+    0.3511,
+    0.02421
+   ],
+   "note": ""
+  },
+  {
+   "id": "cephalic_v",
+   "name": "Cephalic vein (R)",
+   "category": "vein",
+   "tris": 1394,
+   "center": [
+    -0.22228,
+    0.1342,
+    0.02774
+   ],
+   "min": [
+    -0.28577,
+    -0.1316,
+    0.00688
+   ],
+   "max": [
+    -0.15878,
+    0.40001,
+    0.04861
+   ],
+   "note": ""
+  },
+  {
+   "id": "cephalic_v_l",
+   "name": "Cephalic vein (L)",
+   "category": "vein",
+   "tris": 1398,
+   "center": [
+    0.22219,
+    0.13427,
+    0.02761
+   ],
+   "min": [
+    0.15861,
+    -0.13147,
+    0.00666
+   ],
+   "max": [
+    0.28576,
+    0.4,
+    0.04856
+   ],
+   "note": ""
+  },
+  {
+   "id": "basilic_v",
+   "name": "Basilic vein (R)",
+   "category": "vein",
+   "tris": 1400,
+   "center": [
+    -0.19698,
+    0.11655,
+    0.0164
+   ],
+   "min": [
+    -0.24302,
+    -0.1168,
+    -0.00803
+   ],
+   "max": [
+    -0.15094,
+    0.3499,
+    0.04084
+   ],
+   "note": ""
+  },
+  {
+   "id": "basilic_v_l",
+   "name": "Basilic vein (L)",
+   "category": "vein",
+   "tris": 1398,
+   "center": [
+    0.19721,
+    0.11668,
+    0.01629
+   ],
+   "min": [
+    0.15102,
+    -0.11664,
+    -0.00797
+   ],
+   "max": [
+    0.24339,
+    0.35,
+    0.04054
+   ],
+   "note": ""
+  },
+  {
+   "id": "radial_v",
+   "name": "Radial veins (R)",
+   "category": "vein",
+   "tris": 1100,
+   "center": [
+    -0.25614,
+    0.01087,
+    0.03012
+   ],
+   "min": [
+    -0.28357,
+    -0.09306,
+    0.00825
+   ],
+   "max": [
+    -0.22871,
+    0.11479,
+    0.052
+   ],
+   "note": ""
+  },
+  {
+   "id": "radial_v_l",
+   "name": "Radial veins (L)",
+   "category": "vein",
+   "tris": 1100,
+   "center": [
+    0.25613,
+    0.01062,
+    0.03041
+   ],
+   "min": [
+    0.22861,
+    -0.09346,
+    0.00846
+   ],
+   "max": [
+    0.28365,
+    0.1147,
+    0.05235
+   ],
+   "note": ""
+  },
+  {
+   "id": "ulnar_v",
+   "name": "Ulnar veins (R)",
+   "category": "vein",
+   "tris": 1140,
+   "center": [
+    -0.24289,
+    0.01123,
+    0.03061
+   ],
+   "min": [
+    -0.2576,
+    -0.0922,
+    0.00403
+   ],
+   "max": [
+    -0.22818,
+    0.11467,
+    0.0572
+   ],
+   "note": ""
+  },
+  {
+   "id": "ulnar_v_l",
+   "name": "Ulnar veins (L)",
+   "category": "vein",
+   "tris": 1140,
+   "center": [
+    0.24276,
+    0.01127,
+    0.03064
+   ],
+   "min": [
+    0.22788,
+    -0.09222,
+    0.00412
+   ],
+   "max": [
+    0.25764,
+    0.11476,
+    0.05717
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_cubital_v",
+   "name": "Median cubital vein (R)",
+   "category": "vein",
+   "tris": 898,
+   "center": [
+    -0.21825,
+    0.10851,
+    0.02273
+   ],
+   "min": [
+    -0.2384,
+    0.05225,
+    0.00465
+   ],
+   "max": [
+    -0.19809,
+    0.16477,
+    0.0408
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_cubital_v_l",
+   "name": "Median cubital vein (L)",
+   "category": "vein",
+   "tris": 900,
+   "center": [
+    0.21821,
+    0.10846,
+    0.02243
+   ],
+   "min": [
+    0.19804,
+    0.05222,
+    0.00458
+   ],
+   "max": [
+    0.23838,
+    0.16469,
+    0.04027
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_antebrach_v",
+   "name": "Median antebrachial vein (R)",
+   "category": "vein",
+   "tris": 796,
+   "center": [
+    -0.23094,
+    0.01153,
+    0.03432
+   ],
+   "min": [
+    -0.2739,
+    -0.09208,
+    0.00873
+   ],
+   "max": [
+    -0.18797,
+    0.11515,
+    0.05991
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_antebrach_v_l",
+   "name": "Median antebrachial vein (L)",
+   "category": "vein",
+   "tris": 798,
+   "center": [
+    0.23131,
+    0.01171,
+    0.03438
+   ],
+   "min": [
+    0.18799,
+    -0.09212,
+    0.00892
+   ],
+   "max": [
+    0.27463,
+    0.11553,
+    0.05983
+   ],
+   "note": ""
+  },
+  {
+   "id": "median_n",
+   "name": "Median nerve (R)",
+   "category": "nerve",
+   "tris": 2198,
+   "center": [
+    -0.20647,
+    0.13795,
+    0.02924
+   ],
+   "min": [
+    -0.26386,
+    -0.12411,
+    -0.00116
+   ],
+   "max": [
+    -0.14909,
+    0.40001,
+    0.05964
+   ],
+   "note": ""
+  },
+  {
+   "id": "median_n_l",
+   "name": "Median nerve (L)",
+   "category": "nerve",
+   "tris": 2200,
+   "center": [
+    0.20653,
+    0.13795,
+    0.02928
+   ],
+   "min": [
+    0.14913,
+    -0.12413,
+    -0.00126
+   ],
+   "max": [
+    0.26393,
+    0.40002,
+    0.05982
+   ],
+   "note": ""
+  },
+  {
+   "id": "ain_n",
+   "name": "Anterior interosseous nerve (AIN) (R)",
+   "category": "nerve",
+   "tris": 1100,
+   "center": [
+    -0.23391,
+    0.02886,
+    0.02079
+   ],
+   "min": [
+    -0.25338,
+    -0.07598,
+    0.00314
+   ],
+   "max": [
+    -0.21444,
+    0.1337,
+    0.03845
+   ],
+   "note": ""
+  },
+  {
+   "id": "ain_n_l",
+   "name": "Anterior interosseous nerve (AIN) (L)",
+   "category": "nerve",
+   "tris": 1100,
+   "center": [
+    0.23384,
+    0.02887,
+    0.02076
+   ],
+   "min": [
+    0.21432,
+    -0.07598,
+    0.0031
+   ],
+   "max": [
+    0.25337,
+    0.13373,
+    0.03843
+   ],
+   "note": ""
+  },
+  {
+   "id": "palmar_median_n",
+   "name": "Palmar cutaneous branch (median n.) (R)",
+   "category": "nerve",
+   "tris": 800,
+   "center": [
+    -0.25879,
+    -0.07076,
+    0.05371
+   ],
+   "min": [
+    -0.27755,
+    -0.12012,
+    0.03652
+   ],
+   "max": [
+    -0.24002,
+    -0.0214,
+    0.0709
+   ],
+   "note": ""
+  },
+  {
+   "id": "palmar_median_n_l",
+   "name": "Palmar cutaneous branch (median n.) (L)",
+   "category": "nerve",
+   "tris": 800,
+   "center": [
+    0.2588,
+    -0.07077,
+    0.05371
+   ],
+   "min": [
+    0.24006,
+    -0.12013,
+    0.03655
+   ],
+   "max": [
+    0.27755,
+    -0.02141,
+    0.07087
+   ],
+   "note": ""
+  },
+  {
+   "id": "ulnar_n",
+   "name": "Ulnar nerve (R)",
+   "category": "nerve",
+   "tris": 2198,
+   "center": [
+    -0.18681,
+    0.16148,
+    0.0123
+   ],
+   "min": [
+    -0.23735,
+    -0.07704,
+    -0.01981
+   ],
+   "max": [
+    -0.13628,
+    0.4,
+    0.04441
+   ],
+   "note": ""
+  },
+  {
+   "id": "ulnar_n_l",
+   "name": "Ulnar nerve (L)",
+   "category": "nerve",
+   "tris": 2200,
+   "center": [
+    0.18681,
+    0.16148,
+    0.01233
+   ],
+   "min": [
+    0.13628,
+    -0.07704,
+    -0.01976
+   ],
+   "max": [
+    0.23735,
+    0.4,
+    0.04442
+   ],
+   "note": ""
+  },
+  {
+   "id": "palmar_ulnar_n",
+   "name": "Palmar cutaneous branch (ulnar n.) (R)",
+   "category": "nerve",
+   "tris": 800,
+   "center": [
+    -0.23919,
+    -0.07868,
+    0.04476
+   ],
+   "min": [
+    -0.26428,
+    -0.14204,
+    0.02025
+   ],
+   "max": [
+    -0.21409,
+    -0.01531,
+    0.06926
+   ],
+   "note": ""
+  },
+  {
+   "id": "palmar_ulnar_n_l",
+   "name": "Palmar cutaneous branch (ulnar n.) (L)",
+   "category": "nerve",
+   "tris": 800,
+   "center": [
+    0.23928,
+    -0.07866,
+    0.04493
+   ],
+   "min": [
+    0.21418,
+    -0.14203,
+    0.02059
+   ],
+   "max": [
+    0.26437,
+    -0.01528,
+    0.06927
+   ],
+   "note": ""
+  },
+  {
+   "id": "dorsal_ulnar_n",
+   "name": "Dorsal cutaneous branch (ulnar n.) (R)",
+   "category": "nerve",
+   "tris": 800,
+   "center": [
+    -0.23883,
+    -0.12747,
+    0.0496
+   ],
+   "min": [
+    -0.24741,
+    -0.17816,
+    0.03753
+   ],
+   "max": [
+    -0.23025,
+    -0.07677,
+    0.06167
+   ],
+   "note": ""
+  },
+  {
+   "id": "dorsal_ulnar_n_l",
+   "name": "Dorsal cutaneous branch (ulnar n.) (L)",
+   "category": "nerve",
+   "tris": 796,
+   "center": [
+    0.2388,
+    -0.12748,
+    0.04963
+   ],
+   "min": [
+    0.23025,
+    -0.17819,
+    0.03757
+   ],
+   "max": [
+    0.24736,
+    -0.07677,
+    0.0617
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_ulnar_n",
+   "name": "Superficial terminal branch (ulnar n.) (R)",
+   "category": "nerve",
+   "tris": 800,
+   "center": [
+    -0.24304,
+    -0.0967,
+    0.05189
+   ],
+   "min": [
+    -0.24967,
+    -0.11675,
+    0.04343
+   ],
+   "max": [
+    -0.23642,
+    -0.07664,
+    0.06035
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_ulnar_n_l",
+   "name": "Superficial terminal branch (ulnar n.) (L)",
+   "category": "nerve",
+   "tris": 800,
+   "center": [
+    0.24302,
+    -0.0967,
+    0.05189
+   ],
+   "min": [
+    0.23642,
+    -0.11675,
+    0.04342
+   ],
+   "max": [
+    0.24961,
+    -0.07666,
+    0.06035
+   ],
+   "note": ""
+  },
+  {
+   "id": "deep_ulnar_n",
+   "name": "Deep motor branch (ulnar n.) (R)",
+   "category": "nerve",
+   "tris": 900,
+   "center": [
+    -0.26673,
+    -0.11973,
+    0.05566
+   ],
+   "min": [
+    -0.28549,
+    -0.12929,
+    0.05236
+   ],
+   "max": [
+    -0.24796,
+    -0.11018,
+    0.05896
+   ],
+   "note": ""
+  },
+  {
+   "id": "deep_ulnar_n_l",
+   "name": "Deep motor branch (ulnar n.) (L)",
+   "category": "nerve",
+   "tris": 898,
+   "center": [
+    0.26675,
+    -0.11973,
+    0.05568
+   ],
+   "min": [
+    0.24798,
+    -0.12931,
+    0.05239
+   ],
+   "max": [
+    0.28551,
+    -0.11016,
+    0.05898
+   ],
+   "note": ""
+  },
+  {
+   "id": "radial_n",
+   "name": "Radial nerve (R)",
+   "category": "nerve",
+   "tris": 1996,
+   "center": [
+    -0.19066,
+    0.26579,
+    -0.00693
+   ],
+   "min": [
+    -0.24424,
+    0.13158,
+    -0.02282
+   ],
+   "max": [
+    -0.13708,
+    0.4,
+    0.00896
+   ],
+   "note": ""
+  },
+  {
+   "id": "radial_n_l",
+   "name": "Radial nerve (L)",
+   "category": "nerve",
+   "tris": 1998,
+   "center": [
+    0.19066,
+    0.26579,
+    -0.00689
+   ],
+   "min": [
+    0.13707,
+    0.13158,
+    -0.0228
+   ],
+   "max": [
+    0.24424,
+    0.4,
+    0.00902
+   ],
+   "note": ""
+  },
+  {
+   "id": "deep_radial_n",
+   "name": "Deep branch of radial nerve (R)",
+   "category": "nerve",
+   "tris": 1098,
+   "center": [
+    -0.24983,
+    0.00859,
+    0.01475
+   ],
+   "min": [
+    -0.26631,
+    -0.11461,
+    -0.00819
+   ],
+   "max": [
+    -0.23335,
+    0.13178,
+    0.0377
+   ],
+   "note": ""
+  },
+  {
+   "id": "deep_radial_n_l",
+   "name": "Deep branch of radial nerve (L)",
+   "category": "nerve",
+   "tris": 1100,
+   "center": [
+    0.24981,
+    0.0086,
+    0.01474
+   ],
+   "min": [
+    0.23335,
+    -0.11461,
+    -0.00825
+   ],
+   "max": [
+    0.26627,
+    0.1318,
+    0.03773
+   ],
+   "note": ""
+  },
+  {
+   "id": "pin_n",
+   "name": "Posterior interosseous nerve (PIN) (R)",
+   "category": "nerve",
+   "tris": 1300,
+   "center": [
+    -0.24559,
+    0.01943,
+    0.01309
+   ],
+   "min": [
+    -0.25284,
+    -0.06424,
+    -0.00605
+   ],
+   "max": [
+    -0.23833,
+    0.10311,
+    0.03222
+   ],
+   "note": ""
+  },
+  {
+   "id": "pin_n_l",
+   "name": "Posterior interosseous nerve (PIN) (L)",
+   "category": "nerve",
+   "tris": 1300,
+   "center": [
+    0.24559,
+    0.01943,
+    0.01308
+   ],
+   "min": [
+    0.23835,
+    -0.06424,
+    -0.00606
+   ],
+   "max": [
+    0.25284,
+    0.1031,
+    0.03222
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_radial_n",
+   "name": "Superficial radial nerve (SRN) (R)",
+   "category": "nerve",
+   "tris": 854,
+   "center": [
+    -0.26763,
+    -0.00232,
+    0.03935
+   ],
+   "min": [
+    -0.30206,
+    -0.13656,
+    0.00812
+   ],
+   "max": [
+    -0.23321,
+    0.13193,
+    0.07059
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_radial_n_l",
+   "name": "Superficial radial nerve (SRN) (L)",
+   "category": "nerve",
+   "tris": 1286,
+   "center": [
+    0.26765,
+    -0.0024,
+    0.03948
+   ],
+   "min": [
+    0.23323,
+    -0.13656,
+    0.00823
+   ],
+   "max": [
+    0.30206,
+    0.13176,
+    0.07073
+   ],
+   "note": ""
+  },
+  {
+   "id": "mcn",
+   "name": "Musculocutaneous nerve (R)",
+   "category": "nerve",
+   "tris": 1272,
+   "center": [
+    -0.19916,
+    0.24126,
+    0.007
+   ],
+   "min": [
+    -0.22366,
+    0.13164,
+    -0.00349
+   ],
+   "max": [
+    -0.17466,
+    0.35089,
+    0.01749
+   ],
+   "note": ""
+  },
+  {
+   "id": "mcn_l",
+   "name": "Musculocutaneous nerve (L)",
+   "category": "nerve",
+   "tris": 1272,
+   "center": [
+    0.19915,
+    0.24128,
+    0.00701
+   ],
+   "min": [
+    0.17466,
+    0.13164,
+    -0.00347
+   ],
+   "max": [
+    0.22364,
+    0.35092,
+    0.01749
+   ],
+   "note": ""
+  },
+  {
+   "id": "labcn",
+   "name": "Lateral antebrachial cutaneous n. (LABCN) (R)",
+   "category": "nerve",
+   "tris": 1100,
+   "center": [
+    -0.24922,
+    0.05109,
+    0.02087
+   ],
+   "min": [
+    -0.27568,
+    -0.02991,
+    0.00783
+   ],
+   "max": [
+    -0.22277,
+    0.1321,
+    0.0339
+   ],
+   "note": ""
+  },
+  {
+   "id": "labcn_l",
+   "name": "Lateral antebrachial cutaneous n. (LABCN) (L)",
+   "category": "nerve",
+   "tris": 1100,
+   "center": [
+    0.24914,
+    0.05105,
+    0.02078
+   ],
+   "min": [
+    0.22266,
+    -0.02991,
+    0.00765
+   ],
+   "max": [
+    0.27562,
+    0.13202,
+    0.03391
+   ],
+   "note": ""
+  },
+  {
+   "id": "pabcn",
+   "name": "Posterior antebrachial cutaneous n. (R)",
+   "category": "nerve",
+   "tris": 1140,
+   "center": [
+    -0.24702,
+    0.04082,
+    -0.00674
+   ],
+   "min": [
+    -0.25497,
+    -0.07464,
+    -0.03156
+   ],
+   "max": [
+    -0.23908,
+    0.15627,
+    0.01807
+   ],
+   "note": ""
+  },
+  {
+   "id": "pabcn_l",
+   "name": "Posterior antebrachial cutaneous n. (L)",
+   "category": "nerve",
+   "tris": 632,
+   "center": [
+    0.24699,
+    0.04083,
+    -0.00676
+   ],
+   "min": [
+    0.23905,
+    -0.07463,
+    -0.03155
+   ],
+   "max": [
+    0.25493,
+    0.15629,
+    0.01802
+   ],
+   "note": ""
+  },
+  {
+   "id": "mbcn",
+   "name": "Medial brachial cutaneous nerve (R)",
+   "category": "nerve",
+   "tris": 896,
+   "center": [
+    -0.15187,
+    0.31829,
+    -0.00371
+   ],
+   "min": [
+    -0.17169,
+    0.23658,
+    -0.02885
+   ],
+   "max": [
+    -0.13205,
+    0.4,
+    0.02143
+   ],
+   "note": ""
+  },
+  {
+   "id": "mbcn_l",
+   "name": "Medial brachial cutaneous nerve (L)",
+   "category": "nerve",
+   "tris": 894,
+   "center": [
+    0.15186,
+    0.31828,
+    -0.00377
+   ],
+   "min": [
+    0.13205,
+    0.23656,
+    -0.02887
+   ],
+   "max": [
+    0.17168,
+    0.4,
+    0.02133
+   ],
+   "note": ""
+  },
+  {
+   "id": "mabcn",
+   "name": "Medial antebrachial cutaneous n. (MABCN) (R)",
+   "category": "nerve",
+   "tris": 1098,
+   "center": [
+    -0.16222,
+    0.302,
+    0.01322
+   ],
+   "min": [
+    -0.18971,
+    0.204,
+    0.0047
+   ],
+   "max": [
+    -0.13473,
+    0.4,
+    0.02173
+   ],
+   "note": ""
+  },
+  {
+   "id": "mabcn_l",
+   "name": "Medial antebrachial cutaneous n. (MABCN) (L)",
+   "category": "nerve",
+   "tris": 1096,
+   "center": [
+    0.16223,
+    0.30201,
+    0.01324
+   ],
+   "min": [
+    0.13473,
+    0.20401,
+    0.00472
+   ],
+   "max": [
+    0.18972,
+    0.4,
+    0.02176
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_phalanges",
+   "name": "Phalanges of fingers (I\u2013V) (R)",
+   "category": "bone",
+   "tris": 608,
+   "center": [
+    -0.2804,
+    -0.19627,
+    0.09053
+   ],
+   "min": [
+    -0.33469,
+    -0.24912,
+    0.06056
+   ],
+   "max": [
+    -0.2261,
+    -0.14342,
+    0.12051
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_phalanges_l",
+   "name": "Phalanges of fingers (I\u2013V) (L)",
+   "category": "bone",
+   "tris": 896,
+   "center": [
+    0.28037,
+    -0.19634,
+    0.09049
+   ],
+   "min": [
+    0.22602,
+    -0.24937,
+    0.0602
+   ],
+   "max": [
+    0.33471,
+    -0.1433,
+    0.12077
+   ],
+   "note": ""
+  },
+  {
+   "id": "elbow_ligs",
+   "name": "Elbow collateral & annular ligaments (R)",
+   "category": "ligament",
+   "tris": 646,
+   "center": [
+    -0.21972,
+    0.11841,
+    -0.00394
+   ],
+   "min": [
+    -0.25037,
+    0.08207,
+    -0.01754
+   ],
+   "max": [
+    -0.18907,
+    0.15476,
+    0.00966
+   ],
+   "note": ""
+  },
+  {
+   "id": "elbow_ligs_l",
+   "name": "Elbow collateral & annular ligaments (L)",
+   "category": "ligament",
+   "tris": 642,
+   "center": [
+    0.21976,
+    0.11841,
+    -0.0039
+   ],
+   "min": [
+    0.18915,
+    0.08207,
+    -0.01754
+   ],
+   "max": [
+    0.25037,
+    0.15476,
+    0.00973
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_intercarpal_cmc_ligs",
+   "name": "Intercarpal & carpometacarpal ligs. (R)",
+   "category": "ligament",
+   "tris": 2716,
+   "center": [
+    -0.26689,
+    -0.11918,
+    0.04737
+   ],
+   "min": [
+    -0.29191,
+    -0.13651,
+    0.03402
+   ],
+   "max": [
+    -0.24186,
+    -0.10185,
+    0.06072
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_intercarpal_cmc_ligs_l",
+   "name": "Intercarpal & carpometacarpal ligs. (L)",
+   "category": "ligament",
+   "tris": 708,
+   "center": [
+    0.26458,
+    -0.11911,
+    0.04665
+   ],
+   "min": [
+    0.24258,
+    -0.13651,
+    0.03413
+   ],
+   "max": [
+    0.28657,
+    -0.10172,
+    0.05917
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_mcp_ip_ligs",
+   "name": "MCP & interphalangeal capsules/ligs. (R)",
+   "category": "ligament",
+   "tris": 1914,
+   "center": [
+    -0.27741,
+    -0.19445,
+    0.08271
+   ],
+   "min": [
+    -0.32892,
+    -0.25365,
+    0.05498
+   ],
+   "max": [
+    -0.22589,
+    -0.13525,
+    0.11044
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_mcp_ip_ligs_l",
+   "name": "MCP & interphalangeal capsules/ligs. (L)",
+   "category": "ligament",
+   "tris": 1178,
+   "center": [
+    0.27854,
+    -0.18891,
+    0.08121
+   ],
+   "min": [
+    0.22882,
+    -0.24389,
+    0.05355
+   ],
+   "max": [
+    0.32826,
+    -0.13393,
+    0.10887
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_intrinsic_deep",
+   "name": "Deep thenar, hypothenar & interosseous mm. (R)",
+   "category": "muscle",
+   "tris": 1022,
+   "center": [
+    -0.27721,
+    -0.16379,
+    0.06102
+   ],
+   "min": [
+    -0.31144,
+    -0.21475,
+    0.04308
+   ],
+   "max": [
+    -0.24298,
+    -0.11283,
+    0.07896
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_intrinsic_deep_l",
+   "name": "Deep thenar, hypothenar & interosseous mm. (L)",
+   "category": "muscle",
+   "tris": 1146,
+   "center": [
+    0.27449,
+    -0.15058,
+    0.0605
+   ],
+   "min": [
+    0.23541,
+    -0.19702,
+    0.04317
+   ],
+   "max": [
+    0.31358,
+    -0.10414,
+    0.07783
+   ],
+   "note": ""
+  },
+  {
+   "id": "tendon_sheaths_hand",
+   "name": "Digital & wrist tendon sheaths (R)",
+   "category": "bursa",
+   "tris": 828,
+   "center": [
+    -0.27348,
+    -0.15946,
+    0.05969
+   ],
+   "min": [
+    -0.31505,
+    -0.24161,
+    0.01835
+   ],
+   "max": [
+    -0.23191,
+    -0.0773,
+    0.10102
+   ],
+   "note": ""
+  },
+  {
+   "id": "tendon_sheaths_hand_l",
+   "name": "Digital & wrist tendon sheaths (L)",
+   "category": "bursa",
+   "tris": 836,
+   "center": [
+    0.27352,
+    -0.15822,
+    0.05991
+   ],
+   "min": [
+    0.23195,
+    -0.24202,
+    0.01868
+   ],
+   "max": [
+    0.31509,
+    -0.07442,
+    0.10115
+   ],
+   "note": ""
+  },
+  {
+   "id": "arm_elbow_collateral_a",
+   "name": "Elbow collateral & recurrent arteries (R)",
+   "category": "artery",
+   "tris": 750,
+   "center": [
+    -0.20254,
+    0.15336,
+    0.00124
+   ],
+   "min": [
+    -0.20495,
+    0.12176,
+    -0.01196
+   ],
+   "max": [
+    -0.20013,
+    0.18496,
+    0.01445
+   ],
+   "note": ""
+  },
+  {
+   "id": "arm_elbow_collateral_a_l",
+   "name": "Elbow collateral & recurrent arteries (L)",
+   "category": "artery",
+   "tris": 750,
+   "center": [
+    0.20253,
+    0.15335,
+    0.00121
+   ],
+   "min": [
+    0.20013,
+    0.12171,
+    -0.012
+   ],
+   "max": [
+    0.20493,
+    0.185,
+    0.01443
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_arteries",
+   "name": "Palmar arches & digital arteries (R)",
+   "category": "artery",
+   "tris": 2498,
+   "center": [
+    -0.27703,
+    -0.16034,
+    0.07021
+   ],
+   "min": [
+    -0.32831,
+    -0.23871,
+    0.03861
+   ],
+   "max": [
+    -0.22575,
+    -0.08197,
+    0.1018
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_arteries_l",
+   "name": "Palmar arches & digital arteries (L)",
+   "category": "artery",
+   "tris": 2346,
+   "center": [
+    0.27328,
+    -0.16221,
+    0.07367
+   ],
+   "min": [
+    0.22564,
+    -0.24288,
+    0.03911
+   ],
+   "max": [
+    0.32091,
+    -0.08155,
+    0.10823
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_veins",
+   "name": "Palmar/dorsal venous arches & digital veins (R)",
+   "category": "vein",
+   "tris": 836,
+   "center": [
+    -0.25755,
+    -0.15073,
+    0.06311
+   ],
+   "min": [
+    -0.28924,
+    -0.2108,
+    0.03752
+   ],
+   "max": [
+    -0.22586,
+    -0.09067,
+    0.0887
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_veins_l",
+   "name": "Palmar/dorsal venous arches & digital veins (L)",
+   "category": "vein",
+   "tris": 1678,
+   "center": [
+    0.26285,
+    -0.14328,
+    0.05381
+   ],
+   "min": [
+    0.23458,
+    -0.19595,
+    0.03778
+   ],
+   "max": [
+    0.29112,
+    -0.0906,
+    0.06984
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_nerves_distal",
+   "name": "Forearm/hand muscular & digital branches (R)",
+   "category": "nerve",
+   "tris": 3172,
+   "center": [
+    -0.25964,
+    -0.02639,
+    0.04029
+   ],
+   "min": [
+    -0.32896,
+    -0.24692,
+    -0.03487
+   ],
+   "max": [
+    -0.19031,
+    0.19414,
+    0.11545
+   ],
+   "note": ""
+  },
+  {
+   "id": "hand_nerves_distal_l",
+   "name": "Forearm/hand muscular & digital branches (L)",
+   "category": "nerve",
+   "tris": 5294,
+   "center": [
+    0.26872,
+    -0.03573,
+    0.04152
+   ],
+   "min": [
+    0.20736,
+    -0.24918,
+    -0.03052
+   ],
+   "max": [
+    0.33008,
+    0.17773,
+    0.11356
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_upper_limb",
+   "name": "Cubital & supratrochlear lymph nodes (R)",
+   "category": "node",
+   "tris": 380,
+   "center": [
+    -0.20552,
+    0.13469,
+    0.00638
+   ],
+   "min": [
+    -0.22606,
+    0.0953,
+    -0.0129
+   ],
+   "max": [
+    -0.18499,
+    0.17408,
+    0.02565
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_upper_limb_l",
+   "name": "Cubital & supratrochlear lymph nodes (L)",
+   "category": "node",
+   "tris": 380,
+   "center": [
+    0.20567,
+    0.13463,
+    0.0064
+   ],
+   "min": [
+    0.18507,
+    0.09538,
+    -0.01289
+   ],
+   "max": [
+    0.22627,
+    0.17389,
+    0.02569
+   ],
+   "note": ""
+  },
+  {
+   "id": "wrist_radiocarpal_ligs",
+   "name": "Radiocarpal & TFCC ligaments (R)",
+   "category": "ligament",
+   "tris": 1762,
+   "center": [
+    -0.26316,
+    -0.10539,
+    0.04329
+   ],
+   "min": [
+    -0.28673,
+    -0.12787,
+    0.03116
+   ],
+   "max": [
+    -0.23959,
+    -0.0829,
+    0.05543
+   ],
+   "note": ""
+  },
+  {
+   "id": "wrist_radiocarpal_ligs_l",
+   "name": "Radiocarpal & TFCC ligaments (L)",
+   "category": "ligament",
+   "tris": 846,
+   "center": [
+    0.26275,
+    -0.10328,
+    0.0433
+   ],
+   "min": [
+    0.23876,
+    -0.12621,
+    0.0311
+   ],
+   "max": [
+    0.28674,
+    -0.08035,
+    0.05551
+   ],
+   "note": ""
+  },
+  {
+   "id": "skin",
+   "name": "Skin",
+   "category": "skin",
+   "tris": 8999,
+   "center": [
+    -5e-05,
+    0.06935,
+    0.01935
+   ],
+   "min": [
+    -0.34023,
+    -0.26129,
+    -0.08703
+   ],
+   "max": [
+    0.34014,
+    0.4,
+    0.12574
+   ],
+   "note": ""
+  }
+ ],
+ "landmarks": {
+  "Medial epicondyle of humerus": [
+   0.13436,
+   0.14977,
+   -0.01112
+  ],
+  "Lateral epicondyle of humerus": [
+   0.35293,
+   0.15291,
+   -0.01888
+  ],
+  "Olecranon": [
+   0.21405,
+   0.14518,
+   -0.03033
+  ],
+  "Ulnar styloid process": [
+   0.24353,
+   -0.10407,
+   0.0367
+  ],
+  "Groove for ulnar nerve": [
+   0.20244,
+   0.13603,
+   -0.0127
+  ],
+  "med_epicondyle": [
+   -0.1857,
+   0.14749,
+   -0.01134
+  ],
+  "lat_epicondyle": [
+   -0.22871,
+   0.14466,
+   -0.01269
+  ],
+  "olecranon": [
+   -0.21309,
+   0.13895,
+   -0.02462
+  ],
+  "radial_styloid": [
+   -0.27862,
+   -0.09626,
+   0.0409
+  ],
+  "ulnar_styloid": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pisiform": [
+   -0.24334,
+   -0.11505,
+   0.05792
+  ],
+  "mid_forearm": [
+   -0.25534,
+   0.00501,
+   0.01293
+  ],
+  "med_epicondyle_l": [
+   0.18912,
+   0.14586,
+   -0.01122
+  ],
+  "lat_epicondyle_l": [
+   0.23637,
+   0.14625,
+   -0.01394
+  ],
+  "olecranon_l": [
+   0.21309,
+   0.13895,
+   -0.02462
+  ],
+  "radial_styloid_l": [
+   0.27862,
+   -0.09626,
+   0.0409
+  ],
+  "ulnar_styloid_l": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pisiform_l": [
+   0.24328,
+   -0.11472,
+   0.05798
+  ],
+  "mid_forearm_l": [
+   0.25534,
+   0.00501,
+   0.01293
+  ]
+ }
+}

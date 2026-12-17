@@ -1,8 +1,8 @@
-/* SonoBody v5.2 Scoped & Verified Service Worker */
+/* SonoBody v5.3 Scoped & Verified Service Worker */
 const CACHE_PREFIX = 'sonobody-cache-v5-';
 const LKG_NAME = 'sonobody-cache-v5-lkg';
 const OPTIONAL_CACHE_NAME = 'sonobody-cache-v5-optional';
-const FALLBACK_VERSION = '5.2.0';
+const FALLBACK_VERSION = '5.3.0';
 
 const FALLBACK_CORE_URLS = [
   './',
@@ -23,6 +23,8 @@ const FALLBACK_CORE_URLS = [
   './models/hip_v2.glb',
   './models/lower_limb_v1_manifest.json',
   './models/lower_limb_v1.glb',
+  './models/upper_limb_v1_manifest.json',
+  './models/upper_limb_v1.glb',
   './models/neurovascular_curves_v5.json',
 ];
 

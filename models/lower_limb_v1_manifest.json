@@ -405,21 +405,21 @@
    "id": "sartorius",
    "name": "Sartorius (R)",
    "category": "muscle",
-   "tris": 2360,
+   "tris": 2374,
    "center": [
-    -0.06906,
-    0.21907,
-    0.03307
+    -0.06895,
+    0.21873,
+    0.03398
    ],
    "min": [
-    -0.11694,
-    -0.02782,
-    -0.00717
+    -0.11683,
+    -0.0276,
+    -0.00711
    ],
    "max": [
-    -0.02118,
-    0.46597,
-    0.07331
+    -0.02107,
+    0.46507,
+    0.07507
    ],
    "note": ""
   },
@@ -449,21 +449,21 @@
    "id": "vastus_med",
    "name": "Vastus medialis (R)",
    "category": "muscle",
-   "tris": 2852,
+   "tris": 2850,
    "center": [
-    -0.06881,
-    0.20982,
-    0.03785
+    -0.06891,
+    0.20988,
+    0.03796
    ],
    "min": [
-    -0.10444,
-    0.00697,
-    0.00137
+    -0.10452,
+    0.00636,
+    0.00149
    ],
    "max": [
-    -0.03318,
-    0.41267,
-    0.07432
+    -0.0333,
+    0.4134,
+    0.07443
    ],
    "note": ""
   },
@@ -493,21 +493,21 @@
    "id": "vastus_lat",
    "name": "Vastus lateralis (R)",
    "category": "muscle",
-   "tris": 3382,
+   "tris": 3386,
    "center": [
-    -0.12243,
-    0.23429,
-    0.0258
+    -0.12275,
+    0.23501,
+    0.02598
    ],
    "min": [
-    -0.15972,
-    0.0052,
-    -0.01764
+    -0.15986,
+    0.00567,
+    -0.01722
    ],
    "max": [
-    -0.08514,
-    0.46339,
-    0.06925
+    -0.08563,
+    0.46436,
+    0.06917
    ],
    "note": ""
   },
@@ -537,21 +537,21 @@
    "id": "vastus_int",
    "name": "Vastus intermedius (R)",
    "category": "muscle",
-   "tris": 2188,
+   "tris": 2232,
    "center": [
-    -0.10523,
-    0.22379,
-    0.03974
+    -0.10534,
+    0.22308,
+    0.03981
    ],
    "min": [
-    -0.13306,
-    0.02101,
-    0.0159
+    -0.13316,
+    0.02005,
+    0.01597
    ],
    "max": [
-    -0.0774,
-    0.42656,
-    0.06358
+    -0.07753,
+    0.4261,
+    0.06365
    ],
    "note": ""
   },
@@ -581,21 +581,21 @@
    "id": "rectus_fem",
    "name": "Rectus femoris (R)",
    "category": "muscle",
-   "tris": 2920,
+   "tris": 2940,
    "center": [
-    -0.10891,
-    0.22899,
-    0.05412
+    -0.10888,
+    0.22844,
+    0.05456
    ],
    "min": [
-    -0.15036,
-    -0.00831,
-    0.02267
+    -0.15042,
+    -0.00858,
+    0.02279
    ],
    "max": [
-    -0.06745,
-    0.4663,
-    0.08558
+    -0.06734,
+    0.46545,
+    0.08633
    ],
    "note": ""
   },
@@ -625,21 +625,21 @@
    "id": "adductor_long",
    "name": "Adductor longus (R)",
    "category": "muscle",
-   "tris": 1722,
+   "tris": 1708,
    "center": [
-    -0.05221,
-    0.33265,
-    0.04903
+    -0.05168,
+    0.33259,
+    0.04881
    ],
    "min": [
-    -0.09439,
-    0.19766,
-    0.01805
+    -0.09442,
+    0.19812,
+    0.01811
    ],
    "max": [
-    -0.01004,
-    0.46765,
-    0.08001
+    -0.00894,
+    0.46706,
+    0.0795
    ],
    "note": ""
   },
@@ -669,21 +669,21 @@
    "id": "adductor_mag",
    "name": "Adductor magnus (R)",
    "category": "muscle",
-   "tris": 3520,
+   "tris": 2920,
    "center": [
-    -0.06177,
-    0.26638,
-    0.0135
+    -0.05923,
+    0.26635,
+    0.01334
    ],
    "min": [
-    -0.11162,
+    -0.11041,
     0.08608,
-    -0.01805
+    -0.01726
    ],
    "max": [
-    -0.01191,
-    0.44667,
-    0.04505
+    -0.00806,
+    0.44663,
+    0.04393
    ],
    "note": ""
   },
@@ -713,21 +713,21 @@
    "id": "gracilis",
    "name": "Gracilis (R)",
    "category": "muscle",
-   "tris": 1988,
+   "tris": 1916,
    "center": [
-    -0.03521,
-    0.21152,
-    0.02194
+    -0.03516,
+    0.21171,
+    0.02179
    ],
    "min": [
-    -0.06213,
-    -0.03533,
-    -0.02335
+    -0.06209,
+    -0.0344,
+    -0.02325
    ],
    "max": [
-    -0.00829,
-    0.45837,
-    0.06722
+    -0.00823,
+    0.45782,
+    0.06684
    ],
    "note": ""
   },
@@ -757,21 +757,21 @@
    "id": "biceps_fem_long",
    "name": "Biceps femoris (long head) (R)",
    "category": "muscle",
-   "tris": 1646,
+   "tris": 1136,
    "center": [
-    -0.08814,
-    0.23061,
-    -0.02331
+    -0.08805,
+    0.23097,
+    -0.02316
    ],
    "min": [
-    -0.1281,
-    0.01722,
-    -0.05215
+    -0.12831,
+    0.01811,
+    -0.05148
    ],
    "max": [
-    -0.04819,
-    0.44401,
-    0.00554
+    -0.04779,
+    0.44384,
+    0.00516
    ],
    "note": ""
   },
@@ -801,21 +801,21 @@
    "id": "biceps_fem_short",
    "name": "Biceps femoris (short head) (R)",
    "category": "muscle",
-   "tris": 2198,
+   "tris": 2200,
    "center": [
-    -0.10294,
+    -0.10286,
     0.17153,
-    -0.01114
+    -0.01112
    ],
    "min": [
     -0.12446,
-    0.02439,
-    -0.03181
+    0.02427,
+    -0.03188
    ],
    "max": [
-    -0.08142,
-    0.31868,
-    0.00953
+    -0.08126,
+    0.3188,
+    0.00964
    ],
    "note": ""
   },
@@ -845,21 +845,21 @@
    "id": "semimembranosus",
    "name": "Semimembranosus (R)",
    "category": "muscle",
-   "tris": 2622,
+   "tris": 2884,
    "center": [
-    -0.04738,
-    0.21662,
-    -0.01751
+    -0.04749,
+    0.21629,
+    -0.01763
    ],
    "min": [
-    -0.08046,
-    0.00654,
-    -0.0458
+    -0.08061,
+    0.00667,
+    -0.04593
    ],
    "max": [
-    -0.01429,
-    0.42669,
-    0.01077
+    -0.01436,
+    0.4259,
+    0.01067
    ],
    "note": ""
   },
@@ -889,20 +889,20 @@
    "id": "semitendinosus",
    "name": "Semitendinosus (R)",
    "category": "muscle",
-   "tris": 2046,
+   "tris": 1842,
    "center": [
-    -0.05154,
-    0.20387,
-    -0.02314
+    -0.05152,
+    0.20351,
+    -0.0235
    ],
    "min": [
-    -0.07116,
-    -0.02763,
-    -0.05159
+    -0.07112,
+    -0.02765,
+    -0.0523
    ],
    "max": [
-    -0.03191,
-    0.43536,
+    -0.03193,
+    0.43468,
     0.0053
    ],
    "note": ""
@@ -933,21 +933,21 @@
    "id": "gastroc_med",
    "name": "Gastrocnemius (medial head) (R)",
    "category": "muscle",
-   "tris": 2194,
+   "tris": 2040,
    "center": [
-    -0.06077,
-    -0.02233,
-    -0.03795
+    -0.06049,
+    -0.02183,
+    -0.03789
    ],
    "min": [
-    -0.08682,
-    -0.17159,
-    -0.08085
+    -0.08626,
+    -0.17118,
+    -0.07989
    ],
    "max": [
     -0.03472,
-    0.12693,
-    0.00495
+    0.12751,
+    0.0041
    ],
    "note": ""
   },
@@ -977,21 +977,21 @@
    "id": "gastroc_lat",
    "name": "Gastrocnemius (lateral head) (R)",
    "category": "muscle",
-   "tris": 1738,
+   "tris": 1802,
    "center": [
     -0.10787,
-    -0.02475,
-    -0.04353
+    -0.02487,
+    -0.04375
    ],
    "min": [
     -0.13516,
-    -0.15884,
-    -0.08195
+    -0.15868,
+    -0.08257
    ],
    "max": [
     -0.08059,
-    0.10933,
-    -0.00511
+    0.10894,
+    -0.00493
    ],
    "note": ""
   },
@@ -1021,21 +1021,21 @@
    "id": "soleus",
    "name": "Soleus (R)",
    "category": "muscle",
-   "tris": 2120,
+   "tris": 2136,
    "center": [
-    -0.08667,
-    -0.10867,
-    -0.02834
+    -0.08665,
+    -0.1092,
+    -0.02829
    ],
    "min": [
-    -0.12973,
-    -0.24524,
-    -0.05724
+    -0.12971,
+    -0.2456,
+    -0.05718
    ],
    "max": [
-    -0.04361,
-    0.0279,
-    0.00056
+    -0.0436,
+    0.0272,
+    0.0006
    ],
    "note": ""
   },
@@ -1197,21 +1197,21 @@
    "id": "tibialis_post",
    "name": "Tibialis posterior (R)",
    "category": "muscle",
-   "tris": 2424,
+   "tris": 2390,
    "center": [
-    -0.07865,
-    -0.17236,
-    0.00838
+    -0.07863,
+    -0.17018,
+    0.00548
    ],
    "min": [
-    -0.10832,
-    -0.34604,
-    -0.03471
+    -0.10821,
+    -0.34135,
+    -0.03335
    ],
    "max": [
-    -0.04897,
-    0.00132,
-    0.05146
+    -0.04906,
+    0.00099,
+    0.04431
    ],
    "note": ""
   },
@@ -1329,21 +1329,21 @@
    "id": "fhl",
    "name": "Flexor hallucis longus (R)",
    "category": "muscle",
-   "tris": 2200,
+   "tris": 2244,
    "center": [
-    -0.08613,
-    -0.21507,
-    0.04837
+    -0.08663,
+    -0.21382,
+    0.0483
    ],
    "min": [
-    -0.11544,
-    -0.37334,
-    -0.04803
+    -0.11524,
+    -0.37208,
+    -0.04554
    ],
    "max": [
-    -0.05682,
-    -0.0568,
-    0.14478
+    -0.05802,
+    -0.05557,
+    0.14215
    ],
    "note": ""
   },
@@ -1373,21 +1373,21 @@
    "id": "fdl",
    "name": "Flexor digitorum longus (R)",
    "category": "muscle",
-   "tris": 2334,
+   "tris": 2200,
    "center": [
-    -0.09537,
-    -0.20266,
-    0.05444
+    -0.09188,
+    -0.20199,
+    0.05156
    ],
    "min": [
-    -0.14132,
-    -0.37253,
-    -0.04262
+    -0.13475,
+    -0.37144,
+    -0.04299
    ],
    "max": [
-    -0.04941,
-    -0.03278,
-    0.1515
+    -0.04901,
+    -0.03255,
+    0.14611
    ],
    "note": ""
   },
@@ -1505,21 +1505,21 @@
    "id": "achilles_tendon",
    "name": "Calcaneal (Achilles) tendon (R)",
    "category": "ligament",
-   "tris": 1784,
+   "tris": 1786,
    "center": [
-    -0.08387,
-    -0.24398,
-    -0.05362
+    -0.08377,
+    -0.24433,
+    -0.05352
    ],
    "min": [
-    -0.11537,
-    -0.35324,
-    -0.06704
+    -0.11543,
+    -0.35413,
+    -0.06714
    ],
    "max": [
-    -0.05238,
-    -0.13472,
-    -0.0402
+    -0.05212,
+    -0.13452,
+    -0.0399
    ],
    "note": ""
   },
@@ -1527,21 +1527,21 @@
    "id": "achilles_tendon_l",
    "name": "Calcaneal (Achilles) tendon (L)",
    "category": "ligament",
-   "tris": 1792,
+   "tris": 1988,
    "center": [
-    0.08388,
-    -0.24434,
-    -0.05364
+    0.08376,
+    -0.24442,
+    -0.05369
    ],
    "min": [
-    0.05233,
-    -0.35397,
-    -0.06704
+    0.05194,
+    -0.35447,
+    -0.06746
    ],
    "max": [
-    0.11542,
-    -0.13472,
-    -0.04024
+    0.11558,
+    -0.13437,
+    -0.03993
    ],
    "note": ""
   },
@@ -1551,19 +1551,19 @@
    "category": "capsule",
    "tris": 2892,
    "center": [
-    -0.07542,
+    -0.0754,
     0.07421,
     -0.00127
    ],
    "min": [
-    -0.11443,
-    0.03401,
-    -0.03771
+    -0.1145,
+    0.03391,
+    -0.03781
    ],
    "max": [
-    -0.03642,
-    0.11441,
-    0.03516
+    -0.03629,
+    0.11452,
+    0.03527
    ],
    "note": ""
   },
@@ -1573,19 +1573,19 @@
    "category": "capsule",
    "tris": 2892,
    "center": [
-    0.07542,
+    0.0754,
     0.07421,
     -0.00127
    ],
    "min": [
-    0.03642,
-    0.03401,
-    -0.03771
+    0.03629,
+    0.03391,
+    -0.03781
    ],
    "max": [
-    0.11443,
-    0.11441,
-    0.03516
+    0.1145,
+    0.11452,
+    0.03527
    ],
    "note": ""
   },
@@ -1681,21 +1681,21 @@
    "id": "acl",
    "name": "Anterior cruciate ligament (R)",
    "category": "ligament",
-   "tris": 788,
+   "tris": 1800,
    "center": [
-    -0.07751,
-    0.0617,
-    -0.00898
+    -0.07745,
+    0.06174,
+    -0.0091
    ],
    "min": [
-    -0.0881,
-    0.04685,
-    -0.02128
+    -0.08841,
+    0.04655,
+    -0.02182
    ],
    "max": [
-    -0.06692,
-    0.07656,
-    0.00332
+    -0.06649,
+    0.07693,
+    0.00361
    ],
    "note": ""
   },
@@ -1703,21 +1703,21 @@
    "id": "acl_l",
    "name": "Anterior cruciate ligament (L)",
    "category": "ligament",
-   "tris": 788,
+   "tris": 1812,
    "center": [
-    0.07751,
-    0.0617,
-    -0.00898
+    0.07758,
+    0.06175,
+    -0.0091
    ],
    "min": [
-    0.06692,
-    0.04685,
-    -0.02128
+    0.06662,
+    0.04656,
+    -0.02181
    ],
    "max": [
-    0.0881,
-    0.07656,
-    0.00332
+    0.08854,
+    0.07693,
+    0.00361
    ],
    "note": ""
   },
@@ -3356,7 +3356,7 @@
    "tris": 1004,
    "center": [
     -0.07373,
-    0.3542,
+    0.35419,
     0.06194
    ],
    "min": [
@@ -4186,6 +4186,1722 @@
    "note": ""
   },
   {
+   "id": "cuboid",
+   "name": "Cuboid bone (R)",
+   "category": "bone",
+   "tris": 550,
+   "center": [
+    -0.09553,
+    -0.3357,
+    0.01859
+   ],
+   "min": [
+    -0.11173,
+    -0.35116,
+    0.00148
+   ],
+   "max": [
+    -0.07933,
+    -0.32023,
+    0.0357
+   ],
+   "note": ""
+  },
+  {
+   "id": "cuboid_l",
+   "name": "Cuboid bone (L)",
+   "category": "bone",
+   "tris": 550,
+   "center": [
+    0.09549,
+    -0.3357,
+    0.0186
+   ],
+   "min": [
+    0.07924,
+    -0.35116,
+    0.00153
+   ],
+   "max": [
+    0.11175,
+    -0.32024,
+    0.03568
+   ],
+   "note": ""
+  },
+  {
+   "id": "metatarsal_1",
+   "name": "1st metatarsal bone (R)",
+   "category": "bone",
+   "tris": 542,
+   "center": [
+    -0.07137,
+    -0.343,
+    0.07758
+   ],
+   "min": [
+    -0.08247,
+    -0.36554,
+    0.04589
+   ],
+   "max": [
+    -0.06027,
+    -0.32047,
+    0.10927
+   ],
+   "note": ""
+  },
+  {
+   "id": "metatarsal_1_l",
+   "name": "1st metatarsal bone (L)",
+   "category": "bone",
+   "tris": 544,
+   "center": [
+    0.07136,
+    -0.34282,
+    0.07764
+   ],
+   "min": [
+    0.06032,
+    -0.36525,
+    0.04581
+   ],
+   "max": [
+    0.0824,
+    -0.32038,
+    0.10947
+   ],
+   "note": ""
+  },
+  {
+   "id": "metatarsal_2",
+   "name": "2nd metatarsal bone (R)",
+   "category": "bone",
+   "tris": 448,
+   "center": [
+    -0.08945,
+    -0.34145,
+    0.07491
+   ],
+   "min": [
+    -0.09821,
+    -0.36633,
+    0.03967
+   ],
+   "max": [
+    -0.08068,
+    -0.31656,
+    0.11015
+   ],
+   "note": ""
+  },
+  {
+   "id": "metatarsal_2_l",
+   "name": "2nd metatarsal bone (L)",
+   "category": "bone",
+   "tris": 448,
+   "center": [
+    0.08949,
+    -0.34156,
+    0.07478
+   ],
+   "min": [
+    0.08076,
+    -0.36653,
+    0.03969
+   ],
+   "max": [
+    0.09821,
+    -0.3166,
+    0.10987
+   ],
+   "note": ""
+  },
+  {
+   "id": "metatarsal_3",
+   "name": "3rd metatarsal bone (R)",
+   "category": "bone",
+   "tris": 446,
+   "center": [
+    -0.10074,
+    -0.34439,
+    0.07243
+   ],
+   "min": [
+    -0.11243,
+    -0.36664,
+    0.03855
+   ],
+   "max": [
+    -0.08904,
+    -0.32214,
+    0.10631
+   ],
+   "note": ""
+  },
+  {
+   "id": "metatarsal_3_l",
+   "name": "3rd metatarsal bone (L)",
+   "category": "bone",
+   "tris": 446,
+   "center": [
+    0.10072,
+    -0.34448,
+    0.0725
+   ],
+   "min": [
+    0.08918,
+    -0.36674,
+    0.03869
+   ],
+   "max": [
+    0.11225,
+    -0.32222,
+    0.10631
+   ],
+   "note": ""
+  },
+  {
+   "id": "metatarsal_4",
+   "name": "4th metatarsal bone (R)",
+   "category": "bone",
+   "tris": 446,
+   "center": [
+    -0.10937,
+    -0.34903,
+    0.06297
+   ],
+   "min": [
+    -0.12438,
+    -0.36745,
+    0.02875
+   ],
+   "max": [
+    -0.09437,
+    -0.33061,
+    0.0972
+   ],
+   "note": ""
+  },
+  {
+   "id": "metatarsal_4_l",
+   "name": "4th metatarsal bone (L)",
+   "category": "bone",
+   "tris": 446,
+   "center": [
+    0.10937,
+    -0.34911,
+    0.06289
+   ],
+   "min": [
+    0.09435,
+    -0.36761,
+    0.02867
+   ],
+   "max": [
+    0.12439,
+    -0.33062,
+    0.09711
+   ],
+   "note": ""
+  },
+  {
+   "id": "metatarsal_5",
+   "name": "5th metatarsal bone (R)",
+   "category": "bone",
+   "tris": 444,
+   "center": [
+    -0.11942,
+    -0.35454,
+    0.04777
+   ],
+   "min": [
+    -0.13804,
+    -0.37011,
+    0.01085
+   ],
+   "max": [
+    -0.1008,
+    -0.33898,
+    0.08469
+   ],
+   "note": ""
+  },
+  {
+   "id": "metatarsal_5_l",
+   "name": "5th metatarsal bone (L)",
+   "category": "bone",
+   "tris": 448,
+   "center": [
+    0.11943,
+    -0.35443,
+    0.04778
+   ],
+   "min": [
+    0.10082,
+    -0.36988,
+    0.01085
+   ],
+   "max": [
+    0.13804,
+    -0.33898,
+    0.08471
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_sesamoids",
+   "name": "Hallucial sesamoid bones (R)",
+   "category": "bone",
+   "tris": 290,
+   "center": [
+    -0.0717,
+    -0.36535,
+    0.09545
+   ],
+   "min": [
+    -0.08038,
+    -0.36936,
+    0.08864
+   ],
+   "max": [
+    -0.06302,
+    -0.36134,
+    0.10227
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_sesamoids_l",
+   "name": "Hallucial sesamoid bones (L)",
+   "category": "bone",
+   "tris": 290,
+   "center": [
+    0.0717,
+    -0.36535,
+    0.09545
+   ],
+   "min": [
+    0.06302,
+    -0.36936,
+    0.08864
+   ],
+   "max": [
+    0.08038,
+    -0.36134,
+    0.10227
+   ],
+   "note": ""
+  },
+  {
+   "id": "hoffa_fat_pad",
+   "name": "Hoffa's (infrapatellar) fat pad (R)",
+   "category": "fat",
+   "tris": 768,
+   "center": [
+    -0.08077,
+    0.05214,
+    0.01255
+   ],
+   "min": [
+    -0.08659,
+    0.04383,
+    0.00069
+   ],
+   "max": [
+    -0.07494,
+    0.06046,
+    0.0244
+   ],
+   "note": ""
+  },
+  {
+   "id": "hoffa_fat_pad_l",
+   "name": "Hoffa's (infrapatellar) fat pad (L)",
+   "category": "fat",
+   "tris": 768,
+   "center": [
+    0.08138,
+    0.05226,
+    0.01258
+   ],
+   "min": [
+    0.0746,
+    0.04493,
+    0.00032
+   ],
+   "max": [
+    0.08816,
+    0.05958,
+    0.02485
+   ],
+   "note": ""
+  },
+  {
+   "id": "plantar_aponeurosis",
+   "name": "Plantar aponeurosis (fascia) (R)",
+   "category": "fascia",
+   "tris": 788,
+   "center": [
+    -0.09418,
+    -0.36416,
+    0.0262
+   ],
+   "min": [
+    -0.12363,
+    -0.37301,
+    -0.04173
+   ],
+   "max": [
+    -0.06474,
+    -0.35531,
+    0.09412
+   ],
+   "note": ""
+  },
+  {
+   "id": "plantar_aponeurosis_l",
+   "name": "Plantar aponeurosis (fascia) (L)",
+   "category": "fascia",
+   "tris": 788,
+   "center": [
+    0.09418,
+    -0.36416,
+    0.0262
+   ],
+   "min": [
+    0.06474,
+    -0.37301,
+    -0.04173
+   ],
+   "max": [
+    0.12363,
+    -0.35531,
+    0.09412
+   ],
+   "note": ""
+  },
+  {
+   "id": "abductor_hallucis",
+   "name": "Abductor hallucis (R)",
+   "category": "muscle",
+   "tris": 568,
+   "center": [
+    -0.06549,
+    -0.35213,
+    0.03685
+   ],
+   "min": [
+    -0.07555,
+    -0.36556,
+    -0.0355
+   ],
+   "max": [
+    -0.05544,
+    -0.3387,
+    0.1092
+   ],
+   "note": ""
+  },
+  {
+   "id": "abductor_hallucis_l",
+   "name": "Abductor hallucis (L)",
+   "category": "muscle",
+   "tris": 578,
+   "center": [
+    0.06549,
+    -0.35213,
+    0.03685
+   ],
+   "min": [
+    0.05544,
+    -0.36557,
+    -0.0355
+   ],
+   "max": [
+    0.07555,
+    -0.3387,
+    0.1092
+   ],
+   "note": ""
+  },
+  {
+   "id": "flexor_digitorum_brev",
+   "name": "Flexor digitorum brevis (R)",
+   "category": "muscle",
+   "tris": 776,
+   "center": [
+    -0.10423,
+    -0.36298,
+    0.05044
+   ],
+   "min": [
+    -0.14336,
+    -0.37315,
+    -0.04352
+   ],
+   "max": [
+    -0.0651,
+    -0.35281,
+    0.14439
+   ],
+   "note": ""
+  },
+  {
+   "id": "flexor_digitorum_brev_l",
+   "name": "Flexor digitorum brevis (L)",
+   "category": "muscle",
+   "tris": 762,
+   "center": [
+    0.10295,
+    -0.36303,
+    0.0511
+   ],
+   "min": [
+    0.06512,
+    -0.37248,
+    -0.04235
+   ],
+   "max": [
+    0.14077,
+    -0.35357,
+    0.14455
+   ],
+   "note": ""
+  },
+  {
+   "id": "quadratus_plantae",
+   "name": "Quadratus plantae (R)",
+   "category": "muscle",
+   "tris": 584,
+   "center": [
+    -0.08402,
+    -0.35397,
+    0.00099
+   ],
+   "min": [
+    -0.10188,
+    -0.36235,
+    -0.03715
+   ],
+   "max": [
+    -0.06617,
+    -0.34559,
+    0.03913
+   ],
+   "note": ""
+  },
+  {
+   "id": "quadratus_plantae_l",
+   "name": "Quadratus plantae (L)",
+   "category": "muscle",
+   "tris": 584,
+   "center": [
+    0.08397,
+    -0.35395,
+    0.00115
+   ],
+   "min": [
+    0.06615,
+    -0.36229,
+    -0.03691
+   ],
+   "max": [
+    0.10178,
+    -0.34562,
+    0.03922
+   ],
+   "note": ""
+  },
+  {
+   "id": "ext_digitorum_brev",
+   "name": "Extensor digitorum brevis (R)",
+   "category": "muscle",
+   "tris": 646,
+   "center": [
+    -0.10748,
+    -0.33513,
+    0.06297
+   ],
+   "min": [
+    -0.11856,
+    -0.3628,
+    -0.01074
+   ],
+   "max": [
+    -0.0964,
+    -0.30747,
+    0.13669
+   ],
+   "note": ""
+  },
+  {
+   "id": "ext_digitorum_brev_l",
+   "name": "Extensor digitorum brevis (L)",
+   "category": "muscle",
+   "tris": 646,
+   "center": [
+    0.10768,
+    -0.33513,
+    0.06287
+   ],
+   "min": [
+    0.0968,
+    -0.36285,
+    -0.01082
+   ],
+   "max": [
+    0.11856,
+    -0.30742,
+    0.13657
+   ],
+   "note": ""
+  },
+  {
+   "id": "ext_hallucis_brev",
+   "name": "Extensor hallucis brevis (R)",
+   "category": "muscle",
+   "tris": 444,
+   "center": [
+    -0.08478,
+    -0.32877,
+    0.05635
+   ],
+   "min": [
+    -0.10146,
+    -0.35269,
+    -0.00449
+   ],
+   "max": [
+    -0.0681,
+    -0.30485,
+    0.11718
+   ],
+   "note": ""
+  },
+  {
+   "id": "ext_hallucis_brev_l",
+   "name": "Extensor hallucis brevis (L)",
+   "category": "muscle",
+   "tris": 440,
+   "center": [
+    0.08438,
+    -0.32878,
+    0.05604
+   ],
+   "min": [
+    0.06763,
+    -0.3527,
+    -0.00452
+   ],
+   "max": [
+    0.10114,
+    -0.30487,
+    0.11659
+   ],
+   "note": ""
+  },
+  {
+   "id": "fibularis_tertius",
+   "name": "Fibularis (peroneus) tertius (R)",
+   "category": "muscle",
+   "tris": 448,
+   "center": [
+    -0.10541,
+    -0.28612,
+    0.01106
+   ],
+   "min": [
+    -0.1181,
+    -0.34755,
+    -0.0166
+   ],
+   "max": [
+    -0.09272,
+    -0.2247,
+    0.03872
+   ],
+   "note": ""
+  },
+  {
+   "id": "fibularis_tertius_l",
+   "name": "Fibularis (peroneus) tertius (L)",
+   "category": "muscle",
+   "tris": 448,
+   "center": [
+    0.10537,
+    -0.28612,
+    0.01106
+   ],
+   "min": [
+    0.09263,
+    -0.34755,
+    -0.0166
+   ],
+   "max": [
+    0.1181,
+    -0.2247,
+    0.03872
+   ],
+   "note": ""
+  },
+  {
+   "id": "abductor_digiti_min_foot",
+   "name": "Abductor digiti minimi (foot) (R)",
+   "category": "muscle",
+   "tris": 628,
+   "center": [
+    -0.10398,
+    -0.36157,
+    0.02014
+   ],
+   "min": [
+    -0.13955,
+    -0.36985,
+    -0.04356
+   ],
+   "max": [
+    -0.06841,
+    -0.35329,
+    0.08385
+   ],
+   "note": ""
+  },
+  {
+   "id": "abductor_digiti_min_foot_l",
+   "name": "Abductor digiti minimi (foot) (L)",
+   "category": "muscle",
+   "tris": 628,
+   "center": [
+    0.10387,
+    -0.36157,
+    0.02001
+   ],
+   "min": [
+    0.06841,
+    -0.36985,
+    -0.04367
+   ],
+   "max": [
+    0.13933,
+    -0.35329,
+    0.0837
+   ],
+   "note": ""
+  },
+  {
+   "id": "suprapatellar_bursa",
+   "name": "Suprapatellar bursa (recess) (R)",
+   "category": "bursa",
+   "tris": 550,
+   "center": [
+    -0.08495,
+    0.14962,
+    0.03135
+   ],
+   "min": [
+    -0.09822,
+    0.11599,
+    0.02747
+   ],
+   "max": [
+    -0.07168,
+    0.18325,
+    0.03523
+   ],
+   "note": ""
+  },
+  {
+   "id": "suprapatellar_bursa_l",
+   "name": "Suprapatellar bursa (recess) (L)",
+   "category": "bursa",
+   "tris": 550,
+   "center": [
+    0.08493,
+    0.14962,
+    0.03142
+   ],
+   "min": [
+    0.07166,
+    0.11598,
+    0.02761
+   ],
+   "max": [
+    0.09821,
+    0.18326,
+    0.03523
+   ],
+   "note": ""
+  },
+  {
+   "id": "deep_infrapatellar_bursa",
+   "name": "Deep infrapatellar bursa (R)",
+   "category": "bursa",
+   "tris": 360,
+   "center": [
+    -0.08634,
+    0.03578,
+    0.02911
+   ],
+   "min": [
+    -0.09499,
+    0.02754,
+    0.02685
+   ],
+   "max": [
+    -0.0777,
+    0.04402,
+    0.03137
+   ],
+   "note": ""
+  },
+  {
+   "id": "deep_infrapatellar_bursa_l",
+   "name": "Deep infrapatellar bursa (L)",
+   "category": "bursa",
+   "tris": 360,
+   "center": [
+    0.08636,
+    0.0358,
+    0.02911
+   ],
+   "min": [
+    0.07769,
+    0.02759,
+    0.02686
+   ],
+   "max": [
+    0.09502,
+    0.044,
+    0.03137
+   ],
+   "note": ""
+  },
+  {
+   "id": "prepatellar_bursa",
+   "name": "Prepatellar bursa (R)",
+   "category": "bursa",
+   "tris": 420,
+   "center": [
+    -0.08498,
+    0.06096,
+    0.04231
+   ],
+   "min": [
+    -0.09401,
+    0.05182,
+    0.03933
+   ],
+   "max": [
+    -0.07595,
+    0.0701,
+    0.04529
+   ],
+   "note": ""
+  },
+  {
+   "id": "prepatellar_bursa_l",
+   "name": "Prepatellar bursa (L)",
+   "category": "bursa",
+   "tris": 420,
+   "center": [
+    0.08499,
+    0.06101,
+    0.04232
+   ],
+   "min": [
+    0.07596,
+    0.05191,
+    0.03936
+   ],
+   "max": [
+    0.09403,
+    0.07011,
+    0.04528
+   ],
+   "note": ""
+  },
+  {
+   "id": "anserine_bursa",
+   "name": "Pes anserine bursa (R)",
+   "category": "bursa",
+   "tris": 360,
+   "center": [
+    -0.05475,
+    -0.00058,
+    0.00175
+   ],
+   "min": [
+    -0.06181,
+    -0.0147,
+    -0.00688
+   ],
+   "max": [
+    -0.04769,
+    0.01353,
+    0.01037
+   ],
+   "note": ""
+  },
+  {
+   "id": "anserine_bursa_l",
+   "name": "Pes anserine bursa (L)",
+   "category": "bursa",
+   "tris": 360,
+   "center": [
+    0.05468,
+    -0.00061,
+    0.00195
+   ],
+   "min": [
+    0.04773,
+    -0.01465,
+    -0.00674
+   ],
+   "max": [
+    0.06163,
+    0.01343,
+    0.01065
+   ],
+   "note": ""
+  },
+  {
+   "id": "retrocalcaneal_bursa",
+   "name": "Retrocalcaneal bursa (R)",
+   "category": "bursa",
+   "tris": 360,
+   "center": [
+    -0.07443,
+    -0.31416,
+    -0.05083
+   ],
+   "min": [
+    -0.08416,
+    -0.32755,
+    -0.05545
+   ],
+   "max": [
+    -0.06469,
+    -0.30077,
+    -0.04622
+   ],
+   "note": ""
+  },
+  {
+   "id": "retrocalcaneal_bursa_l",
+   "name": "Retrocalcaneal bursa (L)",
+   "category": "bursa",
+   "tris": 360,
+   "center": [
+    0.07442,
+    -0.31409,
+    -0.05082
+   ],
+   "min": [
+    0.06469,
+    -0.32741,
+    -0.05545
+   ],
+   "max": [
+    0.08416,
+    -0.30077,
+    -0.0462
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_plantar_a",
+   "name": "Medial plantar artery (R)",
+   "category": "artery",
+   "tris": 550,
+   "center": [
+    -0.06372,
+    -0.33983,
+    0.01446
+   ],
+   "min": [
+    -0.06797,
+    -0.34331,
+    -0.00594
+   ],
+   "max": [
+    -0.05947,
+    -0.33634,
+    0.03485
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_plantar_a_l",
+   "name": "Medial plantar artery (L)",
+   "category": "artery",
+   "tris": 550,
+   "center": [
+    0.06357,
+    -0.33986,
+    0.01464
+   ],
+   "min": [
+    0.0591,
+    -0.34332,
+    -0.00598
+   ],
+   "max": [
+    0.06804,
+    -0.3364,
+    0.03526
+   ],
+   "note": ""
+  },
+  {
+   "id": "lat_plantar_a",
+   "name": "Lateral plantar artery (R)",
+   "category": "artery",
+   "tris": 550,
+   "center": [
+    -0.08341,
+    -0.34966,
+    0.00395
+   ],
+   "min": [
+    -0.10384,
+    -0.35984,
+    -0.00618
+   ],
+   "max": [
+    -0.06298,
+    -0.33948,
+    0.01408
+   ],
+   "note": ""
+  },
+  {
+   "id": "lat_plantar_a_l",
+   "name": "Lateral plantar artery (L)",
+   "category": "artery",
+   "tris": 550,
+   "center": [
+    0.08345,
+    -0.34969,
+    0.00396
+   ],
+   "min": [
+    0.06305,
+    -0.35988,
+    -0.00616
+   ],
+   "max": [
+    0.10384,
+    -0.33949,
+    0.01407
+   ],
+   "note": ""
+  },
+  {
+   "id": "plantar_arch_a",
+   "name": "Deep plantar arterial arch (R)",
+   "category": "artery",
+   "tris": 504,
+   "center": [
+    -0.082,
+    -0.34841,
+    0.02807
+   ],
+   "min": [
+    -0.10408,
+    -0.35985,
+    0.01319
+   ],
+   "max": [
+    -0.05992,
+    -0.33697,
+    0.04296
+   ],
+   "note": ""
+  },
+  {
+   "id": "plantar_arch_a_l",
+   "name": "Deep plantar arterial arch (L)",
+   "category": "artery",
+   "tris": 506,
+   "center": [
+    0.0817,
+    -0.34844,
+    0.02816
+   ],
+   "min": [
+    0.05982,
+    -0.35987,
+    0.01332
+   ],
+   "max": [
+    0.10359,
+    -0.33701,
+    0.04301
+   ],
+   "note": ""
+  },
+  {
+   "id": "arcuate_a",
+   "name": "Arcuate artery (R)",
+   "category": "artery",
+   "tris": 450,
+   "center": [
+    -0.09499,
+    -0.32798,
+    0.02857
+   ],
+   "min": [
+    -0.11028,
+    -0.34305,
+    0.01034
+   ],
+   "max": [
+    -0.0797,
+    -0.31292,
+    0.0468
+   ],
+   "note": ""
+  },
+  {
+   "id": "arcuate_a_l",
+   "name": "Arcuate artery (L)",
+   "category": "artery",
+   "tris": 448,
+   "center": [
+    0.09501,
+    -0.32794,
+    0.02866
+   ],
+   "min": [
+    0.07978,
+    -0.34284,
+    0.01045
+   ],
+   "max": [
+    0.11023,
+    -0.31303,
+    0.04686
+   ],
+   "note": ""
+  },
+  {
+   "id": "dorsal_venous_arch_foot",
+   "name": "Dorsal venous arch of foot (R)",
+   "category": "vein",
+   "tris": 598,
+   "center": [
+    -0.09004,
+    -0.32599,
+    0.02707
+   ],
+   "min": [
+    -0.11273,
+    -0.33597,
+    -0.00499
+   ],
+   "max": [
+    -0.06735,
+    -0.31601,
+    0.05912
+   ],
+   "note": ""
+  },
+  {
+   "id": "dorsal_venous_arch_foot_l",
+   "name": "Dorsal venous arch of foot (L)",
+   "category": "vein",
+   "tris": 598,
+   "center": [
+    0.09023,
+    -0.3261,
+    0.0272
+   ],
+   "min": [
+    0.06765,
+    -0.3362,
+    -0.00497
+   ],
+   "max": [
+    0.1128,
+    -0.31601,
+    0.05938
+   ],
+   "note": ""
+  },
+  {
+   "id": "tarsal_cuneiforms",
+   "name": "Cuneiform bones (R)",
+   "category": "bone",
+   "tris": 390,
+   "center": [
+    -0.08181,
+    -0.32704,
+    0.03775
+   ],
+   "min": [
+    -0.10554,
+    -0.34457,
+    0.0188
+   ],
+   "max": [
+    -0.05807,
+    -0.30952,
+    0.05669
+   ],
+   "note": ""
+  },
+  {
+   "id": "tarsal_cuneiforms_l",
+   "name": "Cuneiform bones (L)",
+   "category": "bone",
+   "tris": 390,
+   "center": [
+    0.08181,
+    -0.32704,
+    0.03775
+   ],
+   "min": [
+    0.05807,
+    -0.34457,
+    0.0188
+   ],
+   "max": [
+    0.10554,
+    -0.30952,
+    0.05669
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_phalanges",
+   "name": "Phalanges of toes (I\u2013V) (R)",
+   "category": "bone",
+   "tris": 654,
+   "center": [
+    -0.10364,
+    -0.36101,
+    0.12086
+   ],
+   "min": [
+    -0.14615,
+    -0.37106,
+    0.07994
+   ],
+   "max": [
+    -0.06114,
+    -0.35095,
+    0.16177
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_phalanges_l",
+   "name": "Phalanges of toes (I\u2013V) (L)",
+   "category": "bone",
+   "tris": 894,
+   "center": [
+    0.10371,
+    -0.36119,
+    0.12099
+   ],
+   "min": [
+    0.06069,
+    -0.37091,
+    0.0801
+   ],
+   "max": [
+    0.14673,
+    -0.35147,
+    0.16189
+   ],
+   "note": ""
+  },
+  {
+   "id": "knee_ligs_extra",
+   "name": "Deep knee & tibiofibular ligaments (R)",
+   "category": "ligament",
+   "tris": 552,
+   "center": [
+    -0.07596,
+    0.04279,
+    -0.00153
+   ],
+   "min": [
+    -0.11941,
+    0.01171,
+    -0.03816
+   ],
+   "max": [
+    -0.03252,
+    0.07387,
+    0.0351
+   ],
+   "note": ""
+  },
+  {
+   "id": "knee_ligs_extra_l",
+   "name": "Deep knee & tibiofibular ligaments (L)",
+   "category": "ligament",
+   "tris": 1432,
+   "center": [
+    0.07625,
+    0.05334,
+    -0.00177
+   ],
+   "min": [
+    0.03256,
+    0.01125,
+    -0.03857
+   ],
+   "max": [
+    0.11994,
+    0.09544,
+    0.03503
+   ],
+   "note": ""
+  },
+  {
+   "id": "ankle_tarsal_ligs",
+   "name": "Ankle collateral & tarsal ligaments (R)",
+   "category": "ligament",
+   "tris": 3614,
+   "center": [
+    -0.08078,
+    -0.31876,
+    0.00826
+   ],
+   "min": [
+    -0.11149,
+    -0.36172,
+    -0.04217
+   ],
+   "max": [
+    -0.05007,
+    -0.2758,
+    0.0587
+   ],
+   "note": ""
+  },
+  {
+   "id": "ankle_tarsal_ligs_l",
+   "name": "Ankle collateral & tarsal ligaments (L)",
+   "category": "ligament",
+   "tris": 742,
+   "center": [
+    0.08468,
+    -0.31867,
+    0.00732
+   ],
+   "min": [
+    0.05687,
+    -0.3613,
+    -0.04188
+   ],
+   "max": [
+    0.1125,
+    -0.27604,
+    0.05653
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_joint_ligs",
+   "name": "Foot, MTP & interphalangeal ligs./capsules (R)",
+   "category": "ligament",
+   "tris": 844,
+   "center": [
+    -0.10152,
+    -0.35951,
+    0.07306
+   ],
+   "min": [
+    -0.1438,
+    -0.37309,
+    -0.00689
+   ],
+   "max": [
+    -0.05924,
+    -0.34593,
+    0.15301
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_joint_ligs_l",
+   "name": "Foot, MTP & interphalangeal ligs./capsules (L)",
+   "category": "ligament",
+   "tris": 1028,
+   "center": [
+    0.10121,
+    -0.36011,
+    0.07056
+   ],
+   "min": [
+    0.05846,
+    -0.37339,
+    -0.00652
+   ],
+   "max": [
+    0.14397,
+    -0.34682,
+    0.14764
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_intrinsic_deep",
+   "name": "Deep intrinsic plantar & interosseous mm. (R)",
+   "category": "muscle",
+   "tris": 10826,
+   "center": [
+    -0.09826,
+    -0.34929,
+    0.06562
+   ],
+   "min": [
+    -0.13794,
+    -0.3712,
+    0.02019
+   ],
+   "max": [
+    -0.05858,
+    -0.32738,
+    0.11106
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_intrinsic_deep_l",
+   "name": "Deep intrinsic plantar & interosseous mm. (L)",
+   "category": "muscle",
+   "tris": 36032,
+   "center": [
+    0.09838,
+    -0.35155,
+    0.06576
+   ],
+   "min": [
+    0.05909,
+    -0.37123,
+    0.02049
+   ],
+   "max": [
+    0.13767,
+    -0.33188,
+    0.11104
+   ],
+   "note": ""
+  },
+  {
+   "id": "knee_bursae_other",
+   "name": "Perigenicular & hamstring bursae (R)",
+   "category": "bursa",
+   "tris": 698,
+   "center": [
+    -0.08145,
+    0.04802,
+    0.00786
+   ],
+   "min": [
+    -0.12641,
+    -0.02218,
+    -0.0289
+   ],
+   "max": [
+    -0.03648,
+    0.11822,
+    0.04462
+   ],
+   "note": ""
+  },
+  {
+   "id": "knee_bursae_other_l",
+   "name": "Perigenicular & hamstring bursae (L)",
+   "category": "bursa",
+   "tris": 688,
+   "center": [
+    0.0812,
+    0.0495,
+    0.00743
+   ],
+   "min": [
+    0.0364,
+    -0.01904,
+    -0.02928
+   ],
+   "max": [
+    0.12601,
+    0.11804,
+    0.04415
+   ],
+   "note": ""
+  },
+  {
+   "id": "ankle_foot_bursae_other",
+   "name": "Malleolar & calcaneal bursae (R)",
+   "category": "bursa",
+   "tris": 450,
+   "center": [
+    -0.07757,
+    -0.31502,
+    -0.00963
+   ],
+   "min": [
+    -0.11018,
+    -0.3512,
+    -0.06878
+   ],
+   "max": [
+    -0.04496,
+    -0.27885,
+    0.04952
+   ],
+   "note": ""
+  },
+  {
+   "id": "ankle_foot_bursae_other_l",
+   "name": "Malleolar & calcaneal bursae (L)",
+   "category": "bursa",
+   "tris": 448,
+   "center": [
+    0.07782,
+    -0.3148,
+    -0.01006
+   ],
+   "min": [
+    0.04546,
+    -0.35071,
+    -0.06966
+   ],
+   "max": [
+    0.11019,
+    -0.27889,
+    0.04953
+   ],
+   "note": ""
+  },
+  {
+   "id": "tendon_sheaths_foot",
+   "name": "Ankle/foot tendon sheaths & EDL tendons (R)",
+   "category": "bursa",
+   "tris": 1222,
+   "center": [
+    -0.09525,
+    -0.30123,
+    0.05239
+   ],
+   "min": [
+    -0.14283,
+    -0.36681,
+    -0.04295
+   ],
+   "max": [
+    -0.04767,
+    -0.23565,
+    0.14773
+   ],
+   "note": ""
+  },
+  {
+   "id": "tendon_sheaths_foot_l",
+   "name": "Ankle/foot tendon sheaths & EDL tendons (L)",
+   "category": "bursa",
+   "tris": 814,
+   "center": [
+    0.09533,
+    -0.3011,
+    0.05439
+   ],
+   "min": [
+    0.04783,
+    -0.36681,
+    -0.04271
+   ],
+   "max": [
+    0.14283,
+    -0.23539,
+    0.1515
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_arteries_distal",
+   "name": "Ankle/foot metatarsal & digital aa. (R)",
+   "category": "artery",
+   "tris": 3390,
+   "center": [
+    -0.09508,
+    -0.12542,
+    0.04518
+   ],
+   "min": [
+    -0.13541,
+    -0.37129,
+    -0.04794
+   ],
+   "max": [
+    -0.05476,
+    0.12045,
+    0.13829
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_arteries_distal_l",
+   "name": "Ankle/foot metatarsal & digital aa. (L)",
+   "category": "artery",
+   "tris": 1040,
+   "center": [
+    0.09808,
+    -0.13256,
+    0.05112
+   ],
+   "min": [
+    0.05487,
+    -0.37185,
+    -0.0501
+   ],
+   "max": [
+    0.14128,
+    0.10674,
+    0.15235
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_veins_distal",
+   "name": "Plantar/dorsal foot & digital veins (R)",
+   "category": "vein",
+   "tris": 796,
+   "center": [
+    -0.10285,
+    -0.34177,
+    0.06872
+   ],
+   "min": [
+    -0.1239,
+    -0.36646,
+    0.0335
+   ],
+   "max": [
+    -0.08181,
+    -0.31708,
+    0.10393
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_veins_distal_l",
+   "name": "Plantar/dorsal foot & digital veins (L)",
+   "category": "vein",
+   "tris": 2312,
+   "center": [
+    0.09243,
+    -0.3432,
+    0.08536
+   ],
+   "min": [
+    0.06127,
+    -0.3692,
+    0.03357
+   ],
+   "max": [
+    0.12359,
+    -0.3172,
+    0.13714
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_popliteal_crural",
+   "name": "Popliteal & tibial lymph nodes (R)",
+   "category": "node",
+   "tris": 420,
+   "center": [
+    -0.09305,
+    0.0284,
+    -0.00902
+   ],
+   "min": [
+    -0.11452,
+    -0.06267,
+    -0.03011
+   ],
+   "max": [
+    -0.07159,
+    0.11948,
+    0.01208
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_popliteal_crural_l",
+   "name": "Popliteal & tibial lymph nodes (L)",
+   "category": "node",
+   "tris": 420,
+   "center": [
+    0.09295,
+    0.02836,
+    -0.00901
+   ],
+   "min": [
+    0.0714,
+    -0.06263,
+    -0.03014
+   ],
+   "max": [
+    0.1145,
+    0.11934,
+    0.01213
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_nerves_distal",
+   "name": "Cutaneous & digital nerves of foot (R)",
+   "category": "nerve",
+   "tris": 2538,
+   "center": [
+    -0.09794,
+    -0.33587,
+    0.08275
+   ],
+   "min": [
+    -0.13488,
+    -0.37067,
+    0.01074
+   ],
+   "max": [
+    -0.061,
+    -0.30107,
+    0.15476
+   ],
+   "note": ""
+  },
+  {
+   "id": "foot_nerves_distal_l",
+   "name": "Cutaneous & digital nerves of foot (L)",
+   "category": "nerve",
+   "tris": 2916,
+   "center": [
+    0.09816,
+    -0.33622,
+    0.08262
+   ],
+   "min": [
+    0.06165,
+    -0.36963,
+    0.01106
+   ],
+   "max": [
+    0.13467,
+    -0.3028,
+    0.15419
+   ],
+   "note": ""
+  },
+  {
    "id": "skin",
    "name": "Skin",
    "category": "skin",
@@ -4539,9 +6255,9 @@
    -0.02461
   ],
   "popliteal_crease": [
-   -0.07231,
-   0.06616,
-   -0.02812
+   -0.07216,
+   0.066,
+   -0.02821
   ],
   "med_fem_condyle_l": [
    0.05505,
@@ -4579,9 +6295,9 @@
    -0.02461
   ],
   "popliteal_crease_l": [
-   0.07231,
-   0.06616,
-   -0.02812
+   0.07216,
+   0.066,
+   -0.02821
   ]
  }
 }
