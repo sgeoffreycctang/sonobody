@@ -10,6 +10,11 @@ import {
   type FaceHeadPose,
   type HeadEllipsoid,
 } from './tracking/headProjection';
+import {
+  assessMarkerEdgeQuality,
+  ImuArucoCarryOver,
+  shouldResetLearnedHandOffset,
+} from './tracking/lateralFusion';
 
 /* ------------------------------------------------------------------ Pose Constants */
 
@@ -110,6 +115,7 @@ export interface BodyScanEstimate {
   fingertipPx?: { index: PointXY | null; thumb: PointXY | null };
   handConfidence?: number;
   arucoState?: 'frontal' | 'edge_on' | 'single' | 'lost';
+  arucoConfidence?: number;
   fallbackReason?: string | null;
   visionBudgetDegraded?: boolean;
   faceReady?: boolean;
@@ -906,6 +912,11 @@ export class BodyHipMapper {
       this.lastValidProbePx = null;
       this.lastTarget3D = null;
       this.tareOffsetM.set(0, 0, 0);
+      if (regionOrSideChanged) {
+        this.learnedHandOffset = null;
+        this.learnedHandOffsetQuat = null;
+        this.imuCarry.reset();
+      }
       this.fProbe2D.reset();
       this.fModX.reset();
       this.fModY.reset();
@@ -921,6 +932,9 @@ export class BodyHipMapper {
     }
     this.lastValidProbePx = null;
     this.lastTarget3D = null;
+    this.learnedHandOffset = null;
+    this.learnedHandOffsetQuat = null;
+    this.imuCarry.reset();
     this.tareOffsetM.set(0, 0, 0);
     this.fProbe2D.reset();
     this.fModX.reset();
@@ -971,9 +985,40 @@ export class BodyHipMapper {
 
   // Scanning-hand & probe contact filters (smooth, tremor-free)
   private learnedHandOffset: PointXY | null = null;
+  private learnedHandOffsetQuat: THREE.Quaternion | null = null;
+  private imuCarry = new ImuArucoCarryOver();
+  private phoneImuHint: {
+    live: boolean;
+    quat: THREE.Quaternion;
+    beamAzimuthRad: number;
+    beamWorld?: THREE.Vector3 | null;
+    tsMs: number;
+  } | null = null;
   private activeHandSide: 'R' | 'L' | null = null;
   private lastValidProbePx: { pt: PointXY; ts: number; handPts: PointXY[] } | null = null;
   private fProbe2D = new PointFilter2D(0.72, 0.020, 1.6);
+
+  setPhoneImuHint(
+    hint: {
+      live: boolean;
+      quat: THREE.Quaternion;
+      beamAzimuthRad: number;
+      beamWorld?: THREE.Vector3 | null;
+      tsMs: number;
+    } | null,
+  ): void {
+    if (!hint) {
+      this.phoneImuHint = null;
+      return;
+    }
+    this.phoneImuHint = {
+      live: hint.live,
+      quat: hint.quat.clone().normalize(),
+      beamAzimuthRad: hint.beamAzimuthRad,
+      beamWorld: hint.beamWorld ? hint.beamWorld.clone().normalize() : null,
+      tsMs: hint.tsMs,
+    };
+  }
 
   // 3D skin-projection & surface-normal filters + physiological slew-rate clamp
   private fModX = new OneEuroFilter(0.75, 0.022);
@@ -1101,6 +1146,9 @@ export class BodyHipMapper {
     this.confirmedAspect = this.aspectOverride !== 'auto' ? this.aspectOverride : 'ANTERIOR';
     this.pendingAspect = null;
     this.activeHandSide = null;
+    this.learnedHandOffset = null;
+    this.learnedHandOffsetQuat = null;
+    this.imuCarry.reset();
     this.lastValidProbePx = null;
     this.lastTarget3D = null;
 
@@ -1918,18 +1966,32 @@ export class BodyHipMapper {
     }
     const aspect = this.confirmedAspect;
 
-    /* ---------------- 2. Hybrid ArUco + Active-Workspace Scanning Hand Probe Tip ---------------- */
+    /* ---------------- 2. Hybrid ArUco + IMU Carry-Over + Active-Workspace Scanning Hand Probe Tip ---------------- */
+    const nowMs = nowSec * 1000;
+    const imuLive = !!(this.phoneImuHint && this.phoneImuHint.live && Math.abs(nowMs - this.phoneImuHint.tsMs) < 350);
+    if (imuLive && this.learnedHandOffset && this.learnedHandOffsetQuat) {
+      if (shouldResetLearnedHandOffset(this.learnedHandOffsetQuat, this.phoneImuHint!.quat, 35)) {
+        this.learnedHandOffset = null;
+        this.learnedHandOffsetQuat = null;
+      }
+    }
+
+    const expectedMarkerAreaPx2 = pxPerMeter > 40 ? Math.pow(0.032 * pxPerMeter, 2) : undefined;
+    const mkQual = assessMarkerEdgeQuality(markers, expectedMarkerAreaPx2);
+
     let arucoTip: PointXY | null = null;
     if (markers.length) {
       const m0 = markers.find((m) => m.id === 0);
       const m1 = markers.find((m) => m.id === 1);
-      if (m1) {
+      const suppressHeadEdgeExtrapolation =
+        this.activeRegion === 'head_face' && (mkQual.state === 'edge_on' || (mkQual.state === 'single' && !m1));
+      if (m1 && !suppressHeadEdgeExtrapolation) {
         const downX = ((m1.corners[3].x - m1.corners[0].x) + (m1.corners[2].x - m1.corners[1].x)) * 0.5;
         const downY = ((m1.corners[3].y - m1.corners[0].y) + (m1.corners[2].y - m1.corners[1].y)) * 0.5;
         const botMidX = (m1.corners[3].x + m1.corners[2].x) * 0.5;
         const botMidY = (m1.corners[3].y + m1.corners[2].y) * 0.5;
         arucoTip = { x: botMidX + downX * 0.18, y: botMidY + downY * 0.18 };
-      } else if (m0) {
+      } else if (m0 && !suppressHeadEdgeExtrapolation) {
         const downX = ((m0.corners[3].x - m0.corners[0].x) + (m0.corners[2].x - m0.corners[1].x)) * 0.5;
         const downY = ((m0.corners[3].y - m0.corners[0].y) + (m0.corners[2].y - m0.corners[1].y)) * 0.5;
         const botMidX = (m0.corners[3].x + m0.corners[2].x) * 0.5;
@@ -1970,12 +2032,14 @@ export class BodyHipMapper {
         const medTilt = (gy < acromionPx.y + 0.05 * pxPerMeter) ? 0.024 * pxPerMeter : 0;
         const tipCand = (!hasIdx && !hasPnk && !hasThm && wy < sternalNotchPx.y - 0.03 * pxPerMeter)
           ? { x: wx - uCranPx.x * 0.085 * pxPerMeter, y: wy - uCranPx.y * 0.085 * pxPerMeter }
-          : (this.activeRegion === 'neck_bp' || this.activeRegion === 'head_face')
-            ? {
-                x: gx + (gx - wx) * 0.72 + (hasIdx && hasPnk ? (ix - px) * 0.45 : 0) + uMedTowardMid.x * medTilt,
-                y: gy + (gy - wy) * 0.72 + (hasIdx && hasPnk ? (iy - py) * 0.45 : 0) + uMedTowardMid.y * medTilt,
-              }
-            : { x: gx + (gx - wx) * 0.22, y: gy + (gy - wy) * 0.22 };
+          : this.activeRegion === 'head_face'
+            ? { x: gx + (gx - wx) * 0.16, y: gy + (gy - wy) * 0.16 }
+            : this.activeRegion === 'neck_bp'
+              ? {
+                  x: gx + (gx - wx) * 0.72 + (hasIdx && hasPnk ? (ix - px) * 0.45 : 0) + uMedTowardMid.x * medTilt,
+                  y: gy + (gy - wy) * 0.72 + (hasIdx && hasPnk ? (iy - py) * 0.45 : 0) + uMedTowardMid.y * medTilt,
+                }
+              : { x: gx + (gx - wx) * 0.22, y: gy + (gy - wy) * 0.22 };
 
         let dM: number;
         if (this.activeRegion === 'neck_bp' || this.activeRegion === 'head_face') {
@@ -2019,9 +2083,20 @@ export class BodyHipMapper {
 
     let rawProbeTip: PointXY | null = null;
     let probeSource: 'aruco' | 'hand' | 'hold' | 'none' = 'none';
-    if (arucoTip) {
+    let fallbackReason: string | null = null;
+
+    if (arucoTip && mkQual.state !== 'edge_on') {
       rawProbeTip = arucoTip;
       probeSource = 'aruco';
+      if (imuLive && this.phoneImuHint) {
+        this.imuCarry.updateFromFrontalMarker({
+          tipPx: arucoTip,
+          qImu: this.phoneImuHint.quat,
+          handAnchorPx: bestHandGrasp,
+          nowMs,
+          pxPerMeter,
+        });
+      }
       if (bestHandGrasp) {
         const off = { x: arucoTip.x - bestHandGrasp.x, y: arucoTip.y - bestHandGrasp.y };
         if (Math.hypot(off.x, off.y) < 140) {
@@ -2031,13 +2106,32 @@ export class BodyHipMapper {
                 y: this.learnedHandOffset.y * 0.85 + off.y * 0.15,
               }
             : off;
+          this.learnedHandOffsetQuat = imuLive && this.phoneImuHint ? this.phoneImuHint.quat.clone() : null;
         }
       }
-    } else if (bestHandGrasp && bestHandTip) {
+    } else if (imuLive && this.phoneImuHint && this.imuCarry.hasSnapshot()) {
+      const carried = this.imuCarry.carryTip({
+        qNow: this.phoneImuHint.quat,
+        handAnchorPx: bestHandGrasp,
+        nowMs,
+      });
+      if (carried) {
+        rawProbeTip = carried;
+        probeSource = 'hold';
+        fallbackReason = mkQual.state === 'edge_on'
+          ? 'Marker edge-on → using phone IMU + last marker pose'
+          : 'Marker occluded → using phone IMU + last marker pose';
+      }
+    }
+
+    if (!rawProbeTip && bestHandGrasp && bestHandTip) {
       probeSource = 'hand';
       rawProbeTip = this.learnedHandOffset
         ? { x: bestHandGrasp.x + this.learnedHandOffset.x, y: bestHandGrasp.y + this.learnedHandOffset.y }
         : bestHandTip;
+      fallbackReason = mkQual.state === 'edge_on'
+        ? (imuLive ? 'Marker edge-on → Pose hand + phone IMU' : 'Marker edge-on → Hand+Cam Only (phone unlinked)')
+        : (imuLive ? 'No marker → Pose hand + phone IMU' : 'No marker → Hand+Cam Only (phone unlinked)');
     }
 
     let probeTipPx: PointXY | null = null;
@@ -2049,6 +2143,7 @@ export class BodyHipMapper {
       probeTipPx = this.lastValidProbePx.pt;
       handLandmarksPx = this.lastValidProbePx.handPts;
       probeSource = 'hold';
+      if (!fallbackReason) fallbackReason = 'Brief occlusion → holding last probe position';
     }
 
     const refHipModelY = this.lapCal ? MODEL_RH_CENTER.y : BLAZEPOSE_HIP_MODEL_Y;
@@ -2067,6 +2162,9 @@ export class BodyHipMapper {
       headYawRad,
       faceMidlinePx: headCenterPxEst ?? skeleton?.head ?? calibratedHeadCenterPx ?? calibratedHeadPx ?? null,
       tragionPx: { L: lEarPxEst, R: rEarPxEst },
+      arucoState: mkQual.state,
+      arucoConfidence: mkQual.confidence,
+      fallbackReason,
       pxPerMeter,
       hipCenterPx,
       leftHipPx,
@@ -2129,6 +2227,7 @@ export class BodyHipMapper {
         x: est.sternalNotchPx.x + est.uCranPx.x * 0.18 * est.pxPerMeter,
         y: est.sternalNotchPx.y + est.uCranPx.y * 0.18 * est.pxPerMeter,
       };
+      const imuLive = !!(this.phoneImuHint && this.phoneImuHint.live && Math.abs(nowSec * 1000 - this.phoneImuHint.tsMs) < 350);
       const proj = projectHeadFaceToEllipsoid({
         probeTipPx: est.probeTipPx,
         headCenterPx,
@@ -2140,6 +2239,10 @@ export class BodyHipMapper {
         ellipsoid: this.cachedHeadEllipsoid,
         headYawRad: est.headYawRad ?? 0,
         tareOffsetM: this.tareOffsetM,
+        imuLive,
+        imuBeamWorld: imuLive ? this.phoneImuHint!.beamWorld : null,
+        imuAzimuthRad: imuLive ? this.phoneImuHint!.beamAzimuthRad : null,
+        arucoConfidence: est.arucoConfidence ?? (est.probeSource === 'aruco' ? 0.85 : 0.2),
         preferFingertip: est.probeSource === 'hand',
       });
       rawModelX = proj.surfacePoint.x;

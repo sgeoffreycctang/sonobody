@@ -55,6 +55,7 @@ import {
 import { generateMultiMarkerAccessorySVG } from './tracking/markerTracker';
 import { MultimodalPoseEstimator } from './tracking/sensorFusion';
 import { SessionRecorder } from './tracking/sessionRecorder';
+import { REGION_CAL_DISTANCE_BOUNDS, validateTwoPointCalibration } from './tracking/lateralFusion';
 import serveHttpsPy from '../serve_https.py?raw';
 import phoneCompanionHtml from '../public/sonobody_phone_probe.html?raw';
 
@@ -970,6 +971,7 @@ export class HostPhoneTracker {
   private capabilities: CapabilityReport | null = null;
   private fusionBadgeEl: HTMLElement | null = null;
   private depthCapabilityBadgeEl: HTMLElement | null = null;
+  private lastInvalidCalNoticeMs = 0;
 
   private setTelemetry(text: string, force = false): void {
     const now = performance.now();
@@ -1965,7 +1967,17 @@ export class HostPhoneTracker {
     this.resetPresetAnchor();
   }
 
+  private sendToPhone(msg: any): void {
+    try { this.bc?.postMessage(msg); } catch {}
+    for (const c of this.rtcConns) {
+      if (c && c.open) {
+        try { c.send(msg); } catch {}
+      }
+    }
+  }
+
   public broadcastCalGuide(): void {
+    const bounds = REGION_CAL_DISTANCE_BOUNDS[this.regionCtx.region];
     const msg = {
       v: COMPANION_PROTOCOL_VERSION,
       type: 'host_cal_guide',
@@ -1980,15 +1992,12 @@ export class HostPhoneTracker {
       nonNeutral: this.regionCtx.nonNeutral,
       tap1Label: this.regionCtx.tap1Label,
       tap2Label: this.regionCtx.tap2Label,
+      minDistM: bounds?.minDistM ?? 0.05,
+      maxDistM: bounds?.maxDistM ?? 0.60,
       tagHint: this.regionCtx.tagHint,
       calMethodLabel: 'WebXR Local 6-DoF VIO (not raw hardware ToF depth)',
     };
-    try { this.bc?.postMessage(msg); } catch {}
-    for (const c of this.rtcConns) {
-      if (c && c.open) {
-        try { c.send(msg); } catch {}
-      }
-    }
+    this.sendToPhone(msg);
   }
 
   private captureCurrentSurfaceAsTare(): void {
@@ -2278,6 +2287,23 @@ export class HostPhoneTracker {
     const tl = ang.tilt;
     const rk = ang.rock;
     this.frozenAngles = { rotate: r, tilt: tl, rock: rk };
+
+    let azRad = 0;
+    if (this.grip === 'body') {
+      const rawAngles = this.computeRawBodyAngles(this.imuQuat);
+      const refYaw = this.bodyBeamRefYaw ?? rawAngles.yaw;
+      azRad = THREE.MathUtils.degToRad(wrapDeg180(rawAngles.yaw - refYaw));
+    } else {
+      azRad = THREE.MathUtils.degToRad(rk);
+    }
+    const beamHintVec = new THREE.Vector3(-Math.sin(azRad), 0, -Math.cos(azRad)).normalize();
+    this.bodyMapper.setPhoneImuHint({
+      live: true,
+      quat: this.imuQuat,
+      beamAzimuthRad: azRad,
+      beamWorld: beamHintVec,
+      tsMs: now,
+    });
 
     if (!this.hasTareSurface) this.captureCurrentSurfaceAsTare();
     const angMoved = this.hasEmittedPose
@@ -2860,6 +2886,24 @@ export class HostPhoneTracker {
           : `🚀 WebXR Mode A: Press bottom edge to ${this.regionCtx.tap1Label} & tap Tap 1…`;
         return;
       }
+      const calCheck = validateTwoPointCalibration(this.regionCtx.region, xr.asis, xr.pubis);
+      if (!calCheck.valid) {
+        const msg = `⚠️ Calibration rejected (${this.regionCtx.region}): ${calCheck.reason ?? 'invalid baseline'}`;
+        this.setTelemetry(msg, true);
+        if (nowMs - this.lastInvalidCalNoticeMs > 1500) {
+          this.lastInvalidCalNoticeMs = nowMs;
+          this.sendToPhone({
+            v: COMPANION_PROTOCOL_VERSION,
+            type: 'recalibrate_required',
+            room: this.room,
+            region: this.regionCtx.region,
+            side: this.regionCtx.side,
+            reason: 'invalid_distance',
+            detail: calCheck.reason ?? `Measured ${(calCheck.distM * 100).toFixed(1)} cm out of anatomical bounds.`,
+          });
+        }
+        return;
+      }
       const pTap1 = new THREE.Vector3(xr.asis[0], xr.asis[1], xr.asis[2]);
       const pTap2 = new THREE.Vector3(xr.pubis[0], xr.pubis[1], xr.pubis[2]);
       const vAp = pTap2.clone().sub(pTap1);
@@ -2980,6 +3024,13 @@ export class HostPhoneTracker {
     const latModel = new THREE.Vector3(-1, 0, 0).applyQuaternion(qXr).applyMatrix4(R_to_model).normalize();
     const yPhoneModel = new THREE.Vector3(0, 1, 0).applyQuaternion(qXr).applyMatrix4(R_to_model).normalize();
     const beamRayModel = yPhoneModel.clone().negate();
+    this.bodyMapper.setPhoneImuHint({
+      live: true,
+      quat: qXr,
+      beamAzimuthRad: Math.atan2(-beamRayModel.x, -beamRayModel.z),
+      beamWorld: beamRayModel,
+      tsMs: nowMs,
+    });
 
     // Radial-first contact raycast anchored on active anatomical region core
     const sign = this.regionCtx.side === 'left' ? -1 : 1;
