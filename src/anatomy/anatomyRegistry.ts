@@ -9,6 +9,7 @@ export interface RegionPodSpec {
   manifestPath: string;
   originBlender: Vec3Tuple;
   podWorldOffset: Vec3Tuple;
+  asymmetricBilateral: boolean;
   expectedMinimumStructures: number;
 }
 
@@ -19,8 +20,9 @@ export const REGION_POD_SPECS: Record<BodyRegionId, RegionPodSpec> = {
     label: 'Head & Craniofacial',
     glbPath: 'models/head_face_v1.glb',
     manifestPath: 'models/head_face_v1_manifest.json',
-    originBlender: [-0.015, 0.0, 1.565],
-    podWorldOffset: [-0.015, 0.565, 0.0],
+    originBlender: [0.0, 0.0, 1.565],
+    podWorldOffset: [0.0, 0.565, 0.0],
+    asymmetricBilateral: true,
     expectedMinimumStructures: 75,
   },
   neck_bp: {
@@ -29,8 +31,9 @@ export const REGION_POD_SPECS: Record<BodyRegionId, RegionPodSpec> = {
     label: 'Neck · BP · Shoulder',
     glbPath: 'models/neck_bp_v1.glb',
     manifestPath: 'models/neck_bp_v1_manifest.json',
-    originBlender: [-0.085, 0.005, 1.41],
-    podWorldOffset: [-0.085, 0.41, -0.005],
+    originBlender: [0.0, 0.005, 1.41],
+    podWorldOffset: [0.0, 0.41, -0.005],
+    asymmetricBilateral: true,
     expectedMinimumStructures: 175,
   },
   thorax_abd: {
@@ -39,8 +42,9 @@ export const REGION_POD_SPECS: Record<BodyRegionId, RegionPodSpec> = {
     label: 'Thorax & Abdomen',
     glbPath: 'models/thorax_abd_v1.glb',
     manifestPath: 'models/thorax_abd_v1_manifest.json',
-    originBlender: [-0.065, -0.02, 1.15],
-    podWorldOffset: [-0.065, 0.15, 0.02],
+    originBlender: [0.0, -0.02, 1.15],
+    podWorldOffset: [0.0, 0.15, 0.02],
+    asymmetricBilateral: true,
     expectedMinimumStructures: 115,
   },
   spine_pain: {
@@ -51,6 +55,7 @@ export const REGION_POD_SPECS: Record<BodyRegionId, RegionPodSpec> = {
     manifestPath: 'models/spine_pain_v1_manifest.json',
     originBlender: [0.0, 0.04, 0.96],
     podWorldOffset: [0.0, -0.04, -0.04],
+    asymmetricBilateral: true,
     expectedMinimumStructures: 88,
   },
   hip: {
@@ -59,8 +64,9 @@ export const REGION_POD_SPECS: Record<BodyRegionId, RegionPodSpec> = {
     label: 'Hip & Pelvis',
     glbPath: 'models/hip_v2.glb',
     manifestPath: 'models/hip_v2_manifest.json',
-    originBlender: [-0.082, 0.002, 0.865],
-    podWorldOffset: [-0.082, -0.135, -0.002],
+    originBlender: [0.0, 0.002, 0.865],
+    podWorldOffset: [0.0, -0.135, -0.002],
+    asymmetricBilateral: true,
     expectedMinimumStructures: 150,
   },
   lower_limb: {
@@ -69,8 +75,9 @@ export const REGION_POD_SPECS: Record<BodyRegionId, RegionPodSpec> = {
     label: 'Lower Limb',
     glbPath: 'models/lower_limb_v1.glb',
     manifestPath: 'models/lower_limb_v1_manifest.json',
-    originBlender: [-0.078, 0.025, 0.38],
-    podWorldOffset: [-0.078, -0.62, -0.025],
+    originBlender: [0.0, 0.025, 0.38],
+    podWorldOffset: [0.0, -0.62, -0.025],
+    asymmetricBilateral: true,
     expectedMinimumStructures: 90,
   },
 };

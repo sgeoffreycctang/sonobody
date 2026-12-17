@@ -172,9 +172,9 @@ def main() -> None:
                 roi_a = roi_by_pod[pa]
                 roi_b = roi_by_pod[pb]
                 # Authored proximal brachial-plexus continuation bridges in neck_bp start on BP cords (absent in thorax_abd)
-                skip_bp_bridge = (pa == 'neck_bp' and pb == 'thorax_abd' and sa in ('lat_pec_n', 'med_pec_n', 'thoracodorsal_n', 'long_thor_n'))
+                skip_bp_bridge = (pa == 'neck_bp' and pb == 'thorax_abd' and sa.removesuffix('_l') in ('lat_pec_n', 'med_pec_n', 'thoracodorsal_n', 'long_thor_n'))
                 # hip:fn models the widened flat-oval fascia-iliaca trunk (z=720..1020) while spine_pain:femoral_n is raw psoas roots
-                skip_hip_spine_fn = (pa == 'hip' and pb == 'spine_pain' and mid == 'femoral_n')
+                skip_hip_spine_fn = (pa == 'hip' and pb == 'spine_pain' and mid.removesuffix('_l') == 'femoral_n')
 
                 gaps_ab: list[float] = []
                 steps_ab: list[float] = []
@@ -207,7 +207,7 @@ def main() -> None:
                     if curve_gap_mm > MAX_SEAM_GAP_MM:
                         errors.append(f'{seam_key} {mid}: curve endpoint gap {curve_gap_mm:.2f}mm > {MAX_SEAM_GAP_MM:.1f}mm')
                     # hip:fn models the widened flat-oval fascia iliaca trunk (3.18mm equiv) while lower_limb preserves raw Z-Anatomy 0.5-1.0mm
-                    if mid != 'femoral_n' and calibre_step_mm > MAX_CALIBRE_STEP_MM:
+                    if mid.removesuffix('_l') != 'femoral_n' and calibre_step_mm > MAX_CALIBRE_STEP_MM:
                         errors.append(f'{seam_key} {mid}: calibre step {calibre_step_mm:.3f}mm > {MAX_CALIBRE_STEP_MM:.2f}mm')
 
             if min_gap > MAX_SEAM_GAP_MM:

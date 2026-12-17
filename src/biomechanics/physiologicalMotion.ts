@@ -98,6 +98,55 @@ export function evaluateVenousCollapseFromIndentation(indentationM: number): num
   return Math.min(0.90, Math.max(0, raw));
 }
 
+/**
+ * Smooth periodic myocardial radial systolic thickening / inward wall strain curve [0..~0.18]:
+ *   - 0 at end-diastole (phase = 0)
+ *   - Rapid systolic contraction peaking near phase ~ 0.24 (~0.18 radial thickening)
+ *   - Smooth relaxation through early diastolic filling back to 0 baseline before next beat
+ */
+export function cardiacWallStrain(phase: number): number {
+  const u = wrapUnitCycle(phase);
+  const gauss = (center: number, sigma: number) => {
+    let d = u - center;
+    if (d > 0.5) d -= 1;
+    if (d < -0.5) d += 1;
+    return Math.exp(-0.5 * (d / sigma) * (d / sigma));
+  };
+  const smooth = (a: number, b: number, x: number) => {
+    const t = clamp01((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+  const sysPeak = 1.00 * gauss(0.24, 0.085);
+  const sysShoulder = 0.26 * gauss(0.36, 0.065);
+  const edgeWindow = smooth(0.02, 0.10, u) * (1 - smooth(0.56, 0.78, u));
+  const raw = Math.max(0, (sysPeak + sysShoulder - 0.01) * edgeWindow);
+  return 0.18 * clamp01(raw / 0.995);
+}
+
+function visceralRegionScale(region: string): number {
+  const r = region.trim().toLowerCase();
+  if (r === 'head_face' || r === 'lower_limb') return 0;
+  if (r === 'neck_bp' || r === 'neck') return 0.25;
+  if (r === 'spine_pain' || r === 'spine') return 0.18;
+  if (r === 'hip' || r === 'pelvis') return 0.07;
+  return 1.0; // thorax_abd / abdomen / thorax / default
+}
+
+/**
+ * Craniocaudal (-Y) and anteroposterior (+Z) visceral excursion (m) across the respiratory cycle:
+ * ~14 mm caudal descent (-0.014 m) and subtle ~2.8 mm anterior bulge (+0.0028 m) at peak inspiration (phase = 0.45).
+ */
+export function visceralExcursionM(phase: number, region: string): { dyM: number; dzM: number } {
+  const scale = visceralRegionScale(region);
+  const resp = evaluateRespirationWaveform(phase);
+  const w = resp * scale;
+  if (w <= 0) return { dyM: 0, dzM: 0 };
+  return {
+    dyM: -0.014 * w,
+    dzM: 0.0028 * w,
+  };
+}
+
 function regionRespirationScale(regionId?: BodyRegionId): { slideMm: number; liftMm: number; venousMod: number } {
   switch (regionId) {
     case 'thorax_abd':

@@ -217,7 +217,14 @@ export class ProbePose {
     this.press = pressMm;
     if (skin) {
       const surf = this.resolveAnchorSurface(skin);
-      this.base.surfacePoint.copy(surf.point);
+      if (surf.point.distanceTo(anchorWorld) <= 0.035) {
+        this.base.surfacePoint.copy(surf.point);
+      } else {
+        this.base.surfacePoint.copy(anchorWorld);
+      }
+      this.base.hasSurface = true;
+    } else {
+      this.base.surfacePoint.copy(anchorWorld);
       this.base.hasSurface = true;
     }
     this.apply();

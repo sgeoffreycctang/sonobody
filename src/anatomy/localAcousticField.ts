@@ -28,6 +28,7 @@ export interface NeurovascularCurveRecord {
 export interface NeurovascularCurvesDataset {
   schemaVersion: string;
   units: 'm' | 'mm';
+  bilateralNative?: boolean;
   curvesByRegion: Partial<Record<BodyRegionId, NeurovascularCurveRecord[]>>;
   allCurves: NeurovascularCurveRecord[];
   sourceUrl?: string;
@@ -352,6 +353,7 @@ export function parseNeurovascularCurvesPayload(
   return {
     schemaVersion: String(obj.schemaVersion ?? obj.version ?? '5.0.0'),
     units: obj.units === 'mm' ? 'mm' : 'm',
+    bilateralNative: Boolean(obj.bilateralNative ?? false),
     curvesByRegion,
     allCurves,
     sourceUrl,
@@ -552,8 +554,9 @@ function toQueryPointM(
   coordinateSpace: 'pod_local_m' | 'whole_body_m',
   side: BodyLaterality,
   frameInPodLocal: boolean,
+  bilateralNative = false,
 ): Vec3Tuple {
-  const sign = side === 'left' ? -1 : 1;
+  const sign = bilateralNative ? 1 : (side === 'left' ? -1 : 1);
   if (frameInPodLocal) {
     if (coordinateSpace === 'pod_local_m') {
       return [sign * pt[0], pt[1], pt[2]];
@@ -608,6 +611,7 @@ export function querySubResolutionBranches(
 
   const side: BodyLaterality = opts.side ?? 'right';
   const frameInPodLocal = opts.frameInPodLocal ?? false;
+  const bilateralNative = Boolean(dataset.bilateralNative);
   const thresholds = computeAcousticResolutionThresholds(freqMHz, {
     fNumber: opts.fNumber,
     bandwidthFrac: opts.bandwidthFrac,
@@ -617,7 +621,7 @@ export function querySubResolutionBranches(
 
   for (const curve of curves) {
     const worldPts = curve.pointsM.map((pt) =>
-      toQueryPointM(pt, regionId, curve.coordinateSpace, side, frameInPodLocal),
+      toQueryPointM(pt, regionId, curve.coordinateSpace, side, frameInPodLocal, bilateralNative),
     );
     const n = worldPts.length;
     if (n < 2) continue;
@@ -665,7 +669,7 @@ export function querySubResolutionBranches(
       for (const tCand of tList) {
         const sLocal = curve.sNorm[i] + (curve.sNorm[i + 1] - curve.sNorm[i]) * tCand;
         const sampleLocal = evalLocalCurveCalibre(curve, sLocal);
-        const pCand = toQueryPointM(sampleLocal.positionM, regionId, curve.coordinateSpace, side, frameInPodLocal);
+        const pCand = toQueryPointM(sampleLocal.positionM, regionId, curve.coordinateSpace, side, frameInPodLocal, bilateralNative);
         const rel = sub3(pCand, origin);
         const u = dot3(rel, lat);
         const v = dot3(rel, depth);

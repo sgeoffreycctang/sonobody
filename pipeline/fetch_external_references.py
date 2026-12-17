@@ -449,7 +449,7 @@ def reconcile_v5() -> None:
     prov_structs = provenance['structures']
     shell_structs = body_shell_manifest.get('structures', [])
 
-    # 1. Reconcile rights_register.json to live 780 shipped v5 meshes (777 pod + 3 body_shell)
+    # 1. Reconcile rights_register.json to live shipped v5.1 meshes
     v5_assets: list[dict[str, Any]] = []
     class_counts: dict[str, int] = {}
     region_breakdowns: dict[str, dict[str, int]] = {}
@@ -465,14 +465,20 @@ def reconcile_v5() -> None:
         region_breakdowns.setdefault(region, {})
         region_breakdowns[region][pcls] = region_breakdowns[region].get(pcls, 0) + 1
 
+        is_brain_attr = (not is_shell) and (
+            s.get('category') == 'brain'
+            or sid in ('brain_cerebrum_r', 'brain_cerebrum_l', 'brain_white_matter_r', 'brain_white_matter_l', 'cerebellum_r', 'cerebellum_l', 'brainstem', 'corpus_callosum', 'thalamus_basal_r', 'thalamus_basal_l', 'lateral_ventricles', 'third_fourth_ventricle')
+            or (z_obj and any(k in z_obj.lower() for k in ('cerebr', 'telencephalon', 'cerebell', 'pons', 'medulla', 'midbrain', 'thalam', 'caudate', 'putamen', 'hippocamp', 'corpus callosum', 'ventricle', 'white matter')))
+        )
+
         if pcls == 'original_authored_vh_reference':
-            upstream = 'Original SonoBody procedural geometry referenced against NLM Visible Human Female 0.33 mm slices (avf1588a, avf1645a)'
+            upstream = 'Original SonoBody bilateral procedural geometry referenced against NLM Visible Human Female 0.33 mm slices (avf1588a, avf1645a)'
             cur_lic = 'CC0 / MIT-repo (Clean-room NLM VH Female anatomical reference; co-packaged GLB shares container CC BY-SA 4.0)'
             ref_r = 'Public Domain anatomical reference (Courtesy of the U.S. National Library of Medicine)'
             adapt_r = 'Full SonoBody author rights (0 Z-Anatomy meshes)'
             web_r = 'Permitted (web PWA + standalone single-file HTML)'
             comm_r = 'PROPRIETARY_PORTABLE (clean-room mesh; zero NC restriction)'
-            v5_act = 'REPLACED_KIDNEY_R_NC_WITH_ORIGINAL_VH_FEMALE_KIDNEY'
+            v5_act = 'REPLACED_KIDNEY_NC_WITH_ORIGINAL_BILATERAL_VH_FEMALE_KIDNEYS'
             attr = 'Courtesy of the U.S. National Library of Medicine'
         elif pcls == 'reconstructed_from_references':
             upstream = 'Original SonoBody procedural tubes cross-checked against HuBMAP HRA (CC BY 4.0) & NLM VH Female (PD)'
@@ -494,15 +500,15 @@ def reconcile_v5() -> None:
             attr = 'Gauthier Kervyn / Z-Anatomy (CC BY-SA 4.0); Kousaku Okubo / BodyParts3D (CC BY 4.0)'
         else:
             upstream = f'Z-Anatomy Startup.blend ({z_obj}) [2023 pre-2027 snapshot]'
-            cur_lic = 'CC BY-SA 4.0 (pre-2027 Z-Anatomy; Dundee CAHID cranial nerves CC BY 4.0)'
-            ref_r = 'Permitted under CC BY-SA 4.0 / CC BY 4.0'
+            cur_lic = 'CC BY-SA 4.0 / CC BY-SA 3.0 (pre-2027 Z-Anatomy; UW Brainder/White Matter Atlas CC BY-SA 3.0; Dundee CAHID CNs CC BY 4.0)' if is_brain_attr else 'CC BY-SA 4.0 (pre-2027 Z-Anatomy; Dundee CAHID cranial nerves CC BY 4.0)'
+            ref_r = 'Permitted under CC BY-SA 4.0 / CC BY-SA 3.0 / CC BY 4.0' if is_brain_attr else 'Permitted under CC BY-SA 4.0 / CC BY 4.0'
             adapt_r = 'Derivative work under CC BY-SA 4.0'
             web_r = 'Permitted under CC BY-SA 4.0 (with app & modified model source sharing per Z-LICENSE FAQ)'
             comm_r = 'SHAREALIKE_OPEN_ONLY (requires direct BodyParts3D CC BY 4.0 rebuild for closed-source commercial)'
             v5_act = 'PRESERVED_VARIABLE_CALIBRE_AND_MANIFOLD_REPAIR'
-            attr = 'Gauthier Kervyn / Z-Anatomy (CC BY-SA 4.0); Kousaku Okubo / BodyParts3D (CC BY 4.0); Dundee CAHID (CC BY 4.0)'
+            attr = 'Gauthier Kervyn / Z-Anatomy (CC BY-SA 4.0); Kousaku Okubo / BodyParts3D (CC BY 4.0); Dundee CAHID (CC BY 4.0); Univ. of Washington Brainder / White Matter Atlas (CC BY-SA 3.0)' if is_brain_attr else 'Gauthier Kervyn / Z-Anatomy (CC BY-SA 4.0); Kousaku Okubo / BodyParts3D (CC BY 4.0); Dundee CAHID (CC BY 4.0)'
 
-        if z_obj and ('kidney' in z_obj.lower() or 'inner ear' in z_obj.lower()):
+        if z_obj and ('kidney' in z_obj.lower() or 'renal pelvis' in z_obj.lower() or 'inner ear' in z_obj.lower()):
             nc_conflicts.append(f'{region}:{sid} ({z_obj})')
 
         v5_assets.append({
@@ -533,14 +539,15 @@ def reconcile_v5() -> None:
     assert len(nc_conflicts) == 0, f'Unexpected NC third-party Z-Anatomy assets remain: {nc_conflicts}'
 
     rr['generatedAt'] = now_utc
+    rr['schemaVersion'] = '5.1.0'
     rr['auditBaseline']['v5ShippedRegionalStructures'] = len(prov_structs)
     rr['auditBaseline']['v5ShippedBodyShellMeshes'] = len(shell_structs)
     rr['auditBaseline']['v5ShippedTotalMeshes'] = len(v5_assets)
     rr['auditBaseline']['v5NcConflictCount'] = 0
     rr['policySummary'] = {
         'v4HistoricalBaseline': 'CC BY-SA 4.0 (pre-2027 Z-Anatomy) WITH 1 historical NC blocker (thorax_abd:kidney = Kidney.r CC BY-NC 4.0).',
-        'v5CurrentPosture': 'CC BY-SA 4.0 (pre-2027 Z-Anatomy) WITH 0 NON-COMMERCIAL BLOCKERS across all 780 shipped meshes.',
-        'v5RemediationApplied': 'Removed Z-Anatomy Kidney.r (Lissie Cowley CC BY-NC 4.0) from thorax_abd catalog & provenance; authored original NLM Visible Human Female-referenced watertight procedural kidney (2,348 tris). Confirmed 0 Dundee Inner Ear (CC BY-NC-SA 4.0) assets.',
+        'v5CurrentPosture': f'CC BY-SA 4.0 / CC BY-SA 3.0 (pre-2027 Z-Anatomy + UW Brainder/White Matter Atlas CC BY-SA 3.0) WITH 0 NON-COMMERCIAL BLOCKERS across all {len(v5_assets)} shipped meshes.',
+        'v5RemediationApplied': f'Removed Z-Anatomy Kidney.r/l and Renal pelvis (Lissie Cowley CC BY-NC 4.0) from all catalogs & provenance; authored original clean-room NLM Visible Human Female-referenced bilateral procedural kidneys (kidney/kidney_r, kidney_l, renal_sinus_r/l, renal_pelvis_r/l, perirenal_fascia_r/l). Confirmed 0 Dundee Inner Ear (CC BY-NC-SA 4.0) assets across all {len(v5_assets)} meshes.',
         'webOfflineDistributionAllowed': True,
         'webOfflineCondition': 'Permitted under CC BY-SA 4.0 with full SonoBody app source + modified models open-sourced per Z-LICENSE FAQ and full upstream attributions preserved.',
         'commercialClosedSourceAllowedCurrently': False,
@@ -548,26 +555,26 @@ def reconcile_v5() -> None:
     }
     rr['resolvedExclusions'] = [
         {
-            'thirdPartyAsset': 'Lissie Cowley — Kidney (Z-Anatomy Kidney.r)',
+            'thirdPartyAsset': 'Lissie Cowley — Kidney (Z-Anatomy Kidney.r/l, Renal pelvis)',
             'upstreamLicense': 'CC BY-NC 4.0',
             'v4Status': 'REMOVED_IN_V5 (previously thorax_abd:kidney, 2,322 tris)',
-            'v5Disposition': 'Replaced with original clean-room VH-Female-referenced procedural kidney (2,348 tris, masterId kidney_vh_r, provenanceClass original_authored_vh_reference); 0 Z-Anatomy Kidney derivatives remain.',
+            'v5Disposition': 'Replaced with original clean-room bilateral VH-Female-referenced procedural kidneys (`kidney`/`kidney_r`, `kidney_l`, `renal_sinus_r/l`, `renal_pelvis_r/l`, `perirenal_fascia_r/l`, provenanceClass original_authored_vh_reference); 0 Z-Anatomy Kidney derivatives remain.',
         },
         {
             'thirdPartyAsset': 'University of Dundee — Anatomy of the Inner Ear',
             'upstreamLicense': 'CC BY-NC-SA 4.0',
             'v4Status': 'NOT_USED (0 matches)',
-            'v5Disposition': 'Verified excluded (0 matches across all 780 shipped meshes).',
+            'v5Disposition': f'Verified excluded (0 matches across all {len(v5_assets)} shipped meshes).',
         },
     ]
 
     class_descriptions = {
-        'z_anatomy_direct': 'Directly extracted pre-2027 Z-Anatomy meshes/splines preserved with variable raw calibres (CC BY-SA 4.0; Dundee CAHID CNs CC BY 4.0).',
+        'z_anatomy_direct': 'Directly extracted pre-2027 Z-Anatomy meshes/splines preserved with variable raw calibres (CC BY-SA 4.0; UW Brainder/White Matter Atlas CC BY-SA 3.0; Dundee CAHID CNs CC BY 4.0).',
         'z_anatomy_compartment_filled': 'Space-filling skeletal muscles grown within fascial compartments from Z-Anatomy seeds (`fill.py` / `fill_pod.py`).',
         'z_anatomy_extruded_sheet': 'Fasciae/aponeuroses/septa/retinacula extracted from Z-Anatomy surfaces and solidified into watertight manifold shells.',
         'reconstructed_from_references': 'Original variable-calibre swept tubes (C5-T1, dorsal rami, genicular/articular nerves, peripheral branches) authored from anatomical references.',
-        'procedural_sheet': 'Conformal procedural fascial sheets (pleura, rectus sheaths, peritoneum, prevertebral/suboccipital/clavipectoral/SMAS fasciae, thecal sac, dura, paraneural sheath).',
-        'original_authored_vh_reference': 'Clean-room original SonoBody procedural organ (`kidney`) referenced directly against Public-Domain NLM Visible Human Female cryosections (avf1588a, avf1645a).',
+        'procedural_sheet': 'Conformal procedural fascial sheets (bilateral pleura, rectus sheaths, peritoneum, scalp layers, cranial dura, tentorium, prevertebral/suboccipital/clavipectoral/SMAS fasciae, thecal sac, spinal dura, paraneural sheath).',
+        'original_authored_vh_reference': 'Clean-room original SonoBody bilateral procedural organs (`kidney`/`kidney_r`, `kidney_l`, `renal_sinus_*`, `renal_pelvis_*`, `perirenal_fascia_*`) referenced directly against Public-Domain NLM Visible Human Female cryosections (avf1588a, avf1645a).',
     }
     rr['assetCategories'] = []
     for pcls in ['z_anatomy_direct', 'z_anatomy_compartment_filled', 'z_anatomy_extruded_sheet', 'reconstructed_from_references', 'procedural_sheet', 'original_authored_vh_reference']:
@@ -577,7 +584,7 @@ def reconcile_v5() -> None:
             'provenanceClass': pcls,
             'count': cnt,
             'description': class_descriptions[pcls],
-            'referenceRights': 'Public Domain NLM VH Female (PD)' if pcls == 'original_authored_vh_reference' else ('HuBMAP HRA (CC BY 4.0) & NLM VH Female (PD)' if pcls == 'reconstructed_from_references' else 'Pre-2027 Z-Anatomy Startup.blend (CC BY-SA 4.0)'),
+            'referenceRights': 'Public Domain NLM VH Female (PD)' if pcls == 'original_authored_vh_reference' else ('HuBMAP HRA (CC BY 4.0) & NLM VH Female (PD)' if pcls == 'reconstructed_from_references' else 'Pre-2027 Z-Anatomy Startup.blend (CC BY-SA 4.0 / Brainder CC BY-SA 3.0)'),
             'adaptationRights': 'Full SonoBody author rights' if is_clean_portable else 'Permitted under CC BY-SA 4.0',
             'webOfflineDistributionRights': 'Permitted in web PWA & offline standalone HTML (app/model source open under CC BY-SA 4.0)',
             'commercialDistributionStatus': 'PROPRIETARY_PORTABLE' if is_clean_portable else ('CLEAN_ROOM_PORTABLE_AFTER_PARENT_SWAP' if pcls == 'procedural_sheet' else 'SHAREALIKE_OPEN_ONLY'),
@@ -593,7 +600,7 @@ def reconcile_v5() -> None:
             'provenanceBreakdown': bd,
             'ncConflictCount': 0,
             'ncConflicts': [],
-            'v5LicensePosture': 'CC-BY-SA-4.0 (0 NC conflicts; full app & modified model source open per Z-LICENSE FAQ)',
+            'v5LicensePosture': 'CC-BY-SA-4.0 / CC-BY-SA-3.0 (0 NC conflicts; full app & modified model source open per Z-LICENSE FAQ)',
             'cleanRoomProprietaryTarget': 'CC-BY-4.0 + Public Domain + Proprietary Original (via BodyParts3D direct + NLM VH Female + HuBMAP HRA + SonoBody authored)',
             'webOfflineDistributionRights': 'Permitted (web PWA + standalone single-file HTML) with upstream attributions intact.',
         })
@@ -675,7 +682,7 @@ def reconcile_v5() -> None:
     bm_path.write_text(json.dumps(bm, indent=2) + '\n', encoding='utf-8')
 
     tot = bm['rKeywordAuditSummary']['v5AfterRecovery']['total']
-    print(f"RECONCILED v5: {len(v5_assets)} shipped meshes (777 pod + 3 shell), 0 NC conflicts")
+    print(f"RECONCILED v5.1: {len(v5_assets)} shipped meshes ({len(prov_structs)} pod + {len(shell_structs)} shell), 0 NC conflicts")
     print(f"RECONCILED .r keywords: v4={tot['v4Matched']}/{tot['total']} -> v5={tot['v5Matched']}/{tot['total']} (+{tot['v5RecoveredDelta']} recovered, {tot['v5Unmatched']} remaining unmatched: {v5_unmatched_reasons})")
 
 

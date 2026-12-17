@@ -157,7 +157,7 @@ def calibrate_pod(pod):
     specs = []
     if pod == 'head_face':
         # 1. GON: Posterior suboccipital oblique over C2 Bifid Spinous / Obliquus capitis inferior / Semispinalis capitis
-        gon_c = np.array([-0.002, -0.036, -0.036])
+        gon_c = np.array([-0.017, -0.036, -0.036])
         gon_beam = np.array([-0.08, -0.10, 0.99])
         gon_lat = np.array([0.99, 0.0, 0.08])
 
@@ -177,12 +177,12 @@ def calibrate_pod(pod):
         mn_lat = np.array([0.91, 0.0, 0.42])
 
         # 5. MAX_PPF: Suprazygomatic maxillary nerve (V2) & maxillary artery in pterygopalatine fossa
-        max_c = np.array([-0.010, 0.005, 0.042])
+        max_c = np.array([-0.025, 0.005, 0.042])
         max_beam = np.array([0.85, -0.30, 0.43])
         max_lat = np.array([-0.43, 0.0, 0.85])
 
         # 6. TMJ_ATN: Preauricular TMJ condyle/disc + Auriculotemporal n. + Superficial temporal a.
-        tmj_c = np.array([-0.034, 0.008, 0.007])
+        tmj_c = np.array([-0.049, 0.008, 0.007])
         tmj_beam = np.array([0.96, 0.04, -0.22])
         tmj_lat = np.array([0.0, -0.25, 0.96])
 
@@ -209,12 +209,12 @@ def calibrate_pod(pod):
 
     elif pod == 'neck_bp':
         isb_c = pt_center(meshes, 'bp_c6')
-        stb_c = np.array([0.032, 0.028, -0.002])
-        scb_c = np.array([0.024, 0.012, -0.002])
-        ccb_c = np.array([-0.0057, -0.0008, 0.0351])
-        axb_c = np.array([-0.088, -0.115, -0.018])
+        stb_c = np.array([-0.053, 0.028, -0.002])
+        scb_c = np.array([-0.061, 0.012, -0.002])
+        ccb_c = np.array([-0.0907, -0.0008, 0.0351])
+        axb_c = np.array([-0.173, -0.115, -0.018])
         scp_c = pt_center(meshes, 'scp_n')
-        ssb_c = np.array([-0.024, -0.016, -0.042])
+        ssb_c = np.array([-0.109, -0.016, -0.042])
         specs = [
             ('isb', 'linear', 0.048, 0.042, isb_c, np.array([-0.84, 0.14, -0.52]), np.array([0.62, -0.15, -0.77]), ['bp_c5', 'bp_c6', 'bp_c7', 'scalenus_ant', 'scalenus_med', 'phrenic_n', 'scm', 'cca', 'ijv']),
             ('stb', 'linear', 0.048, 0.044, stb_c, np.array([0.72, 0.05, 0.69]),  np.array([0.68, -0.14, -0.72]), ['bp_sup_trunk', 'bp_mid_trunk', 'suprascap_n', 'scalenus_ant', 'scalenus_med', 'omohyoid']),
@@ -230,8 +230,8 @@ def calibrate_pod(pod):
         fa_c = pt_center(meshes, 'fa', (-0.030, -0.010))
         fem_tgt = 0.6 * fn_c + 0.4 * fa_c
         ificb_tgt = np.array([fn_c[0] - 0.008, -0.008, fn_c[2]])
-        peng_tgt = np.array([0.000, 0.015, 0.044])
-        sficb_tgt = np.array([-0.024, 0.056, 0.044])
+        peng_tgt = np.array([-0.082, 0.015, 0.044])
+        sficb_tgt = np.array([-0.106, 0.056, 0.044])
         specs = [
             ('peng',  'convex', 0.072, 0.065, peng_tgt,  np.array([0.98, 0.0, -0.18]),  np.array([0.0, -0.08, -1.0]), ['hip_bone', 'psoas_tendon', 'psoas', 'iliacus', 'fa', 'fv', 'fn']),
             ('ificb', 'linear', 0.044, 0.045, ificb_tgt, np.array([1.0, 0.0, 0.0]),    np.array([0.0, 0.0, -1.0]),   ['fn', 'fa', 'iliacus', 'sartorius', 'fascia_iliaca', 'fascia_lata']),
@@ -247,7 +247,7 @@ def calibrate_pod(pod):
         pecs_lat = np.array([0.84, 0.42, 0.34])
 
         # SAP: mid-axillary chest wall over 5th-6th rib capturing LD over Serratus Anterior + long thoracic & thoracodorsal nerves
-        sap_tgt = np.array([-0.062, 0.140, -0.055])
+        sap_tgt = np.array([-0.127, 0.140, -0.055])
         sap_beam = np.array([0.84, 0.0, 0.54])
         sap_lat = np.array([-0.35, 0.68, 0.64])
 
@@ -329,7 +329,7 @@ def calibrate_pod(pod):
         pop_lat = np.array([1.0, 0.0, 0.0])
 
         # IPACK: Posteromedial popliteal window just above femoral condyles between Femur/Post. capsule & Popliteal a.
-        ipack_tgt = np.array([0.004, 0.090, -0.020])
+        ipack_tgt = np.array([-0.074, 0.090, -0.020])
         ipack_beam = np.array([-0.2000, 0.0, 0.9798])
         ipack_lat = np.array([0.9798, 0.0, 0.2000])
 
@@ -384,7 +384,7 @@ def verify_and_write_presets_manifest() -> int:
 
     pm = json.loads(open(str(PRESETS_MANIFEST_PATH)).read())
     out_pm = json.loads(json.dumps(pm))
-    out_pm['schemaVersion'] = '5.0.0'
+    out_pm['schemaVersion'] = '5.1.0'
     out_pm['generatedFrom'] = 'pipeline/calibrate_presets.py + public/models/*_manifest.json'
 
     meshes_by_region = {}
@@ -421,6 +421,19 @@ def verify_and_write_presets_manifest() -> int:
         'ankle_dpn': ['ant_im_septum_leg', 'sup_fibular_ret', 'inf_fibular_ret'],
     }
 
+    def resolve_side_id(sid: str, side: str, cats: dict) -> str:
+        if side == 'right':
+            return sid
+        if sid.endswith('_r') and (sid[:-2] + '_l') in cats:
+            return sid[:-2] + '_l'
+        if (sid + '_l') in cats:
+            return sid + '_l'
+        if sid in ('lung_sup', 'lung_mid') and 'lung_l_sup' in cats:
+            return 'lung_l_sup'
+        if sid == 'lung_inf' and 'lung_l_inf' in cats:
+            return 'lung_l_inf'
+        return sid
+
     errors = []
     for p in out_pm['presets']:
         pid = p['id']
@@ -428,91 +441,103 @@ def verify_and_write_presets_manifest() -> int:
         meshes = meshes_by_region[r]
         cats = cats_by_region[r]
         pose = p['rightLocalPose']
-        anchor = np.asarray(pose['anchor'], dtype=np.float64)
-        lat = np.asarray(pose['lat'], dtype=np.float64)
-        beam = np.asarray(pose['beam'], dtype=np.float64)
         press_mm = float(p.get('pressMm', 0.0))
-
         skin = meshes['skin']
-        # Match runtime ProbePose.frame() skin raycast + pressMm advance
-        b = beam / np.linalg.norm(beam)
-        ray_back = 0.22
-        ray_orig = anchor - b * ray_back
-        locs, _, _ = skin.ray.intersects_location(ray_origins=ray_orig[None, :], ray_directions=b[None, :])
-        if len(locs) > 0:
-            dists = np.linalg.norm(locs - ray_orig[None, :], axis=1)
-            best = locs[int(np.argmin(np.abs(dists - ray_back)))]
-            origin = best + b * (press_mm / 1000.0)
-        else:
-            origin = anchor + b * (press_mm / 1000.0)
-
         w = float(p.get('apertureWidthM', p.get('transducerWidthM', 0.048)))
         d = float(p['depthM'])
         req = p.get('requiredTargets', [])
-        hits, miss = slice_check(meshes, {'structures': [{'id': k} for k in cats]}, origin, lat, beam, w, d, req, press_mm=0.0, probe_kind=p['probe'])
-        # Use convex fan check if convex probe (matching validate_graph_and_presets)
-        if p['probe'] == 'convex':
-            from math import atan2
-            theta_max = float(p.get('thetaMaxRad', 0.5))
-            radius_m = float(p.get('radiusM', 0.05))
-            l_n = lat - b * np.dot(lat, b)
-            l_n /= np.linalg.norm(l_n)
-            elev = np.cross(l_n, b)
-            elev /= np.linalg.norm(elev)
-            tol = 0.0014
-            hits = {}
-            for sid, m in meshes.items():
-                if sid == 'skin' or cats.get(sid) == 'skin':
-                    continue
-                V, F = m.vertices, m.faces
-                e = (V - origin[None, :]) @ elev
-                ef = e[F]
-                cross = (ef.min(axis=1) <= tol) & (ef.max(axis=1) >= -tol)
-                if not np.any(cross):
-                    continue
-                Fc = F[cross]
-                pts_list = []
-                near_v = Fc[np.abs(ef[cross]) <= tol]
-                if len(near_v):
-                    pts_list.append(V[near_v])
-                for i0, i1 in ((0, 1), (1, 2), (2, 0)):
-                    ea, eb = e[Fc[:, i0]], e[Fc[:, i1]]
-                    me = ((ea <= 0) & (eb >= 0)) | ((ea >= 0) & (eb <= 0))
-                    if np.any(me):
-                        dn = ea[me] - eb[me]
-                        t = np.where(np.abs(dn) > 1e-12, ea[me] / np.where(np.abs(dn) > 1e-12, dn, 1.0), 0.5)
-                        pts_list.append(V[Fc[me, i0]] + t[:, None] * (V[Fc[me, i1]] - V[Fc[me, i0]]))
-                if not pts_list:
-                    continue
-                pts = np.vstack(pts_list)
-                rp = pts - origin[None, :]
-                u = rp @ l_n
-                dv = rp @ b
-                r_tot = dv + radius_m
-                r_rad = np.hypot(u, r_tot)
-                th = np.arctan2(u, r_tot)
-                r_depth = r_rad - radius_m
-                in_fov = (np.abs(th) <= theta_max + 0.02) & (r_depth >= 0.0) & (r_depth <= d + tol)
-                if np.any(in_fov):
-                    dh = r_depth[in_fov] * 1000.0
-                    uh = u[in_fov] * 1000.0
-                    hits[sid] = (int(in_fov.sum()), float(dh.min()), float(dh.max()), float(uh.min()), float(uh.max()))
-            miss = [t for t in req if t not in hits]
 
-        if miss:
-            errors.append(f'{r}:{pid} missing required targets: {miss}')
+        hits_right = {}
+        left_miss = []
+        right_miss = []
+        for side in ('right', 'left'):
+            sx = -1.0 if side == 'left' else 1.0
+            anchor = np.asarray([pose['anchor'][0] * sx, pose['anchor'][1], pose['anchor'][2]], dtype=np.float64)
+            lat = np.asarray([pose['lat'][0] * sx, pose['lat'][1], pose['lat'][2]], dtype=np.float64)
+            beam = np.asarray([pose['beam'][0] * sx, pose['beam'][1], pose['beam'][2]], dtype=np.float64)
+
+            # Match runtime ProbePose.frame() skin raycast + pressMm advance
+            b = beam / np.linalg.norm(beam)
+            ray_back = 0.22
+            ray_orig = anchor - b * ray_back
+            locs, _, _ = skin.ray.intersects_location(ray_origins=ray_orig[None, :], ray_directions=b[None, :])
+            if len(locs) > 0:
+                dists = np.linalg.norm(locs - ray_orig[None, :], axis=1)
+                best = locs[int(np.argmin(np.abs(dists - ray_back)))]
+                origin = best + b * (press_mm / 1000.0)
+            else:
+                origin = anchor + b * (press_mm / 1000.0)
+
+            side_req = [resolve_side_id(t, side, cats) for t in req]
+            hits, miss = slice_check(meshes, {'structures': [{'id': k} for k in cats]}, origin, lat, beam, w, d, side_req, press_mm=0.0, probe_kind=p['probe'])
+            if p['probe'] == 'convex':
+                theta_max = float(p.get('thetaMaxRad', 0.5))
+                radius_m = float(p.get('radiusM', 0.05))
+                l_n = lat - b * np.dot(lat, b)
+                l_n /= np.linalg.norm(l_n)
+                elev = np.cross(l_n, b)
+                elev /= np.linalg.norm(elev)
+                tol = 0.0014
+                hits = {}
+                for sid, m in meshes.items():
+                    if sid == 'skin' or cats.get(sid) == 'skin':
+                        continue
+                    V, F = m.vertices, m.faces
+                    e = (V - origin[None, :]) @ elev
+                    ef = e[F]
+                    cross = (ef.min(axis=1) <= tol) & (ef.max(axis=1) >= -tol)
+                    if not np.any(cross):
+                        continue
+                    Fc = F[cross]
+                    pts_list = []
+                    near_v = Fc[np.abs(ef[cross]) <= tol]
+                    if len(near_v):
+                        pts_list.append(V[near_v])
+                    for i0, i1 in ((0, 1), (1, 2), (2, 0)):
+                        ea, eb = e[Fc[:, i0]], e[Fc[:, i1]]
+                        me = ((ea <= 0) & (eb >= 0)) | ((ea >= 0) & (eb <= 0))
+                        if np.any(me):
+                            dn = ea[me] - eb[me]
+                            t = np.where(np.abs(dn) > 1e-12, ea[me] / np.where(np.abs(dn) > 1e-12, dn, 1.0), 0.5)
+                            pts_list.append(V[Fc[me, i0]] + t[:, None] * (V[Fc[me, i1]] - V[Fc[me, i0]]))
+                    if not pts_list:
+                        continue
+                    pts = np.vstack(pts_list)
+                    rp = pts - origin[None, :]
+                    u = rp @ l_n
+                    dv = rp @ b
+                    r_tot = dv + radius_m
+                    r_rad = np.hypot(u, r_tot)
+                    th = np.arctan2(u, r_tot)
+                    r_depth = r_rad - radius_m
+                    in_fov = (np.abs(th) <= theta_max + 0.02) & (r_depth >= 0.0) & (r_depth <= d + tol)
+                    if np.any(in_fov):
+                        dh = r_depth[in_fov] * 1000.0
+                        uh = u[in_fov] * 1000.0
+                        hits[sid] = (int(in_fov.sum()), float(dh.min()), float(dh.max()), float(uh.min()), float(uh.max()))
+                miss = [t for t in side_req if t not in hits]
+
+            if side == 'right':
+                hits_right = hits
+                right_miss = miss
+                if miss:
+                    errors.append(f'{r}:{pid} (right) missing required targets: {miss}')
+            else:
+                left_miss = miss
+                if miss:
+                    errors.append(f'{r}:{pid} (left) missing required targets: {miss}')
 
         # Add genuinely hit new structures into conditionalTargets & labels in public/models/presets_manifest.json
         for cand in CANDIDATE_ENRICH.get(pid, []):
-            if cand in hits and cand in cats:
+            if cand in hits_right and cand in cats:
                 if cand not in p['conditionalTargets'] and cand not in p['requiredTargets']:
                     p['conditionalTargets'].append(cand)
                 if cand not in p['labels']:
                     p['labels'].append(cand)
 
-        status = 'PASS' if not miss else f'FAIL miss={miss}'
-        extra_hits = [c for c in CANDIDATE_ENRICH.get(pid, []) if c in hits]
-        print(f'  [{r:10s}] {pid:10s} ({p["probe"]:6s}) hits={len(hits):2d} {status} new_hits={extra_hits}')
+        status = 'PASS (R+L)' if (not right_miss and not left_miss) else f'FAIL R={right_miss} L={left_miss}'
+        extra_hits = [c for c in CANDIDATE_ENRICH.get(pid, []) if c in hits_right]
+        print(f'  [{r:10s}] {pid:10s} ({p["probe"]:6s}) hitsR={len(hits_right):2d} {status} new_hits={extra_hits}')
 
     POD_PRESETS_MANIFEST_PATH.write_text(json.dumps(out_pm, indent=2))
     print(f'[calibrate_presets] Wrote {POD_PRESETS_MANIFEST_PATH} ({len(out_pm["presets"])} presets)')

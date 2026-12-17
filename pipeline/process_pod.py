@@ -3,6 +3,7 @@ import argparse
 import importlib
 import json
 import os
+import re
 import sys
 import numpy as np
 import trimesh
@@ -51,15 +52,23 @@ from process_neck_bp import (  # noqa: E402
 )
 
 MAX_TRIS_BY_CAT = {
-    'bone': 7500,
+    'bone': 5500,
     'skin': 7000,
-    'muscle': 4500,
-    'fascia': 3500,
-    'pleura': 3500,
-    'capsule': 3500,
-    'ligament': 3500,
+    'muscle': 3000,
+    'brain': 4200,
+    'heart': 3800,
+    'fascia': 2800,
+    'pleura': 2800,
+    'capsule': 2800,
+    'ligament': 2800,
+    'viscus': 2800,
+    'bowel': 2800,
+    'meninges': 2800,
+    'fluid_viscus': 2200,
+    'fat': 2200,
+    'eye': 2000,
 }
-DEFAULT_MAX_TRIS = 3000
+DEFAULT_MAX_TRIS = 2400
 
 
 def to_three(V):
@@ -176,6 +185,8 @@ def main():
         F = src[f'{sid}__F'].astype(np.int64)
         FL = src[f'{sid}__FL'] if f'{sid}__FL' in src.files else np.zeros(len(F), np.uint8)
         m_orig = trimesh.Trimesh(V, F, process=True, validate=False)
+        if cat != 'skin' and m_orig.is_watertight and m_orig.volume < 0:
+            m_orig.invert()
         V_orig = np.asarray(m_orig.vertices)
         F_orig = np.asarray(m_orig.faces)
         if len(F_orig) < 4:
@@ -183,8 +194,9 @@ def main():
         if len(FL) != len(F_orig):
             FL = np.zeros(len(F_orig), np.uint8)
 
+        sid_base = re.sub(r'_(r|l)$', '', sid)
         watertight = cat != 'skin'
-        max_t = int(MAX_TRIS_OVERRIDE.get(sid, MAX_TRIS_BY_CAT.get(cat, DEFAULT_MAX_TRIS)))
+        max_t = int(MAX_TRIS_OVERRIDE.get(sid, MAX_TRIS_OVERRIDE.get(sid_base, MAX_TRIS_BY_CAT.get(cat, DEFAULT_MAX_TRIS))))
 
         if is_authored or sid in SKIP_ROI_CROP_SIDS:
             Vc, Fc = V_orig, F_orig
@@ -193,14 +205,14 @@ def main():
                 repair_mesh(mc_pre)
                 Vc, Fc = np.asarray(mc_pre.vertices, np.float64), np.asarray(mc_pre.faces, np.int64)
             V2, F2 = simplify_cap_watertight(Vc, Fc, max_t, require_wt=watertight, cat=cat, allow_remesh=watertight, sid=sid)
-        elif cat == 'fascia' or (cat == 'capsule' and not m_orig.is_watertight) or (sid == 'oblique_popliteal_lig' and not m_orig.is_watertight):
+        elif cat in ('fascia', 'meninges') or (cat == 'capsule' and not m_orig.is_watertight) or (sid_base == 'oblique_popliteal_lig' and not m_orig.is_watertight):
             Vc, Fc = crop_roi(V_orig, F_orig, False)
             if Vc is None or len(Fc) < 4:
                 print(f'  [{POD}] cropped away {sid}')
                 continue
             from sheet_utils import extrude_surface_to_thin_sheet
             from process_neck_bp import keep_multi_for
-            thick_s = 0.00120 if sid == 'oblique_popliteal_lig' else 0.00065
+            thick_s = 0.00120 if sid_base == 'oblique_popliteal_lig' else 0.00065
             V2, F2 = extrude_surface_to_thin_sheet(
                 Vc, Fc, thickness=thick_s, target_tris=max_t, keep_multi=keep_multi_for(sid, cat), sid=sid,
             )
@@ -213,12 +225,12 @@ def main():
             if watertight:
                 mc = trimesh.Trimesh(V2, F2, process=False)
                 if not is_strictly_manifold_watertight(mc):
-                    V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura')), sid=sid)
+                    V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura', 'meninges')), sid=sid)
 
         if watertight and not is_strictly_manifold_watertight(trimesh.Trimesh(V2, F2, process=False)):
-            V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura')), sid=sid)
+            V2, F2 = sdf_watertight_shell_or_solid(V2, F2, cat, max_t, thin_shell=(cat in ('fascia', 'pleura', 'meninges')), sid=sid)
 
-        if watertight and cat not in ('fascia', 'pleura') and len(F2) > int(max_t * 1.5):
+        if watertight and cat not in ('fascia', 'pleura', 'meninges') and len(F2) > int(max_t * 1.5):
             Vd, Fd = simplify_cap_watertight(V2, F2, max_t, require_wt=True, cat=cat, allow_remesh=False, sid=sid)
             if len(Fd) >= 4 and is_strictly_manifold_watertight(trimesh.Trimesh(Vd, Fd, process=False)):
                 V2, F2 = Vd, Fd
@@ -248,7 +260,7 @@ def main():
             np.add.at(t, F_orig[FL == 1].ravel(), 1.0)
             np.add.at(c, F_orig.ravel(), 1.0)
             tend_v = np.clip(smooth_scalar(len(V_orig), F_orig, t / np.maximum(c, 1), iters=6), 0, 1)[nn_fl]
-            cap_ends = TENDON_CAP.get(sid, (0.015, 0.015))
+            cap_ends = TENDON_CAP.get(sid, TENDON_CAP.get(sid_base, (0.015, 0.015)))
             _, proj = pca_axis(V2)
             p_min, p_max = float(proj.min()), float(proj.max())
             d_low = proj - p_min
@@ -261,7 +273,12 @@ def main():
 
         try:
             if cat == 'muscle':
-                prefs = ATTACH_PREFIX.get(sid, [])
+                if sid in ATTACH_PREFIX:
+                    prefs = ATTACH_PREFIX[sid]
+                elif sid.endswith('_l') and sid_base in ATTACH_PREFIX:
+                    prefs = [p[:-2] + '.l' if p.endswith('.r') else p.replace('.r.', '.l.') for p in ATTACH_PREFIX[sid_base]]
+                else:
+                    prefs = ATTACH_PREFIX.get(sid_base, [])
                 att = {k: v for k, v in att_all.items() if any(k.startswith(p) for p in prefs)}
                 fib, u = fibre_field(sid, V2, F2, np.zeros(len(F2), np.uint8), att)
                 bad = ~np.isfinite(fib).all(axis=1) | (np.linalg.norm(fib, axis=1) < 1e-3)
@@ -271,7 +288,7 @@ def main():
                     u[~np.isfinite(u)] = 0.5
                 attrs['fiber'] = fib
                 attrs['fiberu'] = np.nan_to_num(u, nan=0.5)
-            elif cat in ('nerve', 'artery', 'vein', 'ligament', 'fascia', 'pleura', 'capsule'):
+            elif cat in ('nerve', 'artery', 'vein', 'ligament', 'fascia', 'pleura', 'capsule', 'bowel', 'heart', 'meninges'):
                 fib, u = tube_fibre(V2, F2)
                 attrs['fiber'] = np.nan_to_num(fib, nan=0.0)
                 attrs['fiberu'] = np.nan_to_num(u, nan=0.5)

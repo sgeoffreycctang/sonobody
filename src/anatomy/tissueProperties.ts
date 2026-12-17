@@ -15,6 +15,7 @@
 export const MODEL = {
   FAT: 0, MUSCLE: 1, FIBROUS: 2, NERVE: 3, BLOOD: 4, BONE: 5, HYALINE: 6, FIBROCART: 7, FLUID: 8, NODE: 9,
   LUNG: 10, AIRWAY: 11, GLAND: 12, ROOT: 13, FASCIA: 14,
+  LIVER: 15, SPLEEN: 16, KIDNEY: 17, PANCREAS: 18, FLUID_VISCUS: 19, BOWEL_GAS: 20, MYOCARDIUM: 21, BRAIN: 22,
 } as const;
 
 export const TISSUE_TABLE_W = 1024;
@@ -57,6 +58,14 @@ export const MODEL_SOUND_SPEED_M_S: Record<number, number> = {
   [MODEL.GLAND]: 1560,
   [MODEL.ROOT]: 1555,
   [MODEL.FASCIA]: 1620,
+  [MODEL.LIVER]: 1570,
+  [MODEL.SPLEEN]: 1566,
+  [MODEL.KIDNEY]: 1560,
+  [MODEL.PANCREAS]: 1562,
+  [MODEL.FLUID_VISCUS]: 1540,
+  [MODEL.BOWEL_GAS]: 420,
+  [MODEL.MYOCARDIUM]: 1576,
+  [MODEL.BRAIN]: 1550,
 };
 
 export function soundSpeedForTissue(t: Tissue): number {
@@ -70,24 +79,33 @@ export const BACKGROUND: Tissue = {
 };
 
 export const BY_CATEGORY: Record<string, Tissue> = {
-  muscle:    { echo: 0.026, model: MODEL.MUSCLE, cell: 1.35, elong: 5.5, atten: 0.76, z: 1.68, bgain: 0.85, diffuse: 0.04, color: hex('#b8473f'), spec: 3.4, priority: 3, soundSpeed: 1580 },
-  bone:      { echo: 0.15, model: MODEL.BONE, cell: 1.5, elong: 1, atten: 22.0, z: 7.8, bgain: 1.75, diffuse: 0.05, color: hex('#efe5cf'), spec: 1.8, priority: 5, soundSpeed: 3200 },
-  cartilage: { echo: 0.026, model: MODEL.HYALINE, cell: 1, elong: 1, atten: 0.85, z: 1.74, bgain: 1.25, diffuse: 0.14, color: hex('#a9d2e6'), spec: 2.0, priority: 2, soundSpeed: 1660 },
-  labrum:    { echo: 0.24, model: MODEL.FIBROCART, cell: 0.5, elong: 2, atten: 1.1, z: 1.84, bgain: 1.35, diffuse: 0.20, color: hex('#d3e6ee'), spec: 2.0, priority: 6, soundSpeed: 1640 },
-  capsule:   { echo: 0.24, model: MODEL.FIBROUS, cell: 0.45, elong: 8, atten: 1.25, z: 1.88, bgain: 1.35, diffuse: 0.07, color: hex('#e2dccd'), spec: 2.8, priority: 5, soundSpeed: 1630 },
-  ligament:  { echo: 0.24, model: MODEL.FIBROUS, cell: 0.42, elong: 9, atten: 1.25, z: 1.88, bgain: 1.35, diffuse: 0.07, color: hex('#ddd5c2'), spec: 2.8, priority: 3, soundSpeed: 1630 },
-  fascia:    { echo: 0.21, model: MODEL.FASCIA, cell: 0.42, elong: 6, atten: 0.95, z: 1.86, bgain: 1.35, diffuse: 0.06, color: hex('#e9eef3'), spec: 3.0, priority: 3, soundSpeed: 1620 },
-  pleura:    { echo: 0.26, model: MODEL.FIBROUS, cell: 0.36, elong: 10, atten: 1.00, z: 1.90, bgain: 1.65, diffuse: 0.12, color: hex('#9ee6ff'), spec: 1.8, priority: 8, soundSpeed: 1620 },
-  lung:      { echo: 0.004, model: MODEL.LUNG, cell: 1.5, elong: 1, atten: 0.70, z: 0.025, bgain: 1.50, diffuse: 0.06, color: hex('#d996ad'), spec: 1.6, priority: 6, soundSpeed: 650 },
-  airway:    { echo: 0.004, model: MODEL.AIRWAY, cell: 1.4, elong: 1, atten: 4.0, z: 0.030, bgain: 1.50, diffuse: 0.08, color: hex('#9bc7e6'), spec: 1.6, priority: 6, soundSpeed: 343 },
-  gland:     { echo: 0.076, model: MODEL.GLAND, cell: 0.35, elong: 1.1, atten: 0.65, z: 1.66, bgain: 0.95, diffuse: 0.06, color: hex('#d67a72'), spec: 2.8, priority: 6, soundSpeed: 1560 },
-  bursa:     { echo: 0.0012, model: MODEL.FLUID, cell: 1, elong: 1, atten: 0.05, z: 1.48, bgain: 1.05, diffuse: 0.08, color: hex('#8fd0ea'), spec: 2.4, priority: 2, soundSpeed: 1480 },
-  artery:    { echo: 0.0003, model: MODEL.BLOOD, cell: 1, elong: 1, atten: 0.05, z: 1.58, bgain: 1.35, diffuse: 0.015, color: hex('#c62f2b'), spec: 4.2, priority: 6, soundSpeed: 1575 },
-  vein:      { echo: 0.0003, model: MODEL.BLOOD, cell: 1, elong: 1, atten: 0.05, z: 1.55, bgain: 1.05, diffuse: 0.015, color: hex('#3557a8'), spec: 4.2, priority: 6, soundSpeed: 1575 },
-  nerve:     { echo: 0.176, model: MODEL.NERVE, cell: 0.50, elong: 14, atten: 0.85, z: 1.68, bgain: 1.15, diffuse: 0.14, color: hex('#f2cd38'), spec: 2.4, priority: 7, soundSpeed: 1560 },
+  muscle:       { echo: 0.026, model: MODEL.MUSCLE, cell: 1.35, elong: 5.5, atten: 0.76, z: 1.68, bgain: 0.85, diffuse: 0.04, color: hex('#b8473f'), spec: 3.4, priority: 3, soundSpeed: 1580 },
+  bone:         { echo: 0.15, model: MODEL.BONE, cell: 1.5, elong: 1, atten: 22.0, z: 7.8, bgain: 1.75, diffuse: 0.05, color: hex('#efe5cf'), spec: 1.8, priority: 5, soundSpeed: 3200 },
+  cartilage:    { echo: 0.026, model: MODEL.HYALINE, cell: 1, elong: 1, atten: 0.85, z: 1.74, bgain: 1.25, diffuse: 0.14, color: hex('#a9d2e6'), spec: 2.0, priority: 2, soundSpeed: 1660 },
+  labrum:       { echo: 0.24, model: MODEL.FIBROCART, cell: 0.5, elong: 2, atten: 1.1, z: 1.84, bgain: 1.35, diffuse: 0.20, color: hex('#d3e6ee'), spec: 2.0, priority: 6, soundSpeed: 1640 },
+  capsule:      { echo: 0.24, model: MODEL.FIBROUS, cell: 0.45, elong: 8, atten: 1.25, z: 1.88, bgain: 1.35, diffuse: 0.07, color: hex('#e2dccd'), spec: 2.8, priority: 5, soundSpeed: 1630 },
+  ligament:     { echo: 0.24, model: MODEL.FIBROUS, cell: 0.42, elong: 9, atten: 1.25, z: 1.88, bgain: 1.35, diffuse: 0.07, color: hex('#ddd5c2'), spec: 2.8, priority: 3, soundSpeed: 1630 },
+  fascia:       { echo: 0.21, model: MODEL.FASCIA, cell: 0.42, elong: 6, atten: 0.95, z: 1.86, bgain: 1.35, diffuse: 0.06, color: hex('#e9eef3'), spec: 3.0, priority: 3, soundSpeed: 1620 },
+  pleura:       { echo: 0.26, model: MODEL.FIBROUS, cell: 0.36, elong: 10, atten: 1.00, z: 1.90, bgain: 1.65, diffuse: 0.12, color: hex('#9ee6ff'), spec: 1.8, priority: 8, soundSpeed: 1620 },
+  lung:         { echo: 0.004, model: MODEL.LUNG, cell: 1.5, elong: 1, atten: 0.70, z: 0.025, bgain: 1.50, diffuse: 0.06, color: hex('#d996ad'), spec: 1.6, priority: 6, soundSpeed: 650 },
+  airway:       { echo: 0.004, model: MODEL.AIRWAY, cell: 1.4, elong: 1, atten: 4.0, z: 0.030, bgain: 1.50, diffuse: 0.08, color: hex('#9bc7e6'), spec: 1.6, priority: 6, soundSpeed: 343 },
+  gland:        { echo: 0.076, model: MODEL.GLAND, cell: 0.35, elong: 1.1, atten: 0.65, z: 1.66, bgain: 0.95, diffuse: 0.06, color: hex('#d67a72'), spec: 2.8, priority: 6, soundSpeed: 1560 },
+  bursa:        { echo: 0.0012, model: MODEL.FLUID, cell: 1, elong: 1, atten: 0.05, z: 1.48, bgain: 1.05, diffuse: 0.08, color: hex('#8fd0ea'), spec: 2.4, priority: 2, soundSpeed: 1480 },
+  artery:       { echo: 0.0003, model: MODEL.BLOOD, cell: 1, elong: 1, atten: 0.05, z: 1.58, bgain: 1.35, diffuse: 0.015, color: hex('#c62f2b'), spec: 4.2, priority: 6, soundSpeed: 1575 },
+  vein:         { echo: 0.0003, model: MODEL.BLOOD, cell: 1, elong: 1, atten: 0.05, z: 1.55, bgain: 1.05, diffuse: 0.015, color: hex('#3557a8'), spec: 4.2, priority: 6, soundSpeed: 1575 },
+  nerve:        { echo: 0.176, model: MODEL.NERVE, cell: 0.50, elong: 14, atten: 0.85, z: 1.68, bgain: 1.15, diffuse: 0.14, color: hex('#f2cd38'), spec: 2.4, priority: 7, soundSpeed: 1560 },
   articular_nerve: { echo: 0.135, model: MODEL.NERVE, cell: 0.44, elong: 14, atten: 0.80, z: 1.65, bgain: 0.85, diffuse: 0.10, color: hex('#2fd08a'), spec: 2.4, priority: 8, soundSpeed: 1555 },
-  node:      { echo: 0.022, model: MODEL.NODE, cell: 1.2, elong: 1, atten: 0.65, z: 1.61, bgain: 0.95, diffuse: 0.06, color: hex('#c9a4c4'), spec: 2.8, priority: 4, soundSpeed: 1550 },
-  skin:      { echo: 0.15, model: MODEL.FIBROUS, cell: 0.4, elong: 3, atten: 0.9, z: 1.62, bgain: 1.1, diffuse: 0.20, color: hex('#e8c4ad'), spec: 1.6, priority: 0, soundSpeed: 1590 },
+  node:         { echo: 0.022, model: MODEL.NODE, cell: 1.2, elong: 1, atten: 0.65, z: 1.61, bgain: 0.95, diffuse: 0.06, color: hex('#c9a4c4'), spec: 2.8, priority: 4, soundSpeed: 1550 },
+  skin:         { echo: 0.15, model: MODEL.FIBROUS, cell: 0.4, elong: 3, atten: 0.9, z: 1.62, bgain: 1.1, diffuse: 0.20, color: hex('#e8c4ad'), spec: 1.6, priority: 0, soundSpeed: 1590 },
+  fat:          { echo: 0.041, model: MODEL.FAT, cell: 2.4, elong: 1.6, atten: 0.62, z: 1.42, bgain: 0.72, diffuse: 0.04, color: hex('#f2dfa6'), spec: 3.2, priority: 1, soundSpeed: 1450 },
+  viscus:       { echo: 0.098, model: MODEL.LIVER, cell: 0.42, elong: 1.15, atten: 0.54, z: 1.65, bgain: 1.24, diffuse: 0.08, color: hex('#8f3f39'), spec: 2.8, priority: 7, soundSpeed: 1570 },
+  bowel:        { echo: 0.140, model: MODEL.BOWEL_GAS, cell: 0.85, elong: 2.1, atten: 1.20, z: 0.10, bgain: 1.68, diffuse: 0.14, color: hex('#c98e7c'), spec: 1.8, priority: 7, soundSpeed: 420 },
+  heart:        { echo: 0.048, model: MODEL.MYOCARDIUM, cell: 0.92, elong: 4.6, atten: 0.68, z: 1.68, bgain: 1.28, diffuse: 0.06, color: hex('#8f292c'), spec: 3.2, priority: 8, soundSpeed: 1576 },
+  blood:        { echo: 0.0005, model: MODEL.BLOOD, cell: 1.0, elong: 1.0, atten: 0.05, z: 1.58, bgain: 1.32, diffuse: 0.02, color: hex('#9e2932'), spec: 4.0, priority: 8, soundSpeed: 1575 },
+  brain:        { echo: 0.058, model: MODEL.BRAIN, cell: 0.72, elong: 1.4, atten: 0.58, z: 1.58, bgain: 1.06, diffuse: 0.09, color: hex('#dfb0a8'), spec: 2.2, priority: 7, soundSpeed: 1550 },
+  eye:          { echo: 0.0005, model: MODEL.FLUID_VISCUS, cell: 1.0, elong: 1.0, atten: 0.04, z: 1.51, bgain: 1.42, diffuse: 0.05, color: hex('#cce8f4'), spec: 3.4, priority: 8, soundSpeed: 1532 },
+  meninges:     { echo: 0.25, model: MODEL.FASCIA, cell: 0.36, elong: 9.0, atten: 0.96, z: 1.89, bgain: 1.64, diffuse: 0.08, color: hex('#d9e8f2'), spec: 3.0, priority: 8, soundSpeed: 1620 },
+  fluid_viscus: { echo: 0.0007, model: MODEL.FLUID_VISCUS, cell: 1.0, elong: 1.0, atten: 0.03, z: 1.50, bgain: 1.40, diffuse: 0.05, color: hex('#73c6ea'), spec: 3.2, priority: 8, soundSpeed: 1540 },
 };
 
 // Per-structure overrides (true anatomical fascicle sizes & clinical acoustic hierarchy)
@@ -109,6 +127,8 @@ export const BY_ID: Record<string, Partial<Tissue>> = {
   ln_sl: { echo: 0.024 }, ln_sm: { echo: 0.024 }, ln_inf: { echo: 0.024 },
   // Neck, Brachial Plexus & Shoulder
   parietal_pleura: { echo: 0.26, bgain: 1.65, priority: 9 },
+  parietal_pleura_l: { echo: 0.26, model: MODEL.FIBROUS, cell: 0.36, elong: 10, atten: 1.00, z: 1.90, bgain: 1.65, diffuse: 0.12, color: hex('#9ee6ff'), spec: 1.8, priority: 9, soundSpeed: 1620 },
+  pleura_l: { echo: 0.26, model: MODEL.FIBROUS, cell: 0.36, elong: 10, atten: 1.00, z: 1.90, bgain: 1.65, diffuse: 0.12, color: hex('#9ee6ff'), spec: 1.8, priority: 9, soundSpeed: 1620 },
   prevert_fascia: { echo: 0.21, bgain: 1.40, z: 1.82, priority: 6 },
   inv_cerv_fascia: { echo: 0.18, bgain: 1.30, z: 1.78, priority: 5 },
   clavipect_fascia: { echo: 0.22, bgain: 1.45, z: 1.84, priority: 6 },
@@ -169,10 +189,62 @@ export const BY_ID: Record<string, Partial<Tissue>> = {
   ln_jug_inf: { priority: 6 },
   ln_jug_sup: { priority: 6 },
   lung_sup: { priority: 7 },
+  lung_l_sup: { model: MODEL.LUNG, echo: 0.004, atten: 0.70, z: 0.025, bgain: 1.50, color: hex('#d996ad'), priority: 7, soundSpeed: 650 },
   // Thorax & Abdomen
   lung_inf: { priority: 7 },
-  liver: { echo: 0.092, model: MODEL.GLAND, cell: 0.38, elong: 1.1, atten: 0.60, z: 1.66, bgain: 1.25, color: hex('#9e4b45'), priority: 7 },
-  kidney: { echo: 0.068, model: MODEL.GLAND, cell: 0.42, elong: 1.1, atten: 0.65, z: 1.64, bgain: 1.30, color: hex('#a6544e'), priority: 7 },
+  lung_l_inf: { model: MODEL.LUNG, echo: 0.004, atten: 0.70, z: 0.025, bgain: 1.50, color: hex('#d996ad'), priority: 7, soundSpeed: 650 },
+  diaphragm: { echo: 0.145, model: MODEL.MUSCLE, cell: 0.90, elong: 7.5, atten: 0.88, z: 1.78, bgain: 1.55, diffuse: 0.08, color: hex('#b5463e'), spec: 3.2, priority: 8, soundSpeed: 1595 },
+  // Cardiac & Pericardium
+  myocardium: { echo: 0.048, model: MODEL.MYOCARDIUM, cell: 0.92, elong: 4.8, atten: 0.68, z: 1.68, bgain: 1.32, diffuse: 0.06, color: hex('#8f292c'), spec: 3.2, priority: 8, soundSpeed: 1576 },
+  heart_ra: { echo: 0.0004, model: MODEL.BLOOD, cell: 1.0, elong: 1.0, atten: 0.04, z: 1.56, bgain: 1.12, diffuse: 0.02, color: hex('#375296'), spec: 4.0, priority: 9, soundSpeed: 1575 },
+  heart_rv: { echo: 0.0004, model: MODEL.BLOOD, cell: 1.0, elong: 1.0, atten: 0.04, z: 1.56, bgain: 1.14, diffuse: 0.02, color: hex('#375296'), spec: 4.0, priority: 9, soundSpeed: 1575 },
+  heart_la: { echo: 0.0004, model: MODEL.BLOOD, cell: 1.0, elong: 1.0, atten: 0.04, z: 1.58, bgain: 1.26, diffuse: 0.02, color: hex('#a6282a'), spec: 4.0, priority: 9, soundSpeed: 1575 },
+  heart_lv: { echo: 0.0004, model: MODEL.BLOOD, cell: 1.0, elong: 1.0, atten: 0.04, z: 1.58, bgain: 1.28, diffuse: 0.02, color: hex('#a6282a'), spec: 4.0, priority: 9, soundSpeed: 1575 },
+  pericardium: { echo: 0.27, model: MODEL.FASCIA, cell: 0.36, elong: 10.0, atten: 1.00, z: 1.90, bgain: 1.68, diffuse: 0.08, color: hex('#d8eef8'), spec: 3.0, priority: 9, soundSpeed: 1620 },
+  // Hepatobiliary, Splenic & Pancreatic Viscera
+  liver: { echo: 0.112, model: MODEL.LIVER, cell: 0.42, elong: 1.15, atten: 0.52, z: 1.66, bgain: 1.28, diffuse: 0.08, color: hex('#8f3f39'), spec: 2.8, priority: 8, soundSpeed: 1570 },
+  hepatic_portal_v: { echo: 0.0004, model: MODEL.BLOOD, cell: 1.0, elong: 1.0, atten: 0.05, z: 1.57, bgain: 1.52, diffuse: 0.03, color: hex('#4e4d9e'), spec: 4.0, priority: 8, soundSpeed: 1575 },
+  hepatic_veins: { echo: 0.0003, model: MODEL.BLOOD, cell: 1.0, elong: 1.0, atten: 0.05, z: 1.55, bgain: 1.02, diffuse: 0.015, color: hex('#3557a8'), spec: 4.2, priority: 8, soundSpeed: 1575 },
+  gallbladder: { echo: 0.0006, model: MODEL.FLUID_VISCUS, cell: 1.0, elong: 1.0, atten: 0.03, z: 1.49, bgain: 1.48, diffuse: 0.06, color: hex('#5c7b3b'), spec: 3.4, priority: 9, soundSpeed: 1540 },
+  bile_duct: { echo: 0.0008, model: MODEL.FLUID_VISCUS, cell: 0.8, elong: 1.2, atten: 0.04, z: 1.50, bgain: 1.38, diffuse: 0.05, color: hex('#6c8b44'), spec: 3.2, priority: 8, soundSpeed: 1540 },
+  spleen: { echo: 0.098, model: MODEL.SPLEEN, cell: 0.34, elong: 1.10, atten: 0.48, z: 1.65, bgain: 1.24, diffuse: 0.07, color: hex('#6e2b45'), spec: 2.8, priority: 8, soundSpeed: 1566 },
+  pancreas: { echo: 0.132, model: MODEL.PANCREAS, cell: 0.56, elong: 1.25, atten: 0.56, z: 1.67, bgain: 1.22, diffuse: 0.09, color: hex('#dfad6d'), spec: 2.5, priority: 8, soundSpeed: 1562 },
+  pancreatic_duct: { echo: 0.0011, model: MODEL.FLUID_VISCUS, cell: 0.5, elong: 1.0, atten: 0.04, z: 1.50, bgain: 1.36, diffuse: 0.05, color: hex('#82cde8'), spec: 3.2, priority: 9, soundSpeed: 1540 },
+  // Gastrointestinal Tract
+  stomach: { echo: 0.125, model: MODEL.BOWEL_GAS, cell: 0.85, elong: 2.0, atten: 1.15, z: 0.14, bgain: 1.62, diffuse: 0.14, color: hex('#cf8c7e'), spec: 2.0, priority: 7, soundSpeed: 420 },
+  duodenum: { echo: 0.135, model: MODEL.BOWEL_GAS, cell: 0.80, elong: 2.0, atten: 1.18, z: 0.12, bgain: 1.65, diffuse: 0.14, color: hex('#cc887a'), spec: 1.9, priority: 7, soundSpeed: 420 },
+  small_bowel: { echo: 0.140, model: MODEL.BOWEL_GAS, cell: 0.78, elong: 2.2, atten: 1.20, z: 0.11, bgain: 1.68, diffuse: 0.14, color: hex('#d19182'), spec: 1.8, priority: 7, soundSpeed: 420 },
+  cecum_appendix: { echo: 0.138, model: MODEL.BOWEL_GAS, cell: 0.82, elong: 2.0, atten: 1.22, z: 0.11, bgain: 1.68, diffuse: 0.14, color: hex('#c78778'), spec: 1.8, priority: 7, soundSpeed: 420 },
+  ascending_colon: { echo: 0.148, model: MODEL.BOWEL_GAS, cell: 0.95, elong: 2.2, atten: 1.25, z: 0.09, bgain: 1.72, diffuse: 0.15, color: hex('#bf8072'), spec: 1.7, priority: 7, soundSpeed: 420 },
+  transverse_colon: { echo: 0.148, model: MODEL.BOWEL_GAS, cell: 0.95, elong: 2.2, atten: 1.25, z: 0.09, bgain: 1.72, diffuse: 0.15, color: hex('#bf8072'), spec: 1.7, priority: 7, soundSpeed: 420 },
+  descending_colon: { echo: 0.148, model: MODEL.BOWEL_GAS, cell: 0.95, elong: 2.2, atten: 1.25, z: 0.09, bgain: 1.72, diffuse: 0.15, color: hex('#bf8072'), spec: 1.7, priority: 7, soundSpeed: 420 },
+  sigmoid_colon: { echo: 0.148, model: MODEL.BOWEL_GAS, cell: 0.95, elong: 2.2, atten: 1.25, z: 0.09, bgain: 1.72, diffuse: 0.15, color: hex('#bf8072'), spec: 1.7, priority: 7, soundSpeed: 420 },
+  rectum: { echo: 0.148, model: MODEL.BOWEL_GAS, cell: 0.95, elong: 2.2, atten: 1.25, z: 0.09, bgain: 1.72, diffuse: 0.15, color: hex('#b8786b'), spec: 1.7, priority: 7, soundSpeed: 420 },
+  // Renal, Adrenal & Pelvic Genitourinary
+  kidney: { echo: 0.068, model: MODEL.KIDNEY, cell: 0.44, elong: 1.15, atten: 0.58, z: 1.64, bgain: 1.34, diffuse: 0.07, color: hex('#8e4144'), spec: 2.8, priority: 8, soundSpeed: 1560 },
+  kidney_r: { echo: 0.068, model: MODEL.KIDNEY, cell: 0.44, elong: 1.15, atten: 0.58, z: 1.64, bgain: 1.34, diffuse: 0.07, color: hex('#8e4144'), spec: 2.8, priority: 8, soundSpeed: 1560 },
+  kidney_l: { echo: 0.068, model: MODEL.KIDNEY, cell: 0.44, elong: 1.15, atten: 0.58, z: 1.64, bgain: 1.34, diffuse: 0.07, color: hex('#8e4144'), spec: 2.8, priority: 8, soundSpeed: 1560 },
+  renal_sinus: { echo: 0.185, model: MODEL.GLAND, cell: 0.65, elong: 1.2, atten: 0.68, z: 1.50, bgain: 1.18, diffuse: 0.14, color: hex('#e8cb68'), spec: 2.4, priority: 7, soundSpeed: 1465 },
+  renal_sinus_r: { echo: 0.185, model: MODEL.GLAND, cell: 0.65, elong: 1.2, atten: 0.68, z: 1.50, bgain: 1.18, diffuse: 0.14, color: hex('#e8cb68'), spec: 2.4, priority: 7, soundSpeed: 1465 },
+  renal_sinus_l: { echo: 0.185, model: MODEL.GLAND, cell: 0.65, elong: 1.2, atten: 0.68, z: 1.50, bgain: 1.18, diffuse: 0.14, color: hex('#e8cb68'), spec: 2.4, priority: 7, soundSpeed: 1465 },
+  renal_pelvis: { echo: 0.0009, model: MODEL.FLUID_VISCUS, cell: 0.8, elong: 1.0, atten: 0.04, z: 1.50, bgain: 1.32, diffuse: 0.05, color: hex('#73c6ea'), spec: 3.0, priority: 8, soundSpeed: 1540 },
+  renal_pelvis_r: { echo: 0.0009, model: MODEL.FLUID_VISCUS, cell: 0.8, elong: 1.0, atten: 0.04, z: 1.50, bgain: 1.32, diffuse: 0.05, color: hex('#73c6ea'), spec: 3.0, priority: 8, soundSpeed: 1540 },
+  renal_pelvis_l: { echo: 0.0009, model: MODEL.FLUID_VISCUS, cell: 0.8, elong: 1.0, atten: 0.04, z: 1.50, bgain: 1.32, diffuse: 0.05, color: hex('#73c6ea'), spec: 3.0, priority: 8, soundSpeed: 1540 },
+  perirenal_fascia: { echo: 0.24, model: MODEL.FASCIA, cell: 0.38, elong: 8.0, atten: 0.95, z: 1.88, bgain: 1.60, diffuse: 0.06, color: hex('#eaeff3'), spec: 3.0, priority: 7, soundSpeed: 1620 },
+  perirenal_fascia_r: { echo: 0.24, model: MODEL.FASCIA, cell: 0.38, elong: 8.0, atten: 0.95, z: 1.88, bgain: 1.60, diffuse: 0.06, color: hex('#eaeff3'), spec: 3.0, priority: 7, soundSpeed: 1620 },
+  perirenal_fascia_l: { echo: 0.24, model: MODEL.FASCIA, cell: 0.38, elong: 8.0, atten: 0.95, z: 1.88, bgain: 1.60, diffuse: 0.06, color: hex('#eaeff3'), spec: 3.0, priority: 7, soundSpeed: 1620 },
+  adrenal: { echo: 0.062, model: MODEL.GLAND, cell: 0.36, elong: 1.2, atten: 0.62, z: 1.63, bgain: 1.15, diffuse: 0.06, color: hex('#d9a457'), spec: 2.6, priority: 7, soundSpeed: 1555 },
+  adrenal_r: { echo: 0.062, model: MODEL.GLAND, cell: 0.36, elong: 1.2, atten: 0.62, z: 1.63, bgain: 1.15, diffuse: 0.06, color: hex('#d9a457'), spec: 2.6, priority: 7, soundSpeed: 1555 },
+  adrenal_l: { echo: 0.062, model: MODEL.GLAND, cell: 0.36, elong: 1.2, atten: 0.62, z: 1.63, bgain: 1.15, diffuse: 0.06, color: hex('#d9a457'), spec: 2.6, priority: 7, soundSpeed: 1555 },
+  urinary_bladder: { echo: 0.0005, model: MODEL.FLUID_VISCUS, cell: 1.0, elong: 1.0, atten: 0.03, z: 1.50, bgain: 1.46, diffuse: 0.06, color: hex('#73c6ea'), spec: 3.4, priority: 9, soundSpeed: 1540 },
+  prostate: { echo: 0.082, model: MODEL.GLAND, cell: 0.40, elong: 1.15, atten: 0.62, z: 1.65, bgain: 1.18, diffuse: 0.07, color: hex('#c77a78'), spec: 2.6, priority: 8, soundSpeed: 1560 },
+  seminal_vesicle: { echo: 0.045, model: MODEL.GLAND, cell: 0.55, elong: 1.4, atten: 0.45, z: 1.60, bgain: 1.12, diffuse: 0.08, color: hex('#bf8c86'), spec: 2.4, priority: 7, soundSpeed: 1550 },
+  seminal_vesicle_r: { echo: 0.045, model: MODEL.GLAND, cell: 0.55, elong: 1.4, atten: 0.45, z: 1.60, bgain: 1.12, diffuse: 0.08, color: hex('#bf8c86'), spec: 2.4, priority: 7, soundSpeed: 1550 },
+  seminal_vesicle_l: { echo: 0.045, model: MODEL.GLAND, cell: 0.55, elong: 1.4, atten: 0.45, z: 1.60, bgain: 1.12, diffuse: 0.08, color: hex('#bf8c86'), spec: 2.4, priority: 7, soundSpeed: 1550 },
+  urethra: { echo: 0.0016, model: MODEL.FLUID_VISCUS, cell: 0.5, elong: 1.2, atten: 0.06, z: 1.52, bgain: 1.28, diffuse: 0.06, color: hex('#82cde8'), spec: 3.0, priority: 8, soundSpeed: 1540 },
+  ureter: { echo: 0.0013, model: MODEL.FLUID_VISCUS, cell: 0.5, elong: 1.2, atten: 0.05, z: 1.51, bgain: 1.26, diffuse: 0.05, color: hex('#7ecbe8'), spec: 3.0, priority: 8, soundSpeed: 1540 },
+  ureter_r: { echo: 0.0013, model: MODEL.FLUID_VISCUS, cell: 0.5, elong: 1.2, atten: 0.05, z: 1.51, bgain: 1.26, diffuse: 0.05, color: hex('#7ecbe8'), spec: 3.0, priority: 8, soundSpeed: 1540 },
+  ureter_l: { echo: 0.0013, model: MODEL.FLUID_VISCUS, cell: 0.5, elong: 1.2, atten: 0.05, z: 1.51, bgain: 1.26, diffuse: 0.05, color: hex('#7ecbe8'), spec: 3.0, priority: 8, soundSpeed: 1540 },
   ant_rectus_sheath: { echo: 0.25, model: MODEL.FASCIA, bgain: 1.60, z: 1.88, priority: 8 },
   post_rectus_sheath: { echo: 0.26, model: MODEL.FASCIA, bgain: 1.65, z: 1.90, priority: 9 },
   peritoneum: { echo: 0.25, model: MODEL.FASCIA, bgain: 1.60, z: 1.86, priority: 8 },
@@ -225,9 +297,11 @@ export const BY_ID: Record<string, Partial<Tissue>> = {
   cauda_equina: { model: MODEL.NERVE, echo: 0.175, cell: 0.48, elong: 14, bgain: 1.15, priority: 9 },
   sacrum: { priority: 9 },
   ilium_r: { priority: 8 },
+  ilium_l: { priority: 8 },
   l4: { priority: 8 },
   l5: { priority: 8 },
   multifidus_r: { priority: 7 },
+  multifidus_l: { priority: 7 },
   // Lower Limb
   vasoadductor_mem: { echo: 0.26, model: MODEL.FASCIA, bgain: 1.60, z: 1.88, priority: 9 },
   vl_paraneural: { echo: 0.25, model: MODEL.FASCIA, bgain: 1.55, z: 1.86, priority: 9 },
@@ -302,6 +376,7 @@ export const BY_ID: Record<string, Partial<Tissue>> = {
   sphenoid_bone: { priority: 9 },
   temporal_bone: { priority: 8 },
   occipital_bone: { priority: 9 },
+  parietal_bone: { priority: 9 },
   c1_atlas: { priority: 9 },
   c2_axis: { priority: 9 },
   parotid_gland: { echo: 0.105, model: MODEL.GLAND, cell: 0.34, elong: 1.1, atten: 0.58, z: 1.66, bgain: 1.25, color: hex('#df8d84'), priority: 9 },
@@ -336,10 +411,43 @@ export const BY_ID: Record<string, Partial<Tissue>> = {
   obliquus_inf_cap: { priority: 8 }, semispinalis_cap: { priority: 7 },
   masseter_sup: { priority: 7 }, temporalis: { priority: 7 }, lat_pterygoid_inf: { priority: 7 },
   med_pterygoid: { priority: 6 }, mylohyoid: { priority: 6 }, digastric_ant: { priority: 6 },
+  // Cranial, Meningeal, Orbital & Scalp Neuroanatomy
+  brain_cerebrum: { echo: 0.058, model: MODEL.BRAIN, cell: 0.72, elong: 1.3, atten: 0.56, z: 1.58, bgain: 1.08, diffuse: 0.09, color: hex('#dfb0a8'), spec: 2.2, priority: 7, soundSpeed: 1550 },
+  brain_cerebrum_r: { echo: 0.058, model: MODEL.BRAIN, cell: 0.72, elong: 1.3, atten: 0.56, z: 1.58, bgain: 1.08, diffuse: 0.09, color: hex('#dfb0a8'), spec: 2.2, priority: 7, soundSpeed: 1550 },
+  brain_cerebrum_l: { echo: 0.058, model: MODEL.BRAIN, cell: 0.72, elong: 1.3, atten: 0.56, z: 1.58, bgain: 1.08, diffuse: 0.09, color: hex('#dfb0a8'), spec: 2.2, priority: 7, soundSpeed: 1550 },
+  brain_white_matter: { echo: 0.076, model: MODEL.BRAIN, cell: 0.60, elong: 2.6, atten: 0.62, z: 1.60, bgain: 1.02, diffuse: 0.08, color: hex('#ede4dc'), spec: 2.2, priority: 7, soundSpeed: 1552 },
+  brain_white_matter_r: { echo: 0.076, model: MODEL.BRAIN, cell: 0.60, elong: 2.6, atten: 0.62, z: 1.60, bgain: 1.02, diffuse: 0.08, color: hex('#ede4dc'), spec: 2.2, priority: 7, soundSpeed: 1552 },
+  brain_white_matter_l: { echo: 0.076, model: MODEL.BRAIN, cell: 0.60, elong: 2.6, atten: 0.62, z: 1.60, bgain: 1.02, diffuse: 0.08, color: hex('#ede4dc'), spec: 2.2, priority: 7, soundSpeed: 1552 },
+  cerebellum: { echo: 0.086, model: MODEL.BRAIN, cell: 0.46, elong: 2.4, atten: 0.60, z: 1.59, bgain: 1.12, diffuse: 0.10, color: hex('#d49e96'), spec: 2.2, priority: 7, soundSpeed: 1550 },
+  cerebellum_r: { echo: 0.086, model: MODEL.BRAIN, cell: 0.46, elong: 2.4, atten: 0.60, z: 1.59, bgain: 1.12, diffuse: 0.10, color: hex('#d49e96'), spec: 2.2, priority: 7, soundSpeed: 1550 },
+  cerebellum_l: { echo: 0.086, model: MODEL.BRAIN, cell: 0.46, elong: 2.4, atten: 0.60, z: 1.59, bgain: 1.12, diffuse: 0.10, color: hex('#d49e96'), spec: 2.2, priority: 7, soundSpeed: 1550 },
+  brainstem: { echo: 0.044, model: MODEL.BRAIN, cell: 0.68, elong: 3.0, atten: 0.58, z: 1.58, bgain: 1.05, diffuse: 0.08, color: hex('#e2cbc2'), spec: 2.2, priority: 8, soundSpeed: 1550 },
+  corpus_callosum: { echo: 0.082, model: MODEL.BRAIN, cell: 0.52, elong: 4.0, atten: 0.60, z: 1.60, bgain: 1.14, diffuse: 0.08, color: hex('#eee6df'), spec: 2.4, priority: 8, soundSpeed: 1554 },
+  thalamus_basal: { echo: 0.064, model: MODEL.BRAIN, cell: 0.64, elong: 1.3, atten: 0.58, z: 1.59, bgain: 1.04, diffuse: 0.08, color: hex('#d7aba5'), spec: 2.2, priority: 7, soundSpeed: 1550 },
+  thalamus_basal_r: { echo: 0.064, model: MODEL.BRAIN, cell: 0.64, elong: 1.3, atten: 0.58, z: 1.59, bgain: 1.04, diffuse: 0.08, color: hex('#d7aba5'), spec: 2.2, priority: 7, soundSpeed: 1550 },
+  thalamus_basal_l: { echo: 0.064, model: MODEL.BRAIN, cell: 0.64, elong: 1.3, atten: 0.58, z: 1.59, bgain: 1.04, diffuse: 0.08, color: hex('#d7aba5'), spec: 2.2, priority: 7, soundSpeed: 1550 },
+  lateral_ventricles: { echo: 0.0005, model: MODEL.FLUID_VISCUS, cell: 1.0, elong: 1.0, atten: 0.02, z: 1.49, bgain: 1.38, diffuse: 0.05, color: hex('#73c6ea'), spec: 3.2, priority: 9, soundSpeed: 1540 },
+  third_fourth_ventricle: { echo: 0.0005, model: MODEL.FLUID_VISCUS, cell: 1.0, elong: 1.0, atten: 0.02, z: 1.49, bgain: 1.38, diffuse: 0.05, color: hex('#73c6ea'), spec: 3.2, priority: 9, soundSpeed: 1540 },
+  csf_subarachnoid: { echo: 0.0006, model: MODEL.FLUID_VISCUS, cell: 1.0, elong: 1.0, atten: 0.02, z: 1.49, bgain: 1.24, diffuse: 0.05, color: hex('#7ecbe8'), spec: 3.0, priority: 8, soundSpeed: 1540 },
+  cranial_dura: { echo: 0.25, model: MODEL.FASCIA, cell: 0.36, elong: 9.0, atten: 0.98, z: 1.90, bgain: 1.64, diffuse: 0.08, color: hex('#d9e8f2'), spec: 3.0, priority: 9, soundSpeed: 1620 },
+  falx_cerebri: { echo: 0.27, model: MODEL.FASCIA, cell: 0.35, elong: 10.0, atten: 1.00, z: 1.92, bgain: 1.72, diffuse: 0.08, color: hex('#e2eff7'), spec: 3.2, priority: 9, soundSpeed: 1620 },
+  tentorium_cerebelli: { echo: 0.26, model: MODEL.FASCIA, cell: 0.35, elong: 9.0, atten: 0.98, z: 1.91, bgain: 1.68, diffuse: 0.08, color: hex('#dfedf6'), spec: 3.1, priority: 9, soundSpeed: 1620 },
+  eyeball: { echo: 0.0005, model: MODEL.FLUID_VISCUS, cell: 1.0, elong: 1.0, atten: 0.04, z: 1.51, bgain: 1.44, diffuse: 0.05, color: hex('#cce8f4'), spec: 3.4, priority: 9, soundSpeed: 1532 },
+  eyeball_r: { echo: 0.0005, model: MODEL.FLUID_VISCUS, cell: 1.0, elong: 1.0, atten: 0.04, z: 1.51, bgain: 1.44, diffuse: 0.05, color: hex('#cce8f4'), spec: 3.4, priority: 9, soundSpeed: 1532 },
+  eyeball_l: { echo: 0.0005, model: MODEL.FLUID_VISCUS, cell: 1.0, elong: 1.0, atten: 0.04, z: 1.51, bgain: 1.44, diffuse: 0.05, color: hex('#cce8f4'), spec: 3.4, priority: 9, soundSpeed: 1532 },
+  optic_nerve: { echo: 0.032, model: MODEL.NERVE, cell: 0.55, elong: 14, atten: 0.72, z: 1.64, bgain: 1.24, diffuse: 0.08, color: hex('#eed45b'), spec: 2.6, priority: 9, soundSpeed: 1560 },
+  optic_nerve_r: { echo: 0.032, model: MODEL.NERVE, cell: 0.55, elong: 14, atten: 0.72, z: 1.64, bgain: 1.24, diffuse: 0.08, color: hex('#eed45b'), spec: 2.6, priority: 9, soundSpeed: 1560 },
+  optic_nerve_l: { echo: 0.032, model: MODEL.NERVE, cell: 0.55, elong: 14, atten: 0.72, z: 1.64, bgain: 1.24, diffuse: 0.08, color: hex('#eed45b'), spec: 2.6, priority: 9, soundSpeed: 1560 },
+  orbital_fat: { echo: 0.095, model: MODEL.FAT, cell: 1.6, elong: 1.3, atten: 0.62, z: 1.44, bgain: 0.85, diffuse: 0.08, color: hex('#f2dfa6'), spec: 2.8, priority: 4, soundSpeed: 1450 },
+  orbital_fat_r: { echo: 0.095, model: MODEL.FAT, cell: 1.6, elong: 1.3, atten: 0.62, z: 1.44, bgain: 0.85, diffuse: 0.08, color: hex('#f2dfa6'), spec: 2.8, priority: 4, soundSpeed: 1450 },
+  orbital_fat_l: { echo: 0.095, model: MODEL.FAT, cell: 1.6, elong: 1.3, atten: 0.62, z: 1.44, bgain: 0.85, diffuse: 0.08, color: hex('#f2dfa6'), spec: 2.8, priority: 4, soundSpeed: 1450 },
+  scalp_subcutis: { echo: 0.052, model: MODEL.FAT, cell: 1.8, elong: 1.6, atten: 0.64, z: 1.44, bgain: 0.80, diffuse: 0.05, color: hex('#f0da9e'), spec: 3.0, priority: 2, soundSpeed: 1460 },
+  pericranium: { echo: 0.24, model: MODEL.FASCIA, cell: 0.36, elong: 8.0, atten: 0.95, z: 1.88, bgain: 1.58, diffuse: 0.06, color: hex('#e8eef2'), spec: 3.0, priority: 7, soundSpeed: 1620 },
+  loose_areolar_scalp: { echo: 0.024, model: MODEL.FAT, cell: 2.2, elong: 2.0, atten: 0.55, z: 1.43, bgain: 0.75, diffuse: 0.04, color: hex('#ecdcb4'), spec: 2.8, priority: 2, soundSpeed: 1460 },
   // v5.0 Recovered Neurovascular, Ductal, Fascial & Retinacular Structures
   parotid_duct: { echo: 0.0025, model: MODEL.FLUID, cell: 0.4, elong: 1.0, atten: 0.08, z: 1.50, bgain: 1.25, diffuse: 0.04, color: hex('#7bc8d9'), spec: 3.0, priority: 9, soundSpeed: 1490 },
   suboccipital_fascia: { echo: 0.23, model: MODEL.FASCIA, cell: 0.40, elong: 7.0, atten: 0.92, z: 1.86, bgain: 1.58, diffuse: 0.05, priority: 9 },
-  epicranial_aponeurosis: { echo: 0.25, model: MODEL.FASCIA, cell: 0.40, elong: 8.0, bgain: 1.60, z: 1.88, priority: 8 },
+  epicranial_aponeurosis: { echo: 0.25, model: MODEL.FASCIA, cell: 0.40, elong: 8.0, bgain: 1.60, z: 1.88, priority: 8, soundSpeed: 1620 },
   lat_im_septum_arm: { model: MODEL.FASCIA, bgain: 1.50, priority: 7 },
   med_im_septum_arm: { model: MODEL.FASCIA, bgain: 1.50, priority: 7 },
   ant_im_septum_leg: { model: MODEL.FASCIA, bgain: 1.50, priority: 7 },
@@ -379,9 +487,89 @@ export interface StructureMeta {
   center: number[]; min: number[]; max: number[]; note?: string;
 }
 
+function resolveIdOverride(id: string): Partial<Tissue> | undefined {
+  if (BY_ID[id]) return BY_ID[id];
+  const base = id.replace(/_(l|r)$/, '');
+  if (base !== id) {
+    if (BY_ID[base]) return BY_ID[base];
+    const contra = id.endsWith('_l') ? `${base}_r` : `${base}_l`;
+    if (BY_ID[contra]) return BY_ID[contra];
+  }
+  return undefined;
+}
+
 export function tissueFor(s: StructureMeta): Tissue {
   const base = BY_CATEGORY[s.category] ?? BACKGROUND;
-  return { ...base, ...(BY_ID[s.id] ?? {}) };
+  const override = resolveIdOverride(s.id);
+  return override ? { ...base, ...override } : { ...base };
+}
+
+const RESPIRATORY_EXCURSION_WEIGHTS: Record<string, number> = {
+  diaphragm: 1.0,
+  diaphragmatic_fascia: 1.0,
+  parietal_pleura: 1.0,
+  parietal_pleura_l: 1.0,
+  pleura_l: 1.0,
+  lung_sup: 1.0,
+  lung_mid: 1.0,
+  lung_inf: 1.0,
+  lung_sup_l: 1.0,
+  lung_inf_l: 1.0,
+  lung_l_sup: 1.0,
+  lung_l_inf: 1.0,
+  liver: 0.95,
+  gallbladder: 0.95,
+  bile_duct: 0.90,
+  hepatic_portal_v: 0.92,
+  hepatic_veins: 0.92,
+  spleen: 0.92,
+  stomach: 0.85,
+  adrenal: 0.80,
+  kidney: 0.76,
+  renal_sinus: 0.76,
+  renal_pelvis: 0.76,
+  perirenal_fascia: 0.76,
+  pancreas: 0.55,
+  pancreatic_duct: 0.55,
+  duodenum: 0.50,
+  transverse_colon: 0.40,
+  pericardium: 0.35,
+  myocardium: 0.35,
+  heart_ra: 0.35,
+  heart_rv: 0.35,
+  heart_la: 0.35,
+  heart_lv: 0.35,
+};
+
+export function getRespiratoryExcursionWeight(id: string, category?: string): number {
+  const norm = id.trim().toLowerCase();
+  const base = norm.replace(/_(l|r)$/, '');
+  if (norm in RESPIRATORY_EXCURSION_WEIGHTS) return RESPIRATORY_EXCURSION_WEIGHTS[norm];
+  if (base in RESPIRATORY_EXCURSION_WEIGHTS) return RESPIRATORY_EXCURSION_WEIGHTS[base];
+  if (
+    norm.startsWith('lung_') ||
+    norm.startsWith('pleura') ||
+    norm.startsWith('kidney_') ||
+    norm.startsWith('adrenal_') ||
+    norm.startsWith('renal_sinus') ||
+    norm.startsWith('renal_pelvis') ||
+    norm.startsWith('perirenal_fascia')
+  ) {
+    if (norm.startsWith('lung_') || norm.startsWith('pleura')) return 1.0;
+    if (norm.startsWith('adrenal_')) return 0.80;
+    return 0.76;
+  }
+  const cat = category?.trim().toLowerCase();
+  if (cat === 'lung' || cat === 'pleura') return 1.0;
+  return 0.0;
+}
+
+export function isRespiratoryMobileStructure(id: string, category?: string): boolean {
+  return getRespiratoryExcursionWeight(id, category) > 0;
+}
+
+export function getStructureAcousticModel(s: StructureMeta): number {
+  return tissueFor(s).model;
 }
 
 export function cloneTissueTable(src: ArrayLike<number>): Float32Array {

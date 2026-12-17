@@ -50,7 +50,7 @@ type BaseLook = {
   clearcoat?: number;
   sheen?: number;
   opacity?: number;
-  pattern: number; // 0 none, 1 muscle, 2 fibrous, 3 nerve, 4 bone, 5 vessel, 6 fascia
+  pattern: number; // 0 none, 1 muscle, 2 fibrous, 3 nerve, 4 bone, 5 vessel, 6 fascia, 7 brain sulci, 8 visceral serosa
 };
 
 const LOOKS: Record<string, BaseLook> = {
@@ -65,6 +65,25 @@ const LOOKS: Record<string, BaseLook> = {
   lung:            { color: '#cf8ca2', rough: 0.52, pattern: 0 },
   airway:          { color: '#c4dce8', rough: 0.26, pattern: 0 },
   gland:           { color: '#b85a52', rough: 0.40, pattern: 0 },
+  fat:             { color: '#e6c86e', rough: 0.52, sheen: 0.15, pattern: 0 },
+  viscus:          { color: '#8f3932', rough: 0.24, clearcoat: 0.34, sheen: 0.22, pattern: 8 },
+  bowel:           { color: '#d48e82', rough: 0.26, clearcoat: 0.30, sheen: 0.24, pattern: 8 },
+  heart:           { color: '#a82e2e', rough: 0.32, clearcoat: 0.22, sheen: 0.20, pattern: 1 },
+  brain:           { color: '#d9b5ad', rough: 0.44, clearcoat: 0.14, sheen: 0.18, pattern: 7 },
+  eye:             { color: '#d2e6f2', rough: 0.12, clearcoat: 0.55, opacity: 0.72, pattern: 0 },
+  meninges:        { color: '#d8e3eb', rough: 0.22, sheen: 0.42, opacity: 0.28, pattern: 6 },
+  fluid_viscus:    { color: '#6ba888', rough: 0.16, clearcoat: 0.45, opacity: 0.76, pattern: 0 },
+  liver:           { color: '#7b2c25', rough: 0.22, clearcoat: 0.36, sheen: 0.18, pattern: 8 },
+  spleen:          { color: '#64243b', rough: 0.24, clearcoat: 0.34, sheen: 0.20, pattern: 8 },
+  kidney:          { color: '#8c352f', rough: 0.25, clearcoat: 0.32, sheen: 0.18, pattern: 8 },
+  pancreas:        { color: '#deb46d', rough: 0.42, clearcoat: 0.12, sheen: 0.18, pattern: 8 },
+  gallbladder:     { color: '#4d7c47', rough: 0.18, clearcoat: 0.42, opacity: 0.86, pattern: 8 },
+  urinary_bladder: { color: '#cfa37a', rough: 0.28, clearcoat: 0.26, opacity: 0.88, pattern: 8 },
+  stomach:         { color: '#cf7c70', rough: 0.24, clearcoat: 0.34, sheen: 0.22, pattern: 8 },
+  brain_white_matter: { color: '#efe5d6', rough: 0.38, clearcoat: 0.12, pattern: 7 },
+  brain_csf:       { color: '#9fd7ee', rough: 0.14, clearcoat: 0.48, opacity: 0.42, pattern: 0 },
+  pericardium:     { color: '#e2ebf2', rough: 0.20, sheen: 0.45, opacity: 0.30, pattern: 6 },
+  diaphragm:       { color: '#a8443d', rough: 0.38, pattern: 1 },
   bursa:           { color: '#9fd7ee', rough: 0.18, opacity: 0.55, pattern: 0 },
   artery:          { color: '#c42f29', rough: 0.22, clearcoat: 0.28, pattern: 5 },
   vein:            { color: '#3553a3', rough: 0.24, clearcoat: 0.22, pattern: 5 },
@@ -73,6 +92,34 @@ const LOOKS: Record<string, BaseLook> = {
   node:            { color: '#c8a3c2', rough: 0.42, pattern: 0 },
   skin:            { color: '#e9c4aa', rough: 0.60, opacity: 0.22, pattern: 0 },
 };
+
+export const ID_LOOK_HINTS: Record<string, string> = {
+  liver: 'liver',
+  spleen: 'spleen',
+  kidney: 'kidney',
+  pancreas: 'pancreas',
+  gallbladder: 'gallbladder',
+  bile_duct: 'gallbladder',
+  urinary_bladder: 'urinary_bladder',
+  stomach: 'stomach',
+  brain_white_matter: 'brain_white_matter',
+  corpus_callosum: 'brain_white_matter',
+  lateral_ventricles: 'brain_csf',
+  third_fourth_ventricle: 'brain_csf',
+  csf_subarachnoid: 'brain_csf',
+  pericardium: 'pericardium',
+  peritoneum: 'pericardium',
+  diaphragm: 'diaphragm',
+};
+
+export function resolveLookKey(cat: string, structureId?: string): string {
+  if (structureId) {
+    const baseId = structureId.replace(/_(l|r)$/, '');
+    const hint = ID_LOOK_HINTS[structureId] ?? ID_LOOK_HINTS[baseId];
+    if (hint && LOOKS[hint]) return hint;
+  }
+  return LOOKS[cat] ? cat : 'muscle';
+}
 
 export const VISUAL_STYLE_CONFIGS: Record<VisualStyle, VisualStyleProfile> = {
   atlas: {
@@ -100,15 +147,34 @@ export const VISUAL_STYLE_CONFIGS: Record<VisualStyle, VisualStyleProfile> = {
     fibreContrast: 1.32,
     translucentOpacityScale: 0.85,
     categoryOverrides: {
-      muscle:    { color: '#7a332f', rough: 0.64, clearcoat: 0.0, sheen: 0.28, sheenColor: '#caa39c' },
-      bone:      { color: '#d8ccb0', rough: 0.78, clearcoat: 0.0, sheen: 0.05 },
-      artery:    { color: '#8f302c', rough: 0.44, clearcoat: 0.08, sheen: 0.32, sheenColor: '#d49a94' },
-      vein:      { color: '#3c4569', rough: 0.46, clearcoat: 0.06, sheen: 0.28, sheenColor: '#9ca8c9' },
-      nerve:     { color: '#d6c694', rough: 0.54, clearcoat: 0.0, sheen: 0.25, sheenColor: '#f2ead0' },
-      fascia:    { color: '#dce1e3', rough: 0.48, clearcoat: 0.0, sheen: 0.55, sheenColor: '#eef4f7', opacity: 0.26 },
-      cartilage: { color: '#bfd0d6', rough: 0.36, clearcoat: 0.12, sheen: 0.20 },
-      gland:     { color: '#9c5a51', rough: 0.58, clearcoat: 0.0, sheen: 0.22 },
-      skin:      { color: '#d4b39c', rough: 0.74, clearcoat: 0.0, opacity: 0.20 },
+      muscle:          { color: '#7a332f', rough: 0.64, clearcoat: 0.0, sheen: 0.28, sheenColor: '#caa39c' },
+      bone:            { color: '#d8ccb0', rough: 0.78, clearcoat: 0.0, sheen: 0.05 },
+      artery:          { color: '#8f302c', rough: 0.44, clearcoat: 0.08, sheen: 0.32, sheenColor: '#d49a94' },
+      vein:            { color: '#3c4569', rough: 0.46, clearcoat: 0.06, sheen: 0.28, sheenColor: '#9ca8c9' },
+      nerve:           { color: '#d6c694', rough: 0.54, clearcoat: 0.0, sheen: 0.25, sheenColor: '#f2ead0' },
+      fascia:          { color: '#dce1e3', rough: 0.48, clearcoat: 0.0, sheen: 0.55, sheenColor: '#eef4f7', opacity: 0.26 },
+      meninges:        { color: '#d8dee2', rough: 0.44, clearcoat: 0.0, sheen: 0.52, sheenColor: '#eef4f7', opacity: 0.28 },
+      pericardium:     { color: '#dbe2e6', rough: 0.42, clearcoat: 0.0, sheen: 0.52, sheenColor: '#eef4f7', opacity: 0.28 },
+      cartilage:       { color: '#bfd0d6', rough: 0.36, clearcoat: 0.12, sheen: 0.20 },
+      gland:           { color: '#9c5a51', rough: 0.58, clearcoat: 0.0, sheen: 0.22 },
+      fat:             { color: '#cfb26b', rough: 0.64, clearcoat: 0.02, sheen: 0.18 },
+      viscus:          { color: '#6f322c', rough: 0.42, clearcoat: 0.10, sheen: 0.36, sheenColor: '#dfb4ad' },
+      liver:           { color: '#612824', rough: 0.40, clearcoat: 0.12, sheen: 0.34, sheenColor: '#d8a69e' },
+      spleen:          { color: '#4f2030', rough: 0.42, clearcoat: 0.10, sheen: 0.34, sheenColor: '#cfa0b0' },
+      kidney:          { color: '#72332d', rough: 0.44, clearcoat: 0.08, sheen: 0.30 },
+      pancreas:        { color: '#c49d64', rough: 0.56, clearcoat: 0.04, sheen: 0.24 },
+      gallbladder:     { color: '#3e5e3a', rough: 0.36, clearcoat: 0.14, opacity: 0.84 },
+      urinary_bladder: { color: '#ad896c', rough: 0.48, clearcoat: 0.08, opacity: 0.86 },
+      stomach:         { color: '#a86960', rough: 0.44, clearcoat: 0.10, sheen: 0.34 },
+      bowel:           { color: '#ad786f', rough: 0.46, clearcoat: 0.08, sheen: 0.34, sheenColor: '#e2bdb6' },
+      heart:           { color: '#7c2b2c', rough: 0.48, clearcoat: 0.08, sheen: 0.30 },
+      diaphragm:       { color: '#823b36', rough: 0.56, clearcoat: 0.0, sheen: 0.28 },
+      brain:           { color: '#bfa199', rough: 0.56, clearcoat: 0.06, sheen: 0.22 },
+      brain_white_matter: { color: '#ded5c8', rough: 0.52, clearcoat: 0.04, sheen: 0.18 },
+      brain_csf:       { color: '#9bc4d4', rough: 0.28, clearcoat: 0.18, opacity: 0.38 },
+      eye:             { color: '#bfd0d9', rough: 0.26, clearcoat: 0.20, opacity: 0.68 },
+      fluid_viscus:    { color: '#58826b', rough: 0.32, clearcoat: 0.14, opacity: 0.72 },
+      skin:            { color: '#d4b39c', rough: 0.74, clearcoat: 0.0, opacity: 0.20 },
     },
   },
   clinical: {
@@ -123,14 +189,34 @@ export const VISUAL_STYLE_CONFIGS: Record<VisualStyle, VisualStyleProfile> = {
     fibreContrast: 0.55,
     translucentOpacityScale: 0.72,
     categoryOverrides: {
-      muscle:    { color: '#7d6867', rough: 0.72, clearcoat: 0.0, sheen: 0.08 },
-      bone:      { color: '#cfc9bc', rough: 0.80, clearcoat: 0.0, sheen: 0.0 },
-      artery:    { color: '#b55651', rough: 0.42, clearcoat: 0.10, sheen: 0.15 },
-      vein:      { color: '#53689c', rough: 0.44, clearcoat: 0.08, sheen: 0.12 },
-      nerve:     { color: '#dec25b', rough: 0.48, clearcoat: 0.0, sheen: 0.18 },
-      fascia:    { color: '#cfd9e3', rough: 0.52, opacity: 0.15 },
-      pleura:    { color: '#9ec8de', rough: 0.42, opacity: 0.24 },
-      skin:      { color: '#cbb9ac', rough: 0.78, opacity: 0.14 },
+      muscle:          { color: '#7d6867', rough: 0.72, clearcoat: 0.0, sheen: 0.08 },
+      bone:            { color: '#cfc9bc', rough: 0.80, clearcoat: 0.0, sheen: 0.0 },
+      artery:          { color: '#b55651', rough: 0.42, clearcoat: 0.10, sheen: 0.15 },
+      vein:            { color: '#53689c', rough: 0.44, clearcoat: 0.08, sheen: 0.12 },
+      nerve:           { color: '#dec25b', rough: 0.48, clearcoat: 0.0, sheen: 0.18 },
+      fascia:          { color: '#cfd9e3', rough: 0.52, opacity: 0.15 },
+      pleura:          { color: '#9ec8de', rough: 0.42, opacity: 0.24 },
+      meninges:        { color: '#ccd6df', rough: 0.48, opacity: 0.18 },
+      pericardium:     { color: '#d2dce4', rough: 0.46, opacity: 0.20 },
+      fat:             { color: '#c4b896', rough: 0.70, clearcoat: 0.0 },
+      gland:           { color: '#967774', rough: 0.64, clearcoat: 0.0 },
+      viscus:          { color: '#876966', rough: 0.58, clearcoat: 0.06, sheen: 0.12 },
+      liver:           { color: '#7d5f5c', rough: 0.56, clearcoat: 0.06 },
+      spleen:          { color: '#755c66', rough: 0.56, clearcoat: 0.06 },
+      kidney:          { color: '#886764', rough: 0.58, clearcoat: 0.05 },
+      pancreas:        { color: '#b8a686', rough: 0.64, clearcoat: 0.02 },
+      gallbladder:     { color: '#688a68', rough: 0.46, clearcoat: 0.12, opacity: 0.78 },
+      urinary_bladder: { color: '#a69682', rough: 0.56, opacity: 0.78 },
+      stomach:         { color: '#a3847f', rough: 0.58 },
+      bowel:           { color: '#a88c86', rough: 0.60, clearcoat: 0.04 },
+      heart:           { color: '#965c5c', rough: 0.54, clearcoat: 0.06 },
+      diaphragm:       { color: '#8a6b68', rough: 0.64 },
+      brain:           { color: '#b5a7a4', rough: 0.62 },
+      brain_white_matter: { color: '#cfc9c0', rough: 0.58 },
+      brain_csf:       { color: '#8fb4c7', rough: 0.34, opacity: 0.34 },
+      eye:             { color: '#adc0cc', rough: 0.32, opacity: 0.60 },
+      fluid_viscus:    { color: '#789c8a', rough: 0.40, opacity: 0.66 },
+      skin:            { color: '#cbb9ac', rough: 0.78, opacity: 0.14 },
     },
   },
 };
@@ -152,10 +238,11 @@ export function frisvadDuffBasis(f: readonly [number, number, number]): [Vec3Tup
   return [b1, b2, [nx, ny, nz]];
 }
 
-export function resolveStyleLook(cat: string, style: VisualStyle = 'atlas'): StyleLook {
-  const base = LOOKS[cat] ?? LOOKS.muscle;
+export function resolveStyleLook(cat: string, style: VisualStyle = 'atlas', structureId?: string): StyleLook {
+  const key = resolveLookKey(cat, structureId);
+  const base = LOOKS[key] ?? LOOKS[cat] ?? LOOKS.muscle;
   const cfg = VISUAL_STYLE_CONFIGS[style] ?? VISUAL_STYLE_CONFIGS.atlas;
-  const ov = cfg.categoryOverrides[cat] ?? {};
+  const ov = cfg.categoryOverrides[key] ?? cfg.categoryOverrides[cat] ?? {};
   const roughBase = ov.rough ?? base.rough;
   const rough = Math.min(0.96, Math.max(0.12, ov.rough ?? (roughBase * cfg.roughnessScale + cfg.roughnessBias)));
   const baseOpacity = ov.opacity ?? base.opacity ?? 1;
@@ -350,13 +437,15 @@ if (typeof window !== 'undefined') {
   };
 }
 
-export function createAnatomyMaterial(cat: string, clip: THREE.Plane[] = []): THREE.MeshPhysicalMaterial {
-  return makeMaterial(cat, clip);
+export function createAnatomyMaterial(cat: string, clip: THREE.Plane[] = [], structureId?: string): THREE.MeshPhysicalMaterial {
+  const lookKey = resolveLookKey(cat, structureId);
+  return makeMaterial(lookKey, clip, cat);
 }
 
-function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMaterial {
-  const baseLook = LOOKS[cat] ?? LOOKS.muscle;
-  const styleLook = resolveStyleLook(cat, 'atlas');
+function makeMaterial(lookKey: string, clip: THREE.Plane[], originalCategory: string = lookKey): THREE.MeshPhysicalMaterial {
+  const cat = originalCategory;
+  const baseLook = LOOKS[lookKey] ?? LOOKS[cat] ?? LOOKS.muscle;
+  const styleLook = resolveStyleLook(lookKey, 'atlas');
   const isOpaque = styleLook.opacity >= 1;
 
   const mat = new THREE.MeshPhysicalMaterial({
@@ -375,8 +464,8 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMater
     clippingPlanes: clip,
     clipShadows: true,
     polygonOffset: !isOpaque,
-    polygonOffsetFactor: cat === 'fascia' ? -4 : -2,
-    polygonOffsetUnits: cat === 'fascia' ? -1600 : -8,
+    polygonOffsetFactor: (cat === 'fascia' || cat === 'meninges') ? -4 : -2,
+    polygonOffsetUnits: (cat === 'fascia' || cat === 'meninges') ? -1600 : -8,
   });
 
   const isBranch = isBranchEmphasisCategory(cat);
@@ -403,6 +492,7 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMater
     ...(mat as any).userData,
     isOpaque,
     category: cat,
+    lookKey,
     isBranchEmphasis: isBranch,
     visualStyle: 'atlas' as VisualStyle,
     uniforms: sharedUniforms,
@@ -551,6 +641,24 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMater
                 float sf = vnoise3s(pmm / 0.8);
                 diffuseColor.rgb *= mix(1.0, 1.0 + fc * (0.08 * sf - 0.05), aF);
               }
+            #elif ${pattern} == 7
+              // Cerebral cortical gyri and sulcal micro-folding relief
+              float aF = 1.0 - smoothstep(0.35, 0.9, pxmm / 2.5);
+              if (aF > 0.01) {
+                float warpN = vnoise3s(pmm / 18.0 + 3.7);
+                float sulc = abs(vnoise3s(pmm / 9.5 + warpN * 0.65) - 0.5) * 2.0;
+                float gyrus = smoothstep(0.08, 0.56, sulc);
+                diffuseColor.rgb *= mix(1.0, mix(0.76, 1.04, gyrus), aF * clamp(fc, 0.4, 1.1));
+                hgt = (gyrus - 0.5) * 0.85 * aF * fc;
+              }
+            #elif ${pattern} == 8
+              // Moist glossy visceral serosa with delicate subserosal lobular relief
+              float aF = 1.0 - smoothstep(0.35, 0.9, pxmm / 1.4);
+              if (aF > 0.01) {
+                float lob = vnoise3s(pmm / 3.2) * 0.65 + vnoise3s(pmm / 1.1 + 5.3) * 0.35;
+                diffuseColor.rgb *= mix(1.0, 0.90 + 0.20 * lob, aF);
+                hgt = (lob - 0.5) * 0.24 * aF * fc;
+              }
             #endif
             diffuseColor.rgb = applySaturation(diffuseColor.rgb, uSat);
             diffuseColor.rgb *= mix(0.42, 1.0, aoV);
@@ -560,7 +668,7 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMater
         reflectedLight.indirectDiffuse *= aoV;
         reflectedLight.indirectSpecular *= mix(0.3, 1.0, aoV);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        #if ${pattern} >= 1 && ${pattern} <= 4
+        #if (${pattern} >= 1 && ${pattern} <= 4) || ${pattern} == 7 || ${pattern} == 8
         {
           vec3 sx = normalize(dFdx(-vViewPosition)), sy = normalize(dFdy(-vViewPosition));
           vec2 dh = vec2(dFdx(hgt), dFdy(hgt)) * 0.55;
@@ -571,7 +679,7 @@ function makeMaterial(cat: string, clip: THREE.Plane[]): THREE.MeshPhysicalMater
         }
         #endif`);
   };
-  mat.customProgramCacheKey = () => `sp5-${cat}-${pattern}-${isBranch ? 1 : 0}`;
+  mat.customProgramCacheKey = () => `sp5-${lookKey}-${pattern}-${isBranch ? 1 : 0}`;
   return mat;
 }
 
@@ -597,13 +705,17 @@ export async function loadAnatomy(source: string | ArrayBuffer, structs: Structu
     const hit = byId.get(id) ?? byId.get(m.parent?.name ?? '');
     if (!hit) return;
     const cat = hit.s.category;
-    if (!mats.has(cat)) mats.set(cat, makeMaterial(cat, clip));
-    m.material = mats.get(cat)!;
-    m.castShadow = !['fascia', 'pleura', 'skin', 'bursa', 'nerve', 'articular_nerve'].includes(cat);
-    m.receiveShadow = (LOOKS[cat]?.opacity ?? 1) >= 1;
+    const lookKey = resolveLookKey(cat, hit.s.id);
+    const matKey = lookKey === cat ? cat : `${cat}:${lookKey}`;
+    if (!mats.has(matKey)) mats.set(matKey, makeMaterial(lookKey, clip, cat));
+    m.material = mats.get(matKey)!;
+    const baseOpacity = LOOKS[lookKey]?.opacity ?? LOOKS[cat]?.opacity ?? 1;
+    m.castShadow = !['fascia', 'pleura', 'meninges', 'skin', 'bursa', 'nerve', 'articular_nerve', 'fluid_viscus', 'eye'].includes(cat) && baseOpacity >= 0.95;
+    m.receiveShadow = baseOpacity >= 1;
     m.userData.sid = hit.s.id;
     m.userData.category = cat;
-    m.renderOrder = (LOOKS[cat]?.opacity ?? 1) < 1 ? 2 : 0;
+    m.userData.lookKey = lookKey;
+    m.renderOrder = baseOpacity < 1 ? 2 : 0;
     list.push({ meta: hit.s, mesh: m, index: hit.i + 1 });
   });
   return { root: gltf.scene as THREE.Group, structures: list, materials: mats };
@@ -662,7 +774,8 @@ export function applyVisualStyle(
     seenMats.add(m);
 
     const cat = (m as any).userData?.category ?? s.meta.category;
-    const look = resolveStyleLook(cat, style);
+    const lookKey = (m as any).userData?.lookKey ?? resolveLookKey(cat, s.meta.id);
+    const look = resolveStyleLook(lookKey, style, s.meta.id);
     m.color.set(look.color);
     m.roughness = look.rough;
     if ('clearcoat' in m) m.clearcoat = look.clearcoat;

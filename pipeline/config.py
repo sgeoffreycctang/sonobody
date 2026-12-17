@@ -37,21 +37,23 @@ STARTUP_BLEND_SHA256 = '9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513
 STARTUP_BLEND_SIZE = 306838281
 Z_ANATOMY_ATTRIBUTION = 'Z-Anatomy (Startup.blend, CC-BY-SA-4.0 / GPLv3 source asset)'
 
+# v5.1: All six pods share midline X=0.000 so asymmetric viscera/brain remain in true
+# bilateral anatomical coordinates (no mirrored X sign-flip on left/right side switch).
 POD_SPECS = {
     'head_face': {
         'stem': 'head_face_v1',
-        'origin_blender': [-0.015, 0.000, 1.565],
-        'pod_world_offset': [-0.015, 0.565, 0.000],
+        'origin_blender': [0.000, 0.000, 1.565],
+        'pod_world_offset': [0.000, 0.565, 0.000],
     },
     'neck_bp': {
         'stem': 'neck_bp_v1',
-        'origin_blender': [-0.085, 0.005, 1.410],
-        'pod_world_offset': [-0.085, 0.410, -0.005],
+        'origin_blender': [0.000, 0.005, 1.410],
+        'pod_world_offset': [0.000, 0.410, -0.005],
     },
     'thorax_abd': {
         'stem': 'thorax_abd_v1',
-        'origin_blender': [-0.065, -0.020, 1.150],
-        'pod_world_offset': [-0.065, 0.150, 0.020],
+        'origin_blender': [0.000, -0.020, 1.150],
+        'pod_world_offset': [0.000, 0.150, 0.020],
     },
     'spine_pain': {
         'stem': 'spine_pain_v1',
@@ -60,13 +62,13 @@ POD_SPECS = {
     },
     'hip': {
         'stem': 'hip_v2',
-        'origin_blender': [-0.082, 0.002, 0.865],
-        'pod_world_offset': [-0.082, -0.135, -0.002],
+        'origin_blender': [0.000, 0.002, 0.865],
+        'pod_world_offset': [0.000, -0.135, -0.002],
     },
     'lower_limb': {
         'stem': 'lower_limb_v1',
-        'origin_blender': [-0.078, 0.025, 0.380],
-        'pod_world_offset': [-0.078, -0.620, -0.025],
+        'origin_blender': [0.000, 0.025, 0.380],
+        'pod_world_offset': [0.000, -0.620, -0.025],
     },
 }
 

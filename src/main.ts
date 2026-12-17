@@ -43,6 +43,7 @@ import { SCHEMA_VERSION, type ContactMetrics, type QualityTier, type SimulationF
 import { SimulationClock } from './core/simulationClock';
 import { SimulationStateStore } from './core/simulationState';
 import { probeCapabilities } from './core/capabilities';
+import { DIAGNOSTIC_VIEWS, getDiagnosticView, type DiagnosticViewSpec } from './education/diagnosticViews';
 import { RuntimeProfiler } from './core/profiler';
 import { AnatomicalRenderer } from './rendering/anatomicalRenderer';
 import { UltrasoundRenderer } from './rendering/ultrasoundRenderer';
@@ -69,6 +70,7 @@ import {
 import {
   DEFAULT_PHYSIOLOGICAL_TOGGLES,
   computePhysiologicalMotion,
+  visceralExcursionM,
   type PhysiologicalMotionToggles,
 } from './biomechanics/physiologicalMotion';
 import {
@@ -76,6 +78,7 @@ import {
   evaluatePresetSweep,
   getBrachialPlexusTrajectory,
 } from './education/guidedSweeps';
+import { WholeBodyStreamManager } from './anatomy/wholeBodyStream';
 import { planeToBeam, pxToPlaneCss } from './ultrasound/scanConversion';
 
 type ProbeKind = 'convex' | 'linear' | 'hockey';
@@ -306,6 +309,48 @@ const SHORT: Record<string, string> = {
   sup_fibular_ret: 'Sup. fibular retinac.', inf_fibular_ret: 'Inf. fibular retinac.',
   ant_im_septum_leg: 'Ant. IM septum (leg)', post_im_septum_leg: 'Post. IM septum (leg)',
   oblique_popliteal_lig: 'Oblique popliteal lig.',
+  // v5.1 Cranial, Scalp, Orbit, Thoracic, Abdominal & Pelvic Structures
+  scalp_skin: 'Scalp skin', scalp_subcutis: 'Scalp subcutis', galea_aponeurotica: 'Galea aponeurotica',
+  loose_areolar_scalp: 'Loose areolar plane', pericranium: 'Pericranium',
+  brain_cerebrum: 'Cerebrum', brain_cerebrum_r: 'R. cerebral hemisphere', brain_cerebrum_l: 'L. cerebral hemisphere',
+  brain_white_matter: 'White matter', brain_white_matter_r: 'R. white matter', brain_white_matter_l: 'L. white matter',
+  cerebellum: 'Cerebellum', cerebellum_r: 'R. cerebellum', cerebellum_l: 'L. cerebellum',
+  brainstem: 'Brainstem', corpus_callosum: 'Corpus callosum',
+  thalamus_basal: 'Thalamus / basal ganglia', thalamus_basal_r: 'R. thalamus / BG', thalamus_basal_l: 'L. thalamus / BG',
+  lateral_ventricles: 'Lateral ventricles (CSF)', third_fourth_ventricle: '3rd/4th ventricle (CSF)',
+  csf_subarachnoid: 'Subarachnoid CSF', cranial_dura: 'Cranial dura mater',
+  falx_cerebri: 'Falx cerebri', tentorium_cerebelli: 'Tentorium cerebelli',
+  eyeball: 'Globe (vitreous)', eyeball_r: 'R. globe', eyeball_l: 'L. globe',
+  optic_nerve: 'Optic n. (II)', optic_nerve_r: 'R. optic n.', optic_nerve_l: 'L. optic n.',
+  orbital_fat: 'Orbital fat', orbital_fat_r: 'R. orbital fat', orbital_fat_l: 'L. orbital fat',
+  orbital_muscles: 'Extraocular mm.', orbital_muscles_r: 'R. extraocular mm.', orbital_muscles_l: 'L. extraocular mm.',
+  lacrimal_gland: 'Lacrimal gland', lacrimal_gland_r: 'R. lacrimal gland', lacrimal_gland_l: 'L. lacrimal gland',
+  parietal_pleura_l: 'L. parietal pleura', lung_sup_l: 'L. upper lobe', lung_inf_l: 'L. lower lobe',
+  lung_l_sup: 'L. upper lobe', lung_l_inf: 'L. lower lobe',
+  myocardium: 'Myocardium', pericardium: 'Pericardium',
+  heart_ra: 'Right atrium', heart_rv: 'Right ventricle', heart_la: 'Left atrium', heart_lv: 'Left ventricle',
+  hepatic_portal_v: 'Portal vein', hepatic_veins: 'Hepatic veins', gallbladder: 'Gallbladder', bile_duct: 'Common bile duct',
+  spleen: 'Spleen', pancreas: 'Pancreas', pancreatic_duct: 'Pancreatic duct',
+  stomach: 'Stomach', duodenum: 'Duodenum', small_bowel: 'Small bowel', cecum_appendix: 'Cecum / appendix',
+  ascending_colon: 'Ascending colon', transverse_colon: 'Transverse colon', descending_colon: 'Descending colon',
+  sigmoid_colon: 'Sigmoid colon', rectum: 'Rectum',
+  kidney_r: 'Right kidney', kidney_l: 'Left kidney',
+  renal_sinus_r: 'R. renal sinus', renal_sinus_l: 'L. renal sinus',
+  renal_pelvis_r: 'R. renal pelvis', renal_pelvis_l: 'L. renal pelvis',
+  perirenal_fascia_r: 'R. Gerota fascia', perirenal_fascia_l: 'L. Gerota fascia',
+  adrenal_r: 'R. adrenal gland', adrenal_l: 'L. adrenal gland',
+  urinary_bladder: 'Urinary bladder', prostate: 'Prostate',
+  seminal_vesicle_r: 'R. seminal vesicle', seminal_vesicle_l: 'L. seminal vesicle',
+  urethra: 'Urethra', ureter_r: 'R. ureter', ureter_l: 'L. ureter',
+  endopelvic_fascia: 'Endopelvic fascia', peritoneum_pelvic: 'Pelvic peritoneum',
+  external_anal_sphincter: 'Ext. anal sphincter',
+  abd_aorta: 'Abdominal aorta', ivc: 'IVC', ivc_thoracic: 'Thoracic IVC',
+  thoracic_aorta: 'Thoracic aorta', ascending_aorta: 'Asc. aorta', aortic_arch: 'Aortic arch',
+  pulmonary_trunk: 'Pulmonary trunk', pulmonary_a: 'Pulmonary a.', pulmonary_v: 'Pulmonary v.',
+  splenic_a: 'Splenic a.', splenic_v: 'Splenic v.', celiac_trunk: 'Celiac trunk', sma: 'SMA', smv: 'SMV',
+  thymus: 'Thymus', sup_sagittal_sinus: 'Sup. sagittal sinus', inf_sagittal_sinus: 'Inf. sagittal sinus',
+  straight_sinus: 'Straight sinus', transverse_sigmoid_sinus: 'Transverse sinus',
+  intracranial_arteries: 'Intracranial aa. (CoW)', optic_chiasm: 'Optic chiasm',
 };
 
 async function decodeGzB64(b64: string): Promise<ArrayBuffer> {
@@ -559,6 +604,9 @@ let lastOfflineStatus: { verified: boolean; missing: string[]; version: string }
 let classifiedStructures: ClassifiedSliceStructure[] = [];
 let lastAppliedDeformRev = -1;
 const bpTraj = getBrachialPlexusTrajectory();
+const wholeBodyStream = new WholeBodyStreamManager<LoadedPod>({ initialRegion: 'neck_bp' });
+let diagnosticOverrideActive = false;
+let activeDiagnosticView: DiagnosticViewSpec | null = null;
 function rebuildStructIdxMap() {
   structIdxMap = new Map(structs.map((s, i) => [s.id, i + 1]));
 }
@@ -567,16 +615,17 @@ let labels: Lab[] = [];
 const prevLabelState = new Map<string, { ax: number; ay: number; dirIdx: number; dist: number }>();
 
 const RANK: Record<string, number> = {
-  skin: -1, muscle: 1, lung: 2, node: 2, bursa: 3, cartilage: 4,
-  capsule: 4, ligament: 4, labrum: 5, fascia: 5, gland: 5, articular_nerve: 6, pleura: 6, nerve: 6,
-  airway: 7, vein: 7, artery: 7, bone: 8,
+  skin: -1, fat: 0, muscle: 1, lung: 2, node: 2, bursa: 3, cartilage: 4,
+  capsule: 4, ligament: 4, labrum: 5, fascia: 5, gland: 5, viscus: 5, bowel: 5, brain: 5,
+  articular_nerve: 6, pleura: 6, nerve: 6, heart: 6, eye: 6, meninges: 6, fluid_viscus: 6,
+  airway: 7, blood: 7, vein: 7, artery: 7, bone: 8,
 };
 
 function labelEntriesForPod(pod: LoadedPod) {
   return pod.structures.map((s) => ({
     mesh: s.mesh,
     index: s.index,
-    rank: s.meta.id === 'psoas_tendon' ? 5 : (RANK[s.meta.category] ?? 1),
+    rank: s.meta.id === 'psoas_tendon' || s.meta.id === 'psoas_tendon_l' ? 5 : (RANK[s.meta.category] ?? 1),
   }));
 }
 
@@ -584,6 +633,13 @@ function boneEntriesForPod(pod: LoadedPod) {
   return pod.structures.filter((s) => s.meta.category === 'bone').map((s) => ({ mesh: s.mesh, index: s.index }));
 }
 
+/** Pure pod-local -> Three.js world anatomical placement (NO X mirroring across midline). */
+function anatomyLocalToWorld(v: THREE.Vector3, region: BodyRegionId = activeRegion): THREE.Vector3 {
+  const [ox, oy, oz] = REGION_DEFS[region].podWorldOffset;
+  return new THREE.Vector3(v.x + ox, v.y + oy, v.z + oz);
+}
+
+/** Canonical Right-side local pose / right-canonical landmark -> active side probe world coords (reflects probe only). */
 function podLocalToWorld(v: THREE.Vector3, region: BodyRegionId = activeRegion, side: BodyLaterality = activeSide): THREE.Vector3 {
   const [ox, oy, oz] = REGION_DEFS[region].podWorldOffset;
   const s = side === 'left' ? -1 : 1;
@@ -594,14 +650,12 @@ function podVecToWorld(v: THREE.Vector3, side: BodyLaterality = activeSide): THR
   return new THREE.Vector3(side === 'left' ? -v.x : v.x, v.y, v.z);
 }
 
-function syncPodLaterality(pod: LoadedPod, side: BodyLaterality) {
-  const wantMirror = side === 'left';
-  pod.mirroredX = wantMirror;
+function syncPodLaterality(pod: LoadedPod, _side: BodyLaterality) {
+  // v5.1: All pods are native bilateral midline asymmetric meshes (X=0); NEVER scale X by -1.
+  pod.mirroredX = false;
   const [ox, oy, oz] = REGION_DEFS[pod.region].podWorldOffset;
-  // Three.js WebGLRenderer automatically sets gl.frontFace(gl.CW) when matrixWorld.determinantAffine() < 0,
-  // preserving gl_FrontFacing in both 3D rendering and LabelMap containment without mutating geometry indices.
-  pod.root.scale.set(wantMirror ? -1 : 1, 1, 1);
-  pod.root.position.set((wantMirror ? -1 : 1) * ox, oy, oz);
+  pod.root.scale.set(1, 1, 1);
+  pod.root.position.set(ox, oy, oz);
   pod.root.updateMatrixWorld(true);
 }
 
@@ -659,11 +713,10 @@ function updateShellAppearance() {
 
 function featuresForWorldSide(
   pod: LoadedPod,
-  side: BodyLaterality,
+  _side: BodyLaterality,
 ): { rigidBones: RigidBoneCollider[]; vessels: CompliantVesselFeature[] } {
-  const s = side === 'left' ? -1 : 1;
   const toW = (c: readonly [number, number, number]): [number, number, number] => {
-    const v = podLocalToWorld(new THREE.Vector3(c[0], c[1], c[2]), pod.region, side);
+    const v = anatomyLocalToWorld(new THREE.Vector3(c[0], c[1], c[2]), pod.region);
     return [v.x, v.y, v.z];
   };
   const rigidBones: RigidBoneCollider[] = pod.rigidBones.map((b) => ({
@@ -673,7 +726,7 @@ function featuresForWorldSide(
   const vessels: CompliantVesselFeature[] = pod.vessels.map((v) => ({
     ...v,
     centerM: toW(v.centerM),
-    axisDir: v.axisDir ? [s * v.axisDir[0], v.axisDir[1], v.axisDir[2]] : undefined,
+    axisDir: v.axisDir ? [v.axisDir[0], v.axisDir[1], v.axisDir[2]] : undefined,
   }));
   return { rigidBones, vessels };
 }
@@ -729,6 +782,7 @@ async function ensurePodLoaded(regionId: BodyRegionId): Promise<LoadedPod> {
       vessels,
     };
     pods.set(regionId, pod);
+    wholeBodyStream.markPodLoaded(regionId, pod);
     podPromises.delete(regionId);
     return pod;
   })();
@@ -774,7 +828,7 @@ async function boot() {
   skin = pod.skin;
   syncSkinSamplerFromActiveSkin();
   const [ox, oy, oz] = REGION_DEFS[activeRegion].podWorldOffset;
-  pose.setPodCenter(new THREE.Vector3((activeSide === 'left' ? -1 : 1) * ox, oy, oz));
+  pose.setPodCenter(new THREE.Vector3(ox, oy, oz));
   pose.setSideSign(activeSide);
 
   LAYERS = REGION_DEFS[activeRegion].layerDefs.map((d) => ({ ...d }));
@@ -786,7 +840,7 @@ async function boot() {
 
   loadMsg('Building ultrasound simulator…');
   label = new LabelMap(labelEntriesForPod(pod), 512, false);
-  label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.category !== 'pleura');
+  label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.sid !== 'bp_roots_l' && m.userData.category !== 'pleura');
   label.syncTransforms();
   boneLabel = new LabelMap(boneEntriesForPod(pod), 512, true);
   boneLabel.syncTransforms();
@@ -1076,6 +1130,74 @@ async function boot() {
         sim.probe.freq,
         { side: activeSide, frameInPodLocal: false },
       );
+    },
+    setExcludedSids: (sids: string[]) => {
+      sim.setExcludedSids(sids);
+      dirtySim = true;
+      dirtyUS = true;
+    },
+    getPodTransform: () => {
+      const pod = pods.get(activeRegion);
+      return {
+        scaleX: pod?.root.scale.x ?? 1,
+        mirroredX: pod?.mirroredX ?? false,
+        position: pod?.root.position.toArray() ?? [0, 0, 0],
+      };
+    },
+    getStreamState: () => ({
+      activeRegion: wholeBodyStream.getActiveRegion(),
+      loadedRegions: wholeBodyStream.getLoadedRegions(),
+      lastProbeWorld: wholeBodyStream.getLastProbeWorld(),
+    }),
+    diagnosticViews: DIAGNOSTIC_VIEWS,
+    setDiagnosticView: async (id: string) => {
+      const v = getDiagnosticView(id);
+      if (!v) throw new Error(`Unknown diagnostic view: ${id}`);
+      if (v.region !== activeRegion || wholeBodyOverview) {
+        await activateRegion(v.region);
+      }
+      diagnosticOverrideActive = true;
+      activeDiagnosticView = v;
+      sim?.setExcludedSids([]);
+      userMovedProbe = false;
+      extraIndentMm = 0;
+      bpContinuousSweep = false;
+      contactSolver.reset();
+      prevLabelState.clear();
+      sweepPlaying = false;
+      sweepT = 1;
+      updateSweepBtn();
+      ui.kind = v.probe;
+      ui.depthCm = v.depthM * 100;
+      ui.gain = v.gainDb;
+      ui.focusCm = Number((v.focusM * 100).toFixed(1));
+      const fEl = document.getElementById('focusCm') as HTMLInputElement | null;
+      const fOut = document.getElementById('focusCmOut');
+      if (fEl) fEl.value = String(ui.focusCm);
+      if (fOut) fOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
+      display.gain = v.gainDb;
+      seg($('probeKind'), [['convex', 'Curvilinear 2–5'], ['linear', 'Linear 6–13'], ['hockey', 'Hockey 13 MHz']], ui.kind, (val) => {
+        ui.kind = val as ProbeKind;
+        ui.depthCm = ui.kind === 'hockey' ? 3.2 : ui.kind === 'linear' ? 4.5 : 6.5;
+        ui.focusCm = Number((Math.min((ui.depthCm / 100) * 0.68, PROBES[ui.kind].focus * 1.4) * 100).toFixed(1));
+        if (fEl) fEl.value = String(ui.focusCm);
+        if (fOut) fOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
+        syncSliders();
+        setProbe();
+      });
+      syncSliders();
+      setProbe();
+      const aW = anatomyLocalToWorld(new THREE.Vector3(...v.anchorLocalM), v.region);
+      pose.setExplicitWorldFrame(aW, new THREE.Vector3(...v.lat), new THREE.Vector3(...v.beam), v.pressMm, skin);
+      wholeBodyStream.updateProbePosition(aW.x, aW.y, aW.z);
+      $('capTitle').textContent = v.title;
+      $('caption').textContent = v.description;
+      camAuto = true;
+      dirtySim = true;
+      dirty3D = true;
+      dirtyUS = true;
+      runSim(true);
+      return { id: v.id, region: v.region };
     },
   };
   updateViewportRects();
@@ -1387,6 +1509,12 @@ function publishSimulationSnapshot(): SimulationFrame | null {
     randomSeed,
   });
 
+  const activePodForState = pods.get(activeRegion);
+  const activeSet = new Set<string>();
+  for (const c of classifiedStructures) activeSet.add(c.id);
+  for (const l of labels) {
+    if (l.text && structIdxMap.has(l.text)) activeSet.add(l.text);
+  }
   window.__SP_STATE = {
     schemaVersion: SCHEMA_VERSION,
     frameId: snap.frameId,
@@ -1399,6 +1527,8 @@ function publishSimulationSnapshot(): SimulationFrame | null {
     side: activeSide,
     wholeBody: wholeBodyOverview,
     presetId: preset.id,
+    podScaleX: activePodForState?.root.scale.x ?? 1,
+    mirroredX: activePodForState?.mirroredX ?? false,
     qualityTier,
     visualStyle,
     randomSeed,
@@ -1407,6 +1537,7 @@ function publishSimulationSnapshot(): SimulationFrame | null {
     frame: { o: frame.origin.toArray(), l: frame.lat.toArray(), d: frame.depth.toArray(), e: frame.elev.toArray() },
     labels,
     classifiedStructures,
+    activeStructuresInSlice: Array.from(activeSet).sort(),
     profilerSummary: profiler.snapshot(),
     offlineStatus: lastOfflineStatus,
   };
@@ -1435,8 +1566,16 @@ function applyLayers() {
   for (const l of LAYERS) { for (const c of l.cats) vis.set(c, l.on); for (const i of l.ids ?? []) visId.set(i, l.on); }
   const hide = new Set(DISSECT_HIDE[dissect] ?? []);
   for (const s of anatomy.structures) {
-    let v = visId.get(s.meta.id) ?? vis.get(s.meta.category) ?? true;
-    if (s.meta.id === 'bp_roots' || hide.has(s.meta.id) || (dissect >= 2 && DEEP_HIDE_CATS.includes(s.meta.category))) v = false;
+    const sid = s.meta.id;
+    const baseId = sid.replace(/_(r|l)$/, '');
+    let v = visId.get(sid) ?? visId.get(baseId) ?? vis.get(s.meta.category) ?? true;
+    if (
+      sid === 'bp_roots' ||
+      sid === 'bp_roots_l' ||
+      hide.has(sid) ||
+      hide.has(baseId) ||
+      (dissect >= 2 && DEEP_HIDE_CATS.includes(s.meta.category))
+    ) v = false;
     s.mesh.visible = v;
   }
   applySkinDisplay();
@@ -1696,8 +1835,9 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
     skin = pod.skin;
     syncSkinSamplerFromActiveSkin();
     const [ox, oy, oz] = REGION_DEFS[regionId].podWorldOffset;
-    pose.setPodCenter(new THREE.Vector3((activeSide === 'left' ? -1 : 1) * ox, oy, oz));
+    pose.setPodCenter(new THREE.Vector3(ox, oy, oz));
     pose.setSideSign(activeSide);
+    wholeBodyStream.setActiveRegion(regionId);
 
     dissect = 0;
     LAYERS = REGION_DEFS[regionId].layerDefs.map((d) => ({ ...d }));
@@ -1710,7 +1850,7 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
 
     // Acoustic LabelMap visibility stays strictly independent of 3D anatomical layer toggles
     label.setEntries(labelEntriesForPod(pod));
-    label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.category !== 'pleura');
+    label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.sid !== 'bp_roots_l' && m.userData.category !== 'pleura');
     label.syncTransforms();
     boneLabel.setEntries(boneEntriesForPod(pod));
     boneLabel.syncTransforms();
@@ -1759,7 +1899,7 @@ async function setLaterality(side: BodyLaterality): Promise<void> {
   updateSideBtnUI();
   for (const p of pods.values()) syncPodLaterality(p, side);
   const [ox, oy, oz] = REGION_DEFS[activeRegion].podWorldOffset;
-  pose.setPodCenter(new THREE.Vector3((side === 'left' ? -1 : 1) * ox, oy, oz));
+  pose.setPodCenter(new THREE.Vector3(ox, oy, oz));
   pose.setSideSign(side);
   syncSkinSamplerFromActiveSkin();
   label.syncTransforms();
@@ -2177,10 +2317,12 @@ function updateSweepBtn() {
 function applySweep(t: number) {
   if (bpContinuousSweep && activeRegion === 'neck_bp') {
     const sample = evaluateMultiPresetTrajectory(bpTraj, t, activeSide);
-    const aW = podLocalToWorld(new THREE.Vector3(...sample.anchorLocalM), 'neck_bp', activeSide);
-    const lW = podVecToWorld(new THREE.Vector3(...sample.lat), activeSide);
-    const bW = podVecToWorld(new THREE.Vector3(...sample.beam), activeSide);
+    const aW = anatomyLocalToWorld(new THREE.Vector3(...sample.anchorLocalM), 'neck_bp');
+    const lW = new THREE.Vector3(...sample.lat);
+    const bW = new THREE.Vector3(...sample.beam);
     pose.setExplicitWorldFrame(aW, lW, bW, sample.pressMm, skin);
+    const stUpd = wholeBodyStream.updateProbePosition(aW.x, aW.y, aW.z);
+    for (const qReg of stUpd.prefetchQueue.slice(0, 1)) void ensurePodLoaded(qReg);
     const nextDepthCm = Number((sample.depthM * 100).toFixed(2));
     if (Math.abs(ui.depthCm - nextDepthCm) > 0.05) {
       ui.depthCm = nextDepthCm;
@@ -2506,6 +2648,9 @@ async function applyPreset(p: Preset): Promise<void> {
     return;
   }
   preset = p;
+  diagnosticOverrideActive = false;
+  activeDiagnosticView = null;
+  sim?.setExcludedSids([]);
   userMovedProbe = false;
   extraIndentMm = 0;
   bpContinuousSweep = false;
@@ -2728,14 +2873,26 @@ function runSim(sliceChanged = true) {
       was3DDeformed = wantDeform;
     }
   }
+  const visc = physToggles.respirationEnabled
+    ? visceralExcursionM(phys.respirationCycle, activeRegion)
+    : { dyM: 0, dzM: 0 };
   sim.setPhysiologicalPhase({
     respirationCycle: phys.respirationCycle,
     cardiacCycle: phys.cardiacCycle,
     veinCompress: phys.venousCollapse01,
     arteryPulse: phys.arterialPulse01,
+    respExcursionM: visc.dyM,
   });
+  if (frame && sliceChanged && !wholeBodyOverview) {
+    const stUpd = wholeBodyStream.updateProbePosition(frame.origin.x, frame.origin.y, frame.origin.z);
+    for (const qReg of stUpd.prefetchQueue.slice(0, 1)) {
+      if ((userMovedProbe || bpContinuousSweep) && (stUpd.prefetchHints[0]?.urgency ?? 0) >= 0.45) {
+        void ensurePodLoaded(qReg);
+      }
+    }
+  }
 
-  const loseCoupling = isAirGap || lastContactMetrics.state === 'LIFT_OFF' || lastContactMetrics.state === 'FREE_SPACE';
+  const loseCoupling = isAirGap || (!diagnosticOverrideActive && (lastContactMetrics.state === 'LIFT_OFF' || lastContactMetrics.state === 'FREE_SPACE'));
   if (loseCoupling) {
     sim.setCoupling(
       isAirGap ? 0.0 : lastContactMetrics.leftContactFrac,
@@ -2828,9 +2985,23 @@ function computeLabels(readGpu = true) {
   }
   const p = sim.probe;
   const idx = structIdxMap;
-  const wantSet = new Set(preset.labels);
-  const psoasK = idx.get('psoas') ?? -9, boneK = idx.get('hip_bone') ?? -9, femurK = idx.get('femur') ?? -9;
+  const activeLabelList = diagnosticOverrideActive && activeDiagnosticView ? activeDiagnosticView.labels : preset.labels;
+  const wantSet = new Set(activeLabelList);
+  if (activeSide === 'left') {
+    for (const lid of activeLabelList) {
+      if (idx.has(`${lid}_l`)) wantSet.add(`${lid}_l`);
+      if (lid.endsWith('_r')) {
+        const lCounter = `${lid.slice(0, -2)}_l`;
+        if (idx.has(lCounter)) wantSet.add(lCounter);
+      }
+    }
+  }
+  const psoasK = idx.get('psoas') ?? -9, psoasLK = idx.get('psoas_l') ?? -9;
+  const boneK = idx.get('hip_bone') ?? -9, boneLK = idx.get('hip_bone_l') ?? -9;
+  const femurK = idx.get('femur') ?? -9, femurLK = idx.get('femur_l') ?? -9;
   const pleuraK = idx.get('parietal_pleura') ?? -9;
+  const pleuraLK = idx.get('parietal_pleura_l') ?? idx.get('pleura_l') ?? -9;
+  const pleuraLId = idx.has('parietal_pleura_l') ? 'parietal_pleura_l' : (idx.has('pleura_l') ? 'pleura_l' : 'parietal_pleura');
   type Acc = { su: number; sv: number; n: number; pts: number[] };
   const acc = new Map<string, Acc>();
   const bonePts: number[] = [];
@@ -2853,13 +3024,20 @@ function computeLabels(readGpu = true) {
       if (!s || s.category === 'skin') continue;
       const [u, v] = planeFromBeam(p, (i + 0.5) / LABEL_W, r);
       if (s.category === 'bone') seenBoneCol[i] = 1;
-      if (s.category === 'lung' && pleuraK > 0 && !seenBoneCol[i] && !seenLung[i]) {
-        seenLung[i] = 1;
-        add('parietal_pleura', u, v);
+      if (s.category === 'lung' && !seenBoneCol[i] && !seenLung[i]) {
+        const isLeftLung = s.id.endsWith('_l') || s.id.includes('_l_');
+        const plK = isLeftLung && pleuraLK > 0 ? pleuraLK : pleuraK;
+        const plId = isLeftLung && pleuraLK > 0 ? pleuraLId : 'parietal_pleura';
+        if (plK > 0) {
+          seenLung[i] = 1;
+          add(plId, u, v);
+        }
       }
-      if ((id === boneK || id === femurK) && !seenBone[i]) { bonePts.push(u, v); seenBone[i] = 1; }
-      if (id === psoasK && infoBuf[o + 2] > 140 && (preset.labels.includes('psoas_tendon') || userMovedProbe)) {
-        add('psoas_tendon', u, v);
+      if ((id === boneK || id === boneLK || id === femurK || id === femurLK) && !seenBone[i]) {
+        bonePts.push(u, v); seenBone[i] = 1;
+      }
+      if ((id === psoasK || id === psoasLK) && infoBuf[o + 2] > 140 && (activeLabelList.includes('psoas_tendon') || userMovedProbe)) {
+        add(id === psoasLK && idx.has('psoas_tendon_l') ? 'psoas_tendon_l' : 'psoas_tendon', u, v);
       }
       add(s.id, u, v);
     }
@@ -2896,10 +3074,12 @@ function computeLabels(readGpu = true) {
     muscle: '#ffb1a1', fascia: '#bfe7ff', bone: '#fff2d6', ligament: '#f1e6cc',
     capsule: '#f1e6cc', labrum: '#d3eef7', pleura: '#7ee8ff', lung: '#5bc8f5',
     airway: '#b8e2f2', gland: '#ffa89e', cartilage: '#d9eef7', bursa: '#9fd7ee',
+    viscus: '#e59a8e', bowel: '#dfaa94', heart: '#ef767a', blood: '#d94854', brain: '#ebc1ba',
+    eye: '#9de0fa', meninges: '#d8edf9', fluid_viscus: '#7fd4f7', fat: '#f2dfa6',
   };
   const soft: Lab[] = [];
   for (const [key, a] of acc) {
-    if (key === 'hip_bone' || key === 'femur') continue;
+    if (key === 'hip_bone' || key === 'hip_bone_l' || key === 'femur' || key === 'femur_l') continue;
     const meta = structs[(idx.get(key) ?? 1) - 1];
     if (!meta) continue;
     if (meta.category === 'articular_nerve' && display.mode === MODES.SONO) continue;
@@ -2908,21 +3088,22 @@ function computeLabels(readGpu = true) {
     if (a.n < minN) continue;
     const q = nearest(a.pts, a.su / a.n, a.sv / a.n)!;
     const t = tissueFor(meta);
-    const basePri = key === 'psoas_tendon' ? 9.5 : (t.priority ?? 1);
-    const labelIdx = preset.labels.indexOf(key);
+    const basePri = key === 'psoas_tendon' || key === 'psoas_tendon_l' ? 9.5 : (t.priority ?? 1);
+    const labelIdx = activeLabelList.indexOf(key);
     const orderBoost = labelIdx >= 0 && !userMovedProbe ? Math.max(0, 1.8 - labelIdx * 0.14) : 0;
     const pri = basePri + (inPreset && !userMovedProbe ? 3.0 : (inPreset ? 1.0 : 0)) + orderBoost + Math.min(1.5, a.n / 120);
+    const baseKey = key.replace(/_(r|l)$/, '');
     soft.push({
-      text: SHORT[key] ?? meta.name,
+      text: SHORT[key] ?? SHORT[baseKey] ?? meta.name,
       ax: q[0], ay: q[1],
-      color: key === 'psoas_tendon' ? '#f6f0e0' : (catColor[meta.category] ?? '#ffffff'),
+      color: key === 'psoas_tendon' || key === 'psoas_tendon_l' ? '#f6f0e0' : (catColor[meta.category] ?? '#ffffff'),
       pri,
       visibilityClass: classById.get(key) ?? 'central_plane_visible',
     });
   }
   const out = soft.sort((a, b) => b.pri - a.pri).slice(0, 11);
 
-  // cortical bony landmarks for hip pod transformed into active world/laterality coordinates
+  // cortical bony landmarks for hip pod transformed into active side probe coordinates over shared bilateral pelvis
   const wideScan = userMovedProbe || sweepPlaying || sweepT < 0.98 || Math.hypot(pose.slide, pose.shift) > 20;
   if (activeRegion === 'hip' && frame && bonePts.length && (preset.boneLabels.length || wideScan)) {
     const aiisTrue = landmarks['Anterior inferior iliac spine']?.clone().add(new THREE.Vector3(0.0073, 0.0084, 0.0053));
@@ -2930,14 +3111,14 @@ function computeLabels(readGpu = true) {
       ['AIIS', aiisTrue],
       ['IPE', landmarks['Iliopubic eminence']],
       ['ASIS', landmarks['Anterior superior iliac spine']],
-      ['Greater troch.', new THREE.Vector3(-0.048, -0.012, -0.025)],
-      ['Greater troch.', new THREE.Vector3(-0.035, -0.042, -0.037)],
-      ['Ischial tub.', new THREE.Vector3(0.028, -0.045, -0.054)],
-      ['Post. ilium', new THREE.Vector3(-0.014, 0.050, -0.036)],
-      ['Post. acetabulum', new THREE.Vector3(-0.008, 0.006, -0.022)],
-      ['Inf.-med. acetabulum', new THREE.Vector3(0.025, -0.018, 0.010)],
-      ['Femoral head', new THREE.Vector3(0.007, 0.012, 0.020)],
-      ['Femoral neck', new THREE.Vector3(-0.012, -0.024, 0.012)],
+      ['Greater troch.', new THREE.Vector3(-0.130, -0.012, -0.025)],
+      ['Greater troch.', new THREE.Vector3(-0.117, -0.042, -0.037)],
+      ['Ischial tub.', new THREE.Vector3(-0.054, -0.045, -0.054)],
+      ['Post. ilium', new THREE.Vector3(-0.096, 0.050, -0.036)],
+      ['Post. acetabulum', new THREE.Vector3(-0.090, 0.006, -0.022)],
+      ['Inf.-med. acetabulum', new THREE.Vector3(-0.057, -0.018, 0.010)],
+      ['Femoral head', new THREE.Vector3(-0.075, 0.012, 0.020)],
+      ['Femoral neck', new THREE.Vector3(-0.094, -0.024, 0.012)],
     ];
     const seenLm = new Set<string>();
     for (const [short, Ploc] of LMS) {

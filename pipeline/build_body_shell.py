@@ -7,30 +7,26 @@ Usage:
 """
 import json
 import os
-import struct
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import BLEND_PATH, CACHE_DIR, MODELS_DIR  # noqa: E402
+from config import BLEND_PATH, CACHE_DIR, MODELS_DIR, POD_SPECS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = str(CACHE_DIR)
 OUT_DIR = str(MODELS_DIR)
 BODY_ORIGIN = [0.0, 0.0, 1.000]  # Three.js world = (bx, bz - 1.0, -by)
 
-EXTERIOR_FOSSAE = {
-    'Carotid triangle.r', 'Carotid triangle.l',
-    'Muscular triangle.r', 'Muscular triangle.l',
-    'Submandibular triangle.r', 'Submandibular triangle.l',
-    'Submental triangle.r', 'Submental triangle.l',
-    'Deltopectoral triangle.r', 'Deltopectoral triangle.l',
-    'Greater supraclavicular fossa.r', 'Greater supraclavicular fossa.l',
-    'Lesser supraclavicular fossa.r', 'Lesser supraclavicular fossa.l',
-    'Infraclavicular fossa.r', 'Infraclavicular fossa.l',
-    'Cubital fossa.r', 'Cubital fossa.l',
-    'Femoral triangle.r', 'Femoral triangle.l',
-    'Popliteal fossa.r', 'Popliteal fossa.l',
-}
+# Mandatory strict license block: NEVER extract CC BY-NC / NC-SA objects from Z-Anatomy
+_NC_BLOCKED_RE = re.compile(
+    r'kidney|renal\s+pelvis|cochlea|vestibul|semicircular|malleus|incus|stapes|tympanic',
+    re.IGNORECASE,
+)
+_SKIN_EXCLUDE_RE = re.compile(
+    r'^(Hairs\b|Pubic hairs|Eyebrow\.|Eyelashes\.|Nail plate|Perionyx)',
+    re.IGNORECASE,
+)
 
 SKELETON_OBJS = [
     'Frontal bone', 'Occipital bone', 'Mandible', 'Hyoid bone',
@@ -61,10 +57,26 @@ LUNG_OBJS = [
     'Superior lobe of right lung', 'Middle lobe of right lung', 'Inferior lobe of right lung',
     'Superior lobe of left lung', 'Inferior lobe of left lung',
 ]
+TRACHEA_OBJS = ['Trachea']
+HEART_OBJS = ['Right atrium', 'Left atrium', 'Right ventricle', 'Left ventricle']
+LIVER_OBJS = ['Liver']
+SPLEEN_OBJS = ['Spleen']
+STOMACH_OBJS = ['Stomach']
+BLADDER_OBJS = ['Urinary bladder']
+
+ORGAN_GROUPS = {
+    'lung': LUNG_OBJS,
+    'trachea': TRACHEA_OBJS,
+    'heart': HEART_OBJS,
+    'liver': LIVER_OBJS,
+    'spleen': SPLEEN_OBJS,
+    'stomach': STOMACH_OBJS,
+    'bladder': BLADDER_OBJS,
+}
 
 LANDMARK_OBJS = [
     'Manubrium of sternum', 'Cricoid cartilage', 'Thyroid cartilage',
-    'Xiphoid process', 'Umbilicus', 'Interpubic disc',
+    'Xiphoid process', 'Umbilicus.r', 'Interpubic disc',
     'Acromion.i', 'Coracoid process.i',
     'Anterior superior iliac spine.i', 'Head of femur.i',
     'Patella.r', 'Patella.l',
@@ -72,35 +84,71 @@ LANDMARK_OBJS = [
 ]
 
 
+def _assert_no_nc_objects(names, context=''):
+    blocked = [n for n in names if _NC_BLOCKED_RE.search(n)]
+    if blocked:
+        raise RuntimeError(f'LICENSE VIOLATION: NC-blocked object(s) in {context}: {blocked}')
+
+
 def run_extract():
     import bpy
     import bmesh
     import numpy as np
 
+    all_static = list(SKELETON_OBJS) + list(LANDMARK_OBJS)
+    for grp in ORGAN_GROUPS.values():
+        all_static.extend(grp)
+    _assert_no_nc_objects(all_static, 'body_shell static lists')
+
     os.makedirs(CACHE, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     with bpy.data.libraries.load(BLEND_PATH, link=False) as (df, dt):
         avail = set(df.objects)
-        skin_names = [
-            n for n in avail
-            if ((n.endswith('region.r') or n.endswith('region.l') or n in EXTERIOR_FOSSAE)
-                and not any(n.endswith(s) for s in ('.g', '.j', '.t', '.s', '.i')))
-        ]
-        want = set(SKELETON_OBJS) | set(LUNG_OBJS) | set(skin_names) | set(LANDMARK_OBJS)
+        want = set(all_static)
+        missing_static = sorted(want - avail)
         dt.objects = sorted(want & avail)
+        if '9: Regions of human body' in df.collections:
+            dt.collections = ['9: Regions of human body']
+        else:
+            missing_static.append('COL:9: Regions of human body')
 
     objs = {}
     for o in dt.objects:
         if o is None:
             continue
-        bpy.context.collection.objects.link(o)
+        _assert_no_nc_objects([o.name], 'dt.objects')
+        if o.name not in bpy.context.collection.objects:
+            bpy.context.collection.objects.link(o)
         objs[o.name] = o
+
+    skin_names = []
+    skin_col = bpy.data.collections.get('9: Regions of human body')
+    if skin_col is not None:
+        seen_skin = set()
+        for o in skin_col.all_objects:
+            if o is None or o.name in seen_skin:
+                continue
+            seen_skin.add(o.name)
+            if o.type != 'MESH':
+                continue
+            if any(o.name.endswith(s) for s in ('.g', '.j', '.t', '.s', '.i')):
+                continue
+            if _SKIN_EXCLUDE_RE.search(o.name):
+                continue
+            if _NC_BLOCKED_RE.search(o.name):
+                continue
+            skin_names.append(o.name)
+            if o.name not in bpy.context.collection.objects:
+                bpy.context.collection.objects.link(o)
+            objs[o.name] = o
+    skin_names = sorted(skin_names)
+    _assert_no_nc_objects(skin_names, 'skin_names')
 
     dg = bpy.context.evaluated_depsgraph_get()
 
-    def collect_group(names):
-        vs, fs = [], []
-        off = 0
+    def collect_group(names, weld_dist=0.0):
+        bm_all = bmesh.new()
+        n_used = 0
         for name in names:
             o = objs.get(name)
             if o is None or o.type != 'MESH':
@@ -108,27 +156,35 @@ def run_extract():
             eo = o.evaluated_get(dg)
             me = bpy.data.meshes.new_from_object(eo)
             me.transform(o.matrix_world)
-            bm = bmesh.new()
-            bm.from_mesh(me)
-            bmesh.ops.triangulate(bm, faces=bm.faces[:])
-            bm.verts.ensure_lookup_table()
-            if not len(bm.verts) or not len(bm.faces):
-                bm.free()
-                continue
-            v = np.array([vt.co[:] for vt in bm.verts], dtype=np.float32)
-            f = np.array([[vt.index for vt in fc.verts] for fc in bm.faces], dtype=np.int32) + off
-            vs.append(v)
-            fs.append(f)
-            off += len(v)
-            bm.free()
+            if len(me.polygons):
+                bm_all.from_mesh(me)
+                n_used += 1
             bpy.data.meshes.remove(me)
-        if not vs:
-            return np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32)
-        return np.vstack(vs), np.vstack(fs)
+        if not len(bm_all.verts) or not len(bm_all.faces):
+            bm_all.free()
+            return np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int32), n_used
+        bmesh.ops.triangulate(bm_all, faces=bm_all.faces[:])
+        if weld_dist > 0.0:
+            bmesh.ops.remove_doubles(bm_all, verts=bm_all.verts[:], dist=weld_dist)
+        bm_all.verts.ensure_lookup_table()
+        bm_all.faces.ensure_lookup_table()
+        v = np.array([vt.co[:] for vt in bm_all.verts], dtype=np.float32)
+        f = np.array([[vt.index for vt in fc.verts] for fc in bm_all.faces if len(fc.verts) == 3], dtype=np.int32)
+        bm_all.free()
+        return v, f, n_used
 
-    skel_v, skel_f = collect_group(SKELETON_OBJS)
-    lung_v, lung_f = collect_group(LUNG_OBJS)
-    skin_v, skin_f = collect_group(sorted(skin_names))
+    skel_v, skel_f, skel_n = collect_group(SKELETON_OBJS)
+    skin_v, skin_f, skin_n = collect_group(skin_names, weld_dist=0.0008)
+    npz_payload = {
+        'skel_v': skel_v, 'skel_f': skel_f,
+        'skin_v': skin_v, 'skin_f': skin_f,
+    }
+    grp_counts = {'skeleton': {'objs': skel_n, 'tris': int(len(skel_f))}, 'skin': {'objs': skin_n, 'tris': int(len(skin_f))}}
+    for key, obj_list in ORGAN_GROUPS.items():
+        gv, gf, gn = collect_group(obj_list)
+        npz_payload[f'{key}_v'] = gv
+        npz_payload[f'{key}_f'] = gf
+        grp_counts[key] = {'objs': gn, 'tris': int(len(gf))}
 
     pins = {}
     for pname in LANDMARK_OBJS:
@@ -149,15 +205,25 @@ def run_extract():
         else:
             pins[pname] = {'mean': list(o.matrix_world.translation[:]), 'max_z': list(o.matrix_world.translation[:])}
 
-    np.savez(
-        os.path.join(CACHE, 'shell_raw.npz'),
-        skel_v=skel_v, skel_f=skel_f,
-        lung_v=lung_v, lung_f=lung_f,
-        skin_v=skin_v, skin_f=skin_f,
-    )
+    np.savez(os.path.join(CACHE, 'shell_raw.npz'), **npz_payload)
     with open(os.path.join(CACHE, 'shell_pins.json'), 'w') as fp:
         json.dump(pins, fp, indent=1)
-    print(f'SHELL EXTRACT DONE: skel={len(skel_f)} tris, skin={len(skin_f)} tris, lung={len(lung_f)} tris, skin_objs={len(skin_names)}')
+    audit = {
+        'nc_blocked': 0,
+        'missing_static': missing_static,
+        'skin_objs_selected': len(skin_names),
+        'skin_has_scalp_vertex': any('Frontal region' in n or 'Parietal region' in n or 'Occipital region' in n for n in skin_names),
+        'groups': grp_counts,
+        'pins_extracted': len(pins),
+    }
+    with open(os.path.join(CACHE, 'shell_extract_audit.json'), 'w') as fp:
+        json.dump(audit, fp, indent=1)
+    print(
+        f'SHELL EXTRACT DONE: skel={len(skel_f)} tris ({skel_n} objs), '
+        f'skin={len(skin_f)} tris ({skin_n} objs), '
+        + ', '.join(f'{k}={grp_counts[k]["tris"]}' for k in ORGAN_GROUPS)
+        + f', missing={len(missing_static)}, nc_blocked=0'
+    )
 
 
 def run_process():
@@ -178,6 +244,8 @@ def run_process():
         return np.stack([p[:, 0], p[:, 2], -p[:, 1]], axis=1)
 
     def simplify_group(V, F, target_tris, is_skin=False):
+        if len(V) == 0 or len(F) == 0:
+            return np.zeros((0, 3), np.float64), np.zeros((0, 3), np.int32)
         m = trimesh.Trimesh(V.astype(np.float32), F.astype(np.int32), process=True, validate=False)
         V2, F2 = np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.int32)
         if len(F2) > target_tris:
@@ -190,17 +258,26 @@ def run_process():
         Ft = np.asarray(ms.faces, dtype=np.int32)
         return Vt, Ft
 
-    skel_v, skel_f = simplify_group(raw['skel_v'], raw['skel_f'], 35000, is_skin=False)
-    skin_v, skin_f = simplify_group(raw['skin_v'], raw['skin_f'], 28000, is_skin=True)
-    lung_v, lung_f = simplify_group(raw['lung_v'], raw['lung_f'], 6000, is_skin=False)
+    specs = [
+        ('skel', 'shell_skeleton', 'Full-body skeleton', 'bone', 36000, False),
+        ('lung', 'shell_lungs', 'Lungs (3-lobe R / 2-lobe L)', 'lung', 6000, False),
+        ('trachea', 'shell_trachea', 'Trachea', 'airway', 900, False),
+        ('heart', 'shell_heart', 'Heart (4-chamber silhouette)', 'heart', 2400, False),
+        ('liver', 'shell_liver', 'Liver', 'gland', 1600, False),
+        ('spleen', 'shell_spleen', 'Spleen', 'gland', 900, False),
+        ('stomach', 'shell_stomach', 'Stomach', 'bowel', 1200, False),
+        ('bladder', 'shell_bladder', 'Urinary bladder', 'fluid_viscus', 600, False),
+        ('skin', 'shell_skin', 'Full-body skin envelope', 'skin', 28000, True),
+    ]
 
     glb = GLB()
     manifest = []
-    for sid, name, cat, Vt, Ft in [
-        ('shell_skeleton', 'Full-body skeleton', 'bone', skel_v, skel_f),
-        ('shell_lungs', 'Lungs (bilateral thoracic context)', 'lung', lung_v, lung_f),
-        ('shell_skin', 'Full-body skin envelope', 'skin', skin_v, skin_f),
-    ]:
+    for key, sid, name, cat, target_tris, is_skin in specs:
+        if f'{key}_v' not in raw.files or f'{key}_f' not in raw.files:
+            continue
+        Vt, Ft = simplify_group(raw[f'{key}_v'], raw[f'{key}_f'], target_tris, is_skin=is_skin)
+        if len(Ft) == 0:
+            continue
         attrs = {'normal': vertex_normals(Vt, Ft)}
         if cat == 'bone':
             attrs['ao'] = np.ones(len(Vt), dtype=np.float32) * 0.92
@@ -237,7 +314,7 @@ def run_process():
     c6 = pin3('Cricoid cartilage', 'mean', 'mid') or [0.0, 0.48, 0.04]
     xiph = pin3('Xiphoid process', 'mean', 'mid') or [0.0, 0.24, 0.09]
     pub = pin3('Interpubic disc', 'mean', 'mid') or [0.0, -0.14, 0.03]
-    umb = pin3('Umbilicus', 'mean', 'mid') or [0.0, (xiph[1] + pub[1]) * 0.5, 0.10]
+    umb = pin3('Umbilicus.r', 'mean', 'mid') or pin3('Umbilicus', 'mean', 'mid') or [0.0, (xiph[1] + pub[1]) * 0.5, 0.10]
 
     r_acr = pin3('Acromion.i', 'mean', 'r') or [-0.16, 0.43, -0.04]
     l_acr = [-r_acr[0], r_acr[1], r_acr[2]]
@@ -271,28 +348,22 @@ def run_process():
         'r_ankle': r_ank,
         'l_ankle': l_ank,
     }
-    regions = {
-        'neck_bp': {
-            'ready': True,
-            'podOriginBlender': [-0.085, 0.005, 1.410],
-            'podWorldOffset': [-0.085, 0.410, -0.005],
-            'boundsWorld': [[-0.32, 0.18, -0.14], [0.05, 0.60, 0.14]],
-        },
-        'thorax_abd': {
-            'ready': False,
-            'boundsWorld': [[-0.20, -0.04, -0.16], [0.20, 0.36, 0.16]],
-        },
-        'hip': {
-            'ready': True,
-            'podOriginBlender': [-0.082, 0.002, 0.865],
-            'podWorldOffset': [-0.082, -0.135, -0.002],
-            'boundsWorld': [[-0.22, -0.34, -0.16], [0.06, 0.13, 0.16]],
-        },
-        'lower_limb': {
-            'ready': False,
-            'boundsWorld': [[-0.20, -1.00, -0.16], [0.20, -0.25, 0.16]],
-        },
+    bounds_map = {
+        'head_face': [[-0.14, 0.42, -0.14], [0.14, 0.72, 0.14]],
+        'neck_bp': [[-0.255, 0.18, -0.18], [0.255, 0.60, 0.18]],
+        'thorax_abd': [[-0.24, -0.02, -0.16], [0.24, 0.36, 0.16]],
+        'spine_pain': [[-0.245, -0.20, -0.17], [0.245, 0.16, 0.15]],
+        'hip': [[-0.25, -0.28, -0.18], [0.25, 0.08, 0.16]],
+        'lower_limb': [[-0.23, -1.002, -0.18], [0.23, -0.16, 0.18]],
     }
+    regions = {}
+    for pod_id, spec in POD_SPECS.items():
+        regions[pod_id] = {
+            'ready': True,
+            'podOriginBlender': list(spec['origin_blender']),
+            'podWorldOffset': list(spec['pod_world_offset']),
+            'boundsWorld': bounds_map[pod_id],
+        }
     out_man = {
         'origin_blender': BODY_ORIGIN,
         'structures': manifest,
@@ -311,3 +382,4 @@ if __name__ == '__main__':
         run_process()
     else:
         print('Specify --extract (inside blender) or --process (inside venv python)')
+

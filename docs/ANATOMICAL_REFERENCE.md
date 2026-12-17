@@ -1,26 +1,29 @@
-# SonoBody v5.0.0 Anatomical Reference & Provenance
+# SonoBody v5.1.0 Anatomical Reference & Provenance
 
-**Baseline Provenance Anchor:** Z-Anatomy `Startup.blend` (`306,838,281` bytes, SHA-256 `9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513ea35afcd`, GPLv3 / CC-BY-SA-4.0; CC-BY-NC assets excluded)  
+**Baseline Provenance Anchor:** Z-Anatomy `Startup.blend` (`306,838,281` bytes, SHA-256 `9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513ea35afcd`, GPLv3 / CC-BY-SA-4.0; UW Brainder CC-BY-SA-3.0; CC-BY-NC assets excluded)  
 **Machine-Readable Provenance & Coordinate Maps:**
-- [`pipeline/provenance.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/provenance.json)
-- [`pipeline/master_id_map.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/master_id_map.json)
+- [`pipeline/provenance.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/provenance.json) (`1,612` regional pod structures)
+- [`pipeline/rights_register.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/rights_register.json) (`1,621` total shipped meshes including `body_shell`, `0` NC conflicts)
+- [`pipeline/master_id_map.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/master_id_map.json) (`1,344` unique `masterId`s, `239` cross-pod shared)
 - [`pipeline/reviewed_calibre_profiles.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/reviewed_calibre_profiles.json)
-- [`public/models/neurovascular_curves_v5.json`](file:///home/antigravity/sgeoffreycctang/sonobody/public/models/neurovascular_curves_v5.json)
-- [`public/models/anatomical_graph_v4.json`](file:///home/antigravity/sgeoffreycctang/sonobody/public/models/anatomical_graph_v4.json)
-- [`docs/SOURCE_TO_RUNTIME_GEOMETRY.md`](file:///home/antigravity/sgeoffreycctang/sonobody/docs/SOURCE_TO_RUNTIME_GEOMETRY.md)
+- [`public/models/neurovascular_curves_v5.json`](file:///home/antigravity/sgeoffreycctang/sonobody/public/models/neurovascular_curves_v5.json) (`660` curve structures)
+- [`public/models/anatomical_graph_v4.json`](file:///home/antigravity/sgeoffreycctang/sonobody/public/models/anatomical_graph_v4.json) (`1,612` nodes, `146` edges)
+- [`docs/SOURCE_TO_RUNTIME_GEOMETRY.md`](file:///home/antigravity/sgeoffreycctang/sonobody/docs/SOURCE_TO_RUNTIME_GEOMETRY.md) & [`docs/SOURCE_TO_PRODUCTION_AUDIT.md`](file:///home/antigravity/sgeoffreycctang/sonobody/docs/SOURCE_TO_PRODUCTION_AUDIT.md)
 
 ---
 
-## 1. Source Data Provenance & Licensing Boundary
+## 1. Source Data Provenance, Asymmetry Architecture & Licensing Boundary
 
-1. **Compressed Runtime Derivatives (`public/models/`):**
-   - `body_shell.glb` + 6 regional Meshopt-compressed GLBs (`head_face_v1.glb`, `neck_bp_v1.glb`, `thorax_abd_v1.glb`, `spine_pain_v1.glb`, `hip_v2.glb`, `lower_limb_v1.glb`).
+1. **Unmirrored Bilateral Whole-Body Coordinate Frame (`scaleX = 1`, `mirroredX = false`):**
+   - All 6 regional GLBs under `public/models/` (`head_face_v1.glb`, `neck_bp_v1.glb`, `thorax_abd_v1.glb`, `spine_pain_v1.glb`, `hip_v2.glb`, `lower_limb_v1.glb`) and `body_shell.glb` natively encode **both right and left anatomical sides** about a shared midline `X = 0` datum without mirroring viscera (`liver`/`gallbladder` on right, `spleen`/`stomach` on left, asymmetric right 3-lobe vs left 2-lobe lungs, leftward cardiac apex, aorta left of IVC). Switching sides transforms the probe pose and camera only (`src/main.ts`, `tests/anatomy/asymmetry_and_cranial.test.mjs`).
    - Every structure carries an explicit `masterId`, `provenanceClass` (`z_anatomy_direct`, `z_anatomy_compartment_filled`, `z_anatomy_extruded_sheet`, `procedural_sheet`, `reconstructed_from_references`, `original_authored_vh_reference`), and `validationStatus` in [`pipeline/provenance.json`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/provenance.json).
-2. **CC-BY-NC Clean-Room Compliance:**
-   - Removed Z-Anatomy `Kidney.r` (`Lissie Cowley CC BY-NC 4.0`) completely from `catalog_thorax_abd.py` and `provenance.json`; zero Z-Anatomy `Kidney` or `Inner Ear` assets exist anywhere in catalogs, caches, or shipped builds.
-   - Replaced with an original clean-room Visible-Human-Female-referenced procedural right kidney (`kidney`, `masterId: kidney_vh_r`, `provenanceClass: original_authored_vh_reference`, `license: CC0 / MIT-repo`) in [`pipeline/author_thorax_abd.py`](file:///home/antigravity/sgeoffreycctang/sonobody/pipeline/author_thorax_abd.py) anchored to VH cryosection dimensions (`~102 × 55 × 45 mm`, `~108 cm³`, concave medial renal hilum, carved strictly clear of `quad_lumb`, `psoas_major`, `liver`, `diaphragm`, `rib11–12`, `l1–l3`).
-3. **Educational Disclosure:**
-   - All anatomical geometries represent a single synthetic educational atlas plus documented variants — never live patient anatomy.
+2. **Restored Cranial, Scalp, Orbit & Meningeal Anatomy (`head_face_v1.glb`, `257` structures):**
+   - Extends extracranial layers continuously to the vertex (`scalp_subcutis`, `epicranial_aponeurosis`, `loose_areolar_scalp`, `pericranium`, `temporal/occipital` fasciae), orbital structures (`eyeball_r/l`, `orbital_fat_r/l`, `orbital_muscles_r/l`, `optic_nerve_r/l`), calvarial/skull-base foramina, meninges (`cranial_dura`, `falx_cerebri`, `tentorium_cerebelli`), CSF cisterns & ventricles (`csf_subarachnoid`, `lateral_ventricles`, `third_fourth_ventricle`), dural venous sinuses, and bilateral cerebral/cerebellar/brainstem parenchyma (including UW Brainder / White Matter `CC BY-SA 3.0` references). Over intact calvarium, high-frequency B-mode retains bright cortical reflection and posterior acoustic shadowing (`MODEL 5` / `MODEL 22`) while `ANATOMY`/Dissection and temporal windows reveal intracranial relationships.
+3. **CC-BY-NC Clean-Room Compliance (`0` NC Conflicts):**
+   - Z-Anatomy `Kidney*` and `Renal pelvis*` (`Lissie Cowley CC BY-NC 4.0`) and `Inner Ear` (`CC BY-NC-SA 4.0`) remain strictly excluded from all catalogs, caches, and GLBs.
+   - Both right and left renal systems (`kidney`/`kidney_r`, `kidney_l`, `renal_sinus_r/l`, `renal_pelvis_r/l`, `perirenal_fascia_r/l`) across `thorax_abd` and `spine_pain` (`12` `original_authored_vh_reference` meshes + bilateral Gerota perirenal fasciae) are original clean-room meshes referenced to NLM Visible Human Female cryosections (*Courtesy of the U.S. National Library of Medicine*), licensed `CC0 / MIT-repo`.
+4. **Educational Disclosure:**
+   - All anatomical geometries and acoustic simulations (`MODEL 0..22`) represent a synthetic educational atlas plus selectable variants — never live patient anatomy, clinical calibration, or diagnostic guidance. Hardware device trials and blinded clinician evaluation remain pending.
 
 ---
 

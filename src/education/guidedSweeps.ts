@@ -334,10 +334,10 @@ export function evaluateClavicleAcousticWindow(
   side: BodyLaterality = 'right',
 ): ClavicleAcousticWindow {
   const sx = side === 'left' ? -1 : 1;
-  // Two-segment curved clavicle shaft in canonical Right-side pod-local space (metres)
-  const pMed: Vec3Tuple = [0.068 * sx, -0.008, 0.045];
-  const pMid: Vec3Tuple = [0.002 * sx, -0.002, 0.004];
-  const pLat: Vec3Tuple = [-0.062 * sx, 0.006, -0.038];
+  // Two-segment curved clavicle shaft in bilateral midline neck_bp pod-local space (metres; shifted by -0.085 from v4 origin)
+  const pMed: Vec3Tuple = [-0.017 * sx, -0.008, 0.045];
+  const pMid: Vec3Tuple = [-0.083 * sx, -0.002, 0.004];
+  const pLat: Vec3Tuple = [-0.147 * sx, 0.006, -0.038];
   const shaftRadius = 0.0095;
 
   const distPointToSeg = (p: Vec3Tuple, a: Vec3Tuple, b: Vec3Tuple): number => {

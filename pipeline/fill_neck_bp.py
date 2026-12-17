@@ -1,9 +1,9 @@
-"""Compartment fill for Neck / BP / Shoulder: close artificial fat gaps inside cervical/axillary compartments.
+"""Bilateral compartment fill for Neck / BP / Shoulder: close artificial fat gaps inside cervical/axillary compartments.
 
 python3 pipeline/fill_neck_bp.py
 
-Protects all nerves, vessels, fasciae, interscalene cleft, and costoclavicular cord cluster,
-and writes:
+Protects trachea, esophagus, thyroid, parathyroids, lungs, pleura, all nerves, vessels, bones, fasciae,
+bilateral interscalene clefts, and bilateral costoclavicular cord clusters, and writes:
   - .cache/neck_bp_filled.npz
   - tests/anatomy/fill_neck_bp_audit.json (before/after volumes & neurovascular clearances)
 """
@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import time
+
 import numpy as np
 import trimesh
 from scipy import ndimage
@@ -25,16 +26,8 @@ from process_neck_bp import clean_manifold_components, simplify_cap_watertight  
 CACHE = str(CACHE_DIR)
 AUDIT_PATH = os.path.join(str(TESTS_ANATOMY_DIR), 'fill_neck_bp_audit.json')
 
-H = 0.0012  # 1.2 mm voxel grid covering entire SCM (up to z=1.58) down to axilla (z=1.18)
-ROI = np.array([[-0.240, -0.105, 1.180], [0.045, 0.110, 1.585]])
-GROWERS = [
-    'scm', 'scalenus_ant', 'scalenus_med', 'scalenus_post',
-    'sternohyoid', 'sternothyroid', 'omohyoid',
-    'levator_scap', 'longus_colli', 'longus_capitis',
-    'pec_maj_clav', 'pec_minor', 'subclavius', 'coracobrach',
-    'biceps_sh', 'biceps_lh', 'deltoid', 'supraspinatus', 'trapezius_desc',
-]
-GROW_MM = {
+ROI = np.array([[-0.255, -0.105, 1.180], [0.255, 0.110, 1.585]])
+_BASE_GROW_MM = {
     'scm': 4.8,
     'scalenus_ant': 3.6,
     'scalenus_med': 4.2,
@@ -44,38 +37,54 @@ GROW_MM = {
     'omohyoid': 2.8,
     'levator_scap': 4.2,
     'longus_colli': 3.2,
-    'longus_capitis': 3.2,
+    'longus_cap': 3.2,
     'pec_maj_clav': 4.2,
     'pec_minor': 4.2,
     'subclavius': 3.6,
     'coracobrach': 3.6,
     'biceps_sh': 3.6,
     'biceps_lh': 3.6,
-    'deltoid': 4.5,
+    'deltoid_clav': 4.5,
+    'deltoid_acrom': 4.5,
     'supraspinatus': 4.2,
     'trapezius_desc': 4.2,
 }
-SKIP_BLOCK = {'skin', 'bp_roots', 'platysma'}
+GROWERS = []
+GROW_MM = {}
+for _k, _mm in _BASE_GROW_MM.items():
+    GROWERS.extend([_k, f'{_k}_l'])
+    GROW_MM[_k] = _mm
+    GROW_MM[f'{_k}_l'] = _mm
+
+SKIP_BLOCK = {'skin', 'bp_roots', 'bp_roots_l', 'platysma', 'platysma_l'}
 
 
-def grid_shape():
-    return tuple(np.ceil((ROI[1] - ROI[0]) / H).astype(int))
+def compute_h_and_shape():
+    h = 0.0012
+    span = ROI[1] - ROI[0]
+    shape = tuple(np.ceil(span / h).astype(int))
+    while int(np.prod(shape)) > 22_000_000:
+        h *= 1.04
+        shape = tuple(np.ceil(span / h).astype(int))
+    return h, shape
 
 
-def surface_vox(V, F, shape):
+def surface_vox(V, F, h, shape):
     m = trimesh.Trimesh(V, F, process=False)
-    n = int(min(3e6, max(1.2e4, m.area / (0.42 * H) ** 2)))
+    if len(m.faces) < 4 or m.area < 1e-8:
+        return np.zeros(shape, bool)
+    n = int(min(3e6, max(1.2e4, m.area / (0.42 * h) ** 2)))
     pts, _ = trimesh.sample.sample_surface(m, n, seed=1)
     pts = np.vstack([pts, V])
-    ijk = np.floor((pts - ROI[0]) / H).astype(int)
+    ijk = np.floor((pts - ROI[0]) / h).astype(int)
     ok = np.all((ijk >= 0) & (ijk < np.array(shape)), axis=1)
     g = np.zeros(shape, bool)
     g[tuple(ijk[ok].T)] = True
     return g
 
 
-def solid_vox(V, F, shape):
-    s = surface_vox(V, F, shape)
+def solid_vox(V, F, h, shape):
+    s = surface_vox(V, F, h, shape)
     nz = np.argwhere(s)
     if len(nz) == 0:
         return s
@@ -102,18 +111,16 @@ def dilate_local(mask: np.ndarray, iterations: int = 1) -> np.ndarray:
     return out
 
 
-def add_interscalene_cleft(block, by_sid, shape):
+def add_interscalene_cleft(block, by_sid, h, shape, sfx=''):
     """Preserve a continuous ~2.4 mm fat-filled groove around & between C5-C7 roots."""
-    if not all(k in by_sid for k in ('bp_c5', 'bp_c6', 'bp_c7')):
+    keys = (f'bp_c5{sfx}', f'bp_c6{sfx}', f'bp_c7{sfx}')
+    if not all(k in by_sid for k in keys):
         return
-    vs = {}
-    for k in ('bp_c5', 'bp_c6', 'bp_c7'):
-        _, src = by_sid[k]
-        vs[k] = src[f'{k}__V'].astype(np.float64)
+    vs = {k: by_sid[k][1][f'{k}__V'].astype(np.float64) for k in keys}
     cleft_pts = []
     for zv in np.linspace(1.448, 1.484, 30):
         pts_z = []
-        for k in ('bp_c5', 'bp_c6', 'bp_c7'):
+        for k in keys:
             sub = vs[k][np.abs(vs[k][:, 2] - zv) < 0.004]
             if len(sub):
                 pts_z.append(sub.mean(0))
@@ -129,21 +136,22 @@ def add_interscalene_cleft(block, by_sid, shape):
                 cleft_pts.append(p0 - d_u * 0.0025)
                 cleft_pts.append(p1 + d_u * 0.0025)
     if cleft_pts:
-        ijk = np.floor((np.asarray(cleft_pts) - ROI[0]) / H).astype(int)
+        ijk = np.floor((np.asarray(cleft_pts) - ROI[0]) / h).astype(int)
         ok = np.all((ijk >= 0) & (ijk < np.array(shape)), axis=1)
         cg = np.zeros(shape, bool)
         cg[tuple(ijk[ok].T)] = True
         block |= dilate_local(cg, iterations=1)
 
 
-def add_costoclavicular_cleft(block, by_sid, shape):
+def add_costoclavicular_cleft(block, by_sid, h, shape, sfx='', side='r'):
     """Preserve a ~2.0 mm fat cleft enveloping the costoclavicular cord cluster & axillary vessels."""
-    cords = ('bp_lat_cord', 'bp_post_cord', 'bp_med_cord')
+    cords = (f'bp_lat_cord{sfx}', f'bp_post_cord{sfx}', f'bp_med_cord{sfx}')
     if not all(k in by_sid for k in cords):
         return
     vs = {k: by_sid[k][1][f'{k}__V'].astype(np.float64) for k in cords}
     cleft_pts = []
-    for xv in np.linspace(-0.130, -0.096, 26):
+    x_vals = np.linspace(-0.130, -0.096, 26) if side == 'r' else np.linspace(0.096, 0.130, 26)
+    for xv in x_vals:
         pts_x = []
         for k in cords:
             sub = vs[k][np.abs(vs[k][:, 0] - xv) < 0.0045]
@@ -155,7 +163,7 @@ def add_costoclavicular_cleft(block, by_sid, shape):
                 for t in np.linspace(0.0, 1.0, 6):
                     cleft_pts.append((1.0 - t) * p + t * cent)
     if cleft_pts:
-        ijk = np.floor((np.asarray(cleft_pts) - ROI[0]) / H).astype(int)
+        ijk = np.floor((np.asarray(cleft_pts) - ROI[0]) / h).astype(int)
         ok = np.all((ijk >= 0) & (ijk < np.array(shape)), axis=1)
         cg = np.zeros(shape, bool)
         cg[tuple(ijk[ok].T)] = True
@@ -182,8 +190,8 @@ def main():
         for s in aj['structures']:
             by_sid[s['id']] = (s, ar)
 
-    shape = grid_shape()
-    print('neck_bp fill grid', shape, f'{np.prod(shape) / 1e6:.1f} Mvox', flush=True)
+    H, shape = compute_h_and_shape()
+    print(f'neck_bp fill grid {shape} ({np.prod(shape) / 1e6:.1f} Mvox) H={H*1000:.2f}mm', flush=True)
 
     block = np.zeros(shape, bool)
     grow = {}
@@ -199,23 +207,26 @@ def main():
         m = trimesh.Trimesh(V, F, process=True, validate=False)
         V, F = np.asarray(m.vertices), np.asarray(m.faces)
         if sid in GROWERS:
-            grow[sid] = solid_vox(V, F, shape)
+            grow[sid] = solid_vox(V, F, H, shape)
         elif cat in ('nerve', 'artery', 'vein'):
-            sv = solid_vox(V, F, shape)
+            sv = solid_vox(V, F, H, shape)
             protected_voxels[sid] = sv
-            # Enforce >= 1 voxel (~1.2 mm) protected clearance envelope around all nerves & vessels
             block |= dilate_local(sv, iterations=1)
         elif cat in ('fascia', 'pleura'):
-            sv = surface_vox(V, F, shape)
+            sv = surface_vox(V, F, H, shape)
             protected_voxels[sid] = sv
             block |= dilate_local(sv, iterations=1)
-        elif cat in ('node', 'gland', 'airway'):
-            block |= solid_vox(V, F, shape)
+        elif cat in ('node', 'gland', 'airway', 'lung', 'bowel') or sid == 'esophagus':
+            sv = solid_vox(V, F, H, shape)
+            protected_voxels[sid] = sv
+            block |= dilate_local(sv, iterations=1)
         else:
-            block |= solid_vox(V, F, shape) if m.is_watertight else dilate_local(surface_vox(V, F, shape), iterations=1)
+            block |= solid_vox(V, F, H, shape) if m.is_watertight else dilate_local(surface_vox(V, F, H, shape), iterations=1)
 
-    add_interscalene_cleft(block, by_sid, shape)
-    add_costoclavicular_cleft(block, by_sid, shape)
+    add_interscalene_cleft(block, by_sid, H, shape, sfx='')
+    add_interscalene_cleft(block, by_sid, H, shape, sfx='_l')
+    add_costoclavicular_cleft(block, by_sid, H, shape, sfx='', side='r')
+    add_costoclavicular_cleft(block, by_sid, H, shape, sfx='_l', side='l')
     print(f'voxelised {len(grow)} growers + {len(protected_voxels)} protected in {time.time() - t0:.1f}s', flush=True)
 
     taken = block.copy()
@@ -228,6 +239,8 @@ def main():
     grow_boxes = {}
     for sid, g_arr in grow.items():
         nz = np.argwhere(g_arr)
+        if len(nz) == 0:
+            continue
         pad_g = max_iters + 3
         grow_boxes[sid] = (
             np.maximum(0, nz.min(0) - pad_g),
@@ -236,7 +249,7 @@ def main():
 
     for it in range(max_iters):
         for sid in GROWERS:
-            if sid not in grow:
+            if sid not in grow_boxes:
                 continue
             lim_it = GROW_MM[sid] / (H * 1000)
             if it >= lim_it:
@@ -252,7 +265,7 @@ def main():
     out = {}
     muscle_audits = {}
     for sid in GROWERS:
-        if sid not in grow:
+        if sid not in grow_boxes:
             continue
         _, src0 = by_sid[sid]
         V0 = src0[f'{sid}__V'].astype(np.float64)
@@ -262,6 +275,8 @@ def main():
         vol_before_cm3 = abs(float(m0.volume)) * 1e6
 
         nz = np.argwhere(grow[sid])
+        if len(nz) < 8:
+            continue
         lo_ijk = np.maximum(0, nz.min(0) - 4)
         hi_ijk = np.minimum(np.asarray(shape), nz.max(0) + 5)
         g = grow[sid][lo_ijk[0]:hi_ijk[0], lo_ijk[1]:hi_ijk[1], lo_ijk[2]:hi_ijk[2]]
@@ -277,8 +292,7 @@ def main():
         verts, faces, _, _ = measure.marching_cubes(fld, level=0.5, spacing=(H, H, H))
         verts = verts - 2 * H + ROI[0] + lo_ijk * H + 0.5 * H
         m = trimesh.Trimesh(verts, faces, process=True)
-        repair_mesh_fill = trimesh.repair.fill_holes(m)
-        _ = repair_mesh_fill
+        trimesh.repair.fill_holes(m)
         trimesh.repair.fix_normals(m)
         if m.volume < 0:
             m.invert()
@@ -305,29 +319,30 @@ def main():
             'trisAfter': int(len(F)),
             'watertight': bool(m_out.is_watertight),
         }
-        print(f'  filled {sid:16s} vol_roi={vol_before_roi_cm3:6.1f}->{vol_after_cm3:6.1f}cm3 tris={len(F):5d} wt={m_out.is_watertight}')
+        print(f'  filled {sid:18s} vol_roi={vol_before_roi_cm3:6.1f}->{vol_after_cm3:6.1f}cm3 tris={len(F):5d} wt={m_out.is_watertight}')
 
-    # Measure interscalene & costoclavicular clearances before vs after fill
     def get_verts(s_id, after=True):
         if after and f'{s_id}__V' in out:
             return out[f'{s_id}__V'].astype(np.float64)
         return by_sid[s_id][1][f'{s_id}__V'].astype(np.float64)
 
-    clearance_pairs = [
-        ('bp_c5', 'scalenus_ant'),
-        ('bp_c5', 'scalenus_med'),
-        ('bp_c6', 'scalenus_ant'),
-        ('bp_c6', 'scalenus_med'),
-        ('bp_c7', 'scalenus_ant'),
-        ('bp_c7', 'scalenus_med'),
-        ('bp_lat_cord', 'subclavius'),
-        ('bp_lat_cord', 'pec_maj_clav'),
-        ('bp_lat_cord', 'pec_minor'),
-        ('bp_post_cord', 'subclavius'),
-        ('bp_post_cord', 'pec_minor'),
-        ('bp_med_cord', 'subclavius'),
-        ('bp_med_cord', 'pec_minor'),
-    ]
+    clearance_pairs = []
+    for sfx in ('', '_l'):
+        clearance_pairs.extend([
+            (f'bp_c5{sfx}', f'scalenus_ant{sfx}'),
+            (f'bp_c5{sfx}', f'scalenus_med{sfx}'),
+            (f'bp_c6{sfx}', f'scalenus_ant{sfx}'),
+            (f'bp_c6{sfx}', f'scalenus_med{sfx}'),
+            (f'bp_c7{sfx}', f'scalenus_ant{sfx}'),
+            (f'bp_c7{sfx}', f'scalenus_med{sfx}'),
+            (f'bp_lat_cord{sfx}', f'subclavius{sfx}'),
+            (f'bp_lat_cord{sfx}', f'pec_maj_clav{sfx}'),
+            (f'bp_lat_cord{sfx}', f'pec_minor{sfx}'),
+            (f'bp_post_cord{sfx}', f'subclavius{sfx}'),
+            (f'bp_post_cord{sfx}', f'pec_minor{sfx}'),
+            (f'bp_med_cord{sfx}', f'subclavius{sfx}'),
+            (f'bp_med_cord{sfx}', f'pec_minor{sfx}'),
+        ])
     clearances = {}
     for a, b in clearance_pairs:
         if a in by_sid and b in by_sid:
@@ -339,15 +354,17 @@ def main():
                 'afterMinDistMm': min_mesh_surface_dist_mm(va, vb1),
             }
 
-    # Verify zero voxel overlap caused by muscle dilation growth onto protected nerves/vessels/fasciae
+    init_count = np.zeros(shape, dtype=np.uint16)
+    grow_count = np.zeros(shape, dtype=np.uint16)
+    for g_sid, g_mask in grow.items():
+        g_init = grow_initial[g_sid]
+        init_count += g_init
+        grow_count += (g_mask & ~g_init)
     initial_overlap_vox = {}
     growth_overlap_vox = {}
     for p_sid, p_mask in protected_voxels.items():
-        ov_init = 0
-        ov_grow = 0
-        for g_sid, g_mask in grow.items():
-            ov_init += int(np.sum(p_mask & grow_initial[g_sid]))
-            ov_grow += int(np.sum(p_mask & (g_mask & ~grow_initial[g_sid])))
+        ov_init = int(init_count[p_mask].sum())
+        ov_grow = int(grow_count[p_mask].sum())
         if ov_init > 0:
             initial_overlap_vox[p_sid] = ov_init
         if ov_grow > 0:

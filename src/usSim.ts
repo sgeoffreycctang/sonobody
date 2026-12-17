@@ -204,11 +204,20 @@ const COMMON = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
 uniform vec3 uO, uL, uD;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth, uFreq, uSteer;
-uniform float uDeformOn, uDeformIndent, uDeformRadius, uVeinCompress, uArteryPulse, uRespPhase;
+uniform float uDeformOn, uDeformIndent, uDeformRadius, uVeinCompress, uArteryPulse, uRespPhase, uRespExcursionM;
 uniform vec3 uDeformOrigin, uDeformDir;
 uniform float uCouplingLeft, uCouplingRight, uCouplingQuality;
 uniform float uAcousticsV5;
 vec3 beamElev(){ return normalize(cross(uL, uD) + vec3(1e-6)); }
+float modelRespWeight(float md){
+  if (abs(md - 10.0) < 0.5) return 1.0;
+  if (abs(md - 15.0) < 0.5) return 0.95;
+  if (abs(md - 16.0) < 0.5) return 0.92;
+  if (abs(md - 17.0) < 0.5) return 0.76;
+  if (abs(md - 18.0) < 0.5) return 0.55;
+  if (abs(md - 21.0) < 0.5) return 0.35;
+  return 0.0;
+}
 float deformShiftAt(vec3 pw){
   if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return 0.0;
   vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
@@ -802,34 +811,34 @@ void evalMuscleV5(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell,
   vec2 f2 = length(fPlaneRaw) > 1e-3 ? normalize(fPlaneRaw) : vec2(1.0, 0.0);
   vec2 nF2 = vec2(-f2.y, f2.x);
 
-  // 1. Irregular organic fibroadipose perimysial sheets (domain-warped ridges, zero regular cosine stripes)
-  vec3 pwOrg = warp3(pw3 * 0.78 + local * 0.22) + 1.1 * (vnoise3v(pw3 * 0.35 + 4.7) - 0.5);
+  // 1. Irregular organic fibroadipose perimysial sheets (thin domain-perturbed ridges, zero double-warp folding)
+  vec3 pwRidge = pw3 + 0.28 * (vnoise3v(pw3 * 0.42 + 4.7) - 0.5);
   vec3 qPenn1 = vec3(
-    dot(pwOrg, Fm[0]) / max(cell * 0.95, 0.55),
-    dot(pwOrg, Fm[1]) / max(cell * 1.45, 0.75),
-    dot(pwOrg, Fm[2]) / max(elong * cell * 0.85, 3.2)
+    dot(pwRidge, Fm[0]) / max(cell * 0.85, 0.50),
+    dot(pwRidge, Fm[1]) / max(cell * 1.35, 0.70),
+    dot(pwRidge, Fm[2]) / max(elong * cell * 0.90, 3.2)
   );
   vec3 qPenn2 = vec3(
-    dot(pwOrg, Fm[1]) / max(cell * 1.35, 0.70),
-    dot(pwOrg, Fm[0]) / max(cell * 0.85, 0.50),
-    dot(pwOrg, Fm[2]) / max(elong * cell * 0.65, 2.4)
+    dot(pwRidge, Fm[1]) / max(cell * 1.25, 0.65),
+    dot(pwRidge, Fm[0]) / max(cell * 0.80, 0.48),
+    dot(pwRidge, Fm[2]) / max(elong * cell * 0.70, 2.4)
   ) + vec3(11.3, 5.7, 2.9);
-  float ridge1 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qPenn1) - 1.0), 0.0, 1.0), 5.5)
-               * smoothstep(0.28, 0.76, vnoise3s(pw3 * 0.32 + 3.2));
-  float ridge2 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qPenn2) - 1.0), 0.0, 1.0), 6.2)
-               * smoothstep(0.32, 0.80, vnoise3s(pw3 * 0.28 + 17.5));
-  float lamLong = (0.18 * ridge1 + 0.12 * ridge2) * (0.28 + 0.72 * fibPerpPow);
+  float ridge1 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qPenn1) - 1.0), 0.0, 1.0), 8.5)
+               * smoothstep(0.30, 0.78, vnoise3s(pw3 * 0.32 + 3.2));
+  float ridge2 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qPenn2) - 1.0), 0.0, 1.0), 9.5)
+               * smoothstep(0.34, 0.80, vnoise3s(pw3 * 0.28 + 17.5));
+  float lamLong = (0.17 * ridge1 + 0.11 * ridge2) * (0.28 + 0.72 * fibPerpPow);
 
-  // 2. Transverse / short-axis "starry night" perimysial septa & crescentic foci
+  // 2. Transverse / short-axis "starry night" perimysial septa & crescentic foci (single-warped pw3)
   vec3 gW1, gW2;
-  float s1 = septumRW(pwOrg, Fm, cell, elong, 0.095, 0.52, gW1);
-  float s2 = septumRW(pwOrg + 17.0, Fm, cell * 2.1, min(elong * 1.1, 4.5), 0.075, 0.42, gW2);
-  float star = smoothstep(0.75, 0.92, vnoise3s(pwOrg * 0.92));
-  float lamTrans = (0.16 * s1 + 0.11 * s2 + 0.09 * star) * (0.28 + 0.72 * fibPerpPow);
+  float s1 = septumRW(pw3, Fm, cell, elong, 0.095, 0.52, gW1);
+  float s2 = septumRW(pw3 + 17.0, Fm, cell * 2.1, min(elong * 1.1, 4.5), 0.075, 0.42, gW2);
+  float star = smoothstep(0.76, 0.93, vnoise3s(pw3 * 0.95));
+  float lamTrans = (0.15 * s1 + 0.11 * s2 + 0.08 * star) * (0.28 + 0.72 * fibPerpPow);
 
-  float an = mix(0.38, 1.32, fibPerpPow);
+  float an = mix(0.38, 1.24, fibPerpPow);
   float macroM = 0.72 + 0.56 * vnoise3s(pw3 * 0.13 + 7.1);
-  float mDark = (0.48 + (0.60 * s1 + 0.48 * s2 + 0.36 * star + 0.42 * ridge1) * an) * macroM;
+  float mDark = (0.46 + (0.56 * s1 + 0.44 * s2 + 0.34 * star + 0.14 * ridge1) * an) * macroM;
 
   // 3. Subtle specular epimysium rim along muscle boundaries
   float epiRim = exp(-pow(dEdge / 0.24, 2.0));
@@ -1053,6 +1062,222 @@ void evalBone(vec3 pmm, out float m){
   m = 0.85 + 0.30 * vnoise3s(pmm * 2.5);
 }
 
+void evalLiver(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
+               out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  float cosCap = abs(dot(nEdge3, beam));
+  float capRim = exp(-pow(dEdge / 0.24, 2.0));
+
+  // Uniform fine granular hepatic echotexture + subtle micro-lobular portal triad stippling & wall glint
+  float fine = 0.88 + 0.20 * (vnoise3s(local * 3.6) - 0.5) + 0.14 * (vnoise3s(local * 7.2 + 4.3) - 0.5);
+  float macro = 0.94 + 0.14 * vnoise3s(pw3 * 0.26 + 2.1);
+  vec3 gPort;
+  float portalWall = septumRW(pw3, mat3(1.0), 3.8, 1.6, 0.085, 0.22, gPort);
+  float triadStipple = smoothstep(0.76, 0.94, vnoise3s(pw3 * 1.15 + 11.2));
+  float glint = clamp(portalWall * 0.75 + triadStipple * 0.45, 0.0, 1.0);
+
+  m = fine * macro + 0.34 * glint;
+  float capLam = 0.22 * capRim * (0.20 + 0.80 * pow(cosCap, 1.8));
+  float portLam = 0.11 * glint * (0.35 + 0.65 * abs(dot(gPort, beam)));
+  lamAmp = max(capLam, portLam);
+  lamN = normalize(mix(proj2(gPort), nEdge, smoothstep(0.05, 0.55, capRim)) + vec2(1e-5));
+  cohW = mix(0.60, 0.86, max(capRim, glint * 0.5));
+}
+
+void evalSpleen(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
+                out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  float cosCap = abs(dot(nEdge3, beam));
+  float capRim = exp(-pow(dEdge / 0.22, 2.0));
+
+  // Tighter homogeneous red-pulp granular backscatter, smoother than liver and brighter than renal cortex
+  float pulp = 0.90 + 0.16 * (vnoise3s(local * 4.6) - 0.5) + 0.10 * (vnoise3s(local * 8.8 + 3.7) - 0.5);
+  float macro = 0.96 + 0.08 * vnoise3s(pw3 * 0.24 + 5.1);
+  m = pulp * macro;
+  lamAmp = 0.20 * capRim * (0.18 + 0.82 * pow(cosCap, 1.8));
+  lamN = nEdge;
+  cohW = mix(0.45, 0.84, capRim);
+}
+
+void evalKidney(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
+                inout float echo, inout float atten, out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  float cosCap = abs(dot(nEdge3, beam));
+  float capRim = exp(-pow(dEdge / 0.28, 2.0));
+
+  // Capsular rim -> darker fine-grained cortex -> regularly spaced hypoechoic ovoid medullary pyramids -> bright coarse renal sinus
+  vec3 kCoord = vec3(local.x * 1.0, local.y * 0.52, local.z * 1.25);
+  float rRad = length(kCoord);
+  vec3 uDir = normalize(kCoord + vec3(1e-5));
+  vec3 wPyr = worley(uDir * 2.35 + vec3(0.4, 0.7, 0.2));
+  float pyramidShell = exp(-pow((rRad - 17.5) / 5.4, 2.0)) * smoothstep(2.0, 3.6, dEdge);
+  float pyramidCore = (1.0 - smoothstep(0.14, 0.44, wPyr.x)) * pyramidShell;
+  float sinusW = (1.0 - smoothstep(8.0, 14.2, rRad)) * smoothstep(2.1, 3.6, dEdge);
+
+  float cortexGrain = 0.72 + 0.26 * vnoise3s(local * 3.8) + 0.12 * vnoise3s(local * 7.4 + 2.9);
+  float medGrain = 0.34 + 0.16 * vnoise3s(local * 3.0 + 5.1);
+  vec3 gSin;
+  float sinusSep = septumRW(pw3, mat3(1.0), 1.45, 1.3, 0.16, 0.65, gSin);
+  float sinusTex = 1.05 + 0.48 * vnoise3s(pw3 * 1.15) + 0.45 * sinusSep;
+
+  float cortexEcho = echo * 0.88;
+  float pyrEcho = 0.022;
+  float sinusEcho = 0.195;
+
+  float baseE = mix(cortexEcho, pyrEcho, pyramidCore);
+  baseE = mix(baseE, sinusEcho, sinusW);
+  echo = mix(baseE, 0.18, capRim * 0.65);
+
+  m = mix(cortexGrain, medGrain, pyramidCore);
+  m = mix(m, sinusTex, sinusW);
+  m = mix(m, 1.18, capRim * 0.60);
+  atten = mix(atten, 0.72, sinusW);
+
+  float sinSpec = 0.22 * sinusW * sinusSep * (0.25 + 0.75 * abs(dot(gSin, beam)));
+  lamAmp = max(0.24 * capRim * pow(cosCap, 1.6), sinSpec);
+  lamN = normalize(mix(proj2(gSin), nEdge, smoothstep(0.05, 0.55, capRim)) + vec2(1e-5));
+  cohW = mix(0.62, 0.88, max(capRim, sinusW * 0.6));
+}
+
+void evalPancreas(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
+                  inout float echo, inout float atten, out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  float cosCap = abs(dot(nEdge3, beam));
+  float capRim = exp(-pow(dEdge / 0.28, 2.0));
+
+  // Coarse granular hyperechoic lobular texture (brighter than liver) + central pancreatic duct suggestion
+  vec3 gPan;
+  float lob = septumRW(pw3, mat3(1.0), 1.85, 1.4, 0.14, 0.58, gPan);
+  float coarse = 0.92 + 0.34 * vnoise3s(local * 1.9) + 0.22 * vnoise3s(local * 4.2 + 9.1);
+  m = coarse + 0.42 * lob;
+
+  float rDuct = length(vec2(local.y, local.z)) + 0.35 * (vnoise3s(pw3 * 0.22) - 0.5);
+  float ductIn = smoothstep(2.0, 3.4, dEdge);
+  float ductLumen = (1.0 - smoothstep(0.65, 1.05, rDuct)) * ductIn;
+  float ductWall = exp(-pow((rDuct - 1.25) / 0.32, 2.0)) * ductIn;
+
+  echo = mix(echo, 0.002, ductLumen);
+  m = mix(m, 0.30, ductLumen);
+  atten = mix(atten, 0.06, ductLumen);
+
+  float dWallLam = 0.22 * ductWall * (0.30 + 0.70 * abs(dot(normalize(vec3(0.0, local.y, local.z) + vec3(1e-5)), beam)));
+  lamAmp = max(max(0.16 * capRim * pow(cosCap, 1.6), 0.12 * lob), dWallLam);
+  lamN = normalize(mix(proj2(gPan), nEdge, smoothstep(0.05, 0.55, capRim)) + vec2(1e-5));
+  cohW = mix(0.64, 0.86, max(capRim, ductWall));
+}
+
+void evalFluidViscus(vec3 local, vec3 beam, vec4 ctx,
+                     inout float echo, inout float atten, out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  float cosWall = abs(dot(nEdge3, beam));
+  float wallSpec = pow(cosWall, 2.2);
+  float wallBand = exp(-pow(max(dEdge - 0.14, 0.0) / 0.24, 2.0));
+
+  // Clean anechoic fluid lumen with negligible internal noise + crisp specular thin-wall echo
+  float fluidM = 0.45 + 0.25 * vnoise3s(local * 1.6);
+  echo = mix(0.0005, 0.195 * (0.24 + 0.76 * wallSpec), wallBand);
+  atten = mix(0.03, 0.82, wallBand);
+  m = mix(fluidM, 1.18, wallBand);
+  lamAmp = 0.26 * wallBand * (0.14 + 0.86 * wallSpec);
+  lamN = nEdge;
+  cohW = mix(0.20, 0.92, wallBand);
+}
+
+void evalBowelGas(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
+                  inout float echo, inout float atten, out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  float cosWall = abs(dot(nEdge3, beam));
+  float wallSpec = pow(cosWall, 2.0);
+
+  // Undulating layered gut wall (serosa -> hypoechoic muscularis -> echogenic submucosa -> luminal air interface)
+  float fold = 0.5 + 0.5 * cos(dot(pw3, vec3(0.45, 0.55, 0.35)) * 1.15 + 2.4 * vnoise3s(pw3 * 0.24));
+  float dMod = max(0.0, dEdge + 0.22 * (fold - 0.5));
+  float serosa = exp(-pow(dMod / 0.24, 2.0));
+  float muscularis = exp(-pow((dMod - 0.72) / 0.32, 2.0));
+  float submucosa = exp(-pow((dMod - 1.48) / 0.34, 2.0));
+  float gasIf = exp(-pow((dMod - 2.12) / 0.34, 2.0));
+  float gasCore = smoothstep(2.05, 2.65, dMod);
+
+  float wallEcho = 0.16 * serosa + 0.022 * muscularis + 0.18 * submucosa + 0.29 * gasIf;
+  float coreEcho = 0.055 * (0.45 + 0.55 * vnoise3s(pw3 * 1.8));
+  echo = mix(max(wallEcho, 0.022), coreEcho, gasCore);
+  m = (0.75 + 0.45 * vnoise3s(pw3 * 2.4)) * (0.40 + 0.60 * cosWall);
+  m = mix(m, 1.38 * (0.55 + 0.45 * fold), clamp(submucosa + gasIf, 0.0, 1.0));
+  atten = mix(0.85, 1.25, gasCore);
+
+  float wallLam = (0.18 * serosa + 0.24 * submucosa + 0.40 * gasIf) * (0.28 + 0.72 * wallSpec);
+  lamAmp = mix(wallLam, 0.08 * fold, gasCore * 0.6);
+  lamN = nEdge;
+  cohW = mix(0.68, 0.92, clamp(serosa + gasIf, 0.0, 1.0));
+}
+
+void evalMyocardium(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx,
+                    out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  float cosWall = abs(dot(nEdge3, beam));
+  float wallSpec = pow(cosWall, 2.2);
+  float wallRim = exp(-pow(dEdge / 0.28, 2.0));
+
+  // Helical striated cardiac myofibre anisotropy + specular endocardial/pericardial boundaries
+  float helixAng = 1.05 * clamp(dEdge / 4.0, 0.0, 1.0) - 0.52;
+  vec3 tHelix = normalize(cross(nEdge3, f) + vec3(1e-5));
+  vec3 fHelix = normalize(cos(helixAng) * f + sin(helixAng) * tHelix + vec3(1e-5));
+  float cosFibBeam = abs(dot(fHelix, beam));
+  float sinFibBeam = sqrt(max(1.0 - cosFibBeam * cosFibBeam, 0.0));
+  float fibAnis = mix(0.42, 1.28, pow(sinFibBeam, 2.0));
+
+  vec3 gM;
+  float myofib = septumRW(pw3, fibreFrame(fHelix), 0.78, 4.2, 0.11, 0.55, gM);
+  m = (0.68 + 0.52 * myofib + 0.20 * vnoise3s(local * 2.8)) * fibAnis;
+  m = mix(m, 1.25 * (0.45 + 0.55 * wallSpec), wallRim * 0.65);
+
+  lamAmp = max(0.15 * myofib * pow(sinFibBeam, 1.8), 0.26 * wallRim * (0.15 + 0.85 * wallSpec));
+  lamN = normalize(mix(proj2(gM), nEdge, smoothstep(0.08, 0.68, wallRim)) + vec2(1e-5));
+  cohW = mix(0.68, 0.90, wallRim);
+}
+
+void evalBrain(vec3 pmm, vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
+               inout float echo, out float m, out float lamAmp, out vec2 lamN, out float cohW){
+  float dEdge = ctx.x;
+  vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
+  vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
+  float cosPia = abs(dot(nEdge3, beam));
+  float piaRim = exp(-pow(dEdge / 0.28, 2.0));
+
+  // Folded gyral cortical-grey / subcortical-white differentiation + bright midline falx/tentorium reflections
+  vec3 qGyr = pmm * 0.085 + 1.35 * (vnoise3v(pmm * 0.045) - 0.5);
+  float gFold = abs(2.0 * vnoise3s(qGyr) - 1.0);
+  float sulcusEcho = pow(clamp(1.0 - gFold, 0.0, 1.0), 6.5);
+  float cortexBand = clamp(1.0 - smoothstep(0.25, 0.72, gFold) + exp(-pow(dEdge / 2.8, 2.0)) * 0.65, 0.0, 1.0);
+  float whiteMatter = 1.0 - cortexBand;
+
+  float midlineW = exp(-pow(pmm.x / 1.15, 2.0));
+  float parench = mix(0.68 + 0.16 * vnoise3s(local * 3.0), 0.98 + 0.20 * vnoise3s(local * 2.4 + 4.1), whiteMatter);
+  m = parench + 0.65 * sulcusEcho + 0.85 * midlineW;
+  echo = mix(echo, 0.20, clamp(max(sulcusEcho * 0.55, midlineW * 0.75), 0.0, 1.0));
+
+  float falxLam = 0.28 * midlineW * (0.30 + 0.70 * abs(dot(uL, beam)));
+  float sulcLam = 0.16 * sulcusEcho;
+  lamAmp = max(max(0.18 * piaRim * pow(cosPia, 1.6), sulcLam), falxLam);
+  vec2 midN = proj2(vec3(1.0, 0.0, 0.0));
+  lamN = normalize(mix(nEdge, midN, smoothstep(0.15, 0.80, midlineW)) + vec2(1e-5));
+  cohW = mix(0.58, 0.90, max(piaRim, midlineW));
+}
+
 void evalSkin(float dMm, vec3 pmm, inout float echo, inout float m, inout float atten,
               inout float lamAmp, inout vec2 lamN, inout float cohW){
   if (dMm >= 2.2) return;
@@ -1091,6 +1316,10 @@ void main(){
   float atten = t1.x;
 
   vec3 pw = (abs(model - 5.0) > 0.5) ? inverseDeformWorld(uO + uv.x * uL + uv.y * uD) : (uO + uv.x * uL + uv.y * uD);
+  if (abs(uRespExcursionM) > 1e-6){
+    float respShiftY = (uRespExcursionM < 0.0 ? uRespExcursionM : -uRespExcursionM) * modelRespWeight(model);
+    pw.y -= respShiftY;
+  }
   vec3 pmm = pw * 1000.0;
 
   bool isArtNerve = (id > 0.5 && model == 0.0 && t1.z == 0.0);
@@ -1148,6 +1377,22 @@ void main(){
     } else {
       evalFascia(local, warp3(local), beam, ctx, m, lamAmp, lamN, cohW);
     }
+  } else if (model == 15.0){
+    evalLiver(local, warp3(local), beam, ctx, m, lamAmp, lamN, cohW);
+  } else if (model == 16.0){
+    evalSpleen(local, warp3(local), beam, ctx, m, lamAmp, lamN, cohW);
+  } else if (model == 17.0){
+    evalKidney(local, warp3(local), beam, ctx, echo, atten, m, lamAmp, lamN, cohW);
+  } else if (model == 18.0){
+    evalPancreas(local, warp3(local), beam, ctx, echo, atten, m, lamAmp, lamN, cohW);
+  } else if (model == 19.0){
+    evalFluidViscus(local, beam, ctx, echo, atten, m, lamAmp, lamN, cohW);
+  } else if (model == 20.0){
+    evalBowelGas(local, warp3(local), beam, ctx, echo, atten, m, lamAmp, lamN, cohW);
+  } else if (model == 21.0){
+    evalMyocardium(local, warp3(local), f, beam, ctx, m, lamAmp, lamN, cohW);
+  } else if (model == 22.0){
+    evalBrain(pmm, local, warp3(local), beam, ctx, echo, m, lamAmp, lamN, cohW);
   }
 
   // Subtle paraneural connective halo around peripheral nerves/trunks/cords (never around C5-C7 roots)
@@ -1302,6 +1547,10 @@ void main(){
   float md = sl1.w;
 
   vec3 pw = (abs(md - 5.0) > 0.5) ? inverseDeformWorld(uO + uv.x * uL + uv.y * uD) : (uO + uv.x * uL + uv.y * uD);
+  if (abs(uRespExcursionM) > 1e-6){
+    float respShiftY = (uRespExcursionM < 0.0 ? uRespExcursionM : -uRespExcursionM) * modelRespWeight(md);
+    pw.y -= respShiftY;
+  }
   vec3 pmm = pw * 1000.0;
 
   // Continuous 3D complex scatterer field correlated across sub-resolution lattice
@@ -1311,9 +1560,10 @@ void main(){
   vec2 cn = cnoise3(pmm / uScatCell + seedShift, uSteer) / corrNorm;
   vec2 sc = cn * baseAmp;
 
-  // Vessel lumen realism: subtle anterior slice-thickness/reverb clutter inside top ~1.6 mm below wall
-  if (inLM && abs(md - 4.0) < 0.5 && ctx.x < 1.8){
-    float clutter = 0.011 * exp(-ctx.x / 0.85) * max(0.0, dot(-ctx.yz, b2));
+  // Vessel & fluid viscus lumen realism: subtle anterior slice-thickness/reverb clutter below near wall
+  if (inLM && (abs(md - 4.0) < 0.5 || abs(md - 19.0) < 0.5) && ctx.x < 1.8){
+    float cScale = (abs(md - 19.0) < 0.5) ? 0.0065 : 0.011;
+    float clutter = cScale * exp(-ctx.x / 0.85) * max(0.0, dot(-ctx.yz, b2));
     sc += cn * clutter;
   }
 
@@ -1336,14 +1586,21 @@ void main(){
     if (gMag > 1e-4){
       float cosI = abs(dot(g / gMag, b2));
       float R_loc = tanh(0.5 * gMag * wIf_mm);
+      if (abs(md - 20.0) < 0.5 && gMag > 0.45){
+        R_loc = max(R_loc, 0.86);
+      }
       float dProf = dr_mm * max(cosI, 0.025) / max(wIf_mm, 1e-4);
       float ang = mix(pf1.y, 1.0, pow(cosI, pf1.z));
       sc_spec = R_loc * dProf * ang * pf1.x * uIfGain;
       if (sm0.w < 0.15){
         ifLoss_dB = clamp(-20.0 * log(max(1.0 - R_loc * R_loc, 1e-4)) / log(10.0) * dProf * 1.6, 0.0, 28.0);
-        // Refractive lateral-edge acoustic dropout shadows on vessel, cyst, and rounded nerve/root walls at grazing incidence
+        if (abs(md - 20.0) < 0.5){
+          // Bowel gas-fluid interface scatters/reverberates into dirty shadow rather than clean bone blackout
+          ifLoss_dB = min(ifLoss_dB, 8.5);
+        }
+        // Refractive lateral-edge acoustic dropout shadows on vessel, cyst, fluid viscus, and rounded nerve/root walls
         if (uAcousticsV5 > 0.5){
-          if ((abs(md - 4.0) < 0.5 || abs(md - 8.0) < 0.5) && cosI < 0.46){
+          if ((abs(md - 4.0) < 0.5 || abs(md - 8.0) < 0.5 || abs(md - 19.0) < 0.5) && cosI < 0.46){
             float edgeShadow = pow(clamp(1.0 - cosI / 0.46, 0.0, 1.0), 1.35) * min(gMag * 2.8, 1.0);
             float eScale = (abs(md - 4.0) < 0.5) ? 4.2 : 3.2;
             ifLoss_dB = min(28.0, ifLoss_dB + eScale * edgeShadow);
@@ -1358,7 +1615,7 @@ void main(){
         }
       }
     }
-    // 2. Microstructural directional lamellae (retinacula, perimysium, epimysium, septa, epineurium)
+    // 2. Microstructural directional lamellae (retinacula, perimysium, epimysium, septa, epineurium, viscus walls)
     float lamAmp = pf2.x;
     if (lamAmp > 0.002 && pf1.w < 0.25 && abs(md - 5.0) > 0.5){
       vec2 lamN = normalize(pf2.yz + vec2(1e-5));
@@ -1369,6 +1626,13 @@ void main(){
       float lamProj = lamAmp * angL * modN * uIfGain;
       sc_spec += lamProj * (0.22 + 0.62 * cohW) * pow(cosL, 1.0);
       sc += cn * lamProj * 0.62;
+    }
+    // Subtle luminal gas ring-down / microbubble reverberation inside bowel lumen
+    if (abs(md - 20.0) < 0.5 && ctx.x > 1.7){
+      float dGas = max(ctx.x - 1.7, 0.0);
+      float ring = exp(-dGas / 5.5) * cos(6.2831853 * r / 0.0011 + 2.0 * vnoise3s(pmm * 0.4));
+      sc += cn * (0.042 * exp(-dGas / 6.0));
+      sc_spec += max(0.0, ring) * 0.035 * uIfGain;
     }
   }
 
@@ -1443,17 +1707,20 @@ in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), blk = int(gl_FragCoord.y);
   float dzcm = rayMaxDepth() * 100.0 / float(${NS});
-  float sumAtt = 0.0, sumIf = 0.0, sumFluidCm = 0.0;
+  float sumAtt = 0.0, sumIf = 0.0, sumFluidCm = 0.0, sumGasCm = 0.0;
   for (int k = 0; k < 8; k++){
     int j = blk * 8 + k;
     sumAtt += texelFetch(tScat0, ivec2(line, j), 0).z * dzcm;
     vec4 s1 = texelFetch(tScat1, ivec2(line, j), 0);
     sumIf += s1.z;
-    if (uAcousticsV5 > 0.5 && (abs(s1.w - 4.0) < 0.5 || abs(s1.w - 8.0) < 0.5)){
+    if (uAcousticsV5 > 0.5 && (abs(s1.w - 4.0) < 0.5 || abs(s1.w - 8.0) < 0.5 || abs(s1.w - 19.0) < 0.5)){
       sumFluidCm += dzcm;
     }
+    if (abs(s1.w - 20.0) < 0.5 || abs(s1.w - 10.0) < 0.5 || abs(s1.w - 11.0) < 0.5){
+      sumGasCm += dzcm;
+    }
   }
-  oc = vec4(sumAtt, sumIf, sumFluidCm, 1.0);
+  oc = vec4(sumAtt, sumIf, sumFluidCm, sumGasCm);
 }`;
 
 const BLOCK_PREFIX_FS = /* glsl */ `
@@ -1462,20 +1729,21 @@ uniform sampler2D tBlock;
 in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), blk = int(gl_FragCoord.y);
-  float sumAtt = 0.0, sumIf = 0.0, sumFluidCm = 0.0;
+  float sumAtt = 0.0, sumIf = 0.0, sumFluidCm = 0.0, sumGasCm = 0.0;
   for (int b = 0; b < blk; b++){
-    vec3 v = texelFetch(tBlock, ivec2(line, b), 0).xyz;
+    vec4 v = texelFetch(tBlock, ivec2(line, b), 0);
     sumAtt += v.x;
     sumIf += v.y;
     sumFluidCm += v.z;
+    sumGasCm += v.w;
   }
-  oc = vec4(min(sumAtt, 200.0), min(sumIf, 120.0), min(sumFluidCm, 20.0), 1.0);
+  oc = vec4(min(sumAtt, 200.0), min(sumIf, 120.0), min(sumFluidCm, 20.0), min(sumGasCm, 20.0));
 }`;
 
-const TRANSMIT_FS = COMMON + /* glsl */ `
+const TRANSMIT_FS = COMMON + HASH_GLSL + /* glsl */ `
 uniform sampler2D tScat0, tScat1, tBlockPrefix;
 uniform vec4 uLM;
-uniform float uTGC, uTgcNear, uTgcMid, uTgcFar;
+uniform float uTGC, uTgcNear, uTgcMid, uTgcFar, uTime;
 in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), j = int(gl_FragCoord.y);
@@ -1487,11 +1755,15 @@ void main(){
   vec4 pfx = texelFetch(tBlockPrefix, ivec2(line, blk), 0);
   float sumAtt = pfx.x;
   float sumFluidCm = pfx.z;
+  float sumGasCm = pfx.w;
   for (int k = blk * 8; k < j; k++){
     sumAtt += texelFetch(tScat0, ivec2(line, k), 0).z * dzcm;
-    if (uAcousticsV5 > 0.5){
-      float mdk = texelFetch(tScat1, ivec2(line, k), 0).w;
-      if (abs(mdk - 4.0) < 0.5 || abs(mdk - 8.0) < 0.5) sumFluidCm += dzcm;
+    float mdk = texelFetch(tScat1, ivec2(line, k), 0).w;
+    if (uAcousticsV5 > 0.5 && (abs(mdk - 4.0) < 0.5 || abs(mdk - 8.0) < 0.5 || abs(mdk - 19.0) < 0.5)){
+      sumFluidCm += dzcm;
+    }
+    if (abs(mdk - 20.0) < 0.5 || abs(mdk - 10.0) < 0.5 || abs(mdk - 11.0) < 0.5){
+      sumGasCm += dzcm;
     }
   }
 
@@ -1510,11 +1782,33 @@ void main(){
   float wMid = 1.0 - wNear - wFar;
   float bandTgcDb = uTgcNear * wNear + uTgcMid * wMid + uTgcFar * wFar;
 
-  float enhFloor = (uAcousticsV5 > 0.5) ? (-3.0 - min(sumFluidCm * 4.5, 4.5)) : -3.0;
-  float netLoss = max(2.0 * uFreq * (sumAtt - uTGC * rcm) + sumIf - bandTgcDb, enhFloor - max(bandTgcDb, 0.0));
-  float amp = pow(10.0, -min(netLoss, 120.0) / 20.0) * couplingWeightAt(s);
   vec4 sc0 = texelFetch(tScat0, ivec2(line, j), 0);
-  oc = vec4(sc0.xy, sc0.w, amp);
+  float curMd = texelFetch(tScat1, ivec2(line, j), 0).w;
+  vec2 scOut = sc0.xy;
+  float specOut = sc0.w;
+  float gasShadowDb = 0.0;
+
+  // Authentic dirty acoustic shadowing + weak ring-down/reverberation tails behind bowel gas (distinct from clean bone shadow)
+  bool inDirtyGasShadow = sumGasCm > 0.015 && abs(curMd - 5.0) > 0.5 && abs(curMd - 10.0) > 0.5 && abs(curMd - 11.0) > 0.5;
+  if (inDirtyGasShadow){
+    float lineSeed = hash3(vec3(float(line), 7.0, floor(uTime * 0.4 + 0.5))).x;
+    float segSeed = hash3(vec3(float(line), floor(float(j) * 0.25), 3.0)).y;
+    gasShadowDb = 9.5 * (1.0 - exp(-sumGasCm / 0.35)) + 5.0 * (1.0 - lineSeed);
+    float boneGate = exp(-max(sumIf - 14.0, 0.0) * 0.35) * exp(-max(sumAtt - 6.5, 0.0) * 0.35);
+    float ringDecay = exp(-sumGasCm / 1.6) * smoothstep(0.015, 0.12, sumGasCm) * boneGate;
+    float ringWave = 0.5 + 0.5 * cos(6.2831853 * rM / 0.0012 + lineSeed * 6.2831853);
+    scOut += (hash3(vec3(float(line), float(j), 11.0)).xy - 0.5) * (0.065 * ringDecay * (0.45 + 0.55 * segSeed));
+    specOut += 0.032 * ringDecay * ringWave * (0.40 + 0.60 * lineSeed);
+  }
+
+  float enhFloor = (uAcousticsV5 > 0.5) ? (-3.0 - min(sumFluidCm * 4.5, 4.5)) : -3.0;
+  float netLoss = max(2.0 * uFreq * (sumAtt - uTGC * rcm) + sumIf + gasShadowDb - bandTgcDb, enhFloor - max(bandTgcDb, 0.0));
+  if (inDirtyGasShadow && sumIf < 14.0 && sumAtt < 7.0){
+    float lineSeed2 = hash3(vec3(float(line), 13.0, 5.0)).x;
+    netLoss = min(netLoss, 22.0 + 7.0 * lineSeed2);
+  }
+  float amp = pow(10.0, -min(netLoss, 120.0) / 20.0) * couplingWeightAt(s);
+  oc = vec4(scOut, specOut, amp);
 }`;
 
 const SHADOW_BLUR_FS = COMMON + /* glsl */ `
@@ -1771,6 +2065,8 @@ export class USSim {
   acousticsMode: AcousticsMode;
   private visualSyncVersion = 0;
   private lastSlicePhysSig = '';
+  private lastLabelRespExcM = 0;
+  private excludedDirty = false;
   private _fMinus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
   private _fPlus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
 
@@ -1828,6 +2124,7 @@ export class USSim {
       uVeinCompress: { value: 0 },
       uArteryPulse: { value: 0 },
       uRespPhase: { value: 0 },
+      uRespExcursionM: { value: 0 },
       uCouplingLeft: { value: 1 },
       uCouplingRight: { value: 1 },
       uCouplingQuality: { value: 1 },
@@ -1906,6 +2203,7 @@ export class USSim {
       tScat0: { value: this.rtScat.textures[0] },
       tScat1: { value: this.rtScat.textures[1] },
       tBlockPrefix: { value: this.rtBlockPrefix.texture },
+      uTime: { value: 0 },
       uTGC: { value: this.tgc },
       uTgcNear: { value: this.tgcNear },
       uTgcMid: { value: this.tgcMid },
@@ -2039,9 +2337,13 @@ export class USSim {
     cardiacCycle?: number;
     veinCompress?: number;
     arteryPulse?: number;
+    respExcursionM?: number;
   }) {
     if (phase.respirationCycle !== undefined) {
       this.common.uRespPhase.value = phase.respirationCycle;
+    }
+    if (phase.respExcursionM !== undefined) {
+      this.common.uRespExcursionM.value = Number.isFinite(phase.respExcursionM) ? phase.respExcursionM : 0;
     }
     if (phase.arteryPulse !== undefined) {
       this.common.uArteryPulse.value = phase.arteryPulse;
@@ -2051,6 +2353,23 @@ export class USSim {
     if (phase.veinCompress !== undefined) {
       this.common.uVeinCompress.value = Math.max(0, Math.min(0.95, phase.veinCompress));
     }
+    this.visualSyncVersion++;
+  }
+
+  setRespiratoryExcursionM(excursionM: number) {
+    this.common.uRespExcursionM.value = Number.isFinite(excursionM) ? excursionM : 0;
+    this.visualSyncVersion++;
+  }
+
+  getRespiratoryExcursionM(): number {
+    return Number(this.common.uRespExcursionM.value) || 0;
+  }
+
+  setExcludedSids(sids: Iterable<string>) {
+    (this.label as any).setExcludedSids?.(sids);
+    (this.boneLabel as any).setExcludedSids?.(sids);
+    this.excludedDirty = true;
+    this.lastSlicePhysSig = '';
     this.visualSyncVersion++;
   }
 
@@ -2065,6 +2384,11 @@ export class USSim {
     this.common.tB1.value = label.rtB.textures[1];
     this.common.tC0.value = boneLabel.rtA.textures[0];
     this.common.tD0.value = boneLabel.rtB.textures[0];
+    const curRespExc = Number(this.common.uRespExcursionM.value) || 0;
+    (this.label as any).setRespiratoryExcursionM?.(curRespExc);
+    (this.boneLabel as any).setRespiratoryExcursionM?.(curRespExc);
+    this.lastLabelRespExcM = curRespExc;
+    this.lastSlicePhysSig = '';
     this.visualSyncVersion++;
   }
 
@@ -2101,6 +2425,7 @@ export class USSim {
     this.pScat.mat.uniforms.uTime.value = timeSec;
     this.pScat.mat.uniforms.uScatCell.value = scatterCellMm(profile);
     this.pScat.mat.uniforms.uRandomSeed.value = this.randomSeed;
+    this.pTrans.mat.uniforms.uTime.value = timeSec;
     this.pTrans.mat.uniforms.uTGC.value = this.tgc;
     this.pTrans.mat.uniforms.uTgcNear.value = this.tgcNear;
     this.pTrans.mat.uniforms.uTgcMid.value = this.tgcMid;
@@ -2125,11 +2450,26 @@ export class USSim {
       renderer.render(pass.scene, this.cam);
     };
 
-    const physSig = `${Number(c.uDeformOn.value)}|${Number(c.uDeformIndent.value).toFixed(4)}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${this.acousticsMode}`;
+    const curRespExc = Number(c.uRespExcursionM.value) || 0;
+    const labelApi = this.label as unknown as {
+      setRespiratoryExcursionM?: (m: number) => void;
+      getExcludedSids?: () => string[];
+    };
+    const boneLabelApi = this.boneLabel as unknown as {
+      setRespiratoryExcursionM?: (m: number) => void;
+    };
+    const exclSig = typeof labelApi.getExcludedSids === 'function'
+      ? labelApi.getExcludedSids().join(',')
+      : '';
+    const physSig = `${Number(c.uDeformOn.value)}|${Number(c.uDeformIndent.value).toFixed(4)}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${curRespExc.toFixed(5)}|${exclSig}|${this.acousticsMode}`;
     const physSliceDirty = physSig !== this.lastSlicePhysSig;
+    const respExcChanged = Math.abs(curRespExc - this.lastLabelRespExcM) > 1e-5;
+    const needLabelRender = sliceChanged || respExcChanged || this.excludedDirty;
 
-    if (sliceChanged || physSliceDirty) {
-      if (sliceChanged) {
+    if (sliceChanged || physSliceDirty || needLabelRender) {
+      if (needLabelRender) {
+        labelApi.setRespiratoryExcursionM?.(curRespExc);
+        boneLabelApi.setRespiratoryExcursionM?.(curRespExc);
         if (this.elevSlices === 3) {
           const dE = elevationSliceOffsetM(profile);
           this.fillOffsetFrame(this._fMinus, f, -dE);
@@ -2144,6 +2484,8 @@ export class USSim {
         }
         this.label.render(renderer, f);
         this.boneLabel.render(renderer, f);
+        this.lastLabelRespExcM = curRespExc;
+        this.excludedDirty = false;
       }
       runPass(this.pSlice, this.rtSlice);
 
@@ -2185,7 +2527,7 @@ export class USSim {
     }
 
     runPass(this.pSri, this.rtEnv);
-    if (sliceChanged) runPass(this.pLabel, this.rtLabel);
+    if (sliceChanged || physSliceDirty) runPass(this.pLabel, this.rtLabel);
     renderer.setRenderTarget(prev);
   }
 

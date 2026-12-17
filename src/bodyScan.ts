@@ -475,6 +475,15 @@ function lerpPt(a: PointXY, b: PointXY, t: number): PointXY {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
+export const REGION_LATERAL_CENTER_X: Record<BodyRegionId, number> = {
+  head_face: -0.015,
+  neck_bp: -0.085,
+  thorax_abd: -0.065,
+  spine_pain: 0.0,
+  hip: -0.082,
+  lower_limb: -0.078,
+};
+
 export const MODEL_STERNAL_WORLD = new THREE.Vector3(0.0, 0.4039, 0.0408);
 export const MODEL_ACROMION_WORLD_R = new THREE.Vector3(-0.1617, 0.4150, -0.0473);
 export const MODEL_CORACOID_WORLD_R = new THREE.Vector3(-0.1749, 0.3907, 0.0004);
@@ -487,7 +496,8 @@ export function aspectCameraPose(
   podOffset: THREE.Vector3 = new THREE.Vector3()
 ): { pos: [number, number, number]; target: [number, number, number] } {
   const s = side === 'left' ? -1 : 1;
-  const ox = s * podOffset.x;
+  const latRefX = Math.abs(podOffset.x) > 1e-6 ? podOffset.x : REGION_LATERAL_CENTER_X[region];
+  const ox = s * latRefX;
   const oy = podOffset.y;
   const oz = podOffset.z;
   if (region === 'neck_bp') {
@@ -518,7 +528,8 @@ export function classifyRightHipZone(
   podWorldOffset?: THREE.Vector3
 ): { zone: string; autoPressMm: number } {
   const s = side === 'left' ? -1 : 1;
-  const lx = podWorldOffset ? (hitPt.x * s - podWorldOffset.x) : hitPt.x * s;
+  const latOff = podWorldOffset && Math.abs(podWorldOffset.x) > 1e-6 ? podWorldOffset.x : REGION_LATERAL_CENTER_X.hip;
+  const lx = hitPt.x * s - latOff;
   const y = podWorldOffset ? (hitPt.y - podWorldOffset.y) : hitPt.y;
   const nx = outNormal.x * s;
   if (outNormal.z < -0.35) {
@@ -584,7 +595,8 @@ export function classifyThoraxAbdZone(
   podWorldOffset?: THREE.Vector3
 ): { zone: string; autoPressMm: number } {
   const s = side === 'left' ? -1 : 1;
-  const lx = podWorldOffset ? (hitPt.x * s - podWorldOffset.x) : hitPt.x * s;
+  const latOff = podWorldOffset && Math.abs(podWorldOffset.x) > 1e-6 ? podWorldOffset.x : REGION_LATERAL_CENTER_X.thorax_abd;
+  const lx = hitPt.x * s - latOff;
   const ly = podWorldOffset ? (hitPt.y - podWorldOffset.y) : hitPt.y;
   const nx = outNormal.x * s;
   const nz = outNormal.z;
@@ -662,7 +674,8 @@ export function classifyHeadFaceZone(
   podWorldOffset?: THREE.Vector3
 ): { zone: string; autoPressMm: number } {
   const s = side === 'left' ? -1 : 1;
-  const lx = podWorldOffset ? (hitPt.x * s - podWorldOffset.x) : hitPt.x * s;
+  const latOff = podWorldOffset && Math.abs(podWorldOffset.x) > 1e-6 ? podWorldOffset.x : REGION_LATERAL_CENTER_X.head_face;
+  const lx = hitPt.x * s - latOff;
   const ly = podWorldOffset ? (hitPt.y - podWorldOffset.y) : hitPt.y;
   const nx = outNormal.x * s;
   const nz = outNormal.z;
@@ -1999,13 +2012,14 @@ export class BodyHipMapper {
       const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
       const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
 
+      const latCenterX = Math.abs(this.podWorldOffset.x) > 1e-6 ? this.podWorldOffset.x : REGION_LATERAL_CENTER_X.head_face;
       const rawLocalY = clamp(0.015 + yRelM + this.tareOffsetM.y, -0.14, 0.16);
       const rawLocalX = clamp(sMedM + s * this.tareOffsetM.x, -0.10, 0.10);
-      rawModelX = s * (this.podWorldOffset.x + rawLocalX);
+      rawModelX = s * (latCenterX + rawLocalX);
       rawModelY = this.podWorldOffset.y + rawLocalY;
       rawModelZ = this.podWorldOffset.z + 0.08 * cosP + sMedM * (-sinP) + this.tareOffsetM.z;
       outDir = new THREE.Vector3(s * sinP * 0.92, 0.04, cosP).normalize();
-      coreBaseX = s * this.podWorldOffset.x;
+      coreBaseX = s * latCenterX;
       coreBaseZ = this.podWorldOffset.z;
     } else if (est.region === 'neck_bp') {
       const dxPx = est.probeTipPx.x - est.sternalNotchPx.x;
@@ -2033,15 +2047,16 @@ export class BodyHipMapper {
       const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
       const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
 
+      const latCenterX = Math.abs(this.podWorldOffset.x) > 1e-6 ? this.podWorldOffset.x : REGION_LATERAL_CENTER_X.thorax_abd;
       const rawLocalY = clamp(yRelM + this.tareOffsetM.y, -0.22, 0.25);
       const rawLocalX = clamp(sMedM * Math.abs(cosP) + (-0.065) * Math.abs(sinP) + s * this.tareOffsetM.x, -0.13, 0.09);
       const rawLocalZ = 0.09 * cosP + sMedM * (-sinP) + this.tareOffsetM.z;
 
-      rawModelX = s * (this.podWorldOffset.x + rawLocalX);
+      rawModelX = s * (latCenterX + rawLocalX);
       rawModelY = this.podWorldOffset.y + rawLocalY;
       rawModelZ = this.podWorldOffset.z + rawLocalZ;
       outDir = new THREE.Vector3(s * sinP * 0.94, 0, cosP).normalize();
-      coreBaseX = s * (this.podWorldOffset.x + 0.04);
+      coreBaseX = s * (latCenterX + 0.04);
       coreBaseZ = this.podWorldOffset.z - 0.02;
     } else if (est.region === 'spine_pain') {
       const pelvisMid = lerpPt(est.hipCenterPx, est.leftHipPx, 0.5);
@@ -2073,13 +2088,14 @@ export class BodyHipMapper {
       const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
       const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
 
+      const latCenterX = Math.abs(this.podWorldOffset.x) > 1e-6 ? this.podWorldOffset.x : REGION_LATERAL_CENTER_X.lower_limb;
       const rawLocalY = clamp(0.06 + yRelM + this.tareOffsetM.y, -0.34, 0.34);
       const rawLocalX = clamp(sMedM + s * this.tareOffsetM.x, -0.09, 0.09);
-      rawModelX = s * (this.podWorldOffset.x + rawLocalX);
+      rawModelX = s * (latCenterX + rawLocalX);
       rawModelY = this.podWorldOffset.y + rawLocalY;
       rawModelZ = this.podWorldOffset.z + 0.06 * cosP + this.tareOffsetM.z;
       outDir = new THREE.Vector3(s * sinP * 0.94, 0, cosP).normalize();
-      coreBaseX = s * this.podWorldOffset.x;
+      coreBaseX = s * latCenterX;
       coreBaseZ = this.podWorldOffset.z;
     } else {
       const activeHipPx = est.side === 'left' ? est.leftHipPx : est.hipCenterPx;
@@ -2089,6 +2105,7 @@ export class BodyHipMapper {
       const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
       const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
 
+      const latCenterX = Math.abs(this.podWorldOffset.x) > 1e-6 ? this.podWorldOffset.x : REGION_LATERAL_CENTER_X.hip;
       const refHipY = est.calibratedLap ? MODEL_RH_CENTER.y : BLAZEPOSE_HIP_MODEL_Y;
       const rawLocalY = clamp(refHipY + yRelM + this.tareOffsetM.y, -0.185, 0.165);
       const rawLocalX = clamp(
@@ -2098,12 +2115,12 @@ export class BodyHipMapper {
       );
       const rawLocalZ = 0.012 * cosP + sMedM * (-sinP) + this.tareOffsetM.z;
 
-      rawModelX = s * (this.podWorldOffset.x + rawLocalX);
+      rawModelX = s * (latCenterX + rawLocalX);
       rawModelY = this.podWorldOffset.y + rawLocalY;
       rawModelZ = this.podWorldOffset.z + rawLocalZ;
 
       outDir = new THREE.Vector3(s * sinP * 0.96, 0, cosP).normalize();
-      coreBaseX = s * (this.podWorldOffset.x - 0.008);
+      coreBaseX = s * (latCenterX - 0.008);
       coreBaseZ = this.podWorldOffset.z - 0.010;
     }
 

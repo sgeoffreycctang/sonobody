@@ -2,6 +2,7 @@
 import json
 import math
 import os
+import re
 import sys
 import numpy as np
 import trimesh
@@ -17,7 +18,9 @@ OUT_DIR = os.path.join(ROOT, 'public', 'models')
 os.makedirs(OUT_DIR, exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import catalog_neck_bp as _cnb_mod  # noqa: E402
 from catalog_neck_bp import Z_MIN, Z_MAX, X_MAX, ORIGIN, ATTACH_PREFIX  # noqa: E402
+X_MIN = getattr(_cnb_mod, 'X_MIN', None)
 from mesh_repair import (  # noqa: E402
     is_strictly_welded_manifold_watertight,
     quantization_safe_polish_scene,
@@ -70,15 +73,23 @@ MULTI_COMPONENT_SIDS = {
     'lat_pec_n', 'intercostal_n', 'int_intercostal', 'ext_intercostal',
     'inner_intercostal', 'clavipect_fascia', 'saphenous_n', 'iliolumbar_lig',
     'ext_intercostal_mem', 'int_intercostal_mem', 'diaphragmatic_fascia',
+    'small_bowel', 'jejunum', 'hepatic_veins', 'hepatic_portal_v',
+    'pulmonary_v', 'pulmonary_a', 'orbital_muscles', 'brain_cerebrum',
+    'brain_cerebellum', 'intracranial_veins_sinuses', 'intracranial_arteries',
+    'cranial_nerve_branches', 'cn_trigeminal_branches', 'cn_facial_branches',
 }
 
 
 def keep_multi_for(sid, cat=''):
+    import re as _re
+    sid_base = _re.sub(r'_(r|l)$', '', sid)
     return (
         sid in MULTI_COMPONENT_SIDS
-        or cat in ('nerve', 'articular_nerve', 'artery', 'vein', 'node')
+        or sid_base in MULTI_COMPONENT_SIDS
+        or cat in ('nerve', 'articular_nerve', 'artery', 'vein', 'node', 'lymph', 'bowel')
         or sid.startswith('ln_')
         or sid.startswith('disc_')
+        or sid_base.startswith('cn_')
     )
 
 
@@ -214,7 +225,7 @@ def sdf_watertight_shell_or_solid(V, F, cat, target_tris, coarse_div=None, thin_
     m0 = trimesh.Trimesh(V.astype(np.float64), F, process=True)
     span = float(np.max(V.max(0) - V.min(0)))
     keep_m = keep_multi_for(sid, cat)
-    if cat in ('fascia', 'pleura', 'capsule'):
+    if cat in ('fascia', 'pleura', 'capsule', 'meninges'):
         if thin_shell:
             h = float(np.clip(span / 95.0, 0.0013, 0.0021))
         else:
@@ -247,7 +258,7 @@ def sdf_watertight_shell_or_solid(V, F, cat, target_tris, coarse_div=None, thin_
     g = np.zeros(shape, dtype=bool)
     g[tuple(ijk[ok].T)] = True
 
-    if cat in ('fascia', 'pleura'):
+    if cat in ('fascia', 'pleura', 'meninges'):
         edt = ndimage.distance_transform_edt(~g) * h
         pad_edt = np.pad(edt, 2, mode='constant', constant_values=1.0)
         half_t = max(0.00052 if thin_shell else 0.00065, (0.58 if thin_shell else 0.62) * h)
@@ -304,7 +315,8 @@ def crop_roi(V, F, watertight):
     m = trimesh.Trimesh(V.astype(np.float64), F, process=True, validate=False)
     if watertight:
         repair_mesh(m)
-    if z.min() >= Z_MIN and z.max() <= Z_MAX and x.max() <= X_MAX:
+    x_ok = (X_MIN is None or x.min() >= X_MIN) and (X_MAX is None or x.max() <= X_MAX)
+    if z.min() >= Z_MIN and z.max() <= Z_MAX and x_ok:
         return np.asarray(m.vertices), np.asarray(m.faces)
     cap = watertight and m.is_watertight
     try:
@@ -312,7 +324,9 @@ def crop_roi(V, F, watertight):
             m = trimesh.intersections.slice_mesh_plane(m, [0, 0, 1], [0, 0, Z_MIN], cap=cap)
         if len(m.faces) and m.vertices[:, 2].max() > Z_MAX:
             m = trimesh.intersections.slice_mesh_plane(m, [0, 0, -1], [0, 0, Z_MAX], cap=cap)
-        if len(m.faces) and m.vertices[:, 0].max() > X_MAX:
+        if X_MIN is not None and len(m.faces) and m.vertices[:, 0].min() < X_MIN:
+            m = trimesh.intersections.slice_mesh_plane(m, [1, 0, 0], [X_MIN, 0, 0], cap=cap)
+        if X_MAX is not None and len(m.faces) and m.vertices[:, 0].max() > X_MAX:
             m = trimesh.intersections.slice_mesh_plane(m, [-1, 0, 0], [X_MAX, 0, 0], cap=cap)
     except Exception:
         m = trimesh.Trimesh(V.astype(np.float64), F, process=True, validate=False)
@@ -320,7 +334,9 @@ def crop_roi(V, F, watertight):
             m = trimesh.intersections.slice_mesh_plane(m, [0, 0, 1], [0, 0, Z_MIN], cap=False)
         if len(m.faces) and m.vertices[:, 2].max() > Z_MAX:
             m = trimesh.intersections.slice_mesh_plane(m, [0, 0, -1], [0, 0, Z_MAX], cap=False)
-        if len(m.faces) and m.vertices[:, 0].max() > X_MAX:
+        if X_MIN is not None and len(m.faces) and m.vertices[:, 0].min() < X_MIN:
+            m = trimesh.intersections.slice_mesh_plane(m, [1, 0, 0], [X_MIN, 0, 0], cap=False)
+        if X_MAX is not None and len(m.faces) and m.vertices[:, 0].max() > X_MAX:
             m = trimesh.intersections.slice_mesh_plane(m, [-1, 0, 0], [X_MAX, 0, 0], cap=False)
     if len(m.faces) == 0:
         return None, None
@@ -353,7 +369,7 @@ def simplify_cap_watertight(V, F, max_tris, require_wt=True, cat='muscle', allow
         if allow_remesh:
             return sdf_watertight_shell_or_solid(
                 np.asarray(m0.vertices, np.float64), np.asarray(m0.faces, np.int64),
-                cat, max_tris, thin_shell=(cat in ('fascia', 'pleura')), sid=sid,
+                cat, max_tris, thin_shell=(cat in ('fascia', 'pleura', 'meninges')), sid=sid,
             )
         return np.asarray(m0.vertices, np.float64), np.asarray(m0.faces, np.int64)
 
@@ -416,8 +432,8 @@ def simplify_cap_watertight(V, F, max_tris, require_wt=True, cat='muscle', allow
     if allow_remesh and len(cur.faces) > int(max_tris * 2.5):
         return sdf_watertight_shell_or_solid(
             np.asarray(cur.vertices, np.float64), np.asarray(cur.faces, np.int64),
-            cat, max_tris, coarse_div=70.0 if cat in ('fascia', 'pleura') else 85.0,
-            thin_shell=(cat in ('fascia', 'pleura')), sid=sid,
+            cat, max_tris, coarse_div=70.0 if cat in ('fascia', 'pleura', 'meninges') else 85.0,
+            thin_shell=(cat in ('fascia', 'pleura', 'meninges')), sid=sid,
         )
     return np.asarray(cur.vertices, np.float64), np.asarray(cur.faces, np.int64)
 
@@ -454,6 +470,7 @@ def main():
     non_wt_count = 0
     for sid in ordered_sids:
         s, src, is_authored = by_sid[sid]
+        sid_base = re.sub(r'_(r|l)$', '', sid)
         cat = s['category']
         if filled is not None and f'{sid}__V' in filled.files:
             src = filled
@@ -467,9 +484,11 @@ def main():
             FL = np.zeros(len(F_orig), np.uint8)
 
         watertight = cat != 'skin'
-        max_t = 13500 if cat == 'bone' else 9000 if cat == 'skin' else 8500
+        max_t = 5500 if cat == 'bone' else 7500 if cat == 'skin' else 3200 if cat == 'muscle' else 2600
         import catalog_neck_bp as _cnb
-        max_t = int(getattr(_cnb, 'MAX_TRIS_OVERRIDE', {}).get(sid, max_t))
+        ov_map = getattr(_cnb, 'MAX_TRIS_OVERRIDE', {})
+        cap_t = 6500 if cat == 'bone' else 7500 if cat == 'skin' else 4200
+        max_t = int(min(ov_map.get(sid, ov_map.get(sid_base, max_t)), cap_t))
 
         if cat == 'fascia' and not is_authored:
             Vc, Fc = crop_roi(V_orig, F_orig, False)
@@ -511,7 +530,7 @@ def main():
             np.add.at(c, F_orig.ravel(), 1.0)
             tend_v = np.clip(smooth_scalar(len(V_orig), F_orig, t / np.maximum(c, 1), iters=6), 0, 1)[nn_fl]
             # Cap over-tagged Z-Anatomy tendon flags to proximal/distal muscle ends
-            cap_ends = NECK_TENDON_CAP.get(sid, (0.015, 0.015))
+            cap_ends = NECK_TENDON_CAP.get(sid, NECK_TENDON_CAP.get(sid_base, (0.015, 0.015)))
             _, proj = pca_axis(V2)
             p_min, p_max = float(proj.min()), float(proj.max())
             d_low = proj - p_min
@@ -524,12 +543,17 @@ def main():
 
         try:
             if cat == 'muscle':
-                prefs = ATTACH_PREFIX.get(sid, [])
+                if sid in ATTACH_PREFIX:
+                    prefs = ATTACH_PREFIX[sid]
+                elif sid.endswith('_l') and sid_base in ATTACH_PREFIX:
+                    prefs = [p[:-2] + '.l' if p.endswith('.r') else p.replace('.r.', '.l.') for p in ATTACH_PREFIX[sid_base]]
+                else:
+                    prefs = ATTACH_PREFIX.get(sid_base, [])
                 att = {k: v for k, v in att_all.items() if any(k.startswith(p) for p in prefs)}
                 fib, u = fibre_field(sid, V2, F2, np.zeros(len(F2), np.uint8), att)
                 attrs['fiber'] = fib
                 attrs['fiberu'] = u
-            elif cat in ('nerve', 'artery', 'vein', 'ligament', 'fascia', 'pleura'):
+            elif cat in ('nerve', 'artery', 'vein', 'ligament', 'fascia', 'pleura', 'capsule', 'bowel', 'heart', 'meninges'):
                 fib, u = tube_fibre(V2, F2)
                 attrs['fiber'] = fib
                 attrs['fiberu'] = u

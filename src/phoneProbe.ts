@@ -1005,7 +1005,7 @@ export class HostPhoneTracker {
       region: 'neck_bp',
       side: 'right',
       skin: cb.skin,
-      podWorldOffset: new THREE.Vector3(-0.085, 0.410, -0.005),
+      podWorldOffset: new THREE.Vector3(0.0, 0.410, -0.005),
       podCenter: new THREE.Vector3(-0.085, 0.410, -0.005),
       presetId: 'isb',
       presetShort: 'ISB',

@@ -31,6 +31,7 @@ export interface RegionDef {
   label: string;
   shortLabel: string;
   ready: boolean;
+  asymmetricBilateral: boolean;
   manifestPath: string;
   glbPath: string;
   podOriginBlender: [number, number, number];
@@ -42,7 +43,7 @@ export interface RegionDef {
 
 export const WHOLE_BODY_CAM: { pos: [number, number, number]; target: [number, number, number] } = {
   pos: [-0.36, 0.24, 2.25],
-  target: [-0.03, 0.04, 0.0],
+  target: [0.0, 0.04, 0.0],
 };
 
 export interface RegionValidationDisclosure {
@@ -57,7 +58,7 @@ export interface RegionValidationDisclosure {
 export const REGION_VALIDATION_DISCLOSURES: Readonly<Record<BodyRegionId, RegionValidationDisclosure>> = {
   head_face: {
     regionId: 'head_face',
-    provenanceSummary: 'Z-Anatomy Startup.blend craniofacial structures + reconstructed peripheral branches & SMAS sheets.',
+    provenanceSummary: 'Z-Anatomy Startup.blend craniofacial, cranial nerves, cerebral/cerebellar/brainstem & CSF spaces + UW Brainder/White Matter Atlas (CC BY-SA 3.0) white-matter reference & reconstructed vertex scalp/SMAS sheets.',
     validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
     clinicalValidationPending: true,
     hardwareTrackingValidationPending: true,
@@ -65,7 +66,7 @@ export const REGION_VALIDATION_DISCLOSURES: Readonly<Record<BodyRegionId, Region
   },
   neck_bp: {
     regionId: 'neck_bp',
-    provenanceSummary: 'Primary benchmark: Z-Anatomy Startup.blend + reconstructed C5-T1/trunk/cord/terminal junctions & CCB posture.',
+    provenanceSummary: 'Primary benchmark: bilateral midline Z-Anatomy Startup.blend + reconstructed C5-T1/trunk/cord/terminal junctions, asymmetric bilateral pleura/lung & CCB posture.',
     validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
     clinicalValidationPending: true,
     hardwareTrackingValidationPending: true,
@@ -73,7 +74,7 @@ export const REGION_VALIDATION_DISCLOSURES: Readonly<Record<BodyRegionId, Region
   },
   thorax_abd: {
     regionId: 'thorax_abd',
-    provenanceSummary: 'Z-Anatomy thoracic/abdominal wall, fascial sheets & pleural dome + compartment-filled musculature.',
+    provenanceSummary: 'Asymmetric bilateral Z-Anatomy thoracic/abdominal wall, 3-lobe R / 2-lobe L lungs, myocardium/4-chamber heart, liver/spleen/stomach/pancreas/bowel + clean-room NLM Visible Human Female bilateral kidneys.',
     validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
     clinicalValidationPending: true,
     hardwareTrackingValidationPending: true,
@@ -81,7 +82,7 @@ export const REGION_VALIDATION_DISCLOSURES: Readonly<Record<BodyRegionId, Region
   },
   spine_pain: {
     regionId: 'spine_pain',
-    provenanceSummary: 'Z-Anatomy neuraxial/lumbar/sacral anatomy + swept-tube dorsal rami, medial branches & ligamentous layers.',
+    provenanceSummary: 'Bilateral Z-Anatomy neuraxial/lumbar/sacral anatomy + swept-tube dorsal rami, medial branches & ligamentous layers.',
     validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
     clinicalValidationPending: true,
     hardwareTrackingValidationPending: true,
@@ -89,7 +90,7 @@ export const REGION_VALIDATION_DISCLOSURES: Readonly<Record<BodyRegionId, Region
   },
   hip: {
     regionId: 'hip',
-    provenanceSummary: 'Z-Anatomy pelvic/femoral model (R05 open sheets repaired watertight in v4.0) + PENG/IFICB/SFICB/FEM targets.',
+    provenanceSummary: 'Bilateral midline Z-Anatomy pelvic/femoral model (R05 open sheets repaired watertight) + urinary bladder, rectum, pelvic fascia & PENG/IFICB/SFICB/FEM targets.',
     validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
     clinicalValidationPending: true,
     hardwareTrackingValidationPending: true,
@@ -97,7 +98,7 @@ export const REGION_VALIDATION_DISCLOSURES: Readonly<Record<BodyRegionId, Region
   },
   lower_limb: {
     regionId: 'lower_limb',
-    provenanceSummary: 'Z-Anatomy thigh/popliteal/ankle structures + peripheral cutaneous/genicular branches & retinacula.',
+    provenanceSummary: 'Bilateral midline Z-Anatomy thigh/popliteal/ankle structures + peripheral cutaneous/genicular branches & retinacula.',
     validationStatusLabel: 'IMPLEMENTED — CLINICAL VALIDATION PENDING',
     clinicalValidationPending: true,
     hardwareTrackingValidationPending: true,
@@ -113,13 +114,22 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     label: 'Head & Craniofacial',
     shortLabel: 'Head · Face',
     ready: true,
+    asymmetricBilateral: true,
     manifestPath: 'models/head_face_v1_manifest.json',
     glbPath: 'models/head_face_v1.glb',
-    podOriginBlender: [-0.015, 0.000, 1.565],
-    podWorldOffset: [-0.015, 0.565, 0.000],
-    overviewCam: { pos: [-0.22, 0.62, 0.48], target: [-0.015, 0.575, 0.0] },
+    podOriginBlender: [0.0, 0.000, 1.565],
+    podWorldOffset: [0.0, 0.565, 0.000],
+    overviewCam: { pos: [-0.24, 0.64, 0.50], target: [0.0, 0.585, 0.0] },
     layerDefs: [
       { name: 'Skull & Spine', cats: ['bone'], color: '#ece1c8', on: true },
+      { name: 'Brain & Meninges', cats: ['brain', 'meninges', 'fluid_viscus'], color: '#d7a4ae', on: true },
+      {
+        name: 'Orbits & Eyes',
+        cats: ['eye'],
+        ids: ['eyeball_r', 'eyeball_l', 'optic_nerve_r', 'optic_nerve_l', 'optic_chiasm', 'orbital_fat_r', 'orbital_fat_l', 'orbital_muscles_r', 'orbital_muscles_l', 'lacrimal_gland_r', 'lacrimal_gland_l'],
+        color: '#7fc7e8',
+        on: true,
+      },
       { name: 'TMJ Disc & Capsule', cats: ['cartilage', 'capsule'], color: '#a9d2e6', on: true },
       { name: 'Muscles', cats: ['muscle'], color: '#b8473f', on: true },
       { name: 'Salivary Glands', cats: ['gland'], color: '#d67a72', on: true },
@@ -133,11 +143,13 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       [],
       [
         'platysma', 'inv_cerv_fascia', 'smas_fascia', 'masseteric_fascia', 'temp_fascia_sup',
+        'scalp_subcutis', 'epicranial_aponeurosis', 'galea_aponeurotica', 'loose_areolar_scalp',
         'frontalis', 'orbicularis_oculi', 'orbicularis_oris', 'zygomaticus_maj', 'zygomaticus_min',
         'levator_labii_sup', 'levator_labii_alae', 'parotid_gland', 'scm',
       ],
       [
         'platysma', 'inv_cerv_fascia', 'smas_fascia', 'masseteric_fascia', 'temp_fascia_sup',
+        'scalp_subcutis', 'epicranial_aponeurosis', 'galea_aponeurotica', 'loose_areolar_scalp', 'pericranium',
         'deep_temp_fascia', 'frontalis', 'orbicularis_oculi', 'orbicularis_oris', 'zygomaticus_maj',
         'zygomaticus_min', 'levator_labii_sup', 'levator_labii_alae', 'parotid_gland', 'scm',
         'masseter_sup', 'masseter_deep', 'temporalis', 'trapezius_desc', 'splenius_cap',
@@ -150,11 +162,12 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     label: 'Neck · BP · Shoulder',
     shortLabel: 'Neck · BP',
     ready: true,
+    asymmetricBilateral: true,
     manifestPath: 'models/neck_bp_v1_manifest.json',
     glbPath: 'models/neck_bp_v1.glb',
-    podOriginBlender: [-0.085, 0.005, 1.410],
-    podWorldOffset: [-0.085, 0.410, -0.005],
-    overviewCam: { pos: [-0.24, 0.56, 0.62], target: [-0.085, 0.425, 0.0] },
+    podOriginBlender: [0.0, 0.005, 1.410],
+    podWorldOffset: [0.0, 0.410, -0.005],
+    overviewCam: { pos: [-0.26, 0.56, 0.64], target: [0.0, 0.425, 0.0] },
     layerDefs: [
       { name: 'Bone & Rib', cats: ['bone', 'cartilage'], color: '#ece1c8', on: true },
       { name: 'Muscle', cats: ['muscle'], color: '#b8473f', on: true },
@@ -184,17 +197,25 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     label: 'Thorax & Abdomen',
     shortLabel: 'Thorax · Abd',
     ready: true,
+    asymmetricBilateral: true,
     manifestPath: 'models/thorax_abd_v1_manifest.json',
     glbPath: 'models/thorax_abd_v1.glb',
-    podOriginBlender: [-0.065, -0.020, 1.150],
-    podWorldOffset: [-0.065, 0.150, 0.020],
-    overviewCam: { pos: [-0.30, 0.22, 0.72], target: [-0.065, 0.14, 0.02] },
+    podOriginBlender: [0.0, -0.020, 1.150],
+    podWorldOffset: [0.0, 0.150, 0.020],
+    overviewCam: { pos: [-0.32, 0.24, 0.78], target: [0.0, 0.14, 0.02] },
     layerDefs: [
       { name: 'Bone & Rib', cats: ['bone', 'cartilage'], color: '#ece1c8', on: true },
       { name: 'Muscle', cats: ['muscle'], color: '#b8473f', on: true },
       { name: 'Fasciae & Sheaths', cats: ['fascia'], color: '#dfe8ef', on: false },
       { name: 'Pleura & Lung', cats: ['pleura', 'lung'], color: '#9ee6ff', on: true },
-      { name: 'Liver & Kidney', cats: ['gland'], color: '#c46b64', on: true },
+      {
+        name: 'Thoracic & Abdominal Viscera',
+        cats: ['heart', 'blood', 'viscus', 'gland', 'fluid_viscus'],
+        ids: ['renal_sinus_r', 'renal_sinus_l', 'greater_omentum', 'lesser_omentum', 'mesocolon'],
+        color: '#a84745',
+        on: true,
+      },
+      { name: 'GI & Bowel', cats: ['bowel'], color: '#d48d7a', on: true },
       { name: 'Ligaments', cats: ['ligament'], color: '#e3dac4', on: true },
       { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
       { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
@@ -203,11 +224,18 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     ],
     dissectHide: [
       [],
-      ['pec_fascia', 'pec_maj_clav', 'pec_maj_stern', 'ext_obl', 'ant_rectus_sheath', 'lat_dorsi', 'trapezius_desc', 'trapezius_trans', 'trapezius_asc'],
       [
-        'pec_fascia', 'clavipect_fascia', 'pec_maj_clav', 'pec_maj_stern', 'pec_minor',
-        'ext_obl', 'int_obl', 'ant_rectus_sheath', 'rectus_abd', 'lat_dorsi',
-        'trapezius_desc', 'trapezius_trans', 'trapezius_asc', 'rhomboid_maj', 'rhomboid_min',
+        'pec_fascia', 'pec_fascia_l', 'pec_maj_clav', 'pec_maj_clav_l', 'pec_maj_stern', 'pec_maj_stern_l',
+        'ext_obl', 'ext_obl_l', 'ant_rectus_sheath', 'ant_rectus_sheath_l', 'lat_dorsi', 'lat_dorsi_l',
+        'trapezius_desc', 'trapezius_desc_l', 'trapezius_trans', 'trapezius_trans_l', 'trapezius_asc', 'trapezius_asc_l',
+      ],
+      [
+        'pec_fascia', 'pec_fascia_l', 'clavipect_fascia', 'clavipect_fascia_l',
+        'pec_maj_clav', 'pec_maj_clav_l', 'pec_maj_stern', 'pec_maj_stern_l', 'pec_minor', 'pec_minor_l',
+        'ext_obl', 'ext_obl_l', 'int_obl', 'int_obl_l', 'ant_rectus_sheath', 'ant_rectus_sheath_l',
+        'rectus_abd', 'rectus_abd_l', 'lat_dorsi', 'lat_dorsi_l',
+        'trapezius_desc', 'trapezius_desc_l', 'trapezius_trans', 'trapezius_trans_l',
+        'trapezius_asc', 'trapezius_asc_l', 'rhomboid_maj', 'rhomboid_maj_l', 'rhomboid_min', 'rhomboid_min_l',
       ],
     ],
   },
@@ -216,6 +244,7 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     label: 'Spine & Chronic Pain',
     shortLabel: 'Spine · Pain',
     ready: true,
+    asymmetricBilateral: true,
     manifestPath: 'models/spine_pain_v1_manifest.json',
     glbPath: 'models/spine_pain_v1.glb',
     podOriginBlender: [0.0, 0.040, 0.960],
@@ -247,11 +276,12 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     label: 'Hip & Pelvis',
     shortLabel: 'Hip · Pelvis',
     ready: true,
+    asymmetricBilateral: true,
     manifestPath: 'models/hip_v2_manifest.json',
     glbPath: 'models/hip_v2.glb',
-    podOriginBlender: [-0.082, 0.002, 0.865],
-    podWorldOffset: [-0.082, -0.135, -0.002],
-    overviewCam: { pos: [-0.24, -0.04, 0.56], target: [-0.082, -0.135, 0.0] },
+    podOriginBlender: [0.0, 0.002, 0.865],
+    podWorldOffset: [0.0, -0.135, -0.002],
+    overviewCam: { pos: [-0.26, -0.04, 0.62], target: [0.0, -0.135, 0.0] },
     layerDefs: [
       { name: 'Bone', cats: ['bone', 'cartilage'], color: '#ece1c8', on: true },
       { name: 'Muscle', cats: ['muscle'], color: '#b8473f', on: true },
@@ -261,6 +291,13 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
         ids: ['ext_oblique', 'int_oblique', 'transversus', 'rectus_abd', 'pyramidalis'],
         color: '#9a4a42',
         on: false,
+      },
+      {
+        name: 'Pelvic Viscera',
+        cats: ['viscus', 'fluid_viscus', 'bowel'],
+        ids: ['urinary_bladder', 'rectum', 'prostate', 'seminal_vesicle_r', 'seminal_vesicle_l', 'urethra', 'ureter_r', 'ureter_l'],
+        color: '#79b8d9',
+        on: true,
       },
       { name: 'Fascia iliaca', cats: [], ids: ['fascia_iliaca', 'iliopect_arch'], color: '#cfe0f0', on: true },
       { name: 'Fascia lata & septa', cats: ['fascia'], color: '#dfe8ef', on: false },
@@ -286,11 +323,12 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     label: 'Lower Limb',
     shortLabel: 'Lower Limb',
     ready: true,
+    asymmetricBilateral: true,
     manifestPath: 'models/lower_limb_v1_manifest.json',
     glbPath: 'models/lower_limb_v1.glb',
-    podOriginBlender: [-0.078, 0.025, 0.380],
-    podWorldOffset: [-0.078, -0.620, -0.025],
-    overviewCam: { pos: [-0.34, -0.56, 0.92], target: [-0.078, -0.60, -0.025] },
+    podOriginBlender: [0.0, 0.025, 0.380],
+    podWorldOffset: [0.0, -0.620, -0.025],
+    overviewCam: { pos: [-0.36, -0.56, 0.96], target: [0.0, -0.60, -0.025] },
     layerDefs: [
       { name: 'Bone', cats: ['bone'], color: '#ece1c8', on: true },
       { name: 'Menisci', cats: ['cartilage'], color: '#a9d2e6', on: true },

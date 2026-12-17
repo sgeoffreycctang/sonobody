@@ -293,6 +293,8 @@ def main() -> int:
                             [r, side],
                         )
                         settle_frame(page)
+                        st_reg = page.evaluate("() => window.__SP_STATE")
+                        assert st_reg["podScaleX"] == 1 and st_reg["mirroredX"] is False, f"Pod unexpectedly mirrored on {r} ({side}): {st_reg}"
                         integ = page.evaluate("(reg) => window.__SP_APP.getPodTissueIntegrity(reg)", r)
                         assert integ and integ["intact"], f"R01 integrity failed on {r} ({side}): {integ}"
                         if r in seen_hashes:
@@ -405,6 +407,11 @@ def main() -> int:
             if args.stage in ("all", "part2"):
                 print("[E2E 2b/5] Checking all 34 presets (Left side)...", flush=True)
                 left_runs = 0
+                for side in ("right", "left"):
+                    page.evaluate("async (sd) => { await window.__SP_APP.setSide(sd); }", side)
+                    settle_frame(page)
+                    st_side = page.evaluate("() => window.__SP_STATE")
+                    assert st_side["podScaleX"] == 1 and st_side["mirroredX"] is False, f"Pod unexpectedly mirrored on {side}: {st_side}"
                 page.evaluate("() => window.__SP_APP.setSide('left')")
                 settle_frame(page)
                 for pr in all_presets:
@@ -419,6 +426,7 @@ def main() -> int:
                     settle_frame(page)
                     st = page.evaluate("() => window.__SP_STATE")
                     assert st["presetId"] == pid and st["side"] == "left", f"Preset mismatch: {st}"
+                    assert st["podScaleX"] == 1 and st["mirroredX"] is False, f"Unexpected mirroring on left preset {pid}: {st}"
                     assert all(math.isfinite(x) for x in st["frame"]["o"])
                     left_runs += 1
                 page.evaluate("() => window.__SP_APP.setQualityTier('high')")

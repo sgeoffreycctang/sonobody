@@ -9,6 +9,7 @@ import argparse
 import importlib
 import json
 import os
+import re
 import sys
 import bpy
 import bmesh
@@ -30,12 +31,24 @@ from config import MIN_MESH_R_M, REVIEWED_CALIBRE_PATH
 
 cat_mod = importlib.import_module(f'catalog_{POD}')
 S = cat_mod.S
+GROUPS = list(getattr(cat_mod, 'GROUPS', []))
 SKIN_REGIONS = cat_mod.SKIN_REGIONS
 PIN_NAMES = cat_mod.PIN_NAMES
 ATTACH_PREFIX = cat_mod.ATTACH_PREFIX
 BLEND_PATH = cat_mod.BLEND_PATH
 KEEP_X_PINS = set(getattr(cat_mod, 'KEEP_X_PINS', ()))
+KEEP_ALL_X_PINS = bool(getattr(cat_mod, 'KEEP_ALL_X_PINS', False))
 SKIN_SUB = getattr(cat_mod, 'SKIN_SUB', 1)
+
+_NC_BLOCKED_RE = re.compile(
+    r'(kidney|renal\s+pelvis|cochlea|vestibul|semicircular|malleus|incus|stapes|tympanic)',
+    re.I,
+)
+_ANN_SUFFIX_RE = re.compile(r'\.(j|t|g|s|i|ol|or|el|er)$', re.I)
+
+for _entry in S:
+    if _NC_BLOCKED_RE.search(_entry[0]):
+        raise RuntimeError(f'Blocked non-commercial Z-Anatomy object in S: {_entry[0]}')
 
 REVIEWED_PROFILES = (
     json.load(open(str(REVIEWED_CALIBRE_PATH))).get('profiles', {})
@@ -44,21 +57,55 @@ REVIEWED_PROFILES = (
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
-want = [s[0] for s in S] + SKIN_REGIONS + PIN_NAMES
+want_group_objs = []
+want_group_cols = []
+for _spec, _sid, _name, _cat, _sub in GROUPS:
+    if isinstance(_spec, (list, tuple)) and len(_spec) == 2 and _spec[0] == 'COLLECTION':
+        want_group_cols.append(_spec[1])
+    elif isinstance(_spec, (list, tuple, set)):
+        for _oname in _spec:
+            if _NC_BLOCKED_RE.search(_oname):
+                raise RuntimeError(f'Blocked non-commercial Z-Anatomy object in GROUPS: {_oname}')
+            want_group_objs.append(_oname)
+
+want = [s[0] for s in S] + SKIN_REGIONS + PIN_NAMES + want_group_objs
 with bpy.data.libraries.load(BLEND_PATH, link=False) as (df, dt):
     avail = set(df.objects)
+    avail_cols = set(df.collections)
     prefixes = sorted({p for v in ATTACH_PREFIX.values() for p in v})
     attach_names = [n for n in avail if any(n.startswith(p) for p in prefixes)]
     missing = [n for n in want if n not in avail]
+    missing_cols = [c for c in want_group_cols if c not in avail_cols]
     dt.objects = sorted((set(want) & avail) | set(attach_names))
-print(f'[{POD}] MISSING:', missing)
+    if want_group_cols:
+        dt.collections = sorted(set(want_group_cols) & avail_cols)
+print(f'[{POD}] MISSING:', missing + ([f'COL:{c}' for c in missing_cols] if missing_cols else []))
 
 objs = {}
+linked_names = set()
 for o in dt.objects:
     if o is None:
         continue
     bpy.context.collection.objects.link(o)
+    linked_names.add(o.name)
     objs[o.name] = o
+
+loaded_cols = {}
+if want_group_cols:
+    for c in dt.collections:
+        if c is None:
+            continue
+        loaded_cols[c.name] = c
+        for o in c.all_objects:
+            if o is None or _NC_BLOCKED_RE.search(o.name):
+                continue
+            if o.name not in linked_names:
+                try:
+                    bpy.context.collection.objects.link(o)
+                except RuntimeError:
+                    pass
+                linked_names.add(o.name)
+            objs[o.name] = o
 
 
 def bake(obj, src_name=''):
@@ -132,7 +179,7 @@ def to_arrays(me, mat_names):
 
 
 arrays = {}
-meta = {'structures': [], 'attachments': {}, 'pins': {}, 'missing': missing}
+meta = {'structures': [], 'attachments': {}, 'pins': {}, 'missing': missing + [f'COL:{c}' for c in missing_cols]}
 
 for src, sid, name, cat, sub in S:
     o = objs.get(src)
@@ -141,6 +188,11 @@ for src, sid, name, cat, sub in S:
         continue
     mat_names = [m.name if m else '' for m in o.data.materials] if hasattr(o.data, 'materials') else []
     me = bake(o, src)
+    if len(me.polygons) == 0 and o.type == 'CURVE' and getattr(o.data, 'bevel_object', None) is not None:
+        o.data.bevel_object = None
+        o.data.bevel_mode = 'ROUND'
+        o.data.bevel_depth = max(o.data.bevel_depth, MIN_MESH_R_M)
+        me = bake(o, src)
     if len(me.polygons) > 16000 and sub > 0:
         sub = 0
     me2 = subdivide(me, sub)
@@ -152,8 +204,66 @@ for src, sid, name, cat, sub in S:
     arrays[f'{sid}__F'] = F
     arrays[f'{sid}__FL'] = FL
     meta['structures'].append({
-        'id': sid, 'src': src, 'name': name, 'category': cat,
+        'id': sid, 'src': src, 'src_objects': [src], 'name': name, 'category': cat,
         'is_curve': o.type == 'CURVE', 'verts': int(len(V)), 'tris': int(len(F)),
+    })
+
+for spec, sid, name, cat, sub in GROUPS:
+    if isinstance(spec, (list, tuple)) and len(spec) == 2 and spec[0] == 'COLLECTION':
+        col = loaded_cols.get(spec[1])
+        if col is None:
+            print(f'[{POD}] SKIP missing collection:', spec[1])
+            continue
+        group_objs = [
+            o for o in col.all_objects
+            if o is not None
+            and o.type in ('MESH', 'CURVE')
+            and not _ANN_SUFFIX_RE.search(o.name)
+            and not _NC_BLOCKED_RE.search(o.name)
+        ]
+        src_label = f'COLLECTION:{spec[1]}'
+    else:
+        group_objs = [
+            objs[n] for n in dict.fromkeys(spec)
+            if n in objs and not _NC_BLOCKED_RE.search(n)
+        ]
+        src_label = f'GROUP:{len(group_objs)}'
+    if not group_objs:
+        print(f'[{POD}] SKIP empty group:', sid)
+        continue
+    bm = bmesh.new()
+    used_names = []
+    for go in group_objs:
+        gme = bake(go, go.name)
+        if len(gme.polygons) == 0 and go.type == 'CURVE' and getattr(go.data, 'bevel_object', None) is not None:
+            go.data.bevel_object = None
+            go.data.bevel_mode = 'ROUND'
+            go.data.bevel_depth = max(go.data.bevel_depth, MIN_MESH_R_M)
+            gme = bake(go, go.name)
+        if len(gme.polygons) == 0:
+            continue
+        bm.from_mesh(gme)
+        used_names.append(go.name)
+    if len(bm.faces) == 0:
+        bm.free()
+        print(f'[{POD}] EMPTY group:', sid)
+        continue
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.00025)
+    me_g = bpy.data.meshes.new(sid)
+    bm.to_mesh(me_g)
+    bm.free()
+    if len(me_g.polygons) > 16000 and sub > 0:
+        sub = 0
+    me_g2 = subdivide(me_g, sub)
+    V, F, FL = to_arrays(me_g2, [])
+    if len(F) == 0:
+        continue
+    arrays[f'{sid}__V'] = V
+    arrays[f'{sid}__F'] = F
+    arrays[f'{sid}__FL'] = FL
+    meta['structures'].append({
+        'id': sid, 'src': src_label, 'src_objects': used_names, 'name': name, 'category': cat,
+        'is_curve': False, 'verts': int(len(V)), 'tris': int(len(F)),
     })
 
 skin_parts = [objs[n] for n in dict.fromkeys(SKIN_REGIONS) if n in objs]
@@ -172,7 +282,8 @@ if skin_parts:
     arrays['skin__F'] = F
     arrays['skin__FL'] = FL
     meta['structures'].append({
-        'id': 'skin', 'src': 'regions', 'name': 'Skin', 'category': 'skin',
+        'id': 'skin', 'src': 'regions', 'src_objects': [o.name for o in skin_parts],
+        'name': 'Skin', 'category': 'skin',
         'is_curve': False, 'verts': int(len(V)), 'tris': int(len(F)),
     })
 
@@ -194,7 +305,7 @@ for n in PIN_NAMES:
         v = o.matrix_world @ o.data.vertices[0].co
     else:
         continue
-    vx = float(v.x) if (n in KEEP_X_PINS or not n.endswith('.i')) else -abs(float(v.x))
+    vx = float(v.x) if (KEEP_ALL_X_PINS or n in KEEP_X_PINS or not n.endswith('.i')) else -abs(float(v.x))
     meta['pins'][n.replace('.i', '')] = [vx, float(v.y), float(v.z)]
 
 np.savez_compressed(os.path.join(OUT, f'{POD}_raw.npz'), **arrays)

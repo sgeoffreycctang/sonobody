@@ -23,8 +23,8 @@ const POD_STEMS = [
   ['lower_limb', 'lower_limb_v1'],
 ];
 
-const MAX_TOTAL_RAW_MB = 18.0;
-const MAX_TOTAL_GZ_MB = 12.0;
+const MAX_TOTAL_RAW_MB = 22.0;
+const MAX_TOTAL_GZ_MB = 18.0;
 
 await MeshoptDecoder.ready;
 

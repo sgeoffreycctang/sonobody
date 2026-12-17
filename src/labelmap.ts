@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getRespiratoryExcursionWeight } from './anatomy/tissueProperties';
 
 /**
  * GPU label-map slicer (per-structure nonzero-winding stencil containment).
@@ -32,12 +33,17 @@ export interface LabelMapDeformationUniforms {
   uVeinCompress?: number;
   uArteryPulse?: number;
   uRespPhase?: number;
+  uRespExcursionM?: number;
+  uRespY?: number;
 }
 
 const DEFORM_GLSL = /* glsl */ `
 uniform float uDeformOn, uDeformIndent, uDeformRadius, uRigidMask;
+uniform float uRespExcursionM, uRespY, uRespMask;
 uniform vec3 uDeformOrigin, uDeformDir;
 vec3 applyDeformW(vec3 wp){
+  float respShiftY = (abs(uRespY) > 1e-7) ? uRespY : (-abs(uRespExcursionM) * uRespMask);
+  wp.y += respShiftY;
   if (uDeformOn < 0.5 || uRigidMask > 0.5 || uDeformIndent <= 1e-6) return wp;
   vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
   vec3 rel = wp - uDeformOrigin;
@@ -114,9 +120,12 @@ type LabelItem = {
   stencilFront: THREE.Mesh;
   color: THREE.Mesh;
   src: THREE.Mesh;
+  sid: string;
+  category: string;
   index: number;
   rank: number;
   rigidMask: number;
+  respWeight: number;
   wCenter: THREE.Vector3;
   wHalf: THREE.Vector3;
 };
@@ -129,6 +138,9 @@ export class LabelMap {
   private singleScene = new THREE.Scene();
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 0.5);
   private items: LabelItem[] = [];
+  private excludedSids = new Set<string>();
+  private respExcursionM = 0;
+  private respY = 0;
   frame: PlaneFrame | null = null;
 
   private deformUniforms = {
@@ -138,6 +150,9 @@ export class LabelMap {
     uDeformIndent: { value: 0 },
     uDeformRadius: { value: 0.04 },
     uRigidMask: { value: 0 },
+    uRespExcursionM: { value: 0 },
+    uRespY: { value: 0 },
+    uRespMask: { value: 0 },
   };
 
   constructor(entries: Entry[], size = 512, singleAttachment = false) {
@@ -175,6 +190,62 @@ export class LabelMap {
     if (u.uDeformRadius !== undefined) this.deformUniforms.uDeformRadius.value = u.uDeformRadius;
     if (u.uDeformOrigin) this.deformUniforms.uDeformOrigin.value.set(...u.uDeformOrigin);
     if (u.uDeformDir) this.deformUniforms.uDeformDir.value.set(...u.uDeformDir);
+    if (u.uRespExcursionM !== undefined) this.setRespiratoryExcursionM(u.uRespExcursionM);
+    if (u.uRespY !== undefined) {
+      this.respY = Number.isFinite(u.uRespY) ? u.uRespY : 0;
+      this.deformUniforms.uRespY.value = this.respY;
+    }
+  }
+
+  /**
+   * Set respiratory excursion in metres (0 = end-expiration; positive magnitude translates
+   * respiratory-mobile organs downward along -Y, negative signed value applies directly).
+   */
+  setRespiratoryExcursionM(excursionM: number) {
+    const val = Number.isFinite(excursionM) ? excursionM : 0;
+    this.respExcursionM = val;
+    this.deformUniforms.uRespExcursionM.value = val;
+  }
+
+  getRespiratoryExcursionM(): number {
+    return this.respExcursionM;
+  }
+
+  /**
+   * Exclude specific structure IDs (e.g., calvarium bones for reverse-ultrasound / bone-window mode)
+   * without mutating normal atlas visibility toggles or `setVisibility()` state.
+   */
+  setExcludedSids(sids: Iterable<string>) {
+    this.excludedSids.clear();
+    for (const sid of sids) {
+      if (sid) this.excludedSids.add(sid);
+    }
+  }
+
+  getExcludedSids(): string[] {
+    return Array.from(this.excludedSids);
+  }
+
+  private resolveItemMeta(it: LabelItem) {
+    if (!it.sid) {
+      const sid = (it.src.userData?.sid as string) || it.src.name || '';
+      const cat = (it.src.userData?.category as string) || '';
+      if (sid || cat) {
+        it.sid = sid;
+        it.category = cat;
+        it.rigidMask = cat === 'bone' ? 1 : 0;
+        it.respWeight = getRespiratoryExcursionWeight(sid, cat);
+      }
+    }
+  }
+
+  private computeItemRespY(it: LabelItem): number {
+    this.resolveItemMeta(it);
+    if (it.respWeight <= 0) return 0;
+    if (this.respY !== 0) return this.respY * it.respWeight;
+    if (this.respExcursionM === 0) return 0;
+    const signed = this.respExcursionM < 0 ? this.respExcursionM : -this.respExcursionM;
+    return signed * it.respWeight;
   }
 
   getEntryCount(): number {
@@ -182,6 +253,8 @@ export class LabelMap {
   }
 
   isMeshEnabled(mesh: THREE.Mesh): boolean {
+    const sid = (mesh.userData?.sid as string) || mesh.name || '';
+    if (sid && this.excludedSids.has(sid)) return false;
     if (this.enabled.size === 0) return this.items.some((it) => it.src === mesh);
     return this.enabled.has(mesh);
   }
@@ -231,14 +304,19 @@ export class LabelMap {
       };
       if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      const sid = (mesh.userData?.sid as string) || mesh.name || '';
+      const category = (mesh.userData?.category as string) || '';
       this.items.push({
         stencilBack: mk(this.stencilBackMat),
         stencilFront: mk(this.stencilFrontMat),
         color: mk(this.colorMat),
         src: mesh,
+        sid,
+        category,
         index,
         rank: rank ?? 0,
-        rigidMask: mesh.userData?.category === 'bone' ? 1 : 0,
+        rigidMask: category === 'bone' ? 1 : 0,
+        respWeight: getRespiratoryExcursionWeight(sid, category),
         wCenter: new THREE.Vector3(),
         wHalf: new THREE.Vector3(),
       });
@@ -248,6 +326,7 @@ export class LabelMap {
   /** Keep label meshes & cached world AABBs in sync with display mesh transforms (call after scene update). */
   syncTransforms() {
     for (const it of this.items) {
+      this.resolveItemMeta(it);
       it.stencilBack.matrixWorld.copy(it.src.matrixWorld);
       it.stencilFront.matrixWorld.copy(it.src.matrixWorld);
       it.color.matrixWorld.copy(it.src.matrixWorld);
@@ -296,7 +375,12 @@ export class LabelMap {
 
     for (const it of this.items) {
       if (!useAll && !this.enabled.has(it.src)) continue;
-      c.copy(it.wCenter).sub(f.origin);
+      this.resolveItemMeta(it);
+      if (this.excludedSids.size > 0 && it.sid && this.excludedSids.has(it.sid)) continue;
+      const itemRespY = this.computeItemRespY(it);
+      c.copy(it.wCenter);
+      c.y += itemRespY;
+      c.sub(f.origin);
       const he = it.wHalf;
       const uC = c.dot(f.lat), uR = fx * he.x + fy * he.y + fz * he.z + deformPad;
       if (uC + uR < f.uMin - 0.002 || uC - uR > f.uMax + 0.002) continue;
@@ -338,6 +422,8 @@ export class LabelMap {
         stencilState.setClear(128);
         renderer.clear(false, true, true); // clears depth=1 and stencil=128 (color kept!)
         this.deformUniforms.uRigidMask.value = it.rigidMask;
+        this.deformUniforms.uRespMask.value = it.respWeight;
+        this.deformUniforms.uRespY.value = this.computeItemRespY(it);
         this.singleScene.children.length = 1;
         this.singleScene.children[0] = it.stencilBack;
         renderer.render(this.singleScene, this.cam);
@@ -349,6 +435,8 @@ export class LabelMap {
         renderer.render(this.singleScene, this.cam);
       }
     }
+    this.deformUniforms.uRespY.value = this.respY;
+    this.deformUniforms.uRespMask.value = 0;
     colorState.setMask(true);
     depthState.setMask(true);
     stencilState.setMask(0xff);

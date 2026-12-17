@@ -1,19 +1,42 @@
-"""Stage 1 (run inside Blender): extract Neck / Brachial Plexus / Shoulder meshes from Z-Anatomy.
+"""Stage 1 (run inside Blender): extract bilateral Neck / Brachial Plexus / Shoulder meshes from Z-Anatomy.
 
 blender --background --python pipeline/extract_neck_bp.py
 
 Writes .cache/neck_bp_raw.npz + .cache/neck_bp_raw.json
 """
-import bpy
-import bmesh
 import json
 import os
+import re
 import sys
+
+import bmesh
+import bpy
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from catalog_neck_bp import S, SKIN_REGIONS, PIN_NAMES, ATTACH_PREFIX, BLEND_PATH
-from config import MIN_MESH_R_M, REVIEWED_CALIBRE_PATH
+import catalog_neck_bp as cat_mod  # noqa: E402
+from config import MIN_MESH_R_M, REVIEWED_CALIBRE_PATH  # noqa: E402
+
+S = cat_mod.S
+SKIN_REGIONS = cat_mod.SKIN_REGIONS
+PIN_NAMES = cat_mod.PIN_NAMES
+ATTACH_PREFIX = cat_mod.ATTACH_PREFIX
+BLEND_PATH = cat_mod.BLEND_PATH
+KEEP_X_PINS = set(getattr(cat_mod, 'KEEP_X_PINS', ()))
+KEEP_ALL_X_PINS = bool(getattr(cat_mod, 'KEEP_ALL_X_PINS', False))
+SKIN_SUB = int(getattr(cat_mod, 'SKIN_SUB', 1))
+
+_NC_BLOCKED_RE = re.compile(
+    r'(kidney|renal\s+pelvis|cochlea|vestibul|semicircular|malleus|incus|stapes|tympanic)',
+    re.I,
+)
+
+for _entry in S:
+    if _NC_BLOCKED_RE.search(_entry[0]):
+        raise RuntimeError(f'Blocked non-commercial Z-Anatomy object in S: {_entry[0]}')
+for _sk in SKIN_REGIONS:
+    if _NC_BLOCKED_RE.search(_sk):
+        raise RuntimeError(f'Blocked non-commercial Z-Anatomy object in SKIN_REGIONS: {_sk}')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '.cache')
@@ -25,14 +48,14 @@ want = [s[0] for s in S] + SKIN_REGIONS + PIN_NAMES
 with bpy.data.libraries.load(BLEND_PATH, link=False) as (df, dt):
     avail = set(df.objects)
     prefixes = sorted({p for v in ATTACH_PREFIX.values() for p in v})
-    attach_names = [n for n in avail if any(n.startswith(p) for p in prefixes)]
-    missing = [n for n in want if n not in avail]
+    attach_names = [n for n in sorted(avail) if any(n.startswith(p) for p in prefixes) and not _NC_BLOCKED_RE.search(n)]
+    missing = [n for n in dict.fromkeys(want) if n not in avail]
     dt.objects = sorted((set(want) & avail) | set(attach_names))
 print('MISSING:', missing)
 
 objs = {}
 for o in dt.objects:
-    if o is None:
+    if o is None or _NC_BLOCKED_RE.search(o.name):
         continue
     bpy.context.collection.objects.link(o)
     objs[o.name] = o
@@ -43,12 +66,23 @@ REVIEWED_PROFILES = (
 )
 
 FASCIA_T = {
-    'inv_cerv_fascia': 0.0007,
-    'pec_fascia': 0.0007,
-    'clavipect_fascia': 0.0008,
-    'deltoid_fascia': 0.0007,
-    'brachial_fascia': 0.0007,
+    'inv_cerv_fascia': 0.0007, 'inv_cerv_fascia_l': 0.0007,
+    'pec_fascia': 0.0007, 'pec_fascia_l': 0.0007,
+    'clavipect_fascia': 0.0008, 'clavipect_fascia_l': 0.0008,
+    'deltoid_fascia': 0.0007, 'deltoid_fascia_l': 0.0007,
+    'brachial_fascia': 0.0007, 'brachial_fascia_l': 0.0007,
 }
+
+
+def _lookup_reviewed_profile(src_name: str, curve_data):
+    prof = REVIEWED_PROFILES.get(src_name)
+    if prof is None and src_name.endswith('.l'):
+        prof = REVIEWED_PROFILES.get(src_name[:-2] + '.r')
+    elif prof is None and src_name.startswith('Left '):
+        prof = REVIEWED_PROFILES.get('Right ' + src_name[5:])
+    if prof and len(prof.get('splines', [])) == len(curve_data.splines):
+        return prof
+    return None
 
 
 def bake(obj, src_name=''):
@@ -59,9 +93,9 @@ def bake(obj, src_name=''):
         c.bevel_resolution = max(c.bevel_resolution, 5)
         if c.bevel_depth <= 0:
             c.bevel_depth = MIN_MESH_R_M
-        prof = REVIEWED_PROFILES.get(src_name or obj.name)
+        prof = _lookup_reviewed_profile(src_name or obj.name, c)
         r_surv = MIN_MESH_R_M / c.bevel_depth
-        if prof and len(prof.get('splines', [])) == len(c.splines):
+        if prof is not None:
             for sp, sp_prof in zip(c.splines, prof['splines']):
                 pts = sp.bezier_points if sp.type == 'BEZIER' else sp.points
                 rads = sp_prof.get('radiiMm', [])
@@ -101,21 +135,6 @@ def subdivide(me, levels):
     return me2
 
 
-def solidify(me, t):
-    tmp = bpy.data.objects.new('tmp_sol', me)
-    bpy.context.collection.objects.link(tmp)
-    m = tmp.modifiers.new('sol', 'SOLIDIFY')
-    m.thickness = t
-    m.offset = 0.0
-    m.use_rim = True
-    m.use_even_offset = True
-    dg = bpy.context.evaluated_depsgraph_get()
-    eo = tmp.evaluated_get(dg)
-    me2 = bpy.data.meshes.new_from_object(eo)
-    bpy.data.objects.remove(tmp, do_unlink=True)
-    return me2
-
-
 def to_arrays(me, mat_names):
     bm = bmesh.new()
     bm.from_mesh(me)
@@ -145,6 +164,11 @@ for src, sid, name, cat, sub in S:
         continue
     mat_names = [m.name if m else '' for m in o.data.materials] if hasattr(o.data, 'materials') else []
     me = bake(o, src)
+    if len(me.polygons) == 0 and o.type == 'CURVE' and getattr(o.data, 'bevel_object', None) is not None:
+        o.data.bevel_object = None
+        o.data.bevel_mode = 'ROUND'
+        o.data.bevel_depth = max(o.data.bevel_depth, MIN_MESH_R_M)
+        me = bake(o, src)
     if len(me.polygons) > 16000 and sub > 0:
         sub = 0
     me2 = subdivide(me, sub)
@@ -156,7 +180,7 @@ for src, sid, name, cat, sub in S:
     arrays[f'{sid}__F'] = F
     arrays[f'{sid}__FL'] = FL
     meta['structures'].append({
-        'id': sid, 'src': src, 'name': name, 'category': cat,
+        'id': sid, 'src': src, 'src_objects': [src], 'name': name, 'category': cat,
         'is_curve': o.type == 'CURVE', 'verts': int(len(V)), 'tris': int(len(F)),
     })
 
@@ -170,13 +194,14 @@ if skin_parts:
     me = bpy.data.meshes.new('skin')
     bm.to_mesh(me)
     bm.free()
-    me2 = subdivide(me, 2)
+    me2 = subdivide(me, SKIN_SUB)
     V, F, FL = to_arrays(me2, [])
     arrays['skin__V'] = V
     arrays['skin__F'] = F
     arrays['skin__FL'] = FL
     meta['structures'].append({
-        'id': 'skin', 'src': 'regions', 'name': 'Skin', 'category': 'skin',
+        'id': 'skin', 'src': 'regions', 'src_objects': [o.name for o in skin_parts],
+        'name': 'Skin', 'category': 'skin',
         'is_curve': False, 'verts': int(len(V)), 'tris': int(len(F)),
     })
 
@@ -193,7 +218,8 @@ for n in PIN_NAMES:
     if o is None or o.type != 'MESH' or len(o.data.vertices) < 2:
         continue
     v = o.matrix_world @ o.data.vertices[1].co
-    meta['pins'][n.replace('.i', '')] = [-abs(v.x), v.y, v.z]
+    vx = float(v.x) if (KEEP_ALL_X_PINS or n in KEEP_X_PINS or not n.endswith('.i')) else -abs(float(v.x))
+    meta['pins'][n.replace('.i', '')] = [vx, float(v.y), float(v.z)]
 
 np.savez_compressed(os.path.join(OUT, 'neck_bp_raw.npz'), **arrays)
 with open(os.path.join(OUT, 'neck_bp_raw.json'), 'w') as fp:

@@ -33,7 +33,7 @@ const ANAT_FS = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
 uniform vec3 uO, uL, uD;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth;
-uniform float uDeformOn, uDeformIndent, uDeformRadius, uVeinCompress, uArteryPulse, uRespPhase;
+uniform float uDeformOn, uDeformIndent, uDeformRadius, uVeinCompress, uArteryPulse, uRespPhase, uRespExcursionM;
 uniform vec3 uDeformOrigin, uDeformDir;
 uniform sampler2D tInfo, tFib, tTissue, tContext, tSlice0;
 uniform vec4 uLM;
@@ -57,6 +57,11 @@ vec3 inverseDeformWorld(vec3 pw){
   if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return pw;
   vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
   return pw + dDir * deformShiftAt(pw);
+}
+float modelRespWeight(float md){
+  if (abs(md - 15.0) < 0.5 || abs(md - 16.0) < 0.5 || abs(md - 10.0) < 0.5) return 1.0;
+  if (abs(md - 17.0) < 0.5 || abs(md - 18.0) < 0.5 || abs(md - 19.0) < 0.5 || abs(md - 20.0) < 0.5) return 0.72;
+  return 0.0;
 }
 
 vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
@@ -94,6 +99,7 @@ void main(){
 
   // Exact biomechanical coordinate sync matching USSim FS / TISSUE_FIELD_FS / SCATTER_FS
   vec3 pw = (abs(model - 5.0) > 0.5) ? inverseDeformWorld(uO + uv.x * uL + uv.y * uD) : (uO + uv.x * uL + uv.y * uD);
+  pw.y -= uRespExcursionM * modelRespWeight(model);
   vec3 pmm = pw * 1000.0;
   vec4 t0 = trow(id, 0), t1 = trow(id, 1), t2 = trow(id, 2), t3 = trow(id, 3);
   vec3 base = t2.rgb;
@@ -223,6 +229,89 @@ void main(){
     float lob = septumW(warp3(local), mat3(1.0), 1.6, 1.1, 0.10);
     col = mix(base * 0.90, vec3(0.92, 0.60, 0.56), par * 0.40);
     col = mix(col, vec3(0.94, 0.84, 0.80), lob * 0.35);
+  } else if (model == 15.0){
+    // Liver: mahogany hepatic lobules (~1.45 mm), portal triads, Glisson capsule rim
+    vec3 pw3 = warp3(local * 0.85);
+    float lob = septumW(pw3, mat3(1.0), 1.45, 1.0, 0.085);
+    float cent = exp(-pow(worley(pw3 / 1.45).x / 0.22, 2.0));
+    float triad = smoothstep(0.72, 0.92, vnoise3s(local * 0.9 + 4.2)) * lob;
+    float cap = exp(-pow(dEdge / 0.24, 2.0));
+    col = mix(vec3(0.49, 0.18, 0.16), vec3(0.60, 0.26, 0.22), 0.4 + 0.6 * vnoise3s(local * 1.4));
+    col = mix(col, vec3(0.36, 0.11, 0.12), cent * 0.42);
+    col = mix(col, vec3(0.74, 0.46, 0.40), clamp(lob * 0.38 + triad * 0.45, 0.0, 0.8));
+    col = mix(col, vec3(0.86, 0.78, 0.74), cap * 0.65);
+  } else if (model == 16.0){
+    // Spleen: plum-crimson red pulp speckled with white-pulp follicles & fibroelastic trabeculae
+    vec3 pw3 = warp3(local * 0.95);
+    float wp = smoothstep(0.66, 0.88, vnoise3s(local * 1.9 + 2.3));
+    float trab = septumW(pw3, mat3(1.0), 2.6, 1.4, 0.075);
+    float cap = exp(-pow(dEdge / 0.24, 2.0));
+    col = mix(vec3(0.38, 0.11, 0.19), vec3(0.51, 0.16, 0.26), 0.4 + 0.6 * vnoise3s(local * 1.3));
+    col = mix(col, vec3(0.68, 0.38, 0.46), wp * 0.48);
+    col = mix(col, vec3(0.84, 0.72, 0.76), trab * 0.40);
+    col = mix(col, vec3(0.82, 0.74, 0.78), cap * 0.58);
+  } else if (model == 17.0){
+    // Kidney: fibrous capsule -> reddish-brown cortex -> medullary pyramids -> golden fat renal sinus
+    vec3 pw3 = warp3(local);
+    float isSinusHint = smoothstep(0.55, 0.85, base.r - base.b * 0.35 + (base.g > 0.6 ? 0.35 : 0.0));
+    float cap = exp(-pow(dEdge / 0.26, 2.0));
+    float medZone = smoothstep(4.2, 6.2, dEdge) * (1.0 - smoothstep(10.5, 13.5, dEdge));
+    float ang = atan(local.y + 0.01, local.x + 0.01);
+    float pyramid = smoothstep(0.20, 0.78, 0.5 + 0.5 * cos(ang * 7.0 + vnoise3s(pw3 * 0.15) * 2.2));
+    float sinusZone = max(smoothstep(11.5, 16.0, dEdge), isSinusHint * 0.90);
+    vec3 cortex = mix(vec3(0.54, 0.21, 0.19), vec3(0.64, 0.27, 0.23), vnoise3s(local * 2.1));
+    vec3 medulla = mix(vec3(0.36, 0.12, 0.17), vec3(0.46, 0.16, 0.21), 0.5 + 0.5 * vnoise3s(local * 2.6));
+    vec3 sinusFat = mix(vec3(0.90, 0.78, 0.44), vec3(0.95, 0.88, 0.66), septumW(pw3, mat3(1.0), 1.8, 1.1, 0.09));
+    col = mix(cortex, medulla, medZone * pyramid * 0.85);
+    col = mix(col, sinusFat, sinusZone);
+    col = mix(col, vec3(0.88, 0.84, 0.78), cap * 0.62);
+  } else if (model == 18.0){
+    // Pancreas: golden-tan lobulated acinar clusters + interlobular adipose septa + duct hint
+    vec3 pw3 = warp3(local);
+    float lob = septumW(pw3, mat3(1.0), 2.3, 1.2, 0.11);
+    float acini = vnoise3s(local * 2.4);
+    float duct = exp(-pow(dEdge - 7.5, 2.0) / 1.4) * smoothstep(6.0, 9.0, dEdge);
+    col = mix(vec3(0.80, 0.63, 0.39), vec3(0.91, 0.78, 0.54), acini);
+    col = mix(col, vec3(0.95, 0.90, 0.76), lob * 0.55);
+    col = mix(col, vec3(0.68, 0.78, 0.82), duct * 0.45);
+  } else if (model == 19.0){
+    // Fluid viscus (gallbladder bile, urinary bladder urine, globe vitreous, CSF ventricles)
+    float wall = exp(-pow(dEdge / 0.65, 2.0));
+    float swirl = 0.5 + 0.5 * vnoise3s(local * 0.35 + vec3(0.0, uRespPhase * 0.2, 0.0));
+    vec3 lumenCol = mix(base * 0.42 + vec3(0.06, 0.12, 0.14), base * 0.58 + vec3(0.10, 0.16, 0.18), swirl);
+    vec3 wallCol = mix(base * 0.92, vec3(0.88, 0.82, 0.74), 0.38);
+    col = mix(lumenCol, wallCol, wall * 0.92);
+  } else if (model == 20.0){
+    // GI bowel/stomach: concentric muscularis + folded mucosa + dark aerated gas/chyme lumen
+    vec3 pw3 = warp3(local);
+    float fold = 0.5 + 0.5 * sin(dEdge * 2.2 + 2.4 * vnoise3s(pw3 * 0.45));
+    float wallW = exp(-pow(dEdge / 1.65, 2.0));
+    float submuc = exp(-pow((dEdge - 0.95) / 0.55, 2.0));
+    vec3 lumenCol = mix(vec3(0.15, 0.13, 0.12), vec3(0.32, 0.25, 0.20), smoothstep(0.55, 0.88, vnoise3s(local * 1.1)));
+    vec3 mucosa = mix(vec3(0.74, 0.41, 0.40), vec3(0.89, 0.62, 0.57), fold);
+    col = mix(lumenCol, mucosa, clamp(wallW + 0.35 * submuc, 0.0, 1.0));
+    col = mix(col, vec3(0.92, 0.84, 0.80), exp(-pow(dEdge / 0.24, 2.0)) * 0.55);
+  } else if (model == 21.0){
+    // Myocardium: helical interlaced striated crimson bundles + glistening endocardial/pericardial rim
+    vec3 pw3 = warp3(local);
+    mat3 F = fibreFrame(f);
+    float s1 = septumW(pw3, F, 0.75, 4.5, 0.10);
+    float fib = vnoise3s(vec3(dot(local, F[0]), dot(local, F[1]), dot(local, F[2]) * 0.18) * 2.2);
+    float rim = exp(-pow(dEdge / 0.28, 2.0));
+    col = mix(vec3(0.52, 0.12, 0.13), vec3(0.68, 0.19, 0.19), fib);
+    col = mix(col, vec3(0.84, 0.52, 0.48), s1 * 0.38);
+    col = mix(col, vec3(0.92, 0.86, 0.82), rim * 0.58);
+  } else if (model == 22.0){
+    // Brain/meninges: pink-beige gyral cortical ribbon -> ivory white matter -> pearlescent meninges
+    vec3 pw3 = warp3(local * 0.45);
+    float isWhite = smoothstep(0.75, 0.88, dot(base, vec3(0.333))) * smoothstep(2.4, 4.5, dEdge);
+    float gyri = 0.5 + 0.5 * vnoise3s(pw3 * 0.32);
+    float cortexBand = 1.0 - smoothstep(2.0, 3.6, dEdge);
+    float meninges = exp(-pow(dEdge / 0.30, 2.0));
+    vec3 greyM = mix(vec3(0.66, 0.50, 0.48), vec3(0.77, 0.61, 0.58), gyri);
+    vec3 whiteM = mix(vec3(0.91, 0.86, 0.78), vec3(0.96, 0.93, 0.87), 0.5 + 0.5 * vnoise3s(local * 0.8));
+    col = mix(whiteM, greyM, max(cortexBand * (1.0 - isWhite * 0.8), 1.0 - isWhite));
+    col = mix(col, vec3(0.93, 0.92, 0.90), meninges * 0.52);
   }
   fragColor = vec4(col, 1.0);
 }`;
@@ -446,6 +535,7 @@ export class USDisplay {
         uVeinCompress: sim.common.uVeinCompress,
         uArteryPulse: sim.common.uArteryPulse,
         uRespPhase: sim.common.uRespPhase,
+        uRespExcursionM: sim.common.uRespExcursionM,
         uLM: sim.common.uLM,
         tTissue: sim.common.tTissue,
         tInfo: { value: sim.rtScat.textures[1] }, tFib: { value: sim.rtSlice.textures[1] },

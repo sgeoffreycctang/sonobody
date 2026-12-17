@@ -1,6 +1,6 @@
 {
   "schemaVersion": "5.0.0",
-  "generatedAt": "2026-12-15T14:04:34Z",
+  "generatedAt": "2026-12-16T10:33:26Z",
   "sourceBlendAudit": {
     "totalObjects": 7184,
     "totalCollections": 1944,
@@ -230,368 +230,85 @@
     "v5AfterRecovery": {
       "artery": {
         "total": 161,
-        "v4Matched": 54,
+        "v4Matched": 67,
         "v5Matched": 67,
-        "v5RecoveredDelta": 13,
+        "v5RecoveredDelta": 0,
         "v5Unmatched": 94
       },
       "vein": {
         "total": 72,
-        "v4Matched": 38,
+        "v4Matched": 50,
         "v5Matched": 50,
-        "v5RecoveredDelta": 12,
+        "v5RecoveredDelta": 0,
         "v5Unmatched": 22
       },
       "nerve": {
         "total": 118,
-        "v4Matched": 63,
-        "v5Matched": 69,
-        "v5RecoveredDelta": 6,
-        "v5Unmatched": 49
+        "v4Matched": 69,
+        "v5Matched": 74,
+        "v5RecoveredDelta": 5,
+        "v5Unmatched": 44
       },
       "fascia": {
         "total": 38,
-        "v4Matched": 23,
-        "v5Matched": 32,
-        "v5RecoveredDelta": 9,
-        "v5Unmatched": 6
+        "v4Matched": 32,
+        "v5Matched": 31,
+        "v5RecoveredDelta": 0,
+        "v5Unmatched": 7
       },
       "total": {
         "total": 389,
-        "v4Matched": 178,
-        "v5Matched": 218,
-        "v5RecoveredDelta": 40,
-        "v5Unmatched": 171
+        "v4Matched": 218,
+        "v5Matched": 222,
+        "v5RecoveredDelta": 5,
+        "v5Unmatched": 167
       },
       "v5RemainingUnmatchedReasons": {
         "outside_pod_roi": 81,
-        "non_target_cns_nucleus": 55,
+        "non_target_cns_nucleus": 50,
         "grouped_into_parent_structure": 8,
-        "deferred_sub_resolution": 27
+        "deferred_sub_resolution": 27,
+        "recovered_in_v5": 1
       },
       "v5RecoveredKeywordItems": [
         {
-          "blenderName": "(Deep branch of transverse cervical artery).r",
-          "keywordGroup": "artery",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "neck_bp:trans_cerv_deep_a"
-          ]
-        },
-        {
-          "blenderName": "(Superficial branch of transverse cervical artery).r",
-          "keywordGroup": "artery",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "neck_bp:trans_cerv_sup_a"
-          ]
-        },
-        {
-          "blenderName": "Angular artery.r",
-          "keywordGroup": "artery",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "head_face:angular_a"
-          ]
-        },
-        {
-          "blenderName": "Angular vein.r",
-          "keywordGroup": "vein",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "head_face:angular_v"
-          ]
-        },
-        {
-          "blenderName": "Anterior circumflex humeral vein.r",
-          "keywordGroup": "vein",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "neck_bp:achv"
-          ]
-        },
-        {
-          "blenderName": "Anterior division of internal iliac artery.r",
-          "keywordGroup": "artery",
-          "priorClassification": "grouped_into_parent_structure",
-          "matchedIds": [
-            "hip:iia_ant"
-          ]
-        },
-        {
-          "blenderName": "Anterior division of retromandibular vein.r",
-          "keywordGroup": "vein",
-          "priorClassification": "grouped_into_parent_structure",
-          "matchedIds": [
-            "head_face:retromandibular_ant_v"
-          ]
-        },
-        {
-          "blenderName": "Anterior intermuscular septum of leg.r",
-          "keywordGroup": "fascia",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "lower_limb:ant_im_septum_leg"
-          ]
-        },
-        {
-          "blenderName": "Anterior root of posterior femoral cutaneous nerve.r",
+          "blenderName": "Abducens nerve (VI).r",
           "keywordGroup": "nerve",
-          "priorClassification": "grouped_into_parent_structure",
+          "priorClassification": "non_target_cns_nucleus",
           "matchedIds": [
-            "spine_pain:pfcn_ant_root",
-            "hip:pfcn_ant_root"
+            "head_face:abducens_n"
           ]
         },
         {
-          "blenderName": "Common facial vein.r",
-          "keywordGroup": "vein",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "head_face:common_facial_v"
-          ]
-        },
-        {
-          "blenderName": "Deep cervical artery.r",
-          "keywordGroup": "artery",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "neck_bp:deep_cervical_a"
-          ]
-        },
-        {
-          "blenderName": "Epicranial aponeurosis.r",
-          "keywordGroup": "fascia",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "head_face:epicranial_aponeurosis"
-          ]
-        },
-        {
-          "blenderName": "Genicular veins.r",
-          "keywordGroup": "vein",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "lower_limb:genicular_v"
-          ]
-        },
-        {
-          "blenderName": "Inferior fibular retinaculum.r",
-          "keywordGroup": "fascia",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "lower_limb:inf_fibular_ret"
-          ]
-        },
-        {
-          "blenderName": "Inferior lateral brachial cutaneous nerve.r",
+          "blenderName": "Oculomotor nerve (III).r",
           "keywordGroup": "nerve",
-          "priorClassification": "deferred_sub_resolution",
+          "priorClassification": "non_target_cns_nucleus",
           "matchedIds": [
-            "neck_bp:inf_lat_brach_cut_n"
+            "head_face:oculomotor_n"
           ]
         },
         {
-          "blenderName": "Lateral intermuscular septum of arm.r",
-          "keywordGroup": "fascia",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "neck_bp:lat_im_septum_arm"
-          ]
-        },
-        {
-          "blenderName": "Lateral patellar retinaculum.r",
-          "keywordGroup": "fascia",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "lower_limb:lat_patellar_ret"
-          ]
-        },
-        {
-          "blenderName": "Lateral sacral veins.r",
-          "keywordGroup": "vein",
-          "priorClassification": "deferred_sub_resolution",
-          "matchedIds": [
-            "spine_pain:lat_sacral_v"
-          ]
-        },
-        {
-          "blenderName": "Lumbar arteries.r",
-          "keywordGroup": "artery",
-          "priorClassification": "deferred_sub_resolution",
-          "matchedIds": [
-            "thorax_abd:lumbar_a",
-            "spine_pain:lumbar_a"
-          ]
-        },
-        {
-          "blenderName": "Lumbar branch of iliolumbar artery.r",
-          "keywordGroup": "artery",
-          "priorClassification": "grouped_into_parent_structure",
-          "matchedIds": [
-            "spine_pain:iliolumbar_lumbar_a"
-          ]
-        },
-        {
-          "blenderName": "Lumbar veins.r",
-          "keywordGroup": "vein",
-          "priorClassification": "deferred_sub_resolution",
-          "matchedIds": [
-            "thorax_abd:lumbar_v",
-            "spine_pain:lumbar_v"
-          ]
-        },
-        {
-          "blenderName": "Medial intermuscular septum of arm.r",
-          "keywordGroup": "fascia",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "neck_bp:med_im_septum_arm"
-          ]
-        },
-        {
-          "blenderName": "Medial patellar retinaculum.r",
-          "keywordGroup": "fascia",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "lower_limb:med_patellar_ret"
-          ]
-        },
-        {
-          "blenderName": "Muscular branches of axillary nerve.r",
+          "blenderName": "Olfactory nerve (I).r",
           "keywordGroup": "nerve",
-          "priorClassification": "grouped_into_parent_structure",
+          "priorClassification": "non_target_cns_nucleus",
           "matchedIds": [
-            "neck_bp:axillary_musc_n"
+            "head_face:olfactory_n"
           ]
         },
         {
-          "blenderName": "Musculophrenic artery.r",
-          "keywordGroup": "artery",
-          "priorClassification": "deferred_sub_resolution",
-          "matchedIds": [
-            "thorax_abd:musculophrenic_a"
-          ]
-        },
-        {
-          "blenderName": "Musculophrenic veins.r",
-          "keywordGroup": "vein",
-          "priorClassification": "deferred_sub_resolution",
-          "matchedIds": [
-            "thorax_abd:musculophrenic_v"
-          ]
-        },
-        {
-          "blenderName": "Nerve to mylohyoid muscle.r",
+          "blenderName": "Optic nerve (II).r",
           "keywordGroup": "nerve",
-          "priorClassification": "deferred_sub_resolution",
+          "priorClassification": "non_target_cns_nucleus",
           "matchedIds": [
-            "head_face:mylohyoid_n"
+            "head_face:optic_nerve_r"
           ]
         },
         {
-          "blenderName": "Occipital vein.r",
-          "keywordGroup": "vein",
-          "priorClassification": "deferred_sub_resolution",
-          "matchedIds": [
-            "head_face:occipital_v"
-          ]
-        },
-        {
-          "blenderName": "Posterior division of internal iliac artery.r",
-          "keywordGroup": "artery",
-          "priorClassification": "grouped_into_parent_structure",
-          "matchedIds": [
-            "hip:iia_post"
-          ]
-        },
-        {
-          "blenderName": "Posterior division of retromandibular vein.r",
-          "keywordGroup": "vein",
-          "priorClassification": "grouped_into_parent_structure",
-          "matchedIds": [
-            "head_face:retromandibular_post_v"
-          ]
-        },
-        {
-          "blenderName": "Posterior intermuscular septum of leg.r",
-          "keywordGroup": "fascia",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "lower_limb:post_im_septum_leg"
-          ]
-        },
-        {
-          "blenderName": "Posterior root of posterior femoral cutaneous nerve.r",
+          "blenderName": "Trochlear nerve (IV).r",
           "keywordGroup": "nerve",
-          "priorClassification": "grouped_into_parent_structure",
+          "priorClassification": "non_target_cns_nucleus",
           "matchedIds": [
-            "spine_pain:pfcn_post_root",
-            "hip:pfcn_post_root"
-          ]
-        },
-        {
-          "blenderName": "Spinal branch of iliolumbar artery.r",
-          "keywordGroup": "artery",
-          "priorClassification": "grouped_into_parent_structure",
-          "matchedIds": [
-            "spine_pain:iliolumbar_spinal_a"
-          ]
-        },
-        {
-          "blenderName": "Submental artery.r",
-          "keywordGroup": "artery",
-          "priorClassification": "deferred_sub_resolution",
-          "matchedIds": [
-            "head_face:submental_a"
-          ]
-        },
-        {
-          "blenderName": "Submental vein.r",
-          "keywordGroup": "vein",
-          "priorClassification": "deferred_sub_resolution",
-          "matchedIds": [
-            "head_face:submental_v"
-          ]
-        },
-        {
-          "blenderName": "Subscapular artery.r",
-          "keywordGroup": "artery",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "neck_bp:subscapular_a"
-          ]
-        },
-        {
-          "blenderName": "Subscapular vein.r",
-          "keywordGroup": "vein",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "neck_bp:subscapular_v"
-          ]
-        },
-        {
-          "blenderName": "Superior fibular retinaculum.r",
-          "keywordGroup": "fascia",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "lower_limb:sup_fibular_ret"
-          ]
-        },
-        {
-          "blenderName": "Sympathetic nerves.r",
-          "keywordGroup": "nerve",
-          "priorClassification": "grouped_into_parent_structure",
-          "matchedIds": [
-            "neck_bp:symp_nerves"
-          ]
-        },
-        {
-          "blenderName": "Transverse facial artery.r",
-          "keywordGroup": "artery",
-          "priorClassification": "high_priority_recover",
-          "matchedIds": [
-            "head_face:trans_facial_a"
+            "head_face:trochlear_n"
           ]
         }
       ]
@@ -1270,7 +987,7 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -1300,7 +1017,7 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -1333,10 +1050,14 @@
       "blenderName": "Abducens nerve (VI).r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:abducens_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -1354,7 +1075,8 @@
         "Peripheral nervous system"
       ],
       "v4Matched": false,
-      "v5Matched": false
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Accessory branch of middle meningeal artery.r",
@@ -1389,9 +1111,11 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
+        "head_face",
         "neck_bp"
       ],
       "matchedIds": [
+        "head_face:accessory_n",
         "neck_bp:accessory_n"
       ],
       "classification": "matched",
@@ -1474,7 +1198,7 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -1504,7 +1228,7 @@
         "Head",
         "Systemic veins"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -1705,7 +1429,7 @@
         "Right upper limb",
         "Systemic veins"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -1798,7 +1522,7 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
@@ -1862,7 +1586,7 @@
         "Systemic veins",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
@@ -1945,7 +1669,7 @@
         "Fascia",
         "Right lower limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -2067,7 +1791,7 @@
         "Peripheral nervous system",
         "Right lower limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
@@ -2855,7 +2579,7 @@
         "5: Cardiovascular system",
         "Systemic veins"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -3277,7 +3001,7 @@
         "Neck",
         "Systemic arteries"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -3951,13 +3675,9 @@
       "blenderName": "Epicranial aponeurosis.r",
       "type": "MESH",
       "keywordGroup": "fascia",
-      "matched": true,
-      "matchedPods": [
-        "head_face"
-      ],
-      "matchedIds": [
-        "head_face:epicranial_aponeurosis"
-      ],
+      "matched": false,
+      "matchedPods": [],
+      "matchedIds": [],
       "classification": "recovered_in_v5",
       "targetRef": "head_face",
       "rationale": "Galea aponeurotica fascial plane separating subcutaneous tissue from pericranium (SON)",
@@ -3976,8 +3696,8 @@
         "Muscles of head",
         "Superficial muscles"
       ],
-      "v4Matched": false,
-      "v5Matched": true,
+      "v4Matched": true,
+      "v5Matched": false,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
     {
@@ -4640,7 +4360,7 @@
         "Right lower limb",
         "Systemic veins"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -4721,9 +4441,11 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
+        "head_face",
         "neck_bp"
       ],
       "matchedIds": [
+        "head_face:glossophar_n",
         "neck_bp:glossophar_n"
       ],
       "classification": "matched",
@@ -4814,9 +4536,11 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
+        "head_face",
         "neck_bp"
       ],
       "matchedIds": [
+        "head_face:hypoglossal_n",
         "neck_bp:hypoglossal_n"
       ],
       "classification": "matched",
@@ -5211,7 +4935,7 @@
         "Muscles of lower limb",
         "Right lower limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -5356,7 +5080,7 @@
         "Radial nerve",
         "Right upper limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
@@ -5834,9 +5558,11 @@
       "keywordGroup": "vein",
       "matched": true,
       "matchedPods": [
+        "head_face",
         "neck_bp"
       ],
       "matchedIds": [
+        "head_face:ijv",
         "neck_bp:ijv"
       ],
       "classification": "matched",
@@ -6242,7 +5968,7 @@
         "Fascia",
         "Right upper limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -6300,7 +6026,7 @@
         "Muscles of lower limb",
         "Right lower limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -6475,7 +6201,7 @@
         "Systemic veins",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
@@ -6715,7 +6441,7 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
@@ -6746,7 +6472,7 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
@@ -6778,7 +6504,7 @@
         "Systemic veins",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
@@ -7137,7 +6863,7 @@
         "Fascia",
         "Right upper limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -7195,7 +6921,7 @@
         "Muscles of lower limb",
         "Right lower limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -7795,7 +7521,7 @@
         "Peripheral nervous system",
         "Right upper limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
@@ -7966,7 +7692,7 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
@@ -7996,7 +7722,7 @@
         "Systemic veins",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
@@ -8056,7 +7782,7 @@
         "Peripheral nervous system",
         "Trigeminal nerve (V)"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
@@ -8382,7 +8108,7 @@
         "Head",
         "Systemic veins"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
@@ -8390,10 +8116,14 @@
       "blenderName": "Oculomotor nerve (III).r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:oculomotor_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -8412,16 +8142,21 @@
         "Peripheral nervous system"
       ],
       "v4Matched": false,
-      "v5Matched": false
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Olfactory nerve (I).r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:olfactory_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -8440,7 +8175,8 @@
         "Peripheral nervous system"
       ],
       "v4Matched": false,
-      "v5Matched": false
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Ophthalmic artery.r",
@@ -8505,10 +8241,14 @@
       "blenderName": "Optic nerve (II).r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:optic_nerve_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -8527,7 +8267,8 @@
         "Peripheral nervous system"
       ],
       "v4Matched": false,
-      "v5Matched": false
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Orbitofrontal branches of anterior cerebral artery.r",
@@ -9465,7 +9206,7 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
@@ -9528,7 +9269,7 @@
         "Neck",
         "Systemic veins"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
@@ -9676,7 +9417,7 @@
         "Fascia",
         "Right lower limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -9871,7 +9612,7 @@
         "Nerves",
         "Right lower limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
@@ -10664,7 +10405,7 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
@@ -10759,7 +10500,7 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
@@ -10789,7 +10530,7 @@
         "Head",
         "Systemic veins"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "deferred_sub_resolution"
     },
@@ -10819,7 +10560,7 @@
         "Systemic arteries",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -10849,7 +10590,7 @@
         "Systemic veins",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -11321,7 +11062,7 @@
         "Muscles of lower limb",
         "Right lower limb"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -11941,7 +11682,7 @@
         "Sympathetic trunk",
         "Trunk"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "grouped_into_parent_structure"
     },
@@ -12215,7 +11956,7 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
+      "v4Matched": true,
       "v5Matched": true,
       "v5RecoveryPriorClassification": "high_priority_recover"
     },
@@ -12284,10 +12025,14 @@
       "blenderName": "Trochlear nerve (IV).r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:trochlear_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -12305,7 +12050,8 @@
         "Peripheral nervous system"
       ],
       "v4Matched": false,
-      "v5Matched": false
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Ulnar artery.r",
@@ -12394,10 +12140,12 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
+        "head_face",
         "neck_bp",
         "thorax_abd"
       ],
       "matchedIds": [
+        "head_face:vagus_n",
         "neck_bp:vagus_n",
         "thorax_abd:vagus_n"
       ],
@@ -12542,8 +12290,8 @@
     }
   ],
   "v5ModelSummary": {
-    "totalRegionalStructures": 777,
-    "totalShippedMeshesWithShell": 780,
+    "totalRegionalStructures": 1612,
+    "totalShippedMeshesWithShell": 1621,
     "ncConflictCount": 0
   }
 }

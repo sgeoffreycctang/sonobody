@@ -228,6 +228,19 @@ def validate_presets_and_ccb() -> list[str]:
         sc = trimesh.load(str(pod_raw_glb_path(r)), force='scene', process=False)
         meshes_by_region[r] = {sid: m for sid, m in sc.geometry.items() if isinstance(m, trimesh.Trimesh)}
 
+    def resolve_side_id(sid: str, side: str, cats: dict) -> str:
+        if side == 'right':
+            return sid
+        if sid.endswith('_r') and (sid[:-2] + '_l') in cats:
+            return sid[:-2] + '_l'
+        if (sid + '_l') in cats:
+            return sid + '_l'
+        if sid in ('lung_sup', 'lung_mid') and 'lung_l_sup' in cats:
+            return 'lung_l_sup'
+        if sid == 'lung_inf' and 'lung_l_inf' in cats:
+            return 'lung_l_inf'
+        return sid
+
     for p in presets:
         pid = p['id']
         r = p['region']
@@ -242,38 +255,44 @@ def validate_presets_and_ccb() -> list[str]:
                 errors.append(f'R04 {r}:{pid} conditionalTarget {cond_id} missing from {r} manifest')
 
         pose = p['rightLocalPose']
-        anchor = np.asarray(pose['anchor'], dtype=np.float64)
-        lat = np.asarray(pose['lat'], dtype=np.float64)
-        beam = np.asarray(pose['beam'], dtype=np.float64)
-        skin = meshes['skin']
-        origin = runtime_probe_origin(skin, anchor, beam, float(p.get('pressMm', 0.0)))
-
         width_m = float(p.get('apertureWidthM', p.get('transducerWidthM', 0.048)))
         depth_m = float(p['depthM'])
-        hits = check_slice_hits(
-            meshes, cats, origin, lat, beam,
-            p['probe'], width_m, depth_m,
-            float(p.get('thetaMaxRad', 0.5)), float(p.get('radiusM', 0.05)),
-        )
+        skin = meshes['skin']
 
-        miss_req = [t for t in p.get('requiredTargets', []) if t not in hits]
-        if miss_req:
-            errors.append(f'R04 {r}:{pid} missing requiredTargets in runtime slice: {miss_req}')
+        for side in ('right', 'left'):
+            sx = -1.0 if side == 'left' else 1.0
+            anchor = np.asarray([pose['anchor'][0] * sx, pose['anchor'][1], pose['anchor'][2]], dtype=np.float64)
+            lat = np.asarray([pose['lat'][0] * sx, pose['lat'][1], pose['lat'][2]], dtype=np.float64)
+            beam = np.asarray([pose['beam'][0] * sx, pose['beam'][1], pose['beam'][2]], dtype=np.float64)
+            origin = runtime_probe_origin(skin, anchor, beam, float(p.get('pressMm', 0.0)))
 
-        if pid == 'ccb':
-            miss_ccb9 = [t for t in CCB_REQUIRED_9 if t not in hits]
-            if miss_ccb9:
-                errors.append(f'R03 CCB runtime ({width_m*1000:.0f}x{depth_m*1000:.0f}mm) missed targets: {miss_ccb9}')
-            else:
-                cord_dmins = [hits[c]['dMinMm'] for c in ('bp_lat_cord', 'bp_post_cord', 'bp_med_cord')]
-                cord_dmaxs = [hits[c]['dMaxMm'] for c in ('bp_lat_cord', 'bp_post_cord', 'bp_med_cord')]
-                cord_span = max(cord_dmaxs) - min(cord_dmins)
-                if cord_span > 18.0:
-                    errors.append(f'R03 CCB cords spread too wide: depth span={cord_span:.1f}mm > 18.0mm')
-                print(f'  [R03 CCB PASS] {width_m*1000:.0f}x{depth_m*1000:.0f}mm press={p.get("pressMm")}mm cord_depth_span={cord_span:.1f}mm:')
-                for t in CCB_REQUIRED_9:
-                    h = hits[t]
-                    print(f'    {t:18s}: n={h["count"]:4d} d=[{h["dMinMm"]:5.1f},{h["dMaxMm"]:5.1f}]mm u=[{h["uMinMm"]:+5.1f},{h["uMaxMm"]:+5.1f}]mm')
+            hits = check_slice_hits(
+                meshes, cats, origin, lat, beam,
+                p['probe'], width_m, depth_m,
+                float(p.get('thetaMaxRad', 0.5)), float(p.get('radiusM', 0.05)),
+            )
+
+            side_req = [resolve_side_id(t, side, cats) for t in p.get('requiredTargets', [])]
+            miss_req = [t for t in side_req if t not in hits]
+            if miss_req:
+                errors.append(f'R04 {r}:{pid} ({side}) missing requiredTargets in runtime slice: {miss_req}')
+
+            if pid == 'ccb':
+                ccb_targets = [resolve_side_id(t, side, cats) for t in CCB_REQUIRED_9]
+                miss_ccb9 = [t for t in ccb_targets if t not in hits]
+                if miss_ccb9:
+                    errors.append(f'R03 CCB ({side}) runtime ({width_m*1000:.0f}x{depth_m*1000:.0f}mm) missed targets: {miss_ccb9}')
+                else:
+                    cords = [resolve_side_id(c, side, cats) for c in ('bp_lat_cord', 'bp_post_cord', 'bp_med_cord')]
+                    cord_dmins = [hits[c]['dMinMm'] for c in cords]
+                    cord_dmaxs = [hits[c]['dMaxMm'] for c in cords]
+                    cord_span = max(cord_dmaxs) - min(cord_dmins)
+                    if cord_span > 18.0:
+                        errors.append(f'R03 CCB ({side}) cords spread too wide: depth span={cord_span:.1f}mm > 18.0mm')
+                    print(f'  [R03 CCB {side.upper()} PASS] {width_m*1000:.0f}x{depth_m*1000:.0f}mm press={p.get("pressMm")}mm cord_depth_span={cord_span:.1f}mm:')
+                    for t in ccb_targets:
+                        h = hits[t]
+                        print(f'    {t:18s}: n={h["count"]:4d} d=[{h["dMinMm"]:5.1f},{h["dMaxMm"]:5.1f}]mm u=[{h["uMinMm"]:+5.1f},{h["uMaxMm"]:+5.1f}]mm')
 
     return errors
 

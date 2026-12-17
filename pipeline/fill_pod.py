@@ -1,7 +1,9 @@
-"""Generalized compartment fill for regional pods (thorax_abd, spine_pain, lower_limb).
+"""Generalized compartment fill for regional pods (head_face, thorax_abd, spine_pain, lower_limb).
 
 Closes artificial inter-muscular fat voids via bounded geodesic voxel dilation inside the pod's
-skin minus a 1.3 mm subcutaneous layer, blocked by bone, vessels, nerves, glands, lungs, and fasciae.
+skin minus a 1.3 mm subcutaneous layer, strictly blocked by viscera, bowel, heart, lungs, airway,
+pleura, meninges, brain, eye, fat, glands, fluid_viscus, blood, bone, cartilage, vessels, nerves,
+fasciae, diaphragm, peritoneum, and cavity interiors.
 Writes .cache/<pod>_filled.npz ({sid}__V/__F/__FL in Blender world coords, 100% watertight).
 """
 import argparse
@@ -24,20 +26,67 @@ sys.path.insert(0, PIPE_DIR)
 from process_neck_bp import clean_manifold_components, simplify_cap_watertight  # noqa: E402
 from process_pod import crop_roi  # noqa: E402
 
+# Strict non-muscle protection: filler voxels NEVER grow into viscera, cavities, or protected tissues.
+PROTECTED_CATS = frozenset({
+    'viscus', 'bowel', 'heart', 'brain', 'eye', 'meninges',
+    'fluid_viscus', 'fluid', 'blood', 'lung', 'airway', 'pleura',
+    'fat', 'gland', 'nerve', 'articular_nerve', 'artery', 'vein',
+    'bone', 'cartilage', 'fascia', 'ligament', 'capsule', 'labrum',
+    'node', 'bursa',
+})
+
+PROTECTED_SIDS = frozenset({
+    'diaphragm', 'peritoneum', 'peritoneum_pelvic', 'pericardium',
+    'parietal_pleura', 'parietal_pleura_l', 'transversalis_fascia',
+    'diaphragmatic_fascia', 'perirenal_fascia_r', 'perirenal_fascia_l',
+    'esophagus', 'trachea',
+})
+
+CAVITY_MEMBRANE_SIDS = frozenset({
+    'diaphragm', 'diaphragmatic_fascia', 'peritoneum', 'peritoneum_pelvic',
+    'transversalis_fascia', 'pericardium', 'parietal_pleura', 'parietal_pleura_l',
+    'perirenal_fascia_r', 'perirenal_fascia_l',
+})
+
+CAVITY_VISCERA_CATS = frozenset({
+    'viscus', 'bowel', 'heart', 'brain', 'eye', 'meninges',
+    'fluid_viscus', 'fluid', 'blood', 'lung', 'airway', 'pleura',
+    'fat', 'gland',
+})
+
+THIN_MEMBRANE_CATS = frozenset({
+    'fascia', 'pleura', 'meninges', 'ligament', 'capsule', 'labrum',
+})
+
 POD_GROWERS = {
     'head_face': {
         'masseter_sup': 3.5, 'masseter_deep': 3.2, 'temporalis': 3.5,
         'lat_pterygoid_inf': 3.0, 'med_pterygoid': 3.2, 'scm': 3.5,
-        'trapezius_desc': 3.5, 'splenius_cap': 3.5, 'semispinalis_cap': 3.5,
+        'splenius_cap': 3.5, 'semispinalis_cap': 3.5,
         'obliquus_inf_cap': 3.2,
     },
     'thorax_abd': {
-        'pec_maj_stern': 4.8, 'pec_maj_clav': 4.8, 'pec_minor': 4.2, 'serratus_ant': 4.5,
-        'lat_dorsi': 4.5, 'trapezius_desc': 4.8, 'trapezius_trans': 4.2,
-        'rhomboid_maj': 4.5, 'rhomboid_min': 4.0,
-        'iliocostalis_t': 5.2, 'iliocostalis_l': 5.5, 'longissimus_t': 5.5, 'spinalis_t': 4.2,
-        'ext_obl': 4.2, 'int_obl': 4.2, 'trans_abd': 4.0, 'rectus_abd': 5.0,
-        'quad_lumb': 5.0, 'psoas_major': 5.2,
+        'pec_maj_stern': 4.8, 'pec_maj_stern_l': 4.8,
+        'pec_maj_clav': 4.8, 'pec_maj_clav_l': 4.8,
+        'pec_minor': 4.2, 'pec_minor_l': 4.2,
+        'serratus_ant': 4.5, 'serratus_ant_l': 4.5,
+        'lat_dorsi': 4.5, 'lat_dorsi_l': 4.5,
+        'trapezius_desc': 4.8, 'trapezius_desc_l': 4.8,
+        'trapezius_trans': 4.2, 'trapezius_trans_l': 4.2,
+        'rhomboid_maj': 4.5, 'rhomboid_maj_l': 4.5,
+        'rhomboid_min': 4.0, 'rhomboid_min_l': 4.0,
+        'iliocostalis_t': 5.2, 'iliocostalis_t_l': 5.2,
+        'iliocostalis_l': 5.5, 'iliocostalis_l_l': 5.5,
+        'longissimus_t': 5.5, 'longissimus_t_l': 5.5,
+        'spinalis_t': 4.2, 'spinalis_t_l': 4.2,
+        'multifidus_t': 4.5, 'multifidus_t_l': 4.5,
+        'multifidus_l': 5.0, 'multifidus_l_l': 5.0,
+        'ext_obl': 4.2, 'ext_obl_l': 4.2,
+        'int_obl': 4.2, 'int_obl_l': 4.2,
+        'trans_abd': 4.0, 'trans_abd_l': 4.0,
+        'rectus_abd': 5.0, 'rectus_abd_l': 5.0,
+        'quad_lumb': 5.0, 'quad_lumb_l': 5.0,
+        'psoas_major': 5.2, 'psoas_major_l': 5.2,
     },
     'spine_pain': {
         'multifidus_r': 6.5, 'multifidus_l': 6.5,
@@ -54,6 +103,7 @@ POD_GROWERS = {
         'tibialis_post': 4.5, 'fdl': 4.0, 'fhl': 4.0,
     },
 }
+GROW_LIMITS = POD_GROWERS
 
 
 def compute_roi(cat_mod, by_sid, pad=0.008):
@@ -95,14 +145,37 @@ def surface_vox(V, F, roi, H, shape):
     return g
 
 
+def _dilate_bbox(mask: np.ndarray, st: np.ndarray, lo: np.ndarray | None = None, hi: np.ndarray | None = None) -> np.ndarray:
+    """Exact 1-step 3D dilation computed only inside the padded nonzero bounding box."""
+    if lo is None or hi is None:
+        nz = np.argwhere(mask)
+        if len(nz) == 0:
+            return np.zeros_like(mask)
+        lo = np.maximum(0, nz.min(0) - 2)
+        hi = np.minimum(np.asarray(mask.shape), nz.max(0) + 3)
+    out = np.zeros_like(mask)
+    sub = mask[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]
+    out[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]] = ndimage.binary_dilation(sub, structure=st)
+    return out
+
+
 def solid_vox(V, F, roi, H, shape):
     s = surface_vox(V, F, roi, H, shape)
-    s_dil = ndimage.binary_dilation(s, iterations=1)
+    nz = np.argwhere(s)
+    if len(nz) == 0:
+        return s
+    lo = np.maximum(0, nz.min(0) - 2)
+    hi = np.minimum(np.asarray(shape), nz.max(0) + 3)
+    sub = s[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]
+    s_dil = ndimage.binary_dilation(sub, iterations=1)
     filled = ndimage.binary_fill_holes(s_dil)
     # Per-Z slice hole fill too in case ROI crop opened axial ends
-    for kz in range(shape[2]):
+    for kz in range(sub.shape[2]):
         filled[:, :, kz] = ndimage.binary_fill_holes(filled[:, :, kz])
-    return ndimage.binary_erosion(filled, iterations=1) | s
+    res = ndimage.binary_erosion(filled, iterations=1) | sub
+    out = np.zeros(shape, bool)
+    out[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]] = res
+    return out
 
 
 def main():
@@ -126,16 +199,18 @@ def main():
 
     grow_spec = POD_GROWERS[pod]
     roi = compute_roi(cat_mod, by_sid)
-    # Pick voxel pitch H (1.3-1.7 mm) keeping grid <= 16 Mvox so fill completes in <20s per pod
+    # Pick voxel pitch H (1.4-1.8 mm) keeping grid <= 16 Mvox so fill completes rapidly
     H = 0.0014
     span = roi[1] - roi[0]
     shape = tuple(np.ceil(span / H).astype(int) + 1)
     while int(np.prod(shape)) > 16_000_000:
         H *= 1.08
         shape = tuple(np.ceil(span / H).astype(int) + 1)
-    print(f'[fill_pod:{pod}] grid={shape} ({np.prod(shape) / 1e6:.1f} Mvox) H={H*1000:.2f}mm')
+    print(f'[fill_pod:{pod}] grid={shape} ({np.prod(shape) / 1e6:.1f} Mvox) H={H*1000:.2f}mm', flush=True)
 
-    block = np.zeros(shape, bool)
+    protected_dil_src = np.zeros(shape, bool)
+    protected_block = np.zeros(shape, bool)
+    cavity_wall = np.zeros(shape, bool)
     skin_guard = np.zeros(shape, bool)
     grow = {}
     st = ndimage.generate_binary_structure(3, 1)
@@ -160,37 +235,98 @@ def main():
         if sid == 'skin' or cat == 'skin':
             # Prevent muscles from expanding through superficial ~1.5 mm subcutis skin wall
             skin_surf = surface_vox(V, F, roi, H, shape)
-            skin_guard |= ndimage.binary_dilation(skin_surf, structure=st, iterations=1)
+            skin_guard |= _dilate_bbox(skin_surf, st)
             continue
 
-        if sid in grow_spec:
+        # Never grow protected categories or protected cavity/organ SIDs
+        if sid in grow_spec and cat == 'muscle' and sid not in PROTECTED_SIDS:
             g = solid_vox(V, F, roi, H, shape)
             if g.any():
                 grow[sid] = g
-        elif cat in ('fascia', 'pleura', 'ligament', 'capsule'):
-            block |= ndimage.binary_dilation(surface_vox(V, F, roi, H, shape), structure=st, iterations=1)
-        elif cat in ('nerve', 'artery', 'vein'):
-            block |= ndimage.binary_dilation(solid_vox(V, F, roi, H, shape), structure=st, iterations=1)
+        elif (cat in THIN_MEMBRANE_CATS and not m.is_watertight) or (sid in CAVITY_MEMBRANE_SIDS and not m.is_watertight):
+            sv = surface_vox(V, F, roi, H, shape)
+            protected_dil_src |= sv
+            if sid in CAVITY_MEMBRANE_SIDS or cat in CAVITY_VISCERA_CATS:
+                cavity_wall |= sv
+        elif cat in PROTECTED_CATS or sid in PROTECTED_SIDS:
+            gv = solid_vox(V, F, roi, H, shape)
+            if not gv.any():
+                gv = surface_vox(V, F, roi, H, shape)
+            protected_dil_src |= gv
+            if sid in CAVITY_MEMBRANE_SIDS or cat in CAVITY_VISCERA_CATS:
+                cavity_wall |= gv
         else:
-            block |= solid_vox(V, F, roi, H, shape) if m.is_watertight else ndimage.binary_dilation(
-                surface_vox(V, F, roi, H, shape), structure=st, iterations=1
-            )
+            # Non-grown auxiliary muscles (e.g., intercostals, pyramidalis, etc.) still block growers
+            if m.is_watertight:
+                protected_block |= solid_vox(V, F, roi, H, shape)
+            else:
+                protected_dil_src |= surface_vox(V, F, roi, H, shape)
 
-    block |= skin_guard
+    if protected_dil_src.any():
+        protected_block |= _dilate_bbox(protected_dil_src, st)
+    del protected_dil_src
+
+    # Intra-cavitary guard for thorax_abd & head_face: seal enclosed cavity interiors against muscle creep
+    if cavity_wall.any() and pod in ('thorax_abd', 'head_face'):
+        nz_c = np.argwhere(cavity_wall)
+        lo_c = np.maximum(0, nz_c.min(0) - 2)
+        hi_c = np.minimum(np.asarray(shape), nz_c.max(0) + 3)
+        sub_c = cavity_wall[lo_c[0]:hi_c[0], lo_c[1]:hi_c[1], lo_c[2]:hi_c[2]]
+        cav_closed = ndimage.binary_fill_holes(sub_c)
+        for kz in range(cav_closed.shape[2]):
+            cav_closed[:, :, kz] = ndimage.binary_fill_holes(cav_closed[:, :, kz])
+        seed_union = np.zeros(sub_c.shape, bool)
+        for g in grow.values():
+            seed_union |= g[lo_c[0]:hi_c[0], lo_c[1]:hi_c[1], lo_c[2]:hi_c[2]]
+        protected_block[lo_c[0]:hi_c[0], lo_c[1]:hi_c[1], lo_c[2]:hi_c[2]] |= (cav_closed & ~seed_union)
+
+    block = protected_block | skin_guard
     taken = block.copy()
-    for g in grow.values():
+    grow_lo: dict[str, np.ndarray] = {}
+    grow_hi: dict[str, np.ndarray] = {}
+    for sid, g in grow.items():
         taken |= g
+        nz = np.argwhere(g)
+        grow_lo[sid] = nz.min(0)
+        grow_hi[sid] = nz.max(0) + 1
 
+    print(f'[fill_pod:{pod}] voxelized {len(grow)} growers in {time.time() - t0:.1f}s, growing...', flush=True)
+
+    initial_grow = {sid: g[grow_lo[sid][0]:grow_hi[sid][0], grow_lo[sid][1]:grow_hi[sid][1], grow_lo[sid][2]:grow_hi[sid][2]].copy() for sid, g in grow.items()}
+    init_lo = {sid: grow_lo[sid].copy() for sid in grow}
+    init_hi = {sid: grow_hi[sid].copy() for sid in grow}
     max_iters = int(np.ceil(max(grow_spec.values()) / (H * 1000.0)))
     ordered_growers = [sid for sid in grow_spec if sid in grow]
+    shape_arr = np.asarray(shape)
     for it in range(max_iters):
         for sid in ordered_growers:
             lim_it = grow_spec[sid] / (H * 1000.0)
             if it >= lim_it:
                 continue
-            front = ndimage.binary_dilation(grow[sid], structure=st) & ~taken
-            grow[sid] |= front
-            taken |= front
+            lo = np.maximum(0, grow_lo[sid] - 1)
+            hi = np.minimum(shape_arr, grow_hi[sid] + 1)
+            sub_g = grow[sid][lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]
+            sub_taken = taken[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]
+            front = ndimage.binary_dilation(sub_g, structure=st) & ~sub_taken
+            if front.any():
+                sub_g |= front
+                sub_taken |= front
+                grow_lo[sid] = lo
+                grow_hi[sid] = hi
+
+    # Enforce strict exclusion invariant: zero grown voxels inside protected organs/cavities
+    for sid in ordered_growers:
+        lo, hi = grow_lo[sid], grow_hi[sid]
+        ilo, ihi = init_lo[sid], init_hi[sid]
+        g_sub = grow[sid][lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]].copy()
+        g_sub[
+            (ilo[0] - lo[0]):(ihi[0] - lo[0]),
+            (ilo[1] - lo[1]):(ihi[1] - lo[1]),
+            (ilo[2] - lo[2]):(ihi[2] - lo[2]),
+        ] &= ~initial_grow[sid]
+        overlap_vox = int(np.sum(g_sub & protected_block[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]]))
+        if overlap_vox > 0:
+            raise RuntimeError(f'[fill_pod:{pod}] {sid} intruded {overlap_vox} voxels into protected_block')
 
     out = {}
     for sid in ordered_growers:

@@ -1,9 +1,9 @@
-"""Lumbar Spine & Chronic Pain pod (Lumbar Neuraxial, L-MBB, SIJ, Caudal) catalog — Bilateral with R-side target nerves."""
-from config import BLEND_PATH  # noqa: E402
-ORIGIN = [0.0, 0.040, 0.960]
-Z_MIN, Z_MAX = 0.80, 1.15
-X_MIN, X_MAX = -0.22, 0.22
-Y_MIN, Y_MAX = -0.14, 0.18
+"""Lumbar Spine & Chronic Pain pod (Lumbar Neuraxial, L-MBB, SIJ, Caudal) catalog — Bilateral X=0 registration + retroperitoneal/abdominal viscera."""
+from config import BLEND_PATH, POD_SPECS  # noqa: E402
+ORIGIN = list(POD_SPECS['spine_pain']['origin_blender'])
+Z_MIN, Z_MAX = 0.80, 1.16
+X_MIN, X_MAX = -0.245, 0.245
+Y_MIN, Y_MAX = -0.15, 0.17
 SKIN_SUB = 0
 
 S = [
@@ -22,8 +22,8 @@ S = [
     ('Intervertebral disc L5-S1', 'disc_l5s1', 'L5-S1 intervertebral disc', 'cartilage', 0),
     ('Sacrum', 'sacrum', 'Sacrum', 'bone', 0),
     ('Coccyx', 'coccyx', 'Coccyx', 'bone', 0),
-    ('Hip bone.r', 'ilium_r', 'Ilium (PSIS / iliac crest)', 'bone', 0),
-    ('Hip bone.l', 'ilium_l', 'Ilium (contralateral)', 'bone', 0),
+    ('Hip bone.r', 'ilium_r', 'Ilium (PSIS / iliac crest R)', 'bone', 0),
+    ('Hip bone.l', 'ilium_l', 'Ilium (PSIS / iliac crest L)', 'bone', 0),
 
     # Spinal ligaments & neuraxial dura/canal
     ('Ligamenta flava', 'lig_flavum', 'Ligamentum flavum', 'ligament', 0),
@@ -76,34 +76,73 @@ S = [
     ('Middle layer of thoracolumbar fascia.r', 'tlf_mid_r', 'Thoracolumbar fascia (middle R)', 'fascia', 0),
     ('Middle layer of thoracolumbar fascia.l', 'tlf_mid_l', 'Thoracolumbar fascia (middle L)', 'fascia', 0),
 
-    # Active-side neural/vascular structures (mirrored cleanly with Left laterality)
-    ('Sciatic nerve.r', 'sciatic_n', 'Sciatic nerve', 'nerve', 0),
+    # Bilateral neural & vascular structures (right-side preset IDs preserved without _r)
+    ('Sciatic nerve.r', 'sciatic_n', 'Sciatic nerve (R)', 'nerve', 0),
+    ('Sciatic nerve.l', 'sciatic_n_l', 'Sciatic nerve (L)', 'nerve', 0),
     ('Spinal ganglion.r', 'spinal_drg_r', 'Dorsal root ganglia (R)', 'nerve', 0),
     ('Spinal ganglion.l', 'spinal_drg_l', 'Dorsal root ganglia (L)', 'nerve', 0),
-    ('Sympathetic trunk.r', 'symp_trunk', 'Lumbar sympathetic trunk', 'nerve', 0),
-    ('Ganglia of sympathetic trunk.r', 'symp_ganglia', 'Lumbar sympathetic ganglia', 'nerve', 0),
-    ('Femoral nerve.r', 'femoral_n', 'Femoral nerve', 'nerve', 0),
-    ('Obturator nerve.r', 'obturator_n', 'Obturator nerve', 'nerve', 0),
-    ('Lateral femoral cutaneous nerve.r', 'lfcn', 'Lateral femoral cutaneous nerve', 'nerve', 0),
-    ('Genitofemoral nerve.r', 'genitofemoral_n', 'Genitofemoral nerve', 'nerve', 0),
-    ('Iliohypogastric nerve.r', 'iliohypogastric_n', 'Iliohypogastric nerve', 'nerve', 0),
-    ('Ilio-inguinal nerve.r', 'ilioinguinal_n', 'Ilioinguinal nerve', 'nerve', 0),
-    ('Pudendal nerve.r', 'pudendal_n', 'Pudendal nerve', 'nerve', 0),
-    ('Posterior femoral cutaneous nerve.r', 'post_fem_cut_n', 'Posterior femoral cutaneous nerve', 'nerve', 0),
-    ('Anterior root of posterior femoral cutaneous nerve.r', 'pfcn_ant_root', 'PFCN anterior root', 'nerve', 0),
-    ('Posterior root of posterior femoral cutaneous nerve.r', 'pfcn_post_root', 'PFCN posterior root', 'nerve', 0),
-    ('Nerve to piriformis muscle.r', 'n_piriformis', 'Nerve to piriformis', 'nerve', 0),
-    ('Nerve to quadratus femoris muscle.r', 'nqf', 'Nerve to quadratus femoris', 'nerve', 0),
-    ('Superior gluteal artery.r', 'sup_gluteal_a', 'Superior gluteal artery', 'artery', 0),
-    ('Inferior gluteal artery.r', 'inf_gluteal_a', 'Inferior gluteal artery', 'artery', 0),
-    ('Superior gluteal nerve.r', 'sup_gluteal_n', 'Superior gluteal nerve', 'nerve', 0),
+    ('Sympathetic trunk.r', 'symp_trunk', 'Lumbar sympathetic trunk (R)', 'nerve', 0),
+    ('Sympathetic trunk.l', 'symp_trunk_l', 'Lumbar sympathetic trunk (L)', 'nerve', 0),
+    ('Ganglia of sympathetic trunk.r', 'symp_ganglia', 'Lumbar sympathetic ganglia (R)', 'nerve', 0),
+    ('Ganglia of sympathetic trunk.l', 'symp_ganglia_l', 'Lumbar sympathetic ganglia (L)', 'nerve', 0),
+    ('Femoral nerve.r', 'femoral_n', 'Femoral nerve (R)', 'nerve', 0),
+    ('Femoral nerve.l', 'femoral_n_l', 'Femoral nerve (L)', 'nerve', 0),
+    ('Obturator nerve.r', 'obturator_n', 'Obturator nerve (R)', 'nerve', 0),
+    ('Obturator nerve.l', 'obturator_n_l', 'Obturator nerve (L)', 'nerve', 0),
+    ('Lateral femoral cutaneous nerve.r', 'lfcn', 'Lateral femoral cutaneous nerve (R)', 'nerve', 0),
+    ('Lateral femoral cutaneous nerve.l', 'lfcn_l', 'Lateral femoral cutaneous nerve (L)', 'nerve', 0),
+    ('Genitofemoral nerve.r', 'genitofemoral_n', 'Genitofemoral nerve (R)', 'nerve', 0),
+    ('Genitofemoral nerve.l', 'genitofemoral_n_l', 'Genitofemoral nerve (L)', 'nerve', 0),
+    ('Iliohypogastric nerve.r', 'iliohypogastric_n', 'Iliohypogastric nerve (R)', 'nerve', 0),
+    ('Iliohypogastric nerve.l', 'iliohypogastric_n_l', 'Iliohypogastric nerve (L)', 'nerve', 0),
+    ('Ilio-inguinal nerve.r', 'ilioinguinal_n', 'Ilioinguinal nerve (R)', 'nerve', 0),
+    ('Ilio-inguinal nerve.l', 'ilioinguinal_n_l', 'Ilioinguinal nerve (L)', 'nerve', 0),
+    ('Pudendal nerve.r', 'pudendal_n', 'Pudendal nerve (R)', 'nerve', 0),
+    ('Pudendal nerve.l', 'pudendal_n_l', 'Pudendal nerve (L)', 'nerve', 0),
+    ('Posterior femoral cutaneous nerve.r', 'post_fem_cut_n', 'Posterior femoral cutaneous nerve (R)', 'nerve', 0),
+    ('Posterior femoral cutaneous nerve.l', 'post_fem_cut_n_l', 'Posterior femoral cutaneous nerve (L)', 'nerve', 0),
+    ('Anterior root of posterior femoral cutaneous nerve.r', 'pfcn_ant_root', 'PFCN anterior root (R)', 'nerve', 0),
+    ('Anterior root of posterior femoral cutaneous nerve.l', 'pfcn_ant_root_l', 'PFCN anterior root (L)', 'nerve', 0),
+    ('Posterior root of posterior femoral cutaneous nerve.r', 'pfcn_post_root', 'PFCN posterior root (R)', 'nerve', 0),
+    ('Posterior root of posterior femoral cutaneous nerve.l', 'pfcn_post_root_l', 'PFCN posterior root (L)', 'nerve', 0),
+    ('Nerve to piriformis muscle.r', 'n_piriformis', 'Nerve to piriformis (R)', 'nerve', 0),
+    ('Nerve to piriformis muscle.l', 'n_piriformis_l', 'Nerve to piriformis (L)', 'nerve', 0),
+    ('Nerve to quadratus femoris muscle.r', 'nqf', 'Nerve to quadratus femoris (R)', 'nerve', 0),
+    ('Nerve to quadratus femoris muscle.l', 'nqf_l', 'Nerve to quadratus femoris (L)', 'nerve', 0),
+    ('Superior gluteal artery.r', 'sup_gluteal_a', 'Superior gluteal artery (R)', 'artery', 0),
+    ('Superior gluteal artery.l', 'sup_gluteal_a_l', 'Superior gluteal artery (L)', 'artery', 0),
+    ('Inferior gluteal artery.r', 'inf_gluteal_a', 'Inferior gluteal artery (R)', 'artery', 0),
+    ('Inferior gluteal artery.l', 'inf_gluteal_a_l', 'Inferior gluteal artery (L)', 'artery', 0),
+    ('Superior gluteal nerve.r', 'sup_gluteal_n', 'Superior gluteal nerve (R)', 'nerve', 0),
+    ('Superior gluteal nerve.l', 'sup_gluteal_n_l', 'Superior gluteal nerve (L)', 'nerve', 0),
     ('Median sacral artery', 'median_sacral_a', 'Median sacral artery', 'artery', 0),
-    ('Lumbar arteries.r', 'lumbar_a', 'Lumbar arteries', 'artery', 0),
-    ('Lumbar veins.r', 'lumbar_v', 'Lumbar veins', 'vein', 0),
+    ('Lumbar arteries.r', 'lumbar_a', 'Lumbar arteries (R)', 'artery', 0),
+    ('Lumbar arteries.l', 'lumbar_a_l', 'Lumbar arteries (L)', 'artery', 0),
+    ('Lumbar veins.r', 'lumbar_v', 'Lumbar veins (R)', 'vein', 0),
+    ('Lumbar veins.l', 'lumbar_v_l', 'Lumbar veins (L)', 'vein', 0),
     ('Right ascending lumbar vein', 'asc_lumbar_v', 'Ascending lumbar vein (R)', 'vein', 0),
-    ('Lateral sacral veins.r', 'lat_sacral_v', 'Lateral sacral veins', 'vein', 0),
-    ('Lumbar branch of iliolumbar artery.r', 'iliolumbar_lumbar_a', 'Iliolumbar a. (lumbar br.)', 'artery', 0),
-    ('Spinal branch of iliolumbar artery.r', 'iliolumbar_spinal_a', 'Iliolumbar a. (spinal br.)', 'artery', 0),
+    ('Left ascending lumbar vein', 'asc_lumbar_v_l', 'Ascending lumbar vein (L)', 'vein', 0),
+    ('Lateral sacral veins.r', 'lat_sacral_v', 'Lateral sacral veins (R)', 'vein', 0),
+    ('Lateral sacral veins.l', 'lat_sacral_v_l', 'Lateral sacral veins (L)', 'vein', 0),
+    ('Lumbar branch of iliolumbar artery.r', 'iliolumbar_lumbar_a', 'Iliolumbar a. (lumbar br. R)', 'artery', 0),
+    ('Lumbar branch of iliolumbar artery.l', 'iliolumbar_lumbar_a_l', 'Iliolumbar a. (lumbar br. L)', 'artery', 0),
+    ('Spinal branch of iliolumbar artery.r', 'iliolumbar_spinal_a', 'Iliolumbar a. (spinal br. R)', 'artery', 0),
+    ('Spinal branch of iliolumbar artery.l', 'iliolumbar_spinal_a_l', 'Iliolumbar a. (spinal br. L)', 'artery', 0),
+
+    # Anterior retroperitoneal vessels & abdominal/pelvic viscera (asymmetric)
+    ('Abdominal aorta', 'abd_aorta', 'Abdominal aorta', 'artery', 0),
+    ('Inferior vena cava (abdominal part)', 'ivc', 'Inferior vena cava', 'vein', 0),
+    ('Right renal artery', 'renal_a_r', 'Renal artery (R)', 'artery', 0),
+    ('Left renal artery', 'renal_a_l', 'Renal artery (L)', 'artery', 0),
+    ('Right renal vein', 'renal_v_r', 'Renal vein (R)', 'vein', 0),
+    ('Left renal vein', 'renal_v_l', 'Renal vein (L)', 'vein', 0),
+    ('Ureter.r', 'ureter_r', 'Ureter (R)', 'fluid_viscus', 0),
+    ('Ureter.l', 'ureter_l', 'Ureter (L)', 'fluid_viscus', 0),
+    ('Ascending colon', 'ascending_colon', 'Ascending colon', 'bowel', 0),
+    ('Descending colon', 'descending_colon', 'Descending colon', 'bowel', 0),
+    ('Duodenum', 'duodenum', 'Duodenum', 'bowel', 0),
+    ('Pancreas', 'pancreas', 'Pancreas', 'gland', 0),
+    ('Urinary bladder', 'urinary_bladder', 'Urinary bladder (dome)', 'fluid_viscus', 0),
 ]
 
 SKIN_REGIONS = [
@@ -112,8 +151,15 @@ SKIN_REGIONS = [
     'Sacral region.r', 'Sacral region.l',
     'Gluteal region.r', 'Gluteal region.l',
     'Anal region.r', 'Anal region.l',
+    'Urogenital region.r', 'Urogenital region.l',
     'Lateral region of abdomen.r', 'Lateral region of abdomen.l',
     'Hip region.r', 'Hip region.l',
+    'Umbilical region.r', 'Umbilical region.l',
+    'Umbilicus.r', 'Umbilicus.l',
+    'Hypogastric region.r', 'Hypogastric region.l',
+    'Inguinal region.r', 'Inguinal region.l',
+    'Epigastric region.r', 'Epigastric region.l',
+    'Hypochondriac region.r', 'Hypochondriac region.l',
 ]
 
 PIN_NAMES = [
@@ -121,6 +167,7 @@ PIN_NAMES = [
     'Anterior superior iliac spine.i',
 ]
 KEEP_X_PINS = ()
+KEEP_ALL_X_PINS = True
 
 ATTACH_PREFIX = {
     'multifidus_r': ('Multifidus lumborum',),
@@ -143,7 +190,7 @@ TENDON_CAP = {
 # Source curve radii preserved without blanket floors (see pipeline/reviewed_calibre_profiles.json)
 
 MAX_TRIS_OVERRIDE = {
-    'skin': 6200,
+    'skin': 8000,
     'sacrum': 4800,
     'coccyx': 1200,
     'ilium_r': 3600,
@@ -165,21 +212,35 @@ MAX_TRIS_OVERRIDE = {
     'thecal_sac': 2400,
     'spinal_dura': 2400,
     'cauda_equina': 2200,
-    'l1_medial_branch': 1300,
-    'l2_medial_branch': 1400,
-    'l3_medial_branch': 1400,
-    'l4_medial_branch': 1400,
-    'l5_dorsal_ramus': 1400,
-    's1_s3_lat_branches': 1600,
-    'intermuscular_septum_lumbar_r': 1400,
+    'l1_medial_branch': 1300, 'l1_medial_branch_l': 1300,
+    'l2_medial_branch': 1400, 'l2_medial_branch_l': 1400,
+    'l3_medial_branch': 1400, 'l3_medial_branch_l': 1400,
+    'l4_medial_branch': 1400, 'l4_medial_branch_l': 1400,
+    'l5_dorsal_ramus': 1400, 'l5_dorsal_ramus_l': 1400,
+    's1_s3_lat_branches': 1600, 's1_s3_lat_branches_l': 1600,
+    'intermuscular_septum_lumbar_r': 1400, 'intermuscular_septum_lumbar_l': 1400,
     'spinal_drg_r': 1400, 'spinal_drg_l': 1400,
-    'symp_trunk': 1400, 'symp_ganglia': 1200,
-    'femoral_n': 1500, 'obturator_n': 1400, 'lfcn': 1300,
-    'genitofemoral_n': 1200, 'iliohypogastric_n': 1300, 'ilioinguinal_n': 1200,
-    'pudendal_n': 1300, 'post_fem_cut_n': 1300, 'pfcn_ant_root': 1000, 'pfcn_post_root': 1000,
-    'n_piriformis': 1100, 'nqf': 1200, 'inf_gluteal_a': 1200,
-    'lumbar_a': 1400, 'lumbar_v': 1400, 'asc_lumbar_v': 1300,
-    'lat_sacral_v': 1100, 'iliolumbar_lumbar_a': 1000, 'iliolumbar_spinal_a': 900,
+    'symp_trunk': 1400, 'symp_trunk_l': 1400,
+    'symp_ganglia': 1200, 'symp_ganglia_l': 1200,
+    'femoral_n': 1500, 'femoral_n_l': 1500,
+    'obturator_n': 1400, 'obturator_n_l': 1400,
+    'lfcn': 1300, 'lfcn_l': 1300,
+    'genitofemoral_n': 1200, 'genitofemoral_n_l': 1200,
+    'iliohypogastric_n': 1300, 'iliohypogastric_n_l': 1300,
+    'ilioinguinal_n': 1200, 'ilioinguinal_n_l': 1200,
+    'pudendal_n': 1300, 'pudendal_n_l': 1300,
+    'post_fem_cut_n': 1300, 'post_fem_cut_n_l': 1300,
+    'pfcn_ant_root': 1000, 'pfcn_ant_root_l': 1000,
+    'pfcn_post_root': 1000, 'pfcn_post_root_l': 1000,
+    'n_piriformis': 1100, 'n_piriformis_l': 1100,
+    'nqf': 1200, 'nqf_l': 1200,
+    'inf_gluteal_a': 1200, 'inf_gluteal_a_l': 1200,
+    'lumbar_a': 1400, 'lumbar_a_l': 1400,
+    'lumbar_v': 1400, 'lumbar_v_l': 1400,
+    'asc_lumbar_v': 1300, 'asc_lumbar_v_l': 1300,
+    'lat_sacral_v': 1100, 'lat_sacral_v_l': 1100,
+    'iliolumbar_lumbar_a': 1000, 'iliolumbar_lumbar_a_l': 1000,
+    'iliolumbar_spinal_a': 900, 'iliolumbar_spinal_a_l': 900,
     'multifidus_r': 2400, 'multifidus_l': 2400,
     'iliocostalis_r': 2200, 'iliocostalis_l': 2200,
     'longissimus_r': 2200, 'longissimus_l': 2200,
@@ -191,10 +252,21 @@ MAX_TRIS_OVERRIDE = {
     'piriformis_fascia_r': 1200, 'piriformis_fascia_l': 1000,
     'tlf_post_r': 1600, 'tlf_post_l': 1600,
     'tlf_mid_r': 1400, 'tlf_mid_l': 1400,
-    'sciatic_n': 1600,
-    'sup_gluteal_a': 1200,
-    'sup_gluteal_n': 1200,
+    'sciatic_n': 1600, 'sciatic_n_l': 1600,
+    'sup_gluteal_a': 1200, 'sup_gluteal_a_l': 1200,
+    'sup_gluteal_n': 1200, 'sup_gluteal_n_l': 1200,
     'median_sacral_a': 1000,
+    'abd_aorta': 2200, 'ivc': 2200,
+    'renal_a_r': 1200, 'renal_a_l': 1200,
+    'renal_v_r': 1200, 'renal_v_l': 1200,
+    'ureter_r': 1400, 'ureter_l': 1400,
+    'ascending_colon': 2400, 'descending_colon': 2400,
+    'duodenum': 1800, 'pancreas': 2000,
+    'urinary_bladder': 1600,
+    'kidney_r': 2200, 'kidney_l': 2200,
+    'renal_sinus_r': 1200, 'renal_sinus_l': 1200,
+    'renal_pelvis_r': 1200, 'renal_pelvis_l': 1200,
+    'perirenal_fascia_r': 2000, 'perirenal_fascia_l': 2000,
 }
 
 
@@ -206,6 +278,8 @@ def LANDMARK_RULES(by_id, pins, cent):
     out['l5_sp'] = cent('l5', lambda v: v[:, 2] < v[:, 2].min() + 0.016)
     out['tuffier_line'] = cent('ilium_r', lambda v: v[:, 1] > v[:, 1].max() - 0.025)
     out['psis_r'] = cent('ilium_r', lambda v: (v[:, 2] < v[:, 2].min() + 0.025) & (v[:, 1] > -0.02))
+    out['psis_l'] = cent('ilium_l', lambda v: (v[:, 2] < v[:, 2].min() + 0.025) & (v[:, 1] > -0.02))
     out['sacral_hiatus'] = cent('sacrum', lambda v: (v[:, 1] < v[:, 1].min() + 0.024) & (np.abs(v[:, 0]) < 0.022))
     out['coccyx_tip'] = cent('coccyx', lambda v: v[:, 1] < v[:, 1].min() + 0.012)
     return out
+

@@ -483,18 +483,21 @@ def classify_system_and_track(region: str, sid: str, cat: str) -> tuple[str, str
     return 'musculoskeletal', 'other', False
 
 
-def load_region_sources(region: str) -> tuple[dict[str, str], set[str], set[str]]:
+def load_region_sources(region: str) -> tuple[dict[str, str], dict[str, list[str]], set[str], set[str]]:
     raw_json_name = 'zanat_raw.json' if region == 'hip' else f'{region}_raw.json'
     auth_json_name = 'authored.json' if region == 'hip' else f'{region}_authored.json'
     fill_npz_name = 'filled.npz' if region == 'hip' else f'{region}_filled.npz'
 
     z_obj_by_id: dict[str, str] = {}
+    src_objs_by_id: dict[str, list[str]] = {}
     raw_jp = CACHE_DIR / raw_json_name
     if raw_jp.exists():
         rj = json.loads(raw_jp.read_text())
         for s in rj.get('structures', []):
             if s.get('src'):
                 z_obj_by_id[s['id']] = s['src']
+            if s.get('src_objects'):
+                src_objs_by_id[s['id']] = list(s['src_objects'])
 
     authored_ids: set[str] = set()
     auth_jp = CACHE_DIR / auth_json_name
@@ -506,7 +509,10 @@ def load_region_sources(region: str) -> tuple[dict[str, str], set[str], set[str]
     # Explicit overrides for cross-pod authored assets vs clean-room procedural assets
     if region == 'thorax_abd':
         z_obj_by_id['trapezius_desc'] = 'Descending part of trapezius muscle.r'
-        z_obj_by_id.pop('kidney', None)  # VH-Female-referenced procedural kidney (zero Z-Anatomy data)
+    if region in ('thorax_abd', 'spine_pain'):
+        for k_id in ('kidney', 'kidney_r', 'kidney_l', 'renal_sinus', 'renal_sinus_r', 'renal_sinus_l', 'renal_pelvis', 'renal_pelvis_r', 'renal_pelvis_l'):
+            z_obj_by_id.pop(k_id, None)  # VH-Female-referenced procedural clean-room kidneys
+            src_objs_by_id.pop(k_id, None)
 
     filled_ids: set[str] = set()
     fill_np = CACHE_DIR / fill_npz_name
@@ -516,14 +522,21 @@ def load_region_sources(region: str) -> tuple[dict[str, str], set[str], set[str]
             if k.endswith('__V'):
                 filled_ids.add(k[:-3])
 
-    return z_obj_by_id, authored_ids, filled_ids
+    return z_obj_by_id, src_objs_by_id, authored_ids, filled_ids
+
+
+CLEANROOM_RENAL_IDS = {
+    'kidney', 'kidney_r', 'kidney_l',
+    'renal_sinus', 'renal_sinus_r', 'renal_sinus_l',
+    'renal_pelvis', 'renal_pelvis_r', 'renal_pelvis_l',
+}
 
 
 def classify_provenance(region: str, sid: str, cat: str, z_obj: str | None, authored_ids: set[str], filled_ids: set[str]) -> tuple[str, str]:
-    if region == 'thorax_abd' and sid == 'kidney':
+    if region in ('thorax_abd', 'spine_pain') and sid in CLEANROOM_RENAL_IDS:
         return 'original_authored_vh_reference', 'reconstructed_from_references'
     if sid in authored_ids:
-        if cat in ('fascia', 'pleura') or sid in ('thecal_sac', 'spinal_dura', 'sacrococcygeal_lig', 'vasoadductor_mem', 'vl_paraneural'):
+        if cat in ('fascia', 'pleura', 'meninges') or sid in ('thecal_sac', 'spinal_dura', 'sacrococcygeal_lig', 'vasoadductor_mem', 'vl_paraneural'):
             return 'procedural_sheet', 'procedural_sheet'
         return 'reconstructed_from_references', 'reconstructed_from_references'
     if sid in filled_ids:
@@ -553,10 +566,14 @@ def infer_side(z_obj: str | None, sid: str) -> str:
 def canonical_master_id(region: str, sid: str, z_obj: str | None) -> str:
     if sid == 'skin':
         return f'skin_{region}'
-    if region == 'thorax_abd' and sid == 'kidney':
+    if region in ('thorax_abd', 'spine_pain') and sid in ('kidney', 'kidney_r'):
         return 'kidney_vh_r'
+    if region in ('thorax_abd', 'spine_pain') and sid == 'kidney_l':
+        return 'kidney_vh_l'
     if sid == 'parietal_pleura':
         return 'parietal_pleura_r'
+    if sid == 'parietal_pleura_l':
+        return 'parietal_pleura_l'
     if z_obj and z_obj in CANONICAL_ZOBJ_MASTER_ID:
         return CANONICAL_ZOBJ_MASTER_ID[z_obj]
     return sid
@@ -818,7 +835,7 @@ def build_neurovascular_curves_v5(
                     'dorsal_scap_n', 'long_thor_n', 'lat_pec_n', 'med_pec_n', 'mbcn',
                     'sup_subscap_n', 'inf_subscap_n', 'thoracodorsal_n',
                 }
-                if z_obj and z_obj in src_curves and sid in MERGE_DISTAL_ZOBJ_SIDS:
+                if z_obj and z_obj in src_curves and sid.removesuffix('_l') in MERGE_DISTAL_ZOBJ_SIDS:
                     cv = src_curves[z_obj]
                     rev = rev_profiles.get(z_obj)
                     r_lists = (
@@ -872,7 +889,9 @@ def build_neurovascular_curves_v5(
         }
 
     return {
-        'version': '5.0.0',
+        'version': '5.1.0',
+        'schemaVersion': '5.1.0',
+        'bilateralNative': True,
         'units': 'mm',
         'coordinateFrame': 'pod_local_threejs_m_plus_master_mm',
         'pods': pods_out,
@@ -891,6 +910,8 @@ def main() -> None:
     graph_regions: dict[str, Any] = {}
     graph_nodes_by_key: dict[str, dict[str, Any]] = {}
     pts_by_key: dict[str, np.ndarray] = {}
+    meshes_by_key: dict[str, trimesh.Trimesh] = {}
+    edge_keys = {f'{r}:{p}' for r, p, *_ in GRAPH_EDGE_SPECS} | {f'{r}:{c}' for r, _, c, *_ in GRAPH_EDGE_SPECS}
     meta_by_key: dict[str, dict[str, Any]] = {}
 
     master_entries: dict[str, dict[str, Any]] = {}
@@ -902,7 +923,7 @@ def main() -> None:
         raw_glb = pod_raw_glb_path(region)
         sc = trimesh.load(str(raw_glb), force='scene', process=False)
 
-        z_obj_by_id, authored_ids, filled_ids = load_region_sources(region)
+        z_obj_by_id, src_objs_by_id, authored_ids, filled_ids = load_region_sources(region)
         structs = man['structures']
         non_skin_cnt = sum(1 for s in structs if s['id'] != 'skin' and s['category'] != 'skin')
         prov_regions[region] = {
@@ -924,13 +945,14 @@ def main() -> None:
             sid = s['id']
             cat = s['category']
             z_obj = z_obj_by_id.get(sid)
+            src_objs = src_objs_by_id.get(sid, [])
             z_obj_by_pod[region][sid] = z_obj
             p_cls, val_status = classify_provenance(region, sid, cat, z_obj, authored_ids, filled_ids)
 
             mid = canonical_master_id(region, sid, z_obj)
             # Disambiguate if two distinct physical objects accidentally map to the same masterId
             if mid in master_entries and master_entries[mid]['zAnatomyObject'] != z_obj:
-                if not (mid in ('parietal_pleura_r', 'trapezius_desc_r')):
+                if not (mid in ('parietal_pleura_r', 'parietal_pleura_l', 'trapezius_desc_r')):
                     mid = f'{region}__{sid}'
 
             master_by_pod_sid[region][sid] = mid
@@ -955,11 +977,14 @@ def main() -> None:
                 'category': cat,
                 'tris': s['tris'],
                 'zAnatomyObject': z_obj,
+                'srcObjects': src_objs,
                 'provenanceClass': p_cls,
                 'validationStatus': val_status,
             }
-            if region == 'thorax_abd' and sid == 'kidney':
+            if region in ('thorax_abd', 'spine_pain') and (sid in CLEANROOM_RENAL_IDS or sid.startswith('perirenal_fascia')):
                 prov_entry['license'] = 'CC0 / MIT-repo (Visible Human Female anatomical reference, procedural clean-room SDF mesh)'
+            elif region == 'head_face' and cat in ('brain', 'fluid_viscus', 'meninges'):
+                prov_entry['license'] = 'CC-BY-SA-3.0 / CC-BY-SA-4.0 (Z-Anatomy / UW Brainder & White Matter Reference + procedural reconstruction)'
             prov_structures.append(prov_entry)
 
             sys_id, track, is_bp = classify_system_and_track(region, sid, cat)
@@ -1008,14 +1033,17 @@ def main() -> None:
                 if len(m.faces) >= 4:
                     samp, _ = trimesh.sample.sample_surface(m, min(10000, max(2500, len(m.faces) * 2)), seed=11)
                     pts_by_key[key] = np.vstack([np.asarray(m.vertices, dtype=np.float64), samp])
+                    if key in edge_keys:
+                        meshes_by_key[key] = m
 
     # Compliance check: assert zero CC-BY-NC Z-Anatomy Kidney or Inner Ear objects anywhere
+    NC_TOKENS = ('kidney', 'renal pelvis', 'cochlea', 'semicircular', 'vestibul', 'malleus', 'incus', 'stapes', 'bony labyrinth', 'membranous labyrinth', 'inner ear', 'tympanic membrane')
     for ps in prov_structures:
-        z_str = (ps.get('zAnatomyObject') or '').lower()
-        assert 'kidney' not in z_str, f'CC-BY-NC Z-Anatomy Kidney leak: {ps}'
-        assert not any(tok in z_str for tok in ('cochlea', 'semicircular', 'bony labyrinth', 'membranous labyrinth', 'inner ear', 'tympanic membrane')), (
-            f'CC-BY-NC Z-Anatomy Inner Ear leak: {ps}'
-        )
+        names_to_check = [ps.get('zAnatomyObject') or ''] + list(ps.get('srcObjects') or [])
+        for raw_nm in names_to_check:
+            z_str = str(raw_nm).lower()
+            for tok in NC_TOKENS:
+                assert tok not in z_str, f'CC-BY-NC Z-Anatomy leak ({tok}) in {ps}'
 
     # Build graph edges & compute exact minSurfaceDistMm
     graph_edges: list[dict[str, Any]] = []
@@ -1038,7 +1066,22 @@ def main() -> None:
             if ck not in tree_cache:
                 tree_cache[ck] = cKDTree(pb)
             d_min, _ = tree_cache[ck].query(pa)
-            sdist_mm = round(float(d_min.min()) * 1000.0, 3)
+            sdist_m = float(d_min.min())
+            if 0.0001 < sdist_m < 0.005:
+                ma = meshes_by_key.get(pk)
+                mb = meshes_by_key.get(ck)
+                if mb is not None:
+                    top_a = pa[np.argsort(d_min)[:min(64, len(pa))]]
+                    _, d_tb, _ = trimesh.proximity.closest_point(mb, top_a)
+                    sdist_m = min(sdist_m, float(d_tb.min()))
+                if ma is not None:
+                    if pk not in tree_cache:
+                        tree_cache[pk] = cKDTree(pa)
+                    d_ba, _ = tree_cache[pk].query(pb)
+                    top_b = pb[np.argsort(d_ba)[:min(64, len(pb))]]
+                    _, d_ta, _ = trimesh.proximity.closest_point(ma, top_b)
+                    sdist_m = min(sdist_m, float(d_ta.min()))
+            sdist_mm = round(sdist_m * 1000.0, 3)
         else:
             sdist_mm = 0.0
         bbox_mm = round(bbox_lower_bound_mm(meta_by_key[pk], meta_by_key[ck]), 3)
@@ -1061,7 +1104,7 @@ def main() -> None:
     now_iso = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
     master_doc = {
-        'version': '5.0.0',
+        'version': '5.1.0',
         'generatedAt': now_iso,
         'coordinateFrame': 'Z-Anatomy master world mm (-X right, +X left, -Y anterior, +Y posterior, +Z cranial)',
         'podSpecs': {
@@ -1081,12 +1124,12 @@ def main() -> None:
     MASTER_ID_MAP_PATH.write_text(json.dumps(master_doc, indent=1))
 
     provenance_doc = {
-        'schemaVersion': '5.0.0',
+        'schemaVersion': '5.1.0',
         'generatedAt': now_iso,
         'sourceAsset': {
             'name': 'Startup.blend',
-            'attribution': Z_ANATOMY_ATTRIBUTION,
-            'license': 'GPLv3 (Z-Anatomy Startup.blend) / CC-BY-SA-4.0 (mesh & derivative anatomical data); CC-BY-NC assets excluded',
+            'attribution': f'{Z_ANATOMY_ATTRIBUTION}; UW Brainder & White Matter Atlas (CC BY-SA 3.0)',
+            'license': 'GPLv3 (Z-Anatomy Startup.blend) / CC-BY-SA-4.0 / CC-BY-SA-3.0 (UW Brainder); CC-BY-NC assets excluded',
             'sha256': STARTUP_BLEND_SHA256,
             'sizeBytes': STARTUP_BLEND_SIZE,
         },

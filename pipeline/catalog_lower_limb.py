@@ -1,12 +1,12 @@
-"""Lower Limb pod (Adductor Canal, Popliteal Sciatic, iPACK, Ankle PTN/DPN) catalog — Right side."""
-from config import BLEND_PATH  # noqa: E402
-ORIGIN = [-0.078, 0.025, 0.380]
-Z_MIN, Z_MAX = 0.005, 0.84
-X_MIN, X_MAX = -0.22, 0.05
+"""Lower Limb pod (Adductor Canal, Popliteal Sciatic, iPACK, Ankle PTN/DPN) catalog — Bilateral X=0 registration."""
+from config import BLEND_PATH, POD_SPECS  # noqa: E402
+ORIGIN = list(POD_SPECS['lower_limb']['origin_blender'])
+Z_MIN, Z_MAX = -0.002, 0.84
+X_MIN, X_MAX = -0.230, 0.230
 Y_MIN, Y_MAX = -0.18, 0.18
 SKIN_SUB = 0
 
-S = [
+_R_ITEMS = [
     # Bones & knee cartilages/ligaments
     ('Femur.r', 'femur', 'Femur', 'bone', 0),
     ('Patella.r', 'patella', 'Patella', 'bone', 0),
@@ -116,13 +116,28 @@ S = [
     ('Lateral plantar nerve.r', 'lat_plantar_n', 'Lateral plantar nerve', 'nerve', 0),
 ]
 
+S = []
+for _bl_r, _sid, _lbl, _cat, _sub in _R_ITEMS:
+    S.append((_bl_r, _sid, f'{_lbl} (R)', _cat, _sub))
+    S.append((_bl_r[:-2] + '.l', f'{_sid}_l', f'{_lbl} (L)', _cat, _sub))
+
 SKIN_REGIONS = [
-    'Anterior region of thigh.r', 'Posterior region of thigh.r',
-    'Anterior region of knee.r', 'Posterior region of knee.r',
-    'Anterior region of leg.r', 'Posterior region of leg.r',
-    'Anterior region of ankle.r',
-    'Medial retromalleolar region.r', 'Lateral retromalleolar region.r',
-    'Heel region.r', 'Metatarsal region.r', 'Dorsum of foot.r',
+    f'{_base}.{_sfx}'
+    for _base in (
+        'Anterior region of thigh', 'Posterior region of thigh',
+        'Femoral triangle', 'Gluteal fold',
+        'Anterior region of knee', 'Posterior region of knee', 'Popliteal fossa',
+        'Anterior region of leg', 'Posterior region of leg',
+        'Anterior region of ankle',
+        'Medial retromalleolar region', 'Lateral retromalleolar region',
+        'Medial malleolus', 'Lateral malleolus',
+        'Heel region', 'Metatarsal region', 'Dorsum of foot', 'Sole',
+        'Lateral border of foot', 'Medial border of foot', 'Hallucial eminence',
+        'Medial part of longitudinal arch of foot', 'Lateral part of longitudinal arch of foot',
+        'Proximal transverse arch of foot', 'Distal transverse arch of foot',
+        'Dorsal surfaces of digits of foot', 'Plantar surfaces of digits of foot',
+    )
+    for _sfx in ('r', 'l')
 ]
 
 PIN_NAMES = [
@@ -134,8 +149,9 @@ PIN_NAMES = [
     'Lateral malleolus.i',
 ]
 KEEP_X_PINS = ()
+KEEP_ALL_X_PINS = True
 
-ATTACH_PREFIX = {
+_BASE_ATTACH_PREFIX = {
     'sartorius': ('Sartorius',),
     'vastus_med': ('Vastus medialis',),
     'adductor_long': ('Adductor longus',),
@@ -146,8 +162,12 @@ ATTACH_PREFIX = {
     'tibialis_ant': ('Tibialis anterior',),
     'tibialis_post': ('Tibialis posterior',),
 }
+ATTACH_PREFIX = {}
+for _k, _v in _BASE_ATTACH_PREFIX.items():
+    ATTACH_PREFIX[_k] = _v
+    ATTACH_PREFIX[f'{_k}_l'] = _v
 
-TENDON_CAP = {
+_BASE_TENDON_CAP = {
     'gastroc_med': (0.015, 0.025),
     'gastroc_lat': (0.015, 0.025),
     'soleus': (0.012, 0.025),
@@ -158,11 +178,14 @@ TENDON_CAP = {
     'ehl': (0.012, 0.020),
     'edl': (0.012, 0.020),
 }
+TENDON_CAP = {}
+for _k, _v in _BASE_TENDON_CAP.items():
+    TENDON_CAP[_k] = _v
+    TENDON_CAP[f'{_k}_l'] = _v
 
 # Source curve radii preserved without blanket floors (see pipeline/reviewed_calibre_profiles.json)
 
-MAX_TRIS_OVERRIDE = {
-    'skin': 6800,
+_BASE_MAX_TRIS = {
     'femur': 4600,
     'tibia': 4600,
     'fibula': 3200,
@@ -252,17 +275,31 @@ MAX_TRIS_OVERRIDE = {
     'post_tibial_a': 1600,
     'dorsalis_pedis_a': 1400,
 }
+MAX_TRIS_OVERRIDE = {'skin': 9000}
+for _k, _v in _BASE_MAX_TRIS.items():
+    MAX_TRIS_OVERRIDE[_k] = _v
+    MAX_TRIS_OVERRIDE[f'{_k}_l'] = _v
 
 
 def LANDMARK_RULES(by_id, pins, cent):
     import numpy as np
     out = dict(pins)
-    out['med_fem_condyle'] = cent('femur', lambda v: (v[:, 1] < -0.29) & (v[:, 0] > 0.02))
-    out['lat_fem_condyle'] = cent('femur', lambda v: (v[:, 1] < -0.29) & (v[:, 0] < -0.02))
+    out['med_fem_condyle'] = cent('femur', lambda v: (v[:, 1] < v[:, 1].min() + 0.040) & (v[:, 0] > v[:, 0].mean() + 0.015))
+    out['lat_fem_condyle'] = cent('femur', lambda v: (v[:, 1] < v[:, 1].min() + 0.040) & (v[:, 0] < v[:, 0].mean() - 0.015))
     out['patella'] = cent('patella')
     out['fibular_head'] = cent('fibula', lambda v: v[:, 1] > v[:, 1].max() - 0.022)
-    out['tibial_tub'] = cent('tibia', lambda v: (v[:, 1] > -0.03) & (v[:, 1] < 0.04) & (v[:, 2] > v[:, 2].max() - 0.015))
-    out['med_malleolus'] = cent('tibia', lambda v: (v[:, 1] < v[:, 1].min() + 0.025) & (v[:, 0] > -0.005))
+    out['tibial_tub'] = cent('tibia', lambda v: (v[:, 1] > v[:, 1].max() - 0.065) & (np.abs(v[:, 0] - v[:, 0].mean()) < 0.025) & (v[:, 2] > v[:, 2].max() - 0.015))
+    out['med_malleolus'] = cent('tibia', lambda v: (v[:, 1] < v[:, 1].min() + 0.025) & (v[:, 0] > v[:, 0].mean() + 0.008))
     out['lat_malleolus'] = cent('fibula', lambda v: v[:, 1] < v[:, 1].min() + 0.025)
     out['popliteal_crease'] = cent('knee_capsule', lambda v: v[:, 2] < v[:, 2].min() + 0.015)
+
+    out['med_fem_condyle_l'] = cent('femur_l', lambda v: (v[:, 1] < v[:, 1].min() + 0.040) & (v[:, 0] < v[:, 0].mean() - 0.015))
+    out['lat_fem_condyle_l'] = cent('femur_l', lambda v: (v[:, 1] < v[:, 1].min() + 0.040) & (v[:, 0] > v[:, 0].mean() + 0.015))
+    out['patella_l'] = cent('patella_l')
+    out['fibular_head_l'] = cent('fibula_l', lambda v: v[:, 1] > v[:, 1].max() - 0.022)
+    out['tibial_tub_l'] = cent('tibia_l', lambda v: (v[:, 1] > v[:, 1].max() - 0.065) & (np.abs(v[:, 0] - v[:, 0].mean()) < 0.025) & (v[:, 2] > v[:, 2].max() - 0.015))
+    out['med_malleolus_l'] = cent('tibia_l', lambda v: (v[:, 1] < v[:, 1].min() + 0.025) & (v[:, 0] < v[:, 0].mean() - 0.008))
+    out['lat_malleolus_l'] = cent('fibula_l', lambda v: v[:, 1] < v[:, 1].min() + 0.025)
+    out['popliteal_crease_l'] = cent('knee_capsule_l', lambda v: v[:, 2] < v[:, 2].min() + 0.015)
     return out
+

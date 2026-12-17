@@ -5,6 +5,23 @@ Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/)
 
 ---
 
+## [v5.1.0] — 2026-12-16 *(Unmirrored Bilateral Viscera, Complete Skull-Base-to-Vertex Cranial/Orbital Anatomy & Organ Acoustics)*
+
+> **Education-Only & Controller Disclosure:** SonoBody is a synthetic regional anaesthesia and pain-medicine educational simulator. Phones, WebXR 6-DoF devices, ArUco targets, and webcams operate strictly as virtual plane controllers — never diagnostic patient imaging. Physical hardware trials (`IMPLEMENTED — HARDWARE VALIDATION PENDING`) and blinded clinician evaluation (`IMPLEMENTED — CLINICAL VALIDATION PENDING`) remain pending.
+
+### Highlights
+- **Unmirrored Midline Whole-Body Coordinate Architecture (`scaleX = 1`, `mirroredX = false`):**
+  - Rebuilt all `6` regional pods (`1,612` pod structures = `1,606` closed solid non-skin + `6` skin envelopes, `17.95 MB` raw / `14.01 MB` gz) plus `body_shell.glb` (`9` meshes, total `1,621` shipped meshes = `18.31 MB` raw / `14.34 MB` gz) as native bilateral meshes in a shared midline `X = 0` coordinate frame (`src/main.ts`, `src/education/presets.ts`, `pipeline/process_pod.py`), eliminating left-side organ reversal (`liver` on right, `spleen`/`stomach` on left, R 3-lobe / L 2-lobe lungs, leftward heart, aorta/IVC lateralization).
+- **Complete Skull-Base-to-Vertex Cranial, Scalp, Orbital & Meningeal Anatomy (`head_face_v1.glb`, `257` structures):**
+  - Reconstructed continuous vertex scalp layers (`scalp_subcutis`, `epicranial_aponeurosis`, `loose_areolar_scalp`, `pericranium`), bilateral orbits (`eyeball_r/l`, `orbital_fat_r/l`, `orbital_muscles_r/l`, `optic_nerve_r/l`), calvarial/skull-base foramina, meninges (`cranial_dura`, `falx_cerebri`, `tentorium_cerebelli`), CSF spaces/ventricles, dural venous sinuses, and bilateral brain/cerebellar/brainstem parenchyma (UW Brainder `CC BY-SA 3.0` attributed; `0` NC leaks). Added `DIAGNOSTIC_VIEWS` (`src/education/diagnosticViews.ts`) including `head_vertex_scalp`, `head_orbit`, and `head_transcranial` plus `<= 0.035 m` skin-snap guard (`src/probe.ts`).
+- **Restored Thoracic, Abdominal & Pelvic Viscera (`thorax_abd`, `spine_pain`, `hip`) & Acoustic Integration (`MODEL 15..22`):**
+  - Integrated myocardium + 4 chambers + pericardium, R/L lungs + bilateral parietal pleurae, diaphragm, liver + portal/hepatic vessels, gallbladder, spleen, stomach, pancreas, bowel (`MODEL 20` gas ring-down/shadow), clean-room NLM VH Female bilateral kidneys/sinuses/pelves (`12` `original_authored_vh_reference` meshes across `thorax_abd` & `spine_pain`) + Gerota perirenal fasciae (`0` Z-Anatomy `Kidney*` / `Inner Ear*` leaks), bladder, prostate, seminal vesicles, urethra, and pelvic floor.
+  - Added `v5` visceral/cranial acoustic models (`src/usSim.ts`, `src/anatomy/tissueProperties.ts`) and calibrated `evalMuscleV5` (removing double-warp coordinate folding so paraspinal/truncal muscle retains crisp thin perimysial septa and `skew = 0.91` on `l_neur`).
+- **Whole-Body Continuity, Calibration & Verification:**
+  - Verified `6/6` pods in `check_topology.py --all`, `1,612/1,612` decoded meshes (`failures = 0`), `34/34` bilateral R+L presets (`calibrate_presets.py --all`), `5/5` bidirectional seams (`<= 1.683 mm` surf gap, `0.000 mm` `head_face<->neck_bp` curve gap, `0` errors), `BP` max junction gap `0.098 mm`, `fill_neck_bp` `218` protected structures (`growthOverlapVoxels = 0`), `43/43` unit/phantom tests, `5/5` asymmetry/cranial tests, `verify_us_quality.py` (`part1/2` `0` console/page errors, `isb` contrast `5.55 dB`, `0.2 mm NCC = 0.926`), `verify_v4_e2e.py` (`part1/2/3`, `68/68` R+L presets, SW `29` files rev `887a2c6a213a`, standalone `dist/sonobody.html = 21.40 MB`), and `verify_v5_viscera_cranial.py` (`part1/2`: `10/10` diagnostic views, calvarial shadow drop, `4/4` controlled A/B organ ablations `6.96%–11.69%`, `ruq` vs `luq` `24.80%` asymmetry, `0` page errors).
+
+---
+
 ## [v5.0.0](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.0.0) — 2026-12-15 *(Whole-Body Atlas Sources, License Compliance, Pre-Bake Curves, `v5` Acoustics & 4-Way Matrix Verification)*
 
 > **Education-Only & Controller Disclosure:** SonoBody is a synthetic regional anaesthesia and pain-medicine educational simulator. Smartphones, WebXR 6-DoF devices, ArUco targets, and webcams serve solely as virtual slicing-plane controllers — **not** patient imaging or diagnostic guidance. Physical hardware device trials (`IMPLEMENTED — HARDWARE VALIDATION PENDING`) and blinded clinician validation (`IMPLEMENTED — CLINICAL VALIDATION PENDING`) remain outstanding.

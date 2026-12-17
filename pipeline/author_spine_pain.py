@@ -285,123 +285,180 @@ def main():
             )
             add('cauda_equina', 'Cauda equina', 'nerve', Vce, Fce)
 
-    # 4. L4 Medial Branch (right side: L5 SAP-TP groove)
+    # 4. L4 Medial Branch (bilateral: L5 SAP-TP groove)
     if 'l5' in bones:
         v5 = np.asarray(bones['l5'].vertices)
-        # L5 right TP + SAP neck lies at x ~ -0.021..-0.026, dorsal/superior face near L4-L5 facet
-        tp5 = v5[(v5[:, 0] < -0.016) & (v5[:, 0] > -0.032) & (v5[:, 2] > 0.975)]
-        y_tp = float(np.median(tp5[:, 1])) if len(tp5) else 0.056
-        z_tp = float(np.median(tp5[:, 2])) if len(tp5) else 0.986
-        p_mbb = np.array([
-            [-0.016, y_tp - 0.008, z_tp + 0.022],
-            [-0.020, y_tp - 0.002, z_tp + 0.012],
-            [-0.022, y_tp + 0.002, z_tp + 0.003],
-            [-0.021, y_tp + 0.006, z_tp - 0.006],
-            [-0.018, y_tp + 0.010, z_tp - 0.015],
-        ])
-        r_mbb = [0.00145, 0.00140, 0.00135, 0.00125, 0.00110]
-        Vmb, Fmb = swept_tube(p_mbb, r_mbb, n_seg=14)
-        Vmb, Fmb = simplify_cap_watertight(Vmb, Fmb, cat.MAX_TRIS_OVERRIDE.get('l4_medial_branch', 1400), require_wt=True, cat='nerve', sid='l4_medial_branch')
-        record_curve('l4_medial_branch', 'nerve', [p_mbb], [r_mbb])
-        add('l4_medial_branch', 'L4 medial branch', 'nerve', Vmb, Fmb)
+        for side in ('r', 'l'):
+            sx = -1.0 if side == 'r' else 1.0
+            m_side = (v5[:, 0] < -0.016) & (v5[:, 0] > -0.032) if side == 'r' else (v5[:, 0] > 0.016) & (v5[:, 0] < 0.032)
+            tp5 = v5[m_side & (v5[:, 2] > 0.975)]
+            y_tp = float(np.median(tp5[:, 1])) if len(tp5) else 0.056
+            z_tp = float(np.median(tp5[:, 2])) if len(tp5) else 0.986
+            p_mbb = np.array([
+                [sx * 0.016, y_tp - 0.008, z_tp + 0.022],
+                [sx * 0.020, y_tp - 0.002, z_tp + 0.012],
+                [sx * 0.022, y_tp + 0.002, z_tp + 0.003],
+                [sx * 0.021, y_tp + 0.006, z_tp - 0.006],
+                [sx * 0.018, y_tp + 0.010, z_tp - 0.015],
+            ])
+            r_mbb = [0.00145, 0.00140, 0.00135, 0.00125, 0.00110]
+            sid = 'l4_medial_branch' if side == 'r' else 'l4_medial_branch_l'
+            lbl = 'L4 medial branch (R)' if side == 'r' else 'L4 medial branch (L)'
+            Vmb, Fmb = swept_tube(p_mbb, r_mbb, n_seg=14)
+            Vmb, Fmb = simplify_cap_watertight(Vmb, Fmb, cat.MAX_TRIS_OVERRIDE.get(sid, 1400), require_wt=True, cat='nerve', sid=sid)
+            record_curve(sid, 'nerve', [p_mbb], [r_mbb])
+            add(sid, lbl, 'nerve', Vmb, Fmb)
 
-    # 5. L5 Dorsal Ramus (right side: S1 SAP / sacral ala groove)
+    # 5. L5 Dorsal Ramus (bilateral: S1 SAP / sacral ala groove)
     if 'sacrum' in bones:
         vs = np.asarray(bones['sacrum'].vertices)
-        ala = vs[(vs[:, 0] < -0.016) & (vs[:, 0] > -0.034) & (vs[:, 2] > 0.950)]
-        y_ala = float(np.median(ala[:, 1])) if len(ala) else 0.048
-        z_ala = float(np.median(ala[:, 2])) if len(ala) else 0.966
-        p_l5 = np.array([
-            [-0.017, y_ala - 0.006, z_ala + 0.018],
-            [-0.021, y_ala - 0.001, z_ala + 0.008],
-            [-0.023, y_ala + 0.003, z_ala + 0.000],
-            [-0.022, y_ala + 0.007, z_ala - 0.010],
-            [-0.019, y_ala + 0.010, z_ala - 0.018],
-        ])
-        r_l5 = [0.00145, 0.00140, 0.00135, 0.00125, 0.00110]
-        Vl5, Fl5 = swept_tube(p_l5, r_l5, n_seg=14)
-        Vl5, Fl5 = simplify_cap_watertight(Vl5, Fl5, cat.MAX_TRIS_OVERRIDE.get('l5_dorsal_ramus', 1400), require_wt=True, cat='nerve', sid='l5_dorsal_ramus')
-        record_curve('l5_dorsal_ramus', 'nerve', [p_l5], [r_l5])
-        add('l5_dorsal_ramus', 'L5 dorsal ramus', 'nerve', Vl5, Fl5)
+        for side in ('r', 'l'):
+            sx = -1.0 if side == 'r' else 1.0
+            m_side = (vs[:, 0] < -0.016) & (vs[:, 0] > -0.034) if side == 'r' else (vs[:, 0] > 0.016) & (vs[:, 0] < 0.034)
+            ala = vs[m_side & (vs[:, 2] > 0.950)]
+            y_ala = float(np.median(ala[:, 1])) if len(ala) else 0.048
+            z_ala = float(np.median(ala[:, 2])) if len(ala) else 0.966
+            p_l5 = np.array([
+                [sx * 0.017, y_ala - 0.006, z_ala + 0.018],
+                [sx * 0.021, y_ala - 0.001, z_ala + 0.008],
+                [sx * 0.023, y_ala + 0.003, z_ala + 0.000],
+                [sx * 0.022, y_ala + 0.007, z_ala - 0.010],
+                [sx * 0.019, y_ala + 0.010, z_ala - 0.018],
+            ])
+            r_l5 = [0.00145, 0.00140, 0.00135, 0.00125, 0.00110]
+            sid = 'l5_dorsal_ramus' if side == 'r' else 'l5_dorsal_ramus_l'
+            lbl = 'L5 dorsal ramus (R)' if side == 'r' else 'L5 dorsal ramus (L)'
+            Vl5, Fl5 = swept_tube(p_l5, r_l5, n_seg=14)
+            Vl5, Fl5 = simplify_cap_watertight(Vl5, Fl5, cat.MAX_TRIS_OVERRIDE.get(sid, 1400), require_wt=True, cat='nerve', sid=sid)
+            record_curve(sid, 'nerve', [p_l5], [r_l5])
+            add(sid, lbl, 'nerve', Vl5, Fl5)
 
-    # 6. L1, L2 & L3 Medial Branches (right L2, L3 & L4 SAP-TP grooves)
-    for mb_sid, mb_label, bone_key, z_def in (
+    # 6. L1, L2 & L3 Medial Branches (bilateral L2, L3 & L4 SAP-TP grooves)
+    for mb_base, mb_label_base, bone_key, z_def in (
         ('l1_medial_branch', 'L1 medial branch', 'l2', 1.084),
         ('l2_medial_branch', 'L2 medial branch', 'l3', 1.051),
         ('l3_medial_branch', 'L3 medial branch', 'l4', 1.016),
     ):
         if bone_key in bones:
             vb = np.asarray(bones[bone_key].vertices)
-            tp = vb[(vb[:, 0] < -0.015) & (vb[:, 0] > -0.034)]
-            y_tp_b = float(np.median(tp[:, 1])) if len(tp) else 0.036
-            z_tp_b = float(np.median(tp[:, 2])) if len(tp) else z_def
-            p_b = np.array([
-                [-0.016, y_tp_b - 0.008, z_tp_b + 0.020],
-                [-0.020, y_tp_b - 0.002, z_tp_b + 0.011],
-                [-0.022, y_tp_b + 0.002, z_tp_b + 0.002],
-                [-0.021, y_tp_b + 0.006, z_tp_b - 0.007],
-                [-0.018, y_tp_b + 0.010, z_tp_b - 0.015],
-            ])
-            r_b = [0.00135, 0.00130, 0.00125, 0.00115, 0.00105]
-            V_mb, F_mb = swept_tube(p_b, r_b, n_seg=12)
-            V_mb, F_mb = simplify_cap_watertight(
-                V_mb, F_mb, cat.MAX_TRIS_OVERRIDE.get(mb_sid, 1400),
-                require_wt=True, cat='articular_nerve', sid=mb_sid,
-            )
-            record_curve(mb_sid, 'articular_nerve', [p_b], [r_b])
-            add(mb_sid, mb_label, 'articular_nerve', V_mb, F_mb)
+            for side in ('r', 'l'):
+                sx = -1.0 if side == 'r' else 1.0
+                m_side = (vb[:, 0] < -0.015) & (vb[:, 0] > -0.034) if side == 'r' else (vb[:, 0] > 0.015) & (vb[:, 0] < 0.034)
+                tp = vb[m_side]
+                y_tp_b = float(np.median(tp[:, 1])) if len(tp) else 0.036
+                z_tp_b = float(np.median(tp[:, 2])) if len(tp) else z_def
+                p_b = np.array([
+                    [sx * 0.016, y_tp_b - 0.008, z_tp_b + 0.020],
+                    [sx * 0.020, y_tp_b - 0.002, z_tp_b + 0.011],
+                    [sx * 0.022, y_tp_b + 0.002, z_tp_b + 0.002],
+                    [sx * 0.021, y_tp_b + 0.006, z_tp_b - 0.007],
+                    [sx * 0.018, y_tp_b + 0.010, z_tp_b - 0.015],
+                ])
+                r_b = [0.00135, 0.00130, 0.00125, 0.00115, 0.00105]
+                mb_sid = mb_base if side == 'r' else f'{mb_base}_l'
+                mb_label = f'{mb_label_base} (R)' if side == 'r' else f'{mb_label_base} (L)'
+                V_mb, F_mb = swept_tube(p_b, r_b, n_seg=12)
+                V_mb, F_mb = simplify_cap_watertight(
+                    V_mb, F_mb, cat.MAX_TRIS_OVERRIDE.get(mb_sid, 1400),
+                    require_wt=True, cat='articular_nerve', sid=mb_sid,
+                )
+                record_curve(mb_sid, 'articular_nerve', [p_b], [r_b])
+                add(mb_sid, mb_label, 'articular_nerve', V_mb, F_mb)
 
-    # 7. S1-S3 Lateral Sacral Branches (dorsal sacral foramina lateral edge toward SIJ)
+    # 7. S1-S3 Lateral Sacral Branches (bilateral dorsal sacral foramina lateral edge toward SIJ)
     if 'sacrum' in bones:
         vs = np.asarray(bones['sacrum'].vertices)
-        lat_parts = []
-        lat_pts_all, lat_rad_all = [], []
-        for z_sac in (0.946, 0.928, 0.910):
-            s_band = vs[(np.abs(vs[:, 2] - z_sac) < 0.008) & (vs[:, 0] < -0.018) & (vs[:, 0] > -0.048)]
-            if len(s_band):
-                y_sac = float(np.percentile(s_band[:, 1], 88)) + 0.0018
-                p_lat = np.array([
-                    [-0.021, y_sac - 0.002, z_sac + 0.002],
-                    [-0.030, y_sac + 0.001, z_sac],
-                    [-0.039, y_sac + 0.002, z_sac - 0.003],
-                    [-0.046, y_sac - 0.001, z_sac - 0.006],
-                ])
-                r_lat = [0.00135, 0.00125, 0.00115, 0.00100]
-                Vl_b, Fl_b = swept_tube(p_lat, r_lat, n_seg=12)
-                lat_parts.append(trimesh.Trimesh(Vl_b, Fl_b, process=False))
-                lat_pts_all.append(p_lat)
-                lat_rad_all.append(r_lat)
-        if lat_parts:
-            m_lat = trimesh.util.concatenate(lat_parts) if len(lat_parts) > 1 else lat_parts[0]
-            Vsl, Fsl = simplify_cap_watertight(
-                np.asarray(m_lat.vertices, np.float64), np.asarray(m_lat.faces, np.int64),
-                cat.MAX_TRIS_OVERRIDE.get('s1_s3_lat_branches', 1600),
-                require_wt=True, cat='articular_nerve', sid='s1_s3_lat_branches',
-            )
-            record_curve('s1_s3_lat_branches', 'articular_nerve', lat_pts_all, lat_rad_all)
-            add('s1_s3_lat_branches', 'S1-S3 lateral sacral branches', 'articular_nerve', Vsl, Fsl)
-
-    # 8. Lumbar paraspinal intermuscular septum (separates Multifidus R from Longissimus R)
-    if 'multifidus_r__V' in raw.files:
-        from sheet_utils import extract_submesh_and_extrude
-        Vmr, Fmr = crop_roi(raw['multifidus_r__V'], raw['multifidus_r__F'], True, bounds_mod=cat)
-        if Vmr is not None and len(Fmr) >= 12:
-            mmr = trimesh.Trimesh(Vmr, Fmr, process=True, validate=False)
-            repair_mesh(mmr)
-            try:
-                Vis, Fis = extract_submesh_and_extrude(
-                    mmr,
-                    lambda fc, fn: (fn[:, 0] < -0.25) & (fc[:, 2] >= 0.92) & (fc[:, 2] <= 1.12),
-                    offset=0.0004,
-                    thickness=0.00055,
-                    target_tris=cat.MAX_TRIS_OVERRIDE.get('intermuscular_septum_lumbar_r', 1400),
-                    smooth_iters=3,
-                    keep_multi=False,
-                    sid='intermuscular_septum_lumbar_r',
+        for side in ('r', 'l'):
+            sx = -1.0 if side == 'r' else 1.0
+            lat_parts = []
+            lat_pts_all, lat_rad_all = [], []
+            for z_sac in (0.946, 0.928, 0.910):
+                m_side = (vs[:, 0] < -0.018) & (vs[:, 0] > -0.048) if side == 'r' else (vs[:, 0] > 0.018) & (vs[:, 0] < 0.048)
+                s_band = vs[(np.abs(vs[:, 2] - z_sac) < 0.008) & m_side]
+                if len(s_band):
+                    y_sac = float(np.percentile(s_band[:, 1], 88)) + 0.0018
+                    p_lat = np.array([
+                        [sx * 0.021, y_sac - 0.002, z_sac + 0.002],
+                        [sx * 0.030, y_sac + 0.001, z_sac],
+                        [sx * 0.039, y_sac + 0.002, z_sac - 0.003],
+                        [sx * 0.046, y_sac - 0.001, z_sac - 0.006],
+                    ])
+                    r_lat = [0.00135, 0.00125, 0.00115, 0.00100]
+                    Vl_b, Fl_b = swept_tube(p_lat, r_lat, n_seg=12)
+                    lat_parts.append(trimesh.Trimesh(Vl_b, Fl_b, process=False))
+                    lat_pts_all.append(p_lat)
+                    lat_rad_all.append(r_lat)
+            if lat_parts:
+                sid = 's1_s3_lat_branches' if side == 'r' else 's1_s3_lat_branches_l'
+                lbl = 'S1-S3 lateral sacral branches (R)' if side == 'r' else 'S1-S3 lateral sacral branches (L)'
+                m_lat = trimesh.util.concatenate(lat_parts) if len(lat_parts) > 1 else lat_parts[0]
+                Vsl, Fsl = simplify_cap_watertight(
+                    np.asarray(m_lat.vertices, np.float64), np.asarray(m_lat.faces, np.int64),
+                    cat.MAX_TRIS_OVERRIDE.get(sid, 1600),
+                    require_wt=True, cat='articular_nerve', sid=sid,
                 )
-                add('intermuscular_septum_lumbar_r', 'Lumbar intermuscular septum (R)', 'fascia', Vis, Fis)
-            except Exception as e:
-                print('[author_spine_pain] intermuscular_septum_lumbar_r skipped:', e)
+                record_curve(sid, 'articular_nerve', lat_pts_all, lat_rad_all)
+                add(sid, lbl, 'articular_nerve', Vsl, Fsl)
+
+    # 8. Lumbar paraspinal intermuscular septum (bilateral: separates Multifidus from Longissimus)
+    from sheet_utils import extract_submesh_and_extrude
+    for side in ('r', 'l'):
+        m_key = f'multifidus_{side}'
+        sid = f'intermuscular_septum_lumbar_{side}'
+        lbl = f'Lumbar intermuscular septum ({side.upper()})'
+        if f'{m_key}__V' in raw.files:
+            Vm, Fm = crop_roi(raw[f'{m_key}__V'], raw[f'{m_key}__F'], True, bounds_mod=cat)
+            if Vm is not None and len(Fm) >= 12:
+                mm = trimesh.Trimesh(Vm, Fm, process=True, validate=False)
+                repair_mesh(mm)
+                try:
+                    if side == 'r':
+                        mask_fn = lambda fc, fn: (fn[:, 0] < -0.25) & (fc[:, 2] >= 0.92) & (fc[:, 2] <= 1.12)
+                    else:
+                        mask_fn = lambda fc, fn: (fn[:, 0] > 0.25) & (fc[:, 2] >= 0.92) & (fc[:, 2] <= 1.12)
+                    Vis, Fis = extract_submesh_and_extrude(
+                        mm,
+                        mask_fn,
+                        offset=0.0004,
+                        thickness=0.00055,
+                        target_tris=cat.MAX_TRIS_OVERRIDE.get(sid, 1400),
+                        smooth_iters=3,
+                        keep_multi=False,
+                        sid=sid,
+                    )
+                    add(sid, lbl, 'fascia', Vis, Fis)
+                except Exception as e:
+                    print(f'[author_spine_pain] {sid} skipped:', e)
+
+    # 9. Clean-room bilateral Kidneys, Renal Sinus, Renal Pelvis & Perirenal (Gerota's) Fascia
+    # Lazily imported inside main() only so top-level `from author_spine_pain import swept_tube` has zero circular imports.
+    try:
+        from author_thorax_abd import build_cleanroom_kidney
+    except Exception as e:
+        build_cleanroom_kidney = None
+        print('[author_spine_pain] clean-room kidney helper unavailable:', e)
+
+    if build_cleanroom_kidney is not None:
+        neighbor_meshes = {}
+        for nb_sid in (
+            'quad_lumb_r', 'quad_lumb_l', 'psoas_r', 'psoas_l',
+            'l1', 'l2', 'l3', 'ascending_colon', 'descending_colon', 'duodenum', 'pancreas',
+        ):
+            if f'{nb_sid}__V' in raw.files:
+                Vnb, Fnb = crop_roi(raw[f'{nb_sid}__V'], raw[f'{nb_sid}__F'], True, bounds_mod=cat)
+                if Vnb is not None and len(Fnb) >= 4:
+                    neighbor_meshes[nb_sid] = trimesh.Trimesh(Vnb, Fnb, process=True, validate=False)
+        for side in ('r', 'l'):
+            k_structs, k_arrays = [], {}
+            build_cleanroom_kidney(
+                side, k_structs, k_arrays, raw=raw, neighbor_meshes=neighbor_meshes,
+            )
+            for ks in k_structs:
+                raw_id = ks['id']
+                out_id = 'kidney_r' if raw_id == 'kidney' else raw_id
+                Vk = k_arrays[f'{raw_id}__V']
+                Fk = k_arrays[f'{raw_id}__F']
+                add(out_id, ks['name'], ks['category'], Vk, Fk)
 
     np.savez_compressed(os.path.join(CACHE, 'spine_pain_authored.npz'), **arrays)
     with open(os.path.join(CACHE, 'spine_pain_authored.json'), 'w') as fp:

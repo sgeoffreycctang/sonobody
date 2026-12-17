@@ -486,6 +486,7 @@ def main() -> None:
     parser.add_argument("--compound", choices=["off", "medium", "high"], default="medium", help="Target compounding setting")
     parser.add_argument("--quality-tier", choices=["compat", "standard", "high", "research"], default="standard", help="QualityTier label")
     parser.add_argument("--timeout-ms", type=int, default=90000, help="Playwright navigation/frame timeout in ms")
+    parser.add_argument("--stage", choices=["all", "part1", "part2"], default="all", help="Run all checks or split across part1/part2")
     parser.add_argument("--headed", action="store_true", help="Launch Chromium with visible window")
     args = parser.parse_args()
 
@@ -530,9 +531,27 @@ def main() -> None:
     page_errors: List[str] = []
 
     try:
-        with tempfile.TemporaryDirectory(prefix="sb_us_roi_") as tmp_roi_dir:
-            tmp_roi_root = Path(tmp_roi_dir)
+        with open(os.devnull, "r", encoding="utf-8"):
+            tmp_roi_root = out_dir / "_roi_tmp"
+            tmp_roi_root.mkdir(parents=True, exist_ok=True)
             roi_files: Dict[str, Tuple[str, str]] = {}
+            if args.stage == "part2":
+                p1_path = out_dir / "run_metadata_part1.json"
+                if not p1_path.is_file():
+                    raise FileNotFoundError(f"Missing part1 metadata {p1_path}; run --stage part1 first.")
+                p1 = json.loads(p1_path.read_text(encoding="utf-8"))
+                roi_files = {k: (str(v[0]), str(v[1])) for k, v in p1.get("roiFiles", {}).items()}
+                metadata["metrics"].update(p1.get("metrics", {}))
+                if p1.get("glInfo"):
+                    metadata["glInfo"] = p1["glInfo"]
+                if p1.get("compounding"):
+                    metadata["compounding"] = p1["compounding"]
+                if p1.get("qualityTier"):
+                    metadata["qualityTier"] = p1["qualityTier"]
+                if p1.get("runtimeSeed") is not None:
+                    metadata["runtimeSeed"] = p1["runtimeSeed"]
+                console_errors.extend(p1.get("consoleErrors", []))
+                page_errors.extend(p1.get("pageErrors", []))
 
             with sync_playwright() as pw:
                 browser = launch(pw, headless=not args.headed)
@@ -545,6 +564,87 @@ def main() -> None:
                     lambda m: console_errors.append(m.text) if (m.type == "error" and not m.text.startswith("INFO:")) else None,
                 )
                 page.on("pageerror", lambda e: page_errors.append(str(e)))
+
+                def save_unlabelled_roi(pid: str, kind: str) -> None:
+                    tmp_p = tmp_roi_root / f"usq_{pid}.png"
+                    was_on = page.evaluate('document.getElementById("labels").checked')
+                    if was_on:
+                        page.click("#labels")
+                        page.wait_for_timeout(120)
+                    save_us_png(page, tmp_p)
+                    if was_on:
+                        page.click("#labels")
+                        page.wait_for_timeout(100)
+                    roi_files[pid] = (kind, str(tmp_p))
+
+                def run_part2_checks() -> None:
+                    # 6. Hip, Lower Limb & Head/Craniofacial spot checks
+                    print("[6] Verifying Hip, Lower Limb & Head/Craniofacial spot checks (peng, fem, ipack, pop, gon, tmj_atn, parotid, son)...")
+                    for pid, kind in [("peng", "convex"), ("fem", "linear"), ("ipack", "convex"), ("pop", "linear")]:
+                        page.goto(f"{base_url}/index.html?preset={pid}", wait_until="domcontentloaded")
+                        page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
+                        page.wait_for_timeout(350)
+                        save_us_png(page, out_dir / f"{pid}.png")
+                        if pid in ("peng", "pop"):
+                            save_unlabelled_roi(pid, kind)
+                        st_cur = page.evaluate("window.__SP_STATE")
+                        labs = [l["text"] for l in st_cur["labels"]]
+                        print(f"  {pid}: labels={labs}")
+                        assert len(labs) >= 2, f"{pid} too few labels: {labs}"
+                        if pid == "fem":
+                            by_t = {l["text"]: l for l in st_cur["labels"]}
+                            assert "Femoral n." in by_t and "Fascia iliaca" in by_t and "Femoral a." in by_t, f"fem missing core structures: {labs}"
+                            dx_fn_fa = math.hypot(by_t["Femoral n."]["ax"] - by_t["Femoral a."]["ax"], by_t["Femoral n."]["ay"] - by_t["Femoral a."]["ay"])
+                            assert dx_fn_fa >= 0.005, f"FN and FA overlap in fem: dist={dx_fn_fa:.4f}m"
+                            metadata["metrics"]["femFnFaSepM"] = round(dx_fn_fa, 5)
+
+                    for pid, _kind in [("gon", "linear"), ("tmj_atn", "linear"), ("parotid", "linear"), ("son", "hockey")]:
+                        page.goto(f"{base_url}/index.html?preset={pid}", wait_until="domcontentloaded")
+                        page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
+                        page.wait_for_timeout(350)
+                        save_us_png(page, out_dir / f"{pid}.png")
+                        st_hf = page.evaluate("window.__SP_STATE")
+                        labs = [l["text"] for l in st_hf["labels"]]
+                        print(f"  {pid}: labels={labs}")
+                        assert len(labs) >= 2, f"{pid} too few labels: {labs}"
+
+                    # 7. Clinical corpus anti-3-tone & laminar texture check
+                    print("[7] Running clinical corpus anti-3-tone & laminar texture check...")
+                    corpus_m, eng = run_corpus_analysis(roi_files, args.analysis_python)
+                    metadata["analysisEngine"] = eng
+                    metadata["metrics"]["corpus"] = corpus_m
+                    print("  Corpus texture metrics:", json.dumps(corpus_m, indent=1))
+                    for pid, m in corpus_m.items():
+                        if m["kind"] == "linear":
+                            assert 26.0 <= m["med"] <= 92.0, f"{pid} median out of range: {m}"
+                            assert m["tvt"] <= 3.10, f"{pid} 3-tone/flat (tvt too high): {m}"
+                            assert m["r2"] <= 0.72, f"{pid} 3-tone R2 too high: {m}"
+                            assert m["lf"] >= 0.020, f"{pid} insufficient laminar line density: {m}"
+                            assert m["skew"] >= 0.40, f"{pid} low right-tail Rayleigh skew: {m}"
+                        else:
+                            assert 28.0 <= m["med"] <= 95.0, f"{pid} median out of range: {m}"
+                            assert m["tvt"] <= 3.30, f"{pid} 3-tone/flat (tvt too high): {m}"
+                            assert m["lf"] >= 0.025, f"{pid} insufficient laminar line density: {m}"
+                            assert m["skew"] >= 0.50, f"{pid} low right-tail Rayleigh skew: {m}"
+                    lin_hvs = [m["hv"] for m in corpus_m.values() if m["kind"] == "linear"]
+                    lin_hv_med = sorted(lin_hvs)[len(lin_hvs) // 2]
+                    metadata["metrics"]["linearMedianHvAnisotropy"] = lin_hv_med
+                    assert lin_hv_med >= 1.65, f"Linear median H/V anisotropy too low: {lin_hv_med}"
+
+                if args.stage == "part2":
+                    run_part2_checks()
+                    for _rf in list(tmp_roi_root.iterdir()):
+                        _rf.unlink(missing_ok=True)
+                    try:
+                        tmp_roi_root.rmdir()
+                    except OSError:
+                        pass
+                    browser.close()
+                    assert not console_errors, f"Console errors detected: {console_errors}"
+                    assert not page_errors, f"Page errors detected: {page_errors}"
+                    metadata["passed"] = True
+                    print("ALL v4.0 ULTRASOUND QUALITY CHECKS PASSED (part1 + part2 merged, 0 console/page errors)!")
+                    return
 
                 # 1. Load default ISB
                 print("[1] Verifying ISB SONO + ANATOMY + orientation + echogenicity...")
@@ -747,18 +847,6 @@ def main() -> None:
                 wait_settled(page, f0, timeout_ms)
                 print("  Debug mode mean RGBs:", {k: [round(x, 1) for x in v] for k, v in dbg_means.items()})
 
-                def save_unlabelled_roi(pid: str, kind: str) -> None:
-                    tmp_p = tmp_roi_root / f"usq_{pid}.png"
-                    was_on = page.evaluate('document.getElementById("labels").checked')
-                    if was_on:
-                        page.click("#labels")
-                        page.wait_for_timeout(120)
-                    save_us_png(page, tmp_p)
-                    if was_on:
-                        page.click("#labels")
-                        page.wait_for_timeout(100)
-                    roi_files[pid] = (kind, str(tmp_p))
-
                 # 3. 0.2 mm probe-shift speckle continuity (NCC > 0.65)
                 print("[3] Verifying 0.2 mm continuous speckle continuity (NCC > 0.65)...")
                 roi_a = sample_us_roi(0.50, 0.38, 80, 60)["vals"]
@@ -894,58 +982,24 @@ def main() -> None:
                 page.wait_for_timeout(350)
                 save_us_png(page, out_dir / "caudal.png")
 
-                # 6. Hip, Lower Limb & Head/Craniofacial spot checks
-                print("[6] Verifying Hip, Lower Limb & Head/Craniofacial spot checks (peng, fem, ipack, pop, gon, tmj_atn, parotid, son)...")
-                for pid, kind in [("peng", "convex"), ("fem", "linear"), ("ipack", "convex"), ("pop", "linear")]:
-                    page.goto(f"{base_url}/index.html?preset={pid}", wait_until="domcontentloaded")
-                    page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
-                    page.wait_for_timeout(350)
-                    save_us_png(page, out_dir / f"{pid}.png")
-                    if pid in ("peng", "pop"):
-                        save_unlabelled_roi(pid, kind)
-                    st_cur = page.evaluate("window.__SP_STATE")
-                    labs = [l["text"] for l in st_cur["labels"]]
-                    print(f"  {pid}: labels={labs}")
-                    assert len(labs) >= 2, f"{pid} too few labels: {labs}"
-                    if pid == "fem":
-                        by_t = {l["text"]: l for l in st_cur["labels"]}
-                        assert "Femoral n." in by_t and "Fascia iliaca" in by_t and "Femoral a." in by_t, f"fem missing core structures: {labs}"
-                        dx_fn_fa = math.hypot(by_t["Femoral n."]["ax"] - by_t["Femoral a."]["ax"], by_t["Femoral n."]["ay"] - by_t["Femoral a."]["ay"])
-                        assert dx_fn_fa >= 0.005, f"FN and FA overlap in fem: dist={dx_fn_fa:.4f}m"
-                        metadata["metrics"]["femFnFaSepM"] = round(dx_fn_fa, 5)
+                if args.stage == "part1":
+                    browser.close()
+                    assert not console_errors, f"Console errors detected: {console_errors}"
+                    assert not page_errors, f"Page errors detected: {page_errors}"
+                    metadata["roiFiles"] = roi_files
+                    metadata["passed"] = True
+                    print(f"PART1 v4.0 ULTRASOUND QUALITY CHECKS PASSED (0 console/page errors)!")
+                    return
 
-                for pid, _kind in [("gon", "linear"), ("tmj_atn", "linear"), ("parotid", "linear"), ("son", "hockey")]:
-                    page.goto(f"{base_url}/index.html?preset={pid}", wait_until="domcontentloaded")
-                    page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
-                    page.wait_for_timeout(350)
-                    save_us_png(page, out_dir / f"{pid}.png")
-                    st_hf = page.evaluate("window.__SP_STATE")
-                    labs = [l["text"] for l in st_hf["labels"]]
-                    print(f"  {pid}: labels={labs}")
-                    assert len(labs) >= 2, f"{pid} too few labels: {labs}"
+                # 6-7. Hip, Lower Limb, Head/Craniofacial & Clinical Corpus Checks
+                run_part2_checks()
 
-                # 7. Clinical corpus anti-3-tone & laminar texture check
-                print("[7] Running clinical corpus anti-3-tone & laminar texture check...")
-                corpus_m, eng = run_corpus_analysis(roi_files, args.analysis_python)
-                metadata["analysisEngine"] = eng
-                metadata["metrics"]["corpus"] = corpus_m
-                print("  Corpus texture metrics:", json.dumps(corpus_m, indent=1))
-                for pid, m in corpus_m.items():
-                    if m["kind"] == "linear":
-                        assert 26.0 <= m["med"] <= 92.0, f"{pid} median out of range: {m}"
-                        assert m["tvt"] <= 3.10, f"{pid} 3-tone/flat (tvt too high): {m}"
-                        assert m["r2"] <= 0.72, f"{pid} 3-tone R2 too high: {m}"
-                        assert m["lf"] >= 0.020, f"{pid} insufficient laminar line density: {m}"
-                        assert m["skew"] >= 0.40, f"{pid} low right-tail Rayleigh skew: {m}"
-                    else:
-                        assert 28.0 <= m["med"] <= 95.0, f"{pid} median out of range: {m}"
-                        assert m["tvt"] <= 3.30, f"{pid} 3-tone/flat (tvt too high): {m}"
-                        assert m["lf"] >= 0.025, f"{pid} insufficient laminar line density: {m}"
-                        assert m["skew"] >= 0.50, f"{pid} low right-tail Rayleigh skew: {m}"
-                lin_hvs = [m["hv"] for m in corpus_m.values() if m["kind"] == "linear"]
-                lin_hv_med = sorted(lin_hvs)[len(lin_hvs) // 2]
-                metadata["metrics"]["linearMedianHvAnisotropy"] = lin_hv_med
-                assert lin_hv_med >= 1.65, f"Linear median H/V anisotropy too low: {lin_hv_med}"
+                for _rf in list(tmp_roi_root.iterdir()):
+                    _rf.unlink(missing_ok=True)
+                try:
+                    tmp_roi_root.rmdir()
+                except OSError:
+                    pass
 
                 browser.close()
 
@@ -959,8 +1013,11 @@ def main() -> None:
     finally:
         metadata["consoleErrors"] = console_errors
         metadata["pageErrors"] = page_errors
-        (out_dir / "run_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-        print(f"Wrote run metadata: {out_dir / 'run_metadata.json'}")
+        if args.stage == "part1":
+            metadata["roiFiles"] = roi_files
+        meta_file = "run_metadata_part1.json" if args.stage == "part1" else "run_metadata.json"
+        (out_dir / meta_file).write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+        print(f"Wrote run metadata: {out_dir / meta_file}")
         httpd.shutdown()
 
 

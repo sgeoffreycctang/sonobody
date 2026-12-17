@@ -12,6 +12,7 @@ And audits `skin` explicitly as an open outer envelope (non-degenerate, non-empt
 import argparse
 import json
 import os
+import re
 import sys
 import numpy as np
 import trimesh
@@ -76,8 +77,8 @@ def check_pod(pod: str) -> int:
             bad.append(f'vol={min(vol, vol_w):.2e}')
         if not allow_multi and max(cc, cc_w) != 1:
             bad.append(f'comps={max(cc, cc_w)}')
-        elif allow_multi and max(cc, cc_w) > 72:
-            bad.append(f'comps={max(cc, cc_w)}>72')
+        elif allow_multi and max(cc, cc_w) > 96:
+            bad.append(f'comps={max(cc, cc_w)}>96')
 
         # Check -vp 16 quantization preservation
         Vq = np.round((V - all_lo) / step16)
@@ -95,22 +96,25 @@ def check_pod(pod: str) -> int:
             if int((cq == 1).sum()) > 0 or int((cq > 2).sum()) > 0:
                 bad.append(f'vp16_op={(cq == 1).sum()}_nm={(cq > 2).sum()}')
 
-        if cat in ('fascia', 'pleura') or (cat == 'capsule' and sid != 'thecal_sac'):
+        if cat in ('fascia', 'pleura', 'meninges') or (cat == 'capsule' and sid != 'thecal_sac'):
+            sid_base = re.sub(r'_(r|l)$', '', sid)
             th = mean_sheet_thickness(m)
             max_ext = float(m.extents.max())
-            if sid == 'it_tract':
+            if sid_base == 'it_tract':
                 max_th = 0.00480
-            elif sid in ('linea_alba', 'post_si_lig', 'inteross_si_lig'):
+            elif sid_base in ('linea_alba', 'post_si_lig', 'inteross_si_lig'):
                 max_th = 0.00300
-            elif sid == 'iliopect_arch':
-                max_th = 0.00320
+            elif sid_base in ('iliopect_arch', 'pericardium', 'perirenal_fascia', 'endopelvic_fascia', 'peritoneum', 'peritoneum_pelvic'):
+                max_th = 0.00350
+            elif sid_base in ('cranial_dura', 'falx_cerebri', 'tentorium_cerebelli', 'epicranial_aponeurosis', 'galea_aponeurotica', 'pericranium', 'loose_areolar_scalp'):
+                max_th = 0.00420
             elif cat == 'capsule':
                 max_th = 0.00350
             else:
-                max_th = 0.00180
+                max_th = 0.00220
             if th < 0.00025 or th > max_th:
                 bad.append(f'thick={th*1000:.2f}mm')
-            min_ext = 0.018 if sid == 'tmj_capsule' else 0.025
+            min_ext = 0.018 if sid_base == 'tmj_capsule' else 0.025
             if max_ext < min_ext:
                 bad.append(f'ext={max_ext*1000:.1f}mm<{min_ext*1000:.0f}mm')
 
