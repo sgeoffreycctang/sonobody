@@ -1,13 +1,13 @@
 {
   "schemaVersion": "4.0.0",
-  "version": "5.1.0",
-  "manifestRevision": "887a2c6a213a",
-  "gitCommit": "512531bef65ab97113978c479f8a7504bf9f5bf1",
+  "version": "5.2.0",
+  "manifestRevision": "29c639526722",
+  "gitCommit": "f10a4053a54321652b9f596ead75329b39b5baad",
   "gitDirty": true,
-  "generatedAt": "2026-12-16T11:02:57Z",
+  "generatedAt": "2026-12-17T02:36:25Z",
   "distBuilt": true,
-  "totalBytes": 73874304,
-  "precacheBytes": 28025300,
+  "totalBytes": 78625184,
+  "precacheBytes": 32776180,
   "files": [
     {
       "path": "public/sonobody_phone_probe.html",
@@ -23,7 +23,7 @@
       "category": "core",
       "precache": true,
       "optional": false,
-      "sha256": "8e5c4f980b78dbec4b9f634406060529f383937ceeca3a2b89865c7c0438d1de",
+      "sha256": "5b5fb3beadec83ef2b8fe43508f64c37096a06789de870e63af745d57638f662",
       "size": 10933,
       "url": "./index.html"
     },
@@ -32,27 +32,27 @@
       "category": "curves",
       "precache": true,
       "optional": false,
-      "sha256": "8ac5a99920118149a93eddfc87ee4ff0ea5ea0a71f97d7beacae4bdda231c835",
-      "size": 5452598,
+      "sha256": "03e7056bd01d14e2875166c6e5d95954a2f005a96d652315ef3c24db77f5c687",
+      "size": 6222222,
       "url": "./models/neurovascular_curves_v5.json"
     },
     {
-      "path": "dist/assets/index-By1GNHL0.css",
+      "path": "dist/assets/index-8gbILldN.css",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "6d124051e5adde4e4c99c783bfd1a52b5843cd5fd8521f15a20d619dfadc7a78",
-      "size": 21000,
-      "url": "./assets/index-By1GNHL0.css"
+      "sha256": "d80e8d6fc9ede103692e61e7818365db93ca63479f1d631caba0f34e85d55401",
+      "size": 21263,
+      "url": "./assets/index-8gbILldN.css"
     },
     {
-      "path": "dist/assets/index-or6djBV7.js",
+      "path": "dist/assets/index-CS5E8MuK.js",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "3b0434b9014cf831aecfd35e3fab90c05008f24b9e61a6bc43afedd238efc7b5",
-      "size": 1922152,
-      "url": "./assets/index-or6djBV7.js"
+      "sha256": "a5df81fbd4b9398a22530bba4c48e64fb6822e2ba99cfba90e7ccb39b67ffbe2",
+      "size": 1938222,
+      "url": "./assets/index-CS5E8MuK.js"
     },
     {
       "path": "dist/assets/vision_bundle-CnWbrpHF.js",
@@ -68,8 +68,8 @@
       "category": "graph",
       "precache": true,
       "optional": false,
-      "sha256": "709e503da8f3034b6cd70883cd0150cc6aa452442d21ab7ecec435c70363b01d",
-      "size": 1209456,
+      "sha256": "87e97c0b8ce2e1c41a4b59a1495e514ede848054ad71e5bc750415817ce4c2e3",
+      "size": 1468778,
       "url": "./models/anatomical_graph_v4.json"
     },
     {
@@ -77,8 +77,8 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "e0cda841c9d11510ede382c80d9335031af2e79ec63eaffc5475e539aaad5d57",
-      "size": 5193,
+      "sha256": "8c3d19b09c034be43a4c00269b99539d83d56d12364c6e4e5283f031fc4f3295",
+      "size": 5736,
       "url": "./models/body_shell_manifest.json"
     },
     {
@@ -86,8 +86,8 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "8c3aef5f88c1eea739b56b2d6f8bc233507b327722a367b22de4a6d61aad3605",
-      "size": 79240,
+      "sha256": "858aa0ebbf203f2d8ca4371a5f40df0d8b1f5dac7abebd4f7a0678e0a957f892",
+      "size": 147648,
       "url": "./models/head_face_v1_manifest.json"
     },
     {
@@ -113,8 +113,8 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "75b9e8ed184fd98dfc4c131ff0e77f14440e3c9e038ce9bc9a4839436fc75a48",
-      "size": 112239,
+      "sha256": "4edfe0bbc6058710158cbc22a88c2c312cf579236a3dab97afc1967d18bedb5a",
+      "size": 159249,
       "url": "./models/neck_bp_v1_manifest.json"
     },
     {
@@ -211,8 +211,8 @@
       "category": "model",
       "precache": true,
       "optional": false,
-      "sha256": "d0a091e0e9f45f484dfa90c4dda96b496b7cce257aa5138d7b415c6ef40f5c32",
-      "size": 366328,
+      "sha256": "fefab76f938098f27bd3936ec8d0b804d360a8b9dd944f37a573f81e04e4dc1b",
+      "size": 375912,
       "url": "./models/body_shell.glb"
     },
     {
@@ -220,8 +220,8 @@
       "category": "model",
       "precache": true,
       "optional": false,
-      "sha256": "11f0371cac6ec7fef62be171f18e3beec122555ae3c929b1843febcb2b7f7016",
-      "size": 2809456,
+      "sha256": "5fd8779e1669d62d00547dcd7018920ac86bb40d25f413dcf4387205bb76dc7c",
+      "size": 4116840,
       "url": "./models/head_face_v1.glb"
     },
     {
@@ -247,8 +247,8 @@
       "category": "model",
       "precache": true,
       "optional": false,
-      "sha256": "f81f46993519c287611d9697b588a1c305520de44f1ba1f603d8f1fb42a97037",
-      "size": 4648756,
+      "sha256": "5fb807c55ffd43a521da86caf590204c8c0321a51389a754709e20f53358bc78",
+      "size": 6921428,
       "url": "./models/neck_bp_v1.glb"
     },
     {

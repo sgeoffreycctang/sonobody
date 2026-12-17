@@ -248,6 +248,28 @@
    "note": ""
   },
   {
+   "id": "disc_c23",
+   "name": "C2\u2013C3 disc",
+   "category": "cartilage",
+   "tris": 450,
+   "center": [
+    -6e-05,
+    0.10823,
+    -0.00379
+   ],
+   "min": [
+    -0.01202,
+    0.10418,
+    -0.01262
+   ],
+   "max": [
+    0.01189,
+    0.11228,
+    0.00504
+   ],
+   "note": ""
+  },
+  {
    "id": "disc_c34",
    "name": "C3\u2013C4 disc",
    "category": "cartilage",
@@ -380,6 +402,50 @@
    "note": ""
   },
   {
+   "id": "disc_t23",
+   "name": "T2\u2013T3 disc",
+   "category": "cartilage",
+   "tris": 448,
+   "center": [
+    2e-05,
+    -0.00522,
+    -0.02774
+   ],
+   "min": [
+    -0.01716,
+    -0.01189,
+    -0.03911
+   ],
+   "max": [
+    0.01721,
+    0.00145,
+    -0.01637
+   ],
+   "note": ""
+  },
+  {
+   "id": "disc_t34",
+   "name": "T3\u2013T4 disc",
+   "category": "cartilage",
+   "tris": 448,
+   "center": [
+    -3e-05,
+    -0.02608,
+    -0.03607
+   ],
+   "min": [
+    -0.01668,
+    -0.03244,
+    -0.04916
+   ],
+   "max": [
+    0.01662,
+    -0.01973,
+    -0.02298
+   ],
+   "note": ""
+  },
+  {
    "id": "hyoid",
    "name": "Hyoid bone",
    "category": "bone",
@@ -442,6 +508,72 @@
     0.01215,
     0.0644,
     0.02527
+   ],
+   "note": ""
+  },
+  {
+   "id": "epiglottis",
+   "name": "Epiglottis",
+   "category": "cartilage",
+   "tris": 788,
+   "center": [
+    0.0,
+    0.08571,
+    0.0282
+   ],
+   "min": [
+    -0.00783,
+    0.07102,
+    0.02442
+   ],
+   "max": [
+    0.00783,
+    0.1004,
+    0.03198
+   ],
+   "note": ""
+  },
+  {
+   "id": "cricothyroid_lig",
+   "name": "Median cricothyroid lig.",
+   "category": "ligament",
+   "tris": 372,
+   "center": [
+    0.00074,
+    0.05772,
+    0.02736
+   ],
+   "min": [
+    -0.00115,
+    0.05154,
+    0.02358
+   ],
+   "max": [
+    0.00263,
+    0.06389,
+    0.03114
+   ],
+   "note": ""
+  },
+  {
+   "id": "nuchal_lig",
+   "name": "Nuchal ligament",
+   "category": "ligament",
+   "tris": 648,
+   "center": [
+    0.0,
+    0.10803,
+    -0.06542
+   ],
+   "min": [
+    -0.00025,
+    0.03877,
+    -0.09083
+   ],
+   "max": [
+    0.00025,
+    0.17729,
+    -0.04002
    ],
    "note": ""
   },
@@ -1106,6 +1238,72 @@
    "note": ""
   },
   {
+   "id": "oropharynx",
+   "name": "Oropharynx (airway)",
+   "category": "airway",
+   "tris": 640,
+   "center": [
+    -0.0001,
+    0.12038,
+    0.04699
+   ],
+   "min": [
+    -0.03284,
+    0.09829,
+    0.01358
+   ],
+   "max": [
+    0.03265,
+    0.14247,
+    0.0804
+   ],
+   "note": ""
+  },
+  {
+   "id": "laryngopharynx",
+   "name": "Laryngopharynx (airway)",
+   "category": "airway",
+   "tris": 646,
+   "center": [
+    -0.00013,
+    0.07341,
+    0.02154
+   ],
+   "min": [
+    -0.01434,
+    0.04642,
+    0.00467
+   ],
+   "max": [
+    0.01408,
+    0.1004,
+    0.03842
+   ],
+   "note": ""
+  },
+  {
+   "id": "tongue",
+   "name": "Tongue (body & intrinsic m.)",
+   "category": "muscle",
+   "tris": 682,
+   "center": [
+    0.0,
+    0.10825,
+    0.05505
+   ],
+   "min": [
+    -0.01684,
+    0.08693,
+    0.02688
+   ],
+   "max": [
+    0.01684,
+    0.12957,
+    0.08322
+   ],
+   "note": ""
+  },
+  {
    "id": "esophagus",
    "name": "Esophagus",
    "category": "muscle",
@@ -1212,6 +1410,204 @@
     0.13054,
     -0.1227,
     0.10476
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_paratrach_cerv",
+   "name": "Paratracheal cervical lymph nodes",
+   "category": "node",
+   "tris": 378,
+   "center": [
+    -5e-05,
+    0.02923,
+    0.01172
+   ],
+   "min": [
+    -0.01309,
+    0.01704,
+    0.00808
+   ],
+   "max": [
+    0.013,
+    0.04141,
+    0.01536
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_sup_ant_cerv",
+   "name": "Sup. ant. cervical lymph nodes",
+   "category": "node",
+   "tris": 360,
+   "center": [
+    0.0001,
+    0.02013,
+    0.04795
+   ],
+   "min": [
+    -0.01186,
+    0.00827,
+    0.04233
+   ],
+   "max": [
+    0.01205,
+    0.03199,
+    0.05357
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_brachioceph",
+   "name": "Brachiocephalic lymph nodes",
+   "category": "node",
+   "tris": 400,
+   "center": [
+    -0.02167,
+    -0.01565,
+    0.02591
+   ],
+   "min": [
+    -0.02867,
+    -0.02207,
+    0.0149
+   ],
+   "max": [
+    -0.01467,
+    -0.00922,
+    0.03691
+   ],
+   "note": ""
+  },
+  {
+   "id": "submand_gland",
+   "name": "Submandibular gland",
+   "category": "gland",
+   "tris": 392,
+   "center": [
+    -0.02383,
+    0.10537,
+    0.04647
+   ],
+   "min": [
+    -0.03166,
+    0.09407,
+    0.03563
+   ],
+   "max": [
+    -0.016,
+    0.11666,
+    0.05731
+   ],
+   "note": ""
+  },
+  {
+   "id": "submand_gland_l",
+   "name": "Submandibular gland (L)",
+   "category": "gland",
+   "tris": 392,
+   "center": [
+    0.02383,
+    0.10537,
+    0.04647
+   ],
+   "min": [
+    0.016,
+    0.09407,
+    0.03563
+   ],
+   "max": [
+    0.03166,
+    0.11666,
+    0.05731
+   ],
+   "note": ""
+  },
+  {
+   "id": "sublingual_gland",
+   "name": "Sublingual gland",
+   "category": "gland",
+   "tris": 324,
+   "center": [
+    -0.01165,
+    0.10224,
+    0.06461
+   ],
+   "min": [
+    -0.01981,
+    0.09595,
+    0.05403
+   ],
+   "max": [
+    -0.00349,
+    0.10853,
+    0.07519
+   ],
+   "note": ""
+  },
+  {
+   "id": "sublingual_gland_l",
+   "name": "Sublingual gland (L)",
+   "category": "gland",
+   "tris": 324,
+   "center": [
+    0.01164,
+    0.10224,
+    0.06461
+   ],
+   "min": [
+    0.00341,
+    0.09606,
+    0.05401
+   ],
+   "max": [
+    0.01987,
+    0.10842,
+    0.07521
+   ],
+   "note": ""
+  },
+  {
+   "id": "submand_duct",
+   "name": "Submandibular duct",
+   "category": "gland",
+   "tris": 510,
+   "center": [
+    -0.01472,
+    0.10229,
+    0.05614
+   ],
+   "min": [
+    -0.02498,
+    0.09435,
+    0.04272
+   ],
+   "max": [
+    -0.00445,
+    0.11024,
+    0.06956
+   ],
+   "note": ""
+  },
+  {
+   "id": "submand_duct_l",
+   "name": "Submandibular duct (L)",
+   "category": "gland",
+   "tris": 510,
+   "center": [
+    0.01483,
+    0.10226,
+    0.05619
+   ],
+   "min": [
+    0.00446,
+    0.09437,
+    0.04273
+   ],
+   "max": [
+    0.0252,
+    0.11015,
+    0.06965
    ],
    "note": ""
   },
@@ -1524,6 +1920,226 @@
    "note": ""
   },
   {
+   "id": "ln_jugulodigastric",
+   "name": "Jugulodigastric lymph node",
+   "category": "node",
+   "tris": 360,
+   "center": [
+    -0.03279,
+    0.12063,
+    0.00364
+   ],
+   "min": [
+    -0.03399,
+    0.11939,
+    0.0024
+   ],
+   "max": [
+    -0.03159,
+    0.12187,
+    0.00488
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_jugulodigastric_l",
+   "name": "Jugulodigastric lymph node (L)",
+   "category": "node",
+   "tris": 360,
+   "center": [
+    0.03278,
+    0.12063,
+    0.00364
+   ],
+   "min": [
+    0.03158,
+    0.1194,
+    0.00241
+   ],
+   "max": [
+    0.03399,
+    0.12186,
+    0.00487
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_thyroid",
+   "name": "Thyroid lymph nodes",
+   "category": "node",
+   "tris": 360,
+   "center": [
+    -0.01184,
+    0.06599,
+    0.02419
+   ],
+   "min": [
+    -0.0139,
+    0.06027,
+    0.02268
+   ],
+   "max": [
+    -0.00978,
+    0.07172,
+    0.02571
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_thyroid_l",
+   "name": "Thyroid lymph nodes (L)",
+   "category": "node",
+   "tris": 360,
+   "center": [
+    0.01183,
+    0.06597,
+    0.0242
+   ],
+   "min": [
+    0.0098,
+    0.06025,
+    0.02267
+   ],
+   "max": [
+    0.01386,
+    0.07169,
+    0.02572
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_submand",
+   "name": "Submandibular lymph nodes",
+   "category": "node",
+   "tris": 400,
+   "center": [
+    -0.00635,
+    0.08969,
+    0.05871
+   ],
+   "min": [
+    -0.00954,
+    0.0884,
+    0.04815
+   ],
+   "max": [
+    -0.00316,
+    0.09097,
+    0.06926
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_submand_l",
+   "name": "Submandibular lymph nodes (L)",
+   "category": "node",
+   "tris": 400,
+   "center": [
+    0.00631,
+    0.08968,
+    0.05868
+   ],
+   "min": [
+    0.00309,
+    0.0884,
+    0.04812
+   ],
+   "max": [
+    0.00953,
+    0.09097,
+    0.06923
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_submental",
+   "name": "Submental lymph nodes",
+   "category": "node",
+   "tris": 360,
+   "center": [
+    -0.01637,
+    0.08726,
+    0.07309
+   ],
+   "min": [
+    -0.0281,
+    0.08359,
+    0.06451
+   ],
+   "max": [
+    -0.00465,
+    0.09094,
+    0.08167
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_submental_l",
+   "name": "Submental lymph nodes (L)",
+   "category": "node",
+   "tris": 360,
+   "center": [
+    0.01636,
+    0.08725,
+    0.07304
+   ],
+   "min": [
+    0.00458,
+    0.08358,
+    0.06445
+   ],
+   "max": [
+    0.02815,
+    0.09092,
+    0.08163
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_infraclav",
+   "name": "Infraclavicular lymph nodes",
+   "category": "node",
+   "tris": 450,
+   "center": [
+    -0.09744,
+    -0.00994,
+    0.00777
+   ],
+   "min": [
+    -0.11221,
+    -0.0171,
+    0.00102
+   ],
+   "max": [
+    -0.08267,
+    -0.00279,
+    0.01453
+   ],
+   "note": ""
+  },
+  {
+   "id": "ln_infraclav_l",
+   "name": "Infraclavicular lymph nodes (L)",
+   "category": "node",
+   "tris": 450,
+   "center": [
+    0.0975,
+    -0.00994,
+    0.00781
+   ],
+   "min": [
+    0.08268,
+    -0.01707,
+    0.00115
+   ],
+   "max": [
+    0.11231,
+    -0.00281,
+    0.01447
+   ],
+   "note": ""
+  },
+  {
    "id": "gh_capsule",
    "name": "Glenohumeral capsule",
    "category": "capsule",
@@ -1564,6 +2180,50 @@
     0.1861,
     -0.00187,
     -6e-05
+   ],
+   "note": ""
+  },
+  {
+   "id": "glenoid_labrum",
+   "name": "Glenoid labrum",
+   "category": "labrum",
+   "tris": 650,
+   "center": [
+    -0.14905,
+    -0.03212,
+    -0.03089
+   ],
+   "min": [
+    -0.15857,
+    -0.05001,
+    -0.0435
+   ],
+   "max": [
+    -0.13954,
+    -0.01423,
+    -0.01828
+   ],
+   "note": ""
+  },
+  {
+   "id": "glenoid_labrum_l",
+   "name": "Glenoid labrum (L)",
+   "category": "labrum",
+   "tris": 650,
+   "center": [
+    0.14905,
+    -0.03212,
+    -0.03091
+   ],
+   "min": [
+    0.13953,
+    -0.05001,
+    -0.04355
+   ],
+   "max": [
+    0.15857,
+    -0.01422,
+    -0.01827
    ],
    "note": ""
   },
@@ -1700,6 +2360,94 @@
    "note": ""
   },
   {
+   "id": "coracohumeral_lig",
+   "name": "Coracohumeral ligament",
+   "category": "ligament",
+   "tris": 200,
+   "center": [
+    -0.16167,
+    -0.01002,
+    -0.00687
+   ],
+   "min": [
+    -0.18495,
+    -0.01886,
+    -0.01724
+   ],
+   "max": [
+    -0.13838,
+    -0.00119,
+    0.0035
+   ],
+   "note": ""
+  },
+  {
+   "id": "coracohumeral_lig_l",
+   "name": "Coracohumeral ligament (L)",
+   "category": "ligament",
+   "tris": 200,
+   "center": [
+    0.16167,
+    -0.01002,
+    -0.00687
+   ],
+   "min": [
+    0.13838,
+    -0.01886,
+    -0.01724
+   ],
+   "max": [
+    0.18495,
+    -0.00119,
+    0.0035
+   ],
+   "note": ""
+  },
+  {
+   "id": "transverse_humeral_lig",
+   "name": "Transverse humeral ligament",
+   "category": "ligament",
+   "tris": 296,
+   "center": [
+    -0.1814,
+    -0.02135,
+    -0.00323
+   ],
+   "min": [
+    -0.18756,
+    -0.0301,
+    -0.00713
+   ],
+   "max": [
+    -0.17524,
+    -0.01261,
+    0.00066
+   ],
+   "note": ""
+  },
+  {
+   "id": "transverse_humeral_lig_l",
+   "name": "Transverse humeral ligament (L)",
+   "category": "ligament",
+   "tris": 136,
+   "center": [
+    0.1814,
+    -0.02145,
+    -0.00329
+   ],
+   "min": [
+    0.17503,
+    -0.03038,
+    -0.00718
+   ],
+   "max": [
+    0.18777,
+    -0.01251,
+    0.00059
+   ],
+   "note": ""
+  },
+  {
    "id": "ac_capsule",
    "name": "AC joint capsule",
    "category": "capsule",
@@ -1788,6 +2536,182 @@
    "note": ""
   },
   {
+   "id": "ac_disc",
+   "name": "AC joint articular disc",
+   "category": "cartilage",
+   "tris": 176,
+   "center": [
+    -0.15034,
+    0.0048,
+    -0.03267
+   ],
+   "min": [
+    -0.1562,
+    -0.00222,
+    -0.04679
+   ],
+   "max": [
+    -0.14449,
+    0.01183,
+    -0.01855
+   ],
+   "note": ""
+  },
+  {
+   "id": "ac_disc_l",
+   "name": "AC joint articular disc (L)",
+   "category": "cartilage",
+   "tris": 176,
+   "center": [
+    0.15034,
+    0.0048,
+    -0.03267
+   ],
+   "min": [
+    0.14449,
+    -0.00222,
+    -0.04679
+   ],
+   "max": [
+    0.1562,
+    0.01183,
+    -0.01855
+   ],
+   "note": ""
+  },
+  {
+   "id": "conoid_lig",
+   "name": "Conoid ligament",
+   "category": "ligament",
+   "tris": 56,
+   "center": [
+    -0.10835,
+    -0.0059,
+    -0.02206
+   ],
+   "min": [
+    -0.11514,
+    -0.01714,
+    -0.03054
+   ],
+   "max": [
+    -0.10156,
+    0.00534,
+    -0.01358
+   ],
+   "note": ""
+  },
+  {
+   "id": "conoid_lig_l",
+   "name": "Conoid ligament (L)",
+   "category": "ligament",
+   "tris": 56,
+   "center": [
+    0.10835,
+    -0.0059,
+    -0.02206
+   ],
+   "min": [
+    0.10156,
+    -0.01714,
+    -0.03054
+   ],
+   "max": [
+    0.11514,
+    0.00534,
+    -0.01358
+   ],
+   "note": ""
+  },
+  {
+   "id": "trapezoid_lig",
+   "name": "Trapezoid ligament",
+   "category": "ligament",
+   "tris": 56,
+   "center": [
+    -0.12436,
+    -0.00185,
+    -0.01354
+   ],
+   "min": [
+    -0.1327,
+    -0.01325,
+    -0.02103
+   ],
+   "max": [
+    -0.11602,
+    0.00955,
+    -0.00604
+   ],
+   "note": ""
+  },
+  {
+   "id": "trapezoid_lig_l",
+   "name": "Trapezoid ligament (L)",
+   "category": "ligament",
+   "tris": 56,
+   "center": [
+    0.12436,
+    -0.00185,
+    -0.01354
+   ],
+   "min": [
+    0.11602,
+    -0.01325,
+    -0.02103
+   ],
+   "max": [
+    0.1327,
+    0.00955,
+    -0.00604
+   ],
+   "note": ""
+  },
+  {
+   "id": "coracoacromial_lig",
+   "name": "Coracoacromial ligament",
+   "category": "ligament",
+   "tris": 12,
+   "center": [
+    -0.14784,
+    -0.00258,
+    -0.01369
+   ],
+   "min": [
+    -0.16392,
+    -0.01049,
+    -0.02591
+   ],
+   "max": [
+    -0.13176,
+    0.00532,
+    -0.00148
+   ],
+   "note": ""
+  },
+  {
+   "id": "coracoacromial_lig_l",
+   "name": "Coracoacromial ligament (L)",
+   "category": "ligament",
+   "tris": 12,
+   "center": [
+    0.14784,
+    -0.00258,
+    -0.01369
+   ],
+   "min": [
+    0.13176,
+    -0.01049,
+    -0.02591
+   ],
+   "max": [
+    0.16392,
+    0.00532,
+    -0.00148
+   ],
+   "note": ""
+  },
+  {
    "id": "sc_capsule",
    "name": "SC joint capsule",
    "category": "capsule",
@@ -1828,6 +2752,182 @@
     0.03006,
     0.00612,
     0.05923
+   ],
+   "note": ""
+  },
+  {
+   "id": "sc_ant_lig",
+   "name": "Ant. sternoclavicular lig.",
+   "category": "ligament",
+   "tris": 320,
+   "center": [
+    -0.0194,
+    -0.00709,
+    0.05513
+   ],
+   "min": [
+    -0.02745,
+    -0.01804,
+    0.0495
+   ],
+   "max": [
+    -0.01134,
+    0.00386,
+    0.06075
+   ],
+   "note": ""
+  },
+  {
+   "id": "sc_ant_lig_l",
+   "name": "Ant. sternoclavicular lig. (L)",
+   "category": "ligament",
+   "tris": 320,
+   "center": [
+    0.0194,
+    -0.00709,
+    0.05513
+   ],
+   "min": [
+    0.01134,
+    -0.01804,
+    0.0495
+   ],
+   "max": [
+    0.02745,
+    0.00386,
+    0.06075
+   ],
+   "note": ""
+  },
+  {
+   "id": "sc_post_lig",
+   "name": "Post. sternoclavicular lig.",
+   "category": "ligament",
+   "tris": 136,
+   "center": [
+    -0.02067,
+    -0.01469,
+    0.03818
+   ],
+   "min": [
+    -0.03016,
+    -0.02466,
+    0.03178
+   ],
+   "max": [
+    -0.01119,
+    -0.00473,
+    0.04458
+   ],
+   "note": ""
+  },
+  {
+   "id": "sc_post_lig_l",
+   "name": "Post. sternoclavicular lig. (L)",
+   "category": "ligament",
+   "tris": 136,
+   "center": [
+    0.0209,
+    -0.01539,
+    0.03714
+   ],
+   "min": [
+    0.01685,
+    -0.02581,
+    0.02594
+   ],
+   "max": [
+    0.02495,
+    -0.00497,
+    0.04835
+   ],
+   "note": ""
+  },
+  {
+   "id": "interclav_lig",
+   "name": "Interclavicular ligament",
+   "category": "ligament",
+   "tris": 80,
+   "center": [
+    -0.00816,
+    -0.00615,
+    0.04065
+   ],
+   "min": [
+    -0.01632,
+    -0.01185,
+    0.03353
+   ],
+   "max": [
+    0.0,
+    -0.00046,
+    0.04778
+   ],
+   "note": ""
+  },
+  {
+   "id": "interclav_lig_l",
+   "name": "Interclavicular ligament (L)",
+   "category": "ligament",
+   "tris": 80,
+   "center": [
+    0.00816,
+    -0.00615,
+    0.04065
+   ],
+   "min": [
+    -0.0,
+    -0.01185,
+    0.03353
+   ],
+   "max": [
+    0.01632,
+    -0.00046,
+    0.04778
+   ],
+   "note": ""
+  },
+  {
+   "id": "sc_disc",
+   "name": "SC joint articular disc",
+   "category": "cartilage",
+   "tris": 176,
+   "center": [
+    -0.01698,
+    -0.00957,
+    0.04334
+   ],
+   "min": [
+    -0.02476,
+    -0.0195,
+    0.02783
+   ],
+   "max": [
+    -0.0092,
+    0.00037,
+    0.05884
+   ],
+   "note": ""
+  },
+  {
+   "id": "sc_disc_l",
+   "name": "SC joint articular disc (L)",
+   "category": "cartilage",
+   "tris": 176,
+   "center": [
+    0.01698,
+    -0.00957,
+    0.04334
+   ],
+   "min": [
+    0.0092,
+    -0.0195,
+    0.02783
+   ],
+   "max": [
+    0.02476,
+    0.00037,
+    0.05884
    ],
    "note": ""
   },
@@ -1964,6 +3064,182 @@
    "note": ""
   },
   {
+   "id": "quadrangular_mem",
+   "name": "Quadrangular membrane",
+   "category": "ligament",
+   "tris": 356,
+   "center": [
+    -0.013,
+    0.08638,
+    0.02214
+   ],
+   "min": [
+    -0.02084,
+    0.0756,
+    0.00799
+   ],
+   "max": [
+    -0.00516,
+    0.09716,
+    0.03629
+   ],
+   "note": ""
+  },
+  {
+   "id": "quadrangular_mem_l",
+   "name": "Quadrangular membrane (L)",
+   "category": "ligament",
+   "tris": 356,
+   "center": [
+    0.01306,
+    0.08632,
+    0.02201
+   ],
+   "min": [
+    0.00515,
+    0.07544,
+    0.00767
+   ],
+   "max": [
+    0.02096,
+    0.0972,
+    0.03634
+   ],
+   "note": ""
+  },
+  {
+   "id": "cricopharyn_lig",
+   "name": "Cricopharyngeal ligament",
+   "category": "ligament",
+   "tris": 320,
+   "center": [
+    -0.00524,
+    0.05829,
+    0.02026
+   ],
+   "min": [
+    -0.00957,
+    0.05171,
+    0.01188
+   ],
+   "max": [
+    -0.0009,
+    0.06487,
+    0.02864
+   ],
+   "note": ""
+  },
+  {
+   "id": "cricopharyn_lig_l",
+   "name": "Cricopharyngeal ligament (L)",
+   "category": "ligament",
+   "tris": 320,
+   "center": [
+    0.00525,
+    0.05828,
+    0.02029
+   ],
+   "min": [
+    0.00105,
+    0.05195,
+    0.0119
+   ],
+   "max": [
+    0.00946,
+    0.0646,
+    0.02868
+   ],
+   "note": ""
+  },
+  {
+   "id": "stylohyoid_lig",
+   "name": "Stylohyoid ligament",
+   "category": "ligament",
+   "tris": 350,
+   "center": [
+    -0.02706,
+    0.11749,
+    0.02105
+   ],
+   "min": [
+    -0.03965,
+    0.09403,
+    0.00501
+   ],
+   "max": [
+    -0.01447,
+    0.14094,
+    0.0371
+   ],
+   "note": ""
+  },
+  {
+   "id": "stylohyoid_lig_l",
+   "name": "Stylohyoid ligament (L)",
+   "category": "ligament",
+   "tris": 350,
+   "center": [
+    0.02704,
+    0.11755,
+    0.02105
+   ],
+   "min": [
+    0.01456,
+    0.09406,
+    0.00498
+   ],
+   "max": [
+    0.03952,
+    0.14104,
+    0.03711
+   ],
+   "note": ""
+  },
+  {
+   "id": "digastric_tendon",
+   "name": "Digastric intermediate tendon",
+   "category": "ligament",
+   "tris": 228,
+   "center": [
+    -0.01335,
+    0.09282,
+    0.0405
+   ],
+   "min": [
+    -0.0173,
+    0.08908,
+    0.03694
+   ],
+   "max": [
+    -0.0094,
+    0.09657,
+    0.04406
+   ],
+   "note": ""
+  },
+  {
+   "id": "digastric_tendon_l",
+   "name": "Digastric intermediate tendon (L)",
+   "category": "ligament",
+   "tris": 228,
+   "center": [
+    0.01335,
+    0.09282,
+    0.0405
+   ],
+   "min": [
+    0.0094,
+    0.08908,
+    0.03694
+   ],
+   "max": [
+    0.0173,
+    0.09657,
+    0.04406
+   ],
+   "note": ""
+  },
+  {
    "id": "subacromial_bursa",
    "name": "Subacromial bursa",
    "category": "bursa",
@@ -2048,6 +3324,182 @@
     0.19744,
     -0.00324,
     -0.00396
+   ],
+   "note": ""
+  },
+  {
+   "id": "coracobrach_bursa",
+   "name": "Coracobrachial bursa",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    -0.1475,
+    -0.03338,
+    -0.00582
+   ],
+   "min": [
+    -0.15715,
+    -0.04437,
+    -0.01255
+   ],
+   "max": [
+    -0.13785,
+    -0.0224,
+    0.00092
+   ],
+   "note": ""
+  },
+  {
+   "id": "coracobrach_bursa_l",
+   "name": "Coracobrachial bursa (L)",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    0.14759,
+    -0.03336,
+    -0.00578
+   ],
+   "min": [
+    0.13798,
+    -0.0444,
+    -0.01251
+   ],
+   "max": [
+    0.15719,
+    -0.02232,
+    0.00095
+   ],
+   "note": ""
+  },
+  {
+   "id": "subcut_acrom_bursa",
+   "name": "Subcutaneous acromial bursa",
+   "category": "bursa",
+   "tris": 300,
+   "center": [
+    -0.161,
+    0.00528,
+    -0.03934
+   ],
+   "min": [
+    -0.1762,
+    -0.0032,
+    -0.06156
+   ],
+   "max": [
+    -0.1458,
+    0.01377,
+    -0.01713
+   ],
+   "note": ""
+  },
+  {
+   "id": "subcut_acrom_bursa_l",
+   "name": "Subcutaneous acromial bursa (L)",
+   "category": "bursa",
+   "tris": 300,
+   "center": [
+    0.16096,
+    0.0053,
+    -0.03934
+   ],
+   "min": [
+    0.14568,
+    -0.00339,
+    -0.06158
+   ],
+   "max": [
+    0.17623,
+    0.01398,
+    -0.0171
+   ],
+   "note": ""
+  },
+  {
+   "id": "subtend_infra_bursa",
+   "name": "Infraspinatus subtendinous bursa",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    -0.18117,
+    -0.021,
+    -0.03803
+   ],
+   "min": [
+    -0.19279,
+    -0.02987,
+    -0.04528
+   ],
+   "max": [
+    -0.16955,
+    -0.01212,
+    -0.03079
+   ],
+   "note": ""
+  },
+  {
+   "id": "subtend_infra_bursa_l",
+   "name": "Infraspinatus subtendinous bursa (L)",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    0.18109,
+    -0.021,
+    -0.03796
+   ],
+   "min": [
+    0.16954,
+    -0.02988,
+    -0.04513
+   ],
+   "max": [
+    0.19264,
+    -0.01212,
+    -0.0308
+   ],
+   "note": ""
+  },
+  {
+   "id": "subtend_trap_bursa",
+   "name": "Trapezius subtendinous bursa",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    -0.10299,
+    -0.02053,
+    -0.08624
+   ],
+   "min": [
+    -0.121,
+    -0.03416,
+    -0.09677
+   ],
+   "max": [
+    -0.08498,
+    -0.0069,
+    -0.07571
+   ],
+   "note": ""
+  },
+  {
+   "id": "subtend_trap_bursa_l",
+   "name": "Trapezius subtendinous bursa (L)",
+   "category": "bursa",
+   "tris": 368,
+   "center": [
+    0.10321,
+    -0.02055,
+    -0.08624
+   ],
+   "min": [
+    0.08506,
+    -0.03422,
+    -0.09675
+   ],
+   "max": [
+    0.12137,
+    -0.00687,
+    -0.07573
    ],
    "note": ""
   },
@@ -2360,6 +3812,50 @@
    "note": ""
   },
   {
+   "id": "iliocostalis_colli",
+   "name": "Iliocostalis colli",
+   "category": "muscle",
+   "tris": 694,
+   "center": [
+    -0.04988,
+    -0.00617,
+    -0.04835
+   ],
+   "min": [
+    -0.07473,
+    -0.09415,
+    -0.09175
+   ],
+   "max": [
+    -0.02503,
+    0.0818,
+    -0.00494
+   ],
+   "note": ""
+  },
+  {
+   "id": "iliocostalis_colli_l",
+   "name": "Iliocostalis colli (L)",
+   "category": "muscle",
+   "tris": 686,
+   "center": [
+    0.05053,
+    -0.00607,
+    -0.04855
+   ],
+   "min": [
+    0.02592,
+    -0.09407,
+    -0.09205
+   ],
+   "max": [
+    0.07515,
+    0.08194,
+    -0.00504
+   ],
+   "note": ""
+  },
+  {
    "id": "scalenus_ant",
    "name": "Scalenus anterior",
    "category": "muscle",
@@ -2409,18 +3905,18 @@
    "category": "muscle",
    "tris": 3250,
    "center": [
-    -0.03925,
-    0.05963,
-    -0.00871
+    -0.03929,
+    0.05943,
+    -0.00818
    ],
    "min": [
     -0.05648,
-    0.01084,
-    -0.02297
+    0.01085,
+    -0.02191
    ],
    "max": [
-    -0.02203,
-    0.10842,
+    -0.0221,
+    0.10802,
     0.00556
    ],
    "note": ""
@@ -2429,21 +3925,21 @@
    "id": "scalenus_med_l",
    "name": "Scalenus medius (L)",
    "category": "muscle",
-   "tris": 3246,
+   "tris": 3248,
    "center": [
-    0.03923,
-    0.05907,
-    -0.00885
+    0.03922,
+    0.05893,
+    -0.00816
    ],
    "min": [
-    0.02218,
-    0.00982,
-    -0.0232
+    0.02212,
+    0.00989,
+    -0.0218
    ],
    "max": [
-    0.05629,
-    0.10831,
-    0.0055
+    0.05631,
+    0.10797,
+    0.00548
    ],
    "note": ""
   },
@@ -2451,20 +3947,20 @@
    "id": "scalenus_post",
    "name": "Scalenus posterior",
    "category": "muscle",
-   "tris": 3196,
+   "tris": 3192,
    "center": [
-    -0.04939,
-    0.03998,
-    -0.02206
+    -0.04931,
+    0.03993,
+    -0.02169
    ],
    "min": [
-    -0.07262,
+    -0.07243,
     0.01344,
-    -0.03709
+    -0.03634
    ],
    "max": [
-    -0.02616,
-    0.06652,
+    -0.02618,
+    0.06643,
     -0.00704
    ],
    "note": ""
@@ -2473,21 +3969,21 @@
    "id": "scalenus_post_l",
    "name": "Scalenus posterior (L)",
    "category": "muscle",
-   "tris": 3198,
+   "tris": 3200,
    "center": [
-    0.04943,
-    0.03999,
-    -0.02215
+    0.04897,
+    0.03994,
+    -0.02209
    ],
    "min": [
-    0.02631,
+    0.02616,
     0.01343,
-    -0.03714
+    -0.03704
    ],
    "max": [
-    0.07255,
-    0.06655,
-    -0.00716
+    0.07179,
+    0.06645,
+    -0.00715
    ],
    "note": ""
   },
@@ -2495,11 +3991,11 @@
    "id": "scm",
    "name": "Sternocleidomastoid",
    "category": "muscle",
-   "tris": 3198,
+   "tris": 3278,
    "center": [
-    -0.03148,
+    -0.03151,
     0.07098,
-    0.01123
+    0.01124
    ],
    "min": [
     -0.06159,
@@ -2507,9 +4003,9 @@
     -0.04541
    ],
    "max": [
-    -0.00137,
+    -0.00143,
     0.16911,
-    0.06787
+    0.06789
    ],
    "note": ""
   },
@@ -2517,7 +4013,7 @@
    "id": "scm_l",
    "name": "Sternocleidomastoid (L)",
    "category": "muscle",
-   "tris": 3268,
+   "tris": 3318,
    "center": [
     0.03152,
     0.07088,
@@ -2587,7 +4083,7 @@
    "center": [
     -0.01555,
     0.03345,
-    0.03319
+    0.03318
    ],
    "min": [
     -0.03097,
@@ -2597,7 +4093,7 @@
    "max": [
     -0.00013,
     0.08637,
-    0.04315
+    0.04311
    ],
    "note": ""
   },
@@ -2607,19 +4103,19 @@
    "category": "muscle",
    "tris": 3250,
    "center": [
-    0.01511,
-    0.03347,
-    0.03328
+    0.01509,
+    0.03349,
+    0.03325
    ],
    "min": [
-    0.00027,
+    0.00023,
     -0.0193,
     0.02331
    ],
    "max": [
     0.02995,
-    0.08624,
-    0.04324
+    0.08627,
+    0.04318
    ],
    "note": ""
   },
@@ -2629,12 +4125,12 @@
    "category": "muscle",
    "tris": 3198,
    "center": [
-    -0.01252,
+    -0.01249,
     0.01951,
     0.02798
    ],
    "min": [
-    -0.0225,
+    -0.02244,
     -0.02841,
     0.01417
    ],
@@ -2649,9 +4145,9 @@
    "id": "sternothyroid_l",
    "name": "Sternothyroid (L)",
    "category": "muscle",
-   "tris": 3376,
+   "tris": 3312,
    "center": [
-    0.01381,
+    0.01306,
     0.01833,
     0.02799
    ],
@@ -2661,7 +4157,7 @@
     0.0136
    ],
    "max": [
-    0.02497,
+    0.02348,
     0.06734,
     0.04237
    ],
@@ -2712,24 +4208,640 @@
    "note": ""
   },
   {
+   "id": "digastric_ant",
+   "name": "Digastric (anterior belly)",
+   "category": "muscle",
+   "tris": 392,
+   "center": [
+    -0.00927,
+    0.09234,
+    0.05665
+   ],
+   "min": [
+    -0.01526,
+    0.08917,
+    0.03875
+   ],
+   "max": [
+    -0.00328,
+    0.09551,
+    0.07455
+   ],
+   "note": ""
+  },
+  {
+   "id": "digastric_ant_l",
+   "name": "Digastric (anterior belly) (L)",
+   "category": "muscle",
+   "tris": 392,
+   "center": [
+    0.00927,
+    0.09234,
+    0.05665
+   ],
+   "min": [
+    0.00328,
+    0.08917,
+    0.03875
+   ],
+   "max": [
+    0.01526,
+    0.09551,
+    0.07455
+   ],
+   "note": ""
+  },
+  {
+   "id": "digastric_post",
+   "name": "Digastric (posterior belly)",
+   "category": "muscle",
+   "tris": 632,
+   "center": [
+    -0.03542,
+    0.12461,
+    0.01066
+   ],
+   "min": [
+    -0.05889,
+    0.09252,
+    -0.02092
+   ],
+   "max": [
+    -0.01195,
+    0.15669,
+    0.04224
+   ],
+   "note": ""
+  },
+  {
+   "id": "digastric_post_l",
+   "name": "Digastric (posterior belly) (L)",
+   "category": "muscle",
+   "tris": 628,
+   "center": [
+    0.03541,
+    0.12464,
+    0.01074
+   ],
+   "min": [
+    0.01195,
+    0.09252,
+    -0.02078
+   ],
+   "max": [
+    0.05886,
+    0.15676,
+    0.04226
+   ],
+   "note": ""
+  },
+  {
+   "id": "mylohyoid",
+   "name": "Mylohyoid",
+   "category": "muscle",
+   "tris": 266,
+   "center": [
+    -0.01193,
+    0.09875,
+    0.059
+   ],
+   "min": [
+    -0.02382,
+    0.08894,
+    0.04248
+   ],
+   "max": [
+    -4e-05,
+    0.10857,
+    0.07552
+   ],
+   "note": ""
+  },
+  {
+   "id": "mylohyoid_l",
+   "name": "Mylohyoid (L)",
+   "category": "muscle",
+   "tris": 330,
+   "center": [
+    0.01293,
+    0.10016,
+    0.05851
+   ],
+   "min": [
+    5e-05,
+    0.0882,
+    0.03962
+   ],
+   "max": [
+    0.02581,
+    0.11213,
+    0.0774
+   ],
+   "note": ""
+  },
+  {
+   "id": "geniohyoid",
+   "name": "Geniohyoid",
+   "category": "muscle",
+   "tris": 530,
+   "center": [
+    -0.00569,
+    0.09575,
+    0.0548
+   ],
+   "min": [
+    -0.01131,
+    0.09068,
+    0.03477
+   ],
+   "max": [
+    -7e-05,
+    0.10082,
+    0.07483
+   ],
+   "note": ""
+  },
+  {
+   "id": "geniohyoid_l",
+   "name": "Geniohyoid (L)",
+   "category": "muscle",
+   "tris": 530,
+   "center": [
+    0.00569,
+    0.09575,
+    0.0548
+   ],
+   "min": [
+    7e-05,
+    0.09068,
+    0.03477
+   ],
+   "max": [
+    0.01131,
+    0.10082,
+    0.07483
+   ],
+   "note": ""
+  },
+  {
+   "id": "stylohyoid",
+   "name": "Stylohyoid",
+   "category": "muscle",
+   "tris": 500,
+   "center": [
+    -0.02564,
+    0.12037,
+    0.01873
+   ],
+   "min": [
+    -0.04141,
+    0.08901,
+    -0.00161
+   ],
+   "max": [
+    -0.00987,
+    0.15173,
+    0.03907
+   ],
+   "note": ""
+  },
+  {
+   "id": "stylohyoid_l",
+   "name": "Stylohyoid (L)",
+   "category": "muscle",
+   "tris": 500,
+   "center": [
+    0.0256,
+    0.12037,
+    0.01873
+   ],
+   "min": [
+    0.00979,
+    0.08901,
+    -0.00161
+   ],
+   "max": [
+    0.04141,
+    0.15173,
+    0.03907
+   ],
+   "note": ""
+  },
+  {
+   "id": "genioglossus",
+   "name": "Genioglossus",
+   "category": "muscle",
+   "tris": 700,
+   "center": [
+    -0.00501,
+    0.1075,
+    0.06008
+   ],
+   "min": [
+    -0.00885,
+    0.08929,
+    0.03635
+   ],
+   "max": [
+    -0.00116,
+    0.1257,
+    0.08381
+   ],
+   "note": ""
+  },
+  {
+   "id": "genioglossus_l",
+   "name": "Genioglossus (L)",
+   "category": "muscle",
+   "tris": 696,
+   "center": [
+    0.00499,
+    0.10777,
+    0.06007
+   ],
+   "min": [
+    0.00109,
+    0.08977,
+    0.03622
+   ],
+   "max": [
+    0.00889,
+    0.12577,
+    0.08393
+   ],
+   "note": ""
+  },
+  {
+   "id": "hyoglossus",
+   "name": "Hyoglossus",
+   "category": "muscle",
+   "tris": 600,
+   "center": [
+    -0.00909,
+    0.10119,
+    0.05392
+   ],
+   "min": [
+    -0.013,
+    0.08853,
+    0.03856
+   ],
+   "max": [
+    -0.00518,
+    0.11386,
+    0.06927
+   ],
+   "note": ""
+  },
+  {
+   "id": "hyoglossus_l",
+   "name": "Hyoglossus (L)",
+   "category": "muscle",
+   "tris": 598,
+   "center": [
+    0.00909,
+    0.10121,
+    0.05395
+   ],
+   "min": [
+    0.00518,
+    0.08857,
+    0.03866
+   ],
+   "max": [
+    0.01299,
+    0.11386,
+    0.06925
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_pharyngeal_constrictor",
+   "name": "Sup. pharyngeal constrictor",
+   "category": "muscle",
+   "tris": 748,
+   "center": [
+    -0.01704,
+    0.13774,
+    0.02726
+   ],
+   "min": [
+    -0.03379,
+    0.11103,
+    0.01095
+   ],
+   "max": [
+    -0.00029,
+    0.16445,
+    0.04358
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_pharyngeal_constrictor_l",
+   "name": "Sup. pharyngeal constrictor (L)",
+   "category": "muscle",
+   "tris": 746,
+   "center": [
+    0.01677,
+    0.1377,
+    0.02724
+   ],
+   "min": [
+    0.00058,
+    0.11098,
+    0.01089
+   ],
+   "max": [
+    0.03297,
+    0.16442,
+    0.04359
+   ],
+   "note": ""
+  },
+  {
+   "id": "mid_pharyngeal_constrictor",
+   "name": "Mid. pharyngeal constrictor",
+   "category": "muscle",
+   "tris": 732,
+   "center": [
+    -0.00976,
+    0.11231,
+    0.02287
+   ],
+   "min": [
+    -0.0192,
+    0.08947,
+    0.007
+   ],
+   "max": [
+    -0.00033,
+    0.13516,
+    0.03875
+   ],
+   "note": ""
+  },
+  {
+   "id": "mid_pharyngeal_constrictor_l",
+   "name": "Mid. pharyngeal constrictor (L)",
+   "category": "muscle",
+   "tris": 732,
+   "center": [
+    0.00964,
+    0.11227,
+    0.02287
+   ],
+   "min": [
+    0.0001,
+    0.08951,
+    0.00702
+   ],
+   "max": [
+    0.01918,
+    0.13503,
+    0.03872
+   ],
+   "note": ""
+  },
+  {
+   "id": "inf_pharyngeal_constrictor",
+   "name": "Inf. pharyngeal constrictor",
+   "category": "muscle",
+   "tris": 914,
+   "center": [
+    -0.0116,
+    0.08271,
+    0.00854
+   ],
+   "min": [
+    -0.02274,
+    0.05016,
+    0.0013
+   ],
+   "max": [
+    -0.00046,
+    0.11525,
+    0.01579
+   ],
+   "note": ""
+  },
+  {
+   "id": "inf_pharyngeal_constrictor_l",
+   "name": "Inf. pharyngeal constrictor (L)",
+   "category": "muscle",
+   "tris": 914,
+   "center": [
+    0.01151,
+    0.08259,
+    0.00853
+   ],
+   "min": [
+    0.00036,
+    0.05008,
+    0.00136
+   ],
+   "max": [
+    0.02267,
+    0.11511,
+    0.01571
+   ],
+   "note": ""
+  },
+  {
+   "id": "palatopharyngeus",
+   "name": "Palatopharyngeus",
+   "category": "muscle",
+   "tris": 322,
+   "center": [
+    -0.0096,
+    0.09702,
+    0.01259
+   ],
+   "min": [
+    -0.01987,
+    0.053,
+    0.00503
+   ],
+   "max": [
+    0.00067,
+    0.14104,
+    0.02014
+   ],
+   "note": ""
+  },
+  {
+   "id": "palatopharyngeus_l",
+   "name": "Palatopharyngeus (L)",
+   "category": "muscle",
+   "tris": 322,
+   "center": [
+    0.00967,
+    0.09708,
+    0.01268
+   ],
+   "min": [
+    -0.00065,
+    0.05298,
+    0.00523
+   ],
+   "max": [
+    0.02,
+    0.14117,
+    0.02013
+   ],
+   "note": ""
+  },
+  {
+   "id": "stylopharyngeus",
+   "name": "Stylopharyngeus",
+   "category": "muscle",
+   "tris": 442,
+   "center": [
+    -0.02645,
+    0.11373,
+    0.01186
+   ],
+   "min": [
+    -0.0404,
+    0.08047,
+    -0.00031
+   ],
+   "max": [
+    -0.0125,
+    0.14699,
+    0.02402
+   ],
+   "note": ""
+  },
+  {
+   "id": "stylopharyngeus_l",
+   "name": "Stylopharyngeus (L)",
+   "category": "muscle",
+   "tris": 456,
+   "center": [
+    0.02659,
+    0.11391,
+    0.01207
+   ],
+   "min": [
+    0.01268,
+    0.08046,
+    -0.0
+   ],
+   "max": [
+    0.0405,
+    0.14737,
+    0.02414
+   ],
+   "note": ""
+  },
+  {
+   "id": "lat_cricoarytenoid_m",
+   "name": "Lateral cricoarytenoid m.",
+   "category": "muscle",
+   "tris": 402,
+   "center": [
+    -0.00955,
+    0.06465,
+    0.00916
+   ],
+   "min": [
+    -0.01176,
+    0.05926,
+    0.00415
+   ],
+   "max": [
+    -0.00734,
+    0.07003,
+    0.01416
+   ],
+   "note": ""
+  },
+  {
+   "id": "lat_cricoarytenoid_m_l",
+   "name": "Lateral cricoarytenoid m. (L)",
+   "category": "muscle",
+   "tris": 400,
+   "center": [
+    0.00948,
+    0.06463,
+    0.00914
+   ],
+   "min": [
+    0.00723,
+    0.05926,
+    0.00417
+   ],
+   "max": [
+    0.01173,
+    0.07001,
+    0.0141
+   ],
+   "note": ""
+  },
+  {
+   "id": "post_cricoarytenoid_m",
+   "name": "Posterior cricoarytenoid m.",
+   "category": "muscle",
+   "tris": 452,
+   "center": [
+    -0.00686,
+    0.06253,
+    0.00239
+   ],
+   "min": [
+    -0.01143,
+    0.05534,
+    -0.0005
+   ],
+   "max": [
+    -0.00229,
+    0.06973,
+    0.00528
+   ],
+   "note": ""
+  },
+  {
+   "id": "post_cricoarytenoid_m_l",
+   "name": "Posterior cricoarytenoid m. (L)",
+   "category": "muscle",
+   "tris": 450,
+   "center": [
+    0.00685,
+    0.06253,
+    0.00234
+   ],
+   "min": [
+    0.00231,
+    0.05532,
+    -0.00048
+   ],
+   "max": [
+    0.0114,
+    0.06974,
+    0.00516
+   ],
+   "note": ""
+  },
+  {
    "id": "longus_colli",
    "name": "Longus colli",
    "category": "muscle",
-   "tris": 3656,
+   "tris": 3322,
    "center": [
-    -0.01417,
-    0.05544,
-    -0.00549
+    -0.01437,
+    0.05545,
+    -0.00741
    ],
    "min": [
-    -0.02865,
+    -0.02869,
     -0.02414,
-    -0.02484
+    -0.02479
    ],
    "max": [
-    0.00031,
-    0.13503,
-    0.01386
+    -5e-05,
+    0.13505,
+    0.00996
    ],
    "note": ""
   },
@@ -2737,21 +4849,21 @@
    "id": "longus_colli_l",
    "name": "Longus colli (L)",
    "category": "muscle",
-   "tris": 3560,
+   "tris": 3260,
    "center": [
-    0.01474,
-    0.05543,
-    -0.00549
+    0.01476,
+    0.05544,
+    -0.00747
    ],
    "min": [
-    0.00068,
-    -0.02447,
-    -0.0249
+    0.00084,
+    -0.0244,
+    -0.02481
    ],
    "max": [
-    0.0288,
-    0.13534,
-    0.01393
+    0.02868,
+    0.13528,
+    0.00987
    ],
    "note": ""
   },
@@ -2761,9 +4873,9 @@
    "category": "muscle",
    "tris": 3250,
    "center": [
-    -0.01464,
-    0.10688,
-    0.00485
+    -0.01481,
+    0.10684,
+    0.0038
    ],
    "min": [
     -0.02982,
@@ -2771,9 +4883,9 @@
     -0.00622
    ],
    "max": [
-    0.00054,
-    0.16266,
-    0.01592
+    0.0002,
+    0.16258,
+    0.01382
    ],
    "note": ""
   },
@@ -2781,21 +4893,21 @@
    "id": "longus_cap_l",
    "name": "Longus capitis (L)",
    "category": "muscle",
-   "tris": 3250,
+   "tris": 3200,
    "center": [
-    0.0152,
-    0.10707,
-    0.00496
+    0.01527,
+    0.10696,
+    0.00384
    ],
    "min": [
-    0.00062,
+    0.00075,
     0.0513,
     -0.00614
    ],
    "max": [
-    0.02978,
-    0.16283,
-    0.01607
+    0.02979,
+    0.16262,
+    0.01383
    ],
    "note": ""
   },
@@ -2844,24 +4956,508 @@
    "note": ""
   },
   {
+   "id": "longissimus_colli",
+   "name": "Longissimus colli",
+   "category": "muscle",
+   "tris": 746,
+   "center": [
+    -0.03285,
+    0.01489,
+    -0.04675
+   ],
+   "min": [
+    -0.04219,
+    -0.07981,
+    -0.08736
+   ],
+   "max": [
+    -0.02351,
+    0.10958,
+    -0.00614
+   ],
+   "note": ""
+  },
+  {
+   "id": "longissimus_colli_l",
+   "name": "Longissimus colli (L)",
+   "category": "muscle",
+   "tris": 746,
+   "center": [
+    0.03274,
+    0.015,
+    -0.04691
+   ],
+   "min": [
+    0.0231,
+    -0.0796,
+    -0.08757
+   ],
+   "max": [
+    0.04238,
+    0.1096,
+    -0.00625
+   ],
+   "note": ""
+  },
+  {
+   "id": "spinalis_colli",
+   "name": "Spinalis colli",
+   "category": "muscle",
+   "tris": 596,
+   "center": [
+    -0.00526,
+    0.04954,
+    -0.06086
+   ],
+   "min": [
+    -0.00922,
+    -0.00335,
+    -0.08276
+   ],
+   "max": [
+    -0.0013,
+    0.10242,
+    -0.03895
+   ],
+   "note": ""
+  },
+  {
+   "id": "spinalis_colli_l",
+   "name": "Spinalis colli (L)",
+   "category": "muscle",
+   "tris": 596,
+   "center": [
+    0.00526,
+    0.04954,
+    -0.06086
+   ],
+   "min": [
+    0.0013,
+    -0.00335,
+    -0.08276
+   ],
+   "max": [
+    0.00922,
+    0.10242,
+    -0.03895
+   ],
+   "note": ""
+  },
+  {
+   "id": "spinalis_cap",
+   "name": "Spinalis capitis",
+   "category": "muscle",
+   "tris": 674,
+   "center": [
+    -0.02356,
+    0.101,
+    -0.04666
+   ],
+   "min": [
+    -0.04431,
+    0.03905,
+    -0.07323
+   ],
+   "max": [
+    -0.00281,
+    0.16294,
+    -0.02009
+   ],
+   "note": ""
+  },
+  {
+   "id": "spinalis_cap_l",
+   "name": "Spinalis capitis (L)",
+   "category": "muscle",
+   "tris": 690,
+   "center": [
+    0.02352,
+    0.10112,
+    -0.04702
+   ],
+   "min": [
+    0.00293,
+    0.03919,
+    -0.07429
+   ],
+   "max": [
+    0.0441,
+    0.16305,
+    -0.01974
+   ],
+   "note": ""
+  },
+  {
+   "id": "splenius_colli",
+   "name": "Splenius colli",
+   "category": "muscle",
+   "tris": 844,
+   "center": [
+    -0.0209,
+    0.00507,
+    -0.0531
+   ],
+   "min": [
+    -0.04263,
+    -0.12281,
+    -0.09903
+   ],
+   "max": [
+    0.00083,
+    0.13295,
+    -0.00716
+   ],
+   "note": ""
+  },
+  {
+   "id": "splenius_colli_l",
+   "name": "Splenius colli (L)",
+   "category": "muscle",
+   "tris": 510,
+   "center": [
+    0.02069,
+    0.00439,
+    -0.05327
+   ],
+   "min": [
+    -0.00108,
+    -0.12422,
+    -0.09936
+   ],
+   "max": [
+    0.04246,
+    0.133,
+    -0.00718
+   ],
+   "note": ""
+  },
+  {
+   "id": "multifidus_colli",
+   "name": "Multifidus colli",
+   "category": "muscle",
+   "tris": 850,
+   "center": [
+    -0.01401,
+    0.07979,
+    -0.03021
+   ],
+   "min": [
+    -0.02593,
+    0.03074,
+    -0.04136
+   ],
+   "max": [
+    -0.0021,
+    0.12883,
+    -0.01905
+   ],
+   "note": ""
+  },
+  {
+   "id": "multifidus_colli_l",
+   "name": "Multifidus colli (L)",
+   "category": "muscle",
+   "tris": 854,
+   "center": [
+    0.01401,
+    0.07979,
+    -0.03021
+   ],
+   "min": [
+    0.0021,
+    0.03074,
+    -0.04136
+   ],
+   "max": [
+    0.02593,
+    0.12883,
+    -0.01905
+   ],
+   "note": ""
+  },
+  {
+   "id": "interspinales_colli",
+   "name": "Interspinales colli",
+   "category": "muscle",
+   "tris": 92,
+   "center": [
+    -0.00412,
+    0.11698,
+    -0.04048
+   ],
+   "min": [
+    -0.00732,
+    0.10531,
+    -0.04315
+   ],
+   "max": [
+    -0.00091,
+    0.12866,
+    -0.0378
+   ],
+   "note": ""
+  },
+  {
+   "id": "interspinales_colli_l",
+   "name": "Interspinales colli (L)",
+   "category": "muscle",
+   "tris": 92,
+   "center": [
+    0.00412,
+    0.11698,
+    -0.04048
+   ],
+   "min": [
+    0.00091,
+    0.10531,
+    -0.04315
+   ],
+   "max": [
+    0.00732,
+    0.12866,
+    -0.0378
+   ],
+   "note": ""
+  },
+  {
+   "id": "interspinales_thor",
+   "name": "Interspinales thoracis",
+   "category": "muscle",
+   "tris": 108,
+   "center": [
+    -0.00289,
+    -0.01543,
+    -0.08853
+   ],
+   "min": [
+    -0.00565,
+    -0.0283,
+    -0.09367
+   ],
+   "max": [
+    -0.00013,
+    -0.00255,
+    -0.08339
+   ],
+   "note": ""
+  },
+  {
+   "id": "interspinales_thor_l",
+   "name": "Interspinales thoracis (L)",
+   "category": "muscle",
+   "tris": 108,
+   "center": [
+    0.00289,
+    -0.01543,
+    -0.08853
+   ],
+   "min": [
+    0.00013,
+    -0.0283,
+    -0.09367
+   ],
+   "max": [
+    0.00565,
+    -0.00255,
+    -0.08339
+   ],
+   "note": ""
+  },
+  {
+   "id": "rotatores_cerv",
+   "name": "Rotatores colli/thoracis",
+   "category": "muscle",
+   "tris": 726,
+   "center": [
+    -0.01445,
+    -0.06011,
+    -0.05833
+   ],
+   "min": [
+    -0.02782,
+    -0.23007,
+    -0.09052
+   ],
+   "max": [
+    -0.00109,
+    0.10984,
+    -0.02614
+   ],
+   "note": ""
+  },
+  {
+   "id": "rotatores_cerv_l",
+   "name": "Rotatores colli/thoracis (L)",
+   "category": "muscle",
+   "tris": 898,
+   "center": [
+    0.01486,
+    -0.0615,
+    -0.05731
+   ],
+   "min": [
+    0.00179,
+    -0.23,
+    -0.09034
+   ],
+   "max": [
+    0.02794,
+    0.107,
+    -0.02428
+   ],
+   "note": ""
+  },
+  {
+   "id": "serratus_post_sup",
+   "name": "Serratus post. superior",
+   "category": "muscle",
+   "tris": 696,
+   "center": [
+    -0.04982,
+    -0.00888,
+    -0.05642
+   ],
+   "min": [
+    -0.10089,
+    -0.07123,
+    -0.08893
+   ],
+   "max": [
+    0.00126,
+    0.05348,
+    -0.0239
+   ],
+   "note": ""
+  },
+  {
+   "id": "serratus_post_sup_l",
+   "name": "Serratus post. superior (L)",
+   "category": "muscle",
+   "tris": 692,
+   "center": [
+    0.0496,
+    -0.00861,
+    -0.05602
+   ],
+   "min": [
+    -0.00149,
+    -0.07097,
+    -0.08833
+   ],
+   "max": [
+    0.10069,
+    0.05376,
+    -0.02371
+   ],
+   "note": ""
+  },
+  {
+   "id": "levatores_costarum_brev",
+   "name": "Levatores costarum breves",
+   "category": "muscle",
+   "tris": 204,
+   "center": [
+    -0.05433,
+    -0.10466,
+    -0.0863
+   ],
+   "min": [
+    -0.07421,
+    -0.12494,
+    -0.09101
+   ],
+   "max": [
+    -0.03446,
+    -0.08437,
+    -0.0816
+   ],
+   "note": ""
+  },
+  {
+   "id": "levatores_costarum_brev_l",
+   "name": "Levatores costarum breves (L)",
+   "category": "muscle",
+   "tris": 204,
+   "center": [
+    0.05433,
+    -0.10466,
+    -0.0863
+   ],
+   "min": [
+    0.03446,
+    -0.12494,
+    -0.09101
+   ],
+   "max": [
+    0.07421,
+    -0.08437,
+    -0.0816
+   ],
+   "note": ""
+  },
+  {
+   "id": "levatores_costarum_long",
+   "name": "Levatores costarum longi",
+   "category": "muscle",
+   "tris": 550,
+   "center": [
+    -0.05548,
+    -0.12316,
+    -0.08684
+   ],
+   "min": [
+    -0.07623,
+    -0.16291,
+    -0.09236
+   ],
+   "max": [
+    -0.03473,
+    -0.08342,
+    -0.08132
+   ],
+   "note": ""
+  },
+  {
+   "id": "levatores_costarum_long_l",
+   "name": "Levatores costarum longi (L)",
+   "category": "muscle",
+   "tris": 546,
+   "center": [
+    0.05534,
+    -0.12296,
+    -0.08677
+   ],
+   "min": [
+    0.03445,
+    -0.16257,
+    -0.09223
+   ],
+   "max": [
+    0.07623,
+    -0.08335,
+    -0.08132
+   ],
+   "note": ""
+  },
+  {
    "id": "levator_scap",
    "name": "Levator scapulae",
    "category": "muscle",
    "tris": 3248,
    "center": [
-    -0.05809,
-    0.0525,
-    -0.04694
+    -0.05787,
+    0.05234,
+    -0.04717
    ],
    "min": [
-    -0.09083,
-    -0.02435,
-    -0.09045
+    -0.09086,
+    -0.02425,
+    -0.09059
    ],
    "max": [
-    -0.02534,
-    0.12935,
-    -0.00344
+    -0.02487,
+    0.12893,
+    -0.00375
    ],
    "note": ""
   },
@@ -2869,21 +5465,21 @@
    "id": "levator_scap_l",
    "name": "Levator scapulae (L)",
    "category": "muscle",
-   "tris": 3246,
+   "tris": 3240,
    "center": [
-    0.05811,
-    0.05257,
-    -0.04667
+    0.05809,
+    0.05234,
+    -0.04681
    ],
    "min": [
-    0.0254,
-    -0.02422,
-    -0.08979
+    0.02525,
+    -0.02421,
+    -0.08986
    ],
    "max": [
-    0.09082,
-    0.12936,
-    -0.00355
+    0.09092,
+    0.1289,
+    -0.00376
    ],
    "note": ""
   },
@@ -2935,10 +5531,10 @@
    "id": "trapezius_desc",
    "name": "Trapezius (descending)",
    "category": "muscle",
-   "tris": 2890,
+   "tris": 3666,
    "center": [
-    -0.06844,
-    -0.11127,
+    -0.06949,
+    -0.11131,
     -0.08432
    ],
    "min": [
@@ -2947,8 +5543,8 @@
     -0.10416
    ],
    "max": [
-    0.00439,
-    0.00616,
+    0.00228,
+    0.00608,
     -0.06449
    ],
    "note": ""
@@ -2957,20 +5553,20 @@
    "id": "trapezius_desc_l",
    "name": "Trapezius (descending) (L)",
    "category": "muscle",
-   "tris": 2712,
+   "tris": 3644,
    "center": [
-    0.06854,
-    -0.11102,
+    0.06934,
+    -0.11138,
     -0.08426
    ],
    "min": [
-    -0.00223,
+    -0.00064,
     -0.2287,
     -0.10416
    ],
    "max": [
     0.13932,
-    0.00666,
+    0.00593,
     -0.06436
    ],
    "note": ""
@@ -3092,7 +5688,7 @@
    "tris": 3200,
    "center": [
     0.11349,
-    -0.05397,
+    -0.05394,
     0.0228
    ],
    "min": [
@@ -3102,7 +5698,7 @@
    ],
    "max": [
     0.19879,
-    -0.0019,
+    -0.00185,
     0.05676
    ],
    "note": ""
@@ -3158,17 +5754,17 @@
    "tris": 3250,
    "center": [
     -0.10621,
-    -0.0791,
-    0.03338
+    -0.07921,
+    0.03337
    ],
    "min": [
     -0.13622,
     -0.14873,
-    -0.01797
+    -0.01798
    ],
    "max": [
     -0.0762,
-    -0.00948,
+    -0.00969,
     0.08473
    ],
    "note": ""
@@ -3179,17 +5775,17 @@
    "category": "muscle",
    "tris": 3242,
    "center": [
-    0.10627,
+    0.10639,
     -0.07921,
     0.03349
    ],
    "min": [
-    0.0761,
+    0.07638,
     -0.1487,
     -0.01821
    ],
    "max": [
-    0.13643,
+    0.13641,
     -0.00971,
     0.08519
    ],
@@ -3287,7 +5883,7 @@
    "id": "deltoid_clav",
    "name": "Deltoid (clavicular)",
    "category": "muscle",
-   "tris": 3290,
+   "tris": 3284,
    "center": [
     -0.14839,
     -0.06103,
@@ -3309,10 +5905,10 @@
    "id": "deltoid_clav_l",
    "name": "Deltoid (clavicular) (L)",
    "category": "muscle",
-   "tris": 3376,
+   "tris": 3372,
    "center": [
     0.14847,
-    -0.0609,
+    -0.06094,
     -0.00256
    ],
    "min": [
@@ -3322,7 +5918,7 @@
    ],
    "max": [
     0.21175,
-    0.01392,
+    0.01385,
     0.02579
    ],
    "note": ""
@@ -3355,13 +5951,13 @@
    "category": "muscle",
    "tris": 3200,
    "center": [
-    0.1983,
-    -0.06864,
+    0.19828,
+    -0.06863,
     -0.02621
    ],
    "min": [
-    0.16113,
-    -0.14347,
+    0.16108,
+    -0.14346,
     -0.05817
    ],
    "max": [
@@ -3419,21 +6015,21 @@
    "id": "supraspinatus",
    "name": "Supraspinatus",
    "category": "muscle",
-   "tris": 3244,
+   "tris": 3240,
    "center": [
-    -0.13296,
+    -0.13294,
     -0.01471,
-    -0.0496
+    -0.04961
    ],
    "min": [
-    -0.19496,
+    -0.19492,
     -0.03422,
-    -0.09327
+    -0.09328
    ],
    "max": [
-    -0.07096,
-    0.00481,
-    -0.00593
+    -0.07097,
+    0.0048,
+    -0.00595
    ],
    "note": ""
   },
@@ -3443,19 +6039,19 @@
    "category": "muscle",
    "tris": 3248,
    "center": [
-    0.13309,
-    -0.01479,
-    -0.04951
+    0.13302,
+    -0.01473,
+    -0.04956
    ],
    "min": [
-    0.07122,
-    -0.03431,
-    -0.09311
+    0.07105,
+    -0.03414,
+    -0.09329
    ],
    "max": [
-    0.19496,
-    0.00473,
-    -0.00591
+    0.195,
+    0.00468,
+    -0.00583
    ],
    "note": ""
   },
@@ -3639,21 +6235,21 @@
    "id": "coracobrach",
    "name": "Coracobrachialis",
    "category": "muscle",
-   "tris": 3248,
+   "tris": 3246,
    "center": [
-    -0.16511,
-    -0.09863,
-    -0.01255
+    -0.16517,
+    -0.0986,
+    -0.01261
    ],
    "min": [
-    -0.19725,
-    -0.17805,
-    -0.03354
+    -0.19722,
+    -0.17795,
+    -0.0337
    ],
    "max": [
-    -0.13298,
-    -0.01922,
-    0.00845
+    -0.13311,
+    -0.01926,
+    0.00848
    ],
    "note": ""
   },
@@ -3663,18 +6259,18 @@
    "category": "muscle",
    "tris": 3250,
    "center": [
-    0.16477,
-    -0.09848,
+    0.16503,
+    -0.09846,
     -0.01268
    ],
    "min": [
-    0.13261,
+    0.13312,
     -0.17785,
     -0.03364
    ],
    "max": [
     0.19694,
-    -0.0191,
+    -0.01907,
     0.00827
    ],
    "note": ""
@@ -3683,9 +6279,9 @@
    "id": "biceps_sh",
    "name": "Biceps brachii (short head)",
    "category": "muscle",
-   "tris": 3066,
+   "tris": 3090,
    "center": [
-    -0.17502,
+    -0.17492,
     -0.12118,
     -0.00608
    ],
@@ -3695,7 +6291,7 @@
     -0.02533
    ],
    "max": [
-    -0.13968,
+    -0.13947,
     -0.01379,
     0.01318
    ],
@@ -3705,14 +6301,14 @@
    "id": "biceps_sh_l",
    "name": "Biceps brachii (short head) (L)",
    "category": "muscle",
-   "tris": 2596,
+   "tris": 2584,
    "center": [
-    0.17486,
+    0.17493,
     -0.12121,
     -0.00582
    ],
    "min": [
-    0.13929,
+    0.13942,
     -0.22859,
     -0.02486
    ],
@@ -3727,21 +6323,21 @@
    "id": "biceps_lh",
    "name": "Biceps brachii (long head)",
    "category": "muscle",
-   "tris": 1820,
+   "tris": 2576,
    "center": [
-    -0.18939,
-    -0.11523,
-    -0.00992
+    -0.18873,
+    -0.1153,
+    -0.01021
    ],
    "min": [
     -0.23498,
-    -0.22856,
-    -0.03371
+    -0.2284,
+    -0.03369
    ],
    "max": [
-    -0.14379,
-    -0.00191,
-    0.01388
+    -0.14247,
+    -0.0022,
+    0.01328
    ],
    "note": ""
   },
@@ -3749,20 +6345,20 @@
    "id": "biceps_lh_l",
    "name": "Biceps brachii (long head) (L)",
    "category": "muscle",
-   "tris": 3936,
+   "tris": 3184,
    "center": [
-    0.18856,
-    -0.11526,
-    -0.0099
+    0.20677,
+    -0.1511,
+    -0.0057
    ],
    "min": [
-    0.14308,
+    0.17949,
     -0.22861,
-    -0.03353
+    -0.02515
    ],
    "max": [
     0.23405,
-    -0.00192,
+    -0.07359,
     0.01374
    ],
    "note": ""
@@ -4252,6 +6848,50 @@
    "note": ""
   },
   {
+   "id": "asc_pharyngeal_a",
+   "name": "Ascending pharyngeal artery",
+   "category": "artery",
+   "tris": 720,
+   "center": [
+    -0.02694,
+    0.12655,
+    0.03217
+   ],
+   "min": [
+    -0.04107,
+    0.11166,
+    0.00792
+   ],
+   "max": [
+    -0.01282,
+    0.14145,
+    0.05642
+   ],
+   "note": ""
+  },
+  {
+   "id": "asc_pharyngeal_a_l",
+   "name": "Ascending pharyngeal artery (L)",
+   "category": "artery",
+   "tris": 622,
+   "center": [
+    0.02701,
+    0.12658,
+    0.03212
+   ],
+   "min": [
+    0.01287,
+    0.11174,
+    0.00782
+   ],
+   "max": [
+    0.04115,
+    0.14142,
+    0.05642
+   ],
+   "note": ""
+  },
+  {
    "id": "vert_a",
    "name": "Vertebral artery",
    "category": "artery",
@@ -4292,6 +6932,50 @@
     0.04224,
     0.16923,
     0.00474
+   ],
+   "note": ""
+  },
+  {
+   "id": "ant_spinal_a",
+   "name": "Anterior spinal artery",
+   "category": "artery",
+   "tris": 600,
+   "center": [
+    -0.00696,
+    0.14173,
+    -0.01458
+   ],
+   "min": [
+    -0.01428,
+    0.12799,
+    -0.01897
+   ],
+   "max": [
+    0.00035,
+    0.15548,
+    -0.0102
+   ],
+   "note": ""
+  },
+  {
+   "id": "ant_spinal_a_l",
+   "name": "Anterior spinal artery (L)",
+   "category": "artery",
+   "tris": 600,
+   "center": [
+    0.00694,
+    0.14161,
+    -0.01463
+   ],
+   "min": [
+    -0.00036,
+    0.12799,
+    -0.019
+   ],
+   "max": [
+    0.01424,
+    0.15523,
+    -0.01025
    ],
    "note": ""
   },
@@ -4516,6 +7200,50 @@
    "note": ""
   },
   {
+   "id": "costocervical_t",
+   "name": "Costocervical trunk",
+   "category": "artery",
+   "tris": 528,
+   "center": [
+    -0.04791,
+    0.01158,
+    -0.00073
+   ],
+   "min": [
+    -0.05016,
+    0.00982,
+    -0.00577
+   ],
+   "max": [
+    -0.04566,
+    0.01333,
+    0.00431
+   ],
+   "note": ""
+  },
+  {
+   "id": "costocervical_t_l",
+   "name": "Costocervical trunk (L)",
+   "category": "artery",
+   "tris": 528,
+   "center": [
+    0.04791,
+    0.01158,
+    -0.00073
+   ],
+   "min": [
+    0.04566,
+    0.00982,
+    -0.00577
+   ],
+   "max": [
+    0.05016,
+    0.01333,
+    0.00431
+   ],
+   "note": ""
+  },
+  {
    "id": "deep_cervical_a",
    "name": "Deep cervical artery",
    "category": "artery",
@@ -4556,6 +7284,138 @@
     0.04937,
     0.09002,
     -0.00521
+   ],
+   "note": ""
+  },
+  {
+   "id": "supreme_intercostal_a",
+   "name": "Supreme intercostal artery",
+   "category": "artery",
+   "tris": 550,
+   "center": [
+    -0.04799,
+    0.01047,
+    -0.00962
+   ],
+   "min": [
+    -0.05102,
+    0.00913,
+    -0.01402
+   ],
+   "max": [
+    -0.04497,
+    0.01182,
+    -0.00522
+   ],
+   "note": ""
+  },
+  {
+   "id": "supreme_intercostal_a_l",
+   "name": "Supreme intercostal artery (L)",
+   "category": "artery",
+   "tris": 550,
+   "center": [
+    0.04803,
+    0.01046,
+    -0.00962
+   ],
+   "min": [
+    0.04501,
+    0.00913,
+    -0.01402
+   ],
+   "max": [
+    0.05105,
+    0.0118,
+    -0.00522
+   ],
+   "note": ""
+  },
+  {
+   "id": "post_intercostal_1_a",
+   "name": "1st posterior intercostal artery",
+   "category": "artery",
+   "tris": 500,
+   "center": [
+    -0.04426,
+    -0.01647,
+    0.01999
+   ],
+   "min": [
+    -0.06907,
+    -0.04393,
+    -0.01462
+   ],
+   "max": [
+    -0.01946,
+    0.011,
+    0.0546
+   ],
+   "note": ""
+  },
+  {
+   "id": "post_intercostal_1_a_l",
+   "name": "1st posterior intercostal artery (L)",
+   "category": "artery",
+   "tris": 570,
+   "center": [
+    0.042,
+    -0.01705,
+    0.01922
+   ],
+   "min": [
+    0.01599,
+    -0.04522,
+    -0.0143
+   ],
+   "max": [
+    0.06801,
+    0.01112,
+    0.05274
+   ],
+   "note": ""
+  },
+  {
+   "id": "post_intercostal_2_a",
+   "name": "2nd posterior intercostal artery",
+   "category": "artery",
+   "tris": 534,
+   "center": [
+    -0.05519,
+    -0.02613,
+    0.01948
+   ],
+   "min": [
+    -0.09464,
+    -0.06332,
+    -0.0329
+   ],
+   "max": [
+    -0.01574,
+    0.01106,
+    0.07187
+   ],
+   "note": ""
+  },
+  {
+   "id": "post_intercostal_2_a_l",
+   "name": "2nd posterior intercostal artery (L)",
+   "category": "artery",
+   "tris": 428,
+   "center": [
+    0.0534,
+    -0.02794,
+    0.01833
+   ],
+   "min": [
+    0.01233,
+    -0.06717,
+    -0.03291
+   ],
+   "max": [
+    0.09448,
+    0.01129,
+    0.06957
    ],
    "note": ""
   },
@@ -5286,6 +8146,94 @@
    "note": ""
   },
   {
+   "id": "sup_thyroid_v",
+   "name": "Superior thyroid vein",
+   "category": "vein",
+   "tris": 650,
+   "center": [
+    -0.03194,
+    0.07564,
+    0.01257
+   ],
+   "min": [
+    -0.04731,
+    0.05099,
+    0.00643
+   ],
+   "max": [
+    -0.01656,
+    0.10029,
+    0.01871
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_thyroid_v_l",
+   "name": "Superior thyroid vein (L)",
+   "category": "vein",
+   "tris": 650,
+   "center": [
+    0.03197,
+    0.07565,
+    0.01258
+   ],
+   "min": [
+    0.01658,
+    0.05099,
+    0.0064
+   ],
+   "max": [
+    0.04735,
+    0.10031,
+    0.01877
+   ],
+   "note": ""
+  },
+  {
+   "id": "lingual_v",
+   "name": "Lingual vein",
+   "category": "vein",
+   "tris": 650,
+   "center": [
+    -0.0238,
+    0.12351,
+    0.03453
+   ],
+   "min": [
+    -0.03178,
+    0.11717,
+    0.01159
+   ],
+   "max": [
+    -0.01583,
+    0.12985,
+    0.05746
+   ],
+   "note": ""
+  },
+  {
+   "id": "lingual_v_l",
+   "name": "Lingual vein (L)",
+   "category": "vein",
+   "tris": 650,
+   "center": [
+    0.02385,
+    0.12351,
+    0.0344
+   ],
+   "min": [
+    0.01584,
+    0.11719,
+    0.01143
+   ],
+   "max": [
+    0.03187,
+    0.12984,
+    0.05736
+   ],
+   "note": ""
+  },
+  {
    "id": "vert_v",
    "name": "Vertebral vein",
    "category": "vein",
@@ -5766,6 +8714,28 @@
     0.18447,
     -0.10006,
     0.0044
+   ],
+   "note": ""
+  },
+  {
+   "id": "cervical_spinal_dura",
+   "name": "Cervical spinal dura mater",
+   "category": "meninges",
+   "tris": 1398,
+   "center": [
+    0.00033,
+    -0.04816,
+    -0.04252
+   ],
+   "min": [
+    -0.00873,
+    -0.23158,
+    -0.07342
+   ],
+   "max": [
+    0.00938,
+    0.13525,
+    -0.01162
    ],
    "note": ""
   },
@@ -7310,6 +10280,50 @@
    "note": ""
   },
   {
+   "id": "cervical_drg",
+   "name": "Cervical dorsal root ganglia",
+   "category": "nerve",
+   "tris": 680,
+   "center": [
+    -0.01457,
+    -0.04505,
+    -0.03886
+   ],
+   "min": [
+    -0.02,
+    -0.2117,
+    -0.06946
+   ],
+   "max": [
+    -0.00914,
+    0.1216,
+    -0.00825
+   ],
+   "note": ""
+  },
+  {
+   "id": "cervical_drg_l",
+   "name": "Cervical dorsal root ganglia (L)",
+   "category": "nerve",
+   "tris": 680,
+   "center": [
+    0.01462,
+    -0.04524,
+    -0.03896
+   ],
+   "min": [
+    0.00911,
+    -0.21196,
+    -0.06946
+   ],
+   "max": [
+    0.02013,
+    0.12148,
+    -0.00846
+   ],
+   "note": ""
+  },
+  {
    "id": "sup_lat_brach_cut_n",
    "name": "Superior lateral brachial cutaneous nerve",
    "category": "nerve",
@@ -7438,6 +10452,270 @@
     0.13717,
     0.02519,
     0.11021
+   ],
+   "note": ""
+  },
+  {
+   "id": "arytenoid_cart",
+   "name": "Arytenoid & corniculate cartilages",
+   "category": "cartilage",
+   "tris": 380,
+   "center": [
+    -0.00507,
+    0.06709,
+    0.01191
+   ],
+   "min": [
+    -0.00777,
+    0.06309,
+    0.00841
+   ],
+   "max": [
+    -0.00238,
+    0.07109,
+    0.01541
+   ],
+   "note": ""
+  },
+  {
+   "id": "arytenoid_cart_l",
+   "name": "Arytenoid & corniculate cartilages (L)",
+   "category": "cartilage",
+   "tris": 380,
+   "center": [
+    0.00531,
+    0.06712,
+    0.01166
+   ],
+   "min": [
+    0.00246,
+    0.06311,
+    0.00844
+   ],
+   "max": [
+    0.00816,
+    0.07114,
+    0.01488
+   ],
+   "note": ""
+  },
+  {
+   "id": "thyrohyoid_lig",
+   "name": "Thyrohyoid membrane & ligs.",
+   "category": "ligament",
+   "tris": 546,
+   "center": [
+    0.0,
+    0.0846,
+    0.01999
+   ],
+   "min": [
+    -0.02043,
+    0.06559,
+    -0.0003
+   ],
+   "max": [
+    0.02043,
+    0.10362,
+    0.04027
+   ],
+   "note": ""
+  },
+  {
+   "id": "cricothyroid_m",
+   "name": "Cricothyroid muscle",
+   "category": "muscle",
+   "tris": 472,
+   "center": [
+    -0.00716,
+    0.0582,
+    0.01495
+   ],
+   "min": [
+    -0.01195,
+    0.05303,
+    0.01157
+   ],
+   "max": [
+    -0.00236,
+    0.06337,
+    0.01833
+   ],
+   "note": ""
+  },
+  {
+   "id": "cricothyroid_m_l",
+   "name": "Cricothyroid muscle (L)",
+   "category": "muscle",
+   "tris": 476,
+   "center": [
+    0.00713,
+    0.05819,
+    0.01497
+   ],
+   "min": [
+    0.00232,
+    0.05302,
+    0.01157
+   ],
+   "max": [
+    0.01193,
+    0.06337,
+    0.01837
+   ],
+   "note": ""
+  },
+  {
+   "id": "thyroarytenoid_m",
+   "name": "Thyroarytenoid (vocal fold) m.",
+   "category": "muscle",
+   "tris": 498,
+   "center": [
+    -0.00541,
+    0.06578,
+    0.02018
+   ],
+   "min": [
+    -0.00834,
+    0.06118,
+    0.00988
+   ],
+   "max": [
+    -0.00249,
+    0.07037,
+    0.03049
+   ],
+   "note": ""
+  },
+  {
+   "id": "thyroarytenoid_m_l",
+   "name": "Thyroarytenoid (vocal fold) m. (L)",
+   "category": "muscle",
+   "tris": 500,
+   "center": [
+    0.00493,
+    0.08,
+    0.02375
+   ],
+   "min": [
+    0.00072,
+    0.06851,
+    0.01475
+   ],
+   "max": [
+    0.00914,
+    0.09149,
+    0.03275
+   ],
+   "note": ""
+  },
+  {
+   "id": "arytenoid_m",
+   "name": "Arytenoid & aryepiglottic mm.",
+   "category": "muscle",
+   "tris": 506,
+   "center": [
+    -0.00121,
+    0.079,
+    0.01687
+   ],
+   "min": [
+    -0.00907,
+    0.06323,
+    0.00932
+   ],
+   "max": [
+    0.00664,
+    0.09476,
+    0.02441
+   ],
+   "note": ""
+  },
+  {
+   "id": "cervical_spinal_cord",
+   "name": "Cervical spinal cord",
+   "category": "brain",
+   "tris": 452,
+   "center": [
+    0.00013,
+    0.11175,
+    -0.02174
+   ],
+   "min": [
+    -0.00657,
+    0.08781,
+    -0.02895
+   ],
+   "max": [
+    0.00683,
+    0.13569,
+    -0.01454
+   ],
+   "note": ""
+  },
+  {
+   "id": "cervical_spinal_roots",
+   "name": "Cervical spinal nerve roots",
+   "category": "nerve",
+   "tris": 1044,
+   "center": [
+    -0.00873,
+    -0.0457,
+    -0.04073
+   ],
+   "min": [
+    -0.01468,
+    -0.17865,
+    -0.07104
+   ],
+   "max": [
+    -0.00277,
+    0.08724,
+    -0.01043
+   ],
+   "note": ""
+  },
+  {
+   "id": "cervical_spinal_roots_l",
+   "name": "Cervical spinal nerve roots (L)",
+   "category": "nerve",
+   "tris": 1194,
+   "center": [
+    0.00845,
+    -0.04574,
+    -0.03743
+   ],
+   "min": [
+    0.00276,
+    -0.17876,
+    -0.06443
+   ],
+   "max": [
+    0.01414,
+    0.08727,
+    -0.01042
+   ],
+   "note": ""
+  },
+  {
+   "id": "cervical_nuclei_pulposi",
+   "name": "Cervical/upper-thoracic nuclei pulposi",
+   "category": "cartilage",
+   "tris": 600,
+   "center": [
+    0.0,
+    -0.00375,
+    -0.03048
+   ],
+   "min": [
+    -0.00311,
+    -0.00686,
+    -0.03359
+   ],
+   "max": [
+    0.00311,
+    -0.00064,
+    -0.02737
    ],
    "note": ""
   },
@@ -8034,6 +11312,94 @@
     0.01332
    ],
    "note": ""
+  },
+  {
+   "id": "sup_thyroid_a",
+   "name": "Superior thyroid artery",
+   "category": "artery",
+   "tris": 832,
+   "center": [
+    -0.02859,
+    0.07893,
+    0.01099
+   ],
+   "min": [
+    -0.03719,
+    0.06971,
+    0.00567
+   ],
+   "max": [
+    -0.02,
+    0.08814,
+    0.01632
+   ],
+   "note": "Authored superior thyroid artery branching from ECA to superior pole of thyroid lobe."
+  },
+  {
+   "id": "lingual_a",
+   "name": "Lingual artery",
+   "category": "artery",
+   "tris": 800,
+   "center": [
+    -0.02303,
+    0.11207,
+    0.03117
+   ],
+   "min": [
+    -0.035,
+    0.10152,
+    0.00788
+   ],
+   "max": [
+    -0.01106,
+    0.12261,
+    0.05446
+   ],
+   "note": "Authored lingual artery branching from ECA over hyoid greater horn into intrinsic tongue."
+  },
+  {
+   "id": "sup_thyroid_a_l",
+   "name": "Superior thyroid artery (L)",
+   "category": "artery",
+   "tris": 816,
+   "center": [
+    0.02883,
+    0.07916,
+    0.01099
+   ],
+   "min": [
+    0.02038,
+    0.07014,
+    0.00565
+   ],
+   "max": [
+    0.03728,
+    0.08818,
+    0.01633
+   ],
+   "note": "Authored superior thyroid artery branching from ECA to superior pole of thyroid lobe."
+  },
+  {
+   "id": "lingual_a_l",
+   "name": "Lingual artery (L)",
+   "category": "artery",
+   "tris": 800,
+   "center": [
+    0.023,
+    0.11206,
+    0.03109
+   ],
+   "min": [
+    0.01107,
+    0.10152,
+    0.00775
+   ],
+   "max": [
+    0.03494,
+    0.12261,
+    0.05443
+   ],
+   "note": "Authored lingual artery branching from ECA over hyoid greater horn into intrinsic tongue."
   }
  ],
  "landmarks": {
