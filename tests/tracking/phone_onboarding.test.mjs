@@ -218,3 +218,31 @@ test('parseOnboardingPacket handles Protocol v2 round-trip and marks v1 legacy p
   assert.equal(parsedV1.version, 1);
   assert.equal(parsedV1.legacyOutdated, true);
 });
+
+test('PhoneOnboardingMachine recovers from LINK_LOST/S2_LINKED via host_heartbeat onHostHelloAck and restores progress', () => {
+  const ob = new PhoneOnboardingMachine();
+  const t0 = 10000;
+  ob.evaluateChecks({ secureContext: true, platform: 'android', xrSupported: true, hasMotionApi: true, nowMs: t0 });
+  ob.onRoomSelected('REC1', t0);
+  ob.onPeerOpen(t0);
+  ob.onHostHelloAck({ hostVersion: '5.4.0', region: 'neck_bp', side: 'right', nowMs: t0 + 10 });
+  for (let i = 0; i < 6; i++) ob.onImuSample({ hz: 60, nowMs: t0 + 20 + i * 20 });
+  for (let i = 0; i < 12; i++) ob.onTareStillness({ omegaMagRadS: 0.005, dtMs: 150 });
+  ob.onTareCaptured();
+  assert.equal(ob.state.step, 'S5_XR');
+
+  // Simulate > 2.5 s host heartbeat gap causing LINK_LOST -> S2_LINKED (+ subsequent HOST_NO_ACK)
+  assert.equal(ob.tickWatchdogs(t0 + 4000), true);
+  assert.equal(ob.state.step, 'S2_LINKED');
+  assert.equal(ob.state.hostAcked, false);
+  assert.ok(ob.state.errors.some((e) => e.code === 'LINK_LOST'));
+
+  // Subsequent host_heartbeat invokes onHostActivity + onHostHelloAck -> clears errors & restores S5_XR
+  ob.onHostActivity(t0 + 4200);
+  ob.onImuSample({ hz: 60, nowMs: t0 + 4200 });
+  ob.onHostHelloAck({ region: 'neck_bp', side: 'right', nowMs: t0 + 4200 });
+  assert.equal(ob.state.hostAcked, true);
+  assert.equal(ob.state.linked, true);
+  assert.equal(ob.state.step, 'S5_XR');
+  assert.equal(ob.state.errors.some((e) => e.code === 'LINK_LOST' || e.code === 'HOST_NO_ACK'), false);
+});

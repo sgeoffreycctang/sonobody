@@ -31,9 +31,12 @@ import { renderQRCodeSVG } from './qr';
 import { ProbePose, smoothSkinNormal } from './probe';
 import {
   COMPANION_PROTOCOL_VERSION,
+  ONBOARDING_PROTOCOL_VERSION,
   isPrivateHostUrl,
   SequenceDeduplicator,
   estimateClockOffsetFromRtt,
+  parseOnboardingPacket,
+  type OnboardingStatePacket,
 } from './companion/protocol';
 import {
   SCHEMA_VERSION,
@@ -100,6 +103,7 @@ export interface ImuPacket {
   clutch: boolean;
   tareSeq: number;
   freeze: boolean;
+  pressMm?: number;
   sensor?: string;
   xr?: Xr6DofPayload | null;
   seq: number;
@@ -973,6 +977,15 @@ export class HostPhoneTracker {
   private depthCapabilityBadgeEl: HTMLElement | null = null;
   private lastInvalidCalNoticeMs = 0;
   private lastImuMs = 0;
+  private lastOnboardingState: OnboardingStatePacket | null = null;
+  private lastOnboardingMs = 0;
+  private phoneLinked = false;
+  private phoneLegacyOutdated = false;
+  private xrRecalPending = false;
+  private xrClearedCalCoords = '';
+  private xrLastRawCoords = '';
+  private lastHeartbeatSentMs = 0;
+  private linkWatchdogTimer: number | null = null;
   private visionBadgeEls: {
     face: HTMLElement | null;
     hand: HTMLElement | null;
@@ -981,6 +994,27 @@ export class HostPhoneTracker {
     mode: HTMLElement | null;
     fallback: HTMLElement | null;
   } = { face: null, hand: null, aruco: null, imu: null, mode: null, fallback: null };
+  private onboardEls: {
+    card: HTMLElement | null;
+    stepLink: HTMLElement | null;
+    stepImu: HTMLElement | null;
+    stepTare: HTMLElement | null;
+    stepMode: HTMLElement | null;
+    stepCal: HTMLElement | null;
+    next: HTMLElement | null;
+    alert: HTMLElement | null;
+    recalBtn: HTMLButtonElement | null;
+  } = {
+    card: null,
+    stepLink: null,
+    stepImu: null,
+    stepTare: null,
+    stepMode: null,
+    stepCal: null,
+    next: null,
+    alert: null,
+    recalBtn: null,
+  };
 
   private setTelemetry(text: string, force = false): void {
     const now = performance.now();
@@ -993,9 +1027,139 @@ export class HostPhoneTracker {
 
   private refreshFusionStatusBadge(): void {
     const st = this.fusionEstimator.getState();
-    if (this.fusionBadgeEl) {
+    if (!this.fusionBadgeEl) return;
+    if (st !== 'UNINITIALISED') {
       this.fusionBadgeEl.textContent = `STATE: ${st}`;
       this.fusionBadgeEl.className = `pp-fusion-badge st-${st.toLowerCase()}`;
+      return;
+    }
+    const ob = this.lastOnboardingState;
+    const staleMs = this.phoneLinked ? performance.now() - Math.max(this.lastOnboardingMs, this.lastImuMs) : 0;
+    if (this.phoneLinked && staleMs > 2300) {
+      this.fusionBadgeEl.textContent = 'PHONE: LINK LOST';
+      this.fusionBadgeEl.className = 'pp-fusion-badge st-lost';
+    } else if (this.xrRecalPending) {
+      this.fusionBadgeEl.textContent = 'PHONE: RECAL REQ';
+      this.fusionBadgeEl.className = 'pp-fusion-badge st-degraded';
+    } else if (this.phoneLinked && ob?.step === 'S7_READY') {
+      const modeTag = ob.showcaseMode ? 'SHOWCASE' : '6-DoF';
+      this.fusionBadgeEl.textContent = `PHONE: READY (${modeTag})`;
+      this.fusionBadgeEl.className = 'pp-fusion-badge st-tracked';
+    } else if (this.phoneLinked) {
+      const stepLabel = ob?.step ?? (this.phoneLegacyOutdated ? 'LEGACY_V1' : 'LINKED');
+      this.fusionBadgeEl.textContent = `PHONE: SETUP (${stepLabel})`;
+      this.fusionBadgeEl.className = 'pp-fusion-badge st-degraded';
+    } else {
+      this.fusionBadgeEl.textContent = 'PHONE: NOT LINKED';
+      this.fusionBadgeEl.className = 'pp-fusion-badge st-uninitialised';
+    }
+  }
+
+  private renderOnboardingCard(): void {
+    const els = this.onboardEls;
+    if (!els.card) return;
+    const ob = this.lastOnboardingState;
+    const setChip = (el: HTMLElement | null, label: string, tone: 'ok' | 'warn' | 'err' | 'off') => {
+      if (!el) return;
+      el.textContent = label;
+      el.className = `pp-ob-chip ${tone}`;
+    };
+
+    const staleMs = this.phoneLinked ? performance.now() - Math.max(this.lastOnboardingMs, this.lastImuMs) : 0;
+    const linkLost = this.phoneLinked && staleMs > 2300;
+    const linkOk = this.phoneLinked && !linkLost;
+
+    if (linkLost) {
+      setChip(els.stepLink, '1 Link ✗', 'err');
+    } else if (linkOk) {
+      setChip(els.stepLink, '1 Link ✓', 'ok');
+    } else {
+      setChip(els.stepLink, '1 Link ⏳', 'off');
+    }
+
+    if (ob?.imuLive) {
+      setChip(els.stepImu, `2 IMU ${Math.round(ob.imuHz || 0)}Hz ✓`, 'ok');
+    } else if (linkOk) {
+      setChip(els.stepImu, '2 IMU ⏳', 'warn');
+    } else {
+      setChip(els.stepImu, '2 IMU ⏳', 'off');
+    }
+
+    if (ob?.tared) {
+      setChip(els.stepTare, '3 Tare ✓', 'ok');
+    } else if (ob?.imuLive) {
+      setChip(els.stepTare, '3 Tare ⏳', 'warn');
+    } else {
+      setChip(els.stepTare, '3 Tare ⏳', 'off');
+    }
+
+    if (ob?.showcaseMode) {
+      setChip(els.stepMode, '4 Showcase ✓', 'ok');
+    } else if (ob?.xrActive) {
+      setChip(els.stepMode, '4 6-DoF AR ✓', 'ok');
+    } else if (ob?.tared) {
+      setChip(els.stepMode, ob.platform === 'ios' ? '4 Showcase ⏳' : '4 AR / Showcase ⏳', 'warn');
+    } else {
+      setChip(els.stepMode, '4 Mode ⏳', 'off');
+    }
+
+    if (this.xrRecalPending || ob?.errors?.some((e) => e.code === 'RECALIBRATE_REQUIRED')) {
+      setChip(els.stepCal, '5 Cal !', 'err');
+    } else if (ob?.calValid || ob?.step === 'S7_READY') {
+      const calTxt = ob.showcaseMode
+        ? '5 Showcase ✓'
+        : `5 Cal ${(ob.calDistanceM ? `${(ob.calDistanceM * 100).toFixed(0)}cm ` : '')}✓`;
+      setChip(els.stepCal, calTxt, 'ok');
+    } else if (ob?.xrActive) {
+      setChip(els.stepCal, `5 Cal ${ob.calStep || 0}/2`, 'warn');
+    } else {
+      setChip(els.stepCal, '5 Cal ⏳', 'off');
+    }
+
+    if (els.next) {
+      if (linkLost) {
+        els.next.textContent = 'Next: Restore phone tab focus or re-scan QR code.';
+      } else if (!this.phoneLinked) {
+        els.next.textContent = 'Next: Open phone QR on mobile and allow Motion sensors.';
+      } else if (this.phoneLegacyOutdated) {
+        els.next.textContent = 'Next: Reload phone companion page to Protocol v2.';
+      } else if (ob?.step === 'S7_READY') {
+        els.next.textContent = ob.showcaseMode
+          ? 'Ready: Showcase IMU + Compression Slider + Webcam Fusion active.'
+          : 'Ready: WebXR 6-DoF AR + Webcam + IMU active.';
+      } else if (ob?.step === 'S6_CAL') {
+        els.next.textContent = `Next: Tap ${this.regionCtx.tap1Label} → ${this.regionCtx.tap2Label} on phone.`;
+      } else if (ob?.step === 'S5_XR') {
+        els.next.textContent = ob.platform === 'ios'
+          ? 'Next: Confirm iOS Showcase mode on phone.'
+          : 'Next: Enable Local 6-DoF AR or confirm Showcase mode on phone.';
+      } else if (ob?.step === 'S4_TARE') {
+        els.next.textContent = 'Next: Hold phone steady 1 s and tap Tare on phone.';
+      } else if (ob?.step === 'S3_MOTION') {
+        els.next.textContent = 'Next: Tap Enable Motion Sensors on phone.';
+      } else {
+        els.next.textContent = `Onboarding step: ${ob?.step ?? 'Handshake'}`;
+      }
+    }
+
+    if (els.alert) {
+      let alertMsg = '';
+      if (this.phoneLegacyOutdated) {
+        alertMsg = 'Phone app outdated — reload phone page';
+      } else if (linkLost) {
+        alertMsg = 'Phone link lost (> 2.5 s) — check phone screen or Wi-Fi';
+      } else if (this.xrRecalPending) {
+        alertMsg = `Re-calibration required for ${this.regionCtx.region} (${this.regionCtx.side}) — complete 2-pt calibration on phone.`;
+      } else if (ob?.errors && ob.errors.length > 0) {
+        alertMsg = ob.errors.map((e) => e.msg).join(' · ');
+      }
+      if (alertMsg) {
+        els.alert.hidden = false;
+        els.alert.textContent = `⚠️ ${alertMsg}`;
+      } else {
+        els.alert.hidden = true;
+        els.alert.textContent = '';
+      }
     }
   }
 
@@ -1110,6 +1274,7 @@ export class HostPhoneTracker {
     this.fusionBadgeEl = this.drawer.querySelector('#ppFusionStateBadge');
     this.depthCapabilityBadgeEl = this.drawer.querySelector('#ppDepthCapBadge');
     this.refreshFusionStatusBadge();
+    this.renderOnboardingCard();
     this.video = this.drawer.querySelector('#ppVideo') as HTMLVideoElement;
     this.preview = this.drawer.querySelector('#ppPreview') as HTMLCanvasElement;
     this.pCtx = this.preview.getContext('2d')!;
@@ -1122,6 +1287,17 @@ export class HostPhoneTracker {
     this.bindEvents();
     this.setupLocalChannels();
     this.refreshQR();
+    this.linkWatchdogTimer = window.setInterval(() => {
+      if (!this.phoneLinked) return;
+      const nowMs = performance.now();
+      const staleMs = nowMs - Math.max(this.lastOnboardingMs, this.lastImuMs);
+      if (staleMs > 2300) {
+        this.renderOnboardingCard();
+        this.refreshFusionStatusBadge();
+      } else {
+        this.maybeSendHostHeartbeat(nowMs);
+      }
+    }, 400);
   }
 
   private buildDrawer(): void {
@@ -1130,7 +1306,7 @@ export class HostPhoneTracker {
         <div>
           <b>📱 Smart Probe</b>
           <span class="pp-room">ROOM ${this.room}</span>
-          <span id="ppFusionStateBadge" class="pp-fusion-badge st-uninitialised">STATE: UNINITIALISED</span>
+          <span id="ppFusionStateBadge" class="pp-fusion-badge st-uninitialised">PHONE: NOT LINKED</span>
         </div>
         <div class="pp-head-tools">
           <div id="ppModeSeg" class="pp-mode-seg" role="group" aria-label="Tracking Mode">
@@ -1161,6 +1337,21 @@ export class HostPhoneTracker {
             <span id="ppBadgeMode" class="pp-vbadge off">Mode: Cam Idle</span>
           </div>
           <div id="ppFallbackReason" class="pp-fallback-reason" hidden></div>
+          <div id="ppOnboardCard" class="pp-onboard-card">
+            <div class="pp-ob-head">
+              <b>📲 Phone Companion Setup Checklist</b>
+              <button id="ppRecalBtn" type="button" class="chip" title="Force phone 2-point re-calibration">🔄 Request Re-Cal</button>
+            </div>
+            <div class="pp-ob-steps">
+              <span id="ppStepLink" class="pp-ob-chip off">1 Link ⏳</span>
+              <span id="ppStepImu" class="pp-ob-chip off">2 IMU ⏳</span>
+              <span id="ppStepTare" class="pp-ob-chip off">3 Tare ⏳</span>
+              <span id="ppStepMode" class="pp-ob-chip off">4 Mode ⏳</span>
+              <span id="ppStepCal" class="pp-ob-chip off">5 Cal ⏳</span>
+            </div>
+            <div id="ppOnboardNext" class="pp-ob-next">Next: Open phone QR on mobile and allow Motion sensors.</div>
+            <div id="ppOnboardAlert" class="pp-ob-alert" hidden></div>
+          </div>
           <div class="pp-actions">
             <button id="ppCamBtn" class="chip on">📷 Start Body Cam</button>
             <button id="ppDemoBtn" class="chip">🧪 Demo Body</button>
@@ -1224,6 +1415,26 @@ export class HostPhoneTracker {
       mode: this.drawer.querySelector('#ppBadgeMode'),
       fallback: this.drawer.querySelector('#ppFallbackReason'),
     };
+    this.onboardEls = {
+      card: this.drawer.querySelector('#ppOnboardCard'),
+      stepLink: this.drawer.querySelector('#ppStepLink'),
+      stepImu: this.drawer.querySelector('#ppStepImu'),
+      stepTare: this.drawer.querySelector('#ppStepTare'),
+      stepMode: this.drawer.querySelector('#ppStepMode'),
+      stepCal: this.drawer.querySelector('#ppStepCal'),
+      next: this.drawer.querySelector('#ppOnboardNext'),
+      alert: this.drawer.querySelector('#ppOnboardAlert'),
+      recalBtn: this.drawer.querySelector('#ppRecalBtn') as HTMLButtonElement | null,
+    };
+    if (this.onboardEls.recalBtn) {
+      this.onboardEls.recalBtn.onclick = () => {
+        this.xrRecalPending = true;
+        this.xrClearedCalCoords = this.xrLastRawCoords;
+        this.sendRecalibrateRequired('manual_recal', 'Desktop requested 2-point re-calibration.');
+        this.renderOnboardingCard();
+        this.refreshFusionStatusBadge();
+      };
+    }
   }
 
   private setSkeletonLockUI(locked: boolean): void {
@@ -1595,13 +1806,60 @@ export class HostPhoneTracker {
         this.activeSessionId = raw.sessionId;
         this.fusionEstimator.setActiveSessionId(raw.sessionId);
       }
+      const parsed = parseOnboardingPacket(raw);
+      this.phoneLinked = true;
+      this.lastOnboardingMs = performance.now();
+      this.phoneLegacyOutdated = parsed.legacyOutdated;
       if (raw.capabilities && typeof raw.capabilities === 'object') {
         if (this.depthCapabilityBadgeEl) {
           const depthTag = raw.capabilities.hasDepthApi ? 'measured (native Depth API)' : 'unavailable (WebXR VIO pose only)';
           this.depthCapabilityBadgeEl.textContent = `Phone Depth: ${depthTag}`;
         }
       }
+      this.sendHelloAck();
       this.broadcastCalGuide();
+      this.renderOnboardingCard();
+      this.refreshFusionStatusBadge();
+      return;
+    }
+    if (raw.type === 'onboarding_state') {
+      const parsed = parseOnboardingPacket(raw);
+      if (parsed.ok && parsed.state) {
+        this.lastOnboardingState = parsed.state;
+        this.lastOnboardingMs = performance.now();
+        this.phoneLinked = true;
+        this.phoneLegacyOutdated = false;
+        this.maybeSendHostHeartbeat(this.lastOnboardingMs);
+        if (
+          parsed.state.calValid &&
+          !parsed.state.errors.some((e) => e.code === 'RECALIBRATE_REQUIRED')
+        ) {
+          this.xrRecalPending = false;
+          this.xrClearedCalCoords = '';
+        }
+        if (this.depthCapabilityBadgeEl && parsed.state.depth) {
+          const src = parsed.state.depth.source || 'unavailable';
+          this.depthCapabilityBadgeEl.textContent = parsed.state.depth.available
+            ? `Phone Depth: measured (${src})`
+            : `Phone Depth: unavailable (WebXR VIO pose only)`;
+        }
+        this.renderOnboardingCard();
+        this.refreshFusionStatusBadge();
+      }
+      return;
+    }
+    if (raw.type === 'ping') {
+      this.phoneLinked = true;
+      this.lastOnboardingMs = performance.now();
+      this.sendToPhone({
+        v: ONBOARDING_PROTOCOL_VERSION,
+        type: 'pong',
+        t: raw.t,
+        pingId: raw.pingId,
+        pingSentMs: raw.pingSentMs ?? raw.t,
+        pingEchoMs: performance.now(),
+        room: this.room,
+      });
       return;
     }
     if (raw.type === 'pong' && typeof raw.pingSentMs === 'number' && typeof raw.pingEchoMs === 'number') {
@@ -1680,8 +1938,12 @@ export class HostPhoneTracker {
           this.rtcConnected = true;
           this.rtcConns.add(conn);
           conn.on('open', () => {
-            try { conn.send({ v: COMPANION_PROTOCOL_VERSION, type: 'ack', room: this.room }); } catch {}
+            this.phoneLinked = true;
+            this.lastOnboardingMs = performance.now();
+            this.sendHelloAck(conn);
             this.broadcastCalGuide();
+            this.renderOnboardingCard();
+            this.refreshFusionStatusBadge();
             this.refreshQR();
           });
           conn.on('data', (pkt: any) => {
@@ -1706,6 +1968,10 @@ export class HostPhoneTracker {
           conn.on('close', () => {
             this.rtcConns.delete(conn);
             this.rtcConnected = this.rtcConns.size > 0;
+            if (!this.rtcConnected && performance.now() - Math.max(this.lastOnboardingMs, this.lastImuMs) > 2500) {
+              this.renderOnboardingCard();
+              this.refreshFusionStatusBadge();
+            }
             this.refreshQR();
           });
         });
@@ -2006,15 +2272,19 @@ export class HostPhoneTracker {
   }
 
   public setRegionContext(ctx: RegionPhoneContext): void {
+    const regionOrSideChanged = this.regionCtx.region !== ctx.region || this.regionCtx.side !== ctx.side;
     this.cb.skin = ctx.skin;
     this.regionCtx = ctx;
     this.calibrationRevision += 1;
     this.fusionEstimator.setRegionAndSide(ctx.region, ctx.side);
     this.fusionEstimator.reset('region');
-    this.refreshFusionStatusBadge();
     this.bodyMapper.setActiveRegion(ctx.region, ctx.podWorldOffset, ctx.side);
     this.lastBodyAspect = null;
     this.hasGoalSurface = false;
+    if (regionOrSideChanged && (this.xrActive || this.lastOnboardingState?.xrActive || this.phoneLinked)) {
+      this.xrRecalPending = true;
+      this.xrClearedCalCoords = this.xrLastRawCoords;
+    }
     this.xrLastCalKey = '';
     this.xrCalWebcamRef = null;
     this.xrWebcamPelvisShiftModel.set(0, 0, 0);
@@ -2049,6 +2319,14 @@ export class HostPhoneTracker {
       this.telemetryEl.textContent = `Camera stopped · Aim webcam at your ${targetName}`;
     }
     this.broadcastCalGuide();
+    if (regionOrSideChanged && (this.xrActive || this.lastOnboardingState?.xrActive || this.phoneLinked)) {
+      this.sendRecalibrateRequired(
+        'region_changed',
+        `Region or side changed to ${ctx.region} (${ctx.side}) — complete 2-point calibration on phone.`,
+      );
+    }
+    this.renderOnboardingCard();
+    this.refreshFusionStatusBadge();
     this.resetPresetAnchor();
   }
 
@@ -2059,6 +2337,47 @@ export class HostPhoneTracker {
         try { c.send(msg); } catch {}
       }
     }
+  }
+
+  private sendHelloAck(targetConn?: any): void {
+    const msg = {
+      v: ONBOARDING_PROTOCOL_VERSION,
+      type: 'hello_ack' as const,
+      room: this.room,
+      hostVersion: '5.4.0',
+      region: this.regionCtx.region,
+      side: this.regionCtx.side,
+      t: Date.now(),
+    };
+    if (targetConn && targetConn.open) {
+      try { targetConn.send(msg); } catch {}
+    }
+    this.sendToPhone(msg);
+  }
+
+  private maybeSendHostHeartbeat(nowMs = performance.now()): void {
+    if (nowMs - this.lastHeartbeatSentMs < 900) return;
+    this.lastHeartbeatSentMs = nowMs;
+    this.sendToPhone({
+      v: ONBOARDING_PROTOCOL_VERSION,
+      type: 'host_heartbeat',
+      room: this.room,
+      region: this.regionCtx.region,
+      side: this.regionCtx.side,
+      t: Date.now(),
+    });
+  }
+
+  private sendRecalibrateRequired(reason: string, detail: string): void {
+    this.sendToPhone({
+      v: ONBOARDING_PROTOCOL_VERSION,
+      type: 'recalibrate_required',
+      room: this.room,
+      region: this.regionCtx.region,
+      side: this.regionCtx.side,
+      reason,
+      detail,
+    });
   }
 
   public broadcastCalGuide(): void {
@@ -2323,9 +2642,33 @@ export class HostPhoneTracker {
     }
 
     this.lastImuMs = now;
+    this.phoneLinked = true;
+    this.lastOnboardingMs = Math.max(this.lastOnboardingMs, now);
+    this.maybeSendHostHeartbeat(now);
     this.imuCountWindow.push(now);
     while (this.imuCountWindow.length && now - this.imuCountWindow[0] > 1000) {
       this.imuCountWindow.shift();
+    }
+
+    if (typeof pkt.pressMm === 'number' && Number.isFinite(pkt.pressMm)) {
+      const nextPress = THREE.MathUtils.clamp(pkt.pressMm, 2, 25);
+      if (Math.abs(this.cb.pose.press - nextPress) >= 0.2) {
+        this.cb.pose.press = nextPress;
+        if (this.scanMode === 'body' && this.hasGoalSurface && this.currentNormal.lengthSq() > 0.5) {
+          this.cb.pose.setBodySurfacePose(
+            this.currentSurface,
+            this.currentNormal,
+            this.cb.pose.rotate,
+            this.cb.pose.tilt,
+            this.cb.pose.rock,
+            undefined,
+            false
+          );
+        } else {
+          this.cb.pose.apply();
+        }
+        this.cb.onPoseChanged();
+      }
     }
 
     if (pkt.freeze !== this.lastFreeze) {
@@ -2341,6 +2684,11 @@ export class HostPhoneTracker {
       return;
     }
     this.lastTareSeq = pkt.tareSeq;
+
+    if (this.lastOnboardingState !== null && this.lastOnboardingState.step !== 'S7_READY') {
+      this.prevClutch = isClutchNow;
+      return;
+    }
 
     if (pkt.xr) {
       this.handleXr6Dof(pkt.xr, now, isClutchNow);
@@ -3040,9 +3388,22 @@ export class HostPhoneTracker {
       }
     }
 
-    const calKey = xr.mode === 'asis_pubis'
-      ? `${this.regionCtx.region}:${this.regionCtx.side}:A:${xr.asis?.map((v) => v.toFixed(3)).join(',')}|${xr.pubis?.map((v) => v.toFixed(3)).join(',')}`
-      : `${this.regionCtx.region}:${this.regionCtx.side}:B:waist_tag`;
+    const rawCalCoords = xr.mode === 'asis_pubis'
+      ? `A:${xr.asis?.map((v) => v.toFixed(3)).join(',')}|${xr.pubis?.map((v) => v.toFixed(3)).join(',')}`
+      : 'B:waist_tag';
+    if (this.xrRecalPending) {
+      if (xr.mode === 'asis_pubis' && rawCalCoords !== this.xrClearedCalCoords) {
+        this.xrRecalPending = false;
+        this.xrClearedCalCoords = '';
+        this.renderOnboardingCard();
+        this.refreshFusionStatusBadge();
+      } else {
+        this.setTelemetry(`⚠️ Re-calibration required for ${this.regionCtx.region} (${this.regionCtx.side}) — complete 2-point tap on phone`, true);
+        return;
+      }
+    }
+    this.xrLastRawCoords = rawCalCoords;
+    const calKey = `${this.regionCtx.region}:${this.regionCtx.side}:${rawCalCoords}`;
     const calChanged = calKey !== this.xrLastCalKey;
     if (calChanged) {
       this.xrWebcamPelvisShiftModel.set(0, 0, 0);
@@ -3922,10 +4283,18 @@ export class HostPhoneTracker {
       imuHz: this.imuCountWindow.length,
       cloudPeerId: this.cloudPeerId,
       rtcConnected: this.rtcConnected,
+      phoneLinked: this.phoneLinked,
+      phoneLegacyOutdated: this.phoneLegacyOutdated,
+      xrRecalPending: this.xrRecalPending,
+      lastOnboardingState: this.lastOnboardingState,
     };
   }
 
   dispose(): void {
+    if (this.linkWatchdogTimer !== null) {
+      window.clearInterval(this.linkWatchdogTimer);
+      this.linkWatchdogTimer = null;
+    }
     this.recordingEnabled = false;
     this.stopTracking();
     this.poseWorker?.dispose();

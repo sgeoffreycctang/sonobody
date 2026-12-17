@@ -1703,6 +1703,15 @@ HTML_TEMPLATE = """<!doctype html>
           nowMs: Date.now()
         });
         renderOnboardingWizard(true);
+      } else if (msg.type === "host_heartbeat") {
+        if (!ob.state.hostAcked || ob.state.step === "S2_LINKED") {
+          ob.onHostHelloAck({
+            region: msg.region,
+            side: msg.side,
+            nowMs: Date.now()
+          });
+          renderOnboardingWizard(true);
+        }
       } else if (msg.type === "recalibrate_required") {
         xrState.calStep = 0;
         xrState.tap1Asis = null;
@@ -1885,7 +1894,9 @@ HTML_TEMPLATE = """<!doctype html>
       if (typeof targetToken === "string" && targetToken) {
         sessionToken = targetToken.trim();
       }
-      syncRoomChannel(targetRoom);
+      if (!isAutoRetry || !bc || sanitizeRoom(targetRoom || "LINK") !== room) {
+        syncRoomChannel(targetRoom);
+      }
       hostPeerId = targetPeerId || ("sp2-host-" + room.toLowerCase());
       userIntendedLink = true;
       keepScreenAwakeGesture();
@@ -1967,7 +1978,7 @@ HTML_TEMPLATE = """<!doctype html>
         };
         if (sessionToken) pingPkt.token = sessionToken;
         try { rtcConn.send(pingPkt); } catch (e) {}
-      } else if (userIntendedLink && room && hostPeerId && !connectingRtc) {
+      } else if (userIntendedLink && room && hostPeerId && !connectingRtc && !bcPrimaryHostSeen && !bcCompatHostSeen && !serverRelayAvailable) {
         if (peerClient && peerClient.disconnected && !peerClient.destroyed) {
           try { peerClient.reconnect(); } catch (e) { connectToHostPeer(room, hostPeerId, true); }
         } else {
@@ -2641,6 +2652,7 @@ HTML_TEMPLATE = """<!doctype html>
 
       sensorSource = "webxr";
       quat = qCam;
+      recordImuTelemetry(Date.now(), qCam);
       var vBeamW = rotateVecByQuat([0, -1, 0], qCam);
       var vScreenW = rotateVecByQuat([0, 0, 1], qCam);
       var camPitchDeg = Math.atan2(vBeamW[1], vScreenW[1]) * (180 / Math.PI);
