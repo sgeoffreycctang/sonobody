@@ -9,10 +9,10 @@
    "id": "t12",
    "name": "T12 vertebra",
    "category": "bone",
-   "tris": 2198,
+   "tris": 2200,
    "center": [
     -0.0,
-    0.17103,
+    0.17603,
     0.00327
    ],
    "min": [
@@ -22,7 +22,7 @@
    ],
    "max": [
     0.02334,
-    0.19,
+    0.2,
     0.04362
    ],
    "note": ""
@@ -315,7 +315,7 @@
   },
   {
    "id": "ilium_r",
-   "name": "Ilium (PSIS / iliac crest)",
+   "name": "Ilium (PSIS / iliac crest R)",
    "category": "bone",
    "tris": 3824,
    "center": [
@@ -337,7 +337,7 @@
   },
   {
    "id": "ilium_l",
-   "name": "Ilium (contralateral)",
+   "name": "Ilium (PSIS / iliac crest L)",
    "category": "bone",
    "tris": 3824,
    "center": [
@@ -361,20 +361,20 @@
    "id": "lig_flavum",
    "name": "Ligamentum flavum",
    "category": "ligament",
-   "tris": 1308,
+   "tris": 1372,
    "center": [
     -0.00024,
-    0.10495,
-    -0.00133
+    0.10995,
+    -0.00279
    ],
    "min": [
     -0.01324,
     0.0199,
-    -0.01514
+    -0.01805
    ],
    "max": [
     0.01276,
-    0.19,
+    0.2,
     0.01248
    ],
    "note": ""
@@ -383,20 +383,20 @@
    "id": "supraspinous_lig",
    "name": "Supraspinous ligament",
    "category": "ligament",
-   "tris": 224,
+   "tris": 248,
    "center": [
     0.0,
-    0.11748,
-    -0.03564
+    0.12248,
+    -0.03725
    ],
    "min": [
-    -0.00385,
+    -0.00386,
     0.04495,
-    -0.04591
+    -0.04913
    ],
    "max": [
-    0.00385,
-    0.19,
+    0.00386,
+    0.2,
     -0.02538
    ],
    "note": ""
@@ -405,20 +405,20 @@
    "id": "interspinous_lig",
    "name": "Interspinous ligament",
    "category": "ligament",
-   "tris": 192,
+   "tris": 200,
    "center": [
-    -0.0,
-    0.09358,
-    -0.0228
+    0.0,
+    0.09858,
+    -0.02446
    ],
    "min": [
-    -0.00026,
+    -0.00025,
     -0.00284,
-    -0.04542
+    -0.04874
    ],
    "max": [
     0.00025,
-    0.19,
+    0.2,
     -0.00018
    ],
    "note": ""
@@ -427,20 +427,20 @@
    "id": "intertransverse_lig_r",
    "name": "Intertransverse ligament (R)",
    "category": "ligament",
-   "tris": 3486,
+   "tris": 2800,
    "center": [
-    -0.03505,
-    0.10201,
-    -0.00519
+    -0.03459,
+    0.10701,
+    -0.00655
    ],
    "min": [
     -0.05171,
     0.01402,
-    -0.01916
+    -0.02188
    ],
    "max": [
-    -0.01838,
-    0.19,
+    -0.01746,
+    0.2,
     0.00878
    ],
    "note": ""
@@ -449,20 +449,20 @@
    "id": "intertransverse_lig_l",
    "name": "Intertransverse ligament (L)",
    "category": "ligament",
-   "tris": 3486,
+   "tris": 2800,
    "center": [
-    0.03505,
-    0.10201,
-    -0.00519
+    0.03459,
+    0.10701,
+    -0.00655
    ],
    "min": [
-    0.01838,
+    0.01746,
     0.01402,
-    -0.01916
+    -0.02188
    ],
    "max": [
-    0.05171,
-    0.19,
+    0.05172,
+    0.2,
     0.00878
    ],
    "note": ""
@@ -471,10 +471,10 @@
    "id": "ant_long_lig",
    "name": "Anterior longitudinal ligament",
    "category": "ligament",
-   "tris": 1556,
+   "tris": 1624,
    "center": [
     0.0,
-    0.07956,
+    0.08456,
     0.03267
    ],
    "min": [
@@ -484,7 +484,7 @@
    ],
    "max": [
     0.0194,
-    0.19,
+    0.2,
     0.06009
    ],
    "note": ""
@@ -493,20 +493,20 @@
    "id": "post_long_lig",
    "name": "Posterior longitudinal ligament",
    "category": "ligament",
-   "tris": 2024,
+   "tris": 2084,
    "center": [
     0.0,
-    0.09415,
-    0.01206
+    0.09915,
+    0.01065
    ],
    "min": [
     -0.0138,
     -0.0017,
-    0.00123
+    -0.00159
    ],
    "max": [
     0.0138,
-    0.19,
+    0.2,
     0.02289
    ],
    "note": ""
@@ -669,16 +669,16 @@
    "id": "iliolumbar_lig_l",
    "name": "Iliolumbar ligament (L)",
    "category": "ligament",
-   "tris": 56,
+   "tris": 122,
    "center": [
     0.0612,
-    0.05092,
-    0.00421
+    0.04769,
+    0.00292
    ],
    "min": [
     0.03737,
-    0.03983,
-    -0.00528
+    0.03338,
+    -0.00785
    ],
    "max": [
     0.08504,
@@ -911,21 +911,21 @@
    "id": "multifidus_r",
    "name": "Multifidus lumborum (R)",
    "category": "muscle",
-   "tris": 2398,
+   "tris": 2618,
    "center": [
-    -0.0265,
-    0.1126,
-    -0.00819
+    -0.02608,
+    0.11528,
+    -0.00891
    ],
    "min": [
-    -0.05137,
-    0.02841,
-    -0.03283
+    -0.04961,
+    0.02958,
+    -0.0341
    ],
    "max": [
-    -0.00164,
-    0.19679,
-    0.01646
+    -0.00255,
+    0.20098,
+    0.01627
    ],
    "note": ""
   },
@@ -933,21 +933,21 @@
    "id": "multifidus_l",
    "name": "Multifidus lumborum (L)",
    "category": "muscle",
-   "tris": 2400,
+   "tris": 2608,
    "center": [
-    0.02662,
-    0.1127,
-    -0.0079
+    0.02575,
+    0.11542,
+    -0.00903
    ],
    "min": [
-    0.0019,
-    0.02817,
-    -0.03295
+    0.00196,
+    0.02981,
+    -0.03412
    ],
    "max": [
-    0.05134,
-    0.19724,
-    0.01715
+    0.04955,
+    0.20103,
+    0.01605
    ],
    "note": ""
   },
@@ -955,21 +955,21 @@
    "id": "iliocostalis_r",
    "name": "Erector spinae (iliocostalis R)",
    "category": "muscle",
-   "tris": 2354,
+   "tris": 2200,
    "center": [
-    -0.05035,
-    0.06054,
-    -0.03413
+    -0.05284,
+    0.06578,
+    -0.03431
    ],
    "min": [
-    -0.09161,
-    -0.07609,
-    -0.0603
+    -0.09607,
+    -0.07563,
+    -0.0604
    ],
    "max": [
-    -0.00909,
-    0.19717,
-    -0.00796
+    -0.0096,
+    0.2072,
+    -0.00822
    ],
    "note": ""
   },
@@ -977,21 +977,21 @@
    "id": "iliocostalis_l",
    "name": "Erector spinae (iliocostalis L)",
    "category": "muscle",
-   "tris": 2444,
+   "tris": 2474,
    "center": [
-    0.05059,
-    0.06036,
-    -0.03411
+    0.05328,
+    0.06591,
+    -0.03397
    ],
    "min": [
-    0.0094,
-    -0.07648,
-    -0.06022
+    0.01012,
+    -0.07529,
+    -0.06039
    ],
    "max": [
-    0.09179,
-    0.1972,
-    -0.008
+    0.09644,
+    0.2071,
+    -0.00754
    ],
    "note": ""
   },
@@ -999,21 +999,21 @@
    "id": "longissimus_r",
    "name": "Erector spinae (longissimus R)",
    "category": "muscle",
-   "tris": 2408,
+   "tris": 2200,
    "center": [
-    -0.02496,
-    0.07029,
-    -0.03023
+    -0.02676,
+    0.07517,
+    -0.03045
    ],
    "min": [
-    -0.05113,
-    -0.05681,
-    -0.05883
+    -0.05453,
+    -0.05676,
+    -0.059
    ],
    "max": [
-    0.00121,
-    0.1974,
-    -0.00163
+    0.00101,
+    0.2071,
+    -0.0019
    ],
    "note": ""
   },
@@ -1021,21 +1021,21 @@
    "id": "longissimus_l",
    "name": "Erector spinae (longissimus L)",
    "category": "muscle",
-   "tris": 2200,
+   "tris": 2198,
    "center": [
-    0.0258,
-    0.07035,
-    -0.0296
+    0.02558,
+    0.07517,
+    -0.03041
    ],
    "min": [
-    -0.0018,
-    -0.05669,
+    0.0018,
+    -0.05649,
     -0.05905
    ],
    "max": [
-    0.05341,
-    0.19739,
-    -0.00015
+    0.04936,
+    0.20683,
+    -0.00176
    ],
    "note": ""
   },
@@ -1087,21 +1087,21 @@
    "id": "psoas_r",
    "name": "Psoas major (R)",
    "category": "muscle",
-   "tris": 1796,
+   "tris": 1798,
    "center": [
-    -0.05497,
-    0.01458,
-    0.03984
+    -0.05477,
+    0.01503,
+    0.0407
    ],
    "min": [
-    -0.10104,
-    -0.16664,
-    -0.00194
+    -0.10088,
+    -0.16666,
+    -0.00073
    ],
    "max": [
-    -0.0089,
-    0.19579,
-    0.08161
+    -0.00866,
+    0.19671,
+    0.08213
    ],
    "note": ""
   },
@@ -1109,21 +1109,21 @@
    "id": "psoas_l",
    "name": "Psoas major (L)",
    "category": "muscle",
-   "tris": 1756,
+   "tris": 2060,
    "center": [
-    0.0572,
-    0.01448,
-    0.04077
+    0.05504,
+    0.01567,
+    0.04035
    ],
    "min": [
-    0.01503,
-    -0.16649,
-    0.00022
+    0.00941,
+    -0.16619,
+    -0.00181
    ],
    "max": [
-    0.09936,
-    0.19544,
-    0.08132
+    0.10067,
+    0.19753,
+    0.08251
    ],
    "note": ""
   },
@@ -1133,19 +1133,19 @@
    "category": "muscle",
    "tris": 2600,
    "center": [
-    -0.07635,
-    -0.07105,
-    -0.03583
+    -0.0763,
+    -0.07122,
+    -0.03572
    ],
    "min": [
-    -0.15307,
-    -0.16664,
+    -0.15295,
+    -0.16661,
     -0.07933
    ],
    "max": [
     0.00036,
-    0.02454,
-    0.00767
+    0.02418,
+    0.00789
    ],
    "note": ""
   },
@@ -1153,20 +1153,20 @@
    "id": "glut_max_l",
    "name": "Gluteus maximus (L)",
    "category": "muscle",
-   "tris": 2398,
+   "tris": 2400,
    "center": [
-    0.07686,
-    -0.07104,
-    -0.03567
+    0.07685,
+    -0.07148,
+    -0.03566
    ],
    "min": [
-    0.00028,
-    -0.1666,
+    0.00026,
+    -0.16661,
     -0.07933
    ],
    "max": [
     0.15344,
-    0.02451,
+    0.02365,
     0.008
    ],
    "note": ""
@@ -1307,10 +1307,10 @@
    "id": "tlf_post_r",
    "name": "Thoracolumbar fascia (posterior R)",
    "category": "fascia",
-   "tris": 740,
+   "tris": 736,
    "center": [
     -0.03591,
-    0.07867,
+    0.08367,
     -0.02795
    ],
    "min": [
@@ -1320,7 +1320,7 @@
    ],
    "max": [
     0.00028,
-    0.19006,
+    0.20006,
     -0.00594
    ],
    "note": ""
@@ -1329,10 +1329,10 @@
    "id": "tlf_post_l",
    "name": "Thoracolumbar fascia (posterior L)",
    "category": "fascia",
-   "tris": 740,
+   "tris": 736,
    "center": [
     0.03591,
-    0.07867,
+    0.08367,
     -0.02795
    ],
    "min": [
@@ -1342,7 +1342,7 @@
    ],
    "max": [
     0.0721,
-    0.19006,
+    0.20006,
     -0.00594
    ],
    "note": ""
@@ -1393,7 +1393,7 @@
   },
   {
    "id": "sciatic_n",
-   "name": "Sciatic nerve",
+   "name": "Sciatic nerve (R)",
    "category": "nerve",
    "tris": 1676,
    "center": [
@@ -1410,6 +1410,28 @@
     -0.01623,
     0.01814,
     0.02382
+   ],
+   "note": ""
+  },
+  {
+   "id": "sciatic_n_l",
+   "name": "Sciatic nerve (L)",
+   "category": "nerve",
+   "tris": 1674,
+   "center": [
+    0.04246,
+    -0.07094,
+    -0.00418
+   ],
+   "min": [
+    0.01623,
+    -0.16001,
+    -0.03221
+   ],
+   "max": [
+    0.06868,
+    0.01813,
+    0.02385
    ],
    "note": ""
   },
@@ -1459,29 +1481,51 @@
   },
   {
    "id": "symp_trunk",
-   "name": "Lumbar sympathetic trunk",
+   "name": "Lumbar sympathetic trunk (R)",
    "category": "nerve",
-   "tris": 1576,
+   "tris": 1398,
    "center": [
-    -0.02296,
-    0.18137,
+    -0.02294,
+    0.18637,
+    -0.0023
+   ],
+   "min": [
+    -0.0252,
+    0.17274,
+    -0.00927
+   ],
+   "max": [
+    -0.02068,
+    0.2,
+    0.00466
+   ],
+   "note": ""
+  },
+  {
+   "id": "symp_trunk_l",
+   "name": "Lumbar sympathetic trunk (L)",
+   "category": "nerve",
+   "tris": 1398,
+   "center": [
+    0.02295,
+    0.18638,
     -0.00232
    ],
    "min": [
-    -0.02521,
-    0.17273,
-    -0.00929
+    0.0207,
+    0.17276,
+    -0.00928
    ],
    "max": [
-    -0.02071,
-    0.19,
-    0.00465
+    0.0252,
+    0.2,
+    0.00463
    ],
    "note": ""
   },
   {
    "id": "symp_ganglia",
-   "name": "Lumbar sympathetic ganglia",
+   "name": "Lumbar sympathetic ganglia (R)",
    "category": "nerve",
    "tris": 1200,
    "center": [
@@ -1502,8 +1546,30 @@
    "note": ""
   },
   {
+   "id": "symp_ganglia_l",
+   "name": "Lumbar sympathetic ganglia (L)",
+   "category": "nerve",
+   "tris": 1200,
+   "center": [
+    0.02151,
+    0.18054,
+    0.00378
+   ],
+   "min": [
+    0.02065,
+    0.17958,
+    0.00292
+   ],
+   "max": [
+    0.02237,
+    0.18149,
+    0.00464
+   ],
+   "note": ""
+  },
+  {
    "id": "femoral_n",
-   "name": "Femoral nerve",
+   "name": "Femoral nerve (R)",
    "category": "nerve",
    "tris": 1660,
    "center": [
@@ -1524,8 +1590,30 @@
    "note": ""
   },
   {
+   "id": "femoral_n_l",
+   "name": "Femoral nerve (L)",
+   "category": "nerve",
+   "tris": 1662,
+   "center": [
+    0.04997,
+    -0.00961,
+    0.04718
+   ],
+   "min": [
+    0.01133,
+    -0.16,
+    0.01065
+   ],
+   "max": [
+    0.0886,
+    0.14079,
+    0.08371
+   ],
+   "note": ""
+  },
+  {
    "id": "obturator_n",
-   "name": "Obturator nerve",
+   "name": "Obturator nerve (R)",
    "category": "nerve",
    "tris": 1552,
    "center": [
@@ -1546,8 +1634,30 @@
    "note": ""
   },
   {
+   "id": "obturator_n_l",
+   "name": "Obturator nerve (L)",
+   "category": "nerve",
+   "tris": 1554,
+   "center": [
+    0.03861,
+    0.01004,
+    0.03532
+   ],
+   "min": [
+    0.01579,
+    -0.09921,
+    0.01514
+   ],
+   "max": [
+    0.06143,
+    0.11928,
+    0.0555
+   ],
+   "note": ""
+  },
+  {
    "id": "lfcn",
-   "name": "Lateral femoral cutaneous nerve",
+   "name": "Lateral femoral cutaneous nerve (R)",
    "category": "nerve",
    "tris": 1296,
    "center": [
@@ -1568,8 +1678,30 @@
    "note": ""
   },
   {
+   "id": "lfcn_l",
+   "name": "Lateral femoral cutaneous nerve (L)",
+   "category": "nerve",
+   "tris": 1300,
+   "center": [
+    0.1015,
+    -0.01983,
+    0.06155
+   ],
+   "min": [
+    0.04978,
+    -0.16001,
+    0.02331
+   ],
+   "max": [
+    0.15321,
+    0.12034,
+    0.09978
+   ],
+   "note": ""
+  },
+  {
    "id": "genitofemoral_n",
-   "name": "Genitofemoral nerve",
+   "name": "Genitofemoral nerve (R)",
    "category": "nerve",
    "tris": 1196,
    "center": [
@@ -1590,8 +1722,30 @@
    "note": ""
   },
   {
+   "id": "genitofemoral_n_l",
+   "name": "Genitofemoral nerve (L)",
+   "category": "nerve",
+   "tris": 1196,
+   "center": [
+    0.02852,
+    0.09442,
+    0.03739
+   ],
+   "min": [
+    0.01407,
+    0.05499,
+    0.01387
+   ],
+   "max": [
+    0.04297,
+    0.13384,
+    0.0609
+   ],
+   "note": ""
+  },
+  {
    "id": "iliohypogastric_n",
-   "name": "Iliohypogastric nerve",
+   "name": "Iliohypogastric nerve (R)",
    "category": "nerve",
    "tris": 1300,
    "center": [
@@ -1612,8 +1766,30 @@
    "note": ""
   },
   {
+   "id": "iliohypogastric_n_l",
+   "name": "Iliohypogastric nerve (L)",
+   "category": "nerve",
+   "tris": 1300,
+   "center": [
+    0.06479,
+    0.10907,
+    0.02498
+   ],
+   "min": [
+    0.01391,
+    0.04539,
+    -0.00397
+   ],
+   "max": [
+    0.11567,
+    0.17276,
+    0.05392
+   ],
+   "note": ""
+  },
+  {
    "id": "ilioinguinal_n",
-   "name": "Ilioinguinal nerve",
+   "name": "Ilioinguinal nerve (R)",
    "category": "nerve",
    "tris": 1200,
    "center": [
@@ -1634,8 +1810,30 @@
    "note": ""
   },
   {
+   "id": "ilioinguinal_n_l",
+   "name": "Ilioinguinal nerve (L)",
+   "category": "nerve",
+   "tris": 1200,
+   "center": [
+    0.07696,
+    0.02294,
+    0.04507
+   ],
+   "min": [
+    0.03055,
+    -0.11479,
+    -0.00452
+   ],
+   "max": [
+    0.12337,
+    0.16066,
+    0.09465
+   ],
+   "note": ""
+  },
+  {
    "id": "pudendal_n",
-   "name": "Pudendal nerve",
+   "name": "Pudendal nerve (R)",
    "category": "nerve",
    "tris": 1298,
    "center": [
@@ -1656,8 +1854,30 @@
    "note": ""
   },
   {
+   "id": "pudendal_n_l",
+   "name": "Pudendal nerve (L)",
+   "category": "nerve",
+   "tris": 1298,
+   "center": [
+    0.01905,
+    -0.08819,
+    0.01012
+   ],
+   "min": [
+    0.00815,
+    -0.14711,
+    -0.0429
+   ],
+   "max": [
+    0.02995,
+    -0.02928,
+    0.06314
+   ],
+   "note": ""
+  },
+  {
    "id": "post_fem_cut_n",
-   "name": "Posterior femoral cutaneous nerve",
+   "name": "Posterior femoral cutaneous nerve (R)",
    "category": "nerve",
    "tris": 1296,
    "center": [
@@ -1678,8 +1898,30 @@
    "note": ""
   },
   {
+   "id": "post_fem_cut_n_l",
+   "name": "Posterior femoral cutaneous nerve (L)",
+   "category": "nerve",
+   "tris": 1300,
+   "center": [
+    0.04452,
+    -0.08603,
+    -0.01375
+   ],
+   "min": [
+    0.03073,
+    -0.16,
+    -0.04973
+   ],
+   "max": [
+    0.0583,
+    -0.01205,
+    0.02224
+   ],
+   "note": ""
+  },
+  {
    "id": "pfcn_ant_root",
-   "name": "PFCN anterior root",
+   "name": "PFCN anterior root (R)",
    "category": "nerve",
    "tris": 1000,
    "center": [
@@ -1700,8 +1942,30 @@
    "note": ""
   },
   {
+   "id": "pfcn_ant_root_l",
+   "name": "PFCN anterior root (L)",
+   "category": "nerve",
+   "tris": 1000,
+   "center": [
+    0.0288,
+    -0.02209,
+    -0.00056
+   ],
+   "min": [
+    0.01625,
+    -0.06295,
+    -0.02118
+   ],
+   "max": [
+    0.04136,
+    0.01877,
+    0.02007
+   ],
+   "note": ""
+  },
+  {
    "id": "pfcn_post_root",
-   "name": "PFCN posterior root",
+   "name": "PFCN posterior root (R)",
    "category": "nerve",
    "tris": 994,
    "center": [
@@ -1722,8 +1986,30 @@
    "note": ""
   },
   {
+   "id": "pfcn_post_root_l",
+   "name": "PFCN posterior root (L)",
+   "category": "nerve",
+   "tris": 1000,
+   "center": [
+    0.02793,
+    -0.02752,
+    -0.01647
+   ],
+   "min": [
+    0.01092,
+    -0.07451,
+    -0.03922
+   ],
+   "max": [
+    0.04494,
+    0.01947,
+    0.00628
+   ],
+   "note": ""
+  },
+  {
    "id": "n_piriformis",
-   "name": "Nerve to piriformis",
+   "name": "Nerve to piriformis (R)",
    "category": "nerve",
    "tris": 1092,
    "center": [
@@ -1744,8 +2030,30 @@
    "note": ""
   },
   {
+   "id": "n_piriformis_l",
+   "name": "Nerve to piriformis (L)",
+   "category": "nerve",
+   "tris": 1098,
+   "center": [
+    0.04254,
+    -0.049,
+    -0.00946
+   ],
+   "min": [
+    0.01624,
+    -0.07098,
+    -0.02116
+   ],
+   "max": [
+    0.06884,
+    -0.02703,
+    0.00223
+   ],
+   "note": ""
+  },
+  {
    "id": "nqf",
-   "name": "Nerve to quadratus femoris",
+   "name": "Nerve to quadratus femoris (R)",
    "category": "nerve",
    "tris": 948,
    "center": [
@@ -1766,10 +2074,32 @@
    "note": ""
   },
   {
+   "id": "nqf_l",
+   "name": "Nerve to quadratus femoris (L)",
+   "category": "nerve",
+   "tris": 852,
+   "center": [
+    0.05439,
+    -0.04941,
+    0.01591
+   ],
+   "min": [
+    0.0193,
+    -0.14762,
+    -0.003
+   ],
+   "max": [
+    0.08947,
+    0.04879,
+    0.03481
+   ],
+   "note": ""
+  },
+  {
    "id": "sup_gluteal_a",
-   "name": "Superior gluteal artery",
+   "name": "Superior gluteal artery (R)",
    "category": "artery",
-   "tris": 1188,
+   "tris": 1186,
    "center": [
     -0.05631,
     -0.04408,
@@ -1788,8 +2118,30 @@
    "note": ""
   },
   {
+   "id": "sup_gluteal_a_l",
+   "name": "Superior gluteal artery (L)",
+   "category": "artery",
+   "tris": 1188,
+   "center": [
+    0.05631,
+    -0.04406,
+    -0.02247
+   ],
+   "min": [
+    0.04961,
+    -0.04653,
+    -0.03312
+   ],
+   "max": [
+    0.063,
+    -0.0416,
+    -0.01181
+   ],
+   "note": ""
+  },
+  {
    "id": "inf_gluteal_a",
-   "name": "Inferior gluteal artery",
+   "name": "Inferior gluteal artery (R)",
    "category": "artery",
    "tris": 1200,
    "center": [
@@ -1810,8 +2162,30 @@
    "note": ""
   },
   {
+   "id": "inf_gluteal_a_l",
+   "name": "Inferior gluteal artery (L)",
+   "category": "artery",
+   "tris": 1200,
+   "center": [
+    0.05016,
+    -0.09188,
+    -0.00074
+   ],
+   "min": [
+    0.02956,
+    -0.14983,
+    -0.02566
+   ],
+   "max": [
+    0.07076,
+    -0.03393,
+    0.02418
+   ],
+   "note": ""
+  },
+  {
    "id": "sup_gluteal_n",
-   "name": "Superior gluteal nerve",
+   "name": "Superior gluteal nerve (R)",
    "category": "nerve",
    "tris": 1200,
    "center": [
@@ -1828,6 +2202,28 @@
     -0.02932,
     0.00521,
     0.0178
+   ],
+   "note": ""
+  },
+  {
+   "id": "sup_gluteal_n_l",
+   "name": "Superior gluteal nerve (L)",
+   "category": "nerve",
+   "tris": 768,
+   "center": [
+    0.0735,
+    -0.02516,
+    0.0082
+   ],
+   "min": [
+    0.0293,
+    -0.05557,
+    -0.00136
+   ],
+   "max": [
+    0.11769,
+    0.00526,
+    0.01777
    ],
    "note": ""
   },
@@ -1855,7 +2251,7 @@
   },
   {
    "id": "lumbar_a",
-   "name": "Lumbar arteries",
+   "name": "Lumbar arteries (R)",
    "category": "artery",
    "tris": 1728,
    "center": [
@@ -1876,8 +2272,30 @@
    "note": ""
   },
   {
+   "id": "lumbar_a_l",
+   "name": "Lumbar arteries (L)",
+   "category": "artery",
+   "tris": 1400,
+   "center": [
+    0.04698,
+    0.1131,
+    0.02392
+   ],
+   "min": [
+    0.00301,
+    0.06577,
+    -0.0146
+   ],
+   "max": [
+    0.09095,
+    0.16043,
+    0.06244
+   ],
+   "note": ""
+  },
+  {
    "id": "lumbar_v",
-   "name": "Lumbar veins",
+   "name": "Lumbar veins (R)",
    "category": "vein",
    "tris": 1492,
    "center": [
@@ -1898,30 +2316,74 @@
    "note": ""
   },
   {
+   "id": "lumbar_v_l",
+   "name": "Lumbar veins (L)",
+   "category": "vein",
+   "tris": 1342,
+   "center": [
+    0.05539,
+    0.11546,
+    0.01565
+   ],
+   "min": [
+    0.02025,
+    0.06775,
+    -0.01316
+   ],
+   "max": [
+    0.09052,
+    0.16317,
+    0.04446
+   ],
+   "note": ""
+  },
+  {
    "id": "asc_lumbar_v",
    "name": "Ascending lumbar vein (R)",
    "category": "vein",
-   "tris": 1300,
+   "tris": 1182,
    "center": [
-    -0.00248,
-    0.1134,
-    0.04916
+    -0.00221,
+    0.11436,
+    0.04909
    ],
    "min": [
-    -0.02907,
-    0.03667,
-    0.03834
+    -0.02853,
+    0.03666,
+    0.03829
    ],
    "max": [
-    0.02412,
-    0.19012,
-    0.05999
+    0.0241,
+    0.19206,
+    0.05989
+   ],
+   "note": ""
+  },
+  {
+   "id": "asc_lumbar_v_l",
+   "name": "Ascending lumbar vein (L)",
+   "category": "vein",
+   "tris": 1298,
+   "center": [
+    0.01993,
+    0.09912,
+    0.02964
+   ],
+   "min": [
+    0.01462,
+    0.01099,
+    0.01414
+   ],
+   "max": [
+    0.02525,
+    0.18725,
+    0.04514
    ],
    "note": ""
   },
   {
    "id": "lat_sacral_v",
-   "name": "Lateral sacral veins",
+   "name": "Lateral sacral veins (R)",
    "category": "vein",
    "tris": 1100,
    "center": [
@@ -1942,8 +2404,30 @@
    "note": ""
   },
   {
+   "id": "lat_sacral_v_l",
+   "name": "Lateral sacral veins (L)",
+   "category": "vein",
+   "tris": 1100,
+   "center": [
+    0.01791,
+    -0.04794,
+    -0.00606
+   ],
+   "min": [
+    0.0074,
+    -0.07089,
+    -0.03018
+   ],
+   "max": [
+    0.02842,
+    -0.02499,
+    0.01806
+   ],
+   "note": ""
+  },
+  {
    "id": "iliolumbar_lumbar_a",
-   "name": "Iliolumbar a. (lumbar br.)",
+   "name": "Iliolumbar a. (lumbar br. R)",
    "category": "artery",
    "tris": 1186,
    "center": [
@@ -1964,8 +2448,30 @@
    "note": ""
   },
   {
+   "id": "iliolumbar_lumbar_a_l",
+   "name": "Iliolumbar a. (lumbar br. L)",
+   "category": "artery",
+   "tris": 1000,
+   "center": [
+    0.04861,
+    0.00569,
+    0.03572
+   ],
+   "min": [
+    0.03496,
+    -0.00375,
+    0.01392
+   ],
+   "max": [
+    0.06226,
+    0.01512,
+    0.05753
+   ],
+   "note": ""
+  },
+  {
    "id": "iliolumbar_spinal_a",
-   "name": "Iliolumbar a. (spinal br.)",
+   "name": "Iliolumbar a. (spinal br. R)",
    "category": "artery",
    "tris": 528,
    "center": [
@@ -1986,14 +2492,322 @@
    "note": ""
   },
   {
+   "id": "iliolumbar_spinal_a_l",
+   "name": "Iliolumbar a. (spinal br. L)",
+   "category": "artery",
+   "tris": 528,
+   "center": [
+    0.02704,
+    0.00457,
+    0.00907
+   ],
+   "min": [
+    0.01569,
+    0.00225,
+    0.00625
+   ],
+   "max": [
+    0.0384,
+    0.00689,
+    0.01188
+   ],
+   "note": ""
+  },
+  {
+   "id": "abd_aorta",
+   "name": "Abdominal aorta",
+   "category": "artery",
+   "tris": 2200,
+   "center": [
+    0.00764,
+    0.1343,
+    0.06001
+   ],
+   "min": [
+    -0.00377,
+    0.0686,
+    0.03958
+   ],
+   "max": [
+    0.01905,
+    0.2,
+    0.08044
+   ],
+   "note": ""
+  },
+  {
+   "id": "ivc",
+   "name": "Inferior vena cava",
+   "category": "vein",
+   "tris": 976,
+   "center": [
+    -0.00947,
+    0.13534,
+    0.06115
+   ],
+   "min": [
+    -0.01877,
+    0.07069,
+    0.04782
+   ],
+   "max": [
+    -0.00016,
+    0.2,
+    0.07448
+   ],
+   "note": ""
+  },
+  {
+   "id": "renal_a_r",
+   "name": "Renal artery (R)",
+   "category": "artery",
+   "tris": 1200,
+   "center": [
+    -0.01112,
+    0.15345,
+    0.05145
+   ],
+   "min": [
+    -0.03201,
+    0.1436,
+    0.04193
+   ],
+   "max": [
+    0.00977,
+    0.1633,
+    0.06097
+   ],
+   "note": ""
+  },
+  {
+   "id": "renal_a_l",
+   "name": "Renal artery (L)",
+   "category": "artery",
+   "tris": 528,
+   "center": [
+    0.01875,
+    0.15656,
+    0.05387
+   ],
+   "min": [
+    0.00501,
+    0.15169,
+    0.04348
+   ],
+   "max": [
+    0.03249,
+    0.16143,
+    0.06426
+   ],
+   "note": ""
+  },
+  {
+   "id": "renal_v_r",
+   "name": "Renal vein (R)",
+   "category": "vein",
+   "tris": 1200,
+   "center": [
+    -0.01896,
+    0.14278,
+    0.05039
+   ],
+   "min": [
+    -0.02963,
+    0.13625,
+    0.03666
+   ],
+   "max": [
+    -0.00829,
+    0.14932,
+    0.06413
+   ],
+   "note": ""
+  },
+  {
+   "id": "renal_v_l",
+   "name": "Renal vein (L)",
+   "category": "vein",
+   "tris": 1272,
+   "center": [
+    0.0076,
+    0.14602,
+    0.05706
+   ],
+   "min": [
+    -0.01266,
+    0.13918,
+    0.03849
+   ],
+   "max": [
+    0.02786,
+    0.15285,
+    0.07562
+   ],
+   "note": ""
+  },
+  {
+   "id": "ureter_r",
+   "name": "Ureter (R)",
+   "category": "fluid_viscus",
+   "tris": 1398,
+   "center": [
+    -0.02539,
+    0.02134,
+    0.03522
+   ],
+   "min": [
+    -0.04088,
+    -0.08976,
+    0.00996
+   ],
+   "max": [
+    -0.0099,
+    0.13244,
+    0.06047
+   ],
+   "note": ""
+  },
+  {
+   "id": "ureter_l",
+   "name": "Ureter (L)",
+   "category": "fluid_viscus",
+   "tris": 1400,
+   "center": [
+    0.0343,
+    0.03148,
+    0.03286
+   ],
+   "min": [
+    0.02321,
+    -0.08689,
+    0.00437
+   ],
+   "max": [
+    0.0454,
+    0.14985,
+    0.06135
+   ],
+   "note": ""
+  },
+  {
+   "id": "ascending_colon",
+   "name": "Ascending colon",
+   "category": "bowel",
+   "tris": 2398,
+   "center": [
+    -0.0878,
+    0.05811,
+    0.05509
+   ],
+   "min": [
+    -0.11338,
+    -0.0385,
+    0.02681
+   ],
+   "max": [
+    -0.06222,
+    0.15471,
+    0.08338
+   ],
+   "note": ""
+  },
+  {
+   "id": "descending_colon",
+   "name": "Descending colon",
+   "category": "bowel",
+   "tris": 2400,
+   "center": [
+    0.0479,
+    0.04287,
+    0.02886
+   ],
+   "min": [
+    -0.01829,
+    -0.08897,
+    -0.018
+   ],
+   "max": [
+    0.11408,
+    0.17472,
+    0.07572
+   ],
+   "note": ""
+  },
+  {
+   "id": "duodenum",
+   "name": "Duodenum",
+   "category": "bowel",
+   "tris": 41586,
+   "center": [
+    -0.01675,
+    0.13435,
+    0.07113
+   ],
+   "min": [
+    -0.06583,
+    0.08475,
+    0.04555
+   ],
+   "max": [
+    0.03232,
+    0.18395,
+    0.09671
+   ],
+   "note": ""
+  },
+  {
+   "id": "pancreas",
+   "name": "Pancreas",
+   "category": "gland",
+   "tris": 1992,
+   "center": [
+    0.01377,
+    0.15603,
+    0.06141
+   ],
+   "min": [
+    -0.04525,
+    0.11908,
+    0.03482
+   ],
+   "max": [
+    0.07279,
+    0.19299,
+    0.08801
+   ],
+   "note": ""
+  },
+  {
+   "id": "urinary_bladder",
+   "name": "Urinary bladder (dome)",
+   "category": "fluid_viscus",
+   "tris": 1600,
+   "center": [
+    0.00039,
+    -0.10511,
+    0.04016
+   ],
+   "min": [
+    -0.03686,
+    -0.13079,
+    -0.00143
+   ],
+   "max": [
+    0.03764,
+    -0.07944,
+    0.08175
+   ],
+   "note": ""
+  },
+  {
    "id": "skin",
    "name": "Skin",
    "category": "skin",
-   "tris": 3899,
+   "tris": 6606,
    "center": [
     0.0,
-    0.015,
-    0.01946
+    0.02,
+    0.032
    ],
    "min": [
     -0.17981,
@@ -2002,8 +2816,8 @@
    ],
    "max": [
     0.17981,
-    0.19,
-    0.14726
+    0.2,
+    0.17235
    ],
    "note": ""
   },
@@ -2075,7 +2889,7 @@
   },
   {
    "id": "l4_medial_branch",
-   "name": "L4 medial branch",
+   "name": "L4 medial branch (R)",
    "category": "nerve",
    "tris": 140,
    "center": [
@@ -2096,8 +2910,30 @@
    "note": ""
   },
   {
+   "id": "l4_medial_branch_l",
+   "name": "L4 medial branch (L)",
+   "category": "nerve",
+   "tris": 140,
+   "center": [
+    0.01899,
+    0.03387,
+    0.00248
+   ],
+   "min": [
+    0.01463,
+    0.01468,
+    -0.00765
+   ],
+   "max": [
+    0.02335,
+    0.05305,
+    0.01262
+   ],
+   "note": ""
+  },
+  {
    "id": "l5_dorsal_ramus",
-   "name": "L5 dorsal ramus",
+   "name": "L5 dorsal ramus (R)",
    "category": "nerve",
    "tris": 140,
    "center": [
@@ -2118,8 +2954,30 @@
    "note": ""
   },
   {
+   "id": "l5_dorsal_ramus_l",
+   "name": "L5 dorsal ramus (L)",
+   "category": "nerve",
+   "tris": 140,
+   "center": [
+    0.01999,
+    0.00415,
+    -0.00045
+   ],
+   "min": [
+    0.01563,
+    -0.01449,
+    -0.00963
+   ],
+   "max": [
+    0.02435,
+    0.0228,
+    0.00872
+   ],
+   "note": ""
+  },
+  {
    "id": "l1_medial_branch",
-   "name": "L1 medial branch",
+   "name": "L1 medial branch (R)",
    "category": "articular_nerve",
    "tris": 120,
    "center": [
@@ -2140,8 +2998,30 @@
    "note": ""
   },
   {
+   "id": "l1_medial_branch_l",
+   "name": "L1 medial branch (L)",
+   "category": "articular_nerve",
+   "tris": 120,
+   "center": [
+    0.01899,
+    0.12372,
+    0.00433
+   ],
+   "min": [
+    0.01473,
+    0.10552,
+    -0.0057
+   ],
+   "max": [
+    0.02325,
+    0.14192,
+    0.01437
+   ],
+   "note": ""
+  },
+  {
    "id": "l2_medial_branch",
-   "name": "L2 medial branch",
+   "name": "L2 medial branch (R)",
    "category": "articular_nerve",
    "tris": 120,
    "center": [
@@ -2162,8 +3042,30 @@
    "note": ""
   },
   {
+   "id": "l2_medial_branch_l",
+   "name": "L2 medial branch (L)",
+   "category": "articular_nerve",
+   "tris": 120,
+   "center": [
+    0.01899,
+    0.09277,
+    0.00681
+   ],
+   "min": [
+    0.01473,
+    0.07457,
+    -0.00322
+   ],
+   "max": [
+    0.02325,
+    0.11097,
+    0.01684
+   ],
+   "note": ""
+  },
+  {
    "id": "l3_medial_branch",
-   "name": "L3 medial branch",
+   "name": "L3 medial branch (R)",
    "category": "articular_nerve",
    "tris": 120,
    "center": [
@@ -2184,8 +3086,30 @@
    "note": ""
   },
   {
+   "id": "l3_medial_branch_l",
+   "name": "L3 medial branch (L)",
+   "category": "articular_nerve",
+   "tris": 120,
+   "center": [
+    0.01899,
+    0.05858,
+    0.00667
+   ],
+   "min": [
+    0.01473,
+    0.04038,
+    -0.00336
+   ],
+   "max": [
+    0.02325,
+    0.07678,
+    0.0167
+   ],
+   "note": ""
+  },
+  {
    "id": "s1_s3_lat_branches",
-   "name": "S1-S3 lateral sacral branches",
+   "name": "S1-S3 lateral sacral branches (R)",
    "category": "articular_nerve",
    "tris": 288,
    "center": [
@@ -2200,6 +3124,28 @@
    ],
    "max": [
     -0.0205,
+    -0.01068,
+    -0.01898
+   ],
+   "note": ""
+  },
+  {
+   "id": "s1_s3_lat_branches_l",
+   "name": "S1-S3 lateral sacral branches (L)",
+   "category": "articular_nerve",
+   "tris": 288,
+   "center": [
+    0.03351,
+    -0.0338,
+    -0.03078
+   ],
+   "min": [
+    0.0205,
+    -0.05691,
+    -0.04257
+   ],
+   "max": [
+    0.04652,
     -0.01068,
     -0.01898
    ],
@@ -2226,16 +3172,214 @@
     0.00852
    ],
    "note": ""
+  },
+  {
+   "id": "intermuscular_septum_lumbar_l",
+   "name": "Lumbar intermuscular septum (L)",
+   "category": "fascia",
+   "tris": 484,
+   "center": [
+    0.02214,
+    0.11425,
+    -0.00065
+   ],
+   "min": [
+    0.00842,
+    0.09406,
+    -0.00987
+   ],
+   "max": [
+    0.03586,
+    0.13444,
+    0.00857
+   ],
+   "note": ""
+  },
+  {
+   "id": "kidney_r",
+   "name": "Right kidney",
+   "category": "viscus",
+   "tris": 1570,
+   "center": [
+    -0.06162,
+    0.13424,
+    0.02663
+   ],
+   "min": [
+    -0.09043,
+    0.0825,
+    0.00511
+   ],
+   "max": [
+    -0.03281,
+    0.18599,
+    0.04816
+   ],
+   "note": ""
+  },
+  {
+   "id": "renal_sinus_r",
+   "name": "Right renal sinus",
+   "category": "fat",
+   "tris": 1200,
+   "center": [
+    -0.05438,
+    0.13334,
+    0.03021
+   ],
+   "min": [
+    -0.07207,
+    0.10536,
+    0.01741
+   ],
+   "max": [
+    -0.03668,
+    0.16131,
+    0.04301
+   ],
+   "note": ""
+  },
+  {
+   "id": "renal_pelvis_r",
+   "name": "Right renal pelvis",
+   "category": "fluid_viscus",
+   "tris": 1200,
+   "center": [
+    -0.05445,
+    0.13556,
+    0.02902
+   ],
+   "min": [
+    -0.06896,
+    0.11351,
+    0.02046
+   ],
+   "max": [
+    -0.03995,
+    0.15761,
+    0.03758
+   ],
+   "note": ""
+  },
+  {
+   "id": "perirenal_fascia_r",
+   "name": "Right perirenal (Gerota's) fascia",
+   "category": "fascia",
+   "tris": 1996,
+   "center": [
+    -0.06382,
+    0.13403,
+    0.02665
+   ],
+   "min": [
+    -0.09457,
+    0.07838,
+    0.00132
+   ],
+   "max": [
+    -0.03307,
+    0.18968,
+    0.05198
+   ],
+   "note": ""
+  },
+  {
+   "id": "kidney_l",
+   "name": "Left kidney",
+   "category": "viscus",
+   "tris": 1542,
+   "center": [
+    0.06166,
+    0.15325,
+    0.02291
+   ],
+   "min": [
+    0.03272,
+    0.10155,
+    0.0011
+   ],
+   "max": [
+    0.0906,
+    0.20495,
+    0.04473
+   ],
+   "note": ""
+  },
+  {
+   "id": "renal_sinus_l",
+   "name": "Left renal sinus",
+   "category": "fat",
+   "tris": 1198,
+   "center": [
+    0.05431,
+    0.15237,
+    0.02628
+   ],
+   "min": [
+    0.03668,
+    0.12446,
+    0.0133
+   ],
+   "max": [
+    0.07194,
+    0.18027,
+    0.03926
+   ],
+   "note": ""
+  },
+  {
+   "id": "renal_pelvis_l",
+   "name": "Left renal pelvis",
+   "category": "fluid_viscus",
+   "tris": 1200,
+   "center": [
+    0.05444,
+    0.15452,
+    0.02518
+   ],
+   "min": [
+    0.03997,
+    0.13264,
+    0.01654
+   ],
+   "max": [
+    0.06891,
+    0.1764,
+    0.03381
+   ],
+   "note": ""
+  },
+  {
+   "id": "perirenal_fascia_l",
+   "name": "Left perirenal (Gerota's) fascia",
+   "category": "fascia",
+   "tris": 1924,
+   "center": [
+    0.06328,
+    0.15312,
+    0.02297
+   ],
+   "min": [
+    0.03224,
+    0.09762,
+    -0.00256
+   ],
+   "max": [
+    0.09432,
+    0.20862,
+    0.04849
+   ],
+   "note": ""
   }
  ],
  "landmarks": {
   "Posterior superior iliac spine": [
-   -0.00445,
+   0.00445,
    -0.01086,
    -0.04186
   ],
   "Anterior superior iliac spine": [
-   -0.12065,
+   0.12065,
    -0.01496,
    0.0959
   ],
@@ -2261,6 +3405,11 @@
   ],
   "psis_r": [
    -0.04744,
+   -0.00188,
+   -0.03441
+  ],
+  "psis_l": [
+   0.04744,
    -0.00188,
    -0.03441
   ],

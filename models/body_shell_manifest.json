@@ -9,7 +9,7 @@
    "id": "shell_skeleton",
    "name": "Full-body skeleton",
    "category": "bone",
-   "tris": 34999,
+   "tris": 35999,
    "center": [
     0.0,
     -0.14083,
@@ -28,12 +28,12 @@
   },
   {
    "id": "shell_lungs",
-   "name": "Lungs (bilateral thoracic context)",
+   "name": "Lungs (3-lobe R / 2-lobe L)",
    "category": "lung",
    "tris": 5999,
    "center": [
     -0.00072,
-    0.29944,
+    0.29976,
     0.00971
    ],
    "min": [
@@ -43,29 +43,155 @@
    ],
    "max": [
     0.12973,
-    0.43188,
+    0.43252,
     0.10335
+   ]
+  },
+  {
+   "id": "shell_trachea",
+   "name": "Trachea",
+   "category": "airway",
+   "tris": 900,
+   "center": [
+    -0.00042,
+    0.40771,
+    -0.00176
+   ],
+   "min": [
+    -0.01428,
+    0.35486,
+    -0.02127
+   ],
+   "max": [
+    0.01345,
+    0.46056,
+    0.01776
+   ]
+  },
+  {
+   "id": "shell_heart",
+   "name": "Heart (4-chamber silhouette)",
+   "category": "heart",
+   "tris": 2893,
+   "center": [
+    0.02293,
+    0.29116,
+    0.02492
+   ],
+   "min": [
+    -0.03678,
+    0.23697,
+    -0.03176
+   ],
+   "max": [
+    0.08265,
+    0.34535,
+    0.0816
+   ]
+  },
+  {
+   "id": "shell_liver",
+   "name": "Liver",
+   "category": "gland",
+   "tris": 1599,
+   "center": [
+    -0.01154,
+    0.17415,
+    0.02277
+   ],
+   "min": [
+    -0.11483,
+    0.09024,
+    -0.05387
+   ],
+   "max": [
+    0.09174,
+    0.25807,
+    0.0994
+   ]
+  },
+  {
+   "id": "shell_spleen",
+   "name": "Spleen",
+   "category": "gland",
+   "tris": 900,
+   "center": [
+    0.08468,
+    0.16153,
+    -0.00448
+   ],
+   "min": [
+    0.05543,
+    0.12638,
+    -0.05204
+   ],
+   "max": [
+    0.11392,
+    0.19667,
+    0.04308
+   ]
+  },
+  {
+   "id": "shell_stomach",
+   "name": "Stomach",
+   "category": "bowel",
+   "tris": 1200,
+   "center": [
+    0.03851,
+    0.16631,
+    0.03616
+   ],
+   "min": [
+    -0.02867,
+    0.10346,
+    -0.01669
+   ],
+   "max": [
+    0.10569,
+    0.22916,
+    0.08902
+   ]
+  },
+  {
+   "id": "shell_bladder",
+   "name": "Urinary bladder",
+   "category": "fluid_viscus",
+   "tris": 598,
+   "center": [
+    0.00051,
+    -0.1452,
+    0.00011
+   ],
+   "min": [
+    -0.03721,
+    -0.17079,
+    -0.04153
+   ],
+   "max": [
+    0.03822,
+    -0.11962,
+    0.04175
    ]
   },
   {
    "id": "shell_skin",
    "name": "Full-body skin envelope",
    "category": "skin",
-   "tris": 28000,
+   "tris": 27998,
    "center": [
-    -0.0,
-    -0.14464,
-    -0.00813
+    0.0,
+    -0.14571,
+    -0.00135
    ],
    "min": [
-    -0.24218,
-    -0.99844,
-    -0.14834
+    -0.34008,
+    -1.00087,
+    -0.14893
    ],
    "max": [
-    0.24218,
-    0.70915,
-    0.13208
+    0.34008,
+    0.70944,
+    0.14622
    ]
   }
  ],
@@ -107,8 +233,8 @@
   ],
   "umbilicus": [
    0.0,
-   0.03938,
-   0.1
+   0.018,
+   0.11465
   ],
   "r_asis": [
    -0.12065,
@@ -157,83 +283,153 @@
   ]
  },
  "regions": {
+  "head_face": {
+   "ready": true,
+   "podOriginBlender": [
+    0.0,
+    0.0,
+    1.565
+   ],
+   "podWorldOffset": [
+    0.0,
+    0.565,
+    0.0
+   ],
+   "boundsWorld": [
+    [
+     -0.14,
+     0.42,
+     -0.14
+    ],
+    [
+     0.14,
+     0.72,
+     0.14
+    ]
+   ]
+  },
   "neck_bp": {
    "ready": true,
    "podOriginBlender": [
-    -0.085,
+    0.0,
     0.005,
     1.41
    ],
    "podWorldOffset": [
-    -0.085,
+    0.0,
     0.41,
     -0.005
    ],
    "boundsWorld": [
     [
-     -0.32,
+     -0.255,
      0.18,
-     -0.14
+     -0.18
     ],
     [
-     0.05,
+     0.255,
      0.6,
-     0.14
+     0.18
     ]
    ]
   },
   "thorax_abd": {
-   "ready": false,
+   "ready": true,
+   "podOriginBlender": [
+    0.0,
+    -0.02,
+    1.15
+   ],
+   "podWorldOffset": [
+    0.0,
+    0.15,
+    0.02
+   ],
    "boundsWorld": [
     [
-     -0.2,
-     -0.04,
+     -0.24,
+     -0.02,
      -0.16
     ],
     [
-     0.2,
+     0.24,
      0.36,
      0.16
+    ]
+   ]
+  },
+  "spine_pain": {
+   "ready": true,
+   "podOriginBlender": [
+    0.0,
+    0.04,
+    0.96
+   ],
+   "podWorldOffset": [
+    0.0,
+    -0.04,
+    -0.04
+   ],
+   "boundsWorld": [
+    [
+     -0.245,
+     -0.2,
+     -0.17
+    ],
+    [
+     0.245,
+     0.16,
+     0.15
     ]
    ]
   },
   "hip": {
    "ready": true,
    "podOriginBlender": [
-    -0.082,
+    0.0,
     0.002,
     0.865
    ],
    "podWorldOffset": [
-    -0.082,
+    0.0,
     -0.135,
     -0.002
    ],
    "boundsWorld": [
     [
-     -0.22,
-     -0.34,
-     -0.16
+     -0.25,
+     -0.28,
+     -0.18
     ],
     [
-     0.06,
-     0.13,
+     0.25,
+     0.08,
      0.16
     ]
    ]
   },
   "lower_limb": {
-   "ready": false,
+   "ready": true,
+   "podOriginBlender": [
+    0.0,
+    0.025,
+    0.38
+   ],
+   "podWorldOffset": [
+    0.0,
+    -0.62,
+    -0.025
+   ],
    "boundsWorld": [
     [
-     -0.2,
-     -1.0,
-     -0.16
+     -0.23,
+     -1.002,
+     -0.18
     ],
     [
-     0.2,
-     -0.25,
-     0.16
+     0.23,
+     -0.16,
+     0.18
     ]
    ]
   }
