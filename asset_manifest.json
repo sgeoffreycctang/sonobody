@@ -1,21 +1,21 @@
 {
   "schemaVersion": "4.0.0",
-  "version": "5.3.0",
-  "manifestRevision": "2e0c554bf232",
-  "gitCommit": "d1337fb4da20952f2c0a26ed4d159b73c34168b0",
+  "version": "5.4.0",
+  "manifestRevision": "9954f4c97f66",
+  "gitCommit": "e0a62b44c1872029bcbae44bcd658fd159039042",
   "gitDirty": true,
-  "generatedAt": "2026-12-17T08:18:38Z",
+  "generatedAt": "2026-12-21T03:40:01Z",
   "distBuilt": true,
-  "totalBytes": 87378226,
-  "precacheBytes": 41514682,
+  "totalBytes": 99387597,
+  "precacheBytes": 41946352,
   "files": [
     {
       "path": "public/sonobody_phone_probe.html",
       "category": "companion",
       "precache": true,
       "optional": false,
-      "sha256": "5086fce1ed32771fe14f6e4f2fe70de575b1db28147306170161574d42272fba",
-      "size": 316463,
+      "sha256": "5e3a0d56be9a8354ba49b6f221af7f429df0a1ba81b8fc7ce726605516a0e2d7",
+      "size": 368372,
       "url": "./sonobody_phone_probe.html"
     },
     {
@@ -23,7 +23,7 @@
       "category": "core",
       "precache": true,
       "optional": false,
-      "sha256": "1b394322da1a72a82964157770c4eb9a7ede9741ecbfa4b8f659d5f25762bc36",
+      "sha256": "a188f7644efc6fbede3d07ae294bda689bb66e0d84c11e13b73923a5cb48ebb7",
       "size": 10995,
       "url": "./index.html"
     },
@@ -37,22 +37,22 @@
       "url": "./models/neurovascular_curves_v5.json"
     },
     {
-      "path": "dist/assets/index-BBTBa0WG.js",
+      "path": "dist/assets/index-CFKiIkUL.js",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "1dcfd6cea86c44322dde45d296aabe8468b7f93e054700511c42588a8378b535",
-      "size": 1960673,
-      "url": "./assets/index-BBTBa0WG.js"
+      "sha256": "c8486ba057aaf8dee2a78a82e90a2086f7bd10256bf60a246aa702a407807db7",
+      "size": 2061700,
+      "url": "./assets/index-CFKiIkUL.js"
     },
     {
-      "path": "dist/assets/index-BM3tX1VL.css",
+      "path": "dist/assets/index-CbwHK0GQ.css",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "5158bea807e118153a8ed0ecf02c27af9b2befb8fffeb1b62e21e664fd178785",
-      "size": 21633,
-      "url": "./assets/index-BM3tX1VL.css"
+      "sha256": "4d386a6b7b41bae98eaa8e2233e21ecffd594f82869d9e178b4311ebc3d464b6",
+      "size": 23236,
+      "url": "./assets/index-CbwHK0GQ.css"
     },
     {
       "path": "dist/assets/vision_bundle-CnWbrpHF.js",
@@ -86,8 +86,8 @@
       "category": "manifest",
       "precache": true,
       "optional": false,
-      "sha256": "858aa0ebbf203f2d8ca4371a5f40df0d8b1f5dac7abebd4f7a0678e0a957f892",
-      "size": 147648,
+      "sha256": "e5e2cb0c3507c2135c636073977f0532646218dffaa70060cb9b79c4b7be874a",
+      "size": 147663,
       "url": "./models/head_face_v1_manifest.json"
     },
     {
@@ -162,6 +162,24 @@
       "size": 140562
     },
     {
+      "path": "public/mediapipe/face_landmarker.task",
+      "category": "mediapipe",
+      "precache": false,
+      "optional": true,
+      "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+      "size": 3758596,
+      "url": "./mediapipe/face_landmarker.task"
+    },
+    {
+      "path": "public/mediapipe/hand_landmarker.task",
+      "category": "mediapipe",
+      "precache": false,
+      "optional": true,
+      "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+      "size": 7819105,
+      "url": "./mediapipe/hand_landmarker.task"
+    },
+    {
       "path": "public/mediapipe/pose_landmarker_full.task",
       "category": "mediapipe",
       "precache": false,
@@ -229,8 +247,8 @@
       "category": "model",
       "precache": true,
       "optional": false,
-      "sha256": "5fd8779e1669d62d00547dcd7018920ac86bb40d25f413dcf4387205bb76dc7c",
-      "size": 4116840,
+      "sha256": "5c15eb6944a3bc0304ff0e142d6c5eb60753f8928feb5c66b107b3630133606e",
+      "size": 4393956,
       "url": "./models/head_face_v1.glb"
     },
     {
