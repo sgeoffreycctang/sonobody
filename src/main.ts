@@ -679,7 +679,7 @@ let lastContactMetrics: ContactMetrics = {
 let lastOfflineStatus: { verified: boolean; missing: string[]; version: string } = {
   verified: false,
   missing: ['unverified'],
-  version: '5.3.0',
+  version: '5.4.0',
 };
 let classifiedStructures: ClassifiedSliceStructure[] = [];
 let lastAppliedDeformRev = -1;
@@ -1321,7 +1321,7 @@ function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; ve
 function initOfflineSupport() {
   const badge = $('offlineBadge');
   if (window.__SB_BUNDLE) {
-    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.3.0-standalone' });
+    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.4.0-standalone' });
     return;
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1331,7 +1331,7 @@ function initOfflineSupport() {
         updateOfflineBadgeUI({
           verified: !!data.verified,
           missing: Array.isArray(data.missing) ? data.missing : [],
-          version: String(data.version ?? '5.3.0'),
+          version: String(data.version ?? '5.4.0'),
         });
         if (window.__SP_STATE) window.__SP_STATE.offlineStatus = lastOfflineStatus;
       }
@@ -1362,7 +1362,7 @@ function initOfflineSupport() {
       }
       void navigator.serviceWorker.ready.then(() => askStatus());
     }).catch(() => {
-      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.3.0' });
+      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.4.0' });
     });
   }
 }

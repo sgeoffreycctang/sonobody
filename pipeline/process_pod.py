@@ -30,6 +30,7 @@ TENDON_CAP = {}
 MAX_TRIS_OVERRIDE = {}
 LANDMARK_RULES = None
 SKIP_ROI_CROP_SIDS = set()
+SUBDIV_LOOP = {}
 
 from process import (  # noqa: E402
     GLB,
@@ -127,7 +128,7 @@ def crop_roi(V, F, watertight, bounds_mod=None):
 
 def main():
     global POD, cat_mod, Z_MIN, Z_MAX, X_MIN, X_MAX, Y_MIN, Y_MAX, ORIGIN_ARR
-    global ATTACH_PREFIX, TENDON_CAP, MAX_TRIS_OVERRIDE, LANDMARK_RULES, SKIP_ROI_CROP_SIDS
+    global ATTACH_PREFIX, TENDON_CAP, MAX_TRIS_OVERRIDE, LANDMARK_RULES, SKIP_ROI_CROP_SIDS, SUBDIV_LOOP
     ap = argparse.ArgumentParser()
     ap.add_argument('--pod', required=True)
     args = ap.parse_args()
@@ -145,6 +146,7 @@ def main():
     MAX_TRIS_OVERRIDE = getattr(cat_mod, 'MAX_TRIS_OVERRIDE', {})
     LANDMARK_RULES = getattr(cat_mod, 'LANDMARK_RULES', None)
     SKIP_ROI_CROP_SIDS = set(getattr(cat_mod, 'SKIP_ROI_CROP_SIDS', ()))
+    SUBDIV_LOOP = dict(getattr(cat_mod, 'SUBDIV_LOOP', {}))
 
     raw = np.load(os.path.join(CACHE, f'{POD}_raw.npz'))
     meta = json.load(open(os.path.join(CACHE, f'{POD}_raw.json')))
@@ -199,15 +201,41 @@ def main():
         watertight = cat != 'skin'
         max_t = int(MAX_TRIS_OVERRIDE.get(sid, MAX_TRIS_OVERRIDE.get(sid_base, MAX_TRIS_BY_CAT.get(cat, DEFAULT_MAX_TRIS))))
 
+        # v5.4.0: smooth low-poly SubD-cage bones (Loop) before decimation so the shipped
+        # surface is smooth rather than faceted. Attribute transfer below still uses V_orig/F_orig.
+        V_g, F_g = V_orig, F_orig
+        n_loop = int(SUBDIV_LOOP.get(sid, 0))
+        if n_loop > 0 and cat in ('bone', 'cartilage'):
+            try:
+                V_s, F_s = trimesh.remesh.subdivide_loop(V_orig, F_orig, iterations=n_loop)
+                V_g, F_g = np.asarray(V_s, np.float64), np.asarray(F_s, np.int64)
+                print(f'  [{POD}] loop-subdiv x{n_loop} {sid}: {len(F_orig)} -> {len(F_g)} tris')
+            except Exception as e:
+                try:
+                    V_s, F_s = V_orig, F_orig
+                    for _ in range(n_loop):
+                        V_s, F_s = trimesh.remesh.subdivide(V_s, F_s)
+                    m_s = trimesh.Trimesh(V_s, F_s, process=True, validate=False)
+                    trimesh.smoothing.filter_taubin(m_s, lamb=0.5, nu=-0.53, iterations=12)
+                    V_g, F_g = np.asarray(m_s.vertices, np.float64), np.asarray(m_s.faces, np.int64)
+                    print(f'  [{POD}] loop-subdiv failed {sid} ({e!s:.40}); taubin fallback -> {len(F_g)} tris')
+                except Exception as e2:
+                    print(f'  [{POD}] smoothing failed {sid}: {e2}')
+            if V_g is not V_orig:
+                drift = max(float(np.abs(V_g.min(0) - V_orig.min(0)).max()), float(np.abs(V_g.max(0) - V_orig.max(0)).max()))
+                if drift > 0.002 or not np.isfinite(V_g).all():
+                    print(f'  [{POD}] smoothing rejected {sid}: bbox drift {drift * 1000:.1f} mm > 2 mm; using source mesh')
+                    V_g, F_g = V_orig, F_orig
+
         if is_authored or sid in SKIP_ROI_CROP_SIDS:
-            Vc, Fc = V_orig, F_orig
+            Vc, Fc = V_g, F_g
             if watertight:
                 mc_pre = trimesh.Trimesh(Vc, Fc, process=True, validate=False)
                 repair_mesh(mc_pre)
                 Vc, Fc = np.asarray(mc_pre.vertices, np.float64), np.asarray(mc_pre.faces, np.int64)
             V2, F2 = simplify_cap_watertight(Vc, Fc, max_t, require_wt=watertight, cat=cat, allow_remesh=watertight, sid=sid)
         elif cat in ('fascia', 'meninges') or (cat in ('capsule', 'ligament', 'bursa') and not m_orig.is_watertight) or (sid_base == 'oblique_popliteal_lig' and not m_orig.is_watertight):
-            Vc, Fc = crop_roi(V_orig, F_orig, False)
+            Vc, Fc = crop_roi(V_g, F_g, False)
             if Vc is None or len(Fc) < 4:
                 print(f'  [{POD}] cropped away {sid}')
                 continue
@@ -217,7 +245,7 @@ def main():
                 Vc, Fc, thickness=thick_s, target_tris=max_t, keep_multi=keep_multi_for(sid, cat), sid=sid,
             )
         else:
-            V2, F2 = crop_roi(V_orig, F_orig, watertight)
+            V2, F2 = crop_roi(V_g, F_g, watertight)
             if V2 is None or len(F2) < 4:
                 print(f'  [{POD}] cropped away {sid}')
                 continue

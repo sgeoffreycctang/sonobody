@@ -796,27 +796,53 @@ TENDON_CAP = {
 }
 
 # Triangle budgets tuned to keep compressed head_face_v1.glb fast & compact (~3.5-4.8 MB)
+# v5.4.0: Loop-subdivision iterations applied to the *source* bone mesh before quadric
+# decimation (process_pod.py). Z-Anatomy cranial bones are low-poly SubD cages; extracting
+# them at level 0 and decimating produced visibly faceted skulls (zygomatic arch / orbit).
+# Smoothing first, then decimating to the caps below, yields smooth bone surfaces for both
+# the 3D view and the US sim's specular bone interfaces.
+SUBDIV_LOOP = {
+    'zygomatic_bone': 2, 'zygomatic_bone_l': 2,
+    'nasal_bone': 2, 'nasal_bone_l': 2,
+    'lacrimal_bone': 1, 'lacrimal_bone_l': 1,
+    'inf_nasal_concha': 1, 'inf_nasal_concha_l': 1,
+    'maxilla': 1, 'maxilla_l': 1,
+    'mandible': 1,
+    'frontal_bone': 1,
+    'sphenoid_bone': 1,
+    'ethmoid_bone': 1,
+    'palatine_bone': 1, 'palatine_bone_l': 1,
+    'temporal_bone': 1, 'temporal_bone_l': 1,
+    'occipital_bone': 1,
+    'parietal_bone': 1, 'parietal_bone_l': 1,
+    'vomer': 1,
+    'hyoid_bone': 1,
+    'c1_atlas': 1, 'c2_axis': 1, 'c3_vert': 1, 'c4_vert': 1, 'c5_vert': 1,
+    'upper_teeth': 1, 'upper_teeth_l': 1,
+    'lower_teeth': 1, 'lower_teeth_l': 1,
+}
+
 MAX_TRIS_OVERRIDE = {
     'skin': 16000,
-    # Bones, teeth & discs
-    'mandible': 7000,
-    'maxilla': 3600, 'maxilla_l': 3600,
-    'zygomatic_bone': 1500, 'zygomatic_bone_l': 1500,
-    'frontal_bone': 6000,
-    'sphenoid_bone': 5000,
-    'ethmoid_bone': 2400,
-    'lacrimal_bone': 450, 'lacrimal_bone_l': 450,
-    'palatine_bone': 800, 'palatine_bone_l': 800,
-    'temporal_bone': 4800, 'temporal_bone_l': 4800,
-    'occipital_bone': 5500,
-    'parietal_bone': 4200, 'parietal_bone_l': 4200,
-    'nasal_bone': 500, 'nasal_bone_l': 500,
-    'inf_nasal_concha': 500, 'inf_nasal_concha_l': 500,
-    'vomer': 600,
-    'hyoid_bone': 900,
-    'upper_teeth': 1600, 'upper_teeth_l': 1600,
-    'lower_teeth': 1600, 'lower_teeth_l': 1600,
-    'c1_atlas': 1800, 'c2_axis': 1800, 'c3_vert': 1400, 'c4_vert': 1400, 'c5_vert': 1400,
+    # Bones, teeth & discs (v5.4.0: raised caps — smoothed craniofacial skeleton)
+    'mandible': 11000,
+    'maxilla': 8000, 'maxilla_l': 8000,
+    'zygomatic_bone': 6000, 'zygomatic_bone_l': 6000,
+    'frontal_bone': 12000,
+    'sphenoid_bone': 12000,
+    'ethmoid_bone': 6000,
+    'lacrimal_bone': 900, 'lacrimal_bone_l': 900,
+    'palatine_bone': 1800, 'palatine_bone_l': 1800,
+    'temporal_bone': 12000, 'temporal_bone_l': 12000,
+    'occipital_bone': 9000,
+    'parietal_bone': 8000, 'parietal_bone_l': 8000,
+    'nasal_bone': 1200, 'nasal_bone_l': 1200,
+    'inf_nasal_concha': 1200, 'inf_nasal_concha_l': 1200,
+    'vomer': 1500,
+    'hyoid_bone': 1800,
+    'upper_teeth': 4000, 'upper_teeth_l': 4000,
+    'lower_teeth': 4000, 'lower_teeth_l': 4000,
+    'c1_atlas': 3600, 'c2_axis': 3600, 'c3_vert': 2800, 'c4_vert': 2800, 'c5_vert': 2800,
     'disc_c23': 450, 'disc_c34': 450, 'disc_c45': 450,
 
     # TMJ, glands, orbits, eyes, eyelids & oral/pharynx

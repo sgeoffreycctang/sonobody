@@ -1,7 +1,35 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.3.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.3.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.4.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.4.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v5.4.0] — 2026-12-21 *(Showcase Phone Companion, Forced Onboarding, Offline MediaPipe Face+Hand Fusion, Curved Head Tracking & Smoothed Craniofacial Skull)*
+
+> **Education-Only & Controller Disclosure:** Smartphones, WebXR Local 6-DoF ARCore poses, ArUco targets, and webcams serve solely as virtual slicing-plane controllers — never live patient imaging or diagnostic guidance. WebXR supplies visual-inertial pose (`depthSensing: "unavailable"`) rather than hardware Time-of-Flight depth. Physical Android/iOS face tracking and clinician evaluation remain **PENDING REAL-DEVICE HARDWARE VALIDATION**.
+
+### Showcase Phone Companion, Forced Onboarding & Offline MediaPipe Fusion (Phases A–F)
+- **Guided Onboarding Wizard & Protocol v2 ([`scripts/build_phone_companion.py`](scripts/build_phone_companion.py), [`src/companion/protocol.ts`](src/companion/protocol.ts), [`docs/PHONE_ONBOARDING.md`](docs/PHONE_ONBOARDING.md)):** Enforces QR/room link → live IMU stream → stillness-guarded Tare → Showcase IMU+Webcam Mode (default for iOS & Android) or optional Android Chrome WebXR Local 6-DoF ARCore (`depthSensing: "unavailable"`) + 2-point anatomical calibration with per-region distance bounds (`head_face`: `5–17 cm`, `neck_bp`: `5–32 cm`), desktop `#ppOnboardCard` mirrored 5-chip checklist, `< 3 s` link-loss watchdog alerts, and touch compression slider (`press` → `pose.press`).
+- **Curved Head/Face Projection, Offline MediaPipe Face+Hand Fusion & `xrRecalPending` Race Fixes ([`src/phoneProbe.ts`](src/phoneProbe.ts), [`docs/RIGHTS_REGISTER.md`](docs/RIGHTS_REGISTER.md) §4.3):** Bundles Apache-2.0 `face_landmarker.task` (`3.76 MB`) and `hand_landmarker.task` (`7.82 MB`) locally under `public/mediapipe/` and Service Worker precache (`0` CDN requests online or offline). Fixed stale-region `onboarding_state` packets and empty-baseline `handleXr6Dof` packets from clearing pending region-switch re-calibration (`xrRecalPending`).
+- **Companion Recovery & Telemetry Reliability:** Added `host_heartbeat` recovery into `S2_LINKED`/`LINK_LOST` onboarding restoration, guarded 3 s PeerJS auto-retries when BroadcastChannel/relay is active, emitted IMU telemetry during WebXR frames, and gated `handleImuPacket` poses until `S7_READY`.
+
+### Smoothed Craniofacial Skull Meshes (`pipeline/catalog_head_face.py`, `pipeline/process_pod.py`)
+- **Loop Subdivision + Raised Triangle Caps + 2 mm Drift Guard:** Added per-bone `SUBDIV_LOOP` smoothing before decimation with a volume-preserving Taubin fallback and a strict `2 mm` bounding-box drift guard (rejecting non-manifold cage outliers cleanly back to the source mesh at raised caps). Eliminates faceted zygomatic arch and orbital edges while keeping `head_face_v1.glb` compact (`4.12 MB -> 4.39 MB`, `482` structures, `0` non-watertight non-skin defects):
+  - `zygomatic_bone` / `zygomatic_bone_l`: `1,328 -> 5,998` / `6,000` tris (Loop ×2)
+  - `temporal_bone` / `temporal_bone_l`: `4,792` / `4,784 -> 6,894` / `6,888` tris (Loop ×1)
+  - `maxilla` / `maxilla_l`: `3,598` / `3,600 -> 7,990` / `7,990` tris (Loop ×1)
+  - `mandible`: `6,990 -> 10,976` tris (source mesh at raised cap; Loop outlier caught by `2 mm` guard)
+  - `upper_teeth` / `lower_teeth` (R+L): `~1,600 -> ~3,990–4,000` tris each (Loop ×1)
+  - `nasal_bone` / `inf_nasal_concha` / `lacrimal_bone` / `palatine_bone` / `vomer` / `hyoid_bone` / `C1–C5`: smoothed and raised caps (`+1.5–2.4×`); `sphenoid_bone` (`15,190`), `occipital_bone` (`7,446`), and `ethmoid_bone` (`480`) retained safely via `2 mm` drift guard.
+
+### Verified Build, Test & Packaging Summary (`v5.4.0`)
+- **Unit & Geometry Suites:** `npm run test:unit` (`59/59`, `0` fail), `asymmetry_and_cranial.test.mjs` (`6/6`), `check_topology.py head_face` (`PASS`, `481` closed solids + skin), `npm run test:meshes` (`2,405` structures, `29.44 MB` raw / `21.07 MB` gz, `0` failures), `validate_seams_and_calibres.py` (`ALL 6 SEAMS & CALIBRE CHECKS PASSED`).
+- **Phone Companion E2E (`verify_phone_companion.py`, `3/3` PASS):** Pixel 7 Android Chrome WebXR (`depth_source = "unavailable"`, `accepted_cal_dist_m = 0.22 m`, `region_recal_triggered = true`, `link_loss_alert_s = 2.721 s`), iPhone 14 Safari Showcase Mode (`degraded = ["no_webxr_ios"]`, `desktop_press_mm = 18 mm`), and SW offline MediaPipe Face (`3,758,596 B`) + Hand (`7,819,105 B`) parity (`0` CDN requests, `0` errors).
+- **Full Browser E2E (`verify_v4_e2e.py`, all 6 stages PASS):** `R01` (`7` regions, `mean_abs_diff = 0.0`, delayed stale load dropped), `76/76` bilateral preset runs (`38` Right + `38` Left), Section 13 biomechanics (`bp_sweep_samples = 7`, `indent_diff_pct_gt2 = 42.7628`, `release_diff_pct_gt20 = 0.0`, `LIFT_OFF` `35.85 -> 4.78` luma), `10` debug modes + Exam + `layer_independence_verified = true`, SW `5.4.0` offline verified (`missing=[]`, `33` files, rev `9954f4c97f66`), `0` page errors.
+- **Ultrasound Quality (`verify_us_quality.py`, `part1 + part2` PASS):** `isbContrastDb = 5.548 dB`, `speckleVarRatio = 0.6047`, `ncc02mm = 0.9265`, `pleura` jitter `0–1`, `lMbbDeepBrightFrac = 0.0066`, `lNeurCapsuleMean = 0.01`, `linearMedianHvAnisotropy = 2.07`, `0` console/page errors.
+- **Artifacts:** Standalone [`sonobody.html`](dist/sonobody.html) = `31.18 MB` SI / `29.731 MiB` (`< 42.0 MB` budget, `8` embedded GLBs), phone companion [`sonobody_phone_probe.html`](public/sonobody_phone_probe.html) = `368.4 KB` (`359.7 KiB`), HTTPS drop ZIP = `106.4 KB` (`103.9 KiB`).
+- **Rollback:** `git checkout v5.3.0` (detach to prior release) or `git revert <v5.4.0-commit>` (reversible revert on `main`).
 
 ---
 

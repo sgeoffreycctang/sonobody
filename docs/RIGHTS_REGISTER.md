@@ -72,6 +72,13 @@ Screening all `2,416` rebuilt v5.3 shipped mesh entries (`2,405` regional pod st
 | `lower_limb` | `281` | `217 / 18 / 30` | `12 / 4 / 0` | `0` | `CC BY-SA 4.0` clean open release |
 | `upper_limb` | `219` | `173 / 28 / 18` | `0 / 0 / 0` | `0` | `CC BY-SA 4.0` clean open release (new 7th pod: bilateral arm, elbow, forearm, wrist & hand skeleton/compartments/tunnels/neurovasculature) |
 
+### 4.3 Bundled Offline Computer-Vision Models (`v5.4.0`, `Apache-2.0`)
+
+| Asset Path | Size | Upstream Project & License | SHA-256 Digest | Redistribution & Offline Caching |
+| :--- | :---: | :--- | :--- | :--- |
+| `public/mediapipe/face_landmarker.task` | `3.6 MB` (`3,758,596` B) | Google MediaPipe Vision Tasks (`Apache-2.0`) | `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff` | Permitted under `Apache-2.0`; precached locally by [`public/sw.js`](file:///home/antigravity/sgeoffreycctang/sonobody/public/sw.js) with zero external CDN runtime fetches |
+| `public/mediapipe/hand_landmarker.task` | `7.5 MB` (`7,819,105` B) | Google MediaPipe Vision Tasks (`Apache-2.0`) | `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1` | Permitted under `Apache-2.0`; precached locally by [`public/sw.js`](file:///home/antigravity/sgeoffreycctang/sonobody/public/sw.js) with zero external CDN runtime fetches |
+
 ---
 
 ## 5. HuBMAP HRA Modification Log Template (Required under CC BY 4.0)

@@ -1830,8 +1830,15 @@ export class HostPhoneTracker {
         this.phoneLinked = true;
         this.phoneLegacyOutdated = false;
         this.maybeSendHostHeartbeat(this.lastOnboardingMs);
+        // Only accept "calibration valid" for the *current* region/side. A packet emitted by the
+        // phone before it processed host_cal_guide/recalibrate_required still carries the old
+        // region and must not clear a pending region-change re-calibration (v5.4.0 race fix).
+        const pktMatchesRegion =
+          (parsed.state.region === undefined || parsed.state.region === this.regionCtx.region) &&
+          (parsed.state.side === undefined || parsed.state.side === this.regionCtx.side);
         if (
           parsed.state.calValid &&
+          pktMatchesRegion &&
           !parsed.state.errors.some((e) => e.code === 'RECALIBRATE_REQUIRED')
         ) {
           this.xrRecalPending = false;
@@ -3392,12 +3399,15 @@ export class HostPhoneTracker {
       ? `A:${xr.asis?.map((v) => v.toFixed(3)).join(',')}|${xr.pubis?.map((v) => v.toFixed(3)).join(',')}`
       : 'B:waist_tag';
     if (this.xrRecalPending) {
-      if (xr.mode === 'asis_pubis' && rawCalCoords !== this.xrClearedCalCoords) {
+      if (xr.mode === 'asis_pubis' && this.xrClearedCalCoords !== '' && rawCalCoords !== this.xrClearedCalCoords) {
         this.xrRecalPending = false;
         this.xrClearedCalCoords = '';
         this.renderOnboardingCard();
         this.refreshFusionStatusBadge();
       } else {
+        if (this.xrClearedCalCoords === '' && xr.mode === 'asis_pubis') {
+          this.xrClearedCalCoords = rawCalCoords;
+        }
         this.setTelemetry(`⚠️ Re-calibration required for ${this.regionCtx.region} (${this.regionCtx.side}) — complete 2-point tap on phone`, true);
         return;
       }
