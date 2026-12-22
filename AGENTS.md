@@ -35,10 +35,12 @@ These rules govern every Antigravity session working inside `sgeoffreycctang/son
 3. **Licensing (`0` `CC-BY-NC`):** Exclude Z-Anatomy `Kidney*`, `Renal pelvis*`, and `Inner Ear`; preserve the 12 clean-room NLM VH Female renal meshes and keep `CC BY-SA 4.0` / `CC BY-SA 3.0` / `CC BY 4.0` / Apache-2.0 (MediaPipe) attributions intact.
 4. **Non-regression:** Preserve `R01` frozen FNV-1a tissue tables (`mean_abs_diff = 0.0`), `0` non-skin mesh topology defects (`2,405` pod structures + `11` shell), `6/6` seams, `38` bilateral presets (`76/76`), `0` B-mode leak from 3D emphasis, and `33`-file offline SW + MediaPipe parity.
 5. **VM test safety:** Run at most **one** Playwright Chromium instance at a time; keep commands `< 600 s`; kill stray `headless_shell` processes between stages; use `/home/antigravity/.venv-sp/bin/python` for geometry scripts and `python3` for Playwright; never stage `.cache/` or `tmp_*`.
+6. **3D model architecture (`ARCH-3D`):** Treat `docs/SONO_3D_MODEL_ARCHITECTURE.md` (currently `PROPOSED — awaiting user approval`) as the governing blueprint for 3D geometry/slicer changes once approved: 4 ultrasound-native primitives (`VOLUMETRIC_SOLID`, `ACOUSTIC_SHEET`, `ANALYTIC_TUBE_FIELD`, `LAYERED_ORGAN_OR_CARTILAGE`) + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy pipeline.
 
 ## 5. End-of-Task State Sync & Available Skills
 
 - Before concluding a milestone or committing, update `PROJECT_LOG.md` (status, decisions, next actions). Keep `PROJECT_LOG.md` under `250` lines (`~12 KB`); retain the 10 latest sessions and archive older ones into `docs/SESSION_ARCHIVE.md`.
+- Always include the updated Copy-Paste Continuation Prompt (from `PROJECT_LOG.md` §6, incorporating the active `ARCH-3D` Sono-First 3D Model Architecture reference) at the end of milestone/architectural responses so the user can seamlessly continue in another chat window.
 - Activate on-demand workspace skills when needed:
   - `sonobody-orchestrator` — planning, briefs, delegation, log rollover.
   - `sonobody-qa-verify` — fresh-VM tool bootstrap, unit/mesh/seam checks, staged Playwright E2E.

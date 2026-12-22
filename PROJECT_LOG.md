@@ -37,7 +37,7 @@
 
 | Priority | ID | Item & Details | Status |
 | :---: | :---: | :--- | :--- |
-| `P0` | `ARCH-3D` | **3D Z-Anatomy Extraction & Full-Detail Model Architecture Redesign** (see `docs/EXTRACTION_PIPELINE_AUDIT.md` — 9 bottlenecks: opt-in catalogs, `1,640→176` `bmesh` merges, tight tri caps, SDF/voxel blobs, sheet extrusions, `author*.py` overwrites, `cap=False` box clips, `vp=16` polish, missing `Startup.blend`/Blender). *Hold `v5.5.0` feature releases until user directs redesign.* | Active focus |
+| `P0` | `ARCH-3D` | **Sono-First Multi-Primitive 3D Model & Extraction Architecture** ([`docs/SONO_3D_MODEL_ARCHITECTURE.md`](docs/SONO_3D_MODEL_ARCHITECTURE.md) + [`docs/EXTRACTION_PIPELINE_AUDIT.md`](docs/EXTRACTION_PIPELINE_AUDIT.md)): 4 primitives (`VOLUMETRIC_SOLID`, `ACOUSTIC_SHEET`, `ANALYTIC_TUBE_FIELD`, `LAYERED_ORGAN_OR_CARTILAGE`) + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy pipeline. *Hold `v5.5.0` until approved.* | `PROPOSED` — awaiting user sign-off & `Startup.blend` staging |
 | `P0` | `ORCH-1` | Push `PROJECT_LOG.md`, `AGENTS.md`, `docs/EXTRACTION_PIPELINE_AUDIT.md`, `docs/SESSION_ARCHIVE.md`, and `.agents/skills/*` to `origin/main`; add `/home/antigravity/env-setup.sh` so new chat VMs auto-checkout `main` and symlink rules/skills. | Done (`2026-12-22`) |
 | `P0` | `ORCH-2` | Detach legacy `sgeoffreycctang/sonopelvis-v2` from project resources so `sonobody` is the single default repository workspace. | Done (`2026-12-22`) |
 | `P1` | `VAL-HW` | Real-device bench validation (`docs/V5_4_TRACKING_COMPANION_BRIEF.md` §6): Android Chrome ARCore 6-DoF TMJ + 30° head-turn invariance + camera-cover `< 1 s` alert + Wi-Fi drop recovery + iOS Safari Showcase IMU-only + M2 iPad 60 fps thermal test. | Pending hardware |
@@ -72,21 +72,36 @@
 ```text
 Act as the Central Orchestrator for sgeoffreycctang/sonobody.
 1. This project auto-mounts sonobody on `main` via env-setup.sh; quickly verify `git status -sb`.
-2. Read ONLY `AGENTS.md` and `PROJECT_LOG.md` first (do NOT load CHANGELOG.md, pipeline/*.json, or >100 KB monoliths into context). Use the `sonobody-orchestrator` skill and delegate deep reads/edits/tests to subagents.
-3. Summarize the active state in 5 lines, then execute: <INSERT GOAL / NEXT TASK>.
-4. Update `PROJECT_LOG.md` with outcomes and decisions when finished.
+2. Read ONLY `AGENTS.md`, `PROJECT_LOG.md`, and (for 3D/pipeline work) `docs/SONO_3D_MODEL_ARCHITECTURE.md` first (do NOT load CHANGELOG.md, pipeline/*.json, or >100 KB monoliths into context). Use the `sonobody-orchestrator` skill and delegate deep reads/edits/tests to subagents.
+3. Follow the `ARCH-3D` Sono-First 3D Model Architecture (`docs/SONO_3D_MODEL_ARCHITECTURE.md` — 4 primitives: `VOLUMETRIC_SOLID`, `ACOUSTIC_SHEET`, `ANALYTIC_TUBE_FIELD`, `LAYERED_ORGAN_OR_CARTILAGE` + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy pipeline; currently `PROPOSED` — confirm user approval before modifying code/pipeline/GLBs).
+4. Summarize the active state in 5 lines, then execute: <INSERT GOAL / NEXT TASK>.
+5. Update `PROJECT_LOG.md` and end your response with the updated Copy-Paste Continuation Prompt.
 ```
 
 ### Prompt B — Scoped Worker Chat (Isolated Feature / Brief)
 ```text
 Work as a scoped implementation worker on sgeoffreycctang/sonobody.
 1. Confirm `git branch --show-current` is `main` (never edit `gh-pages`).
-2. Read `AGENTS.md`, `PROJECT_LOG.md` (Sections 1–2 only), and `<PATH_TO_BRIEF_OR_FILES>`.
-3. Implement ONLY the requested scope: <TASK>. Run targeted tests via `sonobody-qa-verify` skill.
-4. Report exact commands, pass/fail results, and files touched (do NOT re-dump large diffs) so the Central Orchestrator can log and integrate them.
+2. Read `AGENTS.md`, `PROJECT_LOG.md` (Sections 1–2 only), `docs/SONO_3D_MODEL_ARCHITECTURE.md` (if touching 3D geometry/LabelMap/pipeline), and `<PATH_TO_BRIEF_OR_FILES>`.
+3. Align changes with `ARCH-3D` (4 ultrasound-native primitives + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy extractor; do NOT add new destructive `bmesh` merges, `fill*.py` blobs, `cap=False` box clips, or `MIN_MESH_R_MM` inflation).
+4. Implement ONLY the requested scope: <TASK>. Run targeted tests via `sonobody-qa-verify` skill.
+5. Report exact commands, pass/fail results, and files touched (do NOT re-dump large diffs) so the Central Orchestrator can log and integrate them.
 ```
 
 ## 7. Chronological Session & Decision Log
+
+### 2026-12-22 — Session 002: 3D Model Structure Review & Sono-First Architecture Proposal (`ARCH-3D`)
+- **Scope:** Completed two read-only audits (runtime 3D-to-B-mode slicer + 7-pod clinical sonoanatomy structure) and manifest/provenance queries across `2,405` shipped structures (`3,928,500` tris) and `7,333` audit rows. **Zero code, pipeline, or GLB changes executed** (awaiting user sign-off).
+- **Six Root-Cause Flaws Documented (`docs/SONO_3D_MODEL_ARCHITECTURE.md`):**
+  1. Single-pod `LabelMap` (`TISSUE_TABLE_W = 1024`) + flat 6-plane ROI box cuts amputating cross-seam sweeps (incl. missing `thorax_abd ↔ hip` seam & `2.24 mm` `fn` jump).
+  2. Fascial planes/sheaths forced into `0.55–2.2 mm` extruded slabs (missing carotid/axillary/interscalene sheaths, SCTL, linea semilunaris, `spine_pain` `tlf_ant`, Vloka internal septum, Guyon's roof, Arcade of Frohse, etc.).
+  3. Three bugs erasing tendons/aponeuroses/cleavage planes (`process=True` flag wipe, `15 mm` `TENDON_CAP` + outer-shell-only `COLOR_0.r`, `fill*.py` `3–20 mm` voxel muscle dilation).
+  4. CPU-only `neurovascular_curves_v5.json` (`0` GPU bindings), `MIN_MESH_R_MM = 0.28 mm` tube inflation, `1,640→176` `GROUPS` lumping, and floating/missing rami & articular stubs.
+  5. Low-poly bony landmarks outside `head_face` (`450–5,500` tris) + SDF blunting + missing facet capsules & 3D hyaline cartilage thickness.
+  6. Solidified hollow viscera (no wall/lumen layers, smooth kidneys lacking pyramids) & fragile `bgain`-based 2D vein/artery mechanics.
+- **Proposal Saved:** `docs/SONO_3D_MODEL_ARCHITECTURE.md` (`PROPOSED`) defining 4 ultrasound-native primitives (`VOLUMETRIC_SOLID`, `ACOUSTIC_SHEET` + `sheetLabel` pass, GPU `ANALYTIC_TUBE_FIELD`, `LAYERED_ORGAN_OR_CARTILAGE`), Multi-Pod `4,096`-ID `LabelMap`, and unified lossless Z-Anatomy extractor across Phases 1–3.
+- **Changes Pushed to `main`:** `docs/SONO_3D_MODEL_ARCHITECTURE.md`, updated `AGENTS.md` (§4 #6 & §5 prompt rule), and updated `PROJECT_LOG.md` (§4 `ARCH-3D`, §6 Prompts A/B, §7 Session 002).
+- **Next Actions:** Await user decisions on (1) `ARCH-3D` approval + pilot pod pair, (2) `Startup.blend` staging (`306.84 MB`), and (3) streamed Web/PWA vs `sonobody.html` base64 size budget trade-off.
 
 ### 2026-12-22 — Session 001: Central Orchestrator Bootstrap, Repo Cleanup & 3D Extraction Audit
 - **Scope:** Audited `sonobody` (`main` @ `b774e2e`, `gh-pages` @ `4004d7b`, tags `v1.0.0`–`v5.4.0`), `pipeline/` extraction scripts, docs, GitHub metadata, and Google Drive (literature PDFs only).
