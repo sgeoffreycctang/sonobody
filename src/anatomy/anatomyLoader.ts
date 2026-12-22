@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import type { BodyRegionId, ValidationStatus } from '../core/contracts';
+import type { BodyRegionId, SonoPrimitiveType, ValidationStatus, VesselKind } from '../core/contracts';
 import type { AnatomicalGraphData } from './anatomicalGraph';
 
 export interface RegionalStructureManifestEntry {
@@ -14,6 +14,14 @@ export interface RegionalStructureManifestEntry {
   max: [number, number, number];
   note?: string;
   validationStatus?: ValidationStatus;
+  masterId?: string;
+  primitiveType?: SonoPrimitiveType;
+  vesselKind?: VesselKind;
+  sheetThicknessMm?: number;
+  sheetAnisotropy?: number;
+  continuityId?: string;
+  layerRole?: string;
+  parentOrganId?: string;
 }
 
 export interface RegionalManifest {
@@ -114,8 +122,19 @@ export function indexMeshesFromScene(
   scene: THREE.Object3D,
   manifest: RegionalManifest,
 ): Map<string, THREE.Mesh> {
-  const knownIds = new Set(manifest.structures.map((s) => s.id));
+  const byMeta = new Map(manifest.structures.map((s) => [s.id, s]));
+  const knownIds = new Set(byMeta.keys());
   const byId = new Map<string, THREE.Mesh>();
+  const metaKeys: ReadonlyArray<keyof RegionalStructureManifestEntry> = [
+    'masterId',
+    'primitiveType',
+    'vesselKind',
+    'sheetThicknessMm',
+    'sheetAnisotropy',
+    'continuityId',
+    'layerRole',
+    'parentOrganId',
+  ];
   scene.traverse((obj: THREE.Object3D) => {
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh) return;
@@ -126,6 +145,14 @@ export function indexMeshesFromScene(
       mesh.parent?.name ||
       '';
     if (candidate && knownIds.has(candidate)) {
+      const mEntry = byMeta.get(candidate)!;
+      const parentData = (mesh.parent?.userData && typeof mesh.parent.userData === 'object') ? mesh.parent.userData : {};
+      for (const k of metaKeys) {
+        const val = mEntry[k] ?? mesh.userData?.[k] ?? parentData[k];
+        if (val !== undefined && val !== null) {
+          mesh.userData[k] = val;
+        }
+      }
       byId.set(candidate, mesh);
     }
   });

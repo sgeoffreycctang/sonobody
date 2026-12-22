@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getRespiratoryExcursionWeight } from './anatomy/tissueProperties';
+import { encodeHalfFloatId, getRespiratoryExcursionWeight } from './anatomy/tissueProperties';
 
 /**
  * GPU label-map slicer (per-structure nonzero-winding stencil containment).
@@ -114,6 +114,108 @@ void main(){
   o0 = vec4(uId, 1.0 + zDist * 16.0, vTen, uRank);
 }`;
 
+const VS_SHEET = /* glsl */ `
+precision highp float;
+invariant gl_Position;
+uniform mat4 modelMatrix; uniform mat4 viewMatrix; uniform mat4 projectionMatrix;
+in vec3 position; in vec3 normal;
+out vec3 vNormalW;
+${DEFORM_GLSL}
+void main(){
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  wp.xyz = applyDeformW(wp.xyz);
+  vNormalW = normalize(mat3(modelMatrix) * normal + vec3(1e-6));
+  gl_Position = projectionMatrix * (viewMatrix * wp);
+}`;
+
+const FS_SHEET = /* glsl */ `
+precision highp float;
+uniform float uId, uThicknessMm, uAnisotropy;
+in vec3 vNormalW;
+layout(location = 0) out vec4 o0; // encodedId, zDistM, thicknessMm, anisotropy
+layout(location = 1) out vec4 o1; // worldNormalXYZ, hitFlag(1.0)
+void main(){
+  float zDistM = gl_FragCoord.z * 0.010;
+  o0 = vec4(uId, zDistM, uThicknessMm, uAnisotropy);
+  vec3 n = normalize(vNormalW + vec3(1e-6));
+  o1 = vec4(gl_FrontFacing ? n : -n, 1.0);
+}`;
+
+export interface SheetEntry {
+  mesh: THREE.Mesh;
+  id: number;
+  thicknessMm?: number;
+  anisotropy?: number;
+}
+
+export interface SheetCrossingResult {
+  crossed: boolean;
+  sheetId: number;
+  dPerpMm: number;
+  thicknessMm: number;
+  anisotropy: number;
+  sheetNormalW: [number, number, number];
+  sheetNormal2D: [number, number];
+  grazing: boolean;
+}
+
+/**
+ * Pure reference evaluator matching `SCATTER_FS` sheet-crossing math for unit testing.
+ */
+export function evalSheetCrossing(
+  a0: readonly [number, number, number, number],
+  a1: readonly [number, number, number, number],
+  b0: readonly [number, number, number, number],
+  b1: readonly [number, number, number, number],
+  lat: readonly [number, number, number],
+  depth: readonly [number, number, number],
+  elev: readonly [number, number, number],
+  grazingMaxM = 0.00075,
+): SheetCrossingResult {
+  const hitA = a1[3] > 0.5 && Math.abs(a0[0]) > 0.5;
+  const hitB = b1[3] > 0.5 && Math.abs(b0[0]) > 0.5;
+  const sameHit = hitA && hitB && Math.abs(a0[0] - b0[0]) < 0.5;
+  const zA = hitA ? Math.max(0, a0[1]) : Infinity;
+  const zB = hitB ? Math.max(0, b0[1]) : Infinity;
+  const minZ = Math.min(zA, zB);
+  const grazing = minZ <= grazingMaxM;
+  if (!(sameHit || grazing)) {
+    return {
+      crossed: false,
+      sheetId: 0,
+      dPerpMm: Infinity,
+      thicknessMm: 0.25,
+      anisotropy: 0.80,
+      sheetNormalW: [0, 0, 1],
+      sheetNormal2D: [0, 1],
+      grazing: false,
+    };
+  }
+  const pickA = hitA && (!hitB || zA <= zB);
+  const s0 = pickA ? a0 : b0;
+  const s1 = pickA ? a1 : b1;
+  const nLen = Math.hypot(s1[0], s1[1], s1[2]) || 1;
+  const nx = s1[0] / nLen, ny = s1[1] / nLen, nz = s1[2] / nLen;
+  const cosElev = Math.max(0.12, Math.abs(nx * elev[0] + ny * elev[1] + nz * elev[2]));
+  const dPerpM = (pickA ? zA : zB) * cosElev;
+  const rawU = nx * lat[0] + ny * lat[1] + nz * lat[2];
+  const rawV = nx * depth[0] + ny * depth[1] + nz * depth[2];
+  const n2Len = Math.hypot(rawU, rawV);
+  const sheetNormal2D: [number, number] = n2Len > 1e-5 ? [rawU / n2Len, rawV / n2Len] : [0, 1];
+  const rawId = s0[0];
+  const decodedId = rawId < -0.25 ? Math.round(2048 - rawId) : Math.max(0, Math.round(rawId));
+  return {
+    crossed: true,
+    sheetId: decodedId,
+    dPerpMm: dPerpM * 1000,
+    thicknessMm: s0[2] > 0 ? s0[2] : 0.25,
+    anisotropy: s0[3] >= 0 ? s0[3] : 0.80,
+    sheetNormalW: [nx, ny, nz],
+    sheetNormal2D,
+    grazing: !sameHit && grazing,
+  };
+}
+
 type Entry = { mesh: THREE.Mesh; index: number; rank?: number };
 type LabelItem = {
   stencilBack: THREE.Mesh;
@@ -129,15 +231,32 @@ type LabelItem = {
   wCenter: THREE.Vector3;
   wHalf: THREE.Vector3;
 };
+type SheetItem = {
+  mesh: THREE.Mesh;
+  src: THREE.Mesh;
+  sid: string;
+  category: string;
+  id: number;
+  thicknessMm: number;
+  anisotropy: number;
+  rigidMask: number;
+  respWeight: number;
+  wCenter: THREE.Vector3;
+  wHalf: THREE.Vector3;
+};
 
 export class LabelMap {
   readonly size: number;
   readonly singleAttachment: boolean;
   readonly rtA: THREE.WebGLRenderTarget;
   readonly rtB: THREE.WebGLRenderTarget;
+  readonly rtSheetA: THREE.WebGLRenderTarget;
+  readonly rtSheetB: THREE.WebGLRenderTarget;
   private singleScene = new THREE.Scene();
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 0.5);
+  private sheetCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 0.010);
   private items: LabelItem[] = [];
+  private sheetItems: SheetItem[] = [];
   private excludedSids = new Set<string>();
   private respExcursionM = 0;
   private respY = 0;
@@ -167,17 +286,31 @@ export class LabelMap {
       depthBuffer: true,
       stencilBuffer: true,
     } as const;
+    const sheetOpts = {
+      count: 2,
+      type: THREE.HalfFloatType,
+      format: THREE.RGBAFormat,
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      depthBuffer: true,
+      stencilBuffer: false,
+    } as const;
     this.rtA = new THREE.WebGLRenderTarget(size, size, opts);
     this.rtB = new THREE.WebGLRenderTarget(size, size, opts);
+    this.rtSheetA = new THREE.WebGLRenderTarget(size, size, sheetOpts);
+    this.rtSheetB = new THREE.WebGLRenderTarget(size, size, sheetOpts);
     this.singleScene.matrixWorldAutoUpdate = false;
     this.cam.matrixAutoUpdate = false;
     this.cam.matrixWorldAutoUpdate = false;
+    this.sheetCam.matrixAutoUpdate = false;
+    this.sheetCam.matrixWorldAutoUpdate = false;
     this.setEntries(entries);
   }
 
   private stencilBackMat: THREE.RawShaderMaterial | null = null;
   private stencilFrontMat: THREE.RawShaderMaterial | null = null;
   private colorMat: THREE.RawShaderMaterial | null = null;
+  private sheetMat: THREE.RawShaderMaterial | null = null;
 
   setDeformationUniforms(u: LabelMapDeformationUniforms | null) {
     if (!u) {
@@ -323,6 +456,61 @@ export class LabelMap {
     }
   }
 
+  setSheetEntries(entries: SheetEntry[]) {
+    this.sheetItems = [];
+    if (entries.length === 0) return;
+    if (!this.sheetMat) {
+      this.sheetMat = new THREE.RawShaderMaterial({
+        glslVersion: THREE.GLSL3,
+        vertexShader: VS_SHEET,
+        fragmentShader: FS_SHEET,
+        uniforms: {
+          uId: { value: 0 },
+          uThicknessMm: { value: 0.25 },
+          uAnisotropy: { value: 0.80 },
+          ...this.deformUniforms,
+        },
+        side: THREE.DoubleSide,
+        depthTest: true,
+        depthWrite: true,
+        depthFunc: THREE.LessDepth,
+        stencilWrite: false,
+      });
+    }
+    for (const { mesh, id, thicknessMm, anisotropy } of entries) {
+      if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      const m = new THREE.Mesh(mesh.geometry, this.sheetMat);
+      m.matrixAutoUpdate = false;
+      m.matrixWorldAutoUpdate = false;
+      m.frustumCulled = false;
+      m.visible = true;
+      const sid = (mesh.userData?.sid as string) || mesh.name || '';
+      const category = (mesh.userData?.category as string) || '';
+      this.sheetItems.push({
+        mesh: m,
+        src: mesh,
+        sid,
+        category,
+        id,
+        thicknessMm: (typeof thicknessMm === 'number' && Number.isFinite(thicknessMm)) ? thicknessMm : 0.25,
+        anisotropy: (typeof anisotropy === 'number' && Number.isFinite(anisotropy)) ? anisotropy : 0.80,
+        rigidMask: category === 'bone' ? 1 : 0,
+        respWeight: getRespiratoryExcursionWeight(sid, category),
+        wCenter: new THREE.Vector3(),
+        wHalf: new THREE.Vector3(),
+      });
+    }
+  }
+
+  hasActiveSheets(): boolean {
+    return this.sheetItems.length > 0;
+  }
+
+  getSheetEntryCount(): number {
+    return this.sheetItems.length;
+  }
+
   /** Keep label meshes & cached world AABBs in sync with display mesh transforms (call after scene update). */
   syncTransforms() {
     for (const it of this.items) {
@@ -334,12 +522,25 @@ export class LabelMap {
       this._boxW.getCenter(it.wCenter);
       this._boxW.getSize(it.wHalf).multiplyScalar(0.5);
     }
+    for (const st of this.sheetItems) {
+      if (!st.sid) {
+        st.sid = (st.src.userData?.sid as string) || st.src.name || '';
+        st.category = (st.src.userData?.category as string) || '';
+        st.rigidMask = st.category === 'bone' ? 1 : 0;
+        st.respWeight = getRespiratoryExcursionWeight(st.sid, st.category);
+      }
+      st.mesh.matrixWorld.copy(st.src.matrixWorld);
+      this._boxW.copy(st.src.geometry.boundingBox!).applyMatrix4(st.src.matrixWorld);
+      this._boxW.getCenter(st.wCenter);
+      this._boxW.getSize(st.wHalf).multiplyScalar(0.5);
+    }
   }
 
   private enabled = new Set<THREE.Mesh>();
   setVisibility(fn: (src: THREE.Mesh) => boolean) {
     this.enabled.clear();
     for (const it of this.items) if (fn(it.src)) this.enabled.add(it.src);
+    for (const st of this.sheetItems) if (fn(st.src)) this.enabled.add(st.src);
   }
 
   private _boxW = new THREE.Box3();
@@ -350,6 +551,8 @@ export class LabelMap {
   private _cz = new THREE.Vector3();
   private _pass0Items: LabelItem[] = [];
   private _pass1Items: LabelItem[] = [];
+  private _sheetPass0: SheetItem[] = [];
+  private _sheetPass1: SheetItem[] = [];
 
   render(renderer: THREE.WebGLRenderer, f: PlaneFrame) {
     this.frame = f;
@@ -429,12 +632,73 @@ export class LabelMap {
         renderer.render(this.singleScene, this.cam);
         this.singleScene.children[0] = it.stencilFront;
         renderer.render(this.singleScene, this.cam);
-        colorUniforms.uId.value = it.index;
+        colorUniforms.uId.value = encodeHalfFloatId(it.index);
         colorUniforms.uRank.value = it.rank;
         this.singleScene.children[0] = it.color;
         renderer.render(this.singleScene, this.cam);
       }
     }
+
+    // Dedicated ACOUSTIC_SHEET surface-crossing pass (skipped completely when empty!)
+    if (this.sheetItems.length > 0 && this.sheetMat) {
+      const sp0 = this._sheetPass0;
+      const sp1 = this._sheetPass1;
+      sp0.length = 0;
+      sp1.length = 0;
+      for (const st of this.sheetItems) {
+        if (!useAll && !this.enabled.has(st.src)) continue;
+        if (this.excludedSids.size > 0 && st.sid && this.excludedSids.has(st.sid)) continue;
+        const respY = st.respWeight <= 0
+          ? 0
+          : (this.respY !== 0 ? this.respY * st.respWeight : (this.respExcursionM < 0 ? this.respExcursionM : -this.respExcursionM) * st.respWeight);
+        c.copy(st.wCenter);
+        c.y += respY;
+        c.sub(f.origin);
+        const he = st.wHalf;
+        const uC = c.dot(f.lat), uR = fx * he.x + fy * he.y + fz * he.z + deformPad;
+        if (uC + uR < f.uMin - 0.002 || uC - uR > f.uMax + 0.002) continue;
+        const vC = c.dot(f.depth), vR = dx * he.x + dy * he.y + dz * he.z + deformPad;
+        if (vC + vR < f.vMin - 0.002 || vC - vR > f.vMax + 0.002) continue;
+        const eC = c.dot(f.elev), eR = ex * he.x + ey * he.y + ez * he.z + deformPad;
+        if (eC - eR > 0.010 || eC + eR < -0.010) continue;
+        if (eC + eR >= -0.001) sp0.push(st);
+        if (eC - eR <= 0.001) sp1.push(st);
+      }
+      const sheetUniforms = this.sheetMat.uniforms;
+      for (const pass of [0, 1]) {
+        const sx = pass === 0 ? -1 : 1;
+        const cx = this._cx.copy(f.lat).multiplyScalar(sx);
+        const cy = this._cy.copy(f.depth);
+        const cz = this._cz.crossVectors(cx, cy);
+        this.sheetCam.matrixWorld.makeBasis(cx, cy, cz).setPosition(f.origin);
+        this.sheetCam.matrixWorldInverse.copy(this.sheetCam.matrixWorld).invert();
+        if (pass === 0) { this.sheetCam.left = -f.uMax; this.sheetCam.right = -f.uMin; }
+        else { this.sheetCam.left = f.uMin; this.sheetCam.right = f.uMax; }
+        this.sheetCam.bottom = f.vMin; this.sheetCam.top = f.vMax;
+        this.sheetCam.near = 0.0; this.sheetCam.far = 0.010;
+        this.sheetCam.updateProjectionMatrix();
+        renderer.setRenderTarget(pass === 0 ? this.rtSheetA : this.rtSheetB);
+        colorState.setMask(true);
+        depthState.setMask(true);
+        stencilState.setMask(0x00);
+        renderer.clear(true, true, false);
+        const list = pass === 0 ? sp0 : sp1;
+        for (const st of list) {
+          this.deformUniforms.uRigidMask.value = st.rigidMask;
+          this.deformUniforms.uRespMask.value = st.respWeight;
+          this.deformUniforms.uRespY.value = st.respWeight <= 0
+            ? 0
+            : (this.respY !== 0 ? this.respY * st.respWeight : (this.respExcursionM < 0 ? this.respExcursionM : -this.respExcursionM) * st.respWeight);
+          sheetUniforms.uId.value = encodeHalfFloatId(st.id);
+          sheetUniforms.uThicknessMm.value = st.thicknessMm;
+          sheetUniforms.uAnisotropy.value = st.anisotropy;
+          this.singleScene.children.length = 1;
+          this.singleScene.children[0] = st.mesh;
+          renderer.render(this.singleScene, this.sheetCam);
+        }
+      }
+    }
+
     this.deformUniforms.uRespY.value = this.respY;
     this.deformUniforms.uRespMask.value = 0;
     colorState.setMask(true);
@@ -445,5 +709,16 @@ export class LabelMap {
     renderer.autoClear = prevAuto;
     renderer.setRenderTarget(prevRT);
     renderer.setClearColor(prevClear, prevAlpha);
+  }
+
+  dispose() {
+    this.rtA.dispose();
+    this.rtB.dispose();
+    this.rtSheetA.dispose();
+    this.rtSheetB.dispose();
+    this.stencilBackMat?.dispose();
+    this.stencilFrontMat?.dispose();
+    this.colorMat?.dispose();
+    this.sheetMat?.dispose();
   }
 }

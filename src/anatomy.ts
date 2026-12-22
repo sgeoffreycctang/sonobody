@@ -740,8 +740,26 @@ export async function loadAnatomy(source: string | ArrayBuffer, structs: Structu
     m.userData.sid = hit.s.id;
     m.userData.category = cat;
     m.userData.lookKey = lookKey;
+    const mergedMeta: StructureMeta = { ...hit.s };
+    const srcMeta = (m.userData && typeof m.userData === 'object') ? m.userData : {};
+    const parentMeta = (m.parent?.userData && typeof m.parent.userData === 'object') ? m.parent.userData : {};
+    const pick = <K extends keyof StructureMeta>(key: K) => {
+      const val = mergedMeta[key] ?? (srcMeta as any)[key] ?? (parentMeta as any)[key];
+      if (val !== undefined && val !== null) {
+        (mergedMeta as any)[key] = val;
+        m.userData[key] = val;
+      }
+    };
+    pick('masterId');
+    pick('primitiveType');
+    pick('vesselKind');
+    pick('sheetThicknessMm');
+    pick('sheetAnisotropy');
+    pick('continuityId');
+    pick('layerRole');
+    pick('parentOrganId');
     m.renderOrder = baseOpacity < 1 ? 2 : 0;
-    list.push({ meta: hit.s, mesh: m, index: hit.i + 1 });
+    list.push({ meta: mergedMeta, mesh: m, index: hit.i + 1 });
   });
   return { root: gltf.scene as THREE.Group, structures: list, materials: mats };
 }

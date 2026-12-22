@@ -1,4 +1,11 @@
-import type { BodyRegionId } from '../core/contracts';
+import type { BodyRegionId, SonoPrimitiveType } from '../core/contracts';
+import {
+  buildImmutableTissueTable,
+  resolvePrimitiveType,
+  TISSUE_TABLE_W,
+  type ImmutableTissueTable,
+  type StructureMeta,
+} from './tissueProperties';
 
 /**
  * Continuous whole-body anatomical pod streaming, X=0 symmetric regional classification,
@@ -558,4 +565,389 @@ export class WholeBodyStreamManager<TPod = unknown> {
   getLastProbeWorld(): [number, number, number] | null {
     return this.lastProbeWorld ? [...this.lastProbeWorld] : null;
   }
+}
+
+/* ------------------------------------------- ARCH-3D Multi-Pod Active Window */
+
+export const DEFAULT_ACTIVE_POD_SEAM_MARGIN_M = 0.015;
+export const MAX_ACTIVE_PODS = 3;
+
+export const POD_SEAM_ADJACENCY: ReadonlyArray<readonly [BodyRegionId, BodyRegionId]> = Object.freeze([
+  ['head_face', 'neck_bp'],
+  ['neck_bp', 'upper_limb'],
+  ['neck_bp', 'thorax_abd'],
+  ['thorax_abd', 'spine_pain'],
+  ['thorax_abd', 'hip'],
+  ['spine_pain', 'hip'],
+  ['hip', 'lower_limb'],
+]);
+
+export interface ScanPlaneAABBWorldM {
+  min: [number, number, number];
+  max: [number, number, number];
+}
+
+interface SeamCorridorBox {
+  a: BodyRegionId;
+  b: BodyRegionId;
+  xAbsMin: number;
+  xAbsMax: number;
+  yMin: number;
+  yMax: number;
+  zMin: number;
+  zMax: number;
+}
+
+const POD_SEAM_CORRIDORS: readonly SeamCorridorBox[] = Object.freeze([
+  { a: 'head_face', b: 'neck_bp', xAbsMin: 0, xAbsMax: 0.24, yMin: 0.488, yMax: 0.488, zMin: -0.160, zMax: 0.160 },
+  { a: 'neck_bp', b: 'upper_limb', xAbsMin: 0.175, xAbsMax: 0.42, yMin: 0.270, yMax: 0.365, zMin: -0.160, zMax: 0.160 },
+  { a: 'neck_bp', b: 'thorax_abd', xAbsMin: 0, xAbsMax: 0.34, yMin: 0.355, yMax: 0.375, zMin: -0.160, zMax: 0.160 },
+  { a: 'thorax_abd', b: 'spine_pain', xAbsMin: 0, xAbsMax: 0.160, yMin: 0.005, yMax: 0.040, zMin: -0.220, zMax: -0.035 },
+  { a: 'thorax_abd', b: 'hip', xAbsMin: 0, xAbsMax: 0.34, yMin: 0.005, yMax: 0.005, zMin: -0.220, zMax: 0.220 },
+  { a: 'spine_pain', b: 'hip', xAbsMin: 0, xAbsMax: 0.160, yMin: -0.220, yMax: 0.005, zMin: -0.220, zMax: -0.035 },
+  { a: 'hip', b: 'lower_limb', xAbsMin: 0, xAbsMax: 0.32, yMin: -0.270, yMax: -0.270, zMin: -0.200, zMax: 0.200 },
+]);
+
+function intervalDist(aMin: number, aMax: number, bMin: number, bMax: number): number {
+  if (aMax < bMin) return bMin - aMax;
+  if (bMax < aMin) return aMin - bMax;
+  return 0;
+}
+
+function aabbDistToSeamCorridorM(aabb: ScanPlaneAABBWorldM, box: SeamCorridorBox): number {
+  const minAbsX = (aabb.min[0] <= 0 && aabb.max[0] >= 0)
+    ? 0
+    : Math.min(Math.abs(aabb.min[0]), Math.abs(aabb.max[0]));
+  const maxAbsX = Math.max(Math.abs(aabb.min[0]), Math.abs(aabb.max[0]));
+  const dx = intervalDist(minAbsX, maxAbsX, box.xAbsMin, box.xAbsMax);
+  const dy = intervalDist(aabb.min[1], aabb.max[1], box.yMin, box.yMax);
+  const dz = intervalDist(aabb.min[2], aabb.max[2], box.zMin, box.zMax);
+  return Math.hypot(dx, dy, dz);
+}
+
+/**
+ * Compute world-space AABB of the 2D scan plane rectangle (without ±8 mm elevation inflation,
+ * because `DEFAULT_ACTIVE_POD_SEAM_MARGIN_M = 0.015` already covers the elevation slab).
+ */
+export function computeScanPlaneAABBWorldM(frame: {
+  origin: { x: number; y: number; z: number };
+  lat: { x: number; y: number; z: number };
+  depth: { x: number; y: number; z: number };
+  uMin: number;
+  uMax: number;
+  vMin: number;
+  vMax: number;
+}): ScanPlaneAABBWorldM {
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  const us = [frame.uMin, frame.uMax];
+  const vs = [frame.vMin, frame.vMax];
+  for (const u of us) {
+    for (const v of vs) {
+      const px = frame.origin.x + frame.lat.x * u + frame.depth.x * v;
+      const py = frame.origin.y + frame.lat.y * u + frame.depth.y * v;
+      const pz = frame.origin.z + frame.lat.z * u + frame.depth.z * v;
+      if (px < minX) minX = px;
+      if (py < minY) minY = py;
+      if (pz < minZ) minZ = pz;
+      if (px > maxX) maxX = px;
+      if (py > maxY) maxY = py;
+      if (pz > maxZ) maxZ = pz;
+    }
+  }
+  return { min: [minX, minY, minZ], max: [maxX, maxY, maxZ] };
+}
+
+/**
+ * Resolve the active multi-pod window (1..3 pods).
+ * `primaryRegion` is always index 0; adjacent neighbor(s) are included iff `scanPlaneAABBWorldM`
+ * comes within `seamMarginM` (default 15 mm) of the shared partition boundary corridor.
+ */
+export function resolveActivePodWindow(
+  primaryRegion: BodyRegionId,
+  scanPlaneAABBWorldM: ScanPlaneAABBWorldM,
+  seamMarginM = DEFAULT_ACTIVE_POD_SEAM_MARGIN_M,
+): BodyRegionId[] {
+  const margin = Math.max(0, seamMarginM);
+  const candidates: Array<{ region: BodyRegionId; dist: number; order: number }> = [];
+
+  for (const box of POD_SEAM_CORRIDORS) {
+    let neighbor: BodyRegionId | null = null;
+    if (box.a === primaryRegion) neighbor = box.b;
+    else if (box.b === primaryRegion) neighbor = box.a;
+    if (!neighbor) continue;
+
+    // Cross-check neighbor's outer WHOLE_BODY_REGION_BOUNDS so degenerate boxes stay safe
+    const nb = WHOLE_BODY_REGION_BOUNDS[neighbor];
+    const minAbsX = (scanPlaneAABBWorldM.min[0] <= 0 && scanPlaneAABBWorldM.max[0] >= 0)
+      ? 0
+      : Math.min(Math.abs(scanPlaneAABBWorldM.min[0]), Math.abs(scanPlaneAABBWorldM.max[0]));
+    const maxAbsX = Math.max(Math.abs(scanPlaneAABBWorldM.min[0]), Math.abs(scanPlaneAABBWorldM.max[0]));
+    const boundsDist = Math.hypot(
+      intervalDist(minAbsX, maxAbsX, 0, nb.xAbsMax),
+      intervalDist(scanPlaneAABBWorldM.min[1], scanPlaneAABBWorldM.max[1], nb.yMin, nb.yMax),
+      intervalDist(scanPlaneAABBWorldM.min[2], scanPlaneAABBWorldM.max[2], nb.zMin, nb.zMax),
+    );
+    const dist = Math.max(aabbDistToSeamCorridorM(scanPlaneAABBWorldM, box), boundsDist);
+    if (dist <= margin) {
+      candidates.push({
+        region: neighbor,
+        dist,
+        order: WHOLE_BODY_REGION_IDS.indexOf(neighbor),
+      });
+    }
+  }
+
+  candidates.sort((x, y) => x.dist - y.dist || x.order - y.order);
+  const out: BodyRegionId[] = [primaryRegion];
+  for (const c of candidates) {
+    if (out.length >= MAX_ACTIVE_PODS) break;
+    if (!out.includes(c.region)) out.push(c.region);
+  }
+  return out;
+}
+
+const LEGACY_MASTER_ALIASES: Record<string, string> = {
+  fn: 'femoral_n',
+  fa: 'femoral_a',
+  fv: 'femoral_v',
+  saphenous: 'saphenous_n',
+  fn_l: 'femoral_n_l',
+  fa_l: 'femoral_a_l',
+  fv_l: 'femoral_v_l',
+  saphenous_l: 'saphenous_n_l',
+};
+
+/**
+ * Canonical cross-pod deduplication key that strictly preserves `_l` / `_r` laterality
+ * and normalizes legacy cross-pod aliases (`fn`->`femoral_n`, `fa`->`femoral_a`, `fv`->`femoral_v`, `saphenous`->`saphenous_n`).
+ */
+export function canonicalMasterKey(s: Pick<StructureMeta, 'id' | 'masterId'>): string {
+  const idLower = s.id.trim().toLowerCase();
+  const isLeft = idLower.endsWith('_l');
+  if (s.masterId && s.masterId.trim().length > 0) {
+    let base = s.masterId.trim().toLowerCase();
+    base = LEGACY_MASTER_ALIASES[base] ?? base;
+    if (isLeft && !base.endsWith('_l')) return `${base}_l`;
+    return base;
+  }
+  return LEGACY_MASTER_ALIASES[idLower] ?? idLower;
+}
+
+function primitiveFidelityScore(prim: SonoPrimitiveType): number {
+  return prim === 'volumetric_solid' ? 0 : 1;
+}
+
+export interface PodStructureLike<TMesh = any> {
+  meta: StructureMeta;
+  mesh: TMesh;
+  index: number;
+}
+
+export interface ActivePodInput<TMesh = any> {
+  region: BodyRegionId;
+  structs: StructureMeta[];
+  structures: PodStructureLike<TMesh>[];
+  tissueTable: ImmutableTissueTable;
+  tissueTex: Float32Array;
+}
+
+export interface MergedPodLabelEntry<TMesh = any> {
+  mesh: TMesh;
+  index: number;
+  rank: number;
+}
+
+export interface MergedPodSheetEntry<TMesh = any> {
+  mesh: TMesh;
+  id: number;
+  thicknessMm: number;
+  anisotropy: number;
+}
+
+export interface MergedActivePodResult<TMesh = any> {
+  tupleKey: string;
+  podRegions: BodyRegionId[];
+  structs: StructureMeta[];
+  structIdxMap: Map<string, number>;
+  solidEntries: MergedPodLabelEntry<TMesh>[];
+  sheetEntries: MergedPodSheetEntry<TMesh>[];
+  boneEntries: Array<{ mesh: TMesh; index: number }>;
+  tissueTable: ImmutableTissueTable;
+  tissueTex: Float32Array;
+}
+
+export interface MergeActivePodOptions {
+  rankFor?: (meta: StructureMeta) => number;
+  hasAnalyticCurveForId?: (id: string, meta: StructureMeta) => boolean;
+}
+
+const DEFAULT_MERGED_RANK: Record<string, number> = {
+  skin: -1, fat: 0, muscle: 1, lung: 2, node: 2, bursa: 3, cartilage: 4,
+  capsule: 4, ligament: 4, labrum: 5, fascia: 5, gland: 5, viscus: 5, bowel: 5, brain: 5,
+  articular_nerve: 6, pleura: 6, nerve: 6, heart: 6, eye: 6, meninges: 6, fluid_viscus: 6,
+  airway: 7, blood: 7, vein: 7, artery: 7, bone: 8,
+};
+
+const mergedTableCache = new Map<string, ImmutableTissueTable>();
+
+export function clearMergedPodTableCache(): void {
+  mergedTableCache.clear();
+}
+
+/**
+ * Merge 1..3 active pods into a contiguous 1-based runtime ID table (`1..M`, `M <= 4095`).
+ * - Single-pod fast-path returns the primary pod's frozen `tissueTable`/`tissueTex`/`structs` directly.
+ * - Multi-pod merges deduplicate by `canonicalMasterKey`; higher primitive fidelity wins over `volumetric_solid`,
+ *   otherwise primary pod (`index 0`) wins.
+ */
+export function mergeActivePodTables<TMesh = any>(
+  podsInWindow: readonly ActivePodInput<TMesh>[],
+  options: MergeActivePodOptions = {},
+): MergedActivePodResult<TMesh> {
+  if (podsInWindow.length === 0) {
+    throw new Error('mergeActivePodTables requires at least 1 active pod');
+  }
+  const rankFn = options.rankFor ?? ((m: StructureMeta) =>
+    (m.id === 'psoas_tendon' || m.id === 'psoas_tendon_l') ? 5 : (DEFAULT_MERGED_RANK[m.category] ?? 1));
+  const hasCurveFn = options.hasAnalyticCurveForId ?? (() => false);
+
+  const podRegions = podsInWindow.map((p) => p.region);
+  const tupleKey = podRegions.join('+');
+
+  if (podsInWindow.length === 1) {
+    const primary = podsInWindow[0];
+    const structIdxMap = new Map<string, number>();
+    for (let i = 0; i < primary.structs.length; i++) {
+      structIdxMap.set(primary.structs[i].id, i + 1);
+    }
+    const solidEntries: MergedPodLabelEntry<TMesh>[] = [];
+    const sheetEntries: MergedPodSheetEntry<TMesh>[] = [];
+    const boneEntries: Array<{ mesh: TMesh; index: number }> = [];
+
+    for (const s of primary.structures) {
+      const prim = resolvePrimitiveType(s.meta);
+      if (prim === 'acoustic_sheet') {
+        sheetEntries.push({
+          mesh: s.mesh,
+          id: s.index,
+          thicknessMm: s.meta.sheetThicknessMm ?? 0.25,
+          anisotropy: s.meta.sheetAnisotropy ?? 0.80,
+        });
+      } else if (prim === 'analytic_tube' && hasCurveFn(s.meta.id, s.meta)) {
+        // Keep mesh visible in 3D scene; omit from closed-solid LabelMap (handled by GPU tube field).
+      } else {
+        solidEntries.push({ mesh: s.mesh, index: s.index, rank: rankFn(s.meta) });
+      }
+      if (s.meta.category === 'bone') {
+        boneEntries.push({ mesh: s.mesh, index: s.index });
+      }
+    }
+
+    return {
+      tupleKey,
+      podRegions,
+      structs: primary.structs,
+      structIdxMap,
+      solidEntries,
+      sheetEntries,
+      boneEntries,
+      tissueTable: primary.tissueTable,
+      tissueTex: primary.tissueTex,
+    };
+  }
+
+  // Multi-pod merge with laterality-preserving masterId deduplication
+  interface ChosenItem {
+    meta: StructureMeta;
+    meshes: TMesh[];
+    podOrder: number;
+    primScore: number;
+    orderAdded: number;
+  }
+  const chosenByKey = new Map<string, ChosenItem>();
+  let orderCounter = 0;
+  const maxIds = TISSUE_TABLE_W - 1;
+
+  for (let pIdx = 0; pIdx < podsInWindow.length; pIdx++) {
+    const pod = podsInWindow[pIdx];
+    const meshesByStructId = new Map<string, TMesh[]>();
+    for (const s of pod.structures) {
+      const list = meshesByStructId.get(s.meta.id);
+      if (list) list.push(s.mesh);
+      else meshesByStructId.set(s.meta.id, [s.mesh]);
+    }
+    for (const meta of pod.structs) {
+      const key = canonicalMasterKey(meta);
+      const primScore = primitiveFidelityScore(resolvePrimitiveType(meta));
+      const meshes = meshesByStructId.get(meta.id) ?? [];
+      const existing = chosenByKey.get(key);
+      if (!existing) {
+        if (chosenByKey.size >= maxIds) continue;
+        chosenByKey.set(key, { meta, meshes, podOrder: pIdx, primScore, orderAdded: orderCounter++ });
+      } else if (primScore > existing.primScore) {
+        // Higher primitive fidelity replaces volumetric_solid while keeping deterministic ordering slot
+        existing.meta = meta;
+        existing.meshes = meshes;
+        existing.podOrder = pIdx;
+        existing.primScore = primScore;
+      }
+    }
+  }
+
+  const ordered = Array.from(chosenByKey.values()).sort((a, b) => a.orderAdded - b.orderAdded);
+  const structs: StructureMeta[] = [];
+  const structIdxMap = new Map<string, number>();
+  const solidEntries: MergedPodLabelEntry<TMesh>[] = [];
+  const sheetEntries: MergedPodSheetEntry<TMesh>[] = [];
+  const boneEntries: Array<{ mesh: TMesh; index: number }> = [];
+
+  for (let i = 0; i < ordered.length; i++) {
+    const item = ordered[i];
+    const runtimeId = i + 1;
+    structs.push(item.meta);
+    structIdxMap.set(item.meta.id, runtimeId);
+    const prim = resolvePrimitiveType(item.meta);
+    const rank = rankFn(item.meta);
+    const isTubeActive = prim === 'analytic_tube' && hasCurveFn(item.meta.id, item.meta);
+
+    for (const mesh of item.meshes) {
+      if (prim === 'acoustic_sheet') {
+        sheetEntries.push({
+          mesh,
+          id: runtimeId,
+          thicknessMm: item.meta.sheetThicknessMm ?? 0.25,
+          anisotropy: item.meta.sheetAnisotropy ?? 0.80,
+        });
+      } else if (!isTubeActive) {
+        solidEntries.push({ mesh, index: runtimeId, rank });
+      }
+      if (item.meta.category === 'bone') {
+        boneEntries.push({ mesh, index: runtimeId });
+      }
+    }
+  }
+
+  const cacheSig = `${tupleKey}|${structs.map((s) => `${s.id}:${resolvePrimitiveType(s)}`).join(',')}`;
+  let tissueTable = mergedTableCache.get(cacheSig);
+  if (!tissueTable || !tissueTable.verifyIntegrity()) {
+    tissueTable = buildImmutableTissueTable(structs);
+    if (mergedTableCache.size >= 16) {
+      const oldest = mergedTableCache.keys().next().value;
+      if (oldest !== undefined) mergedTableCache.delete(oldest);
+    }
+    mergedTableCache.set(cacheSig, tissueTable);
+  }
+
+  return {
+    tupleKey,
+    podRegions,
+    structs,
+    structIdxMap,
+    solidEntries,
+    sheetEntries,
+    boneEntries,
+    tissueTable,
+    tissueTex: tissueTable.data as Float32Array,
+  };
 }
