@@ -8,8 +8,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   MODEL,
   TISSUE_TABLE_W,
+  TISSUE_TABLE_ROWS,
   TISSUE_TABLE_FLOATS,
   tissueFor,
+  resolvePrimitiveType,
+  resolveVesselKind,
+  encodeHalfFloatId,
+  decodeHalfFloatId,
   buildTissueTable,
   buildImmutableTissueTable,
   hashTissueTable,
@@ -177,9 +182,9 @@ test('R01: Immutable hashed tissue tables & USSim private working buffer across 
   assert.equal(changedFloats, 0, `Expected 0 corrupted floats in caller buffer, got ${changedFloats}`);
   assert.deepEqual(c5Row0.map((x) => Number(x.toFixed(4))), [0.017, 13, 0.85, 14]);
 
-  // Tail slots beyond hip structure count (155..1023) in USSim's working buffer must be zeroed
+  // Tail slots beyond hip structure count (155..4095) in USSim's working buffer must be zeroed
   const workingAfterHip = sim.getTissueWorkingBufferCopy();
-  for (let row = 0; row < 4; row++) {
+  for (let row = 0; row < TISSUE_TABLE_ROWS; row++) {
     for (let id = hipManifest.structures.length + 1; id < TISSUE_TABLE_W; id++) {
       const o = (row * TISSUE_TABLE_W + id) * 4;
       assert.equal(workingAfterHip[o], 0);
@@ -812,6 +817,161 @@ test('12. Shipped neurovascular_curves_v5.json: 7-region multi-spline calibre & 
     assert.equal(typeof fineHit.resolvedOnBMode, 'boolean');
     assert.equal(fineHit.subResolutionAnatomical, !fineHit.resolvedOnBMode);
   });
+});
+
+test('ARCH-3D Phase 1: 4096-ID tiled R01, lossless signed-float16 IDs 0..4095, vesselKind, sheetLabel crossing & AnalyticTubeFieldPacker', async () => {
+  const THREE = await import('three');
+  const { PRIMITIVE_CODE, VESSEL_KIND_CODE } = await import('../../src/core/contracts.ts');
+
+  assert.equal(TISSUE_TABLE_W, 4096);
+  assert.equal(TISSUE_TABLE_ROWS, 5);
+  assert.equal(TISSUE_TABLE_FLOATS, 4096 * 5 * 4);
+
+  // Lossless signed-float16 roundtrip for every integer 0..4095 + tiled 1024x20 identity
+  for (let id = 0; id < 4096; id++) {
+    const enc = encodeHalfFloatId(id);
+    const hf = THREE.DataUtils.toHalfFloat(enc);
+    const back = THREE.DataUtils.fromHalfFloat(hf);
+    assert.equal(decodeHalfFloatId(back), id, `float16 roundtrip failed for id=${id}`);
+    assert.equal(decodeHalfFloatId(id), id, `decodeHalfFloatId should be idempotent on unsigned id=${id}`);
+    for (let row = 0; row < TISSUE_TABLE_ROWS; row++) {
+      const tx = id & 1023;
+      const ty = row * 4 + (id >> 10);
+      assert.equal(ty * 1024 + tx, row * 4096 + id);
+      assert.ok(tx >= 0 && tx < 1024 && ty >= 0 && ty < 20);
+    }
+  }
+
+  // Row-4 metadata & explicit vesselKind (including heart chambers = 'none')
+  const synthetic = [
+    { id: 'heart_lv', name: 'LV', category: 'blood', tris: 10, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0] },
+    { id: 'cca', name: 'CCA', category: 'artery', tris: 10, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0] },
+    { id: 'hepatic_portal_v', name: 'Portal V', category: 'vein', tris: 10, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0] },
+    { id: 'fascia_s', name: 'Fascia S', category: 'fascia', tris: 10, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0], primitiveType: 'acoustic_sheet', sheetThicknessMm: 0.20, sheetAnisotropy: 0.90 },
+    { id: 'tiny_n', name: 'Tiny N', category: 'nerve', tris: 10, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0], primitiveType: 'analytic_tube' },
+  ];
+  assert.equal(resolveVesselKind(synthetic[0], tissueFor(synthetic[0])), 'none');
+  assert.equal(resolveVesselKind(synthetic[1], tissueFor(synthetic[1])), 'artery');
+  assert.equal(resolveVesselKind(synthetic[2], tissueFor(synthetic[2])), 'vein');
+  assert.equal(resolvePrimitiveType(synthetic[3]), 'acoustic_sheet');
+  assert.equal(resolvePrimitiveType(synthetic[4]), 'analytic_tube');
+
+  const tbl = buildTissueTable(synthetic);
+  const row4 = (id) => {
+    const o = (4 * TISSUE_TABLE_W + id) * 4;
+    return [tbl[o], tbl[o + 1], tbl[o + 2], tbl[o + 3]];
+  };
+  assert.deepEqual(row4(1), [PRIMITIVE_CODE.volumetric_solid, VESSEL_KIND_CODE.none, 0.25, Math.fround(0.80)]);
+  assert.deepEqual(row4(2), [PRIMITIVE_CODE.volumetric_solid, VESSEL_KIND_CODE.artery, 0.25, Math.fround(0.80)]);
+  assert.deepEqual(row4(3), [PRIMITIVE_CODE.volumetric_solid, VESSEL_KIND_CODE.vein, 0.25, Math.fround(0.80)]);
+  assert.equal(row4(4)[0], PRIMITIVE_CODE.acoustic_sheet);
+  assert.ok(Math.abs(row4(4)[2] - 0.20) < 1e-6);
+  assert.ok(Math.abs(row4(4)[3] - 0.90) < 1e-6);
+  assert.equal(row4(5)[0], PRIMITIVE_CODE.analytic_tube);
+
+  // Use registerHooks to test labelmap.ts & localAcousticField.ts pure helpers
+  const hook = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      if ((specifier.startsWith('./') || specifier.startsWith('../')) && !path.extname(specifier)) {
+        const parentPath = fileURLToPath(context.parentURL);
+        const tsCandidate = path.resolve(path.dirname(parentPath), `${specifier}.ts`);
+        if (fs.existsSync(tsCandidate)) {
+          return nextResolve(pathToFileURL(tsCandidate).href, context);
+        }
+      }
+      return nextResolve(specifier, context);
+    },
+  });
+
+  try {
+    const { evalSheetCrossing } = await import('../../src/labelmap.ts');
+    const {
+      AnalyticTubeFieldPacker,
+      TUBE_MAX_SEGMENTS,
+      decodeTubeTilePair,
+      encodeTubeTilePair,
+      evalEllipticalTubeSdf,
+    } = await import('../../src/anatomy/localAcousticField.ts');
+
+    // Sheet crossing with high ID (>2048 encoded as negative float16)
+    const highEnc = encodeHalfFloatId(3123);
+    assert.ok(highEnc < 0);
+    const crossHit = evalSheetCrossing(
+      [highEnc, 0.0002, 0.22, 0.85], [0, 0, 1, 1],
+      [highEnc, 0.0004, 0.22, 0.85], [0, 0, 1, 1],
+      [1, 0, 0], [0, 1, 0], [0, 0, 1],
+    );
+    assert.equal(crossHit.crossed, true);
+    assert.equal(crossHit.sheetId, 3123);
+    assert.ok(Math.abs(crossHit.dPerpMm - 0.2) < 1e-5);
+    assert.equal(crossHit.grazing, false);
+
+    // Single-sided grazing hit within 0.75 mm vs miss beyond 0.75 mm
+    const graze = evalSheetCrossing(
+      [5, 0.0005, 0.25, 0.8], [0, 1, 0, 1],
+      [0, 0, 0, 0], [0, 0, 0, 0],
+      [1, 0, 0], [0, 1, 0], [0, 0, 1],
+    );
+    assert.equal(graze.crossed, true);
+    assert.equal(graze.grazing, true);
+    assert.ok(graze.dPerpMm < 0.1, 'oblique sheet perpendicular dist scaled by |n·E|');
+
+    const miss = evalSheetCrossing(
+      [5, 0.002, 0.25, 0.8], [0, 0, 1, 1],
+      [0, 0, 0, 0], [0, 0, 0, 0],
+      [1, 0, 0], [0, 1, 0], [0, 0, 1],
+    );
+    assert.equal(miss.crossed, false);
+
+    // Tube tile pair lossless packing
+    for (const [a, b] of [[0, 0], [1, 256], [255, 17], [256, 256]]) {
+      assert.deepEqual(decodeTubeTilePair(encodeTubeTilePair(a, b)), [a, b]);
+    }
+
+    // Elliptical SDF + arterial pulsation + venous collapse
+    const sdfCenter = evalEllipticalTubeSdf([0, 0, 0], [0, 0, -0.01], 0.004, [0, 0, 0.01], 0.004, [1, 0, 0], 0.5, 0.5);
+    assert.equal(sdfCenter.inside, true);
+    const sdfMajor = evalEllipticalTubeSdf([0.003, 0, 0], [0, 0, -0.01], 0.004, [0, 0, 0.01], 0.004, [1, 0, 0], 0.5, 0.5);
+    assert.equal(sdfMajor.inside, true, '3mm along major axis (4mm) is inside');
+    const sdfMinorOut = evalEllipticalTubeSdf([0, 0.003, 0], [0, 0, -0.01], 0.004, [0, 0, 0.01], 0.004, [1, 0, 0], 0.5, 0.5);
+    assert.equal(sdfMinorOut.inside, false, '3mm along minor axis (2mm) is outside');
+    const sdfVeinCollapsed = evalEllipticalTubeSdf([0, 0.001, 0], [0, 0, -0.01], 0.004, [0, 0, 0.01], 0.004, [1, 0, 0], 0.5, 0.5, {
+      vesselKindCode: 2, deformOn: true, veinCompress: 0.75,
+    });
+    assert.equal(sdfVeinCollapsed.inside, false, 'collapsed vein shrinks minor axis to 0.5mm');
+    const sdfArtPulse = evalEllipticalTubeSdf([0.0041, 0, 0], [0, 0, -0.01], 0.004, [0, 0, 0.01], 0.004, [1, 0, 0], 0.5, 0.5, {
+      vesselKindCode: 1, deformOn: true, arteryPulse: 0.08,
+    });
+    assert.equal(sdfArtPulse.inside, true, 'pulsing artery expands to 4.32mm');
+
+    // Packer: skips legacy curves (primitiveType undefined), packs analytic_tube & bins tiles
+    const packer = new AnalyticTubeFieldPacker();
+    const frame = {
+      origin: [0, 0, 0], lat: [1, 0, 0], depth: [0, 1, 0], elev: [0, 0, 1],
+      uMin: -0.025, uMax: 0.025, vMin: 0, vMax: 0.05,
+    };
+    const idMap = new Map([['legacy_n', 10], ['tube_v', 2500]]);
+    const resLegacy = packer.pack([
+      { id: 'legacy_n', region: 'neck_bp', name: 'Legacy', category: 'nerve', pointsM: [[0, 0.02, -0.005], [0, 0.02, 0.005]], radiiMm: [0.5, 0.5], sNorm: [0, 1], totalLengthM: 0.01, minM: [0, 0.02, -0.005], maxM: [0, 0.02, 0.005], coordinateSpace: 'whole_body_m' },
+    ], frame, idMap);
+    assert.equal(resLegacy.segCount, 0);
+
+    const resTube = packer.pack([
+      { id: 'tube_v', region: 'neck_bp', name: 'Tube V', category: 'vein', primitiveType: 'analytic_tube', vesselKind: 'vein', pointsM: [[0, 0.025, -0.005], [0, 0.025, 0.005]], radiiMm: [2.0, 2.0], rMajorMm: [2.5, 2.5], rMinorMm: [1.2, 1.2], sNorm: [0, 1], totalLengthM: 0.01, minM: [0, 0.025, -0.005], maxM: [0, 0.025, 0.005], coordinateSpace: 'whole_body_m' },
+    ], frame, idMap);
+    assert.equal(resTube.segCount, 1);
+    assert.equal(resTube.activeStructureIds.has('tube_v'), true);
+    const r3Off = (3 * TUBE_MAX_SEGMENTS + 0) * 4;
+    assert.equal(decodeHalfFloatId(resTube.segData[r3Off]), 2500);
+    assert.equal(resTube.segData[r3Off + 2], 2); // vein
+    let nonZeroTiles = 0;
+    for (let i = 0; i < resTube.tileData.length; i += 4) {
+      if (resTube.tileData[i] > 0) nonZeroTiles++;
+    }
+    assert.ok(nonZeroTiles >= 1, 'at least 1 spatial tile must index segment 0');
+  } finally {
+    if (typeof hook?.deregister === 'function') hook.deregister();
+  }
 });
 
 

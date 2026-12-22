@@ -180,3 +180,178 @@ test('anatomicalGraph validates real anatomical_graph_v4.json when present', () 
   const impact = describeVariantGraphImpact(raw, 'c5_anterior_scalene_piercing');
   assert.ok(impact.affectedNodeCount >= 2);
 });
+
+test('ARCH-3D Phase 1: resolveActivePodWindow, laterality-preserving masterId dedupe, GLTF metadata & HostPlatformBridge', async () => {
+  const { registerHooks } = await import('node:module');
+  const { pathToFileURL } = await import('node:url');
+  const hook = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      if ((specifier.startsWith('./') || specifier.startsWith('../')) && !path.extname(specifier)) {
+        const parentPath = fileURLToPath(context.parentURL);
+        const tsCandidate = path.resolve(path.dirname(parentPath), `${specifier}.ts`);
+        if (fs.existsSync(tsCandidate)) {
+          return nextResolve(pathToFileURL(tsCandidate).href, context);
+        }
+      }
+      return nextResolve(specifier, context);
+    },
+  });
+
+  try {
+    const {
+      POD_SEAM_ADJACENCY,
+      canonicalMasterKey,
+      clearMergedPodTableCache,
+      computeScanPlaneAABBWorldM,
+      mergeActivePodTables,
+      resolveActivePodWindow,
+    } = await import('../../src/anatomy/wholeBodyStream.ts');
+    const { buildImmutableTissueTable } = await import('../../src/anatomy/tissueProperties.ts');
+    const { createHostPlatformBridge } = await import('../../src/core/hostBridge.ts');
+
+    // 7 seam pairs
+    assert.equal(POD_SEAM_ADJACENCY.length, 7);
+
+    // ISB plane -> strictly ['neck_bp']
+    const isbAABB = computeScanPlaneAABBWorldM({
+      origin: { x: -0.0515, y: 0.4641, z: 0.0178 },
+      lat: { x: -0.761663, y: 0.120262, z: -0.636715 },
+      depth: { x: 0.620062, y: -0.150015, z: -0.770077 },
+      uMin: -0.025, uMax: 0.025, vMin: -0.001, vMax: 0.043,
+    });
+    assert.deepEqual(resolveActivePodWindow('neck_bp', isbAABB), ['neck_bp']);
+
+    // AXB plane -> ['neck_bp', 'upper_limb']
+    const axbAABB = computeScanPlaneAABBWorldM({
+      origin: { x: -0.1812, y: 0.2950, z: 0.0170 },
+      lat: { x: 0.979796, y: 0, z: 0.199999 },
+      depth: { x: 0.199999, y: 0, z: -0.979796 },
+      uMin: -0.025, uMax: 0.025, vMin: -0.001, vMax: 0.061,
+    });
+    assert.deepEqual(resolveActivePodWindow('neck_bp', axbAABB), ['neck_bp', 'upper_limb']);
+
+    // Lower TAP near y = 0.005 -> ['thorax_abd', 'hip']
+    const lowerTapAABB = { min: [-0.14, 0.010, 0.010], max: [-0.05, 0.020, 0.080] };
+    assert.deepEqual(resolveActivePodWindow('thorax_abd', lowerTapAABB), ['thorax_abd', 'hip']);
+
+    // Laterality-preserving canonicalMasterKey + legacy aliases
+    assert.notEqual(canonicalMasterKey({ id: 'cca' }), canonicalMasterKey({ id: 'cca_l' }));
+    assert.equal(canonicalMasterKey({ id: 'cca_l', masterId: 'cca' }), 'cca_l');
+    assert.equal(canonicalMasterKey({ id: 'fn' }), 'femoral_n');
+    assert.equal(canonicalMasterKey({ id: 'fn_l' }), 'femoral_n_l');
+    assert.equal(canonicalMasterKey({ id: 'fa' }), 'femoral_a');
+    assert.equal(canonicalMasterKey({ id: 'fv_l' }), 'femoral_v_l');
+    assert.equal(canonicalMasterKey({ id: 'saphenous' }), 'saphenous_n');
+    assert.equal(canonicalMasterKey({ id: 'saphenous_l' }), 'saphenous_n_l');
+
+    // mergeActivePodTables: single-pod fast-path + multi-pod dedupe + higher fidelity win + sheet/tube routing
+    clearMergedPodTableCache();
+    const sA1 = { id: 'cca', name: 'R CCA', category: 'artery', tris: 12, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0] };
+    const sA2 = { id: 'cca_l', name: 'L CCA', category: 'artery', tris: 12, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0] };
+    const sAxSolid = { id: 'axillary_a', name: 'Axillary A', category: 'artery', tris: 12, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0], primitiveType: 'volumetric_solid' };
+    const sAxTube = { id: 'axillary_a', name: 'Axillary A', category: 'artery', tris: 12, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0], primitiveType: 'analytic_tube' };
+    const sSheet = { id: 'fascia_test', name: 'Fascia Sheet', category: 'fascia', tris: 4, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0], primitiveType: 'acoustic_sheet', sheetThicknessMm: 0.22, sheetAnisotropy: 0.85 };
+    const mkMesh = (name) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01)); m.name = name; return m; };
+    const tblA = buildImmutableTissueTable([sA1, sA2, sAxSolid]);
+    const podA = {
+      region: 'neck_bp',
+      structs: [sA1, sA2, sAxSolid],
+      structures: [{ meta: sA1, mesh: mkMesh('cca'), index: 1 }, { meta: sA2, mesh: mkMesh('cca_l'), index: 2 }, { meta: sAxSolid, mesh: mkMesh('ax_s'), index: 3 }],
+      tissueTable: tblA,
+      tissueTex: tblA.data,
+    };
+    const fast = mergeActivePodTables([podA]);
+    assert.equal(fast.tissueTable, podA.tissueTable);
+    assert.equal(fast.tissueTex, podA.tissueTex);
+    assert.equal(fast.structs, podA.structs);
+
+    const tblB = buildImmutableTissueTable([sAxTube, sSheet]);
+    const podB = {
+      region: 'upper_limb',
+      structs: [sAxTube, sSheet],
+      structures: [{ meta: sAxTube, mesh: mkMesh('ax_t'), index: 1 }, { meta: sSheet, mesh: mkMesh('sheet'), index: 2 }],
+      tissueTable: tblB,
+      tissueTex: tblB.data,
+    };
+    const merged = mergeActivePodTables([podA, podB], { hasAnalyticCurveForId: (id) => id === 'axillary_a' });
+    assert.equal(merged.structs.length, 4, 'cca, cca_l, deduped axillary_a, fascia_test');
+    assert.equal(merged.structs.find((s) => s.id === 'axillary_a').primitiveType, 'analytic_tube');
+    assert.equal(merged.sheetEntries.length, 1);
+    assert.equal(merged.solidEntries.some((e) => e.mesh.name === 'ax_t'), false, 'active analytic_tube omitted from closed-solid LabelMap');
+    assert.equal(merged.tissueTable.verifyIntegrity(), true);
+    const merged2 = mergeActivePodTables([podA, podB], { hasAnalyticCurveForId: (id) => id === 'axillary_a' });
+    assert.equal(merged2.tissueTable, merged.tissueTable, 'merged table cached by tuple key');
+
+    // indexMeshesFromScene GLTF metadata propagation
+    const gScene = new THREE.Group();
+    const gMesh = mkMesh('fascia_x');
+    gMesh.userData.primitiveType = 'acoustic_sheet';
+    gMesh.userData.sheetThicknessMm = 0.18;
+    gMesh.userData.masterId = 'fascia_master';
+    gScene.add(gMesh);
+    const indexed = indexMeshesFromScene(gScene, {
+      origin_blender: [0, 0, 0],
+      landmarks: {},
+      structures: [{ id: 'fascia_x', name: 'Fascia X', category: 'fascia', tris: 4, center: [0, 0, 0], min: [0, 0, 0], max: [0, 0, 0], sheetThicknessMm: 0.30 }],
+    });
+    assert.equal(indexed.get('fascia_x').userData.primitiveType, 'acoustic_sheet');
+    assert.equal(indexed.get('fascia_x').userData.sheetThicknessMm, 0.30, 'manifest wins over GLTF userData');
+    assert.equal(indexed.get('fascia_x').userData.masterId, 'fascia_master');
+
+    // HostPlatformBridge capability honesty & user-gesture gating
+    let nativeStartCount = 0;
+    const fakeCap = {
+      timestampMs: 1, secureContext: true,
+      webgl2: { available: true, provenance: 'measured', detail: 'MockGL2' },
+      gpuTimerQuery: { available: false, provenance: 'unavailable', detail: 'none' },
+      webgpu: { available: false, provenance: 'unavailable', detail: 'none' },
+      webcamVideo: { available: false, provenance: 'unavailable', detail: 'none' },
+      bodyLandmarker: { available: false, provenance: 'inferred', detail: 'none' },
+      phoneOrientation: { available: false, provenance: 'unavailable', detail: 'none' },
+      webxrPose: { available: true, provenance: 'measured', detail: 'immersive-ar' },
+      webxrImageTracking: { available: false, provenance: 'unavailable', detail: 'none' },
+      depthSensing: { available: false, provenance: 'unavailable', detail: 'none' },
+      broadcastChannel: { available: true, provenance: 'measured', detail: 'bc' },
+      serviceWorker: { available: false, provenance: 'unavailable', detail: 'none' },
+    };
+    const bridge = createHostPlatformBridge(null, {
+      nativeHook: null,
+      assetBaseUrl: 'sonobody://bundle',
+      probeCapabilitiesFn: async () => fakeCap,
+    });
+    assert.equal(bridge.assets.resolveUrl('models/neck_bp_v1.glb'), 'sonobody://bundle/models/neck_bp_v1.glb');
+    assert.equal(bridge.assets.resolveUrl('sonobody://override/x.glb'), 'sonobody://override/x.glb');
+    const caps0 = await bridge.getCapabilities();
+    assert.equal(caps0.poseLabel, 'WebXR VIO 6-DoF');
+    assert.equal(caps0.poseLabel.includes('ToF'), false);
+    assert.equal(caps0.depthSensing.available, false);
+    assert.equal(caps0.depthSensing.source, 'unavailable');
+    assert.equal(caps0.depthSensing.provenance, 'unavailable');
+    assert.equal(bridge.depth.notifyVerifiedDepthFrame({ source: 'arkit_lidar', width: 0, height: 192, timestampMs: 100 }), false);
+    assert.equal(bridge.depth.notifyVerifiedDepthFrame({ source: 'unavailable', width: 256, height: 192, timestampMs: 100 }), false);
+    assert.equal(bridge.depth.getState().available, false);
+    assert.equal(bridge.depth.notifyVerifiedDepthFrame({ source: 'arkit_lidar', width: 256, height: 192, timestampMs: 100 }), true);
+    assert.equal(bridge.depth.getState().available, true);
+    assert.equal(bridge.depth.getState().provenance, 'measured');
+    bridge.depth.clearDepthState();
+    assert.equal(bridge.depth.getState().available, false);
+    assert.equal(bridge.pose.isActive(), false);
+
+    const nativeBridge = createHostPlatformBridge(null, {
+      nativeHook: {
+        platform: 'ipad_wkwebview',
+        poseSource: 'arkit_vio_6dof',
+        startPose: async () => { nativeStartCount++; return true; },
+      },
+      probeCapabilitiesFn: async () => fakeCap,
+    });
+    assert.equal(nativeStartCount, 0, 'must never auto-start pose without user gesture');
+    assert.equal(nativeBridge.pose.label, 'ARKit VIO 6-DoF');
+    assert.equal(await nativeBridge.pose.startFromUserGesture(), true);
+    assert.equal(nativeStartCount, 1);
+    nativeBridge.dispose();
+    bridge.dispose();
+  } finally {
+    if (typeof hook?.deregister === 'function') hook.deregister();
+  }
+});
