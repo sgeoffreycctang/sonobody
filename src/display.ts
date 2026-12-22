@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HASH_GLSL, NOISE_GLSL, type USSim } from './usSim';
+import { HASH_GLSL, ID_TISSUE_GLSL, NOISE_GLSL, type USSim } from './usSim';
 import { HEAD_FACE_V3_LABEL_OVERRIDES, resolveStructureDisplayLabel } from './education/presets';
 
 export { HEAD_FACE_V3_LABEL_OVERRIDES, resolveStructureDisplayLabel };
@@ -31,6 +31,7 @@ void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0,
 
 const ANAT_FS = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
+${ID_TISSUE_GLSL}
 uniform vec3 uO, uL, uD;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth;
 uniform float uDeformOn, uDeformIndent, uDeformRadius, uVeinCompress, uArteryPulse, uRespPhase, uRespExcursionM;
@@ -64,11 +65,16 @@ float modelRespWeight(float md){
   return 0.0;
 }
 
-vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
+vec4 trow(float rawId, int row){
+  int id = decodeIdInt(rawId);
+  return texelFetch(tTissue, ivec2(id & 1023, row * 4 + (id >> 10)), 0);
+}
 bool isExternalVesselWall(float idN, float idC, bool isArtery){
-  if (abs(idN - idC) <= 0.5) return false;
-  if (idN < 0.5) return true;
-  if (abs(trow(idN, 0).y - 4.0) < 0.5 && (trow(idN, 1).z >= 1.20) == isArtery) return false;
+  if (sameId(idN, idC)) return false;
+  if (!hasId(idN)) return true;
+  float vKindN = trow(idN, 4).y;
+  bool isThickN = (abs(vKindN - 1.0) < 0.5) || (trow(idN, 1).z >= 1.20);
+  if (abs(trow(idN, 0).y - 4.0) < 0.5 && isThickN == isArtery) return false;
   return true;
 }
 vec3 planeToBeam(vec2 uv){
@@ -103,7 +109,7 @@ void main(){
   vec3 pmm = pw * 1000.0;
   vec4 t0 = trow(id, 0), t1 = trow(id, 1), t2 = trow(id, 2), t3 = trow(id, 3);
   vec3 base = t2.rgb;
-  bool isArtNerve = (id > 0.5 && model == 0.0 && t1.z == 0.0);
+  bool isArtNerve = (hasId(id) && model == 0.0 && t1.z == 0.0);
   vec3 local = isArtNerve ? pmm : (pmm - t3.xyz * 1000.0);
   vec3 col = base;
 
@@ -168,7 +174,8 @@ void main(){
   } else if (model == 4.0){
     // Cryosection vessel wall rings (tunica media + adventitia) vs deep arterial/venous luminal blood
     float idC = texture(tSlice0, uvLM).x;
-    bool isArtery = t1.z >= 1.20;
+    vec4 t4 = trow(id, 4);
+    bool isArtery = (abs(t4.y - 1.0) < 0.5) || (t1.z >= 1.20);
     float rInnerMm = isArtery ? 0.24 : 0.16;
     float rOuterMm = isArtery ? 0.44 : 0.27;
     vec2 stepIn = (nEdge * rInnerMm * 0.001) / span;
@@ -195,8 +202,7 @@ void main(){
     for (int k = 0; k < 8; k++){
       float a = float(k) * 0.785398;
       vec3 bn = planeToBeam(uv + 0.00115 * vec2(cos(a), sin(a)));
-      float nid = bn.z < 0.5 ? -1.0 : texture(tInfo, bn.xy).x;
-      if (abs(nid - id) > 0.5) edge = 1.0;
+      if (bn.z < 0.5 || !sameId(texture(tInfo, bn.xy).x, id)) edge = 1.0;
     }
     float tr = septumW(warp3(local), mat3(1.0), 1.25, 1.0, 0.17);
     float marNoise = vnoise3s(local * 1.6);
@@ -318,6 +324,7 @@ void main(){
 
 const FS = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
+${ID_TISSUE_GLSL}
 uniform float uConvex, uR0, uTheta, uWidth, uDepth, uFreq;
 uniform float uInjOn, uNeedleOn;
 uniform vec2 uInjC, uInjR, uNeedleA, uNeedleB;
@@ -351,7 +358,7 @@ vec3 planeToBeam(vec2 uv){
 float idAtPx(vec2 px){
   vec3 b = planeToBeam(pxToPlane(px));
   if (b.z < 0.5) return -1.0;
-  return texture(tInfo, b.xy).x;
+  return decodeIdFloat(texture(tInfo, b.xy).x);
 }
 float sonoAt(vec3 b, vec2 px){
   float env = texture(tEnv, b.xy).x;
@@ -417,7 +424,7 @@ vec3 debugColor(vec3 b, vec2 uv){
     float g = clamp((db + uDR) / uDR, 0.0, 1.0);
     return vec3(g, g, g > 0.96 ? 1.0 : g);
   }
-  float id = floor(texture(tInfo, b.xy).x + 0.5);
+  float id = decodeIdFloat(texture(tInfo, b.xy).x);
   if (id < 0.5) return vec3(0.06, 0.07, 0.09);
   return 0.22 + 0.74 * hash3(vec3(id * 1.37, id * 2.71, id * 0.53));
 }
@@ -425,7 +432,7 @@ vec3 debugColor(vec3 b, vec2 uv){
 vec3 anatomyAt(vec3 b, vec2 px, vec2 uv){
   vec2 anatUv = (uv - uAnatRect.xz) / max(uAnatRect.yw - uAnatRect.xz, vec2(1e-5));
   vec3 col = texture(tAnat, anatUv).rgb;
-  float id = texture(tInfo, b.xy).x;
+  float id = decodeIdFloat(texture(tInfo, b.xy).x);
   // crisp native-DPR structure outlines
   float e = 0.0;
   for (int k = 0; k < 4; k++){
@@ -474,7 +481,7 @@ void main(){
     if (abs(px.x - xs) < 1.2) col = vec3(0.95, 0.55, 0.2);
   }
   if (uContourAlpha > 0.001 && uMode != 1){
-    float id = texture(tInfo, b.xy).x;
+    float id = decodeIdFloat(texture(tInfo, b.xy).x);
     float edge = 0.0;
     for (int k = 0; k < 4; k++){
       vec2 o = vec2(k == 0 ? 1.0 : (k == 1 ? -1.0 : 0.0), k == 2 ? 1.0 : (k == 3 ? -1.0 : 0.0)) * 1.25;

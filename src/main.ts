@@ -11,6 +11,7 @@ import {
 } from './anatomy';
 import { getModelsBaseOverride, resolveModelsUrl } from './anatomy/anatomyLoader';
 import {
+  AnalyticTubeFieldPacker,
   loadNeurovascularCurves,
   getCachedNeurovascularCurves,
   querySubResolutionBranches,
@@ -18,6 +19,7 @@ import {
 import { tissueFor, type StructureMeta } from './tissues';
 import {
   buildImmutableTissueTable,
+  decodeHalfFloatId,
   type ImmutableTissueTable,
 } from './anatomy/tissueProperties';
 import {
@@ -43,6 +45,7 @@ import { SCHEMA_VERSION, type ContactMetrics, type QualityTier, type SimulationF
 import { SimulationClock } from './core/simulationClock';
 import { SimulationStateStore } from './core/simulationState';
 import { probeCapabilities } from './core/capabilities';
+import { createHostPlatformBridge, type HostPlatformBridge } from './core/hostBridge';
 import { DIAGNOSTIC_VIEWS, getDiagnosticView, type DiagnosticViewSpec } from './education/diagnosticViews';
 import { RuntimeProfiler } from './core/profiler';
 import { AnatomicalRenderer } from './rendering/anatomicalRenderer';
@@ -78,7 +81,12 @@ import {
   evaluatePresetSweep,
   getBrachialPlexusTrajectory,
 } from './education/guidedSweeps';
-import { WholeBodyStreamManager } from './anatomy/wholeBodyStream';
+import {
+  WholeBodyStreamManager,
+  computeScanPlaneAABBWorldM,
+  mergeActivePodTables,
+  resolveActivePodWindow,
+} from './anatomy/wholeBodyStream';
 import { planeToBeam, pxToPlaneCss } from './ultrasound/scanConversion';
 
 type ProbeKind = 'convex' | 'linear' | 'hockey';
@@ -713,6 +721,110 @@ function boneEntriesForPod(pod: LoadedPod) {
   return pod.structures.filter((s) => s.meta.category === 'bone').map((s) => ({ mesh: s.mesh, index: s.index }));
 }
 
+let hostBridge: HostPlatformBridge | null = null;
+let activePodIds: BodyRegionId[] = [];
+let activeTupleKey = '';
+let activePodWindowGen = 0;
+const tubeFieldPacker = new AnalyticTubeFieldPacker();
+const inFlightActivePodFetch = new Set<BodyRegionId>();
+
+function hasAnalyticCurveForId(id: string): boolean {
+  const ds = getCachedNeurovascularCurves();
+  if (!ds.allCurves.length) return false;
+  for (const c of ds.allCurves) {
+    if (c.primitiveType === 'analytic_tube' && (c.id === id || c.masterId === id)) return true;
+  }
+  return false;
+}
+
+function rankForStructure(meta: StructureMeta): number {
+  return (meta.id === 'psoas_tendon' || meta.id === 'psoas_tendon_l') ? 5 : (RANK[meta.category] ?? 1);
+}
+
+function bindActivePodWindow(windowIds: BodyRegionId[], force = false): boolean {
+  const loadedPods: LoadedPod[] = [];
+  for (const rid of windowIds) {
+    const p = pods.get(rid);
+    if (p) loadedPods.push(p);
+  }
+  if (loadedPods.length === 0) return false;
+  const loadedIds = loadedPods.map((p) => p.region);
+  const tupleKey = loadedIds.join('+');
+  if (!force && tupleKey === activeTupleKey) return false;
+
+  const merged = mergeActivePodTables(loadedPods, {
+    rankFor: rankForStructure,
+    hasAnalyticCurveForId: (id) => hasAnalyticCurveForId(id),
+  });
+  structs = merged.structs;
+  structIdxMap = merged.structIdxMap;
+  hasLabelBuf = false;
+  label.setEntries(merged.solidEntries);
+  label.setSheetEntries(merged.sheetEntries);
+  label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.sid !== 'bp_roots_l' && m.userData.category !== 'pleura');
+  label.syncTransforms();
+  boneLabel.setEntries(merged.boneEntries);
+  boneLabel.syncTransforms();
+  sim.updatePod(merged.tissueTex, label, boneLabel);
+  activePodIds = loadedIds;
+  activeTupleKey = tupleKey;
+  return true;
+}
+
+function syncAnalyticTubeFieldForFrame(curFrame: PlaneFrame) {
+  const ds = getCachedNeurovascularCurves();
+  const hasAnalytic = ds.allCurves.some((c) => c.primitiveType === 'analytic_tube');
+  if (!hasAnalytic) {
+    if (Number(sim.common.uTubeSegCount.value) > 0) sim.setAnalyticTubes(0);
+    return;
+  }
+  const curves: typeof ds.allCurves = [];
+  for (const rid of activePodIds) {
+    const list = ds.curvesByRegion[rid];
+    if (list) curves.push(...list);
+  }
+  const packed = tubeFieldPacker.pack(curves, curFrame, structIdxMap, {
+    side: activeSide,
+    bilateralNative: Boolean(ds.bilateralNative),
+    elevSlabM: 0.008,
+  });
+  sim.setAnalyticTubes(packed.segCount, packed.segData, packed.tileData);
+}
+
+function syncActivePodWindowForFrame(curFrame: PlaneFrame) {
+  if (wholeBodyOverview) return;
+  const aabb = computeScanPlaneAABBWorldM(curFrame);
+  const desired = resolveActivePodWindow(activeRegion, aabb);
+  const desiredLoaded = desired.filter((r) => pods.has(r));
+  if (desiredLoaded.length > 0 && desiredLoaded[0] === activeRegion) {
+    if (bindActivePodWindow(desiredLoaded, false)) {
+      dirtySim = true;
+      dirtyUS = true;
+    }
+  }
+  const curGen = activePodWindowGen;
+  for (const rid of desired) {
+    if (pods.has(rid) || inFlightActivePodFetch.has(rid)) continue;
+    inFlightActivePodFetch.add(rid);
+    void ensurePodLoaded(rid).then(() => {
+      inFlightActivePodFetch.delete(rid);
+      if (wholeBodyOverview || curGen !== activePodWindowGen || !frame) return;
+      const reAabb = computeScanPlaneAABBWorldM(frame);
+      const reDesired = resolveActivePodWindow(activeRegion, reAabb);
+      if (reDesired.includes(rid)) {
+        const reLoaded = reDesired.filter((r) => pods.has(r));
+        if (reLoaded.length > 0 && bindActivePodWindow(reLoaded, false)) {
+          dirtySim = true;
+          dirtyUS = true;
+        }
+      }
+    }).catch(() => {
+      inFlightActivePodFetch.delete(rid);
+    });
+  }
+  syncAnalyticTubeFieldForFrame(curFrame);
+}
+
 /** Pure pod-local -> Three.js world anatomical placement (NO X mirroring across midline). */
 function anatomyLocalToWorld(v: THREE.Vector3, region: BodyRegionId = activeRegion): THREE.Vector3 {
   const [ox, oy, oz] = REGION_DEFS[region].podWorldOffset;
@@ -901,9 +1013,10 @@ async function boot() {
   activeRegion = initPreset.region;
 
   initRenderer();
+  hostBridge = createHostPlatformBridge(canvas);
   profiler.attachWebGL2(renderer.getContext() as WebGL2RenderingContext, canvas);
   loadMsg('Loading whole-body anatomy shell & pod…');
-  const [pod] = await Promise.all([ensurePodLoaded(activeRegion), loadBodyShell()]);
+  const [pod] = await Promise.all([ensurePodLoaded(activeRegion), loadBodyShell(), loadNeurovascularCurves()]);
   syncPodLaterality(pod, activeSide);
   pod.root.visible = true;
   structs = pod.structs;
@@ -924,17 +1037,14 @@ async function boot() {
   setPodCutSide(anatomy.structures, cutOn);
 
   loadMsg('Building ultrasound simulator…');
-  label = new LabelMap(labelEntriesForPod(pod), 512, false);
-  label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.sid !== 'bp_roots_l' && m.userData.category !== 'pleura');
-  label.syncTransforms();
-  boneLabel = new LabelMap(boneEntriesForPod(pod), 512, true);
-  boneLabel.syncTransforms();
+  label = new LabelMap([], 512, false);
+  boneLabel = new LabelMap([], 512, true);
   sim = new USSim(pod.tissueTex, label, boneLabel);
+  bindActivePodWindow([activeRegion], true);
   display = new USDisplay(sim);
   ultrasoundRenderer = new UltrasoundRenderer(sim, display);
 
   buildUI();
-  void loadNeurovascularCurves();
   initProbeDrag();
   initSplitDrag();
   initUSInspector();
@@ -1138,6 +1248,9 @@ async function boot() {
     setBpContinuousSweep: (on: boolean) => setBpTrajectoryEnabled(on),
     applySweep: (t: number) => { sweepT = t; applySweep(t); },
     getCapabilities: () => probeCapabilities(canvas),
+    getHostCapabilities: () => hostBridge ? hostBridge.getCapabilities() : Promise.reject(new Error('hostBridge uninitialized')),
+    getHostBridge: () => hostBridge,
+    getActivePods: () => [...activePodIds],
     getProfilerSummary: () => profiler.snapshot(),
     getOfflineStatus: () => ({ ...lastOfflineStatus }),
     getPodTissueIntegrity: (r?: BodyRegionId) => {
@@ -1955,12 +2068,8 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
     applyLayers();
 
     // Acoustic LabelMap visibility stays strictly independent of 3D anatomical layer toggles
-    label.setEntries(labelEntriesForPod(pod));
-    label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.sid !== 'bp_roots_l' && m.userData.category !== 'pleura');
-    label.syncTransforms();
-    boneLabel.setEntries(boneEntriesForPod(pod));
-    boneLabel.syncTransforms();
-    sim.updatePod(pod.tissueTex, label, boneLabel);
+    activePodWindowGen++;
+    bindActivePodWindow([regionId], true);
     stateStore.bumpAnatomyRevision();
 
     updateRegionTabsUI();
@@ -3125,6 +3234,7 @@ function runSim(sliceChanged = true) {
     respExcursionM: visc.dyM,
   });
   if (frame && sliceChanged && !wholeBodyOverview) {
+    syncActivePodWindowForFrame(frame);
     const stUpd = wholeBodyStream.updateProbePosition(frame.origin.x, frame.origin.y, frame.origin.z);
     for (const qReg of stUpd.prefetchQueue.slice(0, 1)) {
       if ((userMovedProbe || bpContinuousSweep) && (stUpd.prefetchHints[0]?.urgency ?? 0) >= 0.45) {
@@ -3433,7 +3543,7 @@ function computeLabels(readGpu = true) {
       const loToe = ss(0, 0.19, g0) * 0.09;
       const lut = Math.pow(g0, 1.62) * 0.62 + g0 * g0 * (3 - 2 * g0) * 0.38;
       const g = Math.min(0.965, loToe + (lut - loToe) * ss(0.05, 0.25, g0));
-      const id = Math.round(THREE.DataUtils.fromHalfFloat(fullInfo[o]));
+      const id = decodeHalfFloatId(THREE.DataUtils.fromHalfFloat(fullInfo[o]));
       const ten = THREE.DataUtils.fromHalfFloat(fullInfo[o + 1]);
       const st = id > 0 ? structs[id - 1] : undefined;
       const key = st ? st.category + (ten > 0.55 ? '+tendon' : '') : 'fat(bg)';

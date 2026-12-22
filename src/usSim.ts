@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { TransducerProfile } from './core/contracts';
 import type { LabelMap, PlaneFrame } from './labelmap';
 import { TISSUE_TABLE_W } from './tissues';
-import { TISSUE_TABLE_FLOATS, hashTissueTable } from './anatomy/tissueProperties';
+import { TISSUE_TABLE_FLOATS, TISSUE_TABLE_ROWS, hashTissueTable } from './anatomy/tissueProperties';
+import { TUBE_MAX_SEGMENTS, TUBE_TILE_GRID } from './anatomy/localAcousticField';
 import {
   TRANSDUCER_PROFILES,
   axialSigmaM,
@@ -200,8 +201,24 @@ export const LABEL_H = 192;
 const NB = 128;          // attenuation blocks (NS / 8)
 const SLICE_SIZE = 512;
 
+export const ID_TISSUE_GLSL = /* glsl */ `
+int decodeIdInt(float enc){
+  return clamp(enc < -0.25 ? int(floor(2048.0 - enc + 0.5)) : int(max(0.0, floor(enc + 0.5))), 0, 4095);
+}
+float decodeIdFloat(float enc){
+  return float(decodeIdInt(enc));
+}
+bool hasId(float enc){
+  return abs(enc) > 0.5;
+}
+bool sameId(float a, float b){
+  return abs(a - b) < 0.5;
+}
+`;
+
 const COMMON = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
+${ID_TISSUE_GLSL}
 uniform vec3 uO, uL, uD;
 uniform float uConvex, uR0, uTheta, uWidth, uDepth, uFreq, uSteer;
 uniform float uDeformOn, uDeformIndent, uDeformRadius, uVeinCompress, uArteryPulse, uRespPhase, uRespExcursionM;
@@ -411,18 +428,85 @@ float septum(vec3 pmm, vec3 f, float cell, float elong, float w){
 
 const RESOLVE_GLSL = /* glsl */ `
 uniform sampler2D tA0, tA1, tB0, tB1, tC0, tD0, tTissue;
+uniform sampler2D tTubeSegs, tTubeTiles;
+uniform float uTubeSegCount;
 uniform vec4 uLM; // uMin, uMax, vMin, vMax
 uniform float uInjOn, uNeedleOn;
 uniform vec2 uInjC, uInjR, uNeedleA, uNeedleB;
-vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
+vec4 trow(float rawId, int row){
+  int id = decodeIdInt(rawId);
+  return texelFetch(tTissue, ivec2(id & 1023, row * 4 + (id >> 10)), 0);
+}
 struct Hit { float id; float tendon; vec3 fib; };
 float boneAt(vec2 ta, vec2 tb){
   vec4 c = texture(tC0, ta), d = texture(tD0, tb);
   bool bc = c.y > 0.5, bd = d.y > 0.5;
-  if (bc && bd && abs(c.x - d.x) < 0.5) return c.x;
+  if (bc && bd && sameId(c.x, d.x)) return c.x;
   if (bc && (c.y - 1.0) < 0.096) return c.x;
   if (bd && (d.y - 1.0) < 0.096) return d.x;
   return 0.0;
+}
+int tubeDecodeLow(float p){ return int(floor(p + 0.5)) & 511; }
+int tubeDecodeHigh(float p){ return int(floor(p + 0.5)) >> 9; }
+Hit evalAnalyticTubeAt(vec2 uv, Hit baseHit){
+  if (uTubeSegCount < 0.5) return baseHit;
+  vec2 span = max(uLM.yw - uLM.xz, vec2(1e-5));
+  vec2 nUv = (uv - uLM.xz) / span;
+  if (nUv.x < 0.0 || nUv.x > 1.0 || nUv.y < 0.0 || nUv.y > 1.0) return baseHit;
+  ivec2 tileCoord = clamp(ivec2(floor(nUv * float(${TUBE_TILE_GRID}))), ivec2(0), ivec2(${TUBE_TILE_GRID - 1}));
+  vec4 packed = texelFetch(tTubeTiles, tileCoord, 0);
+  int slots[8] = int[8](
+    tubeDecodeLow(packed.x), tubeDecodeHigh(packed.x),
+    tubeDecodeLow(packed.y), tubeDecodeHigh(packed.y),
+    tubeDecodeLow(packed.z), tubeDecodeHigh(packed.z),
+    tubeDecodeLow(packed.w), tubeDecodeHigh(packed.w)
+  );
+  vec3 p = uO + uv.x * uL + uv.y * uD;
+  float bestPrio = -1.0;
+  float bestQ = 2.0;
+  Hit outHit = baseHit;
+  for (int k = 0; k < 8; k++){
+    int sPlus = slots[k];
+    if (sPlus <= 0) break;
+    int segIdx = sPlus - 1;
+    vec4 r0 = texelFetch(tTubeSegs, ivec2(segIdx, 0), 0);
+    vec4 r1 = texelFetch(tTubeSegs, ivec2(segIdx, 1), 0);
+    vec4 r2 = texelFetch(tTubeSegs, ivec2(segIdx, 2), 0);
+    vec4 r3 = texelFetch(tTubeSegs, ivec2(segIdx, 3), 0);
+    vec3 ab = r1.xyz - r0.xyz;
+    float ab2 = max(dot(ab, ab), 1e-10);
+    float t = clamp(dot(p - r0.xyz, ab) / ab2, 0.0, 1.0);
+    vec3 dVec = p - (r0.xyz + ab * t);
+    vec3 tan = normalize(ab + vec3(1e-7));
+    vec3 n1 = normalize(r2.xyz - dot(r2.xyz, tan) * tan + vec3(1e-7));
+    vec3 n2 = normalize(cross(tan, n1) + vec3(1e-7));
+    float rMaj = max(2e-5, mix(r0.w, r1.w, t));
+    float rMin = max(2e-5, rMaj * clamp(mix(r2.w, r3.y, t), 0.1, 1.0));
+    float vk = r3.z;
+    if (uDeformOn > 0.5){
+      if (abs(vk - 1.0) < 0.5){
+        float sc = max(0.7, 1.0 + uArteryPulse);
+        rMaj *= sc; rMin *= sc;
+      } else if (abs(vk - 2.0) < 0.5){
+        rMin *= max(0.10, 1.0 - clamp(uVeinCompress, 0.0, 0.90));
+      }
+    }
+    float lx = dot(dVec, n1);
+    float ly = dot(dVec, n2);
+    float lz = dot(dVec, tan);
+    float q = sqrt((lx * lx) / (rMaj * rMaj) + (ly * ly) / (rMin * rMin) + (lz * lz) / (rMin * rMin));
+    if (q <= 1.0){
+      float prio = r3.w;
+      if (prio > bestPrio + 0.01 || (abs(prio - bestPrio) <= 0.01 && q < bestQ)){
+        bestPrio = prio;
+        bestQ = q;
+        outHit.id = r3.x;
+        outHit.tendon = 0.0;
+        outHit.fib = tan;
+      }
+    }
+  }
+  return outHit;
 }
 Hit resolve(vec2 uv){
   Hit h; h.id = 0.0; h.tendon = 0.0; h.fib = vec3(0.0, 1.0, 0.0);
@@ -431,10 +515,10 @@ Hit resolve(vec2 uv){
   if (tx < 0.0 || tx > 1.0 || ty < 0.0 || ty > 1.0) return h;
   vec2 ta = vec2(1.0 - tx, ty), tb = vec2(tx, ty);
   float bone = boneAt(ta, tb);
-  if (bone > 0.5){ h.id = bone; return h; }
+  if (hasId(bone)){ h.id = bone; return h; }
   vec4 a = texture(tA0, ta), b = texture(tB0, tb);
   bool ba = a.y > 0.5, bb = b.y > 0.5;
-  bool same = ba && bb && abs(a.x - b.x) < 0.5;
+  bool same = ba && bb && sameId(a.x, b.x);
   bool va = ba && (same || (a.y - 1.0) < 0.096);
   bool vb = bb && (same || (b.y - 1.0) < 0.096);
   if (va && vb){
@@ -446,7 +530,7 @@ Hit resolve(vec2 uv){
     else { h.id = b.x; h.tendon = b.z; h.fib = texture(tB1, tb).xyz; }
   } else if (va){ h.id = a.x; h.tendon = a.z; h.fib = texture(tA1, ta).xyz; }
   else if (vb){ h.id = b.x; h.tendon = b.z; h.fib = texture(tB1, tb).xyz; }
-  return h;
+  return evalAnalyticTubeAt(uv, h);
 }
 float nerveCode(float md){
   if (abs(md - 3.0) < 0.5) return 2.0;   // peripheral nerve / trunk / cord
@@ -485,14 +569,14 @@ void main(){
       }
     }
   }
-  if (uDeformOn > 0.5 && uVeinCompress > 0.01 && md == 4.0 && trow(h.id, 1).z < 1.15){
+  if (uDeformOn > 0.5 && uVeinCompress > 0.01 && md == 4.0 && abs(trow(h.id, 4).y - 2.0) < 0.5){
     vec2 dOff = vec2(0.0, 0.0038 * clamp(uVeinCompress, 0.0, 0.95));
     Hit hUp = resolve(uv - dOff);
     Hit hDn = resolve(uv + dOff);
-    if (abs(hUp.id - h.id) > 0.5){
+    if (!sameId(hUp.id, h.id)){
       h = hUp;
       md = trow(h.id, 0).y;
-    } else if (abs(hDn.id - h.id) > 0.5){
+    } else if (!sameId(hDn.id, h.id)){
       h = hDn;
       md = trow(h.id, 0).y;
     }
@@ -503,11 +587,11 @@ void main(){
       vec2 offs[4] = vec2[4](vec2(drPulse, 0.0), vec2(-drPulse, 0.0), vec2(0.0, drPulse), vec2(0.0, -drPulse));
       for (int k = 0; k < 4; k++){
         Hit hn = resolve(uv + offs[k]);
-        if (abs(trow(hn.id, 0).y - 4.0) < 0.5 && trow(hn.id, 1).z >= 1.20){
+        if (abs(trow(hn.id, 0).y - 4.0) < 0.5 && abs(trow(hn.id, 4).y - 1.0) < 0.5){
           h = hn; md = 4.0; break;
         }
       }
-    } else if (uArteryPulse < -0.004 && md == 4.0 && trow(h.id, 1).z >= 1.20){
+    } else if (uArteryPulse < -0.004 && md == 4.0 && abs(trow(h.id, 4).y - 1.0) < 0.5){
       vec2 offs[4] = vec2[4](vec2(drPulse, 0.0), vec2(-drPulse, 0.0), vec2(0.0, drPulse), vec2(0.0, -drPulse));
       for (int k = 0; k < 4; k++){
         Hit hn = resolve(uv + offs[k]);
@@ -541,12 +625,16 @@ void main(){
 
 const SMOOTH_H_FS = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
+${ID_TISSUE_GLSL}
 uniform sampler2D tElevA0, tElevA1, tElevB0, tElevB1, tCenter0, tCenter1, tTissue;
 uniform float uElevMix;
 in vec2 vUv;
 layout(location = 0) out vec4 o0; // lnZ_h, anyNerve_h, peripNerve_h, air_h
 layout(location = 1) out vec4 o1; // elev_echo, elev_atten, bone_h, elev_diff
-vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
+vec4 trow(float rawId, int row){
+  int id = decodeIdInt(rawId);
+  return texelFetch(tTissue, ivec2(id & 1023, row * 4 + (id >> 10)), 0);
+}
 void sampleAcoustic(vec4 s0, vec4 s1, out float echo, out float atten){
   vec4 t0 = trow(s0.x, 0), t1 = trow(s0.x, 1);
   echo = t0.x; atten = t1.x;
@@ -581,7 +669,7 @@ void main(){
         sampleAcoustic(b0, b1, eb, ab);
         elevEcho = 0.50 * ec + 0.25 * ea + 0.25 * eb;
         elevAtten = 0.50 * ac + 0.25 * aa + 0.25 * ab;
-        elevDiff = (abs(a0.x - c0.x) > 0.5 ? 0.25 : 0.0) + (abs(b0.x - c0.x) > 0.5 ? 0.25 : 0.0);
+        elevDiff = (!sameId(a0.x, c0.x) ? 0.25 : 0.0) + (!sameId(b0.x, c0.x) ? 0.25 : 0.0);
       }
     } else if (k == 0){
       sampleAcoustic(c0, c1, elevEcho, elevAtten);
@@ -625,15 +713,20 @@ uniform sampler2D tSlice0, tSlice1, tTissue;
 uniform vec4 uLM;
 in vec2 vUv;
 out vec4 oc; // dEdge_mm, nEdge.x, nEdge.y, subcutisWeight
-vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
+vec4 trow(float rawId, int row){
+  int id = decodeIdInt(rawId);
+  return texelFetch(tTissue, ivec2(id & 1023, row * 4 + (id >> 10)), 0);
+}
 bool sameVesselClass(float idA, float idB){
-  if (idA < 0.5 || idB < 0.5) return false;
+  if (!hasId(idA) || !hasId(idB)) return false;
   float mdA = trow(idA, 0).y;
   float mdB = trow(idB, 0).y;
   if (abs(mdA - 4.0) > 0.5 || abs(mdB - 4.0) > 0.5) return false;
-  bool artA = trow(idA, 1).z >= 1.20;
-  bool artB = trow(idB, 1).z >= 1.20;
-  return artA == artB;
+  float vkA = trow(idA, 4).y;
+  float vkB = trow(idB, 4).y;
+  bool thickA = (abs(vkA - 1.0) < 0.5) || (trow(idA, 1).z >= 1.20);
+  bool thickB = (abs(vkB - 1.0) < 0.5) || (trow(idB, 1).z >= 1.20);
+  return abs(vkA - vkB) < 0.5 && thickA == thickB;
 }
 void main(){
   vec2 span = max(uLM.yw - uLM.xz, vec2(1e-5));
@@ -651,7 +744,7 @@ void main(){
       vec2 dir = vec2(cos(ang), sin(ang));
       vec2 suv = clamp(vUv + (dir * radM) / span, 0.0, 1.0);
       float idN = texture(tSlice0, suv).x;
-      if (abs(idN - idC) > 0.5 && !sameVesselClass(idC, idN)){
+      if (!sameId(idN, idC) && !sameVesselClass(idC, idN)){
         dMin = min(dMin, radii[ri]);
         nAcc += dir * (1.0 / (0.25 + radii[ri]));
       }
@@ -663,7 +756,7 @@ void main(){
   float distM = (uConvex > 0.5) ? (length(vec2(uv.x, uv.y + uR0)) - uR0) : uv.y;
   float distMm = distM * 1000.0;
   float subW = 0.0;
-  if (idC < 0.5 && distMm >= 0.4 && distMm <= 16.0){
+  if (!hasId(idC) && distMm >= 0.4 && distMm <= 16.0){
     bool blockedAbove = false;
     vec2 topUv = (uConvex > 0.5) ? (normalize(vec2(uv.x, uv.y + uR0)) * uR0 - vec2(0.0, uR0)) : vec2(uv.x, 0.0);
     for (int s = 1; s <= 6; s++){
@@ -672,7 +765,7 @@ void main(){
       vec2 qTex = clamp((qPos - uLM.xz) / span, 0.0, 1.0);
       float qId = texture(tSlice0, qTex).x;
       float qMd = texture(tSlice1, qTex).w;
-      if (qId > 0.5 && qMd != 0.0 && qMd != 8.0){
+      if (hasId(qId) && qMd != 0.0 && qMd != 8.0){
         blockedAbove = true;
         break;
       }
@@ -693,7 +786,10 @@ layout(location = 0) out vec4 o0; // baseAmp, atten, gx_mm, gy_mm
 layout(location = 1) out vec4 o1; // bg_if, dif_if, sp_if, lungAirMask
 layout(location = 2) out vec4 o2; // lamAmp, lamNx, lamNy, cohWeight
 
-vec4 trow(float id, int row){ return texelFetch(tTissue, ivec2(int(id + 0.5), row), 0); }
+vec4 trow(float rawId, int row){
+  int id = decodeIdInt(rawId);
+  return texelFetch(tTissue, ivec2(id & 1023, row * 4 + (id >> 10)), 0);
+}
 
 vec2 proj2(vec3 v3){
   vec2 v2 = vec2(dot(v3, uL), dot(v3, uD));
@@ -989,9 +1085,11 @@ void evalFasciaV5(vec3 local, vec3 pw3, vec3 beam, vec4 ctx, out float m, out fl
 }
 
 bool isExternalVesselWall(float idN, float idC, bool isArtery){
-  if (abs(idN - idC) <= 0.5) return false;
-  if (idN < 0.5) return true;
-  if (abs(trow(idN, 0).y - 4.0) < 0.5 && (trow(idN, 1).z >= 1.20) == isArtery) return false;
+  if (sameId(idN, idC)) return false;
+  if (!hasId(idN)) return true;
+  float vKindN = trow(idN, 4).y;
+  bool isThickN = (abs(vKindN - 1.0) < 0.5) || (trow(idN, 1).z >= 1.20);
+  if (abs(trow(idN, 0).y - 4.0) < 0.5 && isThickN == isArtery) return false;
   return true;
 }
 
@@ -1322,7 +1420,7 @@ void main(){
   }
   vec3 pmm = pw * 1000.0;
 
-  bool isArtNerve = (id > 0.5 && model == 0.0 && t1.z == 0.0);
+  bool isArtNerve = (hasId(id) && model == 0.0 && t1.z == 0.0);
   vec3 local = isArtNerve ? pmm : (pmm - t3.xyz * 1000.0);
   float perp = 1.0 - abs(dot(beam, f));
 
@@ -1356,7 +1454,9 @@ void main(){
     evalNerve(local, pw3, f, ctx, cell, elong, epiW, t1.z, perp, echo, m, lamAmp, lamN, cohW);
   } else if (model == 4.0){
     if (isV5){
-      evalVessel(local, warp3(local), f, beam, ctx, vUv, span, t1.z >= 1.20, uTime, echo, atten, m, lamAmp, lamN, cohW);
+      vec4 t4 = trow(id, 4);
+      bool isThickWall = (abs(t4.y - 1.0) < 0.5) || (t1.z >= 1.20);
+      evalVessel(local, warp3(local), f, beam, ctx, vUv, span, isThickWall, uTime, echo, atten, m, lamAmp, lamN, cohW);
     }
   } else if (model == 5.0){
     evalBone(pmm, m);
@@ -1515,6 +1615,8 @@ void main(){
 
 const SCATTER_FS = COMMON + NOISE_GLSL + /* glsl */ `
 uniform sampler2D tSlice0, tSlice1, tSmooth0, tContext, tPlaneField0, tPlaneField1, tPlaneField2, tPleura;
+uniform sampler2D tSheetA0, tSheetA1, tSheetB0, tSheetB1;
+uniform float uHasSheets;
 uniform vec4 uLM;
 uniform float uNeedleOn, uIfGain, uTime, uScatCell, uRandomSeed;
 uniform vec2 uNeedleA, uNeedleB;
@@ -1697,9 +1799,49 @@ void main(){
     sc_spec += max(airReverb, 0.0);
   }
 
+  float outId = sl0.x;
+  float outMd = sl1.w;
+  if (uHasSheets > 0.5 && inLM && !(hasPleura && r >= d_p - 3.5 * sigM)){
+    vec2 taS = vec2(1.0 - uvLM.x, uvLM.y);
+    vec2 tbS = uvLM;
+    vec4 sa0 = texture(tSheetA0, taS), sa1 = texture(tSheetA1, taS);
+    vec4 sb0 = texture(tSheetB0, tbS), sb1 = texture(tSheetB1, tbS);
+    bool hitA = sa1.w > 0.5 && hasId(sa0.x);
+    bool hitB = sb1.w > 0.5 && hasId(sb0.x);
+    bool sameSheet = hitA && hitB && sameId(sa0.x, sb0.x);
+    float zA = hitA ? max(0.0, sa0.y) : 10.0;
+    float zB = hitB ? max(0.0, sb0.y) : 10.0;
+    if (sameSheet || min(zA, zB) <= 0.00075){
+      bool pickA = hitA && (!hitB || zA <= zB);
+      vec4 s0 = pickA ? sa0 : sb0;
+      vec4 s1 = pickA ? sa1 : sb1;
+      float zHit = pickA ? zA : zB;
+      vec3 nSheet = normalize(s1.xyz + vec3(1e-6));
+      float cosE = max(0.12, abs(dot(nSheet, beamElev())));
+      float dPerpMm = zHit * cosE * 1000.0;
+      float thickMm = s0.z > 0.0 ? s0.z : 0.25;
+      float aniso = clamp(s0.w, 0.0, 1.0);
+      if (dPerpMm <= max(0.35, thickMm * 1.4)){
+        vec2 nSheet2D = normalize(vec2(dot(nSheet, uL), dot(nSheet, uD)) + vec2(1e-5));
+        float sigMm = clamp(thickMm, 0.12, 0.35);
+        float prof = exp(-0.5 * (dPerpMm / sigMm) * (dPerpMm / sigMm));
+        float cosS = abs(dot(nSheet2D, b2));
+        float angS = mix(1.0 - aniso, 1.0, pow(cosS, 2.4));
+        float sheetEcho = (0.14 + 0.52 * angS) * prof * uIfGain;
+        sc_spec = sc_spec + (0.91 - min(sc_spec, 0.91)) * tanh(sheetEcho / 0.55);
+        sc += cn * (0.045 * prof);
+        ifLoss_dB = clamp(ifLoss_dB + mix(0.25, 0.60, clamp(thickMm / 0.5, 0.0, 1.0)) * prof, 0.0, 28.0);
+        if (dPerpMm <= max(0.22, 0.5 * thickMm)){
+          outId = s0.x;
+          outMd = 14.0;
+        }
+      }
+    }
+  }
+
   o0 = vec4(sc.x, sc.y, atten, sc_spec);
-  o1 = vec4(sl0.x, sl0.w, ifLoss_dB, sl1.w);
-}`;
+  o1 = vec4(outId, sl0.w, ifLoss_dB, outMd);
+} `;
 
 const BLOCK_FS = COMMON + /* glsl */ `
 uniform sampler2D tScat0, tScat1;
@@ -1997,11 +2139,12 @@ void main(){
 
 const LABEL_FS = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
+${ID_TISSUE_GLSL}
 uniform sampler2D tInfo;
 in vec2 vUv; out vec4 oc;
 void main(){
   vec4 v = texture(tInfo, vUv);
-  int id = int(v.x + 0.5);
+  int id = decodeIdInt(v.x);
   oc = vec4(float(id & 255) / 255.0, float((id >> 8) & 255) / 255.0, clamp(v.y, 0.0, 1.0), 1.0);
 }`;
 
@@ -2055,6 +2198,11 @@ export class USSim {
   private boneLabel: LabelMap;
   private tissueWorkingBuf = new Float32Array(TISSUE_TABLE_FLOATS);
   private tissueTableHash = '';
+  private tubeSegBuf = new Float32Array(TUBE_MAX_SEGMENTS * 4 * 4);
+  private tubeTileBuf = new Float32Array(TUBE_TILE_GRID * TUBE_TILE_GRID * 4);
+  readonly tubeSegTex: THREE.DataTexture;
+  readonly tubeTileTex: THREE.DataTexture;
+  private readonly emptySheetTex: THREE.DataTexture;
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private pSlice; private pSmoothH; private pSmoothV; private pContext; private pTissueField;
   private pPleura; private pScat; private pLabel; private pBlock; private pBlockPrefix;
@@ -2101,13 +2249,39 @@ export class USSim {
     this.rtEnvRaw = new THREE.WebGLRenderTarget(NL, NS, hfLin);
     this.rtEnv = new THREE.WebGLRenderTarget(NL, NS, hfLin);
 
-    // R01 fix: never pass caller's cached Float32Array directly to DataTexture; copy into private working buffer
+    // R01 fix: never pass caller's cached Float32Array directly to DataTexture; copy into private working buffer.
+    // Tiled 1024 x (TISSUE_TABLE_ROWS * 4) layout guarantees MAX_TEXTURE_SIZE safety with zero buffer repacking:
+    // row * 4096 + id === (row * 4 + (id >> 10)) * 1024 + (id & 1023)
     this.copyTissueTableIntoWorkingBuf(tissueTable);
-    this.tissueTex = new THREE.DataTexture(this.tissueWorkingBuf, TISSUE_TABLE_W, 4, THREE.RGBAFormat, THREE.FloatType);
+    this.tissueTex = new THREE.DataTexture(this.tissueWorkingBuf, 1024, TISSUE_TABLE_ROWS * 4, THREE.RGBAFormat, THREE.FloatType);
     this.tissueTex.minFilter = THREE.NearestFilter;
     this.tissueTex.magFilter = THREE.NearestFilter;
     this.tissueTex.generateMipmaps = false;
     this.tissueTex.needsUpdate = true;
+
+    this.tubeSegTex = new THREE.DataTexture(this.tubeSegBuf, TUBE_MAX_SEGMENTS, 4, THREE.RGBAFormat, THREE.FloatType);
+    this.tubeSegTex.minFilter = THREE.NearestFilter;
+    this.tubeSegTex.magFilter = THREE.NearestFilter;
+    this.tubeSegTex.generateMipmaps = false;
+    this.tubeSegTex.needsUpdate = true;
+
+    this.tubeTileTex = new THREE.DataTexture(this.tubeTileBuf, TUBE_TILE_GRID, TUBE_TILE_GRID, THREE.RGBAFormat, THREE.FloatType);
+    this.tubeTileTex.minFilter = THREE.NearestFilter;
+    this.tubeTileTex.magFilter = THREE.NearestFilter;
+    this.tubeTileTex.generateMipmaps = false;
+    this.tubeTileTex.needsUpdate = true;
+
+    this.emptySheetTex = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType);
+    this.emptySheetTex.minFilter = THREE.NearestFilter;
+    this.emptySheetTex.magFilter = THREE.NearestFilter;
+    this.emptySheetTex.generateMipmaps = false;
+    this.emptySheetTex.needsUpdate = true;
+
+    const lblAny = label as any;
+    const sheetA0 = lblAny.rtSheetA?.textures?.[0] ?? this.emptySheetTex;
+    const sheetA1 = lblAny.rtSheetA?.textures?.[1] ?? this.emptySheetTex;
+    const sheetB0 = lblAny.rtSheetB?.textures?.[0] ?? this.emptySheetTex;
+    const sheetB1 = lblAny.rtSheetB?.textures?.[1] ?? this.emptySheetTex;
 
     this.common = {
       uO: { value: new THREE.Vector3() }, uL: { value: new THREE.Vector3() }, uD: { value: new THREE.Vector3() },
@@ -2129,9 +2303,14 @@ export class USSim {
       uCouplingRight: { value: 1 },
       uCouplingQuality: { value: 1 },
       uAcousticsV5: { value: this.acousticsMode === 'v5' ? 1 : 0 },
+      uHasSheets: { value: lblAny.hasActiveSheets?.() ? 1 : 0 },
+      uTubeSegCount: { value: 0 },
       tA0: { value: label.rtA.textures[0] }, tA1: { value: label.rtA.textures[1] },
       tB0: { value: label.rtB.textures[0] }, tB1: { value: label.rtB.textures[1] },
       tC0: { value: boneLabel.rtA.textures[0] }, tD0: { value: boneLabel.rtB.textures[0] },
+      tSheetA0: { value: sheetA0 }, tSheetA1: { value: sheetA1 },
+      tSheetB0: { value: sheetB0 }, tSheetB1: { value: sheetB1 },
+      tTubeSegs: { value: this.tubeSegTex }, tTubeTiles: { value: this.tubeTileTex },
       tTissue: { value: this.tissueTex },
     };
 
@@ -2373,6 +2552,24 @@ export class USSim {
     this.visualSyncVersion++;
   }
 
+  setAnalyticTubes(segCount: number, segData?: Float32Array, tileData?: Float32Array) {
+    const count = Math.max(0, Math.min(TUBE_MAX_SEGMENTS, Math.floor(segCount)));
+    if (count > 0 && segData && tileData) {
+      this.tubeSegBuf.set(segData.subarray(0, this.tubeSegBuf.length));
+      this.tubeTileBuf.set(tileData.subarray(0, this.tubeTileBuf.length));
+      this.tubeSegTex.needsUpdate = true;
+      this.tubeTileTex.needsUpdate = true;
+    } else if (Number(this.common.uTubeSegCount.value) > 0 && count === 0) {
+      this.tubeSegBuf.fill(0);
+      this.tubeTileBuf.fill(0);
+      this.tubeSegTex.needsUpdate = true;
+      this.tubeTileTex.needsUpdate = true;
+    }
+    this.common.uTubeSegCount.value = count;
+    this.lastSlicePhysSig = '';
+    this.visualSyncVersion++;
+  }
+
   updatePod(tissueTable: Float32Array, label: LabelMap, boneLabel: LabelMap) {
     this.copyTissueTableIntoWorkingBuf(tissueTable);
     this.tissueTex.needsUpdate = true;
@@ -2384,8 +2581,14 @@ export class USSim {
     this.common.tB1.value = label.rtB.textures[1];
     this.common.tC0.value = boneLabel.rtA.textures[0];
     this.common.tD0.value = boneLabel.rtB.textures[0];
+    const lblAny = label as any;
+    this.common.tSheetA0.value = lblAny.rtSheetA?.textures?.[0] ?? this.emptySheetTex;
+    this.common.tSheetA1.value = lblAny.rtSheetA?.textures?.[1] ?? this.emptySheetTex;
+    this.common.tSheetB0.value = lblAny.rtSheetB?.textures?.[0] ?? this.emptySheetTex;
+    this.common.tSheetB1.value = lblAny.rtSheetB?.textures?.[1] ?? this.emptySheetTex;
+    this.common.uHasSheets.value = lblAny.hasActiveSheets?.() ? 1 : 0;
     const curRespExc = Number(this.common.uRespExcursionM.value) || 0;
-    (this.label as any).setRespiratoryExcursionM?.(curRespExc);
+    lblAny.setRespiratoryExcursionM?.(curRespExc);
     (this.boneLabel as any).setRespiratoryExcursionM?.(curRespExc);
     this.lastLabelRespExcM = curRespExc;
     this.lastSlicePhysSig = '';
@@ -2454,14 +2657,17 @@ export class USSim {
     const labelApi = this.label as unknown as {
       setRespiratoryExcursionM?: (m: number) => void;
       getExcludedSids?: () => string[];
+      hasActiveSheets?: () => boolean;
     };
+    const hasSheets = labelApi.hasActiveSheets?.() ? 1 : 0;
+    c.uHasSheets.value = hasSheets;
     const boneLabelApi = this.boneLabel as unknown as {
       setRespiratoryExcursionM?: (m: number) => void;
     };
     const exclSig = typeof labelApi.getExcludedSids === 'function'
       ? labelApi.getExcludedSids().join(',')
       : '';
-    const physSig = `${Number(c.uDeformOn.value)}|${Number(c.uDeformIndent.value).toFixed(4)}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${curRespExc.toFixed(5)}|${exclSig}|${this.acousticsMode}`;
+    const physSig = `${Number(c.uDeformOn.value)}|${Number(c.uDeformIndent.value).toFixed(4)}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${curRespExc.toFixed(5)}|${exclSig}|${this.acousticsMode}|s${hasSheets}|t${Number(c.uTubeSegCount.value)}`;
     const physSliceDirty = physSig !== this.lastSlicePhysSig;
     const respExcChanged = Math.abs(curRespExc - this.lastLabelRespExcM) > 1e-5;
     const needLabelRender = sliceChanged || respExcChanged || this.excludedDirty;
@@ -2550,5 +2756,10 @@ export class USSim {
     }
     this.tissueTex.dispose();
     this.tissueWorkingBuf.fill(0);
+    this.tubeSegTex.dispose();
+    this.tubeTileTex.dispose();
+    this.emptySheetTex.dispose();
+    this.tubeSegBuf.fill(0);
+    this.tubeTileBuf.fill(0);
   }
 }

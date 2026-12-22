@@ -1,7 +1,8 @@
-import type { BodyLaterality, BodyRegionId } from '../core/contracts';
+import type { BodyLaterality, BodyRegionId, SonoPrimitiveType, VesselKind } from '../core/contracts';
 import { blenderToThree, type Vec3Tuple } from '../core/coordinateFrames';
 import { REGION_POD_SPECS } from './anatomyRegistry';
 import { resolveModelsUrl } from './anatomyLoader';
+import { encodeHalfFloatId } from './tissueProperties';
 
 export type Vec3Like =
   | readonly [number, number, number]
@@ -23,6 +24,11 @@ export interface NeurovascularCurveRecord {
   coordinateSpace: 'pod_local_m' | 'whole_body_m';
   reviewedCalibreSource?: string;
   subResolutionCandidate?: boolean;
+  rMajorMm?: number[];
+  rMinorMm?: number[];
+  rollRad?: number[];
+  primitiveType?: SonoPrimitiveType;
+  vesselKind?: VesselKind;
 }
 
 export interface NeurovascularCurvesDataset {
@@ -185,6 +191,26 @@ function makeCurveRecordFromPoints(
       : arc.sNorm;
   const bounds = computeBounds(pointsM);
 
+  const rMajorMm = Array.isArray(raw?.rMajorMm) && raw.rMajorMm.length === pointsM.length
+    ? raw.rMajorMm.map((v: any) => Math.max(0.02, Number(v) || 0.25))
+    : undefined;
+  const rMinorMm = Array.isArray(raw?.rMinorMm) && raw.rMinorMm.length === pointsM.length
+    ? raw.rMinorMm.map((v: any) => Math.max(0.02, Number(v) || 0.25))
+    : undefined;
+  const rollRad = Array.isArray(raw?.rollRad) && raw.rollRad.length === pointsM.length
+    ? raw.rollRad.map((v: any) => Number(v) || 0)
+    : undefined;
+  const primRaw = raw?.primitiveType;
+  const primitiveType: SonoPrimitiveType | undefined =
+    primRaw === 'volumetric_solid' || primRaw === 'acoustic_sheet' || primRaw === 'analytic_tube' || primRaw === 'layered_organ'
+      ? primRaw
+      : undefined;
+  const vkRaw = raw?.vesselKind;
+  const vesselKind: VesselKind | undefined =
+    vkRaw === 'none' || vkRaw === 'artery' || vkRaw === 'vein'
+      ? vkRaw
+      : undefined;
+
   return {
     id,
     masterId: raw?.masterId ? String(raw.masterId) : undefined,
@@ -201,6 +227,11 @@ function makeCurveRecordFromPoints(
     coordinateSpace: coordSpace,
     reviewedCalibreSource: raw?.reviewedCalibreSource ? String(raw.reviewedCalibreSource) : undefined,
     subResolutionCandidate: raw?.subResolutionCandidate !== undefined ? Boolean(raw.subResolutionCandidate) : undefined,
+    rMajorMm,
+    rMinorMm,
+    rollRad,
+    primitiveType,
+    vesselKind,
   };
 }
 
@@ -722,4 +753,272 @@ export function querySubResolutionBranches(
 
   hits.sort((a, b) => a.distanceToPlaneMm - b.distanceToPlaneMm || b.diameterMm - a.diameterMm);
   return hits;
+}
+
+/* ------------------------------------------- ARCH-3D GPU ANALYTIC_TUBE_FIELD */
+
+export const TUBE_MAX_SEGMENTS = 256;
+export const TUBE_TILE_GRID = 16;
+export const TUBE_TILE_CAPACITY = 8; // 8 packed seg indices per 16x16 RGBA32F texel (2 per channel)
+
+export interface TubePackPlaneFrame {
+  origin: Vec3Like;
+  lat: Vec3Like;
+  depth: Vec3Like;
+  elev?: Vec3Like;
+  uMin: number;
+  uMax: number;
+  vMin: number;
+  vMax: number;
+}
+
+export interface PackedTubeFieldResult {
+  segCount: number;
+  /** `256 x 4` RGBA32F layout (4096 floats): row0=(p0.xyz, rMaj0M), row1=(p1.xyz, rMaj1M), row2=(refN.xyz, rMinRatio0), row3=(encId, rMinRatio1, vesselKindCode, priorityRank). */
+  segData: Float32Array;
+  /** `16 x 16` RGBA32F spatial tile index over `uLM` (1024 floats), 2 packed `segIdx+1` slots per float channel (8 per tile). */
+  tileData: Float32Array;
+  activeStructureIds: Set<string>;
+}
+
+export interface PackTubeFieldOptions {
+  elevSlabM?: number;
+  side?: BodyLaterality;
+  bilateralNative?: boolean;
+  includeAllCurves?: boolean;
+  priorityById?: ReadonlyMap<string, number>;
+}
+
+/** Losslessly pack two segment indices (`segIdx+1` in `0..256`, `0`=empty) into one exact IEEE-754 float32. */
+export function encodeTubeTilePair(slotA: number, slotB: number): number {
+  const a = Math.max(0, Math.min(511, Math.floor(slotA)));
+  const b = Math.max(0, Math.min(511, Math.floor(slotB)));
+  return a + b * 512;
+}
+
+export function decodeTubeTilePair(packed: number): [number, number] {
+  const n = Math.max(0, Math.round(packed));
+  const a = n & 511;
+  const b = n >> 9;
+  return [a, b];
+}
+
+function buildOrthogonalRefNormal(tangent: Vec3Tuple, rollRad = 0): Vec3Tuple {
+  const refSeed: Vec3Tuple = Math.abs(tangent[1]) < 0.85 ? [0, 1, 0] : [1, 0, 0];
+  let n1 = normalize3(cross3(tangent, refSeed), [1, 0, 0]);
+  if (Math.abs(rollRad) > 1e-6) {
+    const n2 = normalize3(cross3(tangent, n1), [0, 0, 1]);
+    const c = Math.cos(rollRad);
+    const s = Math.sin(rollRad);
+    n1 = normalize3([
+      n1[0] * c + n2[0] * s,
+      n1[1] * c + n2[1] * s,
+      n1[2] * c + n2[2] * s,
+    ], n1);
+  }
+  return n1;
+}
+
+function resolveTubeVesselKindCode(curve: NeurovascularCurveRecord): number {
+  if (curve.vesselKind === 'artery') return 1;
+  if (curve.vesselKind === 'vein') return 2;
+  if (curve.vesselKind === 'none') return 0;
+  if (curve.category === 'artery') return 1;
+  if (curve.category === 'vein') return 2;
+  return 0;
+}
+
+/**
+ * Evaluate exact elliptical capsule SDF for a packed segment at world point `p`.
+ * Returns normalized elliptical radius `q` (`<= 1.0` inside), signed distance `distM` (negative inside),
+ * local parameter `t` in `[0,1]`, and unit segment `tangent`.
+ */
+export function evalEllipticalTubeSdf(
+  p: readonly [number, number, number],
+  p0: readonly [number, number, number],
+  rMaj0M: number,
+  p1: readonly [number, number, number],
+  rMaj1M: number,
+  refNormal: readonly [number, number, number],
+  rMinRatio0: number,
+  rMinRatio1: number,
+  opts: { vesselKindCode?: number; arteryPulse?: number; veinCompress?: number; deformOn?: boolean } = {},
+): { q: number; distM: number; t: number; tangent: Vec3Tuple; inside: boolean } {
+  const ab: Vec3Tuple = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+  const ab2 = Math.max(dot3(ab, ab), 1e-10);
+  const t = clamp(dot3(sub3(p, p0), ab) / ab2, 0, 1);
+  const closest: Vec3Tuple = [p0[0] + ab[0] * t, p0[1] + ab[1] * t, p0[2] + ab[2] * t];
+  const dVec = sub3(p, closest);
+  const tan = normalize3(ab, [0, 1, 0]);
+  const rDot = dot3(refNormal, tan);
+  const n1Raw: Vec3Tuple = [
+    refNormal[0] - rDot * tan[0],
+    refNormal[1] - rDot * tan[1],
+    refNormal[2] - rDot * tan[2],
+  ];
+  const n1 = normalize3(n1Raw, buildOrthogonalRefNormal(tan));
+  const n2 = normalize3(cross3(tan, n1), [0, 0, 1]);
+
+  let rMaj = Math.max(2e-5, rMaj0M + (rMaj1M - rMaj0M) * t);
+  let rMin = Math.max(2e-5, rMaj * clamp(rMinRatio0 + (rMinRatio1 - rMinRatio0) * t, 0.1, 1.0));
+  const vk = opts.vesselKindCode ?? 0;
+  if (opts.deformOn) {
+    if (vk === 1 && opts.arteryPulse) {
+      const s = Math.max(0.7, 1 + opts.arteryPulse);
+      rMaj *= s;
+      rMin *= s;
+    } else if (vk === 2 && opts.veinCompress) {
+      rMin *= Math.max(0.10, 1 - clamp(opts.veinCompress, 0, 0.90));
+    }
+  }
+
+  const lx = dot3(dVec, n1);
+  const ly = dot3(dVec, n2);
+  const lz = dot3(dVec, tan);
+  const q = Math.hypot(lx / rMaj, ly / rMin, lz / rMin);
+  return {
+    q,
+    distM: (q - 1) * Math.min(rMaj, rMin),
+    t,
+    tangent: tan,
+    inside: q <= 1,
+  };
+}
+
+/**
+ * Reusable CPU-to-GPU packer for `ANALYTIC_TUBE_FIELD` spline segments:
+ * - Culls segments intersecting the probe's `±8 mm` elevation slab and `uLM` bounds
+ * - Transforms `pod_local_m` points to world metres
+ * - Packs up to 256 segments into a `256 x 4` RGBA32F buffer
+ * - Bins segment indices into a `16 x 16` `(u, v)` spatial tile index buffer over `uLM`
+ */
+export class AnalyticTubeFieldPacker {
+  readonly segData = new Float32Array(TUBE_MAX_SEGMENTS * 4 * 4);
+  readonly tileData = new Float32Array(TUBE_TILE_GRID * TUBE_TILE_GRID * 4);
+  private readonly tileLists: number[][] = Array.from(
+    { length: TUBE_TILE_GRID * TUBE_TILE_GRID },
+    () => [],
+  );
+
+  pack(
+    curves: readonly NeurovascularCurveRecord[],
+    frame: TubePackPlaneFrame,
+    idByStructureId: ReadonlyMap<string, number>,
+    opts: PackTubeFieldOptions = {},
+  ): PackedTubeFieldResult {
+    this.segData.fill(0);
+    this.tileData.fill(0);
+    for (let i = 0; i < this.tileLists.length; i++) this.tileLists[i].length = 0;
+
+    const activeStructureIds = new Set<string>();
+    const origin = toVec3Tuple(frame.origin);
+    const depth = normalize3(toVec3Tuple(frame.depth), [0, 0, -1]);
+    const latRaw = toVec3Tuple(frame.lat);
+    const lat = normalize3([
+      latRaw[0] - dot3(latRaw, depth) * depth[0],
+      latRaw[1] - dot3(latRaw, depth) * depth[1],
+      latRaw[2] - dot3(latRaw, depth) * depth[2],
+    ], [1, 0, 0]);
+    const elev = frame.elev
+      ? normalize3(toVec3Tuple(frame.elev), cross3(lat, depth))
+      : normalize3(cross3(lat, depth), [0, 1, 0]);
+
+    const elevSlabM = opts.elevSlabM ?? 0.008;
+    const side = opts.side ?? 'right';
+    const bilateralNative = opts.bilateralNative ?? true;
+    const uSpan = Math.max(1e-5, frame.uMax - frame.uMin);
+    const vSpan = Math.max(1e-5, frame.vMax - frame.vMin);
+    const W = TUBE_MAX_SEGMENTS;
+    let segCount = 0;
+
+    for (const curve of curves) {
+      if (!opts.includeAllCurves && curve.primitiveType !== 'analytic_tube') continue;
+      const runtimeId = idByStructureId.get(curve.id) ?? (curve.masterId ? idByStructureId.get(curve.masterId) : undefined);
+      if (!runtimeId || runtimeId <= 0 || runtimeId > 4095) continue;
+      if (curve.pointsM.length < 2) continue;
+
+      const worldPts = curve.pointsM.map((pt) =>
+        toQueryPointM(pt, curve.region, curve.coordinateSpace, side, false, bilateralNative),
+      );
+      const vkCode = resolveTubeVesselKindCode(curve);
+      const encId = encodeHalfFloatId(runtimeId);
+      const prio = opts.priorityById?.get(curve.id) ?? (curve.category === 'artery' || curve.category === 'vein' ? 7 : 6);
+
+      for (let i = 0; i < worldPts.length - 1; i++) {
+        if (segCount >= TUBE_MAX_SEGMENTS) break;
+        const p0 = worldPts[i];
+        const p1 = worldPts[i + 1];
+        const rMaj0Mm = curve.rMajorMm?.[i] ?? curve.radiiMm[i] ?? 0.25;
+        const rMaj1Mm = curve.rMajorMm?.[i + 1] ?? curve.radiiMm[i + 1] ?? rMaj0Mm;
+        const rMin0Mm = curve.rMinorMm?.[i] ?? rMaj0Mm;
+        const rMin1Mm = curve.rMinorMm?.[i + 1] ?? rMaj1Mm;
+        const rMaj0M = Math.max(2e-5, rMaj0Mm * 0.001);
+        const rMaj1M = Math.max(2e-5, rMaj1Mm * 0.001);
+        const rMaxM = Math.max(rMaj0M, rMaj1M);
+
+        const rel0 = sub3(p0, origin);
+        const rel1 = sub3(p1, origin);
+        const e0 = dot3(rel0, elev);
+        const e1 = dot3(rel1, elev);
+        if (Math.min(e0, e1) - rMaxM > elevSlabM || Math.max(e0, e1) + rMaxM < -elevSlabM) continue;
+
+        const u0 = dot3(rel0, lat);
+        const u1 = dot3(rel1, lat);
+        const v0 = dot3(rel0, depth);
+        const v1 = dot3(rel1, depth);
+        const uLo = Math.min(u0, u1) - rMaxM;
+        const uHi = Math.max(u0, u1) + rMaxM;
+        const vLo = Math.min(v0, v1) - rMaxM;
+        const vHi = Math.max(v0, v1) + rMaxM;
+        if (uHi < frame.uMin || uLo > frame.uMax || vHi < frame.vMin || vLo > frame.vMax) continue;
+
+        const tan = normalize3(sub3(p1, p0), [0, 1, 0]);
+        const roll = curve.rollRad ? 0.5 * ((curve.rollRad[i] ?? 0) + (curve.rollRad[i + 1] ?? 0)) : 0;
+        const refN = buildOrthogonalRefNormal(tan, roll);
+        const ratio0 = clamp(rMin0Mm / Math.max(rMaj0Mm, 1e-4), 0.1, 1.0);
+        const ratio1 = clamp(rMin1Mm / Math.max(rMaj1Mm, 1e-4), 0.1, 1.0);
+
+        const s = segCount++;
+        const o0 = (0 * W + s) * 4;
+        const o1 = (1 * W + s) * 4;
+        const o2 = (2 * W + s) * 4;
+        const o3 = (3 * W + s) * 4;
+        this.segData[o0] = p0[0]; this.segData[o0 + 1] = p0[1]; this.segData[o0 + 2] = p0[2]; this.segData[o0 + 3] = rMaj0M;
+        this.segData[o1] = p1[0]; this.segData[o1 + 1] = p1[1]; this.segData[o1 + 2] = p1[2]; this.segData[o1 + 3] = rMaj1M;
+        this.segData[o2] = refN[0]; this.segData[o2 + 1] = refN[1]; this.segData[o2 + 2] = refN[2]; this.segData[o2 + 3] = ratio0;
+        this.segData[o3] = encId; this.segData[o3 + 1] = ratio1; this.segData[o3 + 2] = vkCode; this.segData[o3 + 3] = prio;
+        activeStructureIds.add(curve.id);
+
+        const tx0 = clamp(Math.floor(((uLo - frame.uMin) / uSpan) * TUBE_TILE_GRID), 0, TUBE_TILE_GRID - 1);
+        const tx1 = clamp(Math.floor(((uHi - frame.uMin) / uSpan) * TUBE_TILE_GRID), 0, TUBE_TILE_GRID - 1);
+        const ty0 = clamp(Math.floor(((vLo - frame.vMin) / vSpan) * TUBE_TILE_GRID), 0, TUBE_TILE_GRID - 1);
+        const ty1 = clamp(Math.floor(((vHi - frame.vMin) / vSpan) * TUBE_TILE_GRID), 0, TUBE_TILE_GRID - 1);
+        const slotVal = s + 1;
+        for (let ty = ty0; ty <= ty1; ty++) {
+          for (let tx = tx0; tx <= tx1; tx++) {
+            const list = this.tileLists[ty * TUBE_TILE_GRID + tx];
+            if (list.length < TUBE_TILE_CAPACITY) list.push(slotVal);
+          }
+        }
+      }
+      if (segCount >= TUBE_MAX_SEGMENTS) break;
+    }
+
+    for (let tIdx = 0; tIdx < this.tileLists.length; tIdx++) {
+      const list = this.tileLists[tIdx];
+      if (list.length === 0) continue;
+      const o = tIdx * 4;
+      this.tileData[o] = encodeTubeTilePair(list[0] ?? 0, list[1] ?? 0);
+      this.tileData[o + 1] = encodeTubeTilePair(list[2] ?? 0, list[3] ?? 0);
+      this.tileData[o + 2] = encodeTubeTilePair(list[4] ?? 0, list[5] ?? 0);
+      this.tileData[o + 3] = encodeTubeTilePair(list[6] ?? 0, list[7] ?? 0);
+    }
+
+    return {
+      segCount,
+      segData: this.segData,
+      tileData: this.tileData,
+      activeStructureIds,
+    };
+  }
 }
