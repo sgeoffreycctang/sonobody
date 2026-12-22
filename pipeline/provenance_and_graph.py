@@ -533,13 +533,35 @@ def classify_system_and_track(region: str, sid: str, cat: str) -> tuple[str, str
     return 'musculoskeletal', 'other', False
 
 
+_PRIOR_PROV_CACHE: dict[tuple[str, str], dict[str, Any]] | None = None
+
+
+def _load_prior_provenance() -> dict[tuple[str, str], dict[str, Any]]:
+    global _PRIOR_PROV_CACHE
+    if _PRIOR_PROV_CACHE is None:
+        _PRIOR_PROV_CACHE = {}
+        if PROVENANCE_PATH.exists():
+            doc = json.loads(PROVENANCE_PATH.read_text())
+            for s in doc.get('structures', []):
+                _PRIOR_PROV_CACHE[(s['region'], s['id'])] = s
+    return _PRIOR_PROV_CACHE
+
+
 def load_region_sources(region: str) -> tuple[dict[str, str], dict[str, list[str]], set[str], set[str]]:
+    lossless_jp = CACHE_DIR / f'{region}_lossless.json'
+    if lossless_jp.exists():
+        lj = json.loads(lossless_jp.read_text())
+        z_obj_by_id = {s['id']: s['src'] for s in lj.get('structures', []) if s.get('src') and not str(s['src']).startswith(('GROUP:', 'regions'))}
+        src_objs_by_id = {s['id']: list(s.get('src_objects', [])) for s in lj.get('structures', [])}
+        # Unified lossless pipeline uses zero muscle dilation (filled_ids is empty).
+        return z_obj_by_id, src_objs_by_id, set(), set()
+
     raw_json_name = 'zanat_raw.json' if region == 'hip' else f'{region}_raw.json'
     auth_json_name = 'authored.json' if region == 'hip' else f'{region}_authored.json'
     fill_npz_name = 'filled.npz' if region == 'hip' else f'{region}_filled.npz'
 
-    z_obj_by_id: dict[str, str] = {}
-    src_objs_by_id: dict[str, list[str]] = {}
+    z_obj_by_id = {}
+    src_objs_by_id = {}
     raw_jp = CACHE_DIR / raw_json_name
     if raw_jp.exists():
         rj = json.loads(raw_jp.read_text())
@@ -548,6 +570,16 @@ def load_region_sources(region: str) -> tuple[dict[str, str], dict[str, list[str
                 z_obj_by_id[s['id']] = s['src']
             if s.get('src_objects'):
                 src_objs_by_id[s['id']] = list(s['src_objects'])
+    else:
+        # Fresh-VM fallback for unchanged legacy pods whose *_raw.json is not cached
+        prior = _load_prior_provenance()
+        for (r, sid), entry in prior.items():
+            if r != region:
+                continue
+            if entry.get('zAnatomyObject'):
+                z_obj_by_id[sid] = entry['zAnatomyObject']
+            if entry.get('srcObjects'):
+                src_objs_by_id[sid] = list(entry['srcObjects'])
 
     authored_ids: set[str] = set()
     auth_jp = CACHE_DIR / auth_json_name
@@ -810,6 +842,8 @@ def build_neurovascular_curves_v5(
         roi_mm = _pod_roi_bounds_mm(pod)
         ac_path = CACHE_DIR / f'{pod}_authored_curves.json'
         auth_curves = json.loads(ac_path.read_text()).get('curves', {}) if ac_path.exists() else {}
+        ec_path = CACHE_DIR / f'{pod}_elliptical_curves.json'
+        ell_curves = json.loads(ec_path.read_text()).get('curves', {}) if ec_path.exists() else {}
 
         structs_out: list[dict[str, Any]] = []
         for s in man['structures']:
@@ -818,12 +852,53 @@ def build_neurovascular_curves_v5(
             if raw_cat not in ('nerve', 'articular_nerve', 'artery', 'vein', 'fascia'):
                 continue
             if raw_cat == 'fascia':
-                # Include curve representation only if authored/curve exists
-                if sid not in auth_curves and z_obj_by_pod[pod].get(sid) not in src_curves:
+                if sid not in auth_curves and sid not in ell_curves and z_obj_by_pod[pod].get(sid) not in src_curves:
                     continue
             out_cat = 'nerve' if raw_cat == 'articular_nerve' else raw_cat
             z_obj = z_obj_by_pod[pod].get(sid)
             mid = master_by_pod_sid[pod][sid]
+            prim_type = s.get('primitiveType')
+            v_kind = s.get('vesselKind')
+
+            # Preferred path: exact pre-clipped elliptical curves from emit_primitives.py (0.000 mm seam gap!)
+            if sid in ell_curves:
+                ec = ell_curves[sid]
+                spline_objs = []
+                all_rads: list[float] = []
+                for sp_i, sp in enumerate(ec['splines']):
+                    pts_mm = np.asarray(sp['pointsMasterMm'], dtype=np.float64)
+                    r_maj = [round(float(x), 4) for x in sp.get('rMajorMm', sp['radiiMm'])]
+                    r_min = [round(float(x), 4) for x in sp.get('rMinorMm', sp['radiiMm'])]
+                    roll = [round(float(x), 4) for x in sp.get('rollRad', [0.0] * len(pts_mm))]
+                    rads_list = [round(float(x), 4) for x in sp['radiiMm']]
+                    all_rads.extend(rads_list)
+                    pts_local = [master_mm_to_pod_local_m(pt, pod) for pt in pts_mm]
+                    spline_objs.append({
+                        'splineIndex': sp_i,
+                        'pointsLocalM': [[round(v, 6) for v in lp] for lp in pts_local],
+                        'radiiMm': rads_list,
+                        'rMajorMm': r_maj,
+                        'rMinorMm': r_min,
+                        'rollRad': roll,
+                        'pointsMasterMm': [[round(float(v), 4) for v in pt] for pt in pts_mm],
+                    })
+                if spline_objs:
+                    entry_c: dict[str, Any] = {
+                        'id': sid,
+                        'masterId': mid,
+                        'name': s['name'],
+                        'category': out_cat,
+                        'splines': spline_objs,
+                        'minRadiusMm': round(float(min(all_rads)), 4),
+                        'maxRadiusMm': round(float(max(all_rads)), 4),
+                        'reviewedCalibreSource': ec.get('reviewedCalibreSource', 'reviewed_clinical_profile'),
+                    }
+                    if prim_type or ec.get('primitiveType'):
+                        entry_c['primitiveType'] = prim_type or ec.get('primitiveType')
+                    if v_kind or ec.get('vesselKind'):
+                        entry_c['vesselKind'] = v_kind or ec.get('vesselKind')
+                    structs_out.append(entry_c)
+                    continue
 
             splines_eval: list[tuple[np.ndarray, np.ndarray]] = []
             cal_source = 'source_curve_preserved'
@@ -840,10 +915,8 @@ def build_neurovascular_curves_v5(
 
                 raw_evals = [_eval_bezier_spline(sp, rads) for sp, rads in zip(cv['splines'], r_lists)]
                 if sid in ('saphenous', 'saphenous_n'):
-                    # Shift entire curve consistently before ROI clip
                     all_pts = [p for p, _ in raw_evals if len(p)]
                     if all_pts:
-                        lengths = [len(p) for p, _ in raw_evals]
                         shifted = _apply_saphenous_adductor_shift(np.vstack(all_pts), fa_raw_v)
                         off = 0
                         new_evals = []
@@ -879,7 +952,6 @@ def build_neurovascular_curves_v5(
             elif sid in auth_curves:
                 ac = auth_curves[sid]
                 cal_source = ac.get('reviewedCalibreSource', 'reviewed_clinical_profile')
-                # Only merge Z-Anatomy distal splines when authored geometry genuinely keeps & extends Z-Anatomy splines
                 MERGE_DISTAL_ZOBJ_SIDS = {
                     'occipital_a', 'mcn', 'median_n', 'ulnar_n', 'radial_n', 'axillary_n',
                     'dorsal_scap_n', 'long_thor_n', 'lat_pec_n', 'med_pec_n', 'mbcn', 'mabcn',
@@ -910,19 +982,24 @@ def build_neurovascular_curves_v5(
                 continue
 
             spline_objs = []
-            all_rads: list[float] = []
+            all_rads = []
             for sp_i, (pts_mm, rads_mm) in enumerate(splines_eval):
                 pts_local = [master_mm_to_pod_local_m(pt, pod) for pt in pts_mm]
                 rads_list = [round(float(x), 4) for x in rads_mm]
                 all_rads.extend(rads_list)
-                spline_objs.append({
+                sp_obj: dict[str, Any] = {
                     'splineIndex': sp_i,
                     'pointsLocalM': [[round(v, 6) for v in lp] for lp in pts_local],
                     'radiiMm': rads_list,
                     'pointsMasterMm': [[round(float(v), 4) for v in pt] for pt in pts_mm],
-                })
+                }
+                if prim_type == 'analytic_tube':
+                    sp_obj['rMajorMm'] = rads_list
+                    sp_obj['rMinorMm'] = rads_list
+                    sp_obj['rollRad'] = [0.0] * len(pts_mm)
+                spline_objs.append(sp_obj)
 
-            structs_out.append({
+            entry_c = {
                 'id': sid,
                 'masterId': mid,
                 'name': s['name'],
@@ -931,7 +1008,12 @@ def build_neurovascular_curves_v5(
                 'minRadiusMm': round(float(min(all_rads)), 4),
                 'maxRadiusMm': round(float(max(all_rads)), 4),
                 'reviewedCalibreSource': cal_source,
-            })
+            }
+            if prim_type:
+                entry_c['primitiveType'] = prim_type
+            if v_kind:
+                entry_c['vesselKind'] = v_kind
+            structs_out.append(entry_c)
 
         pods_out[pod] = {
             'podOriginMasterMm': origin_master_mm(pod),
@@ -963,15 +1045,24 @@ def main() -> None:
     meshes_by_key: dict[str, trimesh.Trimesh] = {}
     edge_keys = {f'{r}:{p}' for r, p, *_ in GRAPH_EDGE_SPECS} | {f'{r}:{c}' for r, _, c, *_ in GRAPH_EDGE_SPECS}
     meta_by_key: dict[str, dict[str, Any]] = {}
+    unmerged_edges_all: list[dict[str, Any]] = []
 
     master_entries: dict[str, dict[str, Any]] = {}
     master_by_pod_sid: dict[str, dict[str, str]] = {p: {} for p in POD_SPECS}
     z_obj_by_pod: dict[str, dict[str, str | None]] = {p: {} for p in POD_SPECS}
 
+    prior_prov = _load_prior_provenance()
+
     for region, spec in POD_SPECS.items():
         man = json.loads(pod_manifest_path(region).read_text())
         raw_glb = pod_raw_glb_path(region)
         sc = trimesh.load(str(raw_glb), force='scene', process=False)
+
+        lossless_jp = CACHE_DIR / f'{region}_lossless.json'
+        lossless_meta = json.loads(lossless_jp.read_text()) if lossless_jp.exists() else None
+        if lossless_meta:
+            unmerged_edges_all.extend(lossless_meta.get('unmergedHierarchyEdges', []))
+        lossless_by_id = {x['id']: x for x in lossless_meta.get('structures', [])} if lossless_meta else {}
 
         z_obj_by_id, src_objs_by_id, authored_ids, filled_ids = load_region_sources(region)
         structs = man['structures']
@@ -997,12 +1088,28 @@ def main() -> None:
             z_obj = z_obj_by_id.get(sid)
             src_objs = src_objs_by_id.get(sid, [])
             z_obj_by_pod[region][sid] = z_obj
-            p_cls, val_status = classify_provenance(region, sid, cat, z_obj, authored_ids, filled_ids)
+            p_old = prior_prov.get((region, sid))
+            if lossless_meta:
+                lm = lossless_by_id.get(sid, {})
+                p_cls = 'z_anatomy_direct' if z_obj else 'original_authored'
+                val_status = 'z_anatomy_measured' if z_obj else 'reconstructed_from_references'
+                lic_str = lm.get('license') or ('CC BY-SA 4.0' if z_obj else 'original_authored')
+            elif p_old and not (CACHE_DIR / ('zanat_raw.json' if region == 'hip' else f'{region}_raw.json')).exists():
+                p_cls = p_old.get('provenanceClass', 'z_anatomy_direct')
+                val_status = p_old.get('validationStatus', 'z_anatomy_measured')
+                lic_str = p_old.get('license') or ('CC BY-SA 4.0' if z_obj else 'original_authored')
+            else:
+                p_cls, val_status = classify_provenance(region, sid, cat, z_obj, authored_ids, filled_ids)
+                lic_str = 'CC BY-SA 4.0' if z_obj else 'original_authored'
+
+            if region in ('thorax_abd', 'spine_pain') and (sid in CLEANROOM_RENAL_IDS or sid.startswith('perirenal_fascia')):
+                lic_str = 'NLM VH PD'
+            elif region == 'head_face' and cat in ('brain', 'fluid_viscus', 'meninges'):
+                lic_str = 'CC BY-SA 3.0'
 
             mid = canonical_master_id(region, sid, z_obj)
-            # Disambiguate if two distinct physical objects accidentally map to the same masterId
             if mid in master_entries and master_entries[mid]['zAnatomyObject'] != z_obj:
-                if not (mid in ('parietal_pleura_r', 'parietal_pleura_l', 'trapezius_desc_r')):
+                if not (mid in ('parietal_pleura_r', 'parietal_pleura_l', 'trapezius_desc_r', 'axillary_nv_sheath', 'axillary_nv_sheath_l')):
                     mid = f'{region}__{sid}'
 
             master_by_pod_sid[region][sid] = mid
@@ -1030,11 +1137,11 @@ def main() -> None:
                 'srcObjects': src_objs,
                 'provenanceClass': p_cls,
                 'validationStatus': val_status,
+                'license': lic_str,
             }
-            if region in ('thorax_abd', 'spine_pain') and (sid in CLEANROOM_RENAL_IDS or sid.startswith('perirenal_fascia')):
-                prov_entry['license'] = 'CC0 / MIT-repo (Visible Human Female anatomical reference, procedural clean-room SDF mesh)'
-            elif region == 'head_face' and cat in ('brain', 'fluid_viscus', 'meninges'):
-                prov_entry['license'] = 'CC-BY-SA-3.0 / CC-BY-SA-4.0 (Z-Anatomy / UW Brainder & White Matter Reference + procedural reconstruction)'
+            for opt_k in ('primitiveType', 'vesselKind', 'sheetThicknessMm', 'sheetAnisotropy', 'continuityId', 'layerRole', 'parentOrganId'):
+                if opt_k in s:
+                    prov_entry[opt_k] = s[opt_k]
             prov_structures.append(prov_entry)
 
             sys_id, track, is_bp = classify_system_and_track(region, sid, cat)
@@ -1050,7 +1157,7 @@ def main() -> None:
                     'note': ex['note'],
                 })
 
-            node = {
+            node: dict[str, Any] = {
                 'key': key,
                 'id': sid,
                 'masterId': mid,
@@ -1064,6 +1171,7 @@ def main() -> None:
                 'children': [],
                 'validationStatus': val_status,
                 'provenanceClass': p_cls,
+                'license': lic_str,
                 'fovExit': len(exits) > 0,
                 'crossRegionalExits': exits,
                 'boundsLocalM': {
@@ -1072,6 +1180,9 @@ def main() -> None:
                     'center': s['center'],
                 },
             }
+            for opt_k in ('primitiveType', 'vesselKind', 'sheetThicknessMm', 'sheetAnisotropy', 'continuityId', 'layerRole', 'parentOrganId'):
+                if opt_k in s:
+                    node[opt_k] = s[opt_k]
             if region == 'neck_bp' and sid in profiles_map:
                 node['calibreProfile'] = profiles_map[sid]
 
@@ -1087,7 +1198,11 @@ def main() -> None:
                         meshes_by_key[key] = m
 
     # Compliance check: assert zero CC-BY-NC Z-Anatomy Kidney or Inner Ear objects anywhere
-    NC_TOKENS = ('kidney', 'renal pelvis', 'cochlea', 'semicircular', 'vestibul', 'malleus', 'incus', 'stapes', 'bony labyrinth', 'membranous labyrinth', 'inner ear', 'tympanic membrane')
+    NC_TOKENS = (
+        'kidney', 'renal pelvis', 'cochlea', 'semicircular', 'vestibul',
+        'malleus', 'incus', 'stapes', 'bony labyrinth', 'membranous labyrinth',
+        'inner ear', 'tympanic',
+    )
     for ps in prov_structures:
         names_to_check = [ps.get('zAnatomyObject') or ''] + list(ps.get('srcObjects') or [])
         for raw_nm in names_to_check:
@@ -1151,6 +1266,63 @@ def main() -> None:
             'validationStatus': val_st,
         })
 
+    # Keep un-merged logical GROUPS parent->child hierarchy edges under top-level
+    # groupHierarchy[] so every edge in edges[] resolves strictly to shipped mesh nodes.
+    group_hierarchy_edges: list[dict[str, Any]] = []
+    for ue in unmerged_edges_all:
+        pk = f"{ue['region']}:{ue['parentId']}"
+        ck = f"{ue['region']}:{ue['childId']}"
+        entry = {
+            'id': f"{ue['region']}__{ue['parentId']}__contains__{ue['childId']}",
+            'region': ue['region'],
+            'parentId': ue['parentId'],
+            'childId': ue['childId'],
+            'relationship': ue.get('relationship', 'contains_substructure'),
+            'plexusTrack': 'group_hierarchy',
+            'minSurfaceDistMm': 0.0,
+            'bboxLowerBoundMm': 0.0,
+            'expectedConnected': False,
+            'fovExit': False,
+            'validationStatus': 'z_anatomy_measured',
+        }
+        if pk in graph_nodes_by_key and ck in graph_nodes_by_key:
+            graph_edges.append(entry)
+        else:
+            group_hierarchy_edges.append(entry)
+
+    # Add supraclavicular branch edges from scp_n
+    for sfx in ('', '_l'):
+        for child_sc in (f'supraclav_med_n{sfx}', f'supraclav_int_n{sfx}', f'supraclav_lat_n{sfx}'):
+            pk, ck = f'neck_bp:scp_n{sfx}', f'neck_bp:{child_sc}'
+            if pk in graph_nodes_by_key and ck in graph_nodes_by_key:
+                pa, pb = pts_by_key.get(pk), pts_by_key.get(ck)
+                d_mm = round(float(cKDTree(pb).query(pa)[0].min()) * 1000.0, 3) if (pa is not None and pb is not None) else 0.0
+                graph_nodes_by_key[pk]['children'].append(child_sc)
+                graph_nodes_by_key[ck]['parents'].append(f'scp_n{sfx}')
+                graph_edges.append({
+                    'id': f'neck_bp__scp_n{sfx}__to__{child_sc}',
+                    'region': 'neck_bp', 'parentId': f'scp_n{sfx}', 'childId': child_sc,
+                    'relationship': 'plexus_branch', 'plexusTrack': 'non_bp_cervical',
+                    'minSurfaceDistMm': d_mm, 'bboxLowerBoundMm': 0.0,
+                    'expectedConnected': True, 'fovExit': False,
+                    'validationStatus': 'reconstructed_from_references',
+                })
+        # recurrent thenar branch from median_n
+        pk, ck = f'upper_limb:median_n{sfx}', f'upper_limb:recurrent_thenar_n{sfx}'
+        if pk in graph_nodes_by_key and ck in graph_nodes_by_key:
+            pa, pb = pts_by_key.get(pk), pts_by_key.get(ck)
+            d_mm = round(float(cKDTree(pb).query(pa)[0].min()) * 1000.0, 3) if (pa is not None and pb is not None) else 0.0
+            graph_nodes_by_key[pk]['children'].append(f'recurrent_thenar_n{sfx}')
+            graph_nodes_by_key[ck]['parents'].append(f'median_n{sfx}')
+            graph_edges.append({
+                'id': f'upper_limb__median_n{sfx}__to__recurrent_thenar_n{sfx}',
+                'region': 'upper_limb', 'parentId': f'median_n{sfx}', 'childId': f'recurrent_thenar_n{sfx}',
+                'relationship': 'nerve_branch', 'plexusTrack': 'brachial_plexus_terminal',
+                'minSurfaceDistMm': d_mm, 'bboxLowerBoundMm': 0.0,
+                'expectedConnected': True, 'fovExit': False,
+                'validationStatus': 'reconstructed_from_references',
+            })
+
     now_iso = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
     master_doc = {
@@ -1174,12 +1346,12 @@ def main() -> None:
     MASTER_ID_MAP_PATH.write_text(json.dumps(master_doc, indent=1))
 
     provenance_doc = {
-        'schemaVersion': '5.1.0',
+        'schemaVersion': '5.2.0',
         'generatedAt': now_iso,
         'sourceAsset': {
             'name': 'Startup.blend',
             'attribution': f'{Z_ANATOMY_ATTRIBUTION}; UW Brainder & White Matter Atlas (CC BY-SA 3.0)',
-            'license': 'GPLv3 (Z-Anatomy Startup.blend) / CC-BY-SA-4.0 / CC-BY-SA-3.0 (UW Brainder); CC-BY-NC assets excluded',
+            'license': 'GPLv3 (Z-Anatomy Startup.blend) / CC BY-SA 4.0 / CC BY-SA 3.0 / CC BY 4.0 / NLM VH PD; CC-BY-NC excluded',
             'sha256': STARTUP_BLEND_SHA256,
             'sizeBytes': STARTUP_BLEND_SIZE,
         },
@@ -1190,11 +1362,12 @@ def main() -> None:
     PROVENANCE_PATH.write_text(json.dumps(provenance_doc, indent=1))
 
     graph_doc = {
-        'schemaVersion': '4.0.0',
+        'schemaVersion': '4.1.0',
         'generatedAt': now_iso,
         'regions': graph_regions,
         'nodes': list(graph_nodes_by_key.values()),
         'edges': graph_edges,
+        'groupHierarchy': group_hierarchy_edges,
     }
     GRAPH_V4_PATH.write_text(json.dumps(graph_doc, indent=1))
 
@@ -1206,7 +1379,7 @@ def main() -> None:
     max_bp_gap = max((e['minSurfaceDistMm'] for e in bp_edges), default=0.0)
     print(f'[provenance_and_graph] Wrote {len(master_entries)} master IDs ({master_doc["sharedCrossPodCount"]} cross-pod shared) -> {MASTER_ID_MAP_PATH}')
     print(f'[provenance_and_graph] Wrote {len(prov_structures)} structures -> {PROVENANCE_PATH}')
-    print(f'[provenance_and_graph] Wrote {len(graph_doc["nodes"])} nodes, {len(graph_edges)} edges (BP max gap={max_bp_gap:.3f}mm) -> {GRAPH_V4_PATH}')
+    print(f'[provenance_and_graph] Wrote {len(graph_doc["nodes"])} nodes, {len(graph_edges)} edges, {len(group_hierarchy_edges)} groupHierarchy edges (BP max gap={max_bp_gap:.3f}mm) -> {GRAPH_V4_PATH}')
     print(f'[provenance_and_graph] Wrote {total_curve_structs} curve structures -> {NEUROVASCULAR_CURVES_PATH}')
 
 

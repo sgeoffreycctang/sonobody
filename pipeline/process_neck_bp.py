@@ -93,6 +93,8 @@ MULTI_COMPONENT_SIDS = {
     'intertransversarii_lumb_dors', 'intertransversarii_lumb_vent',
     'transversus_thoracis', 'serratus_post_inf',
     'hand_intrinsic_deep', 'lumbricals_hand', 'interossei_hand',
+    'cervical_nuclei_pulposi', 'interspinales_colli', 'interspinales_thor',
+    'levatores_costarum_brev', 'levatores_costarum_long',
 }
 
 
@@ -182,9 +184,12 @@ def clean_manifold_components(m, keep_multi=False, aggressive_repair=True):
     # Keep separate closed manifold shells unless manifold3d boolean produces zero welded pinches
     mfs = []
     for c in keep:
-        mm = manifold3d.Manifold(manifold3d.Mesh(np.asarray(c.vertices, np.float32), np.asarray(c.faces, np.uint32)))
-        if mm.status() == manifold3d.Error.NoError and mm.num_tri() >= 4:
-            mfs.append(mm)
+        try:
+            mm = manifold3d.Manifold(manifold3d.Mesh(np.asarray(c.vertices, np.float32), np.asarray(c.faces, np.uint32)))
+            if mm.status() == manifold3d.Error.NoError and mm.num_tri() >= 4:
+                mfs.append(mm)
+        except Exception:
+            pass
     if len(mfs) == len(keep):
         try:
             comb = manifold3d.Manifold.batch_boolean(mfs, manifold3d.OpType.Add)
@@ -204,7 +209,10 @@ def clean_manifold_components(m, keep_multi=False, aggressive_repair=True):
 
 
 def manifold_simplify(m, target_tris, keep_multi=False):
-    mm = manifold3d.Manifold(manifold3d.Mesh(np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32)))
+    try:
+        mm = manifold3d.Manifold(manifold3d.Mesh(np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32)))
+    except Exception:
+        return None
     if mm.status() != manifold3d.Error.NoError:
         return None
     if mm.num_tri() <= target_tris:
