@@ -179,9 +179,21 @@ function analyzePrimitive(posRaw, idx, node) {
 
   let open = 0;
   let nonManifold = 0;
-  for (const cnt of edgeCounts.values()) {
-    if (cnt === 1) open++;
-    else if (cnt > 2) nonManifold++;
+  const openDeg = new Map();
+  for (const [k, cnt] of edgeCounts.entries()) {
+    if (cnt === 1) {
+      open++;
+      const lo = Math.floor(k / 1048576);
+      const hi = k - lo * 1048576;
+      openDeg.set(lo, (openDeg.get(lo) || 0) + 1);
+      openDeg.set(hi, (openDeg.get(hi) || 0) + 1);
+    } else if (cnt > 2) {
+      nonManifold++;
+    }
+  }
+  let badBndVerts = 0;
+  for (const deg of openDeg.values()) {
+    if (deg !== 2) badBndVerts++;
   }
 
   return {
@@ -189,6 +201,7 @@ function analyzePrimitive(posRaw, idx, node) {
     uniqVerts: uniq.length / 3,
     open,
     nonManifold,
+    badBndVerts,
     degenerate,
     volume: signedVol6 / 6.0,
     maxExtentMm: Math.max(maxX - minX, maxY - minY, maxZ - minZ) * 1000,
@@ -197,6 +210,7 @@ function analyzePrimitive(posRaw, idx, node) {
 
 let totalStructures = 0;
 let totalNonSkin = 0;
+let totalSheets = 0;
 let totalSkin = 0;
 let totalFailures = 0;
 let totalRawBytes = 0;
@@ -206,6 +220,7 @@ for (const [pod, stem] of POD_STEMS) {
   const glbPath = path.join(MODELS_DIR, `${stem}.glb`);
   const manPath = path.join(MODELS_DIR, `${stem}_manifest.json`);
   const manifest = JSON.parse(fs.readFileSync(manPath, 'utf8'));
+  const metaById = new Map(manifest.structures.map((s) => [s.id, s]));
   const catById = new Map(manifest.structures.map((s) => [s.id, s.category]));
 
   const { gltf, bin, rawBytes } = decodeGLB(glbPath);
@@ -223,6 +238,7 @@ for (const [pod, stem] of POD_STEMS) {
 
   let podStructs = 0;
   let podNonSkin = 0;
+  let podSheets = 0;
   let podSkin = 0;
   const failures = [];
   let skinSummary = '';
@@ -230,8 +246,10 @@ for (const [pod, stem] of POD_STEMS) {
   gltf.nodes.forEach((node, ni) => {
     if (node.mesh === undefined) return;
     const sid = node.name || node.extras?.id || parentName.get(ni) || `node_${ni}`;
+    const meta = metaById.get(sid) || {};
     const cat = catById.get(sid) || '';
     const mesh = gltf.meshes[node.mesh];
+    const primType = meta.primitiveType || node.extras?.primitiveType || mesh.extras?.primitiveType || 'volumetric_solid';
     for (const pr of mesh.primitives) {
       podStructs++;
       totalStructures++;
@@ -246,6 +264,21 @@ for (const [pod, stem] of POD_STEMS) {
         if (stats.tris < 500 || stats.degenerate > 0 || stats.maxExtentMm < 100) {
           failures.push({ sid, reason: `skin envelope invalid: ${skinSummary}` });
         }
+        continue;
+      }
+
+      if (primType === 'acoustic_sheet') {
+        podSheets++;
+        totalSheets++;
+        const bad = [];
+        if (stats.nonManifold !== 0) bad.push(`nm=${stats.nonManifold}`);
+        if (stats.degenerate !== 0) bad.push(`degen=${stats.degenerate}`);
+        if (stats.badBndVerts !== 0) bad.push(`bad_bnd=${stats.badBndVerts}`);
+        const thMm = meta.sheetThicknessMm ?? node.extras?.sheetThicknessMm ?? mesh.extras?.sheetThicknessMm;
+        if (typeof thMm !== 'number' || thMm < 0.05 || thMm > 4.0) {
+          bad.push(`sheetThicknessMm=${thMm}`);
+        }
+        if (bad.length) failures.push({ sid, cat: `${cat}:sheet`, tris: stats.tris, reason: bad.join(', ') });
         continue;
       }
 
@@ -270,7 +303,7 @@ for (const [pod, stem] of POD_STEMS) {
   totalFailures += failures.length;
   console.log(
     `[validate_shipped_meshes] ${pod.padEnd(11)} structs=${String(podStructs).padStart(3)} ` +
-      `non_skin=${String(podNonSkin).padStart(3)} skin=(${skinSummary}) ` +
+      `non_skin=${String(podNonSkin).padStart(3)} sheets=${String(podSheets).padStart(2)} skin=(${skinSummary}) ` +
       `raw=${(rawBytes.length / 1e6).toFixed(2)}MB gz=${(gzLen / 1e6).toFixed(2)}MB ` +
       `fail=${failures.length}`,
   );
@@ -283,7 +316,7 @@ const rawMB = totalRawBytes / 1e6;
 const gzMB = totalGzBytes / 1e6;
 console.log(
   `\n[validate_shipped_meshes] TOTAL: ${totalStructures} structures ` +
-    `(${totalNonSkin} closed solid non-skin + ${totalSkin} skin outer_envelope), ` +
+    `(${totalNonSkin} closed solid non-skin + ${totalSheets} open 2-manifold sheets + ${totalSkin} skin outer_envelope), ` +
     `size=${rawMB.toFixed(2)} MB raw / ${gzMB.toFixed(2)} MB gz, failures=${totalFailures}`,
 );
 

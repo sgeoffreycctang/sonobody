@@ -1827,9 +1827,9 @@ void main(){
         float prof = exp(-0.5 * (dPerpMm / sigMm) * (dPerpMm / sigMm));
         float cosS = abs(dot(nSheet2D, b2));
         float angS = mix(1.0 - aniso, 1.0, pow(cosS, 2.4));
-        float sheetEcho = (0.14 + 0.52 * angS) * prof * uIfGain;
-        sc_spec = sc_spec + (0.91 - min(sc_spec, 0.91)) * tanh(sheetEcho / 0.55);
-        sc += cn * (0.045 * prof);
+        float sheetEcho = (0.06 + 0.24 * angS) * prof * uIfGain;
+        sc_spec = sc_spec + (0.42 - min(sc_spec, 0.42)) * tanh(sheetEcho / 0.45);
+        sc += cn * (0.020 * prof);
         ifLoss_dB = clamp(ifLoss_dB + mix(0.25, 0.60, clamp(thickMm / 0.5, 0.0, 1.0)) * prof, 0.0, 28.0);
         if (dPerpMm <= max(0.22, 0.5 * thickMm)){
           outId = s0.x;

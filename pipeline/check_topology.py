@@ -20,7 +20,7 @@ import trimesh
 PIPE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, PIPE_DIR)
 from config import POD_SPECS, pod_manifest_path, pod_raw_glb_path  # noqa: E402
-from mesh_repair import welded_topology_stats  # noqa: E402
+from mesh_repair import open_sheet_topology_stats, welded_topology_stats  # noqa: E402
 from process_neck_bp import keep_multi_for, mesh_topology_stats  # noqa: E402
 from sheet_utils import mean_sheet_thickness  # noqa: E402
 
@@ -33,6 +33,7 @@ def check_pod(pod: str) -> int:
     glb_path = str(pod_raw_glb_path(pod))
     man_path = str(pod_manifest_path(pod))
     manifest = json.load(open(man_path))
+    meta_by_id = {s['id']: s for s in manifest['structures']}
     cat_by_id = {s['id']: s['category'] for s in manifest['structures']}
     sc = trimesh.load(glb_path, force='scene', process=False)
 
@@ -42,11 +43,14 @@ def check_pod(pod: str) -> int:
 
     fails = []
     checked = 0
+    sheet_checked = 0
     skin_status = 'MISSING'
     for sid, m in sorted(sc.geometry.items()):
         if not isinstance(m, trimesh.Trimesh) or len(m.faces) == 0:
             continue
+        meta = meta_by_id.get(sid, {})
         cat = cat_by_id.get(sid, '')
+        prim_type = meta.get('primitiveType', 'volumetric_solid')
         V = np.asarray(m.vertices, dtype=np.float64)
         F = np.asarray(m.faces, dtype=np.int64)
 
@@ -58,6 +62,46 @@ def check_pod(pod: str) -> int:
                 skin_status = f'FAIL(tris={len(F)}, degen={degen_f})'
             else:
                 skin_status = f'outer_envelope(tris={len(F)}, open={op_w}, nm={nm_w}, comps={cc_w}, ext={ext_mm:.0f}mm)'
+            continue
+
+        if prim_type == 'acoustic_sheet':
+            sheet_checked += 1
+            bad = []
+            dup_v, degen_f, op_w, nm_w, bad_bnd, cc_w = open_sheet_topology_stats(V, F, count_comps=True)
+            if nm_w != 0:
+                bad.append(f'nonman={nm_w}')
+            if degen_f != 0:
+                bad.append(f'degen={degen_f}')
+            if dup_v != 0 and nm_w != 0:
+                bad.append(f'dupV_pinch={dup_v}')
+            if bad_bnd != 0:
+                bad.append(f'bad_bnd_verts={bad_bnd}')
+            th_mm = meta.get('sheetThicknessMm')
+            if not isinstance(th_mm, (int, float)) or not (0.05 <= float(th_mm) <= 4.0):
+                bad.append(f'sheetThicknessMm={th_mm}')
+
+            # Check -vp 16 quantization preservation for open 2-manifold sheet
+            Vq = np.round((V - all_lo) / step16)
+            _, invq = np.unique(Vq, axis=0, return_inverse=True)
+            fq = invq[F]
+            q_degen = int(np.sum((fq[:, 0] == fq[:, 1]) | (fq[:, 1] == fq[:, 2]) | (fq[:, 2] == fq[:, 0])))
+            qcross = np.cross(Vq[F[:, 1]] - Vq[F[:, 0]], Vq[F[:, 2]] - Vq[F[:, 0]])
+            q_collinear = int(np.sum(np.sum(qcross * qcross, axis=1) < 0.25))
+            if q_degen > 0 or q_collinear > 0:
+                bad.append(f'vp16_degen={q_degen}_collinear={q_collinear}')
+            else:
+                eq = np.sort(np.vstack([fq[:, [0, 1]], fq[:, [1, 2]], fq[:, [2, 0]]]), axis=1)
+                ueq, cq = np.unique(eq, axis=0, return_counts=True)
+                if int((cq > 2).sum()) > 0:
+                    bad.append(f'vp16_nm={(cq > 2).sum()}')
+                elif int((cq == 1).sum()) > 0:
+                    oeq = ueq[cq == 1]
+                    degq = np.bincount(oeq.ravel(), minlength=int(invq.max()) + 1)
+                    bad_q = int(np.sum(degq[degq > 0] != 2))
+                    if bad_q > 0:
+                        bad.append(f'vp16_bad_bnd={bad_q}')
+            if bad:
+                fails.append((sid, f'{cat}:sheet', len(F), ', '.join(bad)))
             continue
 
         checked += 1
@@ -125,11 +169,12 @@ def check_pod(pod: str) -> int:
             fails.append((sid, cat, len(F), ', '.join(bad)))
 
     if fails:
-        print(f'[check_topology] FAIL {pod} ({len(fails)}/{checked} structures failed) | skin={skin_status}:')
+        print(f'[check_topology] FAIL {pod} ({len(fails)}/{checked + sheet_checked} structures failed) | skin={skin_status}:')
         for sid, cat, ntri, reason in fails:
             print(f'  {sid:24s} ({cat:18s}) tris={ntri:6d} -> {reason}')
         return 1
-    print(f'[check_topology] PASS {pod} ({checked} closed solid non-skin meshes + {skin_status})')
+    sheet_note = f' + {sheet_checked} open 2-manifold sheets' if sheet_checked else ''
+    print(f'[check_topology] PASS {pod} ({checked} closed solid non-skin meshes{sheet_note} + {skin_status})')
     return 0
 
 

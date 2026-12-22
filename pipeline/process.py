@@ -312,8 +312,8 @@ class GLB:
         idx = F.astype(np.uint32 if len(V) > 65535 else np.uint16).ravel()
         prim['indices'] = self.accessor(idx.reshape(-1, 1), 5125 if idx.dtype == np.uint32 else 5123, 'SCALAR', target=34963)
         self.acc[prim['indices']]['count'] = int(len(idx))
-        self.meshes.append({'name': name, 'primitives': [prim]})
-        self.nodes.append({'name': name, 'mesh': len(self.meshes) - 1, 'extras': extras})
+        self.meshes.append({'name': name, 'primitives': [prim], 'extras': dict(extras)})
+        self.nodes.append({'name': name, 'mesh': len(self.meshes) - 1, 'extras': dict(extras)})
 
     def write(self, path):
         gltf = {

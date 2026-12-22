@@ -75,11 +75,61 @@ def strip_nonmanifold_and_repair(m: trimesh.Trimesh) -> trimesh.Trimesh:
     return mw
 
 
-def _collapse_short_edges(V: np.ndarray, F: np.ndarray, attrs: dict, min_len: float) -> tuple[np.ndarray, np.ndarray, dict]:
+def open_sheet_topology_stats(V: np.ndarray, F: np.ndarray, count_comps: bool = True) -> tuple[int, int, int, int, int, int]:
+    """Return (dup_verts, degen_faces, open_edges, nonman_edges, bad_bnd_verts, components) after exact XYZ welding.
+
+    `bad_bnd_verts` counts vertices incident to open (count == 1) edges whose open-edge degree != 2
+    (i.e. dangling spikes with deg == 1 or bowtie pinches with deg > 2).
+    """
+    V = np.asarray(V, dtype=np.float64)
+    F = np.asarray(F, dtype=np.int64)
+    if len(F) < 1 or len(V) < 3:
+        return (0, len(F), len(F) * 3, 0, 0, 0)
+    uv, inv = np.unique(V, axis=0, return_inverse=True)
+    dup_v = int(len(V) - len(uv))
+    fw = inv[F]
+    degen_mask = (fw[:, 0] == fw[:, 1]) | (fw[:, 1] == fw[:, 2]) | (fw[:, 2] == fw[:, 0])
+    degen_f = int(np.sum(degen_mask))
+    fw_valid = fw[~degen_mask]
+    if len(fw_valid) < 1:
+        return (dup_v, degen_f, 0, 0, 0, 0)
+    e = np.sort(np.vstack([fw_valid[:, [0, 1]], fw_valid[:, [1, 2]], fw_valid[:, [2, 0]]]), axis=1)
+    ue, c = np.unique(e, axis=0, return_counts=True)
+    open_mask = c == 1
+    open_e = int(np.sum(open_mask))
+    nonman_e = int(np.sum(c > 2))
+    bad_bnd_verts = 0
+    if open_e > 0:
+        oe = ue[open_mask]
+        deg = np.bincount(oe.ravel(), minlength=len(uv))
+        inc = deg[deg > 0]
+        bad_bnd_verts = int(np.sum(inc != 2))
+    mw = trimesh.Trimesh(uv, fw_valid, process=False, validate=False)
+    comps = len(mw.split(only_watertight=False)) if count_comps else 1
+    return (dup_v, degen_f, open_e, nonman_e, bad_bnd_verts, comps)
+
+
+def _edge_open_degree_map(F: np.ndarray, n_v: int) -> np.ndarray:
+    e = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    ue, c = np.unique(e, axis=0, return_counts=True)
+    oe = ue[c == 1]
+    if len(oe) == 0:
+        return np.zeros(n_v, dtype=np.int32)
+    return np.bincount(oe.ravel(), minlength=n_v).astype(np.int32)
+
+
+def _collapse_short_edges(
+    V: np.ndarray,
+    F: np.ndarray,
+    attrs: dict,
+    min_len: float,
+    is_sheet: bool = False,
+) -> tuple[np.ndarray, np.ndarray, dict]:
     """Topologically collapse edges shorter than min_len when 2-manifold link condition holds."""
     V = np.asarray(V, dtype=np.float64).copy()
     F = np.asarray(F, dtype=np.int64).copy()
-    if len(F) < 24:
+    min_faces = 8 if is_sheet else 24
+    if len(F) < min_faces:
         return V, F, attrs
 
     for _pass in range(6):
@@ -91,8 +141,8 @@ def _collapse_short_edges(V: np.ndarray, F: np.ndarray, attrs: dict, min_len: fl
         if len(short) == 0:
             break
 
-        # Build vertex->faces and vertex->neighbors maps
         n_v = len(V)
+        open_deg = _edge_open_degree_map(F, n_v) if is_sheet else np.zeros(n_v, dtype=np.int32)
         v_faces: list[list[int]] = [[] for _ in range(n_v)]
         for fi, (a, b, c) in enumerate(F):
             v_faces[a].append(fi)
@@ -103,7 +153,6 @@ def _collapse_short_edges(V: np.ndarray, F: np.ndarray, attrs: dict, min_len: fl
         alive_v = np.ones(n_v, dtype=bool)
         collapsed_any = False
 
-        # Sort shortest first
         order = np.argsort(lens[lens < min_len])
         for idx_s in order:
             u, v = int(short[idx_s, 0]), int(short[idx_s, 1])
@@ -117,7 +166,16 @@ def _collapse_short_edges(V: np.ndarray, F: np.ndarray, attrs: dict, min_len: fl
             if not fu or not fv:
                 continue
             shared = set(fu) & set(fv)
-            if len(shared) != 2:
+            is_bnd_edge = False
+            if len(shared) == 2:
+                # Interior edge: prevent pinching two boundary loops together on open sheets
+                if is_sheet and open_deg[u] > 0 and open_deg[v] > 0:
+                    continue
+            elif is_sheet and len(shared) == 1:
+                if open_deg[u] != 2 or open_deg[v] != 2:
+                    continue
+                is_bnd_edge = True
+            else:
                 continue
 
             nu = set()
@@ -130,11 +188,20 @@ def _collapse_short_edges(V: np.ndarray, F: np.ndarray, attrs: dict, min_len: fl
                 for x in F[fi]:
                     if x != v:
                         nv.add(int(x))
-            if len(nu & nv) != 2:
+            expected_common = 1 if is_bnd_edge else 2
+            if len(nu & nv) != expected_common:
                 continue
 
-            # Midpoint collapse if non-inverting for surrounding non-shared faces
-            mid = 0.5 * (V[u] + V[v])
+            # Preserve boundary geometry gently when collapsing a boundary edge
+            if is_bnd_edge:
+                mid = 0.5 * (V[u] + V[v])
+            elif is_sheet and open_deg[u] > 0:
+                mid = V[u].copy()
+            elif is_sheet and open_deg[v] > 0:
+                mid = V[v].copy()
+            else:
+                mid = 0.5 * (V[u] + V[v])
+
             ok_flip = True
             for fi in set(fu) | set(fv):
                 if fi in shared:
@@ -153,7 +220,7 @@ def _collapse_short_edges(V: np.ndarray, F: np.ndarray, attrs: dict, min_len: fl
 
             V[u] = mid
             for k, arr in attrs.items():
-                if len(arr) == n_v:
+                if hasattr(arr, '__len__') and len(arr) == n_v and isinstance(arr, np.ndarray):
                     arr[u] = 0.5 * (arr[u] + arr[v])
             for fi in shared:
                 alive_f[fi] = False
@@ -161,6 +228,8 @@ def _collapse_short_edges(V: np.ndarray, F: np.ndarray, attrs: dict, min_len: fl
                 if alive_f[fi]:
                     F[fi] = np.where(F[fi] == v, u, F[fi])
                     v_faces[u].append(fi)
+            if is_sheet and open_deg[v] > 0 and open_deg[u] == 0:
+                open_deg[u] = open_deg[v]
             alive_v[v] = False
             collapsed_any = True
 
@@ -175,7 +244,7 @@ def _collapse_short_edges(V: np.ndarray, F: np.ndarray, attrs: dict, min_len: fl
         F = remap[F]
         new_attrs = {}
         for k, arr in attrs.items():
-            new_attrs[k] = arr[used] if len(arr) == n_v else arr
+            new_attrs[k] = arr[used] if (isinstance(arr, np.ndarray) and len(arr) == n_v) else arr
         attrs = new_attrs
 
     return V, F, attrs
@@ -206,7 +275,6 @@ def _sep_quantized_pairs(V: np.ndarray, F: np.ndarray, step: float) -> np.ndarra
             counts[v] += 1.0
         nz = counts > 0
         disp[nz] /= counts[nz, None]
-        # Clamp per-step displacement to preserve geometry smoothly
         dnorm = np.linalg.norm(disp, axis=1, keepdims=True)
         too_big = dnorm[:, 0] > 1.8 * step
         if np.any(too_big):
@@ -228,7 +296,6 @@ def _fix_quantized_collinear(V: np.ndarray, F: np.ndarray, all_lo: np.ndarray, s
         bad = np.where(qarea2 < 0.25)[0]
         if len(bad) == 0:
             break
-        # Compute real vertex normals for safe outward/perpendicular perturbation
         fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
         vn = np.zeros_like(V)
         for k in range(3):
@@ -249,8 +316,9 @@ def _fix_quantized_collinear(V: np.ndarray, F: np.ndarray, all_lo: np.ndarray, s
 
 
 def quantization_safe_polish_scene(collected: list, vp: int = 16) -> list:
-    """Polish all non-skin meshes in `collected` so -vp `vp` quantization introduces 0 open/nm/degen triangles.
+    """Polish all non-skin meshes in `collected` so -vp `vp` quantization introduces 0 defects.
 
+    Supports both watertight solids and open 2-manifold `primitiveType == "acoustic_sheet"` meshes.
     `collected` entries are `(s, sid, cat, Vt, F2, attrs2)`. Updates entries in place and returns `collected`.
     """
     if not collected:
@@ -275,6 +343,7 @@ def quantization_safe_polish_scene(collected: list, vp: int = 16) -> list:
                 collected[idx_item] = (s, sid, cat, Vt, F2, attrs2)
             continue
 
+        is_sheet = isinstance(s, dict) and s.get('primitiveType') == 'acoustic_sheet'
         V = np.asarray(Vt, dtype=np.float64)
         F = np.asarray(F2, dtype=np.int64)
         attrs = dict(attrs2)
@@ -292,13 +361,14 @@ def quantization_safe_polish_scene(collected: list, vp: int = 16) -> list:
                 needs_work = True
 
         if needs_work:
-            V, F, attrs = _collapse_short_edges(V, F, attrs, min_len=min_sep)
+            V, F, attrs = _collapse_short_edges(V, F, attrs, min_len=min_sep, is_sheet=is_sheet)
             V = _sep_quantized_pairs(V, F, step)
             V = _fix_quantized_collinear(V, F, all_lo, step)
             V = _sep_quantized_pairs(V, F, step)
-            m_chk = trimesh.Trimesh(V, F, process=False, validate=False)
-            if m_chk.is_watertight and m_chk.volume < 0:
-                F = F[:, ::-1].copy()
+            if not is_sheet:
+                m_chk = trimesh.Trimesh(V, F, process=False, validate=False)
+                if m_chk.is_watertight and m_chk.volume < 0:
+                    F = F[:, ::-1].copy()
             fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
             vn = np.zeros_like(V)
             for k in range(3):
