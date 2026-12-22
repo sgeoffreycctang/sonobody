@@ -36,7 +36,8 @@ Use this skill when acting as the Central Orchestrator for `sonobody` across fea
    - Check the worker report against `PROJECT_LOG.md` §2 (honest VIO/depth disclosure, user-gesture rule, `0` `CC-BY-NC`, `R01` / topology / seam / preset / SW parity).
    - Trigger `sonobody-qa-verify` for independent checks if anything is ambiguous, and `sonobody-release-deploy` only when shipping a release.
 
-5. **Sync `PROJECT_LOG.md` and rotate chats:**
+5. **Sync `PROJECT_LOG.md`, push verified `main`, and rotate chats:**
    - Append a concise entry under `PROJECT_LOG.md` §7 (date, session number, scope, files changed, verification summary, decisions, next actions) and update §1 / §4 if versions, endpoints, or backlog changed.
    - If `PROJECT_LOG.md` exceeds `250` lines or `10` session entries, move oldest sessions verbatim into `docs/SESSION_ARCHIVE.md`.
+   - Commit and push verified `main` changes to GitHub (`git push origin main`; never `--force`, and never touch `gh-pages` or cut release tags unless explicitly running `sonobody-release-deploy`) so fresh new-chat VMs automatically clone the latest `main`.
    - Recommend starting a fresh chat using **Prompt A** from `PROJECT_LOG.md` whenever context gets long or a milestone closes.

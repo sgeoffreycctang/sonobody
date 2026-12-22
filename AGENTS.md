@@ -40,7 +40,8 @@ These rules govern every Antigravity session working inside `sgeoffreycctang/son
 ## 5. End-of-Task State Sync & Available Skills
 
 - Before concluding a milestone or committing, update `PROJECT_LOG.md` (status, decisions, next actions). Keep `PROJECT_LOG.md` under `250` lines (`~12 KB`); retain the 10 latest sessions and archive older ones into `docs/SESSION_ARCHIVE.md`.
-- Always include the updated Copy-Paste Continuation Prompt (from `PROJECT_LOG.md` §6, incorporating the active `ARCH-3D` Sono-First 3D Model Architecture reference) at the end of milestone/architectural responses so the user can seamlessly continue in another chat window.
+- Always commit and push verified `main` changes to GitHub (`git push origin main`; never `--force`, and never touch `gh-pages` or cut release tags unless explicitly running `sonobody-release-deploy`) so fresh new-chat VMs automatically clone the latest `main`.
+- Always include the updated Copy-Paste Continuation Prompt (from `PROJECT_LOG.md` §6, incorporating the active `ARCH-3D` Sono-First 3D Model Architecture reference and GitHub push rule) at the end of milestone/architectural responses so the user can seamlessly continue in another chat window.
 - Activate on-demand workspace skills when needed:
   - `sonobody-orchestrator` — planning, briefs, delegation, log rollover.
   - `sonobody-qa-verify` — fresh-VM tool bootstrap, unit/mesh/seam checks, staged Playwright E2E.

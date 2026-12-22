@@ -4,7 +4,7 @@
 
 ## 1. Control-Plane Snapshot & Rules
 
-- **Current Release:** `v5.4.0` (`2026-12-21`) — tagged `v5.4.0` @ `b774e2e`, `gh-pages` @ `4004d7b` *(dev `main` ahead locally with `ARCH-3D` Phase 1–2 + `DOC-SYNC`, `v5.5.0` held)*
+- **Current Release:** `v5.4.0` (`2026-12-21`) — tagged `v5.4.0` @ `b774e2e`, `gh-pages` @ `4004d7b` *(dev `main` updated on GitHub with `ARCH-3D` Phase 1–2 + `DOC-SYNC`, `v5.5.0` held)*
 - **Live Endpoints (`v5.4.0` deployed):**
   - Web PWA: https://sgeoffreycctang.github.io/sonobody/
   - Standalone Offline HTML: https://sgeoffreycctang.github.io/sonobody/sonobody.html (`31.18 MB` SI deployed; local `ARCH-3D` Phase 2 build **`29.61 MB` SI / `29,614,894 B`**, `< 42 MB` budget)
@@ -75,9 +75,9 @@
 Act as the Central Orchestrator for sgeoffreycctang/sonobody.
 1. This project auto-mounts sonobody on `main` via env-setup.sh; quickly verify `git status -sb`.
 2. Read ONLY `AGENTS.md`, `PROJECT_LOG.md`, and (for 3D/pipeline work) `docs/SONO_3D_MODEL_ARCHITECTURE.md` first (do NOT load CHANGELOG.md, pipeline/*.json, or >100 KB monoliths into context). Use the `sonobody-orchestrator` skill and delegate deep reads/edits/tests to subagents.
-3. Follow APPROVED `ARCH-3D` (Phase 1–2 `neck_bp + upper_limb` DONE locally on `main`: 4 primitives + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy pipeline) & `ARCH-IPAD` (full-fidelity binary 3D streaming + `HostPlatformBridge` for Native iPad App; no base64 `sonobody.html` cap trade-offs). Run `python3 scripts/fetch_startup_blend.py` when `Startup.blend` (`SonoBody_3D_Sources` on Drive) is needed and `node scripts/unpack_shipped_raw_cache.mjs` to seed `.cache/*_raw.glb`.
-4. Summarize the active state in 5 lines, then execute: <INSERT GOAL / e.g. Phase 3 brief docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md or push local commits to origin/main>.
-5. Update `PROJECT_LOG.md` and end your response with the updated Copy-Paste Continuation Prompt.
+3. Follow APPROVED `ARCH-3D` (Phase 1–2 `neck_bp + upper_limb` DONE on `main`: 4 primitives + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy pipeline) & `ARCH-IPAD` (full-fidelity binary 3D streaming + `HostPlatformBridge` for Native iPad App; no base64 `sonobody.html` cap trade-offs). Run `python3 scripts/fetch_startup_blend.py` when `Startup.blend` (`SonoBody_3D_Sources` on Drive) is needed and `node scripts/unpack_shipped_raw_cache.mjs` to seed `.cache/*_raw.glb`.
+4. Summarize the active state in 5 lines, then execute: <INSERT GOAL / e.g. Phase 3 brief docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md>.
+5. Update `PROJECT_LOG.md`, commit and push verified `main` changes to GitHub (`git push origin main`; never force-push or touch `gh-pages` unless deploying), and end your response with the updated Copy-Paste Continuation Prompt.
 ```
 
 ### Prompt B — Scoped Worker Chat (Isolated Feature / Brief)
@@ -87,20 +87,20 @@ Work as a scoped implementation worker on sgeoffreycctang/sonobody.
 2. Read `AGENTS.md`, `PROJECT_LOG.md` (Sections 1–2 only), `docs/SONO_3D_MODEL_ARCHITECTURE.md` (if touching 3D geometry/LabelMap/pipeline), and `<PATH_TO_BRIEF_OR_FILES>`.
 3. Align with APPROVED `ARCH-3D` + `ARCH-IPAD` (4 ultrasound-native primitives + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy extractor with `-ke` + full-fidelity streamed GLBs + `HostPlatformBridge`; stage `Startup.blend` via `python3 scripts/fetch_startup_blend.py` and `.cache/*_raw.glb` via `node scripts/unpack_shipped_raw_cache.mjs`; do NOT add destructive `bmesh` merges, `fill*.py` blobs, `cap=False` box clips, or `MIN_MESH_R_MM` inflation).
 4. Implement ONLY the requested scope: <TASK>. Run targeted tests via `sonobody-qa-verify` skill.
-5. Report exact commands, pass/fail results, and files touched (do NOT re-dump large diffs) so the Central Orchestrator can log and integrate them.
+5. Commit and push verified `main` commits to `origin/main` (unless instructed otherwise; never force-push or touch `gh-pages`), and report exact commit SHAs, commands, pass/fail results, and files touched (do NOT re-dump large diffs) so the Central Orchestrator can log and integrate them.
 ```
 
 ## 7. Chronological Session & Decision Log
 
 ### 2026-12-22 — Session 004: VM QA Bootstrap, `ARCH-3D` Phase 1–2 Pilot, `DOC-SYNC` & 10/10 Playwright QA
-- **Scope:** Bootstrapped fresh-VM tooling (`.venv-sp`, Blender `4.0.2`, SHA-256-verified Drive `Startup.blend` + `TA2.csv`, `scripts/unpack_shipped_raw_cache.mjs`), executed **`ARCH-3D` Phase 1** (runtime slicer + `HostPlatformBridge`), **`ARCH-3D` Phase 2** (unified lossless Z-Anatomy pilot on `neck_bp + upper_limb`), **`DOC-SYNC`** + `BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`, full 10-stage Playwright verification, and clean `asset_manifest.json` rebuild (`gitDirty: false`). **All commits kept local on `main` (not pushed); `gh-pages` untouched; `v5.5.0` held.**
-- **Local Commits on `main` (base `9a34a39`):**
+- **Scope:** Bootstrapped fresh-VM tooling (`.venv-sp`, Blender `4.0.2`, SHA-256-verified Drive `Startup.blend` + `TA2.csv`, `scripts/unpack_shipped_raw_cache.mjs`), executed **`ARCH-3D` Phase 1** (runtime slicer + `HostPlatformBridge`), **`ARCH-3D` Phase 2** (unified lossless Z-Anatomy pilot on `neck_bp + upper_limb`), **`DOC-SYNC`** + `BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`, full 10-stage Playwright verification, clean `asset_manifest.json` rebuild (`gitDirty: false`), and locked GitHub push rule in `AGENTS.md`, `sonobody-orchestrator` skill, and §6 prompts. **Pushed to `origin/main`; `gh-pages` untouched; `v5.5.0` held.**
+- **Commits on `main` (base `9a34a39`):**
   - Wave 0: `6d4ea7b` (`scripts/unpack_shipped_raw_cache.mjs`).
   - Wave 1 (Phase 1): `c8ecd50` (`4,096`-ID `R01` + `hostBridge.ts`), `ffdfbea` (`activePods[]` + `sheetLabel` MRT pass), `de79cc6` (tiled `1024×20` `tTissue`, lossless signed-`float16` IDs, GPU `ANALYTIC_TUBE_FIELD`, explicit `vesselKind`), `d7916a6` (`61/61` unit/phantom tests).
   - Wave 2 (Phase 2): `12ff954` (`gltfpack -ke`, open 2-manifold `acoustic_sheet` validators, `sheetEcho` calibration), `6f716fe` (`unified_schema.py`, `extract_unified.py`, `lossless_geometry.py`, `emit_primitives.py`, `build_unified_pilot.py`, `groupHierarchy[]`, `verify_arch3d_phase2_pilot.py`), `cef4ca2` (`neck_bp` `568` structs / `5.24 MB` + `upper_limb` `245` structs / `2.76 MB`, `anatomical_graph_v4.json` `4.1.0`, `neurovascular_curves_v5.json`).
-  - Wave 3 (`DOC-SYNC` + Phase 3 brief): `d71d91b` (refreshed 8 docs, authored `BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`).
+  - Wave 3–4 (`DOC-SYNC`, manifest, push rule): `d71d91b` (refreshed 8 docs, authored `BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`), `65e5186` (`PROJECT_LOG.md`), `0c22b9e` (`asset_manifest.json` `gitDirty=false`), plus `AGENTS.md` / `SKILL.md` / `PROJECT_LOG.md` push-rule sync.
 - **Verification Summary:** `ncBlocked=132/132` (`0` NC leaks in `provenance.json` / `rights_register.json`), `droppedFlRatio=0.0` (`220,026/220,026` FL kept), `maxLandmarkHausdorffMm=0.1573 mm` (`<= 0.35 mm`, 35 bones), `growthOverlapVoxels=0`, `dist/sonobody.html=29,614,894 B` (`29.61 MB` SI `< 42 MB`), `7/7` topology, `6/6` seams (`neck_bp↔upper_limb=0.028 mm`), `38/38` presets, `61/61` unit, `6/6` asymmetry/cranial, `2,467` meshes, **10/10 Playwright stages PASS** (`verify_arch3d_phase2_pilot --browser-stage`, `verify_phone_companion` 3/3, `verify_us_quality` `part1` `contrast=4.1 dB`/`fascia_p95=0.770`/`NCC=0.934` + `part2`, `verify_v4_e2e` `part1a` `R01 mean_abs_diff=0.0` + `part1b/1c/2a/2b/3` `76/76` bilateral, `sw_verified=true`).
-- **Next Actions:** Review & `git push origin main` when ready; then execute **Phase 3** ([`docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`](docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md)) covering the remaining 5 pods, 7th `thorax_abd↔hip` seam, `pipeline/rights_register.json` refresh, legacy `lower_limb` `obturator_n` trace note, and Native iPadOS Swift/`WKWebView` shell integration (`ARCH-IPAD`).
+- **Next Actions:** Execute **Phase 3** ([`docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`](docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md)) covering the remaining 5 pods, 7th `thorax_abd↔hip` seam, `pipeline/rights_register.json` refresh, legacy `lower_limb` `obturator_n` trace note, and Native iPadOS Swift/`WKWebView` shell integration (`ARCH-IPAD`), pushing verified `main` changes at session close.
 
 ### 2026-12-22 — Session 003: `Startup.blend` Staged to Drive, `ARCH-3D` Approved, `ARCH-IPAD` & Phase 1–2 Briefs
 - **Decisions Locked:** (1) User approved **`ARCH-3D`** 4-primitive + Multi-Pod `4,096`-ID `LabelMap` architecture; (2) Staged pre-2027 `CC BY-SA 4.0` Z-Anatomy `Startup.blend` (`306,838,281 B`, SHA-256 `9f08a17...`) + template ZIP + `TA2.csv` + `PROVENANCE_MANIFEST.json` to Google Drive; (3) Prioritized **full-fidelity streamed binary 3D pods** and a **Native iPad App (`ARCH-IPAD`)** north-star over single-file base64 `sonobody.html` caps.
