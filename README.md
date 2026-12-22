@@ -33,6 +33,7 @@ All hosted HTML links track the **latest tagged release** ([`v5.4.0`](https://gi
 - [`docs/ARCHITECTURE_V4.md`](./docs/ARCHITECTURE_V4.md) · [`docs/CODE_REVIEW_RESOLUTION.md`](./docs/CODE_REVIEW_RESOLUTION.md) — Modular runtime boundaries, 13 coordinate frames & traceability across `R01–R05` and Workstreams `A–H`
 - [`docs/TRACKING_CALIBRATION.md`](./docs/TRACKING_CALIBRATION.md) · [`docs/BIOMECHANICS.md`](./docs/BIOMECHANICS.md) — Camera/marker/pivot/regional registration, `ContactSolver` & `C²` `DeformationField`
 - [`docs/CLINICAL_VALIDATION.md`](./docs/CLINICAL_VALIDATION.md) · [`docs/PERFORMANCE_REPORT.md`](./docs/PERFORMANCE_REPORT.md) · [`docs/KNOWN_LIMITATIONS.md`](./docs/KNOWN_LIMITATIONS.md) — Blinded unlabelled-first review rubric, SwiftShader telemetry, verified offline SW (`33` files) & exact reproduction commands
+- [`docs/SONO_3D_MODEL_ARCHITECTURE.md`](./docs/SONO_3D_MODEL_ARCHITECTURE.md) · [`docs/EXTRACTION_PIPELINE_AUDIT.md`](./docs/EXTRACTION_PIPELINE_AUDIT.md) · [`docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`](./docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md) — Approved `ARCH-3D` 4-primitive multi-pod architecture & `ARCH-IPAD` host bridge (`neck_bp + upper_limb` Phase 2 pilot complete: `2,467` regional + `11` shell = `2,478` meshes, `780` curves / `1,890` splines), extraction audit & Phase 3 whole-body + Native iPadOS brief
 
 ---
 

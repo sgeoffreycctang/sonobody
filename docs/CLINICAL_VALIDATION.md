@@ -1,8 +1,8 @@
-# SonoBody v5.0 Clinical Validation Status, Review Protocol & DICOM Ingestion Workflow
+# SonoBody v5.4.0 Clinical Validation Status, Review Protocol & DICOM Ingestion Workflow (`ARCH-3D` Phase 1–2)
 
 **Overall Clinical Status:** **`IMPLEMENTED — CLINICAL VALIDATION PENDING`**  
 
-Per Section 15 and Guideline honesty rules: no de-identified patient DICOM cine corpus was bundled in the repository or cloud VM, and independent multi-clinician blinded scoring has **not** yet been conducted. SonoBody v5.0 is verified here at the **anatomical provenance/topology (`777` structures), Visible Human Female cryosection spatial cross-check, synthetic physics (`12/12`), corpus texture (`verify_us_quality.py`), and 4-way matrix comparison (`verify_4way_matrix.py`) level only**.
+Per Section 15 and Guideline honesty rules: no de-identified patient DICOM cine corpus was bundled in the repository or cloud VM, and independent multi-clinician blinded scoring has **not** yet been conducted. SonoBody `v5.4.0` + `ARCH-3D` Phase 1–2 is verified here at the **anatomical provenance/topology (`2,467` regional structures + `11` `body_shell` = `2,478` shipped meshes, `38` bilateral presets / `14` Diagnostic Views), `neck_bp + upper_limb` lossless 4-primitive pilot (`droppedFlRatio=0.0`, `maxLandmarkHausdorffMm=0.1573 mm`), Visible Human Female cryosection spatial cross-check, synthetic physics/unit suite, corpus texture (`verify_us_quality.py`), and historical `v5.0` 4-way matrix comparison level only**.
 
 ---
 
@@ -36,9 +36,9 @@ Evaluators (regional anaesthesia & pain medicine specialists) inspect **randomiz
 
 ---
 
-## 3. Whole-Body 34-Preset, `v5.0` Anatomy & Non-Preset Sweep Checklist
+## 3. Whole-Body 38-Preset, `v5.4.0` / `ARCH-3D` Phase 1–2 & Non-Preset Sweep Checklist
 
-All 34 presets are verified geometrically and in live WebGL2 (`68` Right+Left runs passing in `v5_e2e/e2e_report.json`), alongside matched 4-way checks (`A/B/C/D`), `9` non-preset oblique/longitudinal sweeps across all 6 regions, and `5` bidirectional regional seams, awaiting blinded clinician sign-off on:
+All `38` presets (`76` Right+Left runs across `7` pods, including `upper_limb`'s `ELBOW MED`, `ELBOW RAD`, `FOREARM ULN`, `WRIST CTS`) and `14` Diagnostic Views are verified geometrically and in live WebGL2 (`verify_v4_e2e.py`), alongside historical `v5.0` matched 4-way checks (`A/B/C/D`), `9` non-preset oblique/longitudinal sweeps, and `6/6` bidirectional validator seams (`7`th seam `thorax_abd <-> hip` queued for Phase 3), awaiting blinded clinician sign-off on:
 - **`isb`:** C5–C7 root fascicular pattern vs anterior/middle scalene, IJV/carotid sheath (`evalVessel` wall vs lumen), phrenic nerve, and continuous longitudinal sweep.
 - **`stb`:** Root coalescence into superior trunk under omohyoid and suprascapular takeoff.
 - **`scb`:** Corner-pocket relationship (`subclavian_a`, `rib1` shadow, smooth `parietal_pleura`, A-lines).

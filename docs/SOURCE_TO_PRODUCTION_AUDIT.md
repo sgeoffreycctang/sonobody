@@ -1,27 +1,28 @@
-# SonoBody v5.3 Complete Source-to-Production Anatomical Audit
+# SonoBody v5.4.0 Complete Source-to-Production Anatomical Audit (`ARCH-3D` Phase 2)
 
-- Generated: `2026-12-17T08:11:07Z`
-- Z-Anatomy `Startup.blend` total objects audited: **7,184**
-- Z-Anatomy objects included in production pods: **3,079**
-- Z-Anatomy objects excluded (annotations, empty helpers, NC guards): **4,105** (`132` CC-BY-NC / NC-SA guarded)
-- Shipped production mesh entries across 7 regional GLBs: **2,405** (of which `149` are clean-room NLM VH reference or procedural sheets/structures)
+> **Governing Architecture & Pipeline Audit:** [`docs/SONO_3D_MODEL_ARCHITECTURE.md`](file:///home/antigravity/sgeoffreycctang/sonobody/docs/SONO_3D_MODEL_ARCHITECTURE.md) (`ARCH-3D` + `ARCH-IPAD`) · [`docs/EXTRACTION_PIPELINE_AUDIT.md`](file:///home/antigravity/sgeoffreycctang/sonobody/docs/EXTRACTION_PIPELINE_AUDIT.md) · [`docs/briefs/BRIEF_ARCH3D_PHASE2_LOSSLESS_PIPELINE.md`](file:///home/antigravity/sgeoffreycctang/sonobody/docs/briefs/BRIEF_ARCH3D_PHASE2_LOSSLESS_PIPELINE.md)
 
-## Production Coverage by Regional Pod
+- **Historical Snapshot (`pipeline/source_to_production_audit.{json,csv}`):** Generated `2026-12-17T08:11:07Z` (`v5.3`/`v5.4.0` baseline: `2,405` regional structures + `11` `body_shell`).
+- **Live Post-`ARCH-3D` Phase 2 (`pipeline/provenance.json`, base `cef4ca2`):** **`2,467` regional structures** (`+ 11` `body_shell` = **`2,478` shipped meshes**). `GROUPS` un-merging and default-include lossless 4-primitive extraction were piloted on **`neck_bp` (`532 → 568`)** and **`upper_limb` (`219 → 245`)**; the remaining 5 pods transition in [Phase 3](file:///home/antigravity/sgeoffreycctang/sonobody/docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md).
+- Z-Anatomy `Startup.blend` total objects audited: **7,184** (`3,079` included in legacy baseline, `4,105` excluded incl. **`132`** `CC-BY-NC` / `NC-SA` guarded — `_NC_BLOCKED_RE` remains enforced at **`0` NC leaks** across all `2,467` structures).
+- Clean-room bilateral NLM Visible Human Female-referenced renal meshes: **`12` `original_authored_vh_reference` meshes** (`kidney`/`kidney_l`, `renal_sinus_r/l`, `renal_pelvis_r/l` across `thorax_abd` + `spine_pain`, plus bilateral `perirenal_fascia_r/l`; internal medullary pyramids queued for Phase 3).
 
-| Region Pod | Shipped Structures | Clean-Room Kidneys | Zero NC Z-Anatomy Leaks |
-|---|---:|---:|:---:|
-| `head_face` | 482 | n/a | PASS |
-| `neck_bp` | 532 | n/a | PASS |
-| `thorax_abd` | 366 | kidney, kidney_l (VH Female clean-room) | PASS |
-| `spine_pain` | 174 | kidney_r, kidney_l (VH Female clean-room) | PASS |
-| `hip` | 351 | n/a | PASS |
-| `lower_limb` | 281 | n/a | PASS |
-| `upper_limb` | 219 | n/a | PASS |
+## Production Coverage by Regional Pod (`2,467` Regional + `11` Shell = `2,478`)
+
+| Region Pod | Shipped Structures | Extraction Stage | Clean-Room Kidneys | Zero NC Z-Anatomy Leaks |
+|---|---:|---|---| :---: |
+| `head_face` | 482 | `v5.4.0` (Phase 3) | n/a | PASS |
+| `neck_bp` | **568** *(was 532)* | **`ARCH-3D` Phase 2** | n/a | PASS |
+| `thorax_abd` | 366 | `v5.4.0` (Phase 3) | `kidney`/`kidney_l`, `renal_sinus_r/l`, `renal_pelvis_r/l` (6 VH clean-room + 2 `perirenal_fascia`) | PASS |
+| `spine_pain` | 174 | `v5.4.0` (Phase 3) | `kidney_r/l`, `renal_sinus_r/l`, `renal_pelvis_r/l` (6 VH clean-room + 2 `perirenal_fascia`) | PASS |
+| `hip` | 351 | `v5.4.0` (Phase 3) | n/a | PASS |
+| `lower_limb` | 281 | `v5.4.0` (Phase 3) | n/a | PASS |
+| `upper_limb` | **245** *(was 219)* | **`ARCH-3D` Phase 2** | n/a | PASS |
 
 ## Machine-Readable Complete Inventories
 
-- Full 7,184-object + authored JSON audit: [`pipeline/source_to_production_audit.json`](../pipeline/source_to_production_audit.json)
-- Spreadsheet CSV audit (`7,333` rows): [`pipeline/source_to_production_audit.csv`](../pipeline/source_to_production_audit.csv)
+- Pre-Phase-2 7,184-object + authored JSON/CSV audit (`2026-12-17`): [`pipeline/source_to_production_audit.json`](../pipeline/source_to_production_audit.json) · [`pipeline/source_to_production_audit.csv`](../pipeline/source_to_production_audit.csv) *(regenerate after Phase 3)*
+- Live post-Phase-2 provenance & pilot audit: [`pipeline/provenance.json`](../pipeline/provenance.json) (`2,467` structures) · [`tests/anatomy/arch3d_phase2_audit.json`](../tests/anatomy/arch3d_phase2_audit.json) (`droppedFlRatio=0.0`, `maxLandmarkHausdorffMm=0.1573`, `ncLeaks=0`)
 
 ## Highlighted v5.1 Restored Cranial, Thoracic, Abdominal & Pelvic Structures
 
