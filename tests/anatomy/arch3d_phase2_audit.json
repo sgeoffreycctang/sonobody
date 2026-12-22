@@ -1,0 +1,391 @@
+{
+  "schemaVersion": "arch3d-phase2",
+  "elapsedSec": 414.31,
+  "ncLeaks": 0,
+  "flTotals": {
+    "before_nz": 220026,
+    "preserved_nz": 220026
+  },
+  "droppedFlRatio": 0.0,
+  "maxLandmarkHausdorffMm": 0.1573,
+  "hausdorffLimitMm": 0.35,
+  "landmarkBones": [
+    {
+      "pod": "neck_bp",
+      "sid": "c5",
+      "srcTris": 2336,
+      "debrisFacesFiltered": 0,
+      "finalTris": 2336,
+      "finalVerts": 1164,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "c6",
+      "srcTris": 2304,
+      "debrisFacesFiltered": 0,
+      "finalTris": 2304,
+      "finalVerts": 1148,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "c7",
+      "srcTris": 2164,
+      "debrisFacesFiltered": 0,
+      "finalTris": 2164,
+      "finalVerts": 1078,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "clavicle",
+      "srcTris": 1550,
+      "debrisFacesFiltered": 0,
+      "finalTris": 1550,
+      "finalVerts": 777,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "clavicle_l",
+      "srcTris": 1550,
+      "debrisFacesFiltered": 0,
+      "finalTris": 1550,
+      "finalVerts": 777,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "scapula",
+      "srcTris": 25326,
+      "debrisFacesFiltered": 0,
+      "finalTris": 8178,
+      "finalVerts": 4091,
+      "subdivided": false,
+      "hausdorffMm": 0.1404
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "scapula_l",
+      "srcTris": 25326,
+      "debrisFacesFiltered": 0,
+      "finalTris": 8198,
+      "finalVerts": 4101,
+      "subdivided": false,
+      "hausdorffMm": 0.1401
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "humerus",
+      "srcTris": 4280,
+      "debrisFacesFiltered": 2,
+      "finalTris": 4278,
+      "finalVerts": 2141,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "humerus_l",
+      "srcTris": 4280,
+      "debrisFacesFiltered": 2,
+      "finalTris": 4278,
+      "finalVerts": 2141,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "rib1",
+      "srcTris": 3210,
+      "debrisFacesFiltered": 0,
+      "finalTris": 8200,
+      "finalVerts": 4102,
+      "subdivided": true,
+      "hausdorffMm": 0.1184
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "rib1_l",
+      "srcTris": 3210,
+      "debrisFacesFiltered": 0,
+      "finalTris": 8200,
+      "finalVerts": 4102,
+      "subdivided": true,
+      "hausdorffMm": 0.1573
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "rib2",
+      "srcTris": 5364,
+      "debrisFacesFiltered": 0,
+      "finalTris": 5364,
+      "finalVerts": 2684,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "neck_bp",
+      "sid": "rib2_l",
+      "srcTris": 5364,
+      "debrisFacesFiltered": 0,
+      "finalTris": 5364,
+      "finalVerts": 2684,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "humerus",
+      "srcTris": 4280,
+      "debrisFacesFiltered": 2,
+      "finalTris": 4278,
+      "finalVerts": 2141,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "humerus_l",
+      "srcTris": 4280,
+      "debrisFacesFiltered": 2,
+      "finalTris": 4278,
+      "finalVerts": 2141,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "radius",
+      "srcTris": 784,
+      "debrisFacesFiltered": 0,
+      "finalTris": 784,
+      "finalVerts": 394,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "radius_l",
+      "srcTris": 784,
+      "debrisFacesFiltered": 0,
+      "finalTris": 784,
+      "finalVerts": 394,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "ulna",
+      "srcTris": 904,
+      "debrisFacesFiltered": 0,
+      "finalTris": 904,
+      "finalVerts": 454,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "ulna_l",
+      "srcTris": 904,
+      "debrisFacesFiltered": 0,
+      "finalTris": 904,
+      "finalVerts": 454,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "scaphoid",
+      "srcTris": 390,
+      "debrisFacesFiltered": 0,
+      "finalTris": 390,
+      "finalVerts": 197,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "scaphoid_l",
+      "srcTris": 390,
+      "debrisFacesFiltered": 0,
+      "finalTris": 390,
+      "finalVerts": 197,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "lunate",
+      "srcTris": 2088,
+      "debrisFacesFiltered": 0,
+      "finalTris": 2088,
+      "finalVerts": 1046,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "lunate_l",
+      "srcTris": 2088,
+      "debrisFacesFiltered": 0,
+      "finalTris": 2088,
+      "finalVerts": 1046,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "triquetrum",
+      "srcTris": 176,
+      "debrisFacesFiltered": 0,
+      "finalTris": 176,
+      "finalVerts": 90,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "triquetrum_l",
+      "srcTris": 176,
+      "debrisFacesFiltered": 0,
+      "finalTris": 176,
+      "finalVerts": 90,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "pisiform",
+      "srcTris": 1668,
+      "debrisFacesFiltered": 0,
+      "finalTris": 3600,
+      "finalVerts": 1802,
+      "subdivided": true,
+      "hausdorffMm": 0.1471
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "pisiform_l",
+      "srcTris": 1668,
+      "debrisFacesFiltered": 0,
+      "finalTris": 3600,
+      "finalVerts": 1802,
+      "subdivided": true,
+      "hausdorffMm": 0.1218
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "trapezium",
+      "srcTris": 500,
+      "debrisFacesFiltered": 0,
+      "finalTris": 500,
+      "finalVerts": 252,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "trapezium_l",
+      "srcTris": 500,
+      "debrisFacesFiltered": 0,
+      "finalTris": 500,
+      "finalVerts": 252,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "trapezoid",
+      "srcTris": 364,
+      "debrisFacesFiltered": 0,
+      "finalTris": 364,
+      "finalVerts": 184,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "trapezoid_l",
+      "srcTris": 364,
+      "debrisFacesFiltered": 0,
+      "finalTris": 364,
+      "finalVerts": 184,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "capitate",
+      "srcTris": 472,
+      "debrisFacesFiltered": 0,
+      "finalTris": 472,
+      "finalVerts": 238,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "capitate_l",
+      "srcTris": 472,
+      "debrisFacesFiltered": 0,
+      "finalTris": 472,
+      "finalVerts": 238,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "hamate",
+      "srcTris": 536,
+      "debrisFacesFiltered": 0,
+      "finalTris": 536,
+      "finalVerts": 270,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    },
+    {
+      "pod": "upper_limb",
+      "sid": "hamate_l",
+      "srcTris": 536,
+      "debrisFacesFiltered": 0,
+      "finalTris": 536,
+      "finalVerts": 270,
+      "subdivided": false,
+      "hausdorffMm": 0.0
+    }
+  ],
+  "pods": {
+    "neck_bp": {
+      "structures": 568,
+      "totalTris": 664986,
+      "maxVerts": 10105,
+      "rawBytes": 23600940,
+      "primitiveCounts": {
+        "volumetric_solid": 429,
+        "acoustic_sheet": 28,
+        "analytic_tube": 104,
+        "layered_organ": 6
+      }
+    },
+    "upper_limb": {
+      "structures": 245,
+      "totalTris": 358225,
+      "maxVerts": 16601,
+      "rawBytes": 12637036,
+      "primitiveCounts": {
+        "volumetric_solid": 168,
+        "acoustic_sheet": 28,
+        "analytic_tube": 44,
+        "layered_organ": 4
+      }
+    }
+  },
+  "growthOverlapVoxels": 0
+}

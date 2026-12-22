@@ -1,6 +1,6 @@
 {
  "version": "5.1.0",
- "generatedAt": "2026-12-17T08:10:59Z",
+ "generatedAt": "2026-12-22T14:46:52Z",
  "coordinateFrame": "Z-Anatomy master world mm (-X right, +X left, -Y anterior, +Y posterior, +Z cranial)",
  "podSpecs": {
   "head_face": {
@@ -130,8 +130,8 @@
    ]
   }
  },
- "totalUniqueMasterIds": 2004,
- "sharedCrossPodCount": 372,
+ "totalUniqueMasterIds": 2065,
+ "sharedCrossPodCount": 373,
  "entries": {
   "mandible": {
    "masterId": "mandible",
@@ -5001,8 +5001,7 @@
    "zAnatomyObject": "GROUP:20",
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
-    "head_face": "cervical_spinal_cord",
-    "neck_bp": "cervical_spinal_cord"
+    "head_face": "cervical_spinal_cord"
    }
   },
   "trigeminal_roots": {
@@ -6017,7 +6016,7 @@
    "category": "gland",
    "side": "mid",
    "zAnatomyObject": "Thyroid gland",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "thyroid_gland"
    }
@@ -6072,7 +6071,7 @@
    "category": "airway",
    "side": "mid",
    "zAnatomyObject": "Trachea",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "trachea",
     "thorax_abd": "trachea"
@@ -6084,7 +6083,7 @@
    "category": "muscle",
    "side": "mid",
    "zAnatomyObject": "Oesophagus",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "esophagus",
     "thorax_abd": "esophagus"
@@ -6096,7 +6095,7 @@
    "category": "lung",
    "side": "r",
    "zAnatomyObject": "Superior lobe of right lung",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "lung_sup",
     "thorax_abd": "lung_sup"
@@ -6108,7 +6107,7 @@
    "category": "lung",
    "side": "r",
    "zAnatomyObject": "Middle lobe of right lung",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "lung_mid",
     "thorax_abd": "lung_mid"
@@ -6120,7 +6119,7 @@
    "category": "lung",
    "side": "l",
    "zAnatomyObject": "Superior lobe of left lung",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "lung_sup_l"
    }
@@ -6131,7 +6130,7 @@
    "category": "lung",
    "side": "l",
    "zAnatomyObject": "Inferior lobe of left lung",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "lung_inf_l"
    }
@@ -7033,7 +7032,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Pectoral fascia.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "pec_fascia",
     "thorax_abd": "pec_fascia"
@@ -7045,7 +7044,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Pectoral fascia.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "pec_fascia_l",
     "thorax_abd": "pec_fascia_l"
@@ -7057,7 +7056,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Clavipectoral fascia.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "clavipect_fascia",
     "thorax_abd": "clavipect_fascia"
@@ -7069,7 +7068,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Clavipectoral fascia.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "clavipect_fascia_l",
     "thorax_abd": "clavipect_fascia_l"
@@ -7081,7 +7080,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Deltoid fascia.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "deltoid_fascia",
     "upper_limb": "deltoid_fascia"
@@ -7093,7 +7092,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Deltoid fascia.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "deltoid_fascia_l",
     "upper_limb": "deltoid_fascia_l"
@@ -7105,7 +7104,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Brachial fascia.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "brachial_fascia",
     "upper_limb": "brachial_fascia"
@@ -7117,7 +7116,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Brachial fascia.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "brachial_fascia_l",
     "upper_limb": "brachial_fascia_l"
@@ -7129,7 +7128,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Lateral intermuscular septum of arm.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "lat_im_septum_arm",
     "upper_limb": "lat_im_septum_arm"
@@ -7141,7 +7140,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Lateral intermuscular septum of arm.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "lat_im_septum_arm_l",
     "upper_limb": "lat_im_septum_arm_l"
@@ -7153,7 +7152,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Medial intermuscular septum of arm.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "med_im_septum_arm",
     "upper_limb": "med_im_septum_arm"
@@ -7165,7 +7164,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Medial intermuscular septum of arm.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "med_im_septum_arm_l",
     "upper_limb": "med_im_septum_arm_l"
@@ -7199,7 +7198,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Scalenus anterior muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "scalenus_ant"
    }
@@ -7210,7 +7209,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Scalenus anterior muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "scalenus_ant_l"
    }
@@ -7221,7 +7220,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Scalenus medius muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "scalenus_med"
    }
@@ -7232,7 +7231,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Scalenus medius muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "scalenus_med_l"
    }
@@ -7243,7 +7242,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Scalenus posterior muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "scalenus_post"
    }
@@ -7254,7 +7253,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Scalenus posterior muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "scalenus_post_l"
    }
@@ -7265,7 +7264,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Omohyoid muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "omohyoid"
    }
@@ -7276,7 +7275,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Omohyoid muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "omohyoid_l"
    }
@@ -7287,7 +7286,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Sternohyoid muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "sternohyoid"
    }
@@ -7298,7 +7297,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Sternohyoid muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "sternohyoid_l"
    }
@@ -7309,7 +7308,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Sternothyroid muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "sternothyroid"
    }
@@ -7320,7 +7319,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Sternothyroid muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "sternothyroid_l"
    }
@@ -7397,7 +7396,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Longus colli muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "longus_colli"
    }
@@ -7408,7 +7407,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Longus colli muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "longus_colli_l"
    }
@@ -7419,7 +7418,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Longus capitis muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "longus_cap"
    }
@@ -7430,7 +7429,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Longus capitis muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "longus_cap_l"
    }
@@ -7573,7 +7572,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Levator scapulae.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "levator_scap"
    }
@@ -7584,7 +7583,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Levator scapulae.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "levator_scap_l"
    }
@@ -7643,7 +7642,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Clavicular head of pectoralis major muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "pec_maj_clav",
     "thorax_abd": "pec_maj_clav"
@@ -7655,7 +7654,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Clavicular head of pectoralis major muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "pec_maj_clav_l",
     "thorax_abd": "pec_maj_clav_l"
@@ -7691,7 +7690,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Pectoralis minor muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "pec_minor",
     "thorax_abd": "pec_minor"
@@ -7703,7 +7702,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Pectoralis minor muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "pec_minor_l",
     "thorax_abd": "pec_minor_l"
@@ -7715,7 +7714,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Subclavius muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "subclavius"
    }
@@ -7726,7 +7725,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Subclavius muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "subclavius_l"
    }
@@ -7761,7 +7760,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Clavicular part of deltoid muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "deltoid_clav",
     "upper_limb": "deltoid_clav"
@@ -7773,7 +7772,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Clavicular part of deltoid muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "deltoid_clav_l",
     "upper_limb": "deltoid_clav_l"
@@ -7785,7 +7784,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Acromial part of deltoid muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "deltoid_acrom",
     "upper_limb": "deltoid_acrom"
@@ -7797,7 +7796,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Acromial part of deltoid muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "deltoid_acrom_l",
     "upper_limb": "deltoid_acrom_l"
@@ -7833,7 +7832,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Supraspinatus muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "supraspinatus"
    }
@@ -7844,7 +7843,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Supraspinatus muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "supraspinatus_l"
    }
@@ -7943,7 +7942,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Coracobrachialis muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "coracobrach",
     "upper_limb": "coracobrach"
@@ -7955,7 +7954,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Coracobrachialis muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "coracobrach_l",
     "upper_limb": "coracobrach_l"
@@ -7967,7 +7966,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Short head of biceps brachii.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "biceps_sh",
     "upper_limb": "biceps_sh"
@@ -7979,7 +7978,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Short head of biceps brachii.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "biceps_sh_l",
     "upper_limb": "biceps_sh_l"
@@ -7991,7 +7990,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Long head of biceps brachii.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "biceps_lh",
     "upper_limb": "biceps_lh"
@@ -8003,7 +8002,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Long head of biceps brachii.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "biceps_lh_l",
     "upper_limb": "biceps_lh_l"
@@ -9157,7 +9156,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Anterior division of superior trunk of brachial plexus.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_ant_div_sup"
    }
@@ -9168,7 +9167,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Anterior division of superior trunk of brachial plexus.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_ant_div_sup_l"
    }
@@ -9179,7 +9178,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Anterior division of middle trunk of brachial plexus.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_ant_div_mid"
    }
@@ -9190,7 +9189,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Anterior division of middle trunk of brachial plexus.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_ant_div_mid_l"
    }
@@ -9201,7 +9200,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Anterior division of inferior trunk of brachial plexus.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_ant_div_inf"
    }
@@ -9212,7 +9211,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Anterior division of inferior trunk of brachial plexus.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_ant_div_inf_l"
    }
@@ -9223,7 +9222,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Posterior division of superior trunk of brachial plexus.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_post_div_sup"
    }
@@ -9234,7 +9233,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Posterior division of superior trunk of brachial plexus.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_post_div_sup_l"
    }
@@ -9245,7 +9244,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Posterior division of middle trunk of brachial plexus.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_post_div_mid"
    }
@@ -9256,7 +9255,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Posterior division of middle trunk of brachial plexus.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_post_div_mid_l"
    }
@@ -9267,7 +9266,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Posterior division of inferior trunk of brachial plexus.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_post_div_inf"
    }
@@ -9278,7 +9277,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Posterior division of inferior trunk of brachial plexus.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_post_div_inf_l"
    }
@@ -9289,7 +9288,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Posterior cord of brachial plexus.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_post_cord"
    }
@@ -9300,7 +9299,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Posterior cord of brachial plexus.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "bp_post_cord_l"
    }
@@ -9355,7 +9354,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Dorsal scapular nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "dorsal_scap_n"
    }
@@ -9366,7 +9365,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Dorsal scapular nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "dorsal_scap_n_l"
    }
@@ -9377,7 +9376,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Long thoracic nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "long_thor_n",
     "thorax_abd": "long_thoracic_n"
@@ -9389,7 +9388,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Long thoracic nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "long_thor_n_l"
    }
@@ -9400,7 +9399,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Lateral pectoral nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "lat_pec_n",
     "thorax_abd": "lat_pectoral_n"
@@ -9412,7 +9411,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Lateral pectoral nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "lat_pec_n_l"
    }
@@ -9423,7 +9422,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Medial pectoral nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "med_pec_n",
     "thorax_abd": "med_pectoral_n"
@@ -9435,7 +9434,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Medial pectoral nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "med_pec_n_l"
    }
@@ -9446,7 +9445,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Superior subscapular nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "sup_subscap_n"
    }
@@ -9457,7 +9456,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Superior subscapular nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "sup_subscap_n_l"
    }
@@ -9468,7 +9467,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Inferior subscapular nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "inf_subscap_n"
    }
@@ -9479,7 +9478,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Inferior subscapular nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "inf_subscap_n_l"
    }
@@ -9490,7 +9489,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Thoracodorsal nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "thoracodorsal_n",
     "thorax_abd": "thoracodorsal_n"
@@ -9502,7 +9501,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Thoracodorsal nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "thoracodorsal_n_l",
     "thorax_abd": "thoracodorsal_n_l"
@@ -9514,7 +9513,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Axillary nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "axillary_n"
    }
@@ -9525,7 +9524,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Axillary nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "axillary_n_l"
    }
@@ -9558,7 +9557,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Musculocutaneous nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "mcn",
     "upper_limb": "mcn"
@@ -9570,7 +9569,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Musculocutaneous nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "mcn_l",
     "upper_limb": "mcn_l"
@@ -9582,7 +9581,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Median nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "median_n",
     "upper_limb": "median_n"
@@ -9594,7 +9593,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Median nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "median_n_l",
     "upper_limb": "median_n_l"
@@ -9606,7 +9605,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Ulnar nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "ulnar_n",
     "upper_limb": "ulnar_n"
@@ -9618,7 +9617,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Ulnar nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "ulnar_n_l",
     "upper_limb": "ulnar_n_l"
@@ -9630,7 +9629,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Radial nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "radial_n",
     "upper_limb": "radial_n"
@@ -9642,7 +9641,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Radial nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "radial_n_l",
     "upper_limb": "radial_n_l"
@@ -9654,7 +9653,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Medial brachial cutaneous nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "mbcn",
     "upper_limb": "mbcn"
@@ -9666,7 +9665,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Medial brachial cutaneous nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "mbcn_l",
     "upper_limb": "mbcn_l"
@@ -9678,7 +9677,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": "Medial antebrachial cutaneous nerve.r",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "mabcn",
     "upper_limb": "mabcn"
@@ -9690,7 +9689,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": "Medial antebrachial cutaneous nerve.l",
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "neck_bp": "mabcn_l",
     "upper_limb": "mabcn_l"
@@ -9974,13 +9973,189 @@
     "neck_bp": "subtend_teres_maj_bursa_l"
    }
   },
+  "cervical_spinal_roots__anterior_root_of_spinal_nerve": {
+   "masterId": "cervical_spinal_roots__anterior_root_of_spinal_nerve",
+   "name": "Anterior root of spinal nerve",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": "Anterior root of spinal nerve.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cervical_spinal_roots__anterior_root_of_spinal_nerve"
+   }
+  },
+  "cervical_spinal_roots__posterior_root_of_spinal_nerve": {
+   "masterId": "cervical_spinal_roots__posterior_root_of_spinal_nerve",
+   "name": "Posterior root of spinal nerve",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": "Posterior root of spinal nerve.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cervical_spinal_roots__posterior_root_of_spinal_nerve"
+   }
+  },
+  "cervical_spinal_roots_l__anterior_root_of_spinal_nerve_l": {
+   "masterId": "cervical_spinal_roots_l__anterior_root_of_spinal_nerve_l",
+   "name": "Anterior root of spinal nerve (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": "Anterior root of spinal nerve.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cervical_spinal_roots_l__anterior_root_of_spinal_nerve_l"
+   }
+  },
+  "cervical_spinal_roots_l__posterior_root_of_spinal_nerve_l": {
+   "masterId": "cervical_spinal_roots_l__posterior_root_of_spinal_nerve_l",
+   "name": "Posterior root of spinal nerve (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": "Posterior root of spinal nerve.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "cervical_spinal_roots_l__posterior_root_of_spinal_nerve_l"
+   }
+  },
+  "ln_axillary_grp__anterior_axillary_nodes": {
+   "masterId": "ln_axillary_grp__anterior_axillary_nodes",
+   "name": "Anterior axillary nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Anterior axillary nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_axillary_grp__anterior_axillary_nodes"
+   }
+  },
+  "ln_axillary_grp__posterior_axillary_nodes": {
+   "masterId": "ln_axillary_grp__posterior_axillary_nodes",
+   "name": "Posterior axillary nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Posterior axillary nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_axillary_grp__posterior_axillary_nodes"
+   }
+  },
+  "ln_axillary_grp__lateral_axillary_nodes": {
+   "masterId": "ln_axillary_grp__lateral_axillary_nodes",
+   "name": "Lateral axillary nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Lateral axillary nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_axillary_grp__lateral_axillary_nodes"
+   }
+  },
+  "ln_axillary_grp__apical_axillary_nodes": {
+   "masterId": "ln_axillary_grp__apical_axillary_nodes",
+   "name": "Apical axillary nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Apical axillary nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_axillary_grp__apical_axillary_nodes"
+   }
+  },
+  "ln_axillary_grp_l__anterior_axillary_nodes_l": {
+   "masterId": "ln_axillary_grp_l__anterior_axillary_nodes_l",
+   "name": "Anterior axillary nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Anterior axillary nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_axillary_grp_l__anterior_axillary_nodes_l"
+   }
+  },
+  "ln_axillary_grp_l__posterior_axillary_nodes_l": {
+   "masterId": "ln_axillary_grp_l__posterior_axillary_nodes_l",
+   "name": "Posterior axillary nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Posterior axillary nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_axillary_grp_l__posterior_axillary_nodes_l"
+   }
+  },
+  "ln_axillary_grp_l__lateral_axillary_nodes_l": {
+   "masterId": "ln_axillary_grp_l__lateral_axillary_nodes_l",
+   "name": "Lateral axillary nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Lateral axillary nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_axillary_grp_l__lateral_axillary_nodes_l"
+   }
+  },
+  "ln_axillary_grp_l__apical_axillary_nodes_l": {
+   "masterId": "ln_axillary_grp_l__apical_axillary_nodes_l",
+   "name": "Apical axillary nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Apical axillary nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_axillary_grp_l__apical_axillary_nodes_l"
+   }
+  },
+  "ln_interpect_brach__interpectoral_nodes": {
+   "masterId": "ln_interpect_brach__interpectoral_nodes",
+   "name": "Interpectoral nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Interpectoral nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_interpect_brach__interpectoral_nodes"
+   }
+  },
+  "ln_interpect_brach__brachial_nodes": {
+   "masterId": "ln_interpect_brach__brachial_nodes",
+   "name": "Brachial nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Brachial nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_interpect_brach__brachial_nodes"
+   }
+  },
+  "ln_interpect_brach_l__interpectoral_nodes_l": {
+   "masterId": "ln_interpect_brach_l__interpectoral_nodes_l",
+   "name": "Interpectoral nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Interpectoral nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_interpect_brach_l__interpectoral_nodes_l"
+   }
+  },
+  "ln_interpect_brach_l__brachial_nodes_l": {
+   "masterId": "ln_interpect_brach_l__brachial_nodes_l",
+   "name": "Brachial nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Brachial nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "ln_interpect_brach_l__brachial_nodes_l"
+   }
+  },
   "arytenoid_cart": {
    "masterId": "arytenoid_cart",
    "name": "Arytenoid & corniculate cartilages",
    "category": "cartilage",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "arytenoid_cart"
    }
@@ -9989,9 +10164,9 @@
    "masterId": "arytenoid_cart_l",
    "name": "Arytenoid & corniculate cartilages (L)",
    "category": "cartilage",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "arytenoid_cart_l"
    }
@@ -10000,9 +10175,9 @@
    "masterId": "thyrohyoid_lig",
    "name": "Thyrohyoid membrane & ligs.",
    "category": "ligament",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:3",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "thyrohyoid_lig"
    }
@@ -10011,9 +10186,9 @@
    "masterId": "cricothyroid_m",
    "name": "Cricothyroid muscle",
    "category": "muscle",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "cricothyroid_m"
    }
@@ -10022,9 +10197,9 @@
    "masterId": "cricothyroid_m_l",
    "name": "Cricothyroid muscle (L)",
    "category": "muscle",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "cricothyroid_m_l"
    }
@@ -10033,9 +10208,9 @@
    "masterId": "thyroarytenoid_m",
    "name": "Thyroarytenoid (vocal fold) m.",
    "category": "muscle",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "thyroarytenoid_m"
    }
@@ -10044,9 +10219,9 @@
    "masterId": "thyroarytenoid_m_l",
    "name": "Thyroarytenoid (vocal fold) m. (L)",
    "category": "muscle",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "thyroarytenoid_m_l"
    }
@@ -10055,97 +10230,42 @@
    "masterId": "arytenoid_m",
    "name": "Arytenoid & aryepiglottic mm.",
    "category": "muscle",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:3",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "arytenoid_m"
    }
   },
-  "cervical_spinal_roots": {
-   "masterId": "cervical_spinal_roots",
-   "name": "Cervical spinal nerve roots",
-   "category": "nerve",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
+  "neck_bp__cervical_spinal_cord": {
+   "masterId": "neck_bp__cervical_spinal_cord",
+   "name": "Cervical spinal cord",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
-    "neck_bp": "cervical_spinal_roots"
-   }
-  },
-  "cervical_spinal_roots_l": {
-   "masterId": "cervical_spinal_roots_l",
-   "name": "Cervical spinal nerve roots (L)",
-   "category": "nerve",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "cervical_spinal_roots_l"
+    "neck_bp": "cervical_spinal_cord"
    }
   },
   "cervical_nuclei_pulposi": {
    "masterId": "cervical_nuclei_pulposi",
    "name": "Cervical/upper-thoracic nuclei pulposi",
    "category": "cartilage",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:9",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "cervical_nuclei_pulposi"
-   }
-  },
-  "ln_axillary_grp": {
-   "masterId": "ln_axillary_grp",
-   "name": "Axillary lymph nodes (all groups)",
-   "category": "node",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:4",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "ln_axillary_grp"
-   }
-  },
-  "ln_axillary_grp_l": {
-   "masterId": "ln_axillary_grp_l",
-   "name": "Axillary lymph nodes (all groups L)",
-   "category": "node",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:4",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "ln_axillary_grp_l"
-   }
-  },
-  "ln_interpect_brach": {
-   "masterId": "ln_interpect_brach",
-   "name": "Interpectoral & brachial nodes",
-   "category": "node",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "ln_interpect_brach"
-   }
-  },
-  "ln_interpect_brach_l": {
-   "masterId": "ln_interpect_brach_l",
-   "name": "Interpectoral & brachial nodes (L)",
-   "category": "node",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "ln_interpect_brach_l"
    }
   },
   "skin_neck_bp": {
    "masterId": "skin_neck_bp",
    "name": "Skin",
    "category": "skin",
-   "side": "mid",
-   "zAnatomyObject": "regions",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "skin"
    }
@@ -10156,7 +10276,7 @@
    "category": "pleura",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "procedural_sheet",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "parietal_pleura",
     "thorax_abd": "parietal_pleura"
@@ -10168,10 +10288,32 @@
    "category": "pleura",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "procedural_sheet",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "parietal_pleura_l",
     "thorax_abd": "parietal_pleura_l"
+   }
+  },
+  "trachea_lumen": {
+   "masterId": "trachea_lumen",
+   "name": "Trachea lumen (air column)",
+   "category": "airway",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "trachea_lumen"
+   }
+  },
+  "esophagus_lumen": {
+   "masterId": "esophagus_lumen",
+   "name": "Esophagus lumen",
+   "category": "airway",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "esophagus_lumen"
    }
   },
   "ln_ijv": {
@@ -10180,7 +10322,7 @@
    "category": "node",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "ln_ijv"
    }
@@ -10191,7 +10333,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_c5"
    }
@@ -10202,7 +10344,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_c6"
    }
@@ -10213,7 +10355,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_c7"
    }
@@ -10224,7 +10366,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_c8"
    }
@@ -10235,9 +10377,20 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_t1"
+   }
+  },
+  "interscalene_fat_pad": {
+   "masterId": "interscalene_fat_pad",
+   "name": "Interscalene fat pad",
+   "category": "fat",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "interscalene_fat_pad"
    }
   },
   "bp_lat_cord": {
@@ -10246,7 +10399,7 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_lat_cord"
    }
@@ -10257,20 +10410,20 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_med_cord"
    }
   },
-  "rec_laryngeal_n": {
-   "masterId": "rec_laryngeal_n",
-   "name": "Recurrent laryngeal nerve",
-   "category": "nerve",
+  "axillary_fat_pad": {
+   "masterId": "axillary_fat_pad",
+   "name": "Axillary fat pad",
+   "category": "fat",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
-    "neck_bp": "rec_laryngeal_n"
+    "neck_bp": "axillary_fat_pad"
    }
   },
   "phrenic_n": {
@@ -10279,9 +10432,20 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "phrenic_n"
+   }
+  },
+  "rec_laryngeal_n": {
+   "masterId": "rec_laryngeal_n",
+   "name": "Recurrent laryngeal nerve",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "rec_laryngeal_n"
    }
   },
   "scp_n": {
@@ -10290,20 +10454,53 @@
    "category": "nerve",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "scp_n"
    }
   },
-  "prevert_fascia": {
-   "masterId": "prevert_fascia",
-   "name": "Prevertebral fascia",
-   "category": "fascia",
+  "supraclav_med_n": {
+   "masterId": "supraclav_med_n",
+   "name": "Supraclavicular nerve (medial)",
+   "category": "nerve",
    "side": "r",
    "zAnatomyObject": null,
-   "provenanceClass": "procedural_sheet",
+   "provenanceClass": "original_authored",
    "podMembers": {
-    "neck_bp": "prevert_fascia"
+    "neck_bp": "supraclav_med_n"
+   }
+  },
+  "supraclav_int_n": {
+   "masterId": "supraclav_int_n",
+   "name": "Supraclavicular nerve (intermediate)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "supraclav_int_n"
+   }
+  },
+  "supraclav_lat_n": {
+   "masterId": "supraclav_lat_n",
+   "name": "Supraclavicular nerve (lateral)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "supraclav_lat_n"
+   }
+  },
+  "sup_thyroid_a": {
+   "masterId": "sup_thyroid_a",
+   "name": "Superior thyroid artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "sup_thyroid_a"
    }
   },
   "ln_ijv_l": {
@@ -10312,7 +10509,7 @@
    "category": "node",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "ln_ijv_l"
    }
@@ -10323,7 +10520,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_c5_l"
    }
@@ -10334,7 +10531,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_c6_l"
    }
@@ -10345,7 +10542,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_c7_l"
    }
@@ -10356,7 +10553,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_c8_l"
    }
@@ -10367,9 +10564,20 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_t1_l"
+   }
+  },
+  "interscalene_fat_pad_l": {
+   "masterId": "interscalene_fat_pad_l",
+   "name": "Interscalene fat pad (L)",
+   "category": "fat",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "interscalene_fat_pad_l"
    }
   },
   "bp_lat_cord_l": {
@@ -10378,7 +10586,7 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_lat_cord_l"
    }
@@ -10389,20 +10597,20 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "bp_med_cord_l"
    }
   },
-  "rec_laryngeal_n_l": {
-   "masterId": "rec_laryngeal_n_l",
-   "name": "Recurrent laryngeal nerve (L)",
-   "category": "nerve",
+  "axillary_fat_pad_l": {
+   "masterId": "axillary_fat_pad_l",
+   "name": "Axillary fat pad (L)",
+   "category": "fat",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
-    "neck_bp": "rec_laryngeal_n_l"
+    "neck_bp": "axillary_fat_pad_l"
    }
   },
   "phrenic_n_l": {
@@ -10411,9 +10619,20 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "phrenic_n_l"
+   }
+  },
+  "rec_laryngeal_n_l": {
+   "masterId": "rec_laryngeal_n_l",
+   "name": "Recurrent laryngeal nerve (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "rec_laryngeal_n_l"
    }
   },
   "scp_n_l": {
@@ -10422,31 +10641,42 @@
    "category": "nerve",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "scp_n_l"
    }
   },
-  "prevert_fascia_l": {
-   "masterId": "prevert_fascia_l",
-   "name": "Prevertebral fascia (L)",
-   "category": "fascia",
+  "supraclav_med_n_l": {
+   "masterId": "supraclav_med_n_l",
+   "name": "Supraclavicular nerve (medial) (L)",
+   "category": "nerve",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "procedural_sheet",
+   "provenanceClass": "original_authored",
    "podMembers": {
-    "neck_bp": "prevert_fascia_l"
+    "neck_bp": "supraclav_med_n_l"
    }
   },
-  "sup_thyroid_a": {
-   "masterId": "sup_thyroid_a",
-   "name": "Superior thyroid artery",
-   "category": "artery",
-   "side": "r",
+  "supraclav_int_n_l": {
+   "masterId": "supraclav_int_n_l",
+   "name": "Supraclavicular nerve (intermediate) (L)",
+   "category": "nerve",
+   "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
-    "neck_bp": "sup_thyroid_a"
+    "neck_bp": "supraclav_int_n_l"
+   }
+  },
+  "supraclav_lat_n_l": {
+   "masterId": "supraclav_lat_n_l",
+   "name": "Supraclavicular nerve (lateral) (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "supraclav_lat_n_l"
    }
   },
   "sup_thyroid_a_l": {
@@ -10455,9 +10685,187 @@
    "category": "artery",
    "side": "l",
    "zAnatomyObject": null,
-   "provenanceClass": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "sup_thyroid_a_l"
+   }
+  },
+  "glenohumeral_cart": {
+   "masterId": "glenohumeral_cart",
+   "name": "Glenohumeral hyaline cartilage",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "glenohumeral_cart"
+   }
+  },
+  "glenohumeral_cart_l": {
+   "masterId": "glenohumeral_cart_l",
+   "name": "Glenohumeral hyaline cartilage (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "glenohumeral_cart_l"
+   }
+  },
+  "carotid_sheath": {
+   "masterId": "carotid_sheath",
+   "name": "Carotid sheath",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "carotid_sheath"
+   }
+  },
+  "interscalene_sheath": {
+   "masterId": "interscalene_sheath",
+   "name": "Interscalene perineural sheath",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "interscalene_sheath"
+   }
+  },
+  "axillary_nv_sheath": {
+   "masterId": "axillary_nv_sheath",
+   "name": "Axillary neurovascular sheath",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "axillary_nv_sheath",
+    "upper_limb": "axillary_nv_sheath"
+   }
+  },
+  "prevert_fascia": {
+   "masterId": "prevert_fascia",
+   "name": "Prevertebral fascia",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "prevert_fascia"
+   }
+  },
+  "supraspinatus_aponeurosis": {
+   "masterId": "supraspinatus_aponeurosis",
+   "name": "Supraspinatus central aponeurosis",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "supraspinatus_aponeurosis"
+   }
+  },
+  "infraspinatus_aponeurosis": {
+   "masterId": "infraspinatus_aponeurosis",
+   "name": "Infraspinatus central aponeurosis",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "infraspinatus_aponeurosis"
+   }
+  },
+  "subscapularis_aponeurosis": {
+   "masterId": "subscapularis_aponeurosis",
+   "name": "Subscapularis central aponeurosis",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "subscapularis_aponeurosis"
+   }
+  },
+  "carotid_sheath_l": {
+   "masterId": "carotid_sheath_l",
+   "name": "Carotid sheath (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "carotid_sheath_l"
+   }
+  },
+  "interscalene_sheath_l": {
+   "masterId": "interscalene_sheath_l",
+   "name": "Interscalene perineural sheath (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "interscalene_sheath_l"
+   }
+  },
+  "axillary_nv_sheath_l": {
+   "masterId": "axillary_nv_sheath_l",
+   "name": "Axillary neurovascular sheath (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "axillary_nv_sheath_l",
+    "upper_limb": "axillary_nv_sheath_l"
+   }
+  },
+  "prevert_fascia_l": {
+   "masterId": "prevert_fascia_l",
+   "name": "Prevertebral fascia (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "prevert_fascia_l"
+   }
+  },
+  "supraspinatus_aponeurosis_l": {
+   "masterId": "supraspinatus_aponeurosis_l",
+   "name": "Supraspinatus central aponeurosis (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "supraspinatus_aponeurosis_l"
+   }
+  },
+  "infraspinatus_aponeurosis_l": {
+   "masterId": "infraspinatus_aponeurosis_l",
+   "name": "Infraspinatus central aponeurosis (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "infraspinatus_aponeurosis_l"
+   }
+  },
+  "subscapularis_aponeurosis_l": {
+   "masterId": "subscapularis_aponeurosis_l",
+   "name": "Subscapularis central aponeurosis (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "subscapularis_aponeurosis_l"
    }
   },
   "xiphoid": {
@@ -21121,7 +21529,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Antebrachial fascia.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "antebrachial_fascia"
    }
@@ -21132,7 +21540,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Antebrachial fascia.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "antebrachial_fascia_l"
    }
@@ -21143,7 +21551,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Flexor retinaculum of wrist.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "flexor_retinaculum_hand"
    }
@@ -21154,7 +21562,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Flexor retinaculum of wrist.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "flexor_retinaculum_hand_l"
    }
@@ -21165,7 +21573,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Extensor retinaculum of wrist.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "extensor_retinaculum_hand"
    }
@@ -21176,7 +21584,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Extensor retinaculum of wrist.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "extensor_retinaculum_hand_l"
    }
@@ -21187,7 +21595,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Palmar aponeurosis.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "palmar_aponeurosis"
    }
@@ -21198,7 +21606,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Palmar aponeurosis.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "palmar_aponeurosis_l"
    }
@@ -21209,7 +21617,7 @@
    "category": "fascia",
    "side": "r",
    "zAnatomyObject": "Dorsal fascia of hand.r",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "dorsal_fascia_hand"
    }
@@ -21220,7 +21628,7 @@
    "category": "fascia",
    "side": "l",
    "zAnatomyObject": "Dorsal fascia of hand.l",
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "dorsal_fascia_hand_l"
    }
@@ -21231,7 +21639,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Brachialis muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "brachialis"
    }
@@ -21242,7 +21650,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Brachialis muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "brachialis_l"
    }
@@ -21253,7 +21661,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Brachioradialis muscle.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "brachioradialis"
    }
@@ -21264,7 +21672,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Brachioradialis muscle.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "brachioradialis_l"
    }
@@ -21297,7 +21705,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Superficial head of pronator teres.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "pronator_teres_hum"
    }
@@ -21308,7 +21716,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Superficial head of pronator teres.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "pronator_teres_hum_l"
    }
@@ -21385,7 +21793,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Flexor carpi radialis.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "fcr"
    }
@@ -21396,7 +21804,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Flexor carpi radialis.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "fcr_l"
    }
@@ -21429,7 +21837,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Humeral head of flexor carpi ulnaris.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "fcu_hum"
    }
@@ -21440,7 +21848,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Humeral head of flexor carpi ulnaris.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "fcu_hum_l"
    }
@@ -21473,7 +21881,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Humero-ulnar head of flexor digitorum superficialis.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "fds_hu"
    }
@@ -21484,7 +21892,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Humero-ulnar head of flexor digitorum superficialis.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "fds_hu_l"
    }
@@ -21517,7 +21925,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Flexor digitorum profundus.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "fdp"
    }
@@ -21528,7 +21936,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Flexor digitorum profundus.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "fdp_l"
    }
@@ -21561,7 +21969,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Extensor carpi radialis longus.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "ecrl"
    }
@@ -21572,7 +21980,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Extensor carpi radialis longus.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "ecrl_l"
    }
@@ -21605,7 +22013,7 @@
    "category": "muscle",
    "side": "r",
    "zAnatomyObject": "Extensor digitorum.r",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "extensor_digitorum"
    }
@@ -21616,7 +22024,7 @@
    "category": "muscle",
    "side": "l",
    "zAnatomyObject": "Extensor digitorum.l",
-   "provenanceClass": "z_anatomy_compartment_filled",
+   "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "upper_limb": "extensor_digitorum_l"
    }
@@ -22303,13 +22711,167 @@
     "upper_limb": "pabcn_l"
    }
   },
+  "elbow_ligs__annular_ligament_of_radius": {
+   "masterId": "elbow_ligs__annular_ligament_of_radius",
+   "name": "Annular ligament of radius",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Annular ligament of radius.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "elbow_ligs__annular_ligament_of_radius"
+   }
+  },
+  "elbow_ligs__quadrate_ligament": {
+   "masterId": "elbow_ligs__quadrate_ligament",
+   "name": "Quadrate ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Quadrate ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "elbow_ligs__quadrate_ligament"
+   }
+  },
+  "elbow_ligs__oblique_cord": {
+   "masterId": "elbow_ligs__oblique_cord",
+   "name": "Oblique cord",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Oblique cord.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "elbow_ligs__oblique_cord"
+   }
+  },
+  "elbow_ligs__radial_collateral_ligament": {
+   "masterId": "elbow_ligs__radial_collateral_ligament",
+   "name": "Radial collateral ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Radial collateral ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "elbow_ligs__radial_collateral_ligament"
+   }
+  },
+  "elbow_ligs__ulnar_collateral_ligament": {
+   "masterId": "elbow_ligs__ulnar_collateral_ligament",
+   "name": "Ulnar collateral ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": "Ulnar collateral ligament.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "elbow_ligs__ulnar_collateral_ligament"
+   }
+  },
+  "elbow_ligs_l__annular_ligament_of_radius_l": {
+   "masterId": "elbow_ligs_l__annular_ligament_of_radius_l",
+   "name": "Annular ligament of radius (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Annular ligament of radius.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "elbow_ligs_l__annular_ligament_of_radius_l"
+   }
+  },
+  "elbow_ligs_l__quadrate_ligament_l": {
+   "masterId": "elbow_ligs_l__quadrate_ligament_l",
+   "name": "Quadrate ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Quadrate ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "elbow_ligs_l__quadrate_ligament_l"
+   }
+  },
+  "elbow_ligs_l__oblique_cord_l": {
+   "masterId": "elbow_ligs_l__oblique_cord_l",
+   "name": "Oblique cord (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Oblique cord.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "elbow_ligs_l__oblique_cord_l"
+   }
+  },
+  "elbow_ligs_l__radial_collateral_ligament_l": {
+   "masterId": "elbow_ligs_l__radial_collateral_ligament_l",
+   "name": "Radial collateral ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Radial collateral ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "elbow_ligs_l__radial_collateral_ligament_l"
+   }
+  },
+  "elbow_ligs_l__ulnar_collateral_ligament_l": {
+   "masterId": "elbow_ligs_l__ulnar_collateral_ligament_l",
+   "name": "Ulnar collateral ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": "Ulnar collateral ligament.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "elbow_ligs_l__ulnar_collateral_ligament_l"
+   }
+  },
+  "ln_upper_limb__cubital_nodes": {
+   "masterId": "ln_upper_limb__cubital_nodes",
+   "name": "Cubital nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Cubital nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "ln_upper_limb__cubital_nodes"
+   }
+  },
+  "ln_upper_limb__supratrochlear_nodes": {
+   "masterId": "ln_upper_limb__supratrochlear_nodes",
+   "name": "Supratrochlear nodes",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": "Supratrochlear nodes.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "ln_upper_limb__supratrochlear_nodes"
+   }
+  },
+  "ln_upper_limb_l__cubital_nodes_l": {
+   "masterId": "ln_upper_limb_l__cubital_nodes_l",
+   "name": "Cubital nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Cubital nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "ln_upper_limb_l__cubital_nodes_l"
+   }
+  },
+  "ln_upper_limb_l__supratrochlear_nodes_l": {
+   "masterId": "ln_upper_limb_l__supratrochlear_nodes_l",
+   "name": "Supratrochlear nodes (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": "Supratrochlear nodes.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "ln_upper_limb_l__supratrochlear_nodes_l"
+   }
+  },
   "hand_phalanges": {
    "masterId": "hand_phalanges",
    "name": "Phalanges of fingers (I\u2013V) (R)",
    "category": "bone",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:14",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_phalanges"
    }
@@ -22318,42 +22880,20 @@
    "masterId": "hand_phalanges_l",
    "name": "Phalanges of fingers (I\u2013V) (L)",
    "category": "bone",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:14",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_phalanges_l"
-   }
-  },
-  "elbow_ligs": {
-   "masterId": "elbow_ligs",
-   "name": "Elbow collateral & annular ligaments (R)",
-   "category": "ligament",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:5",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "elbow_ligs"
-   }
-  },
-  "elbow_ligs_l": {
-   "masterId": "elbow_ligs_l",
-   "name": "Elbow collateral & annular ligaments (L)",
-   "category": "ligament",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:5",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "elbow_ligs_l"
    }
   },
   "hand_intercarpal_cmc_ligs": {
    "masterId": "hand_intercarpal_cmc_ligs",
    "name": "Intercarpal & carpometacarpal ligs. (R)",
    "category": "ligament",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:23",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_intercarpal_cmc_ligs"
    }
@@ -22362,9 +22902,9 @@
    "masterId": "hand_intercarpal_cmc_ligs_l",
    "name": "Intercarpal & carpometacarpal ligs. (L)",
    "category": "ligament",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:23",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_intercarpal_cmc_ligs_l"
    }
@@ -22373,9 +22913,9 @@
    "masterId": "hand_mcp_ip_ligs",
    "name": "MCP & interphalangeal capsules/ligs. (R)",
    "category": "ligament",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:8",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_mcp_ip_ligs"
    }
@@ -22384,9 +22924,9 @@
    "masterId": "hand_mcp_ip_ligs_l",
    "name": "MCP & interphalangeal capsules/ligs. (L)",
    "category": "ligament",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:8",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_mcp_ip_ligs_l"
    }
@@ -22395,9 +22935,9 @@
    "masterId": "hand_intrinsic_deep",
    "name": "Deep thenar, hypothenar & interosseous mm. (R)",
    "category": "muscle",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:10",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_intrinsic_deep"
    }
@@ -22406,9 +22946,9 @@
    "masterId": "hand_intrinsic_deep_l",
    "name": "Deep thenar, hypothenar & interosseous mm. (L)",
    "category": "muscle",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:10",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_intrinsic_deep_l"
    }
@@ -22417,9 +22957,9 @@
    "masterId": "tendon_sheaths_hand",
    "name": "Digital & wrist tendon sheaths (R)",
    "category": "bursa",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:5",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "tendon_sheaths_hand"
    }
@@ -22428,9 +22968,9 @@
    "masterId": "tendon_sheaths_hand_l",
    "name": "Digital & wrist tendon sheaths (L)",
    "category": "bursa",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:5",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "tendon_sheaths_hand_l"
    }
@@ -22439,9 +22979,9 @@
    "masterId": "arm_elbow_collateral_a",
    "name": "Elbow collateral & recurrent arteries (R)",
    "category": "artery",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:6",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "arm_elbow_collateral_a"
    }
@@ -22450,9 +22990,9 @@
    "masterId": "arm_elbow_collateral_a_l",
    "name": "Elbow collateral & recurrent arteries (L)",
    "category": "artery",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:6",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "arm_elbow_collateral_a_l"
    }
@@ -22461,9 +23001,9 @@
    "masterId": "hand_arteries",
    "name": "Palmar arches & digital arteries (R)",
    "category": "artery",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:10",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_arteries"
    }
@@ -22472,9 +23012,9 @@
    "masterId": "hand_arteries_l",
    "name": "Palmar arches & digital arteries (L)",
    "category": "artery",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:10",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_arteries_l"
    }
@@ -22483,9 +23023,9 @@
    "masterId": "hand_veins",
    "name": "Palmar/dorsal venous arches & digital veins (R)",
    "category": "vein",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:5",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_veins"
    }
@@ -22494,9 +23034,9 @@
    "masterId": "hand_veins_l",
    "name": "Palmar/dorsal venous arches & digital veins (L)",
    "category": "vein",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:5",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_veins_l"
    }
@@ -22505,9 +23045,9 @@
    "masterId": "hand_nerves_distal",
    "name": "Forearm/hand muscular & digital branches (R)",
    "category": "nerve",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:12",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_nerves_distal"
    }
@@ -22516,42 +23056,20 @@
    "masterId": "hand_nerves_distal_l",
    "name": "Forearm/hand muscular & digital branches (L)",
    "category": "nerve",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:12",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "hand_nerves_distal_l"
-   }
-  },
-  "ln_upper_limb": {
-   "masterId": "ln_upper_limb",
-   "name": "Cubital & supratrochlear lymph nodes (R)",
-   "category": "node",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "ln_upper_limb"
-   }
-  },
-  "ln_upper_limb_l": {
-   "masterId": "ln_upper_limb_l",
-   "name": "Cubital & supratrochlear lymph nodes (L)",
-   "category": "node",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:2",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "ln_upper_limb_l"
    }
   },
   "wrist_radiocarpal_ligs": {
    "masterId": "wrist_radiocarpal_ligs",
    "name": "Radiocarpal & TFCC ligaments (R)",
    "category": "ligament",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:14",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "wrist_radiocarpal_ligs"
    }
@@ -22560,9 +23078,9 @@
    "masterId": "wrist_radiocarpal_ligs_l",
    "name": "Radiocarpal & TFCC ligaments (L)",
    "category": "ligament",
-   "side": "mid",
-   "zAnatomyObject": "GROUP:14",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "wrist_radiocarpal_ligs_l"
    }
@@ -22571,11 +23089,165 @@
    "masterId": "skin_upper_limb",
    "name": "Skin",
    "category": "skin",
-   "side": "mid",
-   "zAnatomyObject": "regions",
-   "provenanceClass": "z_anatomy_direct",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "skin"
+   }
+  },
+  "elbow_articular_cart": {
+   "masterId": "elbow_articular_cart",
+   "name": "Elbow articular cartilage",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "elbow_articular_cart"
+   }
+  },
+  "radiocarpal_cart": {
+   "masterId": "radiocarpal_cart",
+   "name": "Radiocarpal articular cartilage",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "radiocarpal_cart"
+   }
+  },
+  "recurrent_thenar_n": {
+   "masterId": "recurrent_thenar_n",
+   "name": "Recurrent thenar branch (median n.)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "recurrent_thenar_n"
+   }
+  },
+  "elbow_articular_cart_l": {
+   "masterId": "elbow_articular_cart_l",
+   "name": "Elbow articular cartilage (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "elbow_articular_cart_l"
+   }
+  },
+  "radiocarpal_cart_l": {
+   "masterId": "radiocarpal_cart_l",
+   "name": "Radiocarpal articular cartilage (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "radiocarpal_cart_l"
+   }
+  },
+  "recurrent_thenar_n_l": {
+   "masterId": "recurrent_thenar_n_l",
+   "name": "Recurrent thenar branch (median n.) (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "recurrent_thenar_n_l"
+   }
+  },
+  "lacertus_fibrosus": {
+   "masterId": "lacertus_fibrosus",
+   "name": "Lacertus fibrosus (bicipital aponeurosis)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "lacertus_fibrosus"
+   }
+  },
+  "volar_carpal_lig": {
+   "masterId": "volar_carpal_lig",
+   "name": "Volar carpal ligament (Guyon's roof)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "volar_carpal_lig"
+   }
+  },
+  "arcade_of_frohse": {
+   "masterId": "arcade_of_frohse",
+   "name": "Arcade of Frohse",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "arcade_of_frohse"
+   }
+  },
+  "biceps_central_aponeurosis": {
+   "masterId": "biceps_central_aponeurosis",
+   "name": "Biceps central aponeurosis",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "biceps_central_aponeurosis"
+   }
+  },
+  "lacertus_fibrosus_l": {
+   "masterId": "lacertus_fibrosus_l",
+   "name": "Lacertus fibrosus (bicipital aponeurosis) (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "lacertus_fibrosus_l"
+   }
+  },
+  "volar_carpal_lig_l": {
+   "masterId": "volar_carpal_lig_l",
+   "name": "Volar carpal ligament (Guyon's roof) (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "volar_carpal_lig_l"
+   }
+  },
+  "arcade_of_frohse_l": {
+   "masterId": "arcade_of_frohse_l",
+   "name": "Arcade of Frohse (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "arcade_of_frohse_l"
+   }
+  },
+  "biceps_central_aponeurosis_l": {
+   "masterId": "biceps_central_aponeurosis_l",
+   "name": "Biceps central aponeurosis (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "biceps_central_aponeurosis_l"
    }
   }
  },
@@ -23550,6 +24222,22 @@
    "circumflex_scap_v_l": "circumflex_scap_v_l",
    "subtend_teres_maj_bursa": "subtend_teres_maj_bursa",
    "subtend_teres_maj_bursa_l": "subtend_teres_maj_bursa_l",
+   "cervical_spinal_roots__anterior_root_of_spinal_nerve": "cervical_spinal_roots__anterior_root_of_spinal_nerve",
+   "cervical_spinal_roots__posterior_root_of_spinal_nerve": "cervical_spinal_roots__posterior_root_of_spinal_nerve",
+   "cervical_spinal_roots_l__anterior_root_of_spinal_nerve_l": "cervical_spinal_roots_l__anterior_root_of_spinal_nerve_l",
+   "cervical_spinal_roots_l__posterior_root_of_spinal_nerve_l": "cervical_spinal_roots_l__posterior_root_of_spinal_nerve_l",
+   "ln_axillary_grp__anterior_axillary_nodes": "ln_axillary_grp__anterior_axillary_nodes",
+   "ln_axillary_grp__posterior_axillary_nodes": "ln_axillary_grp__posterior_axillary_nodes",
+   "ln_axillary_grp__lateral_axillary_nodes": "ln_axillary_grp__lateral_axillary_nodes",
+   "ln_axillary_grp__apical_axillary_nodes": "ln_axillary_grp__apical_axillary_nodes",
+   "ln_axillary_grp_l__anterior_axillary_nodes_l": "ln_axillary_grp_l__anterior_axillary_nodes_l",
+   "ln_axillary_grp_l__posterior_axillary_nodes_l": "ln_axillary_grp_l__posterior_axillary_nodes_l",
+   "ln_axillary_grp_l__lateral_axillary_nodes_l": "ln_axillary_grp_l__lateral_axillary_nodes_l",
+   "ln_axillary_grp_l__apical_axillary_nodes_l": "ln_axillary_grp_l__apical_axillary_nodes_l",
+   "ln_interpect_brach__interpectoral_nodes": "ln_interpect_brach__interpectoral_nodes",
+   "ln_interpect_brach__brachial_nodes": "ln_interpect_brach__brachial_nodes",
+   "ln_interpect_brach_l__interpectoral_nodes_l": "ln_interpect_brach_l__interpectoral_nodes_l",
+   "ln_interpect_brach_l__brachial_nodes_l": "ln_interpect_brach_l__brachial_nodes_l",
    "arytenoid_cart": "arytenoid_cart",
    "arytenoid_cart_l": "arytenoid_cart_l",
    "thyrohyoid_lig": "thyrohyoid_lig",
@@ -23558,45 +24246,65 @@
    "thyroarytenoid_m": "thyroarytenoid_m",
    "thyroarytenoid_m_l": "thyroarytenoid_m_l",
    "arytenoid_m": "arytenoid_m",
-   "cervical_spinal_cord": "cervical_spinal_cord",
-   "cervical_spinal_roots": "cervical_spinal_roots",
-   "cervical_spinal_roots_l": "cervical_spinal_roots_l",
+   "cervical_spinal_cord": "neck_bp__cervical_spinal_cord",
    "cervical_nuclei_pulposi": "cervical_nuclei_pulposi",
-   "ln_axillary_grp": "ln_axillary_grp",
-   "ln_axillary_grp_l": "ln_axillary_grp_l",
-   "ln_interpect_brach": "ln_interpect_brach",
-   "ln_interpect_brach_l": "ln_interpect_brach_l",
    "skin": "skin_neck_bp",
    "parietal_pleura": "parietal_pleura_r",
    "parietal_pleura_l": "parietal_pleura_l",
+   "trachea_lumen": "trachea_lumen",
+   "esophagus_lumen": "esophagus_lumen",
    "ln_ijv": "ln_ijv",
    "bp_c5": "bp_c5",
    "bp_c6": "bp_c6",
    "bp_c7": "bp_c7",
    "bp_c8": "bp_c8",
    "bp_t1": "bp_t1",
+   "interscalene_fat_pad": "interscalene_fat_pad",
    "bp_lat_cord": "bp_lat_cord",
    "bp_med_cord": "bp_med_cord",
-   "rec_laryngeal_n": "rec_laryngeal_n",
+   "axillary_fat_pad": "axillary_fat_pad",
    "phrenic_n": "phrenic_n",
+   "rec_laryngeal_n": "rec_laryngeal_n",
    "scp_n": "scp_n",
-   "prevert_fascia": "prevert_fascia",
+   "supraclav_med_n": "supraclav_med_n",
+   "supraclav_int_n": "supraclav_int_n",
+   "supraclav_lat_n": "supraclav_lat_n",
+   "sup_thyroid_a": "sup_thyroid_a",
+   "lingual_a": "lingual_a",
    "ln_ijv_l": "ln_ijv_l",
    "bp_c5_l": "bp_c5_l",
    "bp_c6_l": "bp_c6_l",
    "bp_c7_l": "bp_c7_l",
    "bp_c8_l": "bp_c8_l",
    "bp_t1_l": "bp_t1_l",
+   "interscalene_fat_pad_l": "interscalene_fat_pad_l",
    "bp_lat_cord_l": "bp_lat_cord_l",
    "bp_med_cord_l": "bp_med_cord_l",
-   "rec_laryngeal_n_l": "rec_laryngeal_n_l",
+   "axillary_fat_pad_l": "axillary_fat_pad_l",
    "phrenic_n_l": "phrenic_n_l",
+   "rec_laryngeal_n_l": "rec_laryngeal_n_l",
    "scp_n_l": "scp_n_l",
-   "prevert_fascia_l": "prevert_fascia_l",
-   "sup_thyroid_a": "sup_thyroid_a",
-   "lingual_a": "lingual_a",
+   "supraclav_med_n_l": "supraclav_med_n_l",
+   "supraclav_int_n_l": "supraclav_int_n_l",
+   "supraclav_lat_n_l": "supraclav_lat_n_l",
    "sup_thyroid_a_l": "sup_thyroid_a_l",
-   "lingual_a_l": "lingual_a_l"
+   "lingual_a_l": "lingual_a_l",
+   "glenohumeral_cart": "glenohumeral_cart",
+   "glenohumeral_cart_l": "glenohumeral_cart_l",
+   "carotid_sheath": "carotid_sheath",
+   "interscalene_sheath": "interscalene_sheath",
+   "axillary_nv_sheath": "axillary_nv_sheath",
+   "prevert_fascia": "prevert_fascia",
+   "supraspinatus_aponeurosis": "supraspinatus_aponeurosis",
+   "infraspinatus_aponeurosis": "infraspinatus_aponeurosis",
+   "subscapularis_aponeurosis": "subscapularis_aponeurosis",
+   "carotid_sheath_l": "carotid_sheath_l",
+   "interscalene_sheath_l": "interscalene_sheath_l",
+   "axillary_nv_sheath_l": "axillary_nv_sheath_l",
+   "prevert_fascia_l": "prevert_fascia_l",
+   "supraspinatus_aponeurosis_l": "supraspinatus_aponeurosis_l",
+   "infraspinatus_aponeurosis_l": "infraspinatus_aponeurosis_l",
+   "subscapularis_aponeurosis_l": "subscapularis_aponeurosis_l"
   },
   "thorax_abd": {
    "sternum_manubrium": "sternum_manubrium",
@@ -24973,10 +25681,22 @@
    "mbcn_l": "mbcn_l",
    "mabcn": "mabcn",
    "mabcn_l": "mabcn_l",
+   "elbow_ligs__annular_ligament_of_radius": "elbow_ligs__annular_ligament_of_radius",
+   "elbow_ligs__quadrate_ligament": "elbow_ligs__quadrate_ligament",
+   "elbow_ligs__oblique_cord": "elbow_ligs__oblique_cord",
+   "elbow_ligs__radial_collateral_ligament": "elbow_ligs__radial_collateral_ligament",
+   "elbow_ligs__ulnar_collateral_ligament": "elbow_ligs__ulnar_collateral_ligament",
+   "elbow_ligs_l__annular_ligament_of_radius_l": "elbow_ligs_l__annular_ligament_of_radius_l",
+   "elbow_ligs_l__quadrate_ligament_l": "elbow_ligs_l__quadrate_ligament_l",
+   "elbow_ligs_l__oblique_cord_l": "elbow_ligs_l__oblique_cord_l",
+   "elbow_ligs_l__radial_collateral_ligament_l": "elbow_ligs_l__radial_collateral_ligament_l",
+   "elbow_ligs_l__ulnar_collateral_ligament_l": "elbow_ligs_l__ulnar_collateral_ligament_l",
+   "ln_upper_limb__cubital_nodes": "ln_upper_limb__cubital_nodes",
+   "ln_upper_limb__supratrochlear_nodes": "ln_upper_limb__supratrochlear_nodes",
+   "ln_upper_limb_l__cubital_nodes_l": "ln_upper_limb_l__cubital_nodes_l",
+   "ln_upper_limb_l__supratrochlear_nodes_l": "ln_upper_limb_l__supratrochlear_nodes_l",
    "hand_phalanges": "hand_phalanges",
    "hand_phalanges_l": "hand_phalanges_l",
-   "elbow_ligs": "elbow_ligs",
-   "elbow_ligs_l": "elbow_ligs_l",
    "hand_intercarpal_cmc_ligs": "hand_intercarpal_cmc_ligs",
    "hand_intercarpal_cmc_ligs_l": "hand_intercarpal_cmc_ligs_l",
    "hand_mcp_ip_ligs": "hand_mcp_ip_ligs",
@@ -24993,11 +25713,25 @@
    "hand_veins_l": "hand_veins_l",
    "hand_nerves_distal": "hand_nerves_distal",
    "hand_nerves_distal_l": "hand_nerves_distal_l",
-   "ln_upper_limb": "ln_upper_limb",
-   "ln_upper_limb_l": "ln_upper_limb_l",
    "wrist_radiocarpal_ligs": "wrist_radiocarpal_ligs",
    "wrist_radiocarpal_ligs_l": "wrist_radiocarpal_ligs_l",
-   "skin": "skin_upper_limb"
+   "skin": "skin_upper_limb",
+   "elbow_articular_cart": "elbow_articular_cart",
+   "radiocarpal_cart": "radiocarpal_cart",
+   "recurrent_thenar_n": "recurrent_thenar_n",
+   "elbow_articular_cart_l": "elbow_articular_cart_l",
+   "radiocarpal_cart_l": "radiocarpal_cart_l",
+   "recurrent_thenar_n_l": "recurrent_thenar_n_l",
+   "axillary_nv_sheath": "axillary_nv_sheath",
+   "axillary_nv_sheath_l": "axillary_nv_sheath_l",
+   "lacertus_fibrosus": "lacertus_fibrosus",
+   "volar_carpal_lig": "volar_carpal_lig",
+   "arcade_of_frohse": "arcade_of_frohse",
+   "biceps_central_aponeurosis": "biceps_central_aponeurosis",
+   "lacertus_fibrosus_l": "lacertus_fibrosus_l",
+   "volar_carpal_lig_l": "volar_carpal_lig_l",
+   "arcade_of_frohse_l": "arcade_of_frohse_l",
+   "biceps_central_aponeurosis_l": "biceps_central_aponeurosis_l"
   }
  }
 }
