@@ -10,6 +10,22 @@ export type ProbeKind = 'convex' | 'linear' | 'hockey';
 export type QualityTier = 'compat' | 'standard' | 'high' | 'research';
 export type VisualStyle = 'atlas' | 'dissection' | 'clinical';
 
+export type SonoPrimitiveType = 'volumetric_solid' | 'acoustic_sheet' | 'analytic_tube' | 'layered_organ';
+export type VesselKind = 'none' | 'artery' | 'vein';
+
+export const PRIMITIVE_CODE: Record<SonoPrimitiveType, number> = {
+  volumetric_solid: 0,
+  acoustic_sheet: 1,
+  analytic_tube: 2,
+  layered_organ: 3,
+};
+
+export const VESSEL_KIND_CODE: Record<VesselKind, number> = {
+  none: 0,
+  artery: 1,
+  vein: 2,
+};
+
 export type TrackingState =
   | 'UNINITIALISED'
   | 'CALIBRATING'

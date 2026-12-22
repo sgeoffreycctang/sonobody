@@ -12,15 +12,31 @@
  *   they must copy into an internal working buffer and zero tail slots before upload.
  */
 
+import type { SonoPrimitiveType, VesselKind } from '../core/contracts';
+
 export const MODEL = {
   FAT: 0, MUSCLE: 1, FIBROUS: 2, NERVE: 3, BLOOD: 4, BONE: 5, HYALINE: 6, FIBROCART: 7, FLUID: 8, NODE: 9,
   LUNG: 10, AIRWAY: 11, GLAND: 12, ROOT: 13, FASCIA: 14,
   LIVER: 15, SPLEEN: 16, KIDNEY: 17, PANCREAS: 18, FLUID_VISCUS: 19, BOWEL_GAS: 20, MYOCARDIUM: 21, BRAIN: 22,
 } as const;
 
-export const TISSUE_TABLE_W = 1024;
-export const TISSUE_TABLE_ROWS = 4;
+export const TISSUE_TABLE_W = 4096;
+export const TISSUE_TABLE_ROWS = 5;
 export const TISSUE_TABLE_FLOATS = TISSUE_TABLE_W * TISSUE_TABLE_ROWS * 4;
+
+// Kept in sync with src/core/contracts.ts so pure Node --experimental-strip-types tests need zero hooks.
+const PRIMITIVE_CODE_LUT: Record<SonoPrimitiveType, number> = {
+  volumetric_solid: 0,
+  acoustic_sheet: 1,
+  analytic_tube: 2,
+  layered_organ: 3,
+};
+
+const VESSEL_KIND_CODE_LUT: Record<VesselKind, number> = {
+  none: 0,
+  artery: 1,
+  vein: 2,
+};
 
 export interface Tissue {
   echo: number;      // mean diffuse backscatter amplitude (relative)
@@ -569,6 +585,44 @@ export const BY_ID: Record<string, Partial<Tissue>> = {
 export interface StructureMeta {
   id: string; name: string; category: string; tris: number;
   center: number[]; min: number[]; max: number[]; note?: string;
+  masterId?: string;
+  primitiveType?: SonoPrimitiveType;
+  vesselKind?: VesselKind;
+  sheetThicknessMm?: number;
+  sheetAnisotropy?: number;
+  continuityId?: string;
+  layerRole?: string;
+  parentOrganId?: string;
+}
+
+export function resolvePrimitiveType(s: Pick<StructureMeta, 'primitiveType'>): SonoPrimitiveType {
+  const p = s.primitiveType;
+  if (p === 'acoustic_sheet' || p === 'analytic_tube' || p === 'layered_organ' || p === 'volumetric_solid') {
+    return p;
+  }
+  return 'volumetric_solid';
+}
+
+export function resolveVesselKind(s: Pick<StructureMeta, 'category' | 'vesselKind'>, t: Pick<Tissue, 'model'>): VesselKind {
+  if (s.vesselKind === 'none' || s.vesselKind === 'artery' || s.vesselKind === 'vein') {
+    return s.vesselKind;
+  }
+  if (t.model !== MODEL.BLOOD) return 'none';
+  if (s.category === 'artery') return 'artery';
+  if (s.category === 'vein') return 'vein';
+  return 'none';
+}
+
+/** Lossless signed-float16 encoding for integer structure IDs 0..4095 (0..2048 -> +id, 2049..4095 -> -(id-2048)). */
+export function encodeHalfFloatId(id: number): number {
+  const n = Math.max(0, Math.min(4095, Math.round(id)));
+  return n <= 2048 ? n : -(n - 2048);
+}
+
+/** Inverse of encodeHalfFloatId (also idempotent on unsigned 0..4095). */
+export function decodeHalfFloatId(enc: number): number {
+  if (!Number.isFinite(enc)) return 0;
+  return enc < -0.25 ? Math.max(0, Math.min(4095, Math.round(2048 - enc))) : Math.max(0, Math.min(4095, Math.round(enc)));
 }
 
 function resolveIdOverride(id: string): Partial<Tissue> | undefined {
@@ -684,11 +738,16 @@ export function hashTissueTable(data: Float32Array): string {
   return `fnv1a64:${h.toString(16).padStart(16, '0')}`;
 }
 
-/** Pack tissues into a fresh independent float data texture buffer: width = 1024 ids, 4 rows (RGBA each). */
+/** Pack tissues into a fresh independent float data texture buffer: width = 4096 ids, 5 rows (RGBA each). */
 export function buildTissueTable(structs: readonly StructureMeta[]): Float32Array {
   const W = TISSUE_TABLE_W;
   const data = new Float32Array(TISSUE_TABLE_FLOATS);
-  const put = (id: number, t: Tissue, c: readonly number[]) => {
+  const put = (
+    id: number,
+    t: Tissue,
+    c: readonly number[],
+    meta?: StructureMeta,
+  ) => {
     if (id < 0 || id >= W) return;
     const r = (row: number, a: number, b: number, cc: number, d: number) => {
       const o = (row * W + id) * 4;
@@ -698,11 +757,20 @@ export function buildTissueTable(structs: readonly StructureMeta[]): Float32Arra
     r(1, t.atten, t.z, t.bgain, t.diffuse);
     r(2, t.color[0], t.color[1], t.color[2], t.spec);
     r(3, c[0] ?? 0, c[1] ?? 0, c[2] ?? 0, t.priority);
+    const prim = meta ? resolvePrimitiveType(meta) : 'volumetric_solid';
+    const vKind = meta ? resolveVesselKind(meta, t) : 'none';
+    const thicknessMm = (meta && typeof meta.sheetThicknessMm === 'number' && Number.isFinite(meta.sheetThicknessMm))
+      ? meta.sheetThicknessMm
+      : 0.25;
+    const anisotropy = (meta && typeof meta.sheetAnisotropy === 'number' && Number.isFinite(meta.sheetAnisotropy))
+      ? meta.sheetAnisotropy
+      : 0.80;
+    r(4, PRIMITIVE_CODE_LUT[prim], VESSEL_KIND_CODE_LUT[vKind], thicknessMm, anisotropy);
   };
   put(0, BACKGROUND, [0, 0, 0]);
   for (let i = 0; i < structs.length; i++) {
     const s = structs[i];
-    put(i + 1, tissueFor(s), s.center);
+    put(i + 1, tissueFor(s), s.center, s);
   }
   return data;
 }
