@@ -28,7 +28,7 @@ fi
 python3 -c "import playwright" 2>/dev/null || (pip install playwright && python3 -m playwright install chromium)
 ```
 
-> Note: Full Z-Anatomy re-extraction (`extract_*.py`, `audit_and_export_source.py`) also requires headless Blender (`sudo apt-get update && sudo apt-get install -y blender`) plus an external pre-2027 `Startup.blend` (`Z_ANATOMY_BLEND` / `SONOBODY_BLEND_PATH`; see `docs/EXTRACTION_PIPELINE_AUDIT.md` §3). Downstream validation, packaging, and browser suites run from shipped GLBs without Blender.
+> Note: Full Z-Anatomy re-extraction (`extract_*.py`, `audit_and_export_source.py`) also requires headless Blender (`sudo apt-get update && sudo apt-get install -y blender`) plus staging the SHA-256-verified pre-2027 `Startup.blend` + `TA2.csv` from Google Drive (`SonoBody_3D_Sources`) via `python3 scripts/fetch_startup_blend.py` (see `docs/EXTRACTION_PIPELINE_AUDIT.md` §3). Downstream validation, packaging, and browser suites run from shipped GLBs without Blender.
 
 ## 2. Fast Deterministic Gates
 

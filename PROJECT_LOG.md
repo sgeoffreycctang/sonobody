@@ -37,7 +37,9 @@
 
 | Priority | ID | Item & Details | Status |
 | :---: | :---: | :--- | :--- |
-| `P0` | `ARCH-3D` | **Sono-First Multi-Primitive 3D Model & Extraction Architecture** ([`docs/SONO_3D_MODEL_ARCHITECTURE.md`](docs/SONO_3D_MODEL_ARCHITECTURE.md) + [`docs/EXTRACTION_PIPELINE_AUDIT.md`](docs/EXTRACTION_PIPELINE_AUDIT.md)): 4 primitives (`VOLUMETRIC_SOLID`, `ACOUSTIC_SHEET`, `ANALYTIC_TUBE_FIELD`, `LAYERED_ORGAN_OR_CARTILAGE`) + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy pipeline. *Hold `v5.5.0` until approved.* | `PROPOSED` — awaiting user sign-off & `Startup.blend` staging |
+| `P0` | `ARCH-3D` | **Sono-First Multi-Primitive 3D Model & Extraction Architecture** ([`docs/SONO_3D_MODEL_ARCHITECTURE.md`](docs/SONO_3D_MODEL_ARCHITECTURE.md)): 4 primitives (`VOLUMETRIC_SOLID`, `ACOUSTIC_SHEET`, `ANALYTIC_TUBE_FIELD`, `LAYERED_ORGAN_OR_CARTILAGE`) + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy pipeline. Briefs: [`BRIEF_ARCH3D_PHASE1_RUNTIME_SLICER.md`](docs/briefs/BRIEF_ARCH3D_PHASE1_RUNTIME_SLICER.md), [`BRIEF_ARCH3D_PHASE2_LOSSLESS_PIPELINE.md`](docs/briefs/BRIEF_ARCH3D_PHASE2_LOSSLESS_PIPELINE.md). *Hold `v5.5.0` until Phase 1–2 land.* | **`APPROVED` (`2026-12-22`) — Phase 1 ready** |
+| `P0` | `ARCH-IPAD` | **Full-Fidelity Binary 3D Streaming & Native iPad App North-Star**: drop base64 `sonobody.html` cap constraints on 3D fidelity; stream meshopt GLBs (`WholeBodyStreamManager`, `1–3` active pods, 60–120 Hz ProMotion); add `HostPlatformBridge` (`src/core/hostBridge.ts`) for WKWebView/Metal shell (ARKit 6-DoF + LiDAR/TrueDepth, MultipeerConnectivity/BLE, CoreMotion, CoreHaptics, Apple Pencil). | Active design target |
+| `P0` | `SRC-DRIVE` | Pre-2027 Z-Anatomy `Startup.blend` (`306.84 MB`, SHA-256 `9f08a17...`) + `Z-Anatomy.zip` + `TA2.csv` + `PROVENANCE_MANIFEST.json` verified & uploaded to Google Drive `SonoBody_3D_Sources` (`1Bvx0AEU4Kz2RBHAfy7ebUmsaHgRIYPN2`, attached to project) + `scripts/fetch_startup_blend.py`. | Done (`2026-12-22`) |
 | `P0` | `ORCH-1` | Push `PROJECT_LOG.md`, `AGENTS.md`, `docs/EXTRACTION_PIPELINE_AUDIT.md`, `docs/SESSION_ARCHIVE.md`, and `.agents/skills/*` to `origin/main`; add `/home/antigravity/env-setup.sh` so new chat VMs auto-checkout `main` and symlink rules/skills. | Done (`2026-12-22`) |
 | `P0` | `ORCH-2` | Detach legacy `sgeoffreycctang/sonopelvis-v2` from project resources so `sonobody` is the single default repository workspace. | Done (`2026-12-22`) |
 | `P1` | `VAL-HW` | Real-device bench validation (`docs/V5_4_TRACKING_COMPANION_BRIEF.md` §6): Android Chrome ARCore 6-DoF TMJ + 30° head-turn invariance + camera-cover `< 1 s` alert + Wi-Fi drop recovery + iOS Safari Showcase IMU-only + M2 iPad 60 fps thermal test. | Pending hardware |
@@ -73,8 +75,8 @@
 Act as the Central Orchestrator for sgeoffreycctang/sonobody.
 1. This project auto-mounts sonobody on `main` via env-setup.sh; quickly verify `git status -sb`.
 2. Read ONLY `AGENTS.md`, `PROJECT_LOG.md`, and (for 3D/pipeline work) `docs/SONO_3D_MODEL_ARCHITECTURE.md` first (do NOT load CHANGELOG.md, pipeline/*.json, or >100 KB monoliths into context). Use the `sonobody-orchestrator` skill and delegate deep reads/edits/tests to subagents.
-3. Follow the `ARCH-3D` Sono-First 3D Model Architecture (`docs/SONO_3D_MODEL_ARCHITECTURE.md` — 4 primitives: `VOLUMETRIC_SOLID`, `ACOUSTIC_SHEET`, `ANALYTIC_TUBE_FIELD`, `LAYERED_ORGAN_OR_CARTILAGE` + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy pipeline; currently `PROPOSED` — confirm user approval before modifying code/pipeline/GLBs).
-4. Summarize the active state in 5 lines, then execute: <INSERT GOAL / NEXT TASK>.
+3. Follow APPROVED `ARCH-3D` (4 primitives: `VOLUMETRIC_SOLID`, `ACOUSTIC_SHEET`, `ANALYTIC_TUBE_FIELD`, `LAYERED_ORGAN_OR_CARTILAGE` + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy pipeline) & `ARCH-IPAD` (full-fidelity binary 3D streaming + `HostPlatformBridge` for Native iPad App; no base64 `sonobody.html` cap trade-offs). Run `python3 scripts/fetch_startup_blend.py` when `Startup.blend` (`SonoBody_3D_Sources` on Drive) is needed.
+4. Summarize the active state in 5 lines, then execute: <INSERT GOAL / e.g. Phase 1 brief docs/briefs/BRIEF_ARCH3D_PHASE1_RUNTIME_SLICER.md>.
 5. Update `PROJECT_LOG.md` and end your response with the updated Copy-Paste Continuation Prompt.
 ```
 
@@ -83,12 +85,18 @@ Act as the Central Orchestrator for sgeoffreycctang/sonobody.
 Work as a scoped implementation worker on sgeoffreycctang/sonobody.
 1. Confirm `git branch --show-current` is `main` (never edit `gh-pages`).
 2. Read `AGENTS.md`, `PROJECT_LOG.md` (Sections 1–2 only), `docs/SONO_3D_MODEL_ARCHITECTURE.md` (if touching 3D geometry/LabelMap/pipeline), and `<PATH_TO_BRIEF_OR_FILES>`.
-3. Align changes with `ARCH-3D` (4 ultrasound-native primitives + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy extractor; do NOT add new destructive `bmesh` merges, `fill*.py` blobs, `cap=False` box clips, or `MIN_MESH_R_MM` inflation).
+3. Align with APPROVED `ARCH-3D` + `ARCH-IPAD` (4 ultrasound-native primitives + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy extractor + full-fidelity streamed GLBs + `HostPlatformBridge` readiness; stage `Startup.blend` via `python3 scripts/fetch_startup_blend.py`; do NOT add destructive `bmesh` merges, `fill*.py` blobs, `cap=False` box clips, or `MIN_MESH_R_MM` inflation).
 4. Implement ONLY the requested scope: <TASK>. Run targeted tests via `sonobody-qa-verify` skill.
 5. Report exact commands, pass/fail results, and files touched (do NOT re-dump large diffs) so the Central Orchestrator can log and integrate them.
 ```
 
 ## 7. Chronological Session & Decision Log
+
+### 2026-12-22 — Session 003: `Startup.blend` Staged to Drive, `ARCH-3D` Approved, `ARCH-IPAD` & Phase 1–2 Briefs
+- **Decisions Locked:** (1) User approved **`ARCH-3D`** 4-primitive + Multi-Pod `4,096`-ID `LabelMap` architecture; (2) Staged pre-2027 `CC BY-SA 4.0` Z-Anatomy `Startup.blend` (`306,838,281 B`, SHA-256 `9f08a17...`) + template ZIP + `TA2.csv` + `PROVENANCE_MANIFEST.json` to Google Drive; (3) Prioritized **full-fidelity streamed binary 3D pods** and a **Native iPad App (`ARCH-IPAD`)** north-star over single-file base64 `sonobody.html` caps.
+- **Google Drive Staging:** Created folder `SonoBody_3D_Sources` (`1Bvx0AEU4Kz2RBHAfy7ebUmsaHgRIYPN2`), uploaded `Startup.blend` (`1VeZLtpcwWt_4TULe1Fl8He70G3QENyTP`), `Z-Anatomy_bb293be_pre2027_CC-BY-SA-4.0.zip` (`1fEByfelIrEJIswwe8s-IHBQ0o2BN5WLK`), `TA2.csv` (`1BwKGNgEg_mLwQKvsq9VIo3q8gMnt44L5`), and `PROVENANCE_MANIFEST.json` (`1apy2vOu573rkk29_zs8Q0AsrOXaZiacA`); attached folder & `Startup.blend` to project resources.
+- **Repo Changes Pushed to `main`:** Added `scripts/fetch_startup_blend.py` (Drive-first + pinned GitHub `bb293be`/`ba601dc` fallback, verified via `check_env.py` `READY`), `docs/briefs/BRIEF_ARCH3D_PHASE1_RUNTIME_SLICER.md`, `docs/briefs/BRIEF_ARCH3D_PHASE2_LOSSLESS_PIPELINE.md`; updated `docs/SONO_3D_MODEL_ARCHITECTURE.md` (`APPROVED`), `AGENTS.md`, `PROJECT_LOG.md`, and `.agents/skills/sonobody-qa-verify/SKILL.md`.
+- **Next Actions:** Execute **Phase 1** (`docs/briefs/BRIEF_ARCH3D_PHASE1_RUNTIME_SLICER.md`) — `4,096`-ID `R01` table, `activePods[]` `LabelMap`, `sheetLabel` pass, GPU `ANALYTIC_TUBE_FIELD`, explicit `vesselKind`, and `src/core/hostBridge.ts` — then Phase 2 pilot (`neck_bp + upper_limb`).
 
 ### 2026-12-22 — Session 002: 3D Model Structure Review & Sono-First Architecture Proposal (`ARCH-3D`)
 - **Scope:** Completed two read-only audits (runtime 3D-to-B-mode slicer + 7-pod clinical sonoanatomy structure) and manifest/provenance queries across `2,405` shipped structures (`3,928,500` tris) and `7,333` audit rows. **Zero code, pipeline, or GLB changes executed** (awaiting user sign-off).

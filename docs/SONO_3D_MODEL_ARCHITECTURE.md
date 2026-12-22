@@ -1,8 +1,8 @@
 # SonoBody — Sono-First Multi-Primitive 3D Model Architecture (`ARCH-3D`)
 
-> **Status:** `PROPOSED — Awaiting User Approval Before Code/Pipeline Execution`
+> **Status:** `APPROVED (2026-12-22)` — Ready for Phase 1 execution ([Phase 1 Brief](./briefs/BRIEF_ARCH3D_PHASE1_RUNTIME_SLICER.md) · [Phase 2 Brief](./briefs/BRIEF_ARCH3D_PHASE2_LOSSLESS_PIPELINE.md))
 > **Companion Audit:** [`docs/EXTRACTION_PIPELINE_AUDIT.md`](./EXTRACTION_PIPELINE_AUDIT.md) (`9` pipeline extraction bottlenecks)
-> **Scope Boundary:** Architectural specification only. No runtime (`src/*`), pipeline (`pipeline/*`), or GLB (`public/models/*`) changes are executed until user sign-off.
+> **North-Star Target (`ARCH-IPAD`):** Full-fidelity streamed binary 3D pods + **Native iPad App** (WKWebView custom bundle / Metal hybrid + ARKit/LiDAR/MultipeerConnectivity/CoreMotion/CoreHaptics/Apple Pencil).
 
 ---
 
@@ -75,20 +75,27 @@ The current baseline (`7` pods, `2,405` regional structures, `3,928,500` triangl
 
 ---
 
-## 3. Proposed Phased Implementation Roadmap *(Pending User Approval)*
+## 3. Approved Phased Implementation Roadmap
 
-1. **Phase 1 — Runtime Multi-Primitive & Multi-Pod Slicer Foundation (`src/`):**
-   - `4,096`-ID `R01` immutable tissue table, `activePods[]` multi-pod `LabelMap` binding (deduped by `masterId`), `sheetLabel` surface-crossing pass for `ACOUSTIC_SHEET`, GPU `ANALYTIC_TUBE_FIELD` spline texture evaluator (elliptical cross-section), and explicit `VESSEL_ARTERY` / `VESSEL_VEIN` flags.
-2. **Phase 2 — Unified Lossless Z-Anatomy Extractor (`pipeline/`):**
-   - Stage `Startup.blend` in `.cache/` + headless Blender + full `.venv-sp` (`trimesh numpy scipy pillow manifold3d scikit-image fast-simplification embreex`).
-   - Replace 3 divergent forks with default-include unified extractor, fix `process=False` material-flag preservation, un-merge sono-relevant `GROUPS` (keeping graph hierarchy), apply Loop + ROI-weighted bone budgets, remove destructive `fill*.py` muscle dilation / SDF blunting on repairable solids, generate `0.8–2.2 mm` hyaline cartilage caps, layered hollow viscera, and pyramidal clean-room VH kidneys.
-3. **Phase 3 — Clinical Fascial Sheets, Intramuscular Aponeuroses & Connected Nerve/Rami Rollout:**
-   - Pilot Phases 1–2 on one high-value seam pair (recommended: `neck_bp + upper_limb` or `thorax_abd + spine_pain`), validate B-mode & cross-seam sweeps, then roll out all 7 pods with missing sheaths, intramuscular central aponeuroses, explicit fat pads, and graph-connected rami/articular nerves.
+1. **Phase 1 — Runtime Multi-Primitive & Multi-Pod Slicer + iPad Host Bridge (`src/`):** [`BRIEF_ARCH3D_PHASE1_RUNTIME_SLICER.md`](./briefs/BRIEF_ARCH3D_PHASE1_RUNTIME_SLICER.md)
+   - `4,096`-ID `R01` immutable tissue table, `activePods[]` multi-pod `LabelMap` binding (deduped by `masterId`), `sheetLabel` surface-crossing pass for `ACOUSTIC_SHEET`, GPU `ANALYTIC_TUBE_FIELD` spline texture evaluator (elliptical cross-section), explicit `vesselKind` (`artery`/`vein`), and transport-agnostic `src/core/hostBridge.ts` for Native iPad App readiness.
+2. **Phase 2 — Unified Lossless Z-Anatomy Extractor & Pilot Seam (`neck_bp + upper_limb`):** [`BRIEF_ARCH3D_PHASE2_LOSSLESS_PIPELINE.md`](./briefs/BRIEF_ARCH3D_PHASE2_LOSSLESS_PIPELINE.md)
+   - Stage `Startup.blend` via `python3 scripts/fetch_startup_blend.py` + headless Blender + full `.venv-sp` (`trimesh numpy scipy pillow manifold3d scikit-image fast-simplification embreex`).
+   - Replace 3 divergent forks with one unified schema-driven extractor (`Startup.blend` + `TA2.csv`), fix `process=False` material-flag preservation, un-merge sono-relevant `GROUPS` (keeping graph hierarchy), apply Loop + ROI-weighted bone budgets, remove destructive `fill*.py` muscle dilation / SDF blunting on repairable solids, generate `0.8–2.2 mm` hyaline cartilage caps, layered hollow airway/esophagus, and verify `AXB → arm` cross-seam sweep continuity.
+3. **Phase 3 — Remaining 5 Pods Full-Fidelity Rollout & Native iPad Shell Integration:**
+   - Roll out unified extractor across `head_face`, `thorax_abd`, `spine_pain`, `hip`, and `lower_limb` (adding `thorax_abd ↔ hip` seam, `spine_pain` `tlf_ant`, `SCTL`, `linea semilunaris`, `Vloka` internal TN/CPN septum, `T1–T12` dorsal rami, `C3–L5` MBBs, facet capsules, explicit fat pads, layered GI/bladder/gallbladder, and clean-room VH renal pyramids).
 
 ---
 
-## 4. Open Decisions Before Implementation
+## 4. Locked Architectural Decisions (`2026-12-22`)
 
-1. **Pilot Scope:** Approve the 4-primitive + multi-pod design, and confirm whether to pilot on `neck_bp + upper_limb`, `thorax_abd + spine_pain`, or another pod pair before scaling to all 7 pods.
-2. **`Startup.blend` Access:** Stage the 2023 Z-Anatomy `Startup.blend` (`306.84 MB`) via connected Google Drive (filename/URL) or direct upload so cloud workers can run lossless Blender re-extraction.
-3. **Packaging Budget Priority:** Web/PWA streams binary GLBs per region (`WholeBodyStreamManager`), while single-file `sonobody.html` base64-embeds all 7 pods at `+33%` overhead (`31.18 MB` today). Decide whether to prioritize full-fidelity streamed Web/PWA pods (raising or splitting the single-file offline HTML cap) so bony landmarks, tendons, and nerves are not starved for triangles.
+1. **Multi-Pod 4-Primitive Design Approved (`ARCH-3D`):** Adopted `VOLUMETRIC_SOLID`, `ACOUSTIC_SHEET`, `ANALYTIC_TUBE_FIELD`, and `LAYERED_ORGAN_OR_CARTILAGE` + Multi-Pod `4,096`-ID `LabelMap` (`activePods[]`), piloting Phase 2 on `neck_bp + upper_limb` before scaling to all 7 pods.
+2. **Source Asset Archived on Google Drive (`SonoBody_3D_Sources`):**
+   - **Folder:** [`SonoBody_3D_Sources`](https://drive.google.com/drive/folders/1Bvx0AEU4Kz2RBHAfy7ebUmsaHgRIYPN2) (`ID: 1Bvx0AEU4Kz2RBHAfy7ebUmsaHgRIYPN2`, attached to project resources)
+   - **`Startup.blend` (`306,838,281 B`, SHA-256 `9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513ea35afcd`, pre-2027 `CC BY-SA 4.0`, pinned commit `bb293be`):** `ID: 1VeZLtpcwWt_4TULe1Fl8He70G3QENyTP`
+   - **Companions:** `Z-Anatomy_bb293be_pre2027_CC-BY-SA-4.0.zip` (`1fEByfelIrEJIswwe8s-IHBQ0o2BN5WLK`), `TA2.csv` (`1BwKGNgEg_mLwQKvsq9VIo3q8gMnt44L5`, pinned `ba601dc`), `PROVENANCE_MANIFEST.json` (`1apy2vOu573rkk29_zs8Q0AsrOXaZiacA`).
+   - **One-Command Staging:** `python3 scripts/fetch_startup_blend.py` (Drive-first, pinned GitHub fallback, SHA-256 verified). Mandatory `_NC_BLOCKED_RE` exclusion of the `132` `CC-BY-NC` Kidney/Inner-Ear objects remains enforced.
+3. **Full-Fidelity Binary 3D Streaming & Native iPad App North-Star (`ARCH-IPAD`):**
+   - Decouple 3D mesh/curve/sheet triangle budgets from legacy single-file base64 `sonobody.html` (`+33%` base64 overhead + WKWebView Jetsam memory risk). Optimize for **meshopt-compressed binary streamed pods** (`WholeBodyStreamManager`, `1–3` active overlapping pods in unified iPad memory, `±8 mm` elevation slab culling, 60–120 Hz ProMotion).
+   - Keep `SimulationStateStore`, `WholeBodyStreamManager`, `LabelMap`, `USSim`, `ContactSolver`, and `DeformationField` decoupled from browser-only `PeerJS`/`WebXR`/`getUserMedia` via `HostPlatformBridge` (`src/core/hostBridge.ts`) so a native Swift/iPadOS shell (`WKWebView` custom `sonobody://` bundle scheme or Metal hybrid) can plug in **ARKit 6-DoF VIO + hardware LiDAR/TrueDepth depth**, **MultipeerConnectivity/BLE iPhone probe pairing**, **100 Hz CoreMotion IMU**, **CoreHaptics**, and **Apple Pencil**.
+   - Maintain strict per-structure licensing tags in `provenance.json` (`0` `CC-BY-NC`; pre-2027 `CC BY-SA 4.0` / `CC BY-SA 3.0` ShareAlike vs clean-room `CC BY 4.0` / `NLM VH PD` per `docs/RIGHTS_REGISTER.md`) for future iPad App Store governance.
