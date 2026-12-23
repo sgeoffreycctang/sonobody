@@ -20,7 +20,7 @@ All hosted HTML links track the **latest tagged release** ([`v5.5.2`](https://gi
 - **Live Streaming Web Simulator (PWA + Offline Cache):** <https://sgeoffreycctang.github.io/sonobody/>
 - **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `29.63 MB` SI / `28.253 MiB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
 - **Smartphone Probe Companion (`sonobody_phone_probe.html`, `368.4 KB` / `359.7 KiB` — Showcase IMU+Webcam + Guided Onboarding + Optional WebXR Local 6-DoF ARCore):** <https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html>
-- **Release Tag & History:** [`v5.5.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.2) · [`CHANGELOG.md`](./CHANGELOG.md) · **Pre-Bake Curve Field** (`neurovascular_curves_v5.json`, `780` structures / `1,890` splines) · **PWA Manifest** (`33` files, rev `6baffd7da584`)
+- **Release Tag & History:** [`v5.5.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.2) · [`CHANGELOG.md`](./CHANGELOG.md) · **Pre-Bake Curve Field** (`neurovascular_curves_v5.json`, `780` structures / `1,890` splines) · **PWA Manifest** (`33` files, rev `7280d507004d`)
 
 ---
 
@@ -55,7 +55,7 @@ Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the 
 
 ### 1. Whole-Body 7-Pod Architecture, Mobile 50/50 Split UI & Offline Streaming (`src/regions.ts`, `public/sw.js`)
 - **`🧍 Body` Overview (`body_shell.glb`, `367.1 KiB`, `11` meshes):** Displays the full Z-Anatomy skeleton, asymmetrical left and right lungs, eyes (`shell_eyes`), tongue (`shell_tongue`), and skin silhouette with live mounted regional pods across Head/Craniofacial, Neck/BP, Thorax/Abdomen, Lumbar Spine/Sacrum, Hip/Pelvis, Lower Limb, and Upper Limb.
-- **On-Demand Pod Streaming + `ServiceWorker` PWA Cache (`sw.js`, `v5.5.2`):** Boots rapidly onto **Neck · BP** while caching `body_shell.glb`, all 7 regional GLBs, offline MediaPipe Face & Hand `.task` models, and smartphone companion files for zero-CDN offline use (`33` verified manifest entries, rev `6baffd7da584`, `✓ Offline Verified`).
+- **On-Demand Pod Streaming + `ServiceWorker` PWA Cache (`sw.js`, `v5.5.2`):** Boots rapidly onto **Neck · BP** while caching `body_shell.glb`, all 7 regional GLBs, offline MediaPipe Face & Hand `.task` models, and smartphone companion files for zero-CDN offline use (`33` verified manifest entries, rev `7280d507004d`, `✓ Offline Verified`).
 - **Universal Mobile / Portrait 50/50 Top-Anatomy / Bottom-Sonograph Split & Hideable Controls/Overlays (`<= 900px`, portrait, coarse `<= 1180px`, plus `980×1980+` Desktop-site scaling):** Stacks `#view3d` (top half) directly above `#viewUS` (bottom half) with a pinned 2-row header (Row 1: brand + side + **`👁 Toggles`** + **`🎛 Controls`** + **`📷 Webcam`**; Row 2: scrollable region/preset strip hidden under `overlays-hidden`), transform-hidden bottom-sheet drawer (**`▾ Hide Panel`** / **`✕`**, keeping `<video>` tracking mounted while hidden), and **`#restoreOverlaysFab`** while keeping fine-pointer desktop landscape 100% unchanged.
 - **Native Asymmetric `⇄ Right Side` / `⇄ Left Side` Scanning (`scaleX = 1`, `mirroredX = false`), `14` Clickable Organ/MSK Views & Live US Pixel Inspector (`src/education/diagnosticViews.ts`, `#usHoverTip`):** Preserves true right/left anatomy across side changes, adds instant navigation across `14` cranial/visceral/airway/MSK Diagnostic Views (`head_vertex_scalp`, `head_orbit`, `head_tongue`, `head_transcranial`, `neck_airway`, cardiac, lung, RUQ/LUQ, epigastric, pelvic bladder, `knee_suprapatellar`, `foot_plantar`), restores cheek/infratemporal `#hud` labels (`Masseter`, `Temporalis`, `Lat./Med. pterygoid`), and displays live structure/tissue/depth readouts on ultrasound hover/tap.
 
@@ -181,7 +181,7 @@ sonobody/
 │   ├── models/                       # body_shell.glb (11 shell meshes) + 7 regional GLBs (2,467 structures), anatomical_graph_v4.json & neurovascular_curves_v5.json
 │   ├── mediapipe/                    # Offline Apache-2.0 face_landmarker.task (3.76 MB) & hand_landmarker.task (7.82 MB)
 │   ├── sw.js                         # Scoped PWA cache (sonobody-cache-* v5.5.2 + LKG backup, verified against asset_manifest.json)
-│   ├── asset_manifest.json           # Versioned SHA-256 precache manifest (33 entries, rev 6baffd7da584)
+│   ├── asset_manifest.json           # Versioned SHA-256 precache manifest (33 entries, rev 7280d507004d)
 │   └── sonobody_phone_probe.html     # Smartphone controller companion (368.4 KB / 359.7 KiB)
 ├── scripts/                          # build_phone_companion.py, generate_asset_manifest.py, build_standalone.py, verify_us_quality.py, check_env.py
 ├── tests/                            # Unit (61 tests), asymmetry/cranial (6 tests), decoded meshes (2,467), mobile layout E2E, phone companion E2E (3 suites), E2E & matrix suites
