@@ -5,7 +5,7 @@
 [![Version](https://img.shields.io/badge/version-v5.5.3-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.3)
 [![Live Simulator](https://img.shields.io/badge/live_simulator-GitHub_Pages-ff8a3d?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/)
 [![Meshes](https://img.shields.io/badge/meshes-2,577_pod_+_11_shell_(0_defects)-3ef095?style=flat-square)](./docs/SOURCE_TO_RUNTIME_GEOMETRY.md)
-[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-29.63_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
+[![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-31.59_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
 [![Clinical Status](https://img.shields.io/badge/clinical_review-pending-ffb347?style=flat-square)](./docs/CLINICAL_VALIDATION.md)
 [![Changelog](https://img.shields.io/badge/docs-CHANGELOG-8d99a6?style=flat-square)](./CHANGELOG.md)
 
@@ -18,9 +18,9 @@
 All hosted HTML links track the **latest tagged release** ([`v5.5.3`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.3)), while prior snapshots remain under [**GitHub Tags**](https://github.com/sgeoffreycctang/sonobody/tags):
 
 - **Live Streaming Web Simulator (PWA + Offline Cache):** <https://sgeoffreycctang.github.io/sonobody/>
-- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `29.63 MB` SI / `28.253 MiB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
+- **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `31.59 MB` SI / `30.130 MiB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
 - **Smartphone Probe Companion (`sonobody_phone_probe.html`, `368.4 KB` / `359.7 KiB` — Showcase IMU+Webcam + Guided Onboarding + Optional WebXR Local 6-DoF ARCore):** <https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html>
-- **Release Tag & History:** [`v5.5.3`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.3) · [`CHANGELOG.md`](./CHANGELOG.md) · **Pre-Bake Curve Field** (`neurovascular_curves_v5.json`, `780` structures / `1,890` splines) · **PWA Manifest** (`33` files, rev `PENDING`)
+- **Release Tag & History:** [`v5.5.3`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.3) · [`CHANGELOG.md`](./CHANGELOG.md) · **Pre-Bake Curve Field** (`neurovascular_curves_v5.json`, `780` structures / `1,890` splines) · **PWA Manifest** (`33` files, rev `5b32076a61d8`)
 
 ---
 
@@ -47,7 +47,7 @@ All hosted HTML links track the **latest tagged release** ([`v5.5.3`](https://gi
 - **HuBMAP Human Reference Atlas (`CC BY 4.0`):** ASCT+B (`v1.4` / `v1.11`) & Ref-Organ vascular tables/GLBs reconciled cleanly.
 - **Open Anatomy Project / SPL Knee Atlas (`3D Slicer License Part B`)**, **MediaPipe Tasks (`Apache-2.0`, offline `.task` bundles)**, & **NYSORA *(editorial reference only)***.
 
-Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the contralateral side within a shared, anatomically asymmetric **`X = 0` midline whole-body coordinate system** (`scaleX = 1`, `mirroredX = false`) so true right/left visceral and cranial asymmetries stay intact — and clicking **`⬇ Save HTML`** downloads the **complete 7-pod whole-body standalone file (`sonobody.html`, `29.63 MB` SI)** with all eight embedded GLB models (`body_shell` + 7 regional pods) for zero-internet workshops.
+Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the contralateral side within a shared, anatomically asymmetric **`X = 0` midline whole-body coordinate system** (`scaleX = 1`, `mirroredX = false`) so true right/left visceral and cranial asymmetries stay intact — and clicking **`⬇ Save HTML`** downloads the **complete 7-pod whole-body standalone file (`sonobody.html`, `31.59 MB` SI)** with all eight embedded GLB models (`body_shell` + 7 regional pods) for zero-internet workshops.
 
 ---
 
@@ -55,7 +55,7 @@ Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the 
 
 ### 1. Whole-Body 7-Pod Architecture, Mobile 50/50 Split UI & Offline Streaming (`src/regions.ts`, `public/sw.js`)
 - **`🧍 Body` Overview (`body_shell.glb`, `367.1 KiB`, `11` meshes):** Displays the full Z-Anatomy skeleton, asymmetrical left and right lungs, eyes (`shell_eyes`), tongue (`shell_tongue`), and skin silhouette with live mounted regional pods across Head/Craniofacial, Neck/BP, Thorax/Abdomen, Lumbar Spine/Sacrum, Hip/Pelvis, Lower Limb, and Upper Limb.
-- **On-Demand Pod Streaming + `ServiceWorker` PWA Cache (`sw.js`, `v5.5.3`):** Boots rapidly onto **Neck · BP** while caching `body_shell.glb`, all 7 regional GLBs, offline MediaPipe Face & Hand `.task` models, and smartphone companion files for zero-CDN offline use (`33` verified manifest entries, rev `PENDING`, `✓ Offline Verified`).
+- **On-Demand Pod Streaming + `ServiceWorker` PWA Cache (`sw.js`, `v5.5.3`):** Boots rapidly onto **Neck · BP** while caching `body_shell.glb`, all 7 regional GLBs, offline MediaPipe Face & Hand `.task` models, and smartphone companion files for zero-CDN offline use (`33` verified manifest entries, rev `5b32076a61d8`, `✓ Offline Verified`).
 - **Universal Mobile / Portrait 50/50 Top-Anatomy / Bottom-Sonograph Split & Hideable Controls/Overlays (`<= 900px`, portrait, coarse `<= 1180px`, plus `980×1980+` Desktop-site scaling):** Stacks `#view3d` (top half) directly above `#viewUS` (bottom half) with a pinned 2-row header (Row 1: brand + side + **`👁 Toggles`** + **`🎛 Controls`** + **`📷 Webcam`**; Row 2: scrollable region/preset strip hidden under `overlays-hidden`), transform-hidden bottom-sheet drawer (**`▾ Hide Panel`** / **`✕`**, keeping `<video>` tracking mounted while hidden), and **`#restoreOverlaysFab`** while keeping fine-pointer desktop landscape 100% unchanged.
 - **Native Asymmetric `⇄ Right Side` / `⇄ Left Side` Scanning (`scaleX = 1`, `mirroredX = false`), `14` Clickable Organ/MSK Views & Live US Pixel Inspector (`src/education/diagnosticViews.ts`, `#usHoverTip`):** Preserves true right/left anatomy across side changes, adds instant navigation across `14` cranial/visceral/airway/MSK Diagnostic Views (`head_vertex_scalp`, `head_orbit`, `head_tongue`, `head_transcranial`, `neck_airway`, cardiac, lung, RUQ/LUQ, epigastric, pelvic bladder, `knee_suprapatellar`, `foot_plantar`), restores cheek/infratemporal `#hud` labels (`Masseter`, `Temporalis`, `Lat./Med. pterygoid`), and displays live structure/tissue/depth readouts on ultrasound hover/tap.
 
@@ -181,7 +181,7 @@ sonobody/
 │   ├── models/                       # body_shell.glb (11 shell meshes) + 7 regional GLBs (2,577 structures), anatomical_graph_v4.json & neurovascular_curves_v5.json
 │   ├── mediapipe/                    # Offline Apache-2.0 face_landmarker.task (3.76 MB) & hand_landmarker.task (7.82 MB)
 │   ├── sw.js                         # Scoped PWA cache (sonobody-cache-* v5.5.3 + LKG backup, verified against asset_manifest.json)
-│   ├── asset_manifest.json           # Versioned SHA-256 precache manifest (33 entries, rev PENDING)
+│   ├── asset_manifest.json           # Versioned SHA-256 precache manifest (33 entries, rev 5b32076a61d8)
 │   └── sonobody_phone_probe.html     # Smartphone controller companion (368.4 KB / 359.7 KiB)
 ├── scripts/                          # build_phone_companion.py, generate_asset_manifest.py, build_standalone.py, verify_us_quality.py, check_env.py
 ├── tests/                            # Unit (61 tests), asymmetry/cranial (6 tests), decoded meshes (2,577), mobile layout E2E, phone companion E2E (3 suites), E2E & matrix suites
@@ -193,7 +193,7 @@ sonobody/
 ```bash
 npm ci
 python3 scripts/check_env.py
-# Full build in order (Companion 359.7 KiB -> TS/Vite dist/ -> Asset Manifest -> Standalone HTML 29.63 MB)
+# Full build in order (Companion 359.7 KiB -> TS/Vite dist/ -> Asset Manifest -> Standalone HTML 31.59 MB)
 npm run build:companion
 npm run build
 npm run build:manifest
