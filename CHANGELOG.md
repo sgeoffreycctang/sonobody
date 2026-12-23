@@ -1,7 +1,30 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.4.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.4.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.5.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v5.5.0] — 2026-12-22 *(`ARCH-3D` Multi-Primitive Slicer, Lossless `neck_bp + upper_limb` Pilot, `HostPlatformBridge` & Mobile 50/50 Split UI)*
+
+> **Education-Only & Controller Disclosure:** Smartphones, WebXR Local 6-DoF ARCore poses, ArUco targets, and webcams serve solely as virtual slicing-plane controllers — never live patient imaging or diagnostic guidance. WebXR supplies visual-inertial pose (`depthSensing: "unavailable"`) rather than hardware Time-of-Flight depth. Physical Android/iOS face tracking and clinician evaluation remain **PENDING REAL-DEVICE HARDWARE VALIDATION**.
+
+### Mobile 50/50 Top-Anatomy / Bottom-Sonograph Split & Hideable Controls/Overlays (`index.html`, `src/style.css`, `src/display.ts`, `src/main.ts`)
+- **Responsive 50/50 Vertical Split (`@media (max-width: 900px)`):** Stacks `#view3d` (exact top half, `390×399`) directly over `#viewUS` (exact bottom half, `390×399`) with a compact `46px` scrollable header, single-row horizontally scrollable in-panel toolbars/layer strips, and `USDisplay.layout(w, h, opts)` mobile padding overrides (desktop default padding `{34, 34, 52}` unchanged).
+- **Transform-Hidden Drawer (`#controls`) & Hideable Overlays (`#toggleOverlaysBtn` / `#restoreOverlaysFab`):** Slides `#controls` off-screen via CSS `transform` (never `display: none`) so `<video id="ppVideo">` webcam tracking stays mounted while hidden; adds `#controlsBtn`, `#hideControlsBtn`, `#drawerBackdrop`, and `window.__SP_APP.{setOverlaysHidden,setDrawerOpen}`. Mobile boots closed so `enableCloudWebRTC()` never auto-fires.
+
+### `ARCH-3D` Phase 1–2 (`neck_bp + upper_limb` Pilot), `HostPlatformBridge` & `DOC-SYNC`
+- **4-Primitive Multi-Pod Runtime Slicer (`src/core/hostBridge.ts`, `src/usSim.ts`, `src/labelmap.ts`):** Expanded to `4,096`-ID tiled `1024×20` `R01` tissue tables with lossless signed-`float16` IDs, `activePods[]` cross-seam windowing, `sheetLabel` MRT pass, GPU `ANALYTIC_TUBE_FIELD`, explicit `vesselKind`, and transport-agnostic `HostPlatformBridge` (`ARCH-IPAD` contract for the target Native iPad App).
+- **Unified Lossless Z-Anatomy Pilot (`pipeline/*`):** Upgraded `neck_bp` (`568` structs: `539` solid + `28` open 2-manifold sheets + `1` skin, `5.24 MB`) and `upper_limb` (`245` structs: `216` solid + `28` sheets + `1` skin, `2.76 MB`), bringing the atlas to **`2,467` regional + `11` shell = `2,478` shipped meshes** (`2,065` `masterId`s / `373` shared, `2,467`-node / `168`-edge / `30`-`groupHierarchy` graph `4.1.0`, `780` curve structs / `1,890` splines, `0` NC leaks, `0.0%` FL drop, `0.1573 mm` max Hausdorff).
+- **Documentation Sync (`DOC-SYNC`):** Refreshed `ARCHITECTURE_V4.md`, `KNOWN_LIMITATIONS.md`, `PERFORMANCE_REPORT.md`, `SOURCE_TO_RUNTIME_GEOMETRY.md`, `RIGHTS_REGISTER.md`, `SOURCE_TO_PRODUCTION_AUDIT.md`, `CLINICAL_VALIDATION.md`, `README.md`, and added `docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`.
+
+### Verified Build, Test & Packaging Summary (`v5.5.0`)
+- **Unit & Geometry Suites:** `npm run test:unit` (`61/61`, `0` fail), `npm run test:meshes` (`2,467` structures: `2,404` closed solid + `56` open 2-manifold sheets + `7` skin, `28.38 MB` raw / `19.82 MB` gz, `0` failures).
+- **Mobile + Desktop Layout E2E (`verify_mobile_layout.py`):** PASS (`390×844` top `#view3d` `390×399` & bottom `#viewUS` `390×399` non-black WebGL, bottom-sheet open/hide, overlays hide/restore FAB, desktop `1440×860` side-by-side + transform collapse `1108 -> 1440`, `0` console/page errors).
+- **Phone Companion E2E (`verify_phone_companion.py`, `3/3` PASS):** Pixel 7 Android XR (`depth_source = "unavailable"`, `accepted_cal_dist_m = 0.22 m`, `link_loss_alert_s = 2.719 s`, `region_recal_triggered = true`), iPhone 14 Showcase (`degraded = ["no_webxr_ios"]`, `desktop_press_mm = 18 mm`), offline MediaPipe parity (`3,758,596 B` + `7,819,105 B`, `0` CDN requests, `0` errors).
+- **US Quality & `R01` E2E:** `verify_us_quality.py --stage part1` PASS (`contrast = 4.1 dB`, `fascia_p95 = 0.770`, `var_ratio = 0.580`, `NCC = 0.934`, `l_mbb deepBrightFrac = 0.00548`, `l_neur capsule mean = 0.01`, pleura jitter `0`, `0` errors); `verify_v4_e2e.py --stage part1a` PASS (`7` regions, `mean_abs_diff = 0.0`, `max_abs_diff = 0`, stale load dropped); `verify_v4_e2e.py --stage part3` SW offline verified (`33` files, rev `8620ad123591`).
+- **Artifacts:** Standalone [`sonobody.html`](dist/sonobody.html) = `29,621,466 B` (`29.62 MB` SI / `28.249 MiB`, `< 42.0 MB` budget), phone companion [`sonobody_phone_probe.html`](public/sonobody_phone_probe.html) = `368,372 B` (`368.4 KB` / `359.7 KiB`), HTTPS drop ZIP = `106,438 B` (`106.4 KB` / `103.9 KiB`).
+- **Rollback:** `git checkout v5.4.0` (detach to prior release) or `git revert <v5.5.0-commit>` (reversible revert on `main`).
 
 ---
 

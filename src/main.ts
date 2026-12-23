@@ -687,8 +687,14 @@ let lastContactMetrics: ContactMetrics = {
 let lastOfflineStatus: { verified: boolean; missing: string[]; version: string } = {
   verified: false,
   missing: ['unverified'],
-  version: '5.4.0',
+  version: '5.5.0',
 };
+const isMobileViewport = () => window.innerWidth <= 900;
+let rightTab: 'controls' | 'phone' = 'controls';
+let mobileDrawerOpen = false;
+let desktopDrawerCollapsed = false;
+let overlaysHidden = false;
+let lastViewportMobile = isMobileViewport();
 let classifiedStructures: ClassifiedSliceStructure[] = [];
 let lastAppliedDeformRev = -1;
 const bpTraj = getBrachialPlexusTrajectory();
@@ -1087,6 +1093,7 @@ async function boot() {
       },
       onTrackingChanged: () => {
         applySkinDisplay();
+        syncDrawerUI(false);
         dirty3D = true;
       },
       onBodyAspectChanged: (_aspect, pos, target) => {
@@ -1096,25 +1103,44 @@ async function boot() {
         dirty3D = true;
       },
     });
-    const setRightTab = (tab: 'controls' | 'phone') => {
-      if (!phoneTracker) return;
-      const isPhone = tab === 'phone';
-      $('controlsPane').hidden = isPhone;
-      phoneTracker.setOpen(isPhone);
-      $('tabControlsBtn').classList.toggle('on', !isPhone);
-      $('tabPhoneBtn').classList.toggle('on', isPhone);
-      phoneBtn.classList.toggle('on', isPhone);
-    };
-    $('tabControlsBtn').onclick = () => setRightTab('controls');
-    $('tabPhoneBtn').onclick = () => setRightTab('phone');
-    phoneBtn.onclick = () => {
-      if (!phoneTracker) return;
-      setRightTab(phoneTracker.isOpen() ? 'controls' : 'phone');
-    };
     $('phoneDrawer').querySelector('#ppClose')?.addEventListener('click', () => {
-      setRightTab('controls');
+      if (isMobileViewport()) mobileDrawerOpen = false;
+      else rightTab = 'controls';
+      syncDrawerUI();
     });
   }
+  const openDrawerTab = (tab: 'controls' | 'phone', toggleIfActive = false) => {
+    const mobile = isMobileViewport();
+    const currentlyShown = mobile ? mobileDrawerOpen : !desktopDrawerCollapsed;
+    if (toggleIfActive && currentlyShown && rightTab === tab) {
+      if (mobile) mobileDrawerOpen = false;
+      else desktopDrawerCollapsed = true;
+    } else {
+      rightTab = tab;
+      if (mobile) mobileDrawerOpen = true;
+      else desktopDrawerCollapsed = false;
+    }
+    syncDrawerUI();
+  };
+  $('tabControlsBtn').onclick = () => openDrawerTab('controls');
+  $('tabPhoneBtn').onclick = () => openDrawerTab('phone');
+  $('controlsBtn').onclick = () => openDrawerTab('controls', true);
+  phoneBtn.onclick = () => {
+    if (!phoneTracker) return;
+    openDrawerTab('phone', true);
+  };
+  $('hideControlsBtn').onclick = () => {
+    if (isMobileViewport()) mobileDrawerOpen = false;
+    else desktopDrawerCollapsed = true;
+    syncDrawerUI();
+  };
+  $('drawerBackdrop').onclick = () => {
+    mobileDrawerOpen = false;
+    syncDrawerUI();
+  };
+  $('toggleOverlaysBtn').onclick = () => setOverlaysHidden(!overlaysHidden);
+  $('restoreOverlaysFab').onclick = () => setOverlaysHidden(false);
+  syncDrawerUI(false);
 
   applyLayers();
   await applyPreset(initPreset);
@@ -1143,7 +1169,15 @@ async function boot() {
     setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
   }
   $('loading').style.display = 'none';
-  window.addEventListener('resize', () => { renderer.setSize(window.innerWidth, window.innerHeight, false); layoutUS(); dirty3D = dirtyUS = true; });
+  window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    if (isMobileViewport() !== lastViewportMobile) {
+      syncDrawerUI();
+    } else {
+      layoutUS();
+      dirty3D = dirtyUS = true;
+    }
+  });
   controls.addEventListener('start', () => { orbitActive = true; });
   controls.addEventListener('end', () => { orbitActive = false; });
   controls.addEventListener('change', () => { dirty3D = true; });
@@ -1399,6 +1433,13 @@ async function boot() {
         ax: l.ax,
         ay: l.ay,
       })),
+    setOverlaysHidden: (hidden: boolean) => setOverlaysHidden(hidden),
+    setDrawerOpen: (open: boolean, tab?: 'controls' | 'phone') => {
+      if (tab) rightTab = tab;
+      if (isMobileViewport()) mobileDrawerOpen = open;
+      else desktopDrawerCollapsed = !open;
+      syncDrawerUI();
+    },
   };
   updateViewportRects();
   requestAnimationFrame(loop);
@@ -1406,6 +1447,55 @@ async function boot() {
 
 function shouldReadLabels(): boolean {
   return !cleanImage && (showLabels || showContours || examController.isActive() || display.mode === MODES.OVERLAY);
+}
+
+function syncDrawerUI(relayout = true) {
+  const mobile = isMobileViewport();
+  lastViewportMobile = mobile;
+  const isTracking = Boolean(phoneTracker?.isTracking());
+  const drawerVisible = mobile ? mobileDrawerOpen : !desktopDrawerCollapsed;
+  const isPhoneVisible = drawerVisible && rightTab === 'phone';
+  const controlsPane = document.getElementById('controlsPane');
+  if (controlsPane) controlsPane.hidden = (rightTab === 'phone');
+  if (phoneTracker && phoneTracker.isOpen() !== isPhoneVisible) {
+    phoneTracker.setOpen(isPhoneVisible);
+  }
+  document.getElementById('tabControlsBtn')?.classList.toggle('on', rightTab === 'controls');
+  document.getElementById('tabPhoneBtn')?.classList.toggle('on', rightTab === 'phone');
+  const backdrop = document.getElementById('drawerBackdrop');
+  const controlsBtn = document.getElementById('controlsBtn');
+  const phoneBtn = document.getElementById('phoneBtn');
+  if (mobile) {
+    document.body.classList.toggle('mobile-drawer-open', mobileDrawerOpen);
+    document.body.classList.remove('drawer-collapsed');
+    if (backdrop) backdrop.hidden = !mobileDrawerOpen;
+    controlsBtn?.classList.toggle('on', mobileDrawerOpen && rightTab === 'controls');
+    phoneBtn?.classList.toggle('on', (mobileDrawerOpen && rightTab === 'phone') || isTracking);
+  } else {
+    document.body.classList.toggle('drawer-collapsed', desktopDrawerCollapsed);
+    document.body.classList.remove('mobile-drawer-open');
+    if (backdrop) backdrop.hidden = true;
+    controlsBtn?.classList.toggle('on', !desktopDrawerCollapsed && rightTab === 'controls');
+    phoneBtn?.classList.toggle('on', (!desktopDrawerCollapsed && rightTab === 'phone') || isTracking);
+  }
+  if (relayout) {
+    layoutUS();
+    dirty3D = dirtyUS = true;
+  }
+}
+
+function setOverlaysHidden(hidden: boolean) {
+  overlaysHidden = hidden;
+  document.body.classList.toggle('overlays-hidden', hidden);
+  const btn = document.getElementById('toggleOverlaysBtn');
+  if (btn) {
+    btn.classList.toggle('on', hidden);
+    btn.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+  }
+  const fab = document.getElementById('restoreOverlaysFab');
+  if (fab) fab.hidden = !hidden;
+  layoutUS();
+  dirty3D = dirtyUS = true;
 }
 
 function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; version: string }) {
@@ -1434,7 +1524,7 @@ function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; ve
 function initOfflineSupport() {
   const badge = $('offlineBadge');
   if (window.__SB_BUNDLE) {
-    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.4.0-standalone' });
+    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.5.0-standalone' });
     return;
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1444,7 +1534,7 @@ function initOfflineSupport() {
         updateOfflineBadgeUI({
           verified: !!data.verified,
           missing: Array.isArray(data.missing) ? data.missing : [],
-          version: String(data.version ?? '5.4.0'),
+          version: String(data.version ?? '5.5.0'),
         });
         if (window.__SP_STATE) window.__SP_STATE.offlineStatus = lastOfflineStatus;
       }
@@ -1475,7 +1565,7 @@ function initOfflineSupport() {
       }
       void navigator.serviceWorker.ready.then(() => askStatus());
     }).catch(() => {
-      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.4.0' });
+      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.5.0' });
     });
   }
 }
@@ -2501,6 +2591,15 @@ function buildUI() {
       if (pd) pd.hidden = true;
       const pb = clone.querySelector('#phoneBtn');
       pb?.classList.remove('on');
+      const cloneBody = clone.querySelector('body');
+      cloneBody?.classList.remove('mobile-drawer-open', 'drawer-collapsed', 'overlays-hidden');
+      const db = clone.querySelector('#drawerBackdrop') as HTMLElement | null;
+      if (db) db.hidden = true;
+      const rf = clone.querySelector('#restoreOverlaysFab') as HTMLElement | null;
+      if (rf) rf.hidden = true;
+      const tob = clone.querySelector('#toggleOverlaysBtn');
+      tob?.classList.remove('on');
+      tob?.setAttribute('aria-pressed', 'false');
       const ld = clone.querySelector('#loading') as HTMLElement | null;
       if (ld) ld.style.display = '';
       const blob = new Blob(['<!doctype html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
@@ -3098,8 +3197,19 @@ function layoutUS() {
   if (!display) return;
   updateViewportRects();
   const r = cachedRU;
-  display.layout(r.w, r.h - 30);
-  display.padTop += 30;
+  if (isMobileViewport()) {
+    if (overlaysHidden) {
+      display.layout(r.w, r.h, { padX: 16, minTop: 14, padBot: 16 });
+    } else {
+      display.layout(r.w, r.h - 26, { padX: 18, minTop: 14, padBot: 34 });
+      display.padTop += 26;
+    }
+  } else if (overlaysHidden) {
+    display.layout(r.w, r.h);
+  } else {
+    display.layout(r.w, r.h - 30);
+    display.padTop += 30;
+  }
   const hud = $<HTMLCanvasElement>('hud');
   hud.width = Math.round(r.w * DPR); hud.height = Math.round(r.h * DPR);
 }

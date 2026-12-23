@@ -652,12 +652,12 @@ export class USDisplay {
   }
 
   /** Layout: fit the scan geometry inside w x h px. Returns geometry for HUD overlays. */
-  layout(w: number, h: number) {
+  layout(w: number, h: number, opts?: { padX?: number; minTop?: number; padBot?: number }) {
     const p = this.sim.probe;
     const ext = this.sim.planeExtents();
     const vTop = p.kind === 'convex' ? p.radius * Math.cos(p.thetaMax) - p.radius : 0;
     const uRange = ext.uMax - ext.uMin, vRange = p.depth - vTop;
-    const padX = 34, minTop = 34, padBot = 52;
+    const padX = opts?.padX ?? 34, minTop = opts?.minTop ?? 34, padBot = opts?.padBot ?? 52;
     this.pxPerM = Math.min((w - 2 * padX) / uRange, (h - minTop - padBot) / vRange);
     const imgH = vRange * this.pxPerM;
     this.vTop = vTop;
