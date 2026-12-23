@@ -1811,29 +1811,57 @@ void main(){
     bool sameSheet = hitA && hitB && sameId(sa0.x, sb0.x);
     float zA = hitA ? max(0.0, sa0.y) : 10.0;
     float zB = hitB ? max(0.0, sb0.y) : 10.0;
-    if (sameSheet || min(zA, zB) <= 0.00075){
+    float minZ = min(zA, zB);
+    bool nearPlane = minZ <= 0.00045;
+    bool straddlePlane = sameSheet && (zA + zB) <= 0.00095 && minZ <= 0.00055;
+    if (nearPlane || straddlePlane){
       bool pickA = hitA && (!hitB || zA <= zB);
       vec4 s0 = pickA ? sa0 : sb0;
       vec4 s1 = pickA ? sa1 : sb1;
       float zHit = pickA ? zA : zB;
-      vec3 nSheet = normalize(s1.xyz + vec3(1e-6));
-      float cosE = max(0.12, abs(dot(nSheet, beamElev())));
-      float dPerpMm = zHit * cosE * 1000.0;
-      float thickMm = s0.z > 0.0 ? s0.z : 0.25;
+      bool isInternalAponeurosis = s0.z < 0.0;
+      float thickMm = abs(s0.z) > 0.0 ? abs(s0.z) : 0.22;
       float aniso = clamp(s0.w, 0.0, 1.0);
-      if (dPerpMm <= max(0.35, thickMm * 1.4)){
-        vec2 nSheet2D = normalize(vec2(dot(nSheet, uL), dot(nSheet, uD)) + vec2(1e-5));
-        float sigMm = clamp(thickMm, 0.12, 0.35);
-        float prof = exp(-0.5 * (dPerpMm / sigMm) * (dPerpMm / sigMm));
-        float cosS = abs(dot(nSheet2D, b2));
-        float angS = mix(1.0 - aniso, 1.0, pow(cosS, 2.4));
-        float sheetEcho = (0.06 + 0.24 * angS) * prof * uIfGain;
-        sc_spec = sc_spec + (0.42 - min(sc_spec, 0.42)) * tanh(sheetEcho / 0.45);
-        sc += cn * (0.020 * prof);
-        ifLoss_dB = clamp(ifLoss_dB + mix(0.25, 0.60, clamp(thickMm / 0.5, 0.0, 1.0)) * prof, 0.0, 28.0);
-        if (dPerpMm <= max(0.22, 0.5 * thickMm)){
-          outId = s0.x;
-          outMd = 14.0;
+      vec3 nSheet = normalize(s1.xyz + vec3(1e-6));
+      float nE = abs(dot(nSheet, beamElev()));
+      vec2 n2Raw = vec2(dot(nSheet, uL), dot(nSheet, uD));
+      float n2Len = length(n2Raw);
+      float dPerpMm = (n2Len >= 0.35 ? (zHit * (nE / n2Len)) : (zHit * nE)) * 1000.0;
+      float elevSigmaMm = n2Len >= 0.35 ? 0.28 : 0.22;
+      float zNorm = (zHit * 1000.0) / elevSigmaMm;
+      float elevEnv = exp(-0.5 * zNorm * zNorm);
+      float sigMm = clamp(0.55 * thickMm, 0.09, 0.18);
+      float dNorm = dPerpMm / sigMm;
+      float prof = exp(-0.5 * dNorm * dNorm) * elevEnv;
+      if (prof > 0.04){
+        float dEdgeMm = ctx.x;
+        bool blockedSolid = (
+          abs(md - 4.0) < 0.5 || abs(md - 5.0) < 0.5 || abs(md - 8.0) < 0.5 ||
+          abs(md - 10.0) < 0.5 || abs(md - 11.0) < 0.5 || abs(md - 19.0) < 0.5 ||
+          abs(md - 20.0) < 0.5
+        );
+        float sheetMask = 0.0;
+        if (!blockedSolid){
+          if (isInternalAponeurosis){
+            sheetMask = abs(md - 1.0) < 0.5 ? smoothstep(0.35, 0.85, dEdgeMm) : 0.0;
+          } else {
+            sheetMask = (!hasId(sl0.x) || abs(md - 3.0) < 0.5) ? 1.0 : (1.0 - smoothstep(0.16, 0.45, dEdgeMm));
+          }
+        }
+        if (sheetMask > 0.001){
+          vec2 nSheet2D = n2Len > 1e-4 ? (n2Raw / n2Len) : vec2(0.0, 1.0);
+          float cosS = max(abs(dot(nSheet2D, b2)), 0.0);
+          float specAng = pow(cosS, 3.8);
+          float fibTex = 0.42 + 0.58 * vnoise3s(pmm * 1.9 + vec3(3.7, 1.3, 5.1));
+          float wS = prof * sheetMask;
+          float sheetEcho = (0.14 * specAng * fibTex) * wS * uIfGain;
+          sc_spec = sc_spec + (0.34 - min(sc_spec, 0.34)) * tanh(sheetEcho / 0.40);
+          sc += cn * (0.011 * mix(0.18 * (1.0 - aniso), 1.0, pow(cosS, 1.6)) * fibTex * wS);
+          ifLoss_dB = clamp(ifLoss_dB + 0.22 * wS, 0.0, 28.0);
+          if (wS >= 0.35 && dPerpMm <= max(0.16, 0.45 * thickMm) && (!hasId(sl0.x) || isInternalAponeurosis)){
+            outId = s0.x;
+            outMd = 14.0;
+          }
         }
       }
     }

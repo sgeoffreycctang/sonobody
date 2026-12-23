@@ -34,13 +34,16 @@ import catalog_upper_limb as cat_upper_limb  # noqa: E402
 import unified_schema as schema  # noqa: E402
 from config import CACHE_DIR, MODELS_DIR, POD_SPECS, REVIEWED_CALIBRE_PATH, TESTS_ANATOMY_DIR  # noqa: E402
 from lossless_geometry import (  # noqa: E402
+    build_conformal_hull_sleeve,
     build_elliptical_watertight_tube,
     build_inset_lumen_from_wall,
     build_open_grid_sheet,
     build_open_sleeve_sheet,
     clean_open_2manifold_or_fit,
     compute_fl_vertex_weights,
+    constrain_sheet_inside_solid,
     crop_watertight_or_whole,
+    drape_sheet_outside_solids,
     extract_cartilage_cap_from_fl,
     load_mesh_preserve_fl,
     optimize_landmark_bone,
@@ -793,9 +796,7 @@ def main() -> None:
                     _record_elliptical_curve(neck_curves_store, f'ijv{sfx}', 'vein', sp_pts_m, sp_rm_m, sp_rn_m, source='source_curve_elliptical_seam_matched', vessel_kind='vein')
             authored_n[f'ijv{sfx}'] = (f'Internal jugular vein{slbl}', 'vein', v_ijv, f_ijv, 'True elliptical IJV')
 
-            # Carotid sheath open 2-manifold sleeve wrapping CCA + IJV + vagus
-            Vcs, Fcs = build_open_sleeve_sheet(np.asarray(sh_pts), rx_arr=0.0112, ry_arr=0.0076, ref_normal=(0.92, 0.39 * sx, 0.0), n_seg=18)
-            extra_sheets_n.append(_make_open_sheet_entry(f'carotid_sheath{sfx}', f'Carotid sheath{slbl}', 'fascia', Vcs, Fcs, 'neck_bp', 'Open 2-manifold carotid sheath'))
+            # Carotid sheath deferred to post-solid conformal drape pass
 
             # Cervical lymph nodes adjacent to IJV
             ln_parts = []
@@ -838,10 +839,7 @@ def main() -> None:
         add_bp_nerve(f'bp_c8{sfx}', f'C8 nerve root{slbl}', p_c8, [0.00170, 0.00190, 0.00200, 0.00210], [0.00145, 0.00160, 0.00165, 0.00175], ref_n=rn_root, note='Foraminal/DRG-anchored C8 root')
         add_bp_nerve(f'bp_t1{sfx}', f'T1 nerve root{slbl}', p_t1, [0.00160, 0.00180, 0.00195, 0.00205], [0.00140, 0.00155, 0.00160, 0.00170], ref_n=rn_root, note='Foraminal/DRG-anchored T1 root')
 
-        # Interscalene perineural sheath (open sleeve enveloping C5-C7 roots)
-        is_sh_pts = mirror_pts_x([[-0.0365, 0.0040, 1.472], [-0.0385, 0.0038, 1.460], [-0.0445, 0.0085, 1.450]], sx)
-        Vis, Fis = build_open_sleeve_sheet(is_sh_pts, rx_arr=0.0065, ry_arr=0.0048, ref_normal=(0.9, -0.4, 0.0), n_seg=16)
-        extra_sheets_n.append(_make_open_sheet_entry(f'interscalene_sheath{sfx}', f'Interscalene perineural sheath{slbl}', 'fascia', Vis, Fis, 'neck_bp', 'Open 2-manifold interscalene sheath'))
+        # Interscalene perineural sheath deferred to post-solid conformal drape pass
 
         # Localized interscalene fat pad (soft echogenic background without overlapping nerve roots!)
         ifp_sp = trimesh.creation.icosphere(subdivisions=2, radius=1.0)
@@ -869,11 +867,7 @@ def main() -> None:
         add_bp_nerve(f'bp_post_cord{sfx}', f'Posterior cord{slbl}', post_pts, [0.0022, 0.0022, 0.0021, 0.0021, 0.0020, 0.00195], [0.0017, 0.00165, 0.0016, 0.0016, 0.00155, 0.0015], roll=mirror_roll_x([0.0, 0.05, 0.12, 0.15, 0.1, 0.0], sx))
         add_bp_nerve(f'bp_med_cord{sfx}', f'Medial cord{slbl}', med_pts, [0.0021, 0.00205, 0.0020, 0.00195, 0.00185, 0.0018], [0.0016, 0.00155, 0.0015, 0.00148, 0.00142, 0.00138], roll=mirror_roll_x([0.0, -0.08, -0.12, -0.1, -0.05, 0.0], sx))
 
-        # Shared axillary neurovascular sheath (open sleeve present in BOTH neck_bp and upper_limb!)
-        ax_sh_pts = mirror_pts_x([[-0.112, 0.0085, 1.396], [-0.128, 0.0110, 1.378], [-0.142, 0.0125, 1.360], [-0.152, 0.0135, 1.345]], sx)
-        Vaxs, Faxs = build_open_sleeve_sheet(ax_sh_pts, rx_arr=0.0115, ry_arr=0.0088, ref_normal=(0.0, -1.0, 0.0), n_seg=18)
-        extra_sheets_n.append(_make_open_sheet_entry(f'axillary_nv_sheath{sfx}', f'Axillary neurovascular sheath{slbl}', 'fascia', Vaxs, Faxs, 'neck_bp', 'Shared cross-seam axillary sheath'))
-        extra_sheets_ul.append(_make_open_sheet_entry(f'axillary_nv_sheath{sfx}', f'Axillary neurovascular sheath{slbl}', 'fascia', Vaxs, Faxs, 'upper_limb', 'Shared cross-seam axillary sheath'))
+        # Shared axillary neurovascular sheath deferred to post-solid conformal drape pass
 
         # Localized axillary fat pad
         afp_sp = trimesh.creation.icosphere(subdivisions=2, radius=1.0)
@@ -1031,57 +1025,7 @@ def main() -> None:
                 p_mid = 0.5 * (tw_sc[-1] + p_end) + np.array([0.0, -0.004, 0.0])
                 add_bp_nerve(f'{bsid}{sfx}', f'{blbl}{slbl}', [tw_sc[-1], p_mid, p_end], [0.00072, 0.00062, 0.00050], [0.00062, 0.00054, 0.00044], note='Supraclavicular sensory branch')
 
-        # Continuous C5–T2 Prevertebral fascia open 2-manifold sheet (Z = 1.380 .. 1.515)
-        if sa is not None and sm is not None:
-            zs_pf = np.linspace(1.380, 1.515, 24)
-            ugrid = np.linspace(0.0, 1.0, 18)
-            sh_v = np.vstack([v for v in (cca_s.vertices if cca_s is not None else None, m_th.vertices if m_th is not None else None) if v is not None])
-            grid_pf = np.zeros((len(zs_pf), len(ugrid), 3), dtype=np.float64)
-            for zi, zv in enumerate(zs_pf):
-                sub = np.vstack([sa.vertices, sm.vertices])
-                sub = sub[np.abs(sub[:, 2] - zv) < 0.010]
-                if len(sub) < 8:
-                    sub = np.vstack([sa.vertices, sm.vertices])
-                sh_z = sh_v[np.abs(sh_v[:, 2] - zv) < 0.008]
-                if side == 'r':
-                    x_lat, x_med = float(sub[:, 0].min()) - 0.003, min(float(sub[:, 0].max()) + 0.001, -0.022)
-                else:
-                    x_lat, x_med = float(sub[:, 0].max()) + 0.003, max(float(sub[:, 0].min()) - 0.001, 0.022)
-                for ui, u in enumerate(ugrid):
-                    xq = x_med + u * (x_lat - x_med)
-                    near = sub[np.abs(sub[:, 0] - xq) < 0.005]
-                    if not len(near):
-                        near = sub[np.argsort(np.abs(sub[:, 0] - xq))[:12]]
-                    yq = float(np.quantile(near[:, 1], 0.05)) - 0.0005
-                    if len(sh_z):
-                        nsh = sh_z[np.abs(sh_z[:, 0] - xq) < 0.005]
-                        if len(nsh):
-                            yq = max(yq, float(nsh[:, 1].max()) + 0.0009)
-                    grid_pf[zi, ui] = [xq, yq, zv]
-            Vpf, Fpf = build_open_grid_sheet(grid_pf, smooth_iters=3)
-            extra_sheets_n.append(_make_open_sheet_entry(f'prevert_fascia{sfx}', f'Prevertebral fascia{slbl}', 'fascia', Vpf, Fpf, 'neck_bp', 'Continuous C5-T2 prevertebral fascia open sheet'))
-
-        # Internal rotator cuff aponeuroses (clean open 2-manifold sheets embedded along muscle midline)
-        for m_sid, ap_sid, ap_lbl in [
-            (f'supraspinatus{sfx}', f'supraspinatus_aponeurosis{sfx}', f'Supraspinatus central aponeurosis{slbl}'),
-            (f'infraspinatus{sfx}', f'infraspinatus_aponeurosis{sfx}', f'Infraspinatus central aponeurosis{slbl}'),
-            (f'subscapularis{sfx}', f'subscapularis_aponeurosis{sfx}', f'Subscapularis central aponeurosis{slbl}'),
-        ]:
-            mm = get_raw_n(m_sid)
-            if mm is not None and len(mm.vertices) >= 16:
-                mv = mm.vertices
-                c = mv.mean(0)
-                _, ev = np.linalg.eigh(np.cov((mv - c).T))
-                u_ax, v_ax = ev[:, 2], ev[:, 1]
-                pu, pv = (mv - c) @ u_ax, (mv - c) @ v_ax
-                u0, u1 = float(np.quantile(pu, 0.12)), float(np.quantile(pu, 0.88))
-                v0, v1 = float(np.quantile(pv, 0.30)), float(np.quantile(pv, 0.70))
-                grid = np.zeros((10, 5, 3), dtype=np.float64)
-                for ii, uv in enumerate(np.linspace(u0, u1, 10)):
-                    for jj, vv in enumerate(np.linspace(v0, v1, 5)):
-                        grid[ii, jj] = c + uv * u_ax + vv * v_ax
-                Vap, Fap = build_open_grid_sheet(grid, smooth_iters=1)
-                extra_sheets_n.append(_make_open_sheet_entry(ap_sid, ap_lbl, 'fascia', Vap, Fap, 'neck_bp', 'Internal central aponeurosis sheet'))
+        # Prevertebral fascia and internal rotator cuff aponeuroses deferred to post-solid conformal drape pass
 
         # Fine neck vessels (sup_thyroid_a, lingual_a)
         eca = get_raw_n(f'eca{sfx}')
@@ -1158,11 +1102,13 @@ def main() -> None:
                     Vm, Fm = build_elliptical_watertight_tube(sp0[0] * 0.001, sp0[1] * 0.001, sp0[2] * 0.001, sp0[3], seg=14)
                     ul_shared_meshes[sid_full] = (f'Median nerve{slbl}', Vm, Fm, 'Flattened carpal-tunnel median nerve')
 
-    # Emit neck_bp structures (preserving every canonical sid & zero dropped FL!)
+    # Emit neck_bp solids first (preserving every canonical sid & zero dropped FL!), deferring sheets until both pods' solids exist
     seen_n = set()
     muscle_audit = {}
     clearances_audit = {}
     mus_meshes_for_clr = {}
+    solid_map_n: dict[str, trimesh.Trimesh] = {}
+    native_sheets_n: list[tuple[dict, str, str, np.ndarray, np.ndarray]] = []
 
     for s_entry in meta_n['structures']:
         sid = s_entry['id']
@@ -1201,6 +1147,9 @@ def main() -> None:
             sid_b = schema.strip_side_suffix(sid)
             am = sid_b in ('clavipect_fascia', 'inv_cerv_fascia', 'brachial_fascia', 'pec_fascia', 'deltoid_fascia')
             V2, F2 = clean_open_2manifold_or_fit(V_raw, F_raw, target_tris=1800 if am else NON_LANDMARK_BUDGET['fascia'], z_clip=(1.180, 1.600), allow_multi=am)
+            native_sheets_n.append((s_out, sid, s_out['category'], V2, F2))
+            s_meta_by_id_n[sid] = s_out
+            continue
         elif s_entry.get('landmark_budget') is not None and f'{sid}__SRC_V' in npz_n.files:
             lb = s_entry['landmark_budget']
             V2, F2, hd_rec = optimize_landmark_bone(npz_n[f'{sid}__SRC_V'], npz_n[f'{sid}__SRC_F'], sid, lb['target_tris'], lb['max_tris'], lb['sub_if_below'])
@@ -1219,8 +1168,11 @@ def main() -> None:
                     m_1 = max(cs_1, key=lambda c: abs(c.volume))
                     V2, F2 = np.asarray(m_1.vertices, np.float64), np.asarray(m_1.faces, np.int64)
 
+        if s_out['category'] in ('muscle', 'gland', 'vein', 'artery', 'nerve') and len(F2) >= 4:
+            solid_map_n[sid] = trimesh.Trimesh(V2, F2, process=False, validate=False)
+
         if cat == 'muscle' and len(F2) >= 4:
-            m_cl = trimesh.Trimesh(V2, F2, process=False)
+            m_cl = solid_map_n.get(sid) or trimesh.Trimesh(V2, F2, process=False)
             vol_cm3 = round(abs(float(m_cl.volume)) * 1e6, 3) if m_cl.is_watertight else 0.0
             muscle_audit[sid] = {'beforeRoiVolCm3': vol_cm3, 'afterVolCm3': vol_cm3, 'deltaRoiVolCm3': 0.0, 'ratioRoi': 1.0, 'trisAfter': int(len(F2)), 'watertight': bool(m_cl.is_watertight)}
             if sid in ('scm', 'scalenus_ant', 'scalenus_med', 'scalenus_post', 'omohyoid', 'trapezius_desc', 'pec_maj_clav', 'pec_minor', 'subclavius', 'levator_scap', 'longus_colli', 'longus_cap', 'supraspinatus', 'infraspinatus', 'subscapularis'):
@@ -1237,6 +1189,8 @@ def main() -> None:
         Va, Fa = repair_to_watertight_solid(Va, Fa, sid, acat, NON_LANDMARK_BUDGET.get(acat, 1200), allow_remesh=True)
         pm = schema.get_primitive_metadata(sid, acat)
         s_out = {'id': sid, 'masterId': sid, 'name': lbl, 'category': acat, 'note': note, 'license': 'original_authored', **pm}
+        if acat in ('muscle', 'gland', 'vein', 'artery', 'nerve') and len(Fa) >= 4:
+            solid_map_n[sid] = trimesh.Trimesh(Va, Fa, process=False, validate=False)
         attrs2 = _bake_fibres_and_attrs('neck_bp', sid, acat, pm['primitiveType'], Va, Fa, None, None, None, att_n, attach_pref_n)
         collected_n.append((s_out, sid, acat, to_three(Va, 'neck_bp'), Fa, attrs2))
 
@@ -1254,27 +1208,8 @@ def main() -> None:
             attrs2 = _bake_fibres_and_attrs('neck_bp', s_out['id'], 'cartilage', pm['primitiveType'], Vgh, Fgh, None, None, None, att_n, attach_pref_n)
             collected_n.append((s_out, s_out['id'], 'cartilage', to_three(Vgh, 'neck_bp'), Fgh, attrs2))
 
-    # Append neck_bp newly authored open 2-manifold ACOUSTIC_SHEETs
-    for s_meta, sid, cat, Vs, Fs in extra_sheets_n:
-        attrs2 = _bake_fibres_and_attrs('neck_bp', sid, cat, 'acoustic_sheet', Vs, Fs, None, None, None, att_n, attach_pref_n)
-        collected_n.append((s_meta, sid, cat, to_three(Vs, 'neck_bp'), Fs, attrs2))
-
-    # Native intermuscular/nerve cleavage telemetry (growthOverlapVoxels == 0)
-    clr_pairs = [
-        ('scm', 'scalenus_ant'), ('scalenus_ant', 'scalenus_med'), ('scalenus_med', 'scalenus_post'),
-        ('scm', 'omohyoid'), ('scalenus_med', 'levator_scap'), ('scalenus_ant', 'longus_colli'),
-        ('pec_maj_clav', 'pec_minor'), ('pec_minor', 'subclavius'), ('supraspinatus', 'infraspinatus'),
-        ('infraspinatus', 'subscapularis'), ('scm', 'trapezius_desc'), ('omohyoid', 'scalenus_ant'),
-    ]
-    for a, b in clr_pairs:
-        if a in mus_meshes_for_clr and b in mus_meshes_for_clr:
-            clearances_audit[f'{a}__{b}'] = round(float(cKDTree(mus_meshes_for_clr[b]).query(mus_meshes_for_clr[a])[0].min()) * 1000.0, 3)
-    write_native_cleavage_audit(muscle_audit, clearances_audit, [[-0.255, -0.180, 1.180], [0.255, 0.180, 1.600]])
-
-    pod_summaries['neck_bp'] = _write_pod_outputs('neck_bp', collected_n, meta_n['pins'], neck_curves_store)
-
     # ------------------------------------------------------------------
-    # Build UPPER_LIMB primitives
+    # Build UPPER_LIMB solids first
     # ------------------------------------------------------------------
     pod = 'upper_limb'
     meta_u = raw_meta[pod]
@@ -1282,6 +1217,8 @@ def main() -> None:
     att_u = {k[5:]: npz_u[k] for k in npz_u.files if k.startswith('att::')}
     attach_pref_u = cat_upper_limb.ATTACH_PREFIX
     collected_u = []
+    solid_map_u: dict[str, trimesh.Trimesh] = {}
+    native_sheets_u: list[tuple[dict, str, str, np.ndarray, np.ndarray]] = []
 
     for s_entry in meta_u['structures']:
         sid = s_entry['id']
@@ -1311,6 +1248,8 @@ def main() -> None:
             sid_b = schema.strip_side_suffix(sid)
             am = sid_b in ('brachial_fascia', 'antebrachial_fascia', 'deltoid_fascia', 'flexor_retinaculum_hand', 'extensor_retinaculum_hand')
             V2, F2 = clean_open_2manifold_or_fit(V_raw, F_raw, target_tris=1800 if am else NON_LANDMARK_BUDGET['fascia'], z_clip=(0.680, 1.375), allow_multi=am)
+            native_sheets_u.append((s_out, sid, cat, V2, F2))
+            continue
         elif s_entry.get('landmark_budget') is not None and f'{sid}__SRC_V' in npz_u.files:
             lb = s_entry['landmark_budget']
             V2, F2, hd_rec = optimize_landmark_bone(npz_u[f'{sid}__SRC_V'], npz_u[f'{sid}__SRC_F'], sid, lb['target_tris'], lb['max_tris'], lb['sub_if_below'])
@@ -1343,17 +1282,18 @@ def main() -> None:
                     m_1 = max(cs_1, key=lambda c: abs(c.volume))
                     V2, F2 = np.asarray(m_1.vertices, np.float64), np.asarray(m_1.faces, np.int64)
 
+        if cat in ('muscle', 'gland', 'vein', 'artery', 'nerve') and len(F2) >= 4:
+            solid_map_u[sid] = trimesh.Trimesh(V2, F2, process=False, validate=False)
+
         attrs2 = _bake_fibres_and_attrs('upper_limb', sid, cat, prim_type, V2, F2, V_raw, t_w, c_w, att_u, attach_pref_u)
         collected_u.append((s_out, sid, cat, to_three(V2, 'upper_limb'), F2, attrs2))
 
-    # Authored upper_limb additions: lacertus_fibrosus, volar_carpal_lig, arcade_of_frohse, biceps_central_aponeurosis,
-    # recurrent_thenar_n, elbow_articular_cart, radiocarpal_cart
+    # Authored upper_limb solid additions: cartilage caps + recurrent_thenar_n
     for side in ('r', 'l'):
         sfx = '' if side == 'r' else '_l'
         sx = -1.0 if side == 'r' else 1.0
         slbl = '' if side == 'r' else ' (L)'
 
-        # Hyaline cartilage caps (elbow & radiocarpal from FL==2)
         if f'humerus{sfx}__V' in npz_u.files:
             Vh, Fh, FLh, _ = load_mesh_preserve_fl(npz_u[f'humerus{sfx}__V'], npz_u[f'humerus{sfx}__F'], npz_u[f'humerus{sfx}__FL'])
             zlo = float(Vh[:, 2].min())
@@ -1370,52 +1310,6 @@ def main() -> None:
             s_out = {'id': f'radiocarpal_cart{sfx}', 'masterId': f'radiocarpal_cart{sfx}', 'name': f'Radiocarpal articular cartilage{slbl}', 'category': 'cartilage', 'note': '1.1 mm hyaline cap extruded from FL==2', 'license': 'CC BY-SA 4.0', **pm}
             collected_u.append((s_out, s_out['id'], 'cartilage', to_three(Vrc, 'upper_limb'), Frc, _bake_fibres_and_attrs('upper_limb', s_out['id'], 'cartilage', pm['primitiveType'], Vrc, Frc, None, None, None, att_u, attach_pref_u)))
 
-        # Lacertus fibrosus (open sheet over brachial_a & median_n at cubital fossa)
-        if f'brachial_a{sfx}__V' in npz_u.files:
-            bav = npz_u[f'brachial_a{sfx}__V'].astype(np.float64)
-            z_el = float(np.quantile(bav[:, 2], 0.14))
-            sub = bav[np.abs(bav[:, 2] - z_el) < 0.020]
-            c = sub.mean(0) if len(sub) else bav.mean(0)
-            grid = np.zeros((8, 6, 3), dtype=np.float64)
-            for ii, dz in enumerate(np.linspace(-0.018, 0.018, 8)):
-                for jj, dx in enumerate(np.linspace(-0.016, 0.016, 6)):
-                    grid[ii, jj] = [c[0] + dx, c[1] - 0.0045 - 0.002 * math.cos(dx / 0.016 * 1.2), c[2] + dz]
-            Vlf, Flf = build_open_grid_sheet(grid, smooth_iters=1)
-            extra_sheets_ul.append(_make_open_sheet_entry(f'lacertus_fibrosus{sfx}', f'Lacertus fibrosus (bicipital aponeurosis){slbl}', 'fascia', Vlf, Flf, 'upper_limb', 'Open 2-manifold cubital sheet'))
-
-        # Volar carpal ligament (Guyon's canal roof superficial to ulnar_n / ulnar_a at wrist)
-        if f'ulnar_a{sfx}__V' in npz_u.files:
-            uav = npz_u[f'ulnar_a{sfx}__V'].astype(np.float64)
-            z_wr = float(np.quantile(uav[:, 2], 0.08))
-            sub = uav[np.abs(uav[:, 2] - z_wr) < 0.016]
-            c = sub.mean(0) if len(sub) else uav.mean(0)
-            grid = np.zeros((7, 5, 3), dtype=np.float64)
-            for ii, dz in enumerate(np.linspace(-0.010, 0.010, 7)):
-                for jj, dx in enumerate(np.linspace(-0.010, 0.010, 5)):
-                    grid[ii, jj] = [c[0] + dx, c[1] - 0.0032, c[2] + dz]
-            Vvc, Fvc = build_open_grid_sheet(grid, smooth_iters=1)
-            extra_sheets_ul.append(_make_open_sheet_entry(f'volar_carpal_lig{sfx}', f"Volar carpal ligament (Guyon's roof){slbl}", 'fascia', Vvc, Fvc, 'upper_limb', 'Open 2-manifold Guyon canal roof'))
-
-        # Arcade of Frohse (open fibrous arch over proximal PIN at supinator)
-        if f'pin_n{sfx}__V' in npz_u.files:
-            pv = npz_u[f'pin_n{sfx}__V'].astype(np.float64)
-            z_fr = float(np.quantile(pv[:, 2], 0.85))
-            sub = pv[np.abs(pv[:, 2] - z_fr) < 0.018]
-            c = sub.mean(0) if len(sub) else pv.mean(0)
-            Vaf, Faf = build_open_sleeve_sheet(np.array([c + [0, 0, -0.009], c, c + [0, 0, 0.009]]), rx_arr=0.0042, ry_arr=0.0034, ref_normal=(1.0, 0.0, 0.0), n_seg=14)
-            extra_sheets_ul.append(_make_open_sheet_entry(f'arcade_of_frohse{sfx}', f'Arcade of Frohse{slbl}', 'fascia', Vaf, Faf, 'upper_limb', 'Open fibrous arch over PIN'))
-
-        # Biceps central aponeurosis sheet
-        if f'biceps_lh{sfx}__V' in npz_u.files:
-            bv = npz_u[f'biceps_lh{sfx}__V'].astype(np.float64)
-            c = bv.mean(0)
-            grid = np.zeros((10, 4, 3), dtype=np.float64)
-            for ii, dz in enumerate(np.linspace(-0.045, 0.045, 10)):
-                for jj, dx in enumerate(np.linspace(-0.006, 0.006, 4)):
-                    grid[ii, jj] = [c[0] + dx, c[1], c[2] + dz]
-            Vba, Fba = build_open_grid_sheet(grid, smooth_iters=1)
-            extra_sheets_ul.append(_make_open_sheet_entry(f'biceps_central_aponeurosis{sfx}', f'Biceps central aponeurosis{slbl}', 'fascia', Vba, Fba, 'upper_limb', 'Internal central tendon sheet'))
-
         # Recurrent thenar motor branch of median nerve (analytic_tube)
         if f'median_n{sfx}' in ul_curves_store:
             sp_last = ul_curves_store[f'median_n{sfx}']['splines'][0]
@@ -1431,13 +1325,311 @@ def main() -> None:
             _record_elliptical_curve(ul_curves_store, f'recurrent_thenar_n{sfx}', 'nerve', [rt_pts], [rt_rm], [rt_rn], vessel_kind='none')
             pm = schema.get_primitive_metadata(f'recurrent_thenar_n{sfx}', 'nerve')
             s_out = {'id': f'recurrent_thenar_n{sfx}', 'masterId': f'recurrent_thenar_n{sfx}', 'name': f'Recurrent thenar branch (median n.){slbl}', 'category': 'nerve', 'note': 'Distal carpal tunnel motor branch', 'license': 'original_authored', **pm}
+            solid_map_u[s_out['id']] = trimesh.Trimesh(Vrt, Frt, process=False, validate=False)
             collected_u.append((s_out, s_out['id'], 'nerve', to_three(Vrt, 'upper_limb'), Frt, _bake_fibres_and_attrs('upper_limb', s_out['id'], 'nerve', pm['primitiveType'], Vrt, Frt, None, None, None, att_u, attach_pref_u)))
 
-    # Append upper_limb open 2-manifold ACOUSTIC_SHEETs (incl. shared axillary_nv_sheath!)
+    # ------------------------------------------------------------------
+    # Post-solid conformal ACOUSTIC_SHEET construction & draping pass
+    # (runs against FINAL emitted watertight solids in both pods!)
+    # ------------------------------------------------------------------
+    def _pick_solids(smap: dict[str, trimesh.Trimesh], base_names: list[str], sfx: str) -> list[trimesh.Trimesh]:
+        out = []
+        for bn in base_names:
+            k = f'{bn}{sfx}'
+            if k in smap:
+                out.append(smap[k])
+            elif bn in smap:
+                out.append(smap[bn])
+        return out
+
+    def _side_solids(smap: dict[str, trimesh.Trimesh], sfx: str) -> list[trimesh.Trimesh]:
+        if sfx == '_l':
+            return [m for k, m in smap.items() if k.endswith('_l') or k in ('thyroid_gland', 'trachea', 'esophagus')]
+        return [m for k, m in smap.items() if not k.endswith('_l')]
+
+    def _midline_aponeurosis(host_mesh: trimesh.Trimesh, u_q=(0.18, 0.82), v_q=(0.34, 0.66), nu=10, nv=5, use_world_y=False) -> tuple[np.ndarray, np.ndarray]:
+        mv = np.asarray(host_mesh.vertices, dtype=np.float64)
+        if use_world_y:
+            z0, z1 = float(np.quantile(mv[:, 2], u_q[0])), float(np.quantile(mv[:, 2], u_q[1]))
+            x0, x1 = float(np.quantile(mv[:, 0], v_q[0])), float(np.quantile(mv[:, 0], v_q[1]))
+            grid = np.zeros((nu, nv, 3), dtype=np.float64)
+            for ii, zv in enumerate(np.linspace(z0, z1, nu)):
+                sl = mv[np.abs(mv[:, 2] - zv) < max(0.012, (z1 - z0) / max(nu, 1))]
+                if len(sl) < 4:
+                    sl = mv
+                lx0, lx1 = float(np.quantile(sl[:, 0], v_q[0])), float(np.quantile(sl[:, 0], v_q[1]))
+                if lx1 - lx0 < 0.004:
+                    mx = float(sl[:, 0].mean()); lx0, lx1 = mx - 0.002, mx + 0.002
+                for jj, xv in enumerate(np.linspace(lx0, lx1, nv)):
+                    near = sl[np.abs(sl[:, 0] - xv) < max(0.006, (lx1 - lx0) * 0.5)]
+                    yv = float(np.median(near[:, 1])) if len(near) else float(np.median(sl[:, 1]))
+                    grid[ii, jj] = [xv, yv, zv]
+            V0, F0 = build_open_grid_sheet(grid, smooth_iters=1)
+        else:
+            c = mv.mean(0)
+            _, ev = np.linalg.eigh(np.cov((mv - c).T))
+            n_ax, v_ax, u_ax = ev[:, 0], ev[:, 1], ev[:, 2]
+            pu, pv, pn = (mv - c) @ u_ax, (mv - c) @ v_ax, (mv - c) @ n_ax
+            u0, u1 = float(np.quantile(pu, u_q[0])), float(np.quantile(pu, u_q[1]))
+            grid = np.zeros((nu, nv, 3), dtype=np.float64)
+            band_u = max(0.008, (u1 - u0) / max(nu, 1))
+            for ii, uv in enumerate(np.linspace(u0, u1, nu)):
+                in_u = np.abs(pu - uv) < band_u
+                if in_u.sum() < 6:
+                    in_u = np.abs(pu - uv) < band_u * 2.5
+                pvs = pv[in_u] if np.any(in_u) else pv
+                pns = pn[in_u] if np.any(in_u) else pn
+                lv0, lv1 = float(np.quantile(pvs, v_q[0])), float(np.quantile(pvs, v_q[1]))
+                if lv1 - lv0 < 0.004:
+                    mv_c = float(np.median(pvs)); lv0, lv1 = mv_c - 0.002, mv_c + 0.002
+                band_v = max(0.006, (lv1 - lv0) * 0.45)
+                for jj, vv in enumerate(np.linspace(lv0, lv1, nv)):
+                    near = np.abs(pvs - vv) < band_v
+                    hn = float(np.median(pns[near])) if np.any(near) else float(np.median(pns))
+                    grid[ii, jj] = c + uv * u_ax + vv * v_ax + hn * n_ax
+            V0, F0 = build_open_grid_sheet(grid, smooth_iters=1)
+        return constrain_sheet_inside_solid(V0, F0, host_mesh, inset_m=0.0004)
+
+    for side in ('r', 'l'):
+        sfx = '' if side == 'r' else '_l'
+        sx = -1.0 if side == 'r' else 1.0
+        slbl = '' if side == 'r' else ' (L)'
+
+        # 1. Conformal carotid_sheath wrapping {cca, ica, ijv, vagus_n} at +0.30 mm, draped outside adjacent muscles/gland/vessels
+        cca_f = solid_map_n.get(f'cca{sfx}')
+        ica_f = solid_map_n.get(f'ica{sfx}')
+        ijv_f = solid_map_n.get(f'ijv{sfx}')
+        vag_f = solid_map_n.get(f'vagus_n{sfx}')
+        if cca_f is not None and ijv_f is not None:
+            zs_cs = np.linspace(1.416, 1.568, 26)
+            pts_by_sl, ctrs_cs = [], []
+            for zv in zs_cs:
+                grp = [m.vertices[np.abs(m.vertices[:, 2] - zv) < 0.007] for m in (cca_f, ica_f, ijv_f) if m is not None]
+                grp = [g for g in grp if len(g) > 0]
+                if not grp:
+                    continue
+                core = np.vstack(grp)
+                cxy = core[:, :2].mean(axis=0)
+                if vag_f is not None:
+                    vv = vag_f.vertices[np.abs(vag_f.vertices[:, 2] - zv) < 0.007]
+                    if len(vv):
+                        dv = np.hypot(vv[:, 0] - cxy[0], vv[:, 1] - cxy[1])
+                        vv = vv[dv < 0.016]
+                        if len(vv):
+                            core = np.vstack([core, vv])
+                pts_by_sl.append(core)
+                ctrs_cs.append([float(core[:, 0].mean()), float(core[:, 1].mean()), float(zv)])
+            if len(ctrs_cs) >= 4:
+                ctrs_arr = np.asarray(ctrs_cs, dtype=np.float64)
+                tangs_cs = np.tile([0.0, 0.0, 1.0], (len(ctrs_arr), 1))
+                Vcs, Fcs = build_conformal_hull_sleeve(pts_by_sl, ctrs_arr, tangs_cs, ref_normal=(0.92, 0.39 * sx, 0.0), clearance_m=0.00030, n_seg=24, min_r_m=0.0040, max_r_m=0.0160)
+                cs_blockers = _pick_solids(solid_map_n, ['ijv', 'cca', 'ica', 'eca', 'thyroid_gland', 'scm', 'scalenus_ant', 'sternohyoid', 'sternothyroid', 'longus_colli', 'longus_cap', 'omohyoid', 'vagus_n'], sfx)
+                Vcs, Fcs = drape_sheet_outside_solids(Vcs, Fcs, cs_blockers, clearance_m=0.00028, smooth_iters=2, max_push_m=0.012)
+                extra_sheets_n.append(_make_open_sheet_entry(f'carotid_sheath{sfx}', f'Carotid sheath{slbl}', 'fascia', Vcs, Fcs, 'neck_bp', 'Conformal draped carotid sheath'))
+
+        # 2. Delicate conformal interscalene_sheath around {bp_c5..c7}, draped outside scalenes/roots/vessels
+        c5_f = solid_map_n.get(f'bp_c5{sfx}')
+        c6_f = solid_map_n.get(f'bp_c6{sfx}')
+        c7_f = solid_map_n.get(f'bp_c7{sfx}')
+        if c5_f is not None and c6_f is not None and c7_f is not None:
+            zs_is = np.linspace(1.449, 1.474, 14)
+            pts_is, ctrs_is = [], []
+            for zv in zs_is:
+                grp = [m.vertices[np.abs(m.vertices[:, 2] - zv) < 0.004] for m in (c5_f, c6_f, c7_f)]
+                grp = [g for g in grp if len(g) > 0]
+                if not grp:
+                    continue
+                core = np.vstack(grp)
+                if len(core) < 4:
+                    continue
+                pts_is.append(core)
+                ctrs_is.append([float(core[:, 0].mean()), float(core[:, 1].mean()), float(zv)])
+            if len(ctrs_is) >= 3:
+                ctrs_arr = np.asarray(ctrs_is, dtype=np.float64)
+                tangs_is = np.tile([0.0, 0.0, 1.0], (len(ctrs_arr), 1))
+                Vis, Fis = build_conformal_hull_sleeve(pts_is, ctrs_arr, tangs_is, ref_normal=(0.9, -0.4 * sx, 0.0), clearance_m=0.00022, n_seg=18, min_r_m=0.0018, max_r_m=0.0075)
+                is_blockers = _pick_solids(solid_map_n, ['scalenus_ant', 'scalenus_med', 'bp_c5', 'bp_c6', 'bp_c7', 'ejv', 'ijv', 'cca', 'scm', 'omohyoid'], sfx)
+                Vis, Fis = drape_sheet_outside_solids(Vis, Fis, is_blockers, clearance_m=0.00025, smooth_iters=2, max_push_m=0.012, prefer_dir=np.array([0.0, -1.0, 0.0]))
+                extra_sheets_n.append(_make_open_sheet_entry(f'interscalene_sheath{sfx}', f'Interscalene perineural sheath{slbl}', 'fascia', Vis, Fis, 'neck_bp', 'Conformal draped interscalene cleft sheath'))
+
+        # 3. Prevertebral fascia fitted closely across anterior scalene faces + groove roof, draped anteriorly outside muscles/vessels
+        sa_f = solid_map_n.get(f'scalenus_ant{sfx}')
+        sm_f = solid_map_n.get(f'scalenus_med{sfx}')
+        if sa_f is not None and sm_f is not None:
+            zs_pf = np.linspace(1.382, 1.512, 26)
+            ugrid = np.linspace(0.0, 1.0, 18)
+            grid_pf = np.zeros((len(zs_pf), len(ugrid), 3), dtype=np.float64)
+            for zi, zv in enumerate(zs_pf):
+                saz = sa_f.vertices[np.abs(sa_f.vertices[:, 2] - zv) < 0.007]
+                smz = sm_f.vertices[np.abs(sm_f.vertices[:, 2] - zv) < 0.007]
+                grp = [g for g in (saz, smz) if len(g) > 0]
+                if not grp:
+                    grp = [sa_f.vertices, sm_f.vertices]
+                sub_all = np.vstack(grp)
+                if side == 'r':
+                    x_lat, x_med = float(sub_all[:, 0].min()) - 0.001, min(float(sub_all[:, 0].max()) + 0.0005, -0.022)
+                else:
+                    x_lat, x_med = float(sub_all[:, 0].max()) + 0.001, max(float(sub_all[:, 0].min()) - 0.0005, 0.022)
+                xs_row = np.linspace(x_med, x_lat, len(ugrid))
+                ys_row = np.full(len(ugrid), np.nan, dtype=np.float64)
+                for ui, xq in enumerate(xs_row):
+                    near = sub_all[np.abs(sub_all[:, 0] - xq) < 0.0028]
+                    if len(near):
+                        ys_row[ui] = float(np.quantile(near[:, 1], 0.04)) - 0.00025
+                ok = np.isfinite(ys_row)
+                if not np.any(ok):
+                    ys_row[:] = float(np.quantile(sub_all[:, 1], 0.05)) - 0.00025
+                elif not np.all(ok):
+                    ys_row = np.interp(np.arange(len(ugrid)), np.where(ok)[0], ys_row[ok])
+                grid_pf[zi, :, 0] = xs_row
+                grid_pf[zi, :, 1] = ys_row
+                grid_pf[zi, :, 2] = zv
+            Vpf, Fpf = build_open_grid_sheet(grid_pf, smooth_iters=1)
+            pf_blockers = _pick_solids(solid_map_n, ['scalenus_ant', 'scalenus_med', 'omohyoid', 'longus_cap', 'longus_colli', 'ejv', 'ijv', 'cca', 'thyroid_gland', 'scm', 'bp_c5', 'bp_c6', 'bp_c7', 'subclavian_v', 'subclavian_a'], sfx)
+            Vpf, Fpf = drape_sheet_outside_solids(Vpf, Fpf, pf_blockers, clearance_m=0.00026, smooth_iters=2, max_push_m=0.012, prefer_dir=np.array([0.0, -1.0, 0.0]))
+            extra_sheets_n.append(_make_open_sheet_entry(f'prevert_fascia{sfx}', f'Prevertebral fascia{slbl}', 'fascia', Vpf, Fpf, 'neck_bp', 'Conformal draped C5-T2 prevertebral fascia'))
+
+        # 4. Shared cross-seam axillary neurovascular sheath (exact same draped mesh in neck_bp AND upper_limb!)
+        ax_srcs = _pick_solids(solid_map_n, ['axillary_a', 'axillary_v', 'bp_lat_cord', 'bp_post_cord', 'bp_med_cord'], sfx)
+        if len(ax_srcs) >= 2:
+            p0_ax, p1_ax = mirror_pts_x([[-0.112, 0.0085, 1.396], [-0.152, 0.0135, 1.345]], sx)
+            t_ax = p1_ax - p0_ax
+            t_ax /= max(float(np.linalg.norm(t_ax)), 1e-12)
+            st_pts = np.linspace(0.0, 1.0, 14)[:, None] * (p1_ax - p0_ax) + p0_ax
+            pts_ax, ctrs_ax = [], []
+            for p_st in st_pts:
+                grp = []
+                for m in ax_srcs:
+                    rel = m.vertices - p_st
+                    al = rel @ t_ax
+                    perp = np.linalg.norm(rel - al[:, None] * t_ax[None, :], axis=1)
+                    sel = m.vertices[(np.abs(al) < 0.0065) & (perp < 0.018)]
+                    if len(sel):
+                        grp.append(sel)
+                if not grp:
+                    continue
+                core = np.vstack(grp)
+                if len(core) < 4:
+                    continue
+                pts_ax.append(core)
+                ctrs_ax.append(core.mean(axis=0))
+            if len(ctrs_ax) >= 3:
+                ctrs_arr = np.asarray(ctrs_ax, dtype=np.float64)
+                tangs_ax = np.tile(t_ax, (len(ctrs_arr), 1))
+                Vaxs, Faxs = build_conformal_hull_sleeve(pts_ax, ctrs_arr, tangs_ax, ref_normal=(0.0, -1.0, 0.0), clearance_m=0.00028, n_seg=20, min_r_m=0.0040, max_r_m=0.0160)
+                ax_blockers = (
+                    _pick_solids(solid_map_n, ['pec_minor', 'coracobrach', 'subscapularis', 'deltoid_clav', 'serratus_ant', 'axillary_a', 'axillary_v', 'bp_lat_cord', 'bp_post_cord', 'bp_med_cord'], sfx)
+                    + _pick_solids(solid_map_u, ['coracobrach', 'biceps_sh', 'median_n', 'mbcn', 'radial_n', 'brachial_a', 'ulnar_n'], sfx)
+                )
+                Vaxs, Faxs = drape_sheet_outside_solids(Vaxs, Faxs, ax_blockers, clearance_m=0.00028, smooth_iters=2, max_push_m=0.014)
+                extra_sheets_n.append(_make_open_sheet_entry(f'axillary_nv_sheath{sfx}', f'Axillary neurovascular sheath{slbl}', 'fascia', Vaxs, Faxs, 'neck_bp', 'Shared conformal draped axillary sheath'))
+                extra_sheets_ul.append(_make_open_sheet_entry(f'axillary_nv_sheath{sfx}', f'Axillary neurovascular sheath{slbl}', 'fascia', Vaxs, Faxs, 'upper_limb', 'Shared conformal draped axillary sheath'))
+
+        # 5. Internal rotator cuff aponeuroses (midline-following, strictly inside final host muscle!)
+        for m_base, ap_base, ap_lbl in [
+            ('supraspinatus', 'supraspinatus_aponeurosis', 'Supraspinatus central aponeurosis'),
+            ('infraspinatus', 'infraspinatus_aponeurosis', 'Infraspinatus central aponeurosis'),
+            ('subscapularis', 'subscapularis_aponeurosis', 'Subscapularis central aponeurosis'),
+        ]:
+            hm = solid_map_n.get(f'{m_base}{sfx}')
+            if hm is not None and hm.is_watertight:
+                Vap, Fap = _midline_aponeurosis(hm, u_q=(0.18, 0.82), v_q=(0.35, 0.65), nu=10, nv=5, use_world_y=False)
+                extra_sheets_n.append(_make_open_sheet_entry(f'{ap_base}{sfx}', f'{ap_lbl}{slbl}', 'fascia', Vap, Fap, 'neck_bp', 'Internal midline aponeurosis sheet'))
+
+        # 6. Upper-limb authored sheets: lacertus_fibrosus, volar_carpal_lig, partial-arch arcade_of_frohse, biceps_central_aponeurosis
+        if f'brachial_a{sfx}' in solid_map_u:
+            bav = np.asarray(solid_map_u[f'brachial_a{sfx}'].vertices, dtype=np.float64)
+            z_el = float(np.quantile(bav[:, 2], 0.14))
+            sub = bav[np.abs(bav[:, 2] - z_el) < 0.020]
+            c = sub.mean(0) if len(sub) else bav.mean(0)
+            grid = np.zeros((8, 6, 3), dtype=np.float64)
+            for ii, dz in enumerate(np.linspace(-0.018, 0.018, 8)):
+                for jj, dx in enumerate(np.linspace(-0.016, 0.016, 6)):
+                    grid[ii, jj] = [c[0] + dx, c[1] - 0.0045 - 0.002 * math.cos(dx / 0.016 * 1.2), c[2] + dz]
+            Vlf, Flf = build_open_grid_sheet(grid, smooth_iters=1)
+            lf_blk = _pick_solids(solid_map_u, ['biceps_sh', 'biceps_lh', 'brachial_a', 'median_n', 'pronator_teres_hum', 'brachialis'], sfx)
+            Vlf, Flf = drape_sheet_outside_solids(Vlf, Flf, lf_blk, clearance_m=0.00026, smooth_iters=2, prefer_dir=np.array([0.0, -1.0, 0.0]))
+            extra_sheets_ul.append(_make_open_sheet_entry(f'lacertus_fibrosus{sfx}', f'Lacertus fibrosus (bicipital aponeurosis){slbl}', 'fascia', Vlf, Flf, 'upper_limb', 'Draped open cubital sheet'))
+
+        if f'ulnar_a{sfx}' in solid_map_u:
+            uav = np.asarray(solid_map_u[f'ulnar_a{sfx}'].vertices, dtype=np.float64)
+            z_wr = float(np.quantile(uav[:, 2], 0.08))
+            sub = uav[np.abs(uav[:, 2] - z_wr) < 0.016]
+            c = sub.mean(0) if len(sub) else uav.mean(0)
+            grid = np.zeros((7, 5, 3), dtype=np.float64)
+            for ii, dz in enumerate(np.linspace(-0.010, 0.010, 7)):
+                for jj, dx in enumerate(np.linspace(-0.010, 0.010, 5)):
+                    grid[ii, jj] = [c[0] + dx, c[1] - 0.0032, c[2] + dz]
+            Vvc, Fvc = build_open_grid_sheet(grid, smooth_iters=1)
+            vc_blk = _pick_solids(solid_map_u, ['fds_hu', 'fds_rad', 'ulnar_v', 'ulnar_a', 'ulnar_n', 'hand_veins', 'median_n', 'fcu_hum'], sfx)
+            Vvc, Fvc = drape_sheet_outside_solids(Vvc, Fvc, vc_blk, clearance_m=0.00026, smooth_iters=2, max_push_m=0.014, prefer_dir=np.array([0.0, -1.0, 0.0]))
+            extra_sheets_ul.append(_make_open_sheet_entry(f'volar_carpal_lig{sfx}', f"Volar carpal ligament (Guyon's roof){slbl}", 'fascia', Vvc, Fvc, 'upper_limb', "Draped Guyon's canal roof"))
+
+        # Arcade of Frohse: partial 120° open crescentic fibrous arch draped superficial to supinator over PIN
+        if f'pin_n{sfx}' in solid_map_u:
+            pv = np.asarray(solid_map_u[f'pin_n{sfx}'].vertices, dtype=np.float64)
+            z_fr = float(np.quantile(pv[:, 2], 0.85))
+            sub = pv[np.abs(pv[:, 2] - z_fr) < 0.018]
+            c = sub.mean(0) if len(sub) else pv.mean(0)
+            zs_af = np.linspace(-0.0085, 0.0085, 7)
+            ths_af = np.linspace(-math.pi / 3.0, math.pi / 3.0, 11)  # 120° anterior crescentic arch
+            grid_af = np.zeros((len(zs_af), len(ths_af), 3), dtype=np.float64)
+            for ii, dz in enumerate(zs_af):
+                for jj, th in enumerate(ths_af):
+                    grid_af[ii, jj] = [c[0] + 0.0044 * math.sin(th), c[1] - 0.0038 * math.cos(th), c[2] + dz]
+            Vaf, Faf = build_open_grid_sheet(grid_af, smooth_iters=1)
+            af_blk = _pick_solids(solid_map_u, ['supinator', 'deep_radial_n', 'pin_n', 'brachioradialis', 'ecrl', 'ecrb', 'edc'], sfx)
+            Vaf, Faf = drape_sheet_outside_solids(Vaf, Faf, af_blk, clearance_m=0.00028, smooth_iters=2, max_push_m=0.012, prefer_dir=np.array([0.0, -1.0, 0.0]))
+            extra_sheets_ul.append(_make_open_sheet_entry(f'arcade_of_frohse{sfx}', f'Arcade of Frohse{slbl}', 'fascia', Vaf, Faf, 'upper_limb', '120-deg draped fibrous arch over PIN'))
+
+        if f'biceps_lh{sfx}' in solid_map_u and solid_map_u[f'biceps_lh{sfx}'].is_watertight:
+            Vba, Fba = _midline_aponeurosis(solid_map_u[f'biceps_lh{sfx}'], u_q=(0.24, 0.76), v_q=(0.38, 0.62), nu=10, nv=4, use_world_y=True)
+            extra_sheets_ul.append(_make_open_sheet_entry(f'biceps_central_aponeurosis{sfx}', f'Biceps central aponeurosis{slbl}', 'fascia', Vba, Fba, 'upper_limb', 'Internal midline tendon sheet'))
+
+    # Drape native extrinsic sheets strictly outside pod soft-tissue solids
+    n_solids_r = _side_solids(solid_map_n, '')
+    n_solids_l = _side_solids(solid_map_n, '_l')
+    for s_out, sid, cat, Vs, Fs in native_sheets_n:
+        blks = n_solids_l if sid.endswith('_l') else n_solids_r
+        Vs_d, Fs_d = drape_sheet_outside_solids(Vs, Fs, blks, clearance_m=0.00025, smooth_iters=2, max_push_m=0.014)
+        dup_v, deg_f, op_w, nm_w, bad_b, _ = open_sheet_topology_stats(Vs_d, Fs_d, count_comps=False)
+        if nm_w != 0 or deg_f != 0 or bad_b != 0 or dup_v != 0 or op_w == 0:
+            Vs_d, Fs_d = clean_open_2manifold_or_fit(Vs_d, Fs_d, target_tris=len(Fs))
+        attrs2 = _bake_fibres_and_attrs('neck_bp', sid, cat, 'acoustic_sheet', Vs_d, Fs_d, None, None, None, att_n, attach_pref_n)
+        collected_n.append((s_out, sid, cat, to_three(Vs_d, 'neck_bp'), Fs_d, attrs2))
+
+    for s_meta, sid, cat, Vs, Fs in extra_sheets_n:
+        attrs2 = _bake_fibres_and_attrs('neck_bp', sid, cat, 'acoustic_sheet', Vs, Fs, None, None, None, att_n, attach_pref_n)
+        collected_n.append((s_meta, sid, cat, to_three(Vs, 'neck_bp'), Fs, attrs2))
+
+    u_solids_r = _side_solids(solid_map_u, '')
+    u_solids_l = _side_solids(solid_map_u, '_l')
+    for s_out, sid, cat, Vs, Fs in native_sheets_u:
+        blks = u_solids_l if sid.endswith('_l') else u_solids_r
+        Vs_d, Fs_d = drape_sheet_outside_solids(Vs, Fs, blks, clearance_m=0.00025, smooth_iters=2, max_push_m=0.014)
+        dup_v, deg_f, op_w, nm_w, bad_b, _ = open_sheet_topology_stats(Vs_d, Fs_d, count_comps=False)
+        if nm_w != 0 or deg_f != 0 or bad_b != 0 or dup_v != 0 or op_w == 0:
+            Vs_d, Fs_d = clean_open_2manifold_or_fit(Vs_d, Fs_d, target_tris=len(Fs))
+        attrs2 = _bake_fibres_and_attrs('upper_limb', sid, cat, 'acoustic_sheet', Vs_d, Fs_d, None, None, None, att_u, attach_pref_u)
+        collected_u.append((s_out, sid, cat, to_three(Vs_d, 'upper_limb'), Fs_d, attrs2))
+
     for s_meta, sid, cat, Vs, Fs in extra_sheets_ul:
         attrs2 = _bake_fibres_and_attrs('upper_limb', sid, cat, 'acoustic_sheet', Vs, Fs, None, None, None, att_u, attach_pref_u)
         collected_u.append((s_meta, sid, cat, to_three(Vs, 'upper_limb'), Fs, attrs2))
 
+    # Native intermuscular/nerve cleavage telemetry (growthOverlapVoxels == 0)
+    clr_pairs = [
+        ('scm', 'scalenus_ant'), ('scalenus_ant', 'scalenus_med'), ('scalenus_med', 'scalenus_post'),
+        ('scm', 'omohyoid'), ('scalenus_med', 'levator_scap'), ('scalenus_ant', 'longus_colli'),
+        ('pec_maj_clav', 'pec_minor'), ('pec_minor', 'subclavius'), ('supraspinatus', 'infraspinatus'),
+        ('infraspinatus', 'subscapularis'), ('scm', 'trapezius_desc'), ('omohyoid', 'scalenus_ant'),
+    ]
+    for a, b in clr_pairs:
+        if a in mus_meshes_for_clr and b in mus_meshes_for_clr:
+            clearances_audit[f'{a}__{b}'] = round(float(cKDTree(mus_meshes_for_clr[b]).query(mus_meshes_for_clr[a])[0].min()) * 1000.0, 3)
+    write_native_cleavage_audit(muscle_audit, clearances_audit, [[-0.255, -0.180, 1.180], [0.255, 0.180, 1.600]])
+
+    pod_summaries['neck_bp'] = _write_pod_outputs('neck_bp', collected_n, meta_n['pins'], neck_curves_store)
     pod_summaries['upper_limb'] = _write_pod_outputs('upper_limb', collected_u, meta_u['pins'], ul_curves_store, landmark_rules_fn=cat_upper_limb.LANDMARK_RULES)
 
     # Audit telemetry

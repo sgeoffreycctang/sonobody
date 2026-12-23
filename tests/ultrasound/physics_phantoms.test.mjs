@@ -906,9 +906,9 @@ test('ARCH-3D Phase 1: 4096-ID tiled R01, lossless signed-float16 IDs 0..4095, v
     assert.ok(Math.abs(crossHit.dPerpMm - 0.2) < 1e-5);
     assert.equal(crossHit.grazing, false);
 
-    // Single-sided grazing hit within 0.75 mm vs miss beyond 0.75 mm
+    // Single-sided grazing hit within 0.45 mm vs miss beyond 0.45 mm
     const graze = evalSheetCrossing(
-      [5, 0.0005, 0.25, 0.8], [0, 1, 0, 1],
+      [5, 0.00040, 0.25, 0.8], [0, 1, 0, 1],
       [0, 0, 0, 0], [0, 0, 0, 0],
       [1, 0, 0], [0, 1, 0], [0, 0, 1],
     );
@@ -917,11 +917,18 @@ test('ARCH-3D Phase 1: 4096-ID tiled R01, lossless signed-float16 IDs 0..4095, v
     assert.ok(graze.dPerpMm < 0.1, 'oblique sheet perpendicular dist scaled by |n·E|');
 
     const miss = evalSheetCrossing(
-      [5, 0.002, 0.25, 0.8], [0, 0, 1, 1],
+      [5, 0.00050, 0.25, 0.8], [0, 0, 1, 1],
       [0, 0, 0, 0], [0, 0, 0, 0],
       [1, 0, 0], [0, 1, 0], [0, 0, 1],
     );
     assert.equal(miss.crossed, false);
+
+    const outOfPlane = evalSheetCrossing(
+      [5, 0.003, 0.25, 0.8], [0, 1, 0, 1],
+      [5, 0.003, 0.25, 0.8], [0, 1, 0, 1],
+      [1, 0, 0], [0, 1, 0], [0, 0, 1],
+    );
+    assert.equal(outOfPlane.crossed, false);
 
     // Tube tile pair lossless packing
     for (const [a, b] of [[0, 0], [1, 256], [255, 17], [256, 256]]) {

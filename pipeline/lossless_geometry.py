@@ -605,6 +605,288 @@ def clean_open_2manifold_or_fit(
     return build_open_grid_sheet(grid, smooth_iters=2)
 
 
+def _positive_watertight(m: trimesh.Trimesh | None) -> trimesh.Trimesh | None:
+    if m is None or len(m.faces) < 4 or not m.is_watertight:
+        return None
+    if m.volume < 0:
+        mc = m.copy()
+        mc.faces = mc.faces[:, ::-1].copy()
+        return mc
+    return m
+
+
+def _build_sheet_adj_and_boundary(n_verts: int, F: np.ndarray) -> tuple[list[list[int]], np.ndarray]:
+    adj_sets: list[set[int]] = [set() for _ in range(n_verts)]
+    for tri in F:
+        a, b, c = int(tri[0]), int(tri[1]), int(tri[2])
+        adj_sets[a].add(b); adj_sets[a].add(c)
+        adj_sets[b].add(a); adj_sets[b].add(c)
+        adj_sets[c].add(a); adj_sets[c].add(b)
+    e = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    ue, ec = np.unique(e, axis=0, return_counts=True)
+    is_bnd = np.zeros(n_verts, dtype=bool)
+    oe = ue[ec == 1]
+    if len(oe) > 0:
+        is_bnd[oe.ravel()] = True
+    return [list(s) for s in adj_sets], is_bnd
+
+
+def _ensure_nondegenerate_vertices(V_prev: np.ndarray, V_new: np.ndarray, F: np.ndarray, min_height: float = 1e-8) -> np.ndarray:
+    """Blend back vertices participating in any newly degenerate triangle."""
+    out = V_new.copy()
+    for _ in range(4):
+        e1 = out[F[:, 1]] - out[F[:, 0]]
+        e2 = out[F[:, 2]] - out[F[:, 0]]
+        cross = np.linalg.norm(np.cross(e1, e2), axis=1)
+        lmax = np.maximum.reduce([
+            np.linalg.norm(e1, axis=1),
+            np.linalg.norm(e2, axis=1),
+            np.linalg.norm(out[F[:, 2]] - out[F[:, 1]], axis=1),
+            np.full(len(F), 1e-12),
+        ])
+        bad = (cross / lmax) < min_height
+        if not np.any(bad):
+            break
+        bv = np.unique(F[bad].ravel())
+        out[bv] = 0.5 * out[bv] + 0.5 * V_prev[bv]
+    return out
+
+
+def drape_sheet_outside_solids(
+    V: np.ndarray,
+    F: np.ndarray,
+    solid_meshes: list[trimesh.Trimesh],
+    clearance_m: float = 0.00028,
+    smooth_iters: int = 2,
+    max_push_m: float = 0.012,
+    prefer_dir: np.ndarray | None = None,
+    n_passes: int = 4,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Drape an open 2-manifold sheet strictly outside watertight solid meshes while preserving F."""
+    V0 = np.asarray(V, dtype=np.float64).copy()
+    F_arr = np.asarray(F, dtype=np.int64)
+    if len(V0) == 0 or len(F_arr) == 0:
+        return V0, F_arr
+
+    solids: list[tuple[trimesh.Trimesh, np.ndarray, np.ndarray]] = []
+    for raw_m in solid_meshes:
+        m = _positive_watertight(raw_m)
+        if m is not None:
+            b = m.bounds
+            solids.append((m, np.asarray(b[0], np.float64), np.asarray(b[1], np.float64)))
+    if not solids:
+        return V0, F_arr
+
+    pref = None
+    if prefer_dir is not None:
+        pd = np.asarray(prefer_dir, dtype=np.float64)
+        pl = float(np.linalg.norm(pd))
+        if pl > 1e-8:
+            pref = pd / pl
+
+    q = V0.copy()
+    pad = clearance_m + 0.0005
+
+    def _project_pass(pts: np.ndarray, clr: float) -> int:
+        moved = 0
+        slo = pts.min(axis=0) - pad
+        shi = pts.max(axis=0) + pad
+        for m, olo, ohi in solids:
+            if np.any(shi < olo) or np.any(slo > ohi):
+                continue
+            cand_idx = np.where(np.all((pts >= olo - pad) & (pts <= ohi + pad), axis=1))[0]
+            if len(cand_idx) == 0:
+                continue
+            sub_pts = pts[cand_idx]
+            in_tight = np.all((sub_pts >= olo) & (sub_pts <= ohi), axis=1)
+            inside = np.zeros(len(sub_pts), dtype=bool)
+            if np.any(in_tight):
+                inside[in_tight] = m.contains(sub_pts[in_tight])
+            cpts, dists, tri_ids = trimesh.proximity.closest_point(m, sub_pts)
+            need = inside | (dists < clr)
+            if not np.any(need):
+                continue
+            fnorm = m.face_normals
+            for k in np.where(need)[0]:
+                vi = int(cand_idx[k])
+                p = pts[vi]
+                cp = cpts[k]
+                fn = fnorm[int(tri_ids[k])]
+                if inside[k]:
+                    target = cp + fn * clr
+                    if pref is not None and float(np.dot(fn, pref)) < 0.25:
+                        try:
+                            locs, _, _ = m.ray.intersects_location(
+                                ray_origins=np.asarray([p], dtype=np.float64),
+                                ray_directions=np.asarray([pref], dtype=np.float64),
+                            )
+                            if len(locs) > 0:
+                                proj = (locs - p) @ pref
+                                fwd = proj[proj > 0.0]
+                                if len(fwd) > 0:
+                                    d_exit = float(np.max(fwd))
+                                    if d_exit + clr <= max_push_m:
+                                        target = p + pref * (d_exit + clr)
+                        except Exception:
+                            pass
+                else:
+                    nvec = p - cp
+                    nl = float(np.linalg.norm(nvec))
+                    dir_out = (nvec / nl) if nl > 1e-8 else fn
+                    target = cp + dir_out * clr
+                # Clamp total displacement relative to V0[vi] so vertices never explode
+                delta0 = target - V0[vi]
+                d0 = float(np.linalg.norm(delta0))
+                if d0 > max_push_m:
+                    target = V0[vi] + delta0 * (max_push_m / d0)
+                if float(np.linalg.norm(target - p)) > 1e-7:
+                    pts[vi] = target
+                    moved += 1
+        return moved
+
+    # 1. Iterative clearance projection
+    for p_i in range(n_passes):
+        if _project_pass(q, clearance_m) == 0 and p_i >= 1:
+            break
+
+    # 2. Gentle tangential Laplacian smoothing on interior vertices only
+    if smooth_iters > 0 and len(q) >= 6:
+        adj, is_bnd = _build_sheet_adj_and_boundary(len(q), F_arr)
+        interior_idx = np.where(~is_bnd)[0]
+        for _ in range(smooth_iters):
+            q_next = q.copy()
+            for vi in interior_idx:
+                nb = adj[int(vi)]
+                if len(nb) < 2:
+                    continue
+                avg = q[nb].mean(axis=0)
+                q_next[vi] = q[vi] + 0.25 * (avg - q[vi])
+            q = q_next
+        # Final clearance projection passes so smoothing never re-enters a solid
+        for _ in range(3):
+            if _project_pass(q, clearance_m) == 0:
+                break
+
+    q = _ensure_nondegenerate_vertices(V0, q, F_arr)
+    return q, F_arr
+
+
+def constrain_sheet_inside_solid(
+    V: np.ndarray,
+    F: np.ndarray,
+    host_mesh: trimesh.Trimesh,
+    inset_m: float = 0.0004,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Keep an internal intramuscular aponeurosis sheet strictly inside its host muscle mesh."""
+    V0 = np.asarray(V, dtype=np.float64).copy()
+    F_arr = np.asarray(F, dtype=np.int64)
+    m = _positive_watertight(host_mesh)
+    if m is None or len(V0) == 0 or len(F_arr) == 0:
+        return V0, F_arr
+
+    q = V0.copy()
+    inside = m.contains(q)
+    cpts, dists, tri_ids = trimesh.proximity.closest_point(m, q)
+    fnorm = m.face_normals
+    hv = np.asarray(m.vertices, dtype=np.float64)
+    tree_h = cKDTree(hv)
+    need = (~inside) | (dists < inset_m)
+    if np.any(need):
+        for vi in np.where(need)[0]:
+            cp = cpts[vi]
+            fn = fnorm[int(tri_ids[vi])]
+            cand = cp - fn * inset_m
+            if not m.contains(np.asarray([cand]))[0]:
+                cand = cp - fn * (inset_m * 0.45)
+            if not m.contains(np.asarray([cand]))[0]:
+                # Fallback: nudge toward local muscle centroid near cp
+                _, nn = tree_h.query(cp, k=min(16, len(hv)))
+                loc_c = hv[np.atleast_1d(nn)].mean(axis=0)
+                for alpha in (0.35, 0.55, 0.80, 1.0):
+                    test_p = (1.0 - alpha) * cp + alpha * loc_c
+                    if m.contains(np.asarray([test_p]))[0]:
+                        cand = test_p
+                        break
+            q[vi] = cand
+    q = _ensure_nondegenerate_vertices(V0, q, F_arr)
+    return q, F_arr
+
+
+def build_conformal_hull_sleeve(
+    pts_by_slice: list[np.ndarray],
+    centers_by_slice: np.ndarray,
+    tangents_by_slice: np.ndarray,
+    ref_normal: tuple[float, float, float] = (1.0, 0.0, 0.0),
+    clearance_m: float = 0.00030,
+    n_seg: int = 18,
+    min_r_m: float = 0.0018,
+    max_r_m: float = 0.018,
+    smooth_sigma: float = 0.85,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Build a conformal open-ended 2-manifold sleeve contouring per-slice 2D convex hulls."""
+    n = len(centers_by_slice)
+    assert n >= 2 and n_seg >= 8
+    P = np.asarray(centers_by_slice, dtype=np.float64)
+    T = np.asarray(tangents_by_slice, dtype=np.float64)
+    T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-12)
+    ref = np.asarray(ref_normal, dtype=np.float64)
+    ref /= max(float(np.linalg.norm(ref)), 1e-12)
+
+    N1 = np.zeros_like(P)
+    N2 = np.zeros_like(P)
+    for i in range(n):
+        r = ref if abs(float(np.dot(ref, T[i]))) < 0.90 else np.array([1.0, 0.0, 0.0])
+        if abs(float(np.dot(r, T[i]))) >= 0.90:
+            r = np.array([0.0, 0.0, 1.0])
+        u = r - float(np.dot(r, T[i])) * T[i]
+        u /= max(float(np.linalg.norm(u)), 1e-12)
+        if i > 0 and float(np.dot(u, N1[i - 1])) < 0:
+            u = -u
+        N1[i] = u
+        N2[i] = np.cross(T[i], u)
+
+    th = np.linspace(0.0, 2.0 * math.pi, n_seg, endpoint=False)
+    dirs2d = np.column_stack([np.cos(th), np.sin(th)])
+    radii = np.full((n, n_seg), min_r_m + clearance_m, dtype=np.float64)
+
+    for i in range(n):
+        sp = np.asarray(pts_by_slice[i], dtype=np.float64)
+        if len(sp) < 3:
+            if i > 0:
+                radii[i] = radii[i - 1]
+            continue
+        rel = sp - P[i]
+        # Support function of the 2D convex hull == max dot product along each ray direction!
+        uv = np.column_stack([rel @ N1[i], rel @ N2[i]])
+        proj = uv @ dirs2d.T  # (m, n_seg)
+        # Use max projection onto the supporting hyperplane direction -> exact outer envelope of convex hull
+        # Note: support(dir) bounds the hull tightly with clearance_m outward
+        sup = np.max(proj, axis=0) + clearance_m
+        radii[i] = np.clip(sup, min_r_m, max_r_m)
+
+    if smooth_sigma > 0 and n >= 3:
+        radii = ndimage.gaussian_filter1d(radii, sigma=smooth_sigma, axis=0, mode='nearest')
+        radii = ndimage.gaussian_filter1d(radii, sigma=0.70, axis=1, mode='wrap')
+
+    # Reconstruct vertices using exact slice support offsets without shrinking below hull envelope
+    V = []
+    for i in range(n):
+        for j in range(n_seg):
+            V.append(P[i] + radii[i, j] * (dirs2d[j, 0] * N1[i] + dirs2d[j, 1] * N2[i]))
+    F = []
+    for i in range(n - 1):
+        for j in range(n_seg):
+            j2 = (j + 1) % n_seg
+            a = i * n_seg + j
+            b = i * n_seg + j2
+            c = (i + 1) * n_seg + j
+            d = (i + 1) * n_seg + j2
+            F.append([a, b, c])
+            F.append([b, d, c])
+    return np.asarray(V, dtype=np.float64), np.asarray(F, dtype=np.int64)
+
+
+
 # ---------------------------------------------------------------------------
 # Watertight elliptical tube builder (supports variable rMajor, rMinor, roll)
 # ---------------------------------------------------------------------------

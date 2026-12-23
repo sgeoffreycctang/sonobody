@@ -4,12 +4,12 @@
 
 ## 1. Control-Plane Snapshot & Rules
 
-- **Current Release:** `v5.5.1` (`2026-12-23`) — tagged `v5.5.1` @ `76c2570`, `gh-pages` @ `9b1672e` *(prior `v5.5.0` @ `85428dd` / `4291fa8`)*
-- **Live Endpoints (`v5.5.1` deployed):**
+- **Current Release:** `v5.5.2` (`2026-12-23`, tagging & `gh-pages` deploy in progress) *(prior live `v5.5.1` @ `76c2570`, `gh-pages` @ `9b1672e`)*
+- **Live Endpoints (`v5.5.2`):**
   - Web PWA: https://sgeoffreycctang.github.io/sonobody/
-  - Standalone Offline HTML: https://sgeoffreycctang.github.io/sonobody/sonobody.html (`29.63 MB` SI / `29,625,332 B`, `28.253 MiB`, `< 42 MB` budget)
+  - Standalone Offline HTML: https://sgeoffreycctang.github.io/sonobody/sonobody.html (`~29.6 MB` SI, `< 42 MB` budget)
   - Phone Companion: https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html (`368.4 KB` / `368,372 B`, `359.7 KiB`)
-- **Scale & Verification Baseline (`main` `v5.5.1`):** `7` regional pods (`2,467` structures: `2,404` non-skin solid + `56` open 2-manifold `acoustic_sheet` + `7` skin) + `11` `body_shell` = **`2,478` shipped meshes** (`28.38 MB` raw / `19.82 MB` gz validated, `0` `CC-BY-NC` leaks), `2,065` unique `masterId`s (`373` shared), `2,467`-node / `168`-edge / `30`-`groupHierarchy` graph (`4.1.0`), `780` curve structures (`1,890` splines), `38` bilateral presets (`76/76` R+L), `14` Diagnostic Views, `6/6` seams valid (`activePods[]` 7-seam window ready), universal mobile/portrait 50/50 split + pinned 2-row header + `980×2040` Desktop-site scaling + `#ppHideBtn`, `33`-file verified SW (rev `6baffd7da584`, `gitDirty: false`).
+- **Scale & Verification Baseline (`main` `v5.5.2`):** `7` regional pods (`2,467` structures: `2,404` non-skin solid + `56` draped open 2-manifold `acoustic_sheet` + `7` skin) + `11` `body_shell` = **`2,478` shipped meshes** (`28.39 MB` raw / `19.84 MB` gz validated, `0` `CC-BY-NC` leaks), `2,065` unique `masterId`s (`373` shared), `2,467`-node / `168`-edge / `30`-`groupHierarchy` graph (`4.1.0`), `780` curve structures (`1,890` splines), `38` bilateral presets (`76/76` R+L), `14` Diagnostic Views, `6/6` seams valid (`activePods[]` 7-seam window ready), universal mobile/portrait 50/50 split + anisotropic draped fascia sheets (`0` cervical curved-line artefacts), `33`-file verified SW.
 - **Log Rollover Cap:** Keep `PROJECT_LOG.md` under **`250` lines (`~12 KB`)**. Retain only the **10 most recent** session entries below; move older entries to `docs/SESSION_ARCHIVE.md`.
 
 ## 2. Non-Negotiable Project Invariants (Must Never Regress)
@@ -47,12 +47,13 @@
 | `P2` | `DOC-SYNC` | Refreshed `ARCHITECTURE_V4.md`, `KNOWN_LIMITATIONS.md`, `PERFORMANCE_REPORT.md` (preserving §3 SwiftShader verbatim as historical `v5.0`), `SOURCE_TO_RUNTIME_GEOMETRY.md`, `RIGHTS_REGISTER.md`, `SOURCE_TO_PRODUCTION_AUDIT.md`, `CLINICAL_VALIDATION.md`, `README.md`, and `CHANGELOG.md` to `v5.5.0`. *(Refresh `pipeline/rights_register.json` `2026-12-17` snapshot + resolve legacy `lower_limb` `obturator_n` trace note in Phase 3.)* | Done (`2026-12-22`) |
 | `P2` | `MOD-REF` | Incrementally decompose `>100 KB` monoliths (`phoneProbe.ts`, `main.ts`, `build_phone_companion.py`, `bodyScan.ts`, `usSim.ts`) only when touched by active feature work. | Backlog |
 
-## 5. Condensed Release History (`v1.0.0` → `v5.5.1`)
+## 5. Condensed Release History (`v1.0.0` → `v5.5.2`)
 
 *(Full notes live in `CHANGELOG.md` — read selectively only when auditing a past release.)*
 
 | Version | Tag Date | Commit | Milestone Summary |
 | :--- | :---: | :---: | :--- |
+| `v5.5.2` | 2026-12-23 | *(pending tag)* | Eliminated cervical/interscalene curved-line sheet artefacts: conformally draped `ACOUSTIC_SHEET`s (`carotid_sheath`, `interscalene_sheath`, `prevert_fascia`, `axillary_nv_sheath`, `120°` `arcade_of_frohse`), strict `nearPlane`/`straddlePlane` crossing, `pow(cosS,3.8)` anisotropy, fibrillar speckle & solid confinement |
 | `v5.5.1` | 2026-12-23 | `76c2570` | Universal mobile/portrait 50/50 split (`980×2040` Android Chrome Desktop-site fix), pinned 2-row header (`#topNavStrip`), `#ppHideBtn`, `1.85–1.95×` tall-portrait UI/HUD scaling |
 | `v5.5.0` | 2026-12-22 | `85428dd` | `ARCH-3D` Phase 1–2 (`4,096`-ID `R01`, `sheetLabel`, GPU tubes, `neck_bp + upper_limb` lossless pilot), `HostPlatformBridge`, mobile 50/50 split + hideable controls/overlays UI |
 | `v5.4.0` | 2026-12-21 | `b774e2e` | Forced phone onboarding (`S0→S7`), Protocol v2, Showcase IMU+Webcam, offline MediaPipe Face+Hand, curved head tracking, Loop-smoothed skull |
@@ -74,25 +75,30 @@
 
 ### Prompt A — Central Orchestrator Continuation
 ```text
-Act as the Central Orchestrator for sgeoffreycctang/sonobody (`v5.5.1`).
+Act as the Central Orchestrator for sgeoffreycctang/sonobody (`v5.5.2`).
 1. This project auto-mounts sonobody on `main` via env-setup.sh; quickly verify `git status -sb`.
 2. Read ONLY `AGENTS.md`, `PROJECT_LOG.md`, and (for 3D/pipeline work) `docs/SONO_3D_MODEL_ARCHITECTURE.md` first (do NOT load CHANGELOG.md, pipeline/*.json, or >100 KB monoliths into context). Use the `sonobody-orchestrator` skill and delegate deep reads/edits/tests to subagents.
-3. Follow APPROVED `ARCH-3D` (`v5.5.0` shipped Phase 1–2 `neck_bp + upper_limb` lossless pilot; `v5.5.1` fixed mobile portrait & `980×2040` Android Chrome Desktop-site 50/50 split + pinned 2-row header) & `ARCH-IPAD` (full-fidelity binary 3D streaming + `HostPlatformBridge` for Native iPad App; no base64 `sonobody.html` cap trade-offs). Run `python3 scripts/fetch_startup_blend.py` when `Startup.blend` (`SonoBody_3D_Sources` on Drive) is needed and `node scripts/unpack_shipped_raw_cache.mjs` to seed `.cache/*_raw.glb`.
+3. Follow APPROVED `ARCH-3D` (`v5.5.0` shipped Phase 1–2 `neck_bp + upper_limb` lossless pilot; `v5.5.1` fixed mobile portrait & `980×2040` Desktop-site 50/50 split; `v5.5.2` fixed cervical/interscalene curved-line sheet artefacts via draped sheets + anisotropic `SCATTER_FS` physics) & `ARCH-IPAD` (full-fidelity binary 3D streaming + `HostPlatformBridge` for Native iPad App; no base64 `sonobody.html` cap trade-offs). Run `python3 scripts/fetch_startup_blend.py` when `Startup.blend` (`SonoBody_3D_Sources` on Drive) is needed and `node scripts/unpack_shipped_raw_cache.mjs` to seed `.cache/*_raw.glb`.
 4. Summarize the active state in 5 lines, then execute: <INSERT GOAL / e.g. v5.6.0 Phase 3 brief docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md>.
 5. Update `PROJECT_LOG.md`, commit and push verified `main` changes to GitHub (`git push origin main`; never force-push or touch `gh-pages` unless deploying), and end your response with the updated Copy-Paste Continuation Prompt.
 ```
 
 ### Prompt B — Scoped Worker Chat (Isolated Feature / Brief)
 ```text
-Work as a scoped implementation worker on sgeoffreycctang/sonobody (`v5.5.1`).
+Work as a scoped implementation worker on sgeoffreycctang/sonobody (`v5.5.2`).
 1. Confirm `git branch --show-current` is `main` (never edit `gh-pages`).
 2. Read `AGENTS.md`, `PROJECT_LOG.md` (Sections 1–2 only), `docs/SONO_3D_MODEL_ARCHITECTURE.md` (if touching 3D geometry/LabelMap/pipeline), and `<PATH_TO_BRIEF_OR_FILES>`.
-3. Align with APPROVED `ARCH-3D` + `ARCH-IPAD` (4 ultrasound-native primitives + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy extractor with `-ke` + full-fidelity streamed GLBs + `HostPlatformBridge`; stage `Startup.blend` via `python3 scripts/fetch_startup_blend.py` and `.cache/*_raw.glb` via `node scripts/unpack_shipped_raw_cache.mjs`; do NOT add destructive `bmesh` merges, `fill*.py` blobs, `cap=False` box clips, or `MIN_MESH_R_MM` inflation).
+3. Align with APPROVED `ARCH-3D` + `ARCH-IPAD` (4 ultrasound-native primitives + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy extractor with `-ke` + draped open 2-manifold `ACOUSTIC_SHEET`s + full-fidelity streamed GLBs + `HostPlatformBridge`; stage `Startup.blend` via `python3 scripts/fetch_startup_blend.py` and `.cache/*_raw.glb` via `node scripts/unpack_shipped_raw_cache.mjs`; do NOT add rigid pipe sleeves, destructive `bmesh` merges, `fill*.py` blobs, `cap=False` box clips, or `MIN_MESH_R_MM` inflation).
 4. Implement ONLY the requested scope: <TASK>. Run targeted tests via `sonobody-qa-verify` skill.
 5. Commit and push verified `main` commits to `origin/main` (unless instructed otherwise; never force-push or touch `gh-pages`), and report exact commit SHAs, commands, pass/fail results, and files touched (do NOT re-dump large diffs) so the Central Orchestrator can log and integrate them.
 ```
 
 ## 7. Chronological Session & Decision Log
+
+### 2026-12-23 — Session 007: `v5.5.2` Cervical Curved-Line Sheet Artefact Fix (Geometry + Shader Physics)
+- **Root Cause & Fix:** Eliminated curved white arc/ring artefacts around `IJV`, `CCA`, and `Mid. scalene` caused by (1) rigid synthetic sleeve meshes slicing through muscles/vessels (`carotid_sheath`, `interscalene_sheath`, `prevert_fascia`, `axillary_nv_sheath`, 360° `arcade_of_frohse`) and un-draped native sheets, plus (2) 4 `ACOUSTIC_SHEET` shader bugs (`sameSheet` ±10 mm straddling, inverted `zHit*cosE`, vertical-wall specular floor, missing fibrillar speckle & solid confinement). Fixed in `src/labelmap.ts` (signed internal aponeurosis thickness + strict `nearPlane`/`straddlePlane` + normal-projected `dPerpMm` + `elevEnv`), `src/usSim.ts` (`pow(cosS,3.8)` directivity, `vnoise3s` collagen texture, `blockedSolid` + `dEdgeMm` confinement), `pipeline/lossless_geometry.py` (`drape_sheet_outside_solids`, `constrain_sheet_inside_solid`, `build_conformal_hull_sleeve`), and `pipeline/emit_primitives.py` (conformal draped sheets + `120°` `arcade_of_frohse`); bumped `5.5.1 → 5.5.2`.
+- **Verification Summary:** Visually inspected **9** rendered B-mode PNGs (`isb_medial_clean/labeled/r10`, `isb_default`, `scb`, `ccb`, `axb`, `elbow_median`, `wrist_carpal`) — `0` curved halo/ring artefacts; interior `dEdge > 0.6 mm` saturated-pixel check: `Mid. scalene 0/4,219 (max=0.424)`, `Ant. scalene 0/5,964 (max=0.231)`, `Thyroid 0/16,602 (max=0.608)`, `SCM 0 (max=0.404)`. Gates: `ncBlocked=132/132`, `dropped_fl_ratio=0.0`, `max_landmark_hausdorff=0.1573 mm`, `test:unit 61/61`, `test:meshes 2,467` (`28.39 MB` raw / `19.84 MB` gz, `0` fail), `check_topology 7/7`, `seams 6/6`, `validate_graph_and_presets 38/38`, `verify_arch3d_phase2_pilot` static + browser PASS, `verify_mobile_layout` PASS (`v5.5.2`, 3 viewports), `verify_us_quality --stage part1` PASS (`contrast=5.6 dB`, `var_ratio=0.574`, `NCC=0.941`), `verify_v4_e2e --stage part1a` PASS (`0` errors).
+- **Next Actions:** Proceed to **`v5.6.0` Phase 3** ([`docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`](docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md)) covering the remaining 5 pods, 7th `thorax_abd↔hip` seam, `pipeline/rights_register.json` refresh, legacy `lower_limb` `obturator_n` trace note, and Native iPadOS Swift/`WKWebView` shell (`ARCH-IPAD`).
 
 ### 2026-12-23 — Session 006: `v5.5.1` Mobile Portrait & Android Chrome "Desktop Site" (`980×2040`) 50/50 Split Fix
 - **Scope:** Implemented universal mobile/portrait split MQ (`(max-width: 900px), (orientation: portrait), ((pointer: coarse) and (max-width: 1180px))`), pinned 2-row mobile header (`#topNavStrip` wrapped around `#regionTabs` + `#presets` with desktop `display: contents` + flex `order` parity; Row 1 pins `.brand` + `#sideBtn` + `#toggleOverlaysBtn` + `#controlsBtn` + relabeled `#phoneBtn` `📷 Webcam`), `#ppHideBtn` (`▾ Hide Panel`) keeping tracking running while hidden, `body.studio` portrait overrides, tall-portrait (`980×1980+`, aspect `<= 0.60`, excluding `4:3` iPads) `1.85–1.95×` UI/HUD scaling (`#controls` `zoom: 1.95; max-height: calc(74dvh / 1.95)`, `layoutUS()` clearance `padTop=114.2` vs `.us-tools` `59`, `drawHUD()`/`drawLabels()` `hudScale=1.85`, strictly `1.0` on desktop), version bump `5.5.0 -> 5.5.1`, tagged **`v5.5.1` @ `76c2570`** (`38a6f7c` + `76c2570`), pushed `main` + tag, and deployed `dist/` to **`gh-pages` @ `9b1672e`** via isolated `git worktree`.

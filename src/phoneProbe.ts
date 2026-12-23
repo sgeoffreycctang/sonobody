@@ -2352,7 +2352,7 @@ export class HostPhoneTracker {
       v: ONBOARDING_PROTOCOL_VERSION,
       type: 'hello_ack' as const,
       room: this.room,
-      hostVersion: '5.5.1',
+      hostVersion: '5.5.2',
       region: this.regionCtx.region,
       side: this.regionCtx.side,
       t: Date.now(),

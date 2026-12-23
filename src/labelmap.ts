@@ -157,6 +157,8 @@ export interface SheetCrossingResult {
   sheetNormalW: [number, number, number];
   sheetNormal2D: [number, number];
   grazing: boolean;
+  elevEnv?: number;
+  isInternalAponeurosis?: boolean;
 }
 
 /**
@@ -170,7 +172,7 @@ export function evalSheetCrossing(
   lat: readonly [number, number, number],
   depth: readonly [number, number, number],
   elev: readonly [number, number, number],
-  grazingMaxM = 0.00075,
+  grazingMaxM = 0.00045,
 ): SheetCrossingResult {
   const hitA = a1[3] > 0.5 && Math.abs(a0[0]) > 0.5;
   const hitB = b1[3] > 0.5 && Math.abs(b0[0]) > 0.5;
@@ -178,41 +180,50 @@ export function evalSheetCrossing(
   const zA = hitA ? Math.max(0, a0[1]) : Infinity;
   const zB = hitB ? Math.max(0, b0[1]) : Infinity;
   const minZ = Math.min(zA, zB);
-  const grazing = minZ <= grazingMaxM;
-  if (!(sameHit || grazing)) {
+  const nearPlane = minZ <= grazingMaxM;
+  const straddlePlane = sameHit && (zA + zB) <= 0.00095 && minZ <= 0.00055;
+  if (!(nearPlane || straddlePlane)) {
     return {
       crossed: false,
       sheetId: 0,
       dPerpMm: Infinity,
-      thicknessMm: 0.25,
+      thicknessMm: 0.22,
       anisotropy: 0.80,
       sheetNormalW: [0, 0, 1],
       sheetNormal2D: [0, 1],
       grazing: false,
+      elevEnv: 0,
+      isInternalAponeurosis: false,
     };
   }
   const pickA = hitA && (!hitB || zA <= zB);
   const s0 = pickA ? a0 : b0;
   const s1 = pickA ? a1 : b1;
+  const zHit = pickA ? zA : zB;
   const nLen = Math.hypot(s1[0], s1[1], s1[2]) || 1;
   const nx = s1[0] / nLen, ny = s1[1] / nLen, nz = s1[2] / nLen;
-  const cosElev = Math.max(0.12, Math.abs(nx * elev[0] + ny * elev[1] + nz * elev[2]));
-  const dPerpM = (pickA ? zA : zB) * cosElev;
+  const nE = Math.abs(nx * elev[0] + ny * elev[1] + nz * elev[2]);
   const rawU = nx * lat[0] + ny * lat[1] + nz * lat[2];
   const rawV = nx * depth[0] + ny * depth[1] + nz * depth[2];
   const n2Len = Math.hypot(rawU, rawV);
+  const dPerpM = n2Len >= 0.35 ? zHit * (nE / n2Len) : zHit * nE;
+  const elevSigmaMm = n2Len >= 0.35 ? 0.28 : 0.22;
+  const elevEnv = Math.exp(-0.5 * ((zHit * 1000) / elevSigmaMm) ** 2);
   const sheetNormal2D: [number, number] = n2Len > 1e-5 ? [rawU / n2Len, rawV / n2Len] : [0, 1];
   const rawId = s0[0];
   const decodedId = rawId < -0.25 ? Math.round(2048 - rawId) : Math.max(0, Math.round(rawId));
+  const thickMm = Math.abs(s0[2]) > 0 ? Math.abs(s0[2]) : 0.22;
   return {
     crossed: true,
     sheetId: decodedId,
     dPerpMm: dPerpM * 1000,
-    thicknessMm: s0[2] > 0 ? s0[2] : 0.25,
+    thicknessMm: thickMm,
     anisotropy: s0[3] >= 0 ? s0[3] : 0.80,
     sheetNormalW: [nx, ny, nz],
     sheetNormal2D,
-    grazing: !sameHit && grazing,
+    grazing: !sameHit && nearPlane,
+    elevEnv,
+    isInternalAponeurosis: s0[2] < 0,
   };
 }
 
@@ -487,13 +498,16 @@ export class LabelMap {
       m.visible = true;
       const sid = (mesh.userData?.sid as string) || mesh.name || '';
       const category = (mesh.userData?.category as string) || '';
+      const isInternalAponeurosis = sid.includes('aponeurosis') && !sid.startsWith('palmar_');
+      const absThick = (typeof thicknessMm === 'number' && Number.isFinite(thicknessMm)) ? Math.abs(thicknessMm) : 0.25;
+      const signedThicknessMm = isInternalAponeurosis ? -absThick : absThick;
       this.sheetItems.push({
         mesh: m,
         src: mesh,
         sid,
         category,
         id,
-        thicknessMm: (typeof thicknessMm === 'number' && Number.isFinite(thicknessMm)) ? thicknessMm : 0.25,
+        thicknessMm: signedThicknessMm,
         anisotropy: (typeof anisotropy === 'number' && Number.isFinite(anisotropy)) ? anisotropy : 0.80,
         rigidMask: category === 'bone' ? 1 : 0,
         respWeight: getRespiratoryExcursionWeight(sid, category),

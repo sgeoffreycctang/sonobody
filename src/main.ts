@@ -687,7 +687,7 @@ let lastContactMetrics: ContactMetrics = {
 let lastOfflineStatus: { verified: boolean; missing: string[]; version: string } = {
   verified: false,
   missing: ['unverified'],
-  version: '5.5.1',
+  version: '5.5.2',
 };
 const MOBILE_SPLIT_MQ = '(max-width: 900px), (orientation: portrait), ((pointer: coarse) and (max-width: 1180px))';
 const DESKTOP_SITE_PHONE_MQ = '(orientation: portrait) and (min-width: 600px) and (max-aspect-ratio: 3/5)';
@@ -1533,7 +1533,7 @@ function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; ve
 function initOfflineSupport() {
   const badge = $('offlineBadge');
   if (window.__SB_BUNDLE) {
-    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.5.1-standalone' });
+    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.5.2-standalone' });
     return;
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1543,7 +1543,7 @@ function initOfflineSupport() {
         updateOfflineBadgeUI({
           verified: !!data.verified,
           missing: Array.isArray(data.missing) ? data.missing : [],
-          version: String(data.version ?? '5.5.1'),
+          version: String(data.version ?? '5.5.2'),
         });
         if (window.__SP_STATE) window.__SP_STATE.offlineStatus = lastOfflineStatus;
       }
@@ -1574,7 +1574,7 @@ function initOfflineSupport() {
       }
       void navigator.serviceWorker.ready.then(() => askStatus());
     }).catch(() => {
-      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.5.1' });
+      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.5.2' });
     });
   }
 }

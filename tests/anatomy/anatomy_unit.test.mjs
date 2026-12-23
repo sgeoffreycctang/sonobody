@@ -351,6 +351,27 @@ test('ARCH-3D Phase 1: resolveActivePodWindow, laterality-preserving masterId de
     assert.equal(nativeStartCount, 1);
     nativeBridge.dispose();
     bridge.dispose();
+
+    // ACOUSTIC_SHEET crossing invariants (matching SCATTER_FS v5.5.2)
+    const { evalSheetCrossing } = await import('../../src/labelmap.ts');
+    // Out-of-plane tilted cylinder with same ID on both passes must NOT cross
+    const outOfPlane = evalSheetCrossing(
+      [42, 0.003, 0.22, 0.85], [0, 1, 0, 1],
+      [42, 0.003, 0.22, 0.85], [0, 1, 0, 1],
+      [1, 0, 0], [0, 1, 0], [0, 0, 1],
+    );
+    assert.equal(outOfPlane.crossed, false, 'out-of-plane tilted cylinder (zA=zB=3mm) must not cross');
+
+    // Straddling sheet within sum<=0.95mm and min<=0.55mm crosses cleanly
+    const straddle = evalSheetCrossing(
+      [42, 0.00048, -0.20, 0.85], [0, 0.6, 0.8, 1],
+      [42, 0.00042, -0.20, 0.85], [0, 0.6, 0.8, 1],
+      [1, 0, 0], [0, 1, 0], [0, 0, 1],
+    );
+    assert.equal(straddle.crossed, true);
+    assert.equal(straddle.thicknessMm, 0.20);
+    assert.equal(straddle.isInternalAponeurosis, true);
+    assert.ok((straddle.elevEnv ?? 0) > 0 && (straddle.elevEnv ?? 0) <= 1);
   } finally {
     if (typeof hook?.deregister === 'function') hook.deregister();
   }

@@ -1,7 +1,15 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.5.1`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.1)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.5.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.2)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v5.5.2] — 2026-12-23 *(Cervical / Interscalene `ACOUSTIC_SHEET` Plane-Crossing Physics & Anatomically Draped Fascial Sheets)*
+
+- **Strict Plane-Crossing & Anisotropic Specular Physics (`src/labelmap.ts`, `src/usSim.ts`):** Replaced the permissive `sameSheet || minZ <= 0.75 mm` rule with strict near-plane (`<= 0.45 mm`) / straddling (`zA+zB <= 0.95 mm && minZ <= 0.55 mm`) gating, true normal-projected perpendicular distance `dPerpMm` with Gaussian elevation roll-off, `pow(cosS, 3.8)` specular directivity (zero vertical-wall arcs), fibrillar 3D texture modulation, and blood/bone/fluid/airway/lung/gas exclusion. Encoded internal intramuscular aponeuroses (`!palmar_`) with negative signed `thicknessMm` (zero extra render attachments) so `SCATTER_FS` confines aponeuroses strictly inside muscle interiors (`dEdgeMm > 0.35–0.85 mm`) and extrinsic fascia outside solid interiors.
+- **Conformal & Draped Open 2-Manifold Sheets (`pipeline/lossless_geometry.py`, `pipeline/emit_primitives.py`):** Added `drape_sheet_outside_solids`, `constrain_sheet_inside_solid`, and `build_conformal_hull_sleeve` preserving strict open 2-manifold topology (`0` non-manifold, `0` degenerate, boundary degree `== 2`). Replaced rigid pipe sleeves (`carotid_sheath`, `interscalene_sheath`, `axillary_nv_sheath`, `arcade_of_frohse` → `120°` open fibrous arch) and flat chord aponeuroses with conformal slice-fitted sheets draped against the final emitted watertight solids across `neck_bp` and `upper_limb` (shared draped `axillary_nv_sheath` across seam).
+- **Regression Tests (`tests/anatomy/anatomy_unit.test.mjs`, `tests/ultrasound/physics_phantoms.test.mjs`):** Added explicit out-of-plane tilted cylinder rejection (`zA = zB = 3 mm`, same ID → `crossed === false`) and signed internal aponeurosis decoding assertions.
 
 ---
 

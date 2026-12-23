@@ -96,9 +96,9 @@ HTML_TEMPLATE = """<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="SonoBody v5.5.1 Whole-Body Ultrasound Transducer Companion with Showcase IMU+Webcam Mode, 60 Hz RelativeOrientationSensor, Forced Onboarding &amp; Stillness Tare Guard, Optional Chrome WebXR Local 6-DoF ARCore Mode, Touch Compression Slider, Screen Wake-Lock, and Touch-Lock Shield." />
+  <meta name="description" content="SonoBody v5.5.2 Whole-Body Ultrasound Transducer Companion with Showcase IMU+Webcam Mode, 60 Hz RelativeOrientationSensor, Forced Onboarding &amp; Stillness Tare Guard, Optional Chrome WebXR Local 6-DoF ARCore Mode, Touch Compression Slider, Screen Wake-Lock, and Touch-Lock Shield." />
   <link rel="icon" href="data:," />
-  <title>SonoBody v5.5.1 USG Transducer Probe</title>
+  <title>SonoBody v5.5.2 USG Transducer Probe</title>
   <style>
     :root {
       color-scheme: dark;
@@ -3148,7 +3148,7 @@ HTML_TEMPLATE = """<!doctype html>
       },
       simulateHostHelloAck: function (msg) {
         ob.onHostHelloAck(Object.assign({
-          hostVersion: "5.5.1",
+          hostVersion: "5.5.2",
           region: calGuide ? calGuide.region : "neck_bp",
           side: calGuide ? calGuide.side : "right",
           nowMs: Date.now()

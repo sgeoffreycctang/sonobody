@@ -1,6 +1,6 @@
 {
  "version": "5.1.0",
- "generatedAt": "2026-12-22T14:46:52Z",
+ "generatedAt": "2026-12-23T09:04:53Z",
  "coordinateFrame": "Z-Anatomy master world mm (-X right, +X left, -Y anterior, +Y posterior, +Z cranial)",
  "podSpecs": {
   "head_face": {
@@ -7026,150 +7026,6 @@
     "neck_bp": "subtend_trap_bursa_l"
    }
   },
-  "pec_fascia": {
-   "masterId": "pec_fascia",
-   "name": "Pectoral fascia",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Pectoral fascia.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "pec_fascia",
-    "thorax_abd": "pec_fascia"
-   }
-  },
-  "pec_fascia_l": {
-   "masterId": "pec_fascia_l",
-   "name": "Pectoral fascia (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Pectoral fascia.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "pec_fascia_l",
-    "thorax_abd": "pec_fascia_l"
-   }
-  },
-  "clavipect_fascia": {
-   "masterId": "clavipect_fascia",
-   "name": "Clavipectoral fascia",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Clavipectoral fascia.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "clavipect_fascia",
-    "thorax_abd": "clavipect_fascia"
-   }
-  },
-  "clavipect_fascia_l": {
-   "masterId": "clavipect_fascia_l",
-   "name": "Clavipectoral fascia (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Clavipectoral fascia.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "clavipect_fascia_l",
-    "thorax_abd": "clavipect_fascia_l"
-   }
-  },
-  "deltoid_fascia": {
-   "masterId": "deltoid_fascia",
-   "name": "Deltoid fascia",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Deltoid fascia.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "deltoid_fascia",
-    "upper_limb": "deltoid_fascia"
-   }
-  },
-  "deltoid_fascia_l": {
-   "masterId": "deltoid_fascia_l",
-   "name": "Deltoid fascia (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Deltoid fascia.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "deltoid_fascia_l",
-    "upper_limb": "deltoid_fascia_l"
-   }
-  },
-  "brachial_fascia": {
-   "masterId": "brachial_fascia",
-   "name": "Brachial fascia",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Brachial fascia.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "brachial_fascia",
-    "upper_limb": "brachial_fascia"
-   }
-  },
-  "brachial_fascia_l": {
-   "masterId": "brachial_fascia_l",
-   "name": "Brachial fascia (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Brachial fascia.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "brachial_fascia_l",
-    "upper_limb": "brachial_fascia_l"
-   }
-  },
-  "lat_im_septum_arm": {
-   "masterId": "lat_im_septum_arm",
-   "name": "Lateral intermuscular septum of arm",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Lateral intermuscular septum of arm.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "lat_im_septum_arm",
-    "upper_limb": "lat_im_septum_arm"
-   }
-  },
-  "lat_im_septum_arm_l": {
-   "masterId": "lat_im_septum_arm_l",
-   "name": "Lateral intermuscular septum of arm (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Lateral intermuscular septum of arm.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "lat_im_septum_arm_l",
-    "upper_limb": "lat_im_septum_arm_l"
-   }
-  },
-  "med_im_septum_arm": {
-   "masterId": "med_im_septum_arm",
-   "name": "Medial intermuscular septum of arm",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Medial intermuscular septum of arm.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "med_im_septum_arm",
-    "upper_limb": "med_im_septum_arm"
-   }
-  },
-  "med_im_septum_arm_l": {
-   "masterId": "med_im_septum_arm_l",
-   "name": "Medial intermuscular septum of arm (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Medial intermuscular septum of arm.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "neck_bp": "med_im_septum_arm_l",
-    "upper_limb": "med_im_septum_arm_l"
-   }
-  },
   "iliocostalis_colli": {
    "masterId": "iliocostalis_colli",
    "name": "Iliocostalis colli",
@@ -10712,6 +10568,150 @@
     "neck_bp": "glenohumeral_cart_l"
    }
   },
+  "pec_fascia": {
+   "masterId": "pec_fascia",
+   "name": "Pectoral fascia",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Pectoral fascia.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "pec_fascia",
+    "thorax_abd": "pec_fascia"
+   }
+  },
+  "pec_fascia_l": {
+   "masterId": "pec_fascia_l",
+   "name": "Pectoral fascia (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Pectoral fascia.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "pec_fascia_l",
+    "thorax_abd": "pec_fascia_l"
+   }
+  },
+  "clavipect_fascia": {
+   "masterId": "clavipect_fascia",
+   "name": "Clavipectoral fascia",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Clavipectoral fascia.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "clavipect_fascia",
+    "thorax_abd": "clavipect_fascia"
+   }
+  },
+  "clavipect_fascia_l": {
+   "masterId": "clavipect_fascia_l",
+   "name": "Clavipectoral fascia (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Clavipectoral fascia.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "clavipect_fascia_l",
+    "thorax_abd": "clavipect_fascia_l"
+   }
+  },
+  "deltoid_fascia": {
+   "masterId": "deltoid_fascia",
+   "name": "Deltoid fascia",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Deltoid fascia.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "deltoid_fascia",
+    "upper_limb": "deltoid_fascia"
+   }
+  },
+  "deltoid_fascia_l": {
+   "masterId": "deltoid_fascia_l",
+   "name": "Deltoid fascia (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Deltoid fascia.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "deltoid_fascia_l",
+    "upper_limb": "deltoid_fascia_l"
+   }
+  },
+  "brachial_fascia": {
+   "masterId": "brachial_fascia",
+   "name": "Brachial fascia",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Brachial fascia.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "brachial_fascia",
+    "upper_limb": "brachial_fascia"
+   }
+  },
+  "brachial_fascia_l": {
+   "masterId": "brachial_fascia_l",
+   "name": "Brachial fascia (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Brachial fascia.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "brachial_fascia_l",
+    "upper_limb": "brachial_fascia_l"
+   }
+  },
+  "lat_im_septum_arm": {
+   "masterId": "lat_im_septum_arm",
+   "name": "Lateral intermuscular septum of arm",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Lateral intermuscular septum of arm.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "lat_im_septum_arm",
+    "upper_limb": "lat_im_septum_arm"
+   }
+  },
+  "lat_im_septum_arm_l": {
+   "masterId": "lat_im_septum_arm_l",
+   "name": "Lateral intermuscular septum of arm (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Lateral intermuscular septum of arm.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "lat_im_septum_arm_l",
+    "upper_limb": "lat_im_septum_arm_l"
+   }
+  },
+  "med_im_septum_arm": {
+   "masterId": "med_im_septum_arm",
+   "name": "Medial intermuscular septum of arm",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Medial intermuscular septum of arm.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "med_im_septum_arm",
+    "upper_limb": "med_im_septum_arm"
+   }
+  },
+  "med_im_septum_arm_l": {
+   "masterId": "med_im_septum_arm_l",
+   "name": "Medial intermuscular septum of arm (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Medial intermuscular septum of arm.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "neck_bp": "med_im_septum_arm_l",
+    "upper_limb": "med_im_septum_arm_l"
+   }
+  },
   "carotid_sheath": {
    "masterId": "carotid_sheath",
    "name": "Carotid sheath",
@@ -10734,6 +10734,17 @@
     "neck_bp": "interscalene_sheath"
    }
   },
+  "prevert_fascia": {
+   "masterId": "prevert_fascia",
+   "name": "Prevertebral fascia",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "prevert_fascia"
+   }
+  },
   "axillary_nv_sheath": {
    "masterId": "axillary_nv_sheath",
    "name": "Axillary neurovascular sheath",
@@ -10744,17 +10755,6 @@
    "podMembers": {
     "neck_bp": "axillary_nv_sheath",
     "upper_limb": "axillary_nv_sheath"
-   }
-  },
-  "prevert_fascia": {
-   "masterId": "prevert_fascia",
-   "name": "Prevertebral fascia",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": null,
-   "provenanceClass": "original_authored",
-   "podMembers": {
-    "neck_bp": "prevert_fascia"
    }
   },
   "supraspinatus_aponeurosis": {
@@ -10812,6 +10812,17 @@
     "neck_bp": "interscalene_sheath_l"
    }
   },
+  "prevert_fascia_l": {
+   "masterId": "prevert_fascia_l",
+   "name": "Prevertebral fascia (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "prevert_fascia_l"
+   }
+  },
   "axillary_nv_sheath_l": {
    "masterId": "axillary_nv_sheath_l",
    "name": "Axillary neurovascular sheath (L)",
@@ -10822,17 +10833,6 @@
    "podMembers": {
     "neck_bp": "axillary_nv_sheath_l",
     "upper_limb": "axillary_nv_sheath_l"
-   }
-  },
-  "prevert_fascia_l": {
-   "masterId": "prevert_fascia_l",
-   "name": "Prevertebral fascia (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": null,
-   "provenanceClass": "original_authored",
-   "podMembers": {
-    "neck_bp": "prevert_fascia_l"
    }
   },
   "supraspinatus_aponeurosis_l": {
@@ -21523,116 +21523,6 @@
     "upper_limb": "inteross_mem_forearm_l"
    }
   },
-  "antebrachial_fascia": {
-   "masterId": "antebrachial_fascia",
-   "name": "Antebrachial fascia (R)",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Antebrachial fascia.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "antebrachial_fascia"
-   }
-  },
-  "antebrachial_fascia_l": {
-   "masterId": "antebrachial_fascia_l",
-   "name": "Antebrachial fascia (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Antebrachial fascia.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "antebrachial_fascia_l"
-   }
-  },
-  "flexor_retinaculum_hand": {
-   "masterId": "flexor_retinaculum_hand",
-   "name": "Flexor retinaculum (transverse carpal lig.) (R)",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Flexor retinaculum of wrist.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "flexor_retinaculum_hand"
-   }
-  },
-  "flexor_retinaculum_hand_l": {
-   "masterId": "flexor_retinaculum_hand_l",
-   "name": "Flexor retinaculum (transverse carpal lig.) (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Flexor retinaculum of wrist.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "flexor_retinaculum_hand_l"
-   }
-  },
-  "extensor_retinaculum_hand": {
-   "masterId": "extensor_retinaculum_hand",
-   "name": "Extensor retinaculum (wrist) (R)",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Extensor retinaculum of wrist.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "extensor_retinaculum_hand"
-   }
-  },
-  "extensor_retinaculum_hand_l": {
-   "masterId": "extensor_retinaculum_hand_l",
-   "name": "Extensor retinaculum (wrist) (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Extensor retinaculum of wrist.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "extensor_retinaculum_hand_l"
-   }
-  },
-  "palmar_aponeurosis": {
-   "masterId": "palmar_aponeurosis",
-   "name": "Palmar aponeurosis (R)",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Palmar aponeurosis.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "palmar_aponeurosis"
-   }
-  },
-  "palmar_aponeurosis_l": {
-   "masterId": "palmar_aponeurosis_l",
-   "name": "Palmar aponeurosis (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Palmar aponeurosis.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "palmar_aponeurosis_l"
-   }
-  },
-  "dorsal_fascia_hand": {
-   "masterId": "dorsal_fascia_hand",
-   "name": "Dorsal fascia of hand (R)",
-   "category": "fascia",
-   "side": "r",
-   "zAnatomyObject": "Dorsal fascia of hand.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "dorsal_fascia_hand"
-   }
-  },
-  "dorsal_fascia_hand_l": {
-   "masterId": "dorsal_fascia_hand_l",
-   "name": "Dorsal fascia of hand (L)",
-   "category": "fascia",
-   "side": "l",
-   "zAnatomyObject": "Dorsal fascia of hand.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "dorsal_fascia_hand_l"
-   }
-  },
   "brachialis": {
    "masterId": "brachialis",
    "name": "Brachialis (R)",
@@ -23162,6 +23052,116 @@
     "upper_limb": "recurrent_thenar_n_l"
    }
   },
+  "antebrachial_fascia": {
+   "masterId": "antebrachial_fascia",
+   "name": "Antebrachial fascia (R)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Antebrachial fascia.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "antebrachial_fascia"
+   }
+  },
+  "antebrachial_fascia_l": {
+   "masterId": "antebrachial_fascia_l",
+   "name": "Antebrachial fascia (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Antebrachial fascia.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "antebrachial_fascia_l"
+   }
+  },
+  "flexor_retinaculum_hand": {
+   "masterId": "flexor_retinaculum_hand",
+   "name": "Flexor retinaculum (transverse carpal lig.) (R)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Flexor retinaculum of wrist.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "flexor_retinaculum_hand"
+   }
+  },
+  "flexor_retinaculum_hand_l": {
+   "masterId": "flexor_retinaculum_hand_l",
+   "name": "Flexor retinaculum (transverse carpal lig.) (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Flexor retinaculum of wrist.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "flexor_retinaculum_hand_l"
+   }
+  },
+  "extensor_retinaculum_hand": {
+   "masterId": "extensor_retinaculum_hand",
+   "name": "Extensor retinaculum (wrist) (R)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Extensor retinaculum of wrist.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "extensor_retinaculum_hand"
+   }
+  },
+  "extensor_retinaculum_hand_l": {
+   "masterId": "extensor_retinaculum_hand_l",
+   "name": "Extensor retinaculum (wrist) (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Extensor retinaculum of wrist.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "extensor_retinaculum_hand_l"
+   }
+  },
+  "palmar_aponeurosis": {
+   "masterId": "palmar_aponeurosis",
+   "name": "Palmar aponeurosis (R)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Palmar aponeurosis.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "palmar_aponeurosis"
+   }
+  },
+  "palmar_aponeurosis_l": {
+   "masterId": "palmar_aponeurosis_l",
+   "name": "Palmar aponeurosis (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Palmar aponeurosis.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "palmar_aponeurosis_l"
+   }
+  },
+  "dorsal_fascia_hand": {
+   "masterId": "dorsal_fascia_hand",
+   "name": "Dorsal fascia of hand (R)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": "Dorsal fascia of hand.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "dorsal_fascia_hand"
+   }
+  },
+  "dorsal_fascia_hand_l": {
+   "masterId": "dorsal_fascia_hand_l",
+   "name": "Dorsal fascia of hand (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": "Dorsal fascia of hand.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "upper_limb": "dorsal_fascia_hand_l"
+   }
+  },
   "lacertus_fibrosus": {
    "masterId": "lacertus_fibrosus",
    "name": "Lacertus fibrosus (bicipital aponeurosis)",
@@ -23896,20 +23896,6 @@
    "subtend_infra_bursa_l": "subtend_infra_bursa_l",
    "subtend_trap_bursa": "subtend_trap_bursa",
    "subtend_trap_bursa_l": "subtend_trap_bursa_l",
-   "inv_cerv_fascia": "inv_cerv_fascia",
-   "inv_cerv_fascia_l": "inv_cerv_fascia_l",
-   "pec_fascia": "pec_fascia",
-   "pec_fascia_l": "pec_fascia_l",
-   "clavipect_fascia": "clavipect_fascia",
-   "clavipect_fascia_l": "clavipect_fascia_l",
-   "deltoid_fascia": "deltoid_fascia",
-   "deltoid_fascia_l": "deltoid_fascia_l",
-   "brachial_fascia": "brachial_fascia",
-   "brachial_fascia_l": "brachial_fascia_l",
-   "lat_im_septum_arm": "lat_im_septum_arm",
-   "lat_im_septum_arm_l": "lat_im_septum_arm_l",
-   "med_im_septum_arm": "med_im_septum_arm",
-   "med_im_septum_arm_l": "med_im_septum_arm_l",
    "iliocostalis_colli": "iliocostalis_colli",
    "iliocostalis_colli_l": "iliocostalis_colli_l",
    "scalenus_ant": "scalenus_ant",
@@ -24291,17 +24277,31 @@
    "lingual_a_l": "lingual_a_l",
    "glenohumeral_cart": "glenohumeral_cart",
    "glenohumeral_cart_l": "glenohumeral_cart_l",
+   "inv_cerv_fascia": "inv_cerv_fascia",
+   "inv_cerv_fascia_l": "inv_cerv_fascia_l",
+   "pec_fascia": "pec_fascia",
+   "pec_fascia_l": "pec_fascia_l",
+   "clavipect_fascia": "clavipect_fascia",
+   "clavipect_fascia_l": "clavipect_fascia_l",
+   "deltoid_fascia": "deltoid_fascia",
+   "deltoid_fascia_l": "deltoid_fascia_l",
+   "brachial_fascia": "brachial_fascia",
+   "brachial_fascia_l": "brachial_fascia_l",
+   "lat_im_septum_arm": "lat_im_septum_arm",
+   "lat_im_septum_arm_l": "lat_im_septum_arm_l",
+   "med_im_septum_arm": "med_im_septum_arm",
+   "med_im_septum_arm_l": "med_im_septum_arm_l",
    "carotid_sheath": "carotid_sheath",
    "interscalene_sheath": "interscalene_sheath",
-   "axillary_nv_sheath": "axillary_nv_sheath",
    "prevert_fascia": "prevert_fascia",
+   "axillary_nv_sheath": "axillary_nv_sheath",
    "supraspinatus_aponeurosis": "supraspinatus_aponeurosis",
    "infraspinatus_aponeurosis": "infraspinatus_aponeurosis",
    "subscapularis_aponeurosis": "subscapularis_aponeurosis",
    "carotid_sheath_l": "carotid_sheath_l",
    "interscalene_sheath_l": "interscalene_sheath_l",
-   "axillary_nv_sheath_l": "axillary_nv_sheath_l",
    "prevert_fascia_l": "prevert_fascia_l",
+   "axillary_nv_sheath_l": "axillary_nv_sheath_l",
    "supraspinatus_aponeurosis_l": "supraspinatus_aponeurosis_l",
    "infraspinatus_aponeurosis_l": "infraspinatus_aponeurosis_l",
    "subscapularis_aponeurosis_l": "subscapularis_aponeurosis_l"
@@ -25525,24 +25525,6 @@
    "wrist_capsule_l": "wrist_capsule_l",
    "inteross_mem_forearm": "inteross_mem_forearm",
    "inteross_mem_forearm_l": "inteross_mem_forearm_l",
-   "deltoid_fascia": "deltoid_fascia",
-   "deltoid_fascia_l": "deltoid_fascia_l",
-   "brachial_fascia": "brachial_fascia",
-   "brachial_fascia_l": "brachial_fascia_l",
-   "lat_im_septum_arm": "lat_im_septum_arm",
-   "lat_im_septum_arm_l": "lat_im_septum_arm_l",
-   "med_im_septum_arm": "med_im_septum_arm",
-   "med_im_septum_arm_l": "med_im_septum_arm_l",
-   "antebrachial_fascia": "antebrachial_fascia",
-   "antebrachial_fascia_l": "antebrachial_fascia_l",
-   "flexor_retinaculum_hand": "flexor_retinaculum_hand",
-   "flexor_retinaculum_hand_l": "flexor_retinaculum_hand_l",
-   "extensor_retinaculum_hand": "extensor_retinaculum_hand",
-   "extensor_retinaculum_hand_l": "extensor_retinaculum_hand_l",
-   "palmar_aponeurosis": "palmar_aponeurosis",
-   "palmar_aponeurosis_l": "palmar_aponeurosis_l",
-   "dorsal_fascia_hand": "dorsal_fascia_hand",
-   "dorsal_fascia_hand_l": "dorsal_fascia_hand_l",
    "deltoid_clav": "deltoid_clav",
    "deltoid_clav_l": "deltoid_clav_l",
    "deltoid_acrom": "deltoid_acrom",
@@ -25722,12 +25704,30 @@
    "elbow_articular_cart_l": "elbow_articular_cart_l",
    "radiocarpal_cart_l": "radiocarpal_cart_l",
    "recurrent_thenar_n_l": "recurrent_thenar_n_l",
+   "deltoid_fascia": "deltoid_fascia",
+   "deltoid_fascia_l": "deltoid_fascia_l",
+   "brachial_fascia": "brachial_fascia",
+   "brachial_fascia_l": "brachial_fascia_l",
+   "lat_im_septum_arm": "lat_im_septum_arm",
+   "lat_im_septum_arm_l": "lat_im_septum_arm_l",
+   "med_im_septum_arm": "med_im_septum_arm",
+   "med_im_septum_arm_l": "med_im_septum_arm_l",
+   "antebrachial_fascia": "antebrachial_fascia",
+   "antebrachial_fascia_l": "antebrachial_fascia_l",
+   "flexor_retinaculum_hand": "flexor_retinaculum_hand",
+   "flexor_retinaculum_hand_l": "flexor_retinaculum_hand_l",
+   "extensor_retinaculum_hand": "extensor_retinaculum_hand",
+   "extensor_retinaculum_hand_l": "extensor_retinaculum_hand_l",
+   "palmar_aponeurosis": "palmar_aponeurosis",
+   "palmar_aponeurosis_l": "palmar_aponeurosis_l",
+   "dorsal_fascia_hand": "dorsal_fascia_hand",
+   "dorsal_fascia_hand_l": "dorsal_fascia_hand_l",
    "axillary_nv_sheath": "axillary_nv_sheath",
-   "axillary_nv_sheath_l": "axillary_nv_sheath_l",
    "lacertus_fibrosus": "lacertus_fibrosus",
    "volar_carpal_lig": "volar_carpal_lig",
    "arcade_of_frohse": "arcade_of_frohse",
    "biceps_central_aponeurosis": "biceps_central_aponeurosis",
+   "axillary_nv_sheath_l": "axillary_nv_sheath_l",
    "lacertus_fibrosus_l": "lacertus_fibrosus_l",
    "volar_carpal_lig_l": "volar_carpal_lig_l",
    "arcade_of_frohse_l": "arcade_of_frohse_l",

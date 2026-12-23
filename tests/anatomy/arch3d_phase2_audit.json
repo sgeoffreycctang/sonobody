@@ -1,6 +1,6 @@
 {
   "schemaVersion": "arch3d-phase2",
-  "elapsedSec": 414.31,
+  "elapsedSec": 515.13,
   "ncLeaks": 0,
   "flTotals": {
     "before_nz": 220026,
@@ -364,9 +364,9 @@
   "pods": {
     "neck_bp": {
       "structures": 568,
-      "totalTris": 664986,
+      "totalTris": 667498,
       "maxVerts": 10105,
-      "rawBytes": 23600940,
+      "rawBytes": 23687732,
       "primitiveCounts": {
         "volumetric_solid": 429,
         "acoustic_sheet": 28,
@@ -376,9 +376,9 @@
     },
     "upper_limb": {
       "structures": 245,
-      "totalTris": 358225,
+      "totalTris": 359177,
       "maxVerts": 16601,
-      "rawBytes": 12637036,
+      "rawBytes": 12670088,
       "primitiveCounts": {
         "volumetric_solid": 168,
         "acoustic_sheet": 28,
