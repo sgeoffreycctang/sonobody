@@ -1,20 +1,20 @@
 {
   "schemaVersion": "4.0.0",
-  "version": "5.5.0",
-  "manifestRevision": "8620ad123591",
-  "gitCommit": "539ad2c5203fc5fe384beca8a5d07390dfb286c0",
+  "version": "5.5.1",
+  "manifestRevision": "6baffd7da584",
+  "gitCommit": "38a6f7cc55bbc9e0ec6340cc039b362f7d8a8c91",
   "gitDirty": false,
-  "generatedAt": "2026-12-23T00:09:26Z",
+  "generatedAt": "2026-12-23T08:05:31Z",
   "distBuilt": true,
-  "totalBytes": 99226180,
-  "precacheBytes": 41784935,
+  "totalBytes": 99230046,
+  "precacheBytes": 41788801,
   "files": [
     {
       "path": "public/sonobody_phone_probe.html",
       "category": "companion",
       "precache": true,
       "optional": false,
-      "sha256": "be8df7e7e0e358e0321c02dffcb939ce8d658b9dc9405e1076e78c9d4ed13ea8",
+      "sha256": "bab153b8a845a3f5f9c5338cf057842bfdc5b2ad31318163c7b9ddd504d24e96",
       "size": 368372,
       "url": "./sonobody_phone_probe.html"
     },
@@ -23,8 +23,8 @@
       "category": "core",
       "precache": true,
       "optional": false,
-      "sha256": "f04b0f70f32ff4c65a40bbc10072663917b9bd6d1c133c82d5f1171d6a855fb5",
-      "size": 11716,
+      "sha256": "d36854a7f47861247df0a7c6d8544545dc071d37832f87fbd613a716d9810cf1",
+      "size": 11768,
       "url": "./index.html"
     },
     {
@@ -37,22 +37,22 @@
       "url": "./models/neurovascular_curves_v5.json"
     },
     {
-      "path": "dist/assets/index-B1rvxshA.js",
+      "path": "dist/assets/index-CJJkwgJG.js",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "c60a79132b2807433f3b98b16f84f33bdceec5385e38dad5f10c009085b09aba",
-      "size": 2092380,
-      "url": "./assets/index-B1rvxshA.js"
+      "sha256": "22c9c4b1269ee834c086551b8f45f76f4097f406af56350a34f5ca1cc58fe5ec",
+      "size": 2093450,
+      "url": "./assets/index-CJJkwgJG.js"
     },
     {
-      "path": "dist/assets/index-DdGfru4V.css",
+      "path": "dist/assets/index-C_dIHiNj.css",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "93ba4afc83774ca46dd2cfc6717b2018f5c458571a36d94eee1899b6333967be",
-      "size": 27043,
-      "url": "./assets/index-DdGfru4V.css"
+      "sha256": "1e4580b68a38118dffa12a44590f2fe73ddce01c4f9f0d21ccad2b0f554a41d2",
+      "size": 29787,
+      "url": "./assets/index-C_dIHiNj.css"
     },
     {
       "path": "dist/assets/vision_bundle-CnWbrpHF.js",
