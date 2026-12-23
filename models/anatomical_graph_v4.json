@@ -1,6 +1,6 @@
 {
  "schemaVersion": "4.1.0",
- "generatedAt": "2026-12-22T14:46:52Z",
+ "generatedAt": "2026-12-23T09:04:53Z",
  "regions": {
   "head_face": {
    "regionId": "head_face",
@@ -23017,566 +23017,6 @@
    "vesselKind": "none"
   },
   {
-   "key": "neck_bp:inv_cerv_fascia",
-   "id": "inv_cerv_fascia",
-   "masterId": "inv_cerv_fascia",
-   "region": "neck_bp",
-   "name": "Investing cervical fascia",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.17397,
-     -0.03894,
-     -0.1143
-    ],
-    "max": [
-     0.00195,
-     0.17613,
-     0.07782
-    ],
-    "center": [
-     -0.08601,
-     0.0686,
-     -0.01824
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.4,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "inv_cerv_fascia_cont_r"
-  },
-  {
-   "key": "neck_bp:inv_cerv_fascia_l",
-   "id": "inv_cerv_fascia_l",
-   "masterId": "inv_cerv_fascia_l",
-   "region": "neck_bp",
-   "name": "Investing cervical fascia (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.00195,
-     -0.03894,
-     -0.1143
-    ],
-    "max": [
-     0.17397,
-     0.17613,
-     0.07782
-    ],
-    "center": [
-     0.08601,
-     0.0686,
-     -0.01824
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.4,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "inv_cerv_fascia_cont_l"
-  },
-  {
-   "key": "neck_bp:pec_fascia",
-   "id": "pec_fascia",
-   "masterId": "pec_fascia",
-   "region": "neck_bp",
-   "name": "Pectoral fascia",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.17227,
-     -0.19232,
-     0.01649
-    ],
-    "max": [
-     0.0,
-     0.00456,
-     0.13196
-    ],
-    "center": [
-     -0.08614,
-     -0.09388,
-     0.07423
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.45,
-   "sheetAnisotropy": 0.8,
-   "continuityId": "pec_fascia_cont_r"
-  },
-  {
-   "key": "neck_bp:pec_fascia_l",
-   "id": "pec_fascia_l",
-   "masterId": "pec_fascia_l",
-   "region": "neck_bp",
-   "name": "Pectoral fascia (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.0,
-     -0.19232,
-     0.01649
-    ],
-    "max": [
-     0.17227,
-     0.00456,
-     0.13196
-    ],
-    "center": [
-     0.08614,
-     -0.09388,
-     0.07423
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.45,
-   "sheetAnisotropy": 0.8,
-   "continuityId": "pec_fascia_cont_l"
-  },
-  {
-   "key": "neck_bp:clavipect_fascia",
-   "id": "clavipect_fascia",
-   "masterId": "clavipect_fascia",
-   "region": "neck_bp",
-   "name": "Clavipectoral fascia",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.19635,
-     -0.19287,
-     -0.04239
-    ],
-    "max": [
-     -0.03598,
-     0.00911,
-     0.08978
-    ],
-    "center": [
-     -0.11616,
-     -0.09188,
-     0.0237
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.86,
-   "continuityId": "clavipect_fascia_cont_r"
-  },
-  {
-   "key": "neck_bp:clavipect_fascia_l",
-   "id": "clavipect_fascia_l",
-   "masterId": "clavipect_fascia_l",
-   "region": "neck_bp",
-   "name": "Clavipectoral fascia (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.03598,
-     -0.19287,
-     -0.04239
-    ],
-    "max": [
-     0.19635,
-     0.00911,
-     0.08978
-    ],
-    "center": [
-     0.11616,
-     -0.09188,
-     0.0237
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.86,
-   "continuityId": "clavipect_fascia_cont_l"
-  },
-  {
-   "key": "neck_bp:deltoid_fascia",
-   "id": "deltoid_fascia",
-   "masterId": "deltoid_fascia",
-   "region": "neck_bp",
-   "name": "Deltoid fascia",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.23518,
-     -0.14552,
-     -0.10551
-    ],
-    "max": [
-     -0.09254,
-     0.01657,
-     0.02674
-    ],
-    "center": [
-     -0.16386,
-     -0.06447,
-     -0.03939
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.45,
-   "sheetAnisotropy": 0.8,
-   "continuityId": "deltoid_fascia_cont_r"
-  },
-  {
-   "key": "neck_bp:deltoid_fascia_l",
-   "id": "deltoid_fascia_l",
-   "masterId": "deltoid_fascia_l",
-   "region": "neck_bp",
-   "name": "Deltoid fascia (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.09254,
-     -0.14552,
-     -0.10551
-    ],
-    "max": [
-     0.23518,
-     0.01657,
-     0.02674
-    ],
-    "center": [
-     0.16386,
-     -0.06447,
-     -0.03939
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.45,
-   "sheetAnisotropy": 0.8,
-   "continuityId": "deltoid_fascia_cont_l"
-  },
-  {
-   "key": "neck_bp:brachial_fascia",
-   "id": "brachial_fascia",
-   "masterId": "brachial_fascia",
-   "region": "neck_bp",
-   "name": "Brachial fascia",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.24649,
-     -0.2858,
-     -0.0859
-    ],
-    "max": [
-     -0.15844,
-     -0.08401,
-     0.01563
-    ],
-    "center": [
-     -0.20246,
-     -0.1849,
-     -0.03513
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "brachial_fascia_cont_r"
-  },
-  {
-   "key": "neck_bp:brachial_fascia_l",
-   "id": "brachial_fascia_l",
-   "masterId": "brachial_fascia_l",
-   "region": "neck_bp",
-   "name": "Brachial fascia (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.15844,
-     -0.2858,
-     -0.0859
-    ],
-    "max": [
-     0.24649,
-     -0.08401,
-     0.01563
-    ],
-    "center": [
-     0.20246,
-     -0.1849,
-     -0.03513
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "brachial_fascia_cont_l"
-  },
-  {
-   "key": "neck_bp:lat_im_septum_arm",
-   "id": "lat_im_septum_arm",
-   "masterId": "lat_im_septum_arm",
-   "region": "neck_bp",
-   "name": "Lateral intermuscular septum of arm",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.24378,
-     -0.25175,
-     -0.04196
-    ],
-    "max": [
-     -0.21131,
-     -0.15257,
-     -0.02039
-    ],
-    "center": [
-     -0.22754,
-     -0.20216,
-     -0.03117
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "lat_im_septum_arm_cont_r"
-  },
-  {
-   "key": "neck_bp:lat_im_septum_arm_l",
-   "id": "lat_im_septum_arm_l",
-   "masterId": "lat_im_septum_arm_l",
-   "region": "neck_bp",
-   "name": "Lateral intermuscular septum of arm (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.21131,
-     -0.25175,
-     -0.04196
-    ],
-    "max": [
-     0.24378,
-     -0.15257,
-     -0.02039
-    ],
-    "center": [
-     0.22754,
-     -0.20216,
-     -0.03117
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "lat_im_septum_arm_cont_l"
-  },
-  {
-   "key": "neck_bp:med_im_septum_arm",
-   "id": "med_im_septum_arm",
-   "masterId": "med_im_septum_arm",
-   "region": "neck_bp",
-   "name": "Medial intermuscular septum of arm",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.20197,
-     -0.28344,
-     -0.034
-    ],
-    "max": [
-     -0.16726,
-     -0.14185,
-     -0.01868
-    ],
-    "center": [
-     -0.18461,
-     -0.21265,
-     -0.02634
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "med_im_septum_arm_cont_r"
-  },
-  {
-   "key": "neck_bp:med_im_septum_arm_l",
-   "id": "med_im_septum_arm_l",
-   "masterId": "med_im_septum_arm_l",
-   "region": "neck_bp",
-   "name": "Medial intermuscular septum of arm (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.16726,
-     -0.28344,
-     -0.034
-    ],
-    "max": [
-     0.20197,
-     -0.14185,
-     -0.01868
-    ],
-    "center": [
-     0.18461,
-     -0.21265,
-     -0.02634
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "med_im_septum_arm_cont_l"
-  },
-  {
    "key": "neck_bp:iliocostalis_colli",
    "id": "iliocostalis_colli",
    "masterId": "iliocostalis_colli",
@@ -38099,6 +37539,566 @@
    "parentOrganId": "humerus_l"
   },
   {
+   "key": "neck_bp:inv_cerv_fascia",
+   "id": "inv_cerv_fascia",
+   "masterId": "inv_cerv_fascia",
+   "region": "neck_bp",
+   "name": "Investing cervical fascia",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.17397,
+     -0.03894,
+     -0.1143
+    ],
+    "max": [
+     0.00195,
+     0.17613,
+     0.07782
+    ],
+    "center": [
+     -0.08601,
+     0.0686,
+     -0.01824
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.4,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "inv_cerv_fascia_cont_r"
+  },
+  {
+   "key": "neck_bp:inv_cerv_fascia_l",
+   "id": "inv_cerv_fascia_l",
+   "masterId": "inv_cerv_fascia_l",
+   "region": "neck_bp",
+   "name": "Investing cervical fascia (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.00195,
+     -0.03894,
+     -0.1143
+    ],
+    "max": [
+     0.17397,
+     0.17613,
+     0.07782
+    ],
+    "center": [
+     0.08601,
+     0.0686,
+     -0.01824
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.4,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "inv_cerv_fascia_cont_l"
+  },
+  {
+   "key": "neck_bp:pec_fascia",
+   "id": "pec_fascia",
+   "masterId": "pec_fascia",
+   "region": "neck_bp",
+   "name": "Pectoral fascia",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.17227,
+     -0.19232,
+     0.01649
+    ],
+    "max": [
+     0.0,
+     0.00456,
+     0.13179
+    ],
+    "center": [
+     -0.08614,
+     -0.09388,
+     0.07414
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "pec_fascia_cont_r"
+  },
+  {
+   "key": "neck_bp:pec_fascia_l",
+   "id": "pec_fascia_l",
+   "masterId": "pec_fascia_l",
+   "region": "neck_bp",
+   "name": "Pectoral fascia (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.0,
+     -0.19232,
+     0.01649
+    ],
+    "max": [
+     0.17227,
+     0.00456,
+     0.13179
+    ],
+    "center": [
+     0.08614,
+     -0.09388,
+     0.07414
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "pec_fascia_cont_l"
+  },
+  {
+   "key": "neck_bp:clavipect_fascia",
+   "id": "clavipect_fascia",
+   "masterId": "clavipect_fascia",
+   "region": "neck_bp",
+   "name": "Clavipectoral fascia",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.19837,
+     -0.19287,
+     -0.03738
+    ],
+    "max": [
+     -0.03598,
+     0.00911,
+     0.08995
+    ],
+    "center": [
+     -0.11717,
+     -0.09188,
+     0.02628
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.86,
+   "continuityId": "clavipect_fascia_cont_r"
+  },
+  {
+   "key": "neck_bp:clavipect_fascia_l",
+   "id": "clavipect_fascia_l",
+   "masterId": "clavipect_fascia_l",
+   "region": "neck_bp",
+   "name": "Clavipectoral fascia (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.03598,
+     -0.19287,
+     -0.03738
+    ],
+    "max": [
+     0.19837,
+     0.00911,
+     0.08995
+    ],
+    "center": [
+     0.11717,
+     -0.09188,
+     0.02628
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.86,
+   "continuityId": "clavipect_fascia_cont_l"
+  },
+  {
+   "key": "neck_bp:deltoid_fascia",
+   "id": "deltoid_fascia",
+   "masterId": "deltoid_fascia",
+   "region": "neck_bp",
+   "name": "Deltoid fascia",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.23492,
+     -0.14552,
+     -0.10551
+    ],
+    "max": [
+     -0.09254,
+     0.01657,
+     0.027
+    ],
+    "center": [
+     -0.16373,
+     -0.06447,
+     -0.03925
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "deltoid_fascia_cont_r"
+  },
+  {
+   "key": "neck_bp:deltoid_fascia_l",
+   "id": "deltoid_fascia_l",
+   "masterId": "deltoid_fascia_l",
+   "region": "neck_bp",
+   "name": "Deltoid fascia (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.09254,
+     -0.14552,
+     -0.10551
+    ],
+    "max": [
+     0.23503,
+     0.01657,
+     0.02704
+    ],
+    "center": [
+     0.16378,
+     -0.06447,
+     -0.03923
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "deltoid_fascia_cont_l"
+  },
+  {
+   "key": "neck_bp:brachial_fascia",
+   "id": "brachial_fascia",
+   "masterId": "brachial_fascia",
+   "region": "neck_bp",
+   "name": "Brachial fascia",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.24649,
+     -0.2858,
+     -0.0859
+    ],
+    "max": [
+     -0.15844,
+     -0.08401,
+     0.01563
+    ],
+    "center": [
+     -0.20246,
+     -0.1849,
+     -0.03513
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "brachial_fascia_cont_r"
+  },
+  {
+   "key": "neck_bp:brachial_fascia_l",
+   "id": "brachial_fascia_l",
+   "masterId": "brachial_fascia_l",
+   "region": "neck_bp",
+   "name": "Brachial fascia (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.15844,
+     -0.2858,
+     -0.0859
+    ],
+    "max": [
+     0.24649,
+     -0.08401,
+     0.01563
+    ],
+    "center": [
+     0.20246,
+     -0.1849,
+     -0.03513
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "brachial_fascia_cont_l"
+  },
+  {
+   "key": "neck_bp:lat_im_septum_arm",
+   "id": "lat_im_septum_arm",
+   "masterId": "lat_im_septum_arm",
+   "region": "neck_bp",
+   "name": "Lateral intermuscular septum of arm",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.24378,
+     -0.25175,
+     -0.04196
+    ],
+    "max": [
+     -0.21131,
+     -0.15257,
+     -0.02039
+    ],
+    "center": [
+     -0.22754,
+     -0.20216,
+     -0.03117
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "lat_im_septum_arm_cont_r"
+  },
+  {
+   "key": "neck_bp:lat_im_septum_arm_l",
+   "id": "lat_im_septum_arm_l",
+   "masterId": "lat_im_septum_arm_l",
+   "region": "neck_bp",
+   "name": "Lateral intermuscular septum of arm (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.21131,
+     -0.25175,
+     -0.04196
+    ],
+    "max": [
+     0.24378,
+     -0.15257,
+     -0.02039
+    ],
+    "center": [
+     0.22754,
+     -0.20216,
+     -0.03117
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "lat_im_septum_arm_cont_l"
+  },
+  {
+   "key": "neck_bp:med_im_septum_arm",
+   "id": "med_im_septum_arm",
+   "masterId": "med_im_septum_arm",
+   "region": "neck_bp",
+   "name": "Medial intermuscular septum of arm",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.20197,
+     -0.28344,
+     -0.034
+    ],
+    "max": [
+     -0.16726,
+     -0.14185,
+     -0.01868
+    ],
+    "center": [
+     -0.18461,
+     -0.21265,
+     -0.02634
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "med_im_septum_arm_cont_r"
+  },
+  {
+   "key": "neck_bp:med_im_septum_arm_l",
+   "id": "med_im_septum_arm_l",
+   "masterId": "med_im_septum_arm_l",
+   "region": "neck_bp",
+   "name": "Medial intermuscular septum of arm (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.16726,
+     -0.28344,
+     -0.034
+    ],
+    "max": [
+     0.20197,
+     -0.14185,
+     -0.01868
+    ],
+    "center": [
+     0.18461,
+     -0.21265,
+     -0.02634
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "med_im_septum_arm_cont_l"
+  },
+  {
    "key": "neck_bp:carotid_sheath",
    "id": "carotid_sheath",
    "masterId": "carotid_sheath",
@@ -38117,19 +38117,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.04713,
-     0.00246,
-     -0.01638
+     -0.04415,
+     0.00529,
+     -0.01479
     ],
     "max": [
-     -0.01001,
-     0.16535,
-     0.03047
+     -0.01033,
+     0.158,
+     0.03018
     ],
     "center": [
-     -0.02857,
-     0.0839,
-     0.00704
+     -0.02724,
+     0.08165,
+     0.00769
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38157,19 +38157,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.04993,
-     0.03619,
-     -0.00806
+     -0.05553,
+     0.039,
+     -0.01864
     ],
     "max": [
-     -0.03035,
-     0.06301,
-     0.00615
+     -0.02191,
+     0.06466,
+     0.01233
     ],
     "center": [
-     -0.04014,
-     0.0496,
-     -0.00095
+     -0.03872,
+     0.05183,
+     -0.00315
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38177,46 +38177,6 @@
    "sheetThicknessMm": 0.3,
    "sheetAnisotropy": 0.82,
    "continuityId": "interscalene_sheath_cont_r"
-  },
-  {
-   "key": "neck_bp:axillary_nv_sheath",
-   "id": "axillary_nv_sheath",
-   "masterId": "axillary_nv_sheath",
-   "region": "neck_bp",
-   "name": "Axillary neurovascular sheath",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "reconstructed_from_references",
-   "provenanceClass": "original_authored",
-   "license": "original_authored",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.15927,
-     -0.0699,
-     -0.01998
-    ],
-    "max": [
-     -0.10539,
-     -0.00809,
-     0.00794
-    ],
-    "center": [
-     -0.13233,
-     -0.03899,
-     -0.00602
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.35,
-   "sheetAnisotropy": 0.85,
-   "continuityId": "axillary_nv_sheath_cont_r"
   },
   {
    "key": "neck_bp:prevert_fascia",
@@ -38237,19 +38197,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.05776,
-     -0.02853,
-     -0.00461
+     -0.05546,
+     -0.0267,
+     -0.00589
     ],
     "max": [
-     -0.02228,
-     0.10353,
-     0.01349
+     -0.02196,
+     0.1007,
+     0.02001
     ],
     "center": [
-     -0.04002,
-     0.0375,
-     0.00444
+     -0.03871,
+     0.037,
+     0.00706
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38257,6 +38217,46 @@
    "sheetThicknessMm": 0.45,
    "sheetAnisotropy": 0.88,
    "continuityId": "prevert_c5_t2_r"
+  },
+  {
+   "key": "neck_bp:axillary_nv_sheath",
+   "id": "axillary_nv_sheath",
+   "masterId": "axillary_nv_sheath",
+   "region": "neck_bp",
+   "name": "Axillary neurovascular sheath",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
+   "license": "original_authored",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.15,
+     -0.07389,
+     -0.01958
+    ],
+    "max": [
+     -0.10199,
+     -0.01121,
+     0.00925
+    ],
+    "center": [
+     -0.12599,
+     -0.04255,
+     -0.00517
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.35,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "axillary_nv_sheath_cont_r"
   },
   {
    "key": "neck_bp:supraspinatus_aponeurosis",
@@ -38277,19 +38277,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.18732,
-     -0.02098,
-     -0.07538
+     -0.18619,
+     -0.0227,
+     -0.06725
     ],
     "max": [
-     -0.09635,
-     -0.00306,
-     -0.01356
+     -0.10761,
+     -0.00224,
+     -0.01427
     ],
     "center": [
-     -0.14183,
-     -0.01202,
-     -0.04447
+     -0.1469,
+     -0.01247,
+     -0.04076
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38317,19 +38317,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.181,
-     -0.08793,
-     -0.10289
+     -0.16683,
+     -0.08537,
+     -0.10685
     ],
     "max": [
-     -0.08319,
-     -0.01182,
-     -0.04299
+     -0.08771,
+     -0.02279,
+     -0.04577
     ],
     "center": [
-     -0.13209,
-     -0.04988,
-     -0.07294
+     -0.12727,
+     -0.05408,
+     -0.07631
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38357,19 +38357,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.15595,
-     -0.0853,
-     -0.09204
+     -0.1519,
+     -0.0702,
+     -0.08195
     ],
     "max": [
-     -0.07323,
-     -0.02076,
-     -0.00628
+     -0.07838,
+     -0.02876,
+     -0.01099
     ],
     "center": [
-     -0.11459,
-     -0.05303,
-     -0.04916
+     -0.11514,
+     -0.04948,
+     -0.04647
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38397,19 +38397,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     0.01027,
-     0.00233,
-     -0.01638
+     0.01133,
+     0.00589,
+     -0.0148
     ],
     "max": [
-     0.04713,
-     0.16535,
-     0.025
+     0.04399,
+     0.158,
+     0.02778
     ],
     "center": [
-     0.0287,
-     0.08384,
-     0.00431
+     0.02766,
+     0.08195,
+     0.00649
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38437,19 +38437,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     0.03036,
-     0.03694,
-     -0.00853
+     0.02191,
+     0.039,
+     -0.01864
     ],
     "max": [
-     0.04999,
-     0.06304,
-     0.00626
+     0.05553,
+     0.06466,
+     0.01439
     ],
     "center": [
-     0.04017,
-     0.04999,
-     -0.00113
+     0.03872,
+     0.05183,
+     -0.00212
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38457,46 +38457,6 @@
    "sheetThicknessMm": 0.3,
    "sheetAnisotropy": 0.82,
    "continuityId": "interscalene_sheath_cont_l"
-  },
-  {
-   "key": "neck_bp:axillary_nv_sheath_l",
-   "id": "axillary_nv_sheath_l",
-   "masterId": "axillary_nv_sheath_l",
-   "region": "neck_bp",
-   "name": "Axillary neurovascular sheath (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "reconstructed_from_references",
-   "provenanceClass": "original_authored",
-   "license": "original_authored",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.10539,
-     -0.0699,
-     -0.01998
-    ],
-    "max": [
-     0.15927,
-     -0.00809,
-     0.00794
-    ],
-    "center": [
-     0.13233,
-     -0.03899,
-     -0.00602
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.35,
-   "sheetAnisotropy": 0.85,
-   "continuityId": "axillary_nv_sheath_cont_l"
   },
   {
    "key": "neck_bp:prevert_fascia_l",
@@ -38517,19 +38477,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     0.02228,
-     -0.02853,
-     -0.00461
+     0.02196,
+     -0.0267,
+     -0.00589
     ],
     "max": [
-     0.05776,
-     0.10353,
-     0.01349
+     0.05546,
+     0.1007,
+     0.02019
     ],
     "center": [
-     0.04002,
-     0.0375,
-     0.00444
+     0.03871,
+     0.037,
+     0.00715
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38537,6 +38497,46 @@
    "sheetThicknessMm": 0.45,
    "sheetAnisotropy": 0.88,
    "continuityId": "prevert_c5_t2_l"
+  },
+  {
+   "key": "neck_bp:axillary_nv_sheath_l",
+   "id": "axillary_nv_sheath_l",
+   "masterId": "axillary_nv_sheath_l",
+   "region": "neck_bp",
+   "name": "Axillary neurovascular sheath (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
+   "license": "original_authored",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.10229,
+     -0.07389,
+     -0.01961
+    ],
+    "max": [
+     0.15,
+     -0.01121,
+     0.00925
+    ],
+    "center": [
+     0.12614,
+     -0.04255,
+     -0.00518
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.35,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "axillary_nv_sheath_cont_l"
   },
   {
    "key": "neck_bp:supraspinatus_aponeurosis_l",
@@ -38557,19 +38557,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     0.09635,
-     -0.02098,
-     -0.07538
+     0.10761,
+     -0.0227,
+     -0.06725
     ],
     "max": [
-     0.18732,
-     -0.00306,
-     -0.01356
+     0.18619,
+     -0.00224,
+     -0.01427
     ],
     "center": [
-     0.14183,
-     -0.01202,
-     -0.04447
+     0.1469,
+     -0.01247,
+     -0.04076
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38597,19 +38597,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     0.08319,
-     -0.08793,
-     -0.10289
+     0.08765,
+     -0.08544,
+     -0.10692
     ],
     "max": [
-     0.181,
-     -0.01182,
-     -0.04299
+     0.16694,
+     -0.02301,
+     -0.04577
     ],
     "center": [
-     0.13209,
-     -0.04988,
-     -0.07294
+     0.1273,
+     -0.05423,
+     -0.07634
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -38637,19 +38637,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     0.07323,
-     -0.0853,
-     -0.09204
+     0.08147,
+     -0.0735,
+     -0.08017
     ],
     "max": [
-     0.15595,
-     -0.02076,
-     -0.00628
+     0.15197,
+     -0.02856,
+     -0.01036
     ],
     "center": [
-     0.11459,
-     -0.05303,
-     -0.04916
+     0.11672,
+     -0.05103,
+     -0.04527
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -81514,726 +81514,6 @@
    "vesselKind": "none"
   },
   {
-   "key": "upper_limb:deltoid_fascia",
-   "id": "deltoid_fascia",
-   "masterId": "deltoid_fascia",
-   "region": "upper_limb",
-   "name": "Deltoid fascia (R)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.23518,
-     0.30448,
-     -0.08551
-    ],
-    "max": [
-     -0.09254,
-     0.46657,
-     0.04674
-    ],
-    "center": [
-     -0.16386,
-     0.38553,
-     -0.01939
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.45,
-   "sheetAnisotropy": 0.8,
-   "continuityId": "deltoid_fascia_cont_r"
-  },
-  {
-   "key": "upper_limb:deltoid_fascia_l",
-   "id": "deltoid_fascia_l",
-   "masterId": "deltoid_fascia_l",
-   "region": "upper_limb",
-   "name": "Deltoid fascia (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.09254,
-     0.30448,
-     -0.08551
-    ],
-    "max": [
-     0.23518,
-     0.46657,
-     0.04674
-    ],
-    "center": [
-     0.16386,
-     0.38553,
-     -0.01939
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.45,
-   "sheetAnisotropy": 0.8,
-   "continuityId": "deltoid_fascia_cont_l"
-  },
-  {
-   "key": "upper_limb:brachial_fascia",
-   "id": "brachial_fascia",
-   "masterId": "brachial_fascia",
-   "region": "upper_limb",
-   "name": "Brachial fascia (R)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.24649,
-     0.1642,
-     -0.0659
-    ],
-    "max": [
-     -0.15844,
-     0.36599,
-     0.03563
-    ],
-    "center": [
-     -0.20246,
-     0.2651,
-     -0.01513
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "brachial_fascia_cont_r"
-  },
-  {
-   "key": "upper_limb:brachial_fascia_l",
-   "id": "brachial_fascia_l",
-   "masterId": "brachial_fascia_l",
-   "region": "upper_limb",
-   "name": "Brachial fascia (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.15844,
-     0.1642,
-     -0.0659
-    ],
-    "max": [
-     0.24649,
-     0.36599,
-     0.03563
-    ],
-    "center": [
-     0.20246,
-     0.2651,
-     -0.01513
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "brachial_fascia_cont_l"
-  },
-  {
-   "key": "upper_limb:lat_im_septum_arm",
-   "id": "lat_im_septum_arm",
-   "masterId": "lat_im_septum_arm",
-   "region": "upper_limb",
-   "name": "Lateral intermuscular septum of arm (R)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.24378,
-     0.19825,
-     -0.02196
-    ],
-    "max": [
-     -0.21131,
-     0.29743,
-     -0.00039
-    ],
-    "center": [
-     -0.22754,
-     0.24784,
-     -0.01117
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "lat_im_septum_arm_cont_r"
-  },
-  {
-   "key": "upper_limb:lat_im_septum_arm_l",
-   "id": "lat_im_septum_arm_l",
-   "masterId": "lat_im_septum_arm_l",
-   "region": "upper_limb",
-   "name": "Lateral intermuscular septum of arm (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.21131,
-     0.19825,
-     -0.02196
-    ],
-    "max": [
-     0.24378,
-     0.29743,
-     -0.00039
-    ],
-    "center": [
-     0.22754,
-     0.24784,
-     -0.01117
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "lat_im_septum_arm_cont_l"
-  },
-  {
-   "key": "upper_limb:med_im_septum_arm",
-   "id": "med_im_septum_arm",
-   "masterId": "med_im_septum_arm",
-   "region": "upper_limb",
-   "name": "Medial intermuscular septum of arm (R)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.20197,
-     0.16656,
-     -0.014
-    ],
-    "max": [
-     -0.16726,
-     0.30815,
-     0.00132
-    ],
-    "center": [
-     -0.18461,
-     0.23735,
-     -0.00634
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "med_im_septum_arm_cont_r"
-  },
-  {
-   "key": "upper_limb:med_im_septum_arm_l",
-   "id": "med_im_septum_arm_l",
-   "masterId": "med_im_septum_arm_l",
-   "region": "upper_limb",
-   "name": "Medial intermuscular septum of arm (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.16726,
-     0.16656,
-     -0.014
-    ],
-    "max": [
-     0.20197,
-     0.30815,
-     0.00132
-    ],
-    "center": [
-     0.18461,
-     0.23735,
-     -0.00634
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "med_im_septum_arm_cont_l"
-  },
-  {
-   "key": "upper_limb:antebrachial_fascia",
-   "id": "antebrachial_fascia",
-   "masterId": "antebrachial_fascia",
-   "region": "upper_limb",
-   "name": "Antebrachial fascia (R)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.28806,
-     -0.09345,
-     -0.04338
-    ],
-    "max": [
-     -0.18281,
-     0.19259,
-     0.05882
-    ],
-    "center": [
-     -0.23544,
-     0.04957,
-     0.00772
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "antebrachial_fascia_cont_r"
-  },
-  {
-   "key": "upper_limb:antebrachial_fascia_l",
-   "id": "antebrachial_fascia_l",
-   "masterId": "antebrachial_fascia_l",
-   "region": "upper_limb",
-   "name": "Antebrachial fascia (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.18282,
-     -0.09345,
-     -0.04338
-    ],
-    "max": [
-     0.28806,
-     0.19259,
-     0.05882
-    ],
-    "center": [
-     0.23544,
-     0.04957,
-     0.00772
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "antebrachial_fascia_cont_l"
-  },
-  {
-   "key": "upper_limb:flexor_retinaculum_hand",
-   "id": "flexor_retinaculum_hand",
-   "masterId": "flexor_retinaculum_hand",
-   "region": "upper_limb",
-   "name": "Flexor retinaculum (transverse carpal lig.) (R)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.29317,
-     -0.1175,
-     0.03594
-    ],
-    "max": [
-     -0.23246,
-     -0.07683,
-     0.06526
-    ],
-    "center": [
-     -0.26281,
-     -0.09716,
-     0.0506
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 1.1,
-   "sheetAnisotropy": 0.92,
-   "continuityId": "carpal_tunnel_roof_cont_r"
-  },
-  {
-   "key": "upper_limb:flexor_retinaculum_hand_l",
-   "id": "flexor_retinaculum_hand_l",
-   "masterId": "flexor_retinaculum_hand_l",
-   "region": "upper_limb",
-   "name": "Flexor retinaculum (transverse carpal lig.) (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.23246,
-     -0.1175,
-     0.03594
-    ],
-    "max": [
-     0.29317,
-     -0.07683,
-     0.06526
-    ],
-    "center": [
-     0.26281,
-     -0.09716,
-     0.0506
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 1.1,
-   "sheetAnisotropy": 0.92,
-   "continuityId": "carpal_tunnel_roof_cont_l"
-  },
-  {
-   "key": "upper_limb:extensor_retinaculum_hand",
-   "id": "extensor_retinaculum_hand",
-   "masterId": "extensor_retinaculum_hand",
-   "region": "upper_limb",
-   "name": "Extensor retinaculum (wrist) (R)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.29255,
-     -0.12217,
-     0.02107
-    ],
-    "max": [
-     -0.23509,
-     -0.081,
-     0.04049
-    ],
-    "center": [
-     -0.26382,
-     -0.10158,
-     0.03078
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.75,
-   "sheetAnisotropy": 0.9,
-   "continuityId": "extensor_retinaculum_cont_r"
-  },
-  {
-   "key": "upper_limb:extensor_retinaculum_hand_l",
-   "id": "extensor_retinaculum_hand_l",
-   "masterId": "extensor_retinaculum_hand_l",
-   "region": "upper_limb",
-   "name": "Extensor retinaculum (wrist) (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.23509,
-     -0.12217,
-     0.02107
-    ],
-    "max": [
-     0.29255,
-     -0.081,
-     0.04049
-    ],
-    "center": [
-     0.26382,
-     -0.10158,
-     0.03078
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.75,
-   "sheetAnisotropy": 0.9,
-   "continuityId": "extensor_retinaculum_cont_l"
-  },
-  {
-   "key": "upper_limb:palmar_aponeurosis",
-   "id": "palmar_aponeurosis",
-   "masterId": "palmar_aponeurosis",
-   "region": "upper_limb",
-   "name": "Palmar aponeurosis (R)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.33529,
-     -0.25958,
-     0.05586
-    ],
-    "max": [
-     -0.2262,
-     -0.10353,
-     0.12232
-    ],
-    "center": [
-     -0.28075,
-     -0.18155,
-     0.08909
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.8,
-   "sheetAnisotropy": 0.9,
-   "continuityId": "palmar_aponeurosis_cont_r"
-  },
-  {
-   "key": "upper_limb:palmar_aponeurosis_l",
-   "id": "palmar_aponeurosis_l",
-   "masterId": "palmar_aponeurosis_l",
-   "region": "upper_limb",
-   "name": "Palmar aponeurosis (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.2262,
-     -0.25958,
-     0.05586
-    ],
-    "max": [
-     0.33529,
-     -0.10353,
-     0.12232
-    ],
-    "center": [
-     0.28075,
-     -0.18155,
-     0.08909
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.8,
-   "sheetAnisotropy": 0.9,
-   "continuityId": "palmar_aponeurosis_cont_l"
-  },
-  {
-   "key": "upper_limb:dorsal_fascia_hand",
-   "id": "dorsal_fascia_hand",
-   "masterId": "dorsal_fascia_hand",
-   "region": "upper_limb",
-   "name": "Dorsal fascia of hand (R)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     -0.33536,
-     -0.26028,
-     0.02927
-    ],
-    "max": [
-     -0.22514,
-     -0.1037,
-     0.12215
-    ],
-    "center": [
-     -0.28025,
-     -0.18199,
-     0.07571
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.4,
-   "sheetAnisotropy": 0.82,
-   "continuityId": "dorsal_fascia_hand_cont_r"
-  },
-  {
-   "key": "upper_limb:dorsal_fascia_hand_l",
-   "id": "dorsal_fascia_hand_l",
-   "masterId": "dorsal_fascia_hand_l",
-   "region": "upper_limb",
-   "name": "Dorsal fascia of hand (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "z_anatomy_measured",
-   "provenanceClass": "z_anatomy_direct",
-   "license": "CC BY-SA 4.0",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.22514,
-     -0.26028,
-     0.02927
-    ],
-    "max": [
-     0.33536,
-     -0.1037,
-     0.12215
-    ],
-    "center": [
-     0.28025,
-     -0.18199,
-     0.07571
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.4,
-   "sheetAnisotropy": 0.82,
-   "continuityId": "dorsal_fascia_hand_cont_l"
-  },
-  {
    "key": "upper_limb:deltoid_clav",
    "id": "deltoid_clav",
    "masterId": "deltoid_clav",
@@ -88988,6 +88268,726 @@
    "vesselKind": "none"
   },
   {
+   "key": "upper_limb:deltoid_fascia",
+   "id": "deltoid_fascia",
+   "masterId": "deltoid_fascia",
+   "region": "upper_limb",
+   "name": "Deltoid fascia (R)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.2349,
+     0.30448,
+     -0.08551
+    ],
+    "max": [
+     -0.09254,
+     0.46657,
+     0.04711
+    ],
+    "center": [
+     -0.16372,
+     0.38553,
+     -0.0192
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "deltoid_fascia_cont_r"
+  },
+  {
+   "key": "upper_limb:deltoid_fascia_l",
+   "id": "deltoid_fascia_l",
+   "masterId": "deltoid_fascia_l",
+   "region": "upper_limb",
+   "name": "Deltoid fascia (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.09254,
+     0.30448,
+     -0.08551
+    ],
+    "max": [
+     0.2349,
+     0.46657,
+     0.04706
+    ],
+    "center": [
+     0.16372,
+     0.38553,
+     -0.01923
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "deltoid_fascia_cont_l"
+  },
+  {
+   "key": "upper_limb:brachial_fascia",
+   "id": "brachial_fascia",
+   "masterId": "brachial_fascia",
+   "region": "upper_limb",
+   "name": "Brachial fascia (R)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.24649,
+     0.1642,
+     -0.0659
+    ],
+    "max": [
+     -0.15844,
+     0.36599,
+     0.03563
+    ],
+    "center": [
+     -0.20246,
+     0.2651,
+     -0.01513
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "brachial_fascia_cont_r"
+  },
+  {
+   "key": "upper_limb:brachial_fascia_l",
+   "id": "brachial_fascia_l",
+   "masterId": "brachial_fascia_l",
+   "region": "upper_limb",
+   "name": "Brachial fascia (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.15844,
+     0.1642,
+     -0.0659
+    ],
+    "max": [
+     0.24649,
+     0.36599,
+     0.03563
+    ],
+    "center": [
+     0.20246,
+     0.2651,
+     -0.01513
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "brachial_fascia_cont_l"
+  },
+  {
+   "key": "upper_limb:lat_im_septum_arm",
+   "id": "lat_im_septum_arm",
+   "masterId": "lat_im_septum_arm",
+   "region": "upper_limb",
+   "name": "Lateral intermuscular septum of arm (R)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.24378,
+     0.19825,
+     -0.02211
+    ],
+    "max": [
+     -0.21131,
+     0.29743,
+     -0.00039
+    ],
+    "center": [
+     -0.22754,
+     0.24784,
+     -0.01125
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "lat_im_septum_arm_cont_r"
+  },
+  {
+   "key": "upper_limb:lat_im_septum_arm_l",
+   "id": "lat_im_septum_arm_l",
+   "masterId": "lat_im_septum_arm_l",
+   "region": "upper_limb",
+   "name": "Lateral intermuscular septum of arm (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.21131,
+     0.19825,
+     -0.02211
+    ],
+    "max": [
+     0.24378,
+     0.29743,
+     -0.00039
+    ],
+    "center": [
+     0.22754,
+     0.24784,
+     -0.01125
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "lat_im_septum_arm_cont_l"
+  },
+  {
+   "key": "upper_limb:med_im_septum_arm",
+   "id": "med_im_septum_arm",
+   "masterId": "med_im_septum_arm",
+   "region": "upper_limb",
+   "name": "Medial intermuscular septum of arm (R)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.20201,
+     0.16656,
+     -0.014
+    ],
+    "max": [
+     -0.16726,
+     0.30815,
+     0.00132
+    ],
+    "center": [
+     -0.18463,
+     0.23735,
+     -0.00634
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "med_im_septum_arm_cont_r"
+  },
+  {
+   "key": "upper_limb:med_im_septum_arm_l",
+   "id": "med_im_septum_arm_l",
+   "masterId": "med_im_septum_arm_l",
+   "region": "upper_limb",
+   "name": "Medial intermuscular septum of arm (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.16726,
+     0.16656,
+     -0.014
+    ],
+    "max": [
+     0.20201,
+     0.30815,
+     0.00132
+    ],
+    "center": [
+     0.18463,
+     0.23735,
+     -0.00634
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "med_im_septum_arm_cont_l"
+  },
+  {
+   "key": "upper_limb:antebrachial_fascia",
+   "id": "antebrachial_fascia",
+   "masterId": "antebrachial_fascia",
+   "region": "upper_limb",
+   "name": "Antebrachial fascia (R)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.28806,
+     -0.09345,
+     -0.04338
+    ],
+    "max": [
+     -0.18331,
+     0.19259,
+     0.05882
+    ],
+    "center": [
+     -0.23568,
+     0.04957,
+     0.00772
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "antebrachial_fascia_cont_r"
+  },
+  {
+   "key": "upper_limb:antebrachial_fascia_l",
+   "id": "antebrachial_fascia_l",
+   "masterId": "antebrachial_fascia_l",
+   "region": "upper_limb",
+   "name": "Antebrachial fascia (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.18331,
+     -0.09345,
+     -0.04338
+    ],
+    "max": [
+     0.28806,
+     0.19259,
+     0.05882
+    ],
+    "center": [
+     0.23568,
+     0.04957,
+     0.00772
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "antebrachial_fascia_cont_l"
+  },
+  {
+   "key": "upper_limb:flexor_retinaculum_hand",
+   "id": "flexor_retinaculum_hand",
+   "masterId": "flexor_retinaculum_hand",
+   "region": "upper_limb",
+   "name": "Flexor retinaculum (transverse carpal lig.) (R)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.2932,
+     -0.1175,
+     0.03594
+    ],
+    "max": [
+     -0.23246,
+     -0.07683,
+     0.06526
+    ],
+    "center": [
+     -0.26283,
+     -0.09716,
+     0.0506
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 1.1,
+   "sheetAnisotropy": 0.92,
+   "continuityId": "carpal_tunnel_roof_cont_r"
+  },
+  {
+   "key": "upper_limb:flexor_retinaculum_hand_l",
+   "id": "flexor_retinaculum_hand_l",
+   "masterId": "flexor_retinaculum_hand_l",
+   "region": "upper_limb",
+   "name": "Flexor retinaculum (transverse carpal lig.) (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.23246,
+     -0.1175,
+     0.03594
+    ],
+    "max": [
+     0.2932,
+     -0.07683,
+     0.06526
+    ],
+    "center": [
+     0.26283,
+     -0.09716,
+     0.0506
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 1.1,
+   "sheetAnisotropy": 0.92,
+   "continuityId": "carpal_tunnel_roof_cont_l"
+  },
+  {
+   "key": "upper_limb:extensor_retinaculum_hand",
+   "id": "extensor_retinaculum_hand",
+   "masterId": "extensor_retinaculum_hand",
+   "region": "upper_limb",
+   "name": "Extensor retinaculum (wrist) (R)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.29255,
+     -0.12217,
+     0.02107
+    ],
+    "max": [
+     -0.23509,
+     -0.081,
+     0.04049
+    ],
+    "center": [
+     -0.26382,
+     -0.10158,
+     0.03078
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.75,
+   "sheetAnisotropy": 0.9,
+   "continuityId": "extensor_retinaculum_cont_r"
+  },
+  {
+   "key": "upper_limb:extensor_retinaculum_hand_l",
+   "id": "extensor_retinaculum_hand_l",
+   "masterId": "extensor_retinaculum_hand_l",
+   "region": "upper_limb",
+   "name": "Extensor retinaculum (wrist) (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.23509,
+     -0.12217,
+     0.02107
+    ],
+    "max": [
+     0.29255,
+     -0.081,
+     0.04049
+    ],
+    "center": [
+     0.26382,
+     -0.10158,
+     0.03078
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.75,
+   "sheetAnisotropy": 0.9,
+   "continuityId": "extensor_retinaculum_cont_l"
+  },
+  {
+   "key": "upper_limb:palmar_aponeurosis",
+   "id": "palmar_aponeurosis",
+   "masterId": "palmar_aponeurosis",
+   "region": "upper_limb",
+   "name": "Palmar aponeurosis (R)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.33529,
+     -0.25958,
+     0.05586
+    ],
+    "max": [
+     -0.2262,
+     -0.10353,
+     0.12215
+    ],
+    "center": [
+     -0.28075,
+     -0.18155,
+     0.089
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.8,
+   "sheetAnisotropy": 0.9,
+   "continuityId": "palmar_aponeurosis_cont_r"
+  },
+  {
+   "key": "upper_limb:palmar_aponeurosis_l",
+   "id": "palmar_aponeurosis_l",
+   "masterId": "palmar_aponeurosis_l",
+   "region": "upper_limb",
+   "name": "Palmar aponeurosis (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.2262,
+     -0.25958,
+     0.05586
+    ],
+    "max": [
+     0.33529,
+     -0.10353,
+     0.12215
+    ],
+    "center": [
+     0.28075,
+     -0.18155,
+     0.089
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.8,
+   "sheetAnisotropy": 0.9,
+   "continuityId": "palmar_aponeurosis_cont_l"
+  },
+  {
+   "key": "upper_limb:dorsal_fascia_hand",
+   "id": "dorsal_fascia_hand",
+   "masterId": "dorsal_fascia_hand",
+   "region": "upper_limb",
+   "name": "Dorsal fascia of hand (R)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     -0.33536,
+     -0.25979,
+     0.02927
+    ],
+    "max": [
+     -0.22591,
+     -0.1037,
+     0.12215
+    ],
+    "center": [
+     -0.28063,
+     -0.18175,
+     0.07571
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.4,
+   "sheetAnisotropy": 0.82,
+   "continuityId": "dorsal_fascia_hand_cont_r"
+  },
+  {
+   "key": "upper_limb:dorsal_fascia_hand_l",
+   "id": "dorsal_fascia_hand_l",
+   "masterId": "dorsal_fascia_hand_l",
+   "region": "upper_limb",
+   "name": "Dorsal fascia of hand (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "z_anatomy_measured",
+   "provenanceClass": "z_anatomy_direct",
+   "license": "CC BY-SA 4.0",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.22591,
+     -0.25979,
+     0.02927
+    ],
+    "max": [
+     0.33536,
+     -0.1037,
+     0.12215
+    ],
+    "center": [
+     0.28063,
+     -0.18175,
+     0.07571
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.4,
+   "sheetAnisotropy": 0.82,
+   "continuityId": "dorsal_fascia_hand_cont_l"
+  },
+  {
    "key": "upper_limb:axillary_nv_sheath",
    "id": "axillary_nv_sheath",
    "masterId": "axillary_nv_sheath",
@@ -89006,19 +89006,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.15927,
-     0.3801,
-     2e-05
+     -0.15,
+     0.37611,
+     0.00042
     ],
     "max": [
-     -0.10539,
-     0.44191,
-     0.02794
+     -0.10199,
+     0.43879,
+     0.02925
     ],
     "center": [
-     -0.13233,
-     0.41101,
-     0.01398
+     -0.12599,
+     0.40745,
+     0.01483
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -89026,46 +89026,6 @@
    "sheetThicknessMm": 0.35,
    "sheetAnisotropy": 0.85,
    "continuityId": "axillary_nv_sheath_cont_r"
-  },
-  {
-   "key": "upper_limb:axillary_nv_sheath_l",
-   "id": "axillary_nv_sheath_l",
-   "masterId": "axillary_nv_sheath_l",
-   "region": "upper_limb",
-   "name": "Axillary neurovascular sheath (L)",
-   "category": "fascia",
-   "system": "fascial",
-   "plexusTrack": "fascia_plane",
-   "isBrachialPlexus": false,
-   "parents": [],
-   "children": [],
-   "validationStatus": "reconstructed_from_references",
-   "provenanceClass": "original_authored",
-   "license": "original_authored",
-   "fovExit": false,
-   "crossRegionalExits": [],
-   "boundsLocalM": {
-    "min": [
-     0.10539,
-     0.3801,
-     2e-05
-    ],
-    "max": [
-     0.15927,
-     0.44191,
-     0.02794
-    ],
-    "center": [
-     0.13233,
-     0.41101,
-     0.01398
-    ]
-   },
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "sheetThicknessMm": 0.35,
-   "sheetAnisotropy": 0.85,
-   "continuityId": "axillary_nv_sheath_cont_l"
   },
   {
    "key": "upper_limb:lacertus_fibrosus",
@@ -89086,19 +89046,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.22667,
-     0.15243,
-     0.01717
+     -0.22767,
+     0.15066,
+     0.01706
     ],
     "max": [
-     -0.19787,
-     0.18587,
-     0.01808
+     -0.19886,
+     0.1841,
+     0.01802
     ],
     "center": [
-     -0.21227,
-     0.16915,
-     0.01763
+     -0.21327,
+     0.16738,
+     0.01754
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -89126,19 +89086,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.2579,
-     -0.10002,
-     0.05482
+     -0.25575,
+     -0.09206,
+     0.05345
     ],
     "max": [
-     -0.24039,
-     -0.08169,
-     0.05482
+     -0.23776,
+     -0.07368,
+     0.05744
     ],
     "center": [
-     -0.24915,
-     -0.09085,
-     0.05482
+     -0.24676,
+     -0.08287,
+     0.05544
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -89166,19 +89126,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.24795,
-     0.07834,
-     -0.00804
+     -0.24717,
+     0.07844,
+     -0.00255
     ],
     "max": [
-     -0.23955,
-     0.09634,
-     -0.00141
+     -0.23982,
+     0.09403,
+     -0.00085
     ],
     "center": [
-     -0.24375,
-     0.08734,
-     -0.00473
+     -0.24349,
+     0.08624,
+     -0.0017
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -89206,19 +89166,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     -0.20995,
-     0.22543,
-     0.01154
+     -0.21978,
+     0.18465,
+     0.00133
     ],
     "max": [
-     -0.19995,
-     0.31043,
-     0.01154
+     -0.19737,
+     0.3111,
+     0.02373
     ],
     "center": [
-     -0.20495,
-     0.26793,
-     0.01154
+     -0.20858,
+     0.24788,
+     0.01253
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -89226,6 +89186,46 @@
    "sheetThicknessMm": 0.6,
    "sheetAnisotropy": 0.92,
    "continuityId": "biceps_aponeurosis_cont_r"
+  },
+  {
+   "key": "upper_limb:axillary_nv_sheath_l",
+   "id": "axillary_nv_sheath_l",
+   "masterId": "axillary_nv_sheath_l",
+   "region": "upper_limb",
+   "name": "Axillary neurovascular sheath (L)",
+   "category": "fascia",
+   "system": "fascial",
+   "plexusTrack": "fascia_plane",
+   "isBrachialPlexus": false,
+   "parents": [],
+   "children": [],
+   "validationStatus": "reconstructed_from_references",
+   "provenanceClass": "original_authored",
+   "license": "original_authored",
+   "fovExit": false,
+   "crossRegionalExits": [],
+   "boundsLocalM": {
+    "min": [
+     0.10229,
+     0.37611,
+     0.00039
+    ],
+    "max": [
+     0.15,
+     0.43879,
+     0.02925
+    ],
+    "center": [
+     0.12614,
+     0.40745,
+     0.01482
+    ]
+   },
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.35,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "axillary_nv_sheath_cont_l"
   },
   {
    "key": "upper_limb:lacertus_fibrosus_l",
@@ -89246,19 +89246,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     0.19787,
-     0.15243,
-     0.01717
+     0.19883,
+     0.15066,
+     0.01715
     ],
     "max": [
-     0.22667,
-     0.18587,
-     0.01808
+     0.22764,
+     0.18409,
+     0.01805
     ],
     "center": [
-     0.21227,
-     0.16915,
-     0.01763
+     0.21324,
+     0.16738,
+     0.0176
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -89286,19 +89286,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     0.24039,
-     -0.10002,
-     0.05482
+     0.23785,
+     -0.09234,
+     0.05352
     ],
     "max": [
-     0.2579,
-     -0.08169,
-     0.05482
+     0.25577,
+     -0.074,
+     0.05748
     ],
     "center": [
-     0.24915,
-     -0.09085,
-     0.05482
+     0.24681,
+     -0.08317,
+     0.0555
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -89326,19 +89326,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     0.23955,
-     0.07834,
-     -0.00804
+     0.23982,
+     0.07844,
+     -0.00255
     ],
     "max": [
-     0.24795,
-     0.09634,
-     -0.00141
+     0.24717,
+     0.09403,
+     -0.00085
     ],
     "center": [
-     0.24375,
-     0.08734,
-     -0.00473
+     0.24349,
+     0.08624,
+     -0.0017
     ]
    },
    "primitiveType": "acoustic_sheet",
@@ -89366,19 +89366,19 @@
    "crossRegionalExits": [],
    "boundsLocalM": {
     "min": [
-     0.19995,
-     0.22543,
-     0.01154
+     0.19737,
+     0.18439,
+     0.00117
     ],
     "max": [
-     0.20995,
-     0.31043,
-     0.01154
+     0.2198,
+     0.3111,
+     0.02554
     ],
     "center": [
-     0.20495,
-     0.26793,
-     0.01154
+     0.20858,
+     0.24775,
+     0.01335
     ]
    },
    "primitiveType": "acoustic_sheet",

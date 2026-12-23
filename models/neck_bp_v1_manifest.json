@@ -3986,398 +3986,6 @@
    "note": ""
   },
   {
-   "id": "inv_cerv_fascia",
-   "masterId": "inv_cerv_fascia",
-   "name": "Investing cervical fascia",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 1800,
-   "center": [
-    -0.08601,
-    0.0686,
-    -0.01824
-   ],
-   "min": [
-    -0.17397,
-    -0.03894,
-    -0.1143
-   ],
-   "max": [
-    0.00195,
-    0.17613,
-    0.07782
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.4,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "inv_cerv_fascia_cont_r"
-  },
-  {
-   "id": "inv_cerv_fascia_l",
-   "masterId": "inv_cerv_fascia_l",
-   "name": "Investing cervical fascia (L)",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 1800,
-   "center": [
-    0.08601,
-    0.0686,
-    -0.01824
-   ],
-   "min": [
-    -0.00195,
-    -0.03894,
-    -0.1143
-   ],
-   "max": [
-    0.17397,
-    0.17613,
-    0.07782
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.4,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "inv_cerv_fascia_cont_l"
-  },
-  {
-   "id": "pec_fascia",
-   "masterId": "pec_fascia",
-   "name": "Pectoral fascia",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 1800,
-   "center": [
-    -0.08614,
-    -0.09388,
-    0.07423
-   ],
-   "min": [
-    -0.17227,
-    -0.19232,
-    0.01649
-   ],
-   "max": [
-    0.0,
-    0.00456,
-    0.13196
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.45,
-   "sheetAnisotropy": 0.8,
-   "continuityId": "pec_fascia_cont_r"
-  },
-  {
-   "id": "pec_fascia_l",
-   "masterId": "pec_fascia_l",
-   "name": "Pectoral fascia (L)",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 1800,
-   "center": [
-    0.08614,
-    -0.09388,
-    0.07423
-   ],
-   "min": [
-    -0.0,
-    -0.19232,
-    0.01649
-   ],
-   "max": [
-    0.17227,
-    0.00456,
-    0.13196
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.45,
-   "sheetAnisotropy": 0.8,
-   "continuityId": "pec_fascia_cont_l"
-  },
-  {
-   "id": "clavipect_fascia",
-   "masterId": "clavipect_fascia",
-   "name": "Clavipectoral fascia",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 330,
-   "center": [
-    -0.11616,
-    -0.09188,
-    0.0237
-   ],
-   "min": [
-    -0.19635,
-    -0.19287,
-    -0.04239
-   ],
-   "max": [
-    -0.03598,
-    0.00911,
-    0.08978
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.86,
-   "continuityId": "clavipect_fascia_cont_r"
-  },
-  {
-   "id": "clavipect_fascia_l",
-   "masterId": "clavipect_fascia_l",
-   "name": "Clavipectoral fascia (L)",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 330,
-   "center": [
-    0.11616,
-    -0.09188,
-    0.0237
-   ],
-   "min": [
-    0.03598,
-    -0.19287,
-    -0.04239
-   ],
-   "max": [
-    0.19635,
-    0.00911,
-    0.08978
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.86,
-   "continuityId": "clavipect_fascia_cont_l"
-  },
-  {
-   "id": "deltoid_fascia",
-   "masterId": "deltoid_fascia",
-   "name": "Deltoid fascia",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 1800,
-   "center": [
-    -0.16386,
-    -0.06447,
-    -0.03939
-   ],
-   "min": [
-    -0.23518,
-    -0.14552,
-    -0.10551
-   ],
-   "max": [
-    -0.09254,
-    0.01657,
-    0.02674
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.45,
-   "sheetAnisotropy": 0.8,
-   "continuityId": "deltoid_fascia_cont_r"
-  },
-  {
-   "id": "deltoid_fascia_l",
-   "masterId": "deltoid_fascia_l",
-   "name": "Deltoid fascia (L)",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 1800,
-   "center": [
-    0.16386,
-    -0.06447,
-    -0.03939
-   ],
-   "min": [
-    0.09254,
-    -0.14552,
-    -0.10551
-   ],
-   "max": [
-    0.23518,
-    0.01657,
-    0.02674
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.45,
-   "sheetAnisotropy": 0.8,
-   "continuityId": "deltoid_fascia_cont_l"
-  },
-  {
-   "id": "brachial_fascia",
-   "masterId": "brachial_fascia",
-   "name": "Brachial fascia",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 3018,
-   "center": [
-    -0.20246,
-    -0.1849,
-    -0.03513
-   ],
-   "min": [
-    -0.24649,
-    -0.2858,
-    -0.0859
-   ],
-   "max": [
-    -0.15844,
-    -0.08401,
-    0.01563
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "brachial_fascia_cont_r"
-  },
-  {
-   "id": "brachial_fascia_l",
-   "masterId": "brachial_fascia_l",
-   "name": "Brachial fascia (L)",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 3018,
-   "center": [
-    0.20246,
-    -0.1849,
-    -0.03513
-   ],
-   "min": [
-    0.15844,
-    -0.2858,
-    -0.0859
-   ],
-   "max": [
-    0.24649,
-    -0.08401,
-    0.01563
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.5,
-   "sheetAnisotropy": 0.84,
-   "continuityId": "brachial_fascia_cont_l"
-  },
-  {
-   "id": "lat_im_septum_arm",
-   "masterId": "lat_im_septum_arm",
-   "name": "Lateral intermuscular septum of arm",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 160,
-   "center": [
-    -0.22754,
-    -0.20216,
-    -0.03117
-   ],
-   "min": [
-    -0.24378,
-    -0.25175,
-    -0.04196
-   ],
-   "max": [
-    -0.21131,
-    -0.15257,
-    -0.02039
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "lat_im_septum_arm_cont_r"
-  },
-  {
-   "id": "lat_im_septum_arm_l",
-   "masterId": "lat_im_septum_arm_l",
-   "name": "Lateral intermuscular septum of arm (L)",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 160,
-   "center": [
-    0.22754,
-    -0.20216,
-    -0.03117
-   ],
-   "min": [
-    0.21131,
-    -0.25175,
-    -0.04196
-   ],
-   "max": [
-    0.24378,
-    -0.15257,
-    -0.02039
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "lat_im_septum_arm_cont_l"
-  },
-  {
-   "id": "med_im_septum_arm",
-   "masterId": "med_im_septum_arm",
-   "name": "Medial intermuscular septum of arm",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 312,
-   "center": [
-    -0.18461,
-    -0.21265,
-    -0.02634
-   ],
-   "min": [
-    -0.20197,
-    -0.28344,
-    -0.034
-   ],
-   "max": [
-    -0.16726,
-    -0.14185,
-    -0.01868
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "med_im_septum_arm_cont_r"
-  },
-  {
-   "id": "med_im_septum_arm_l",
-   "masterId": "med_im_septum_arm_l",
-   "name": "Medial intermuscular septum of arm (L)",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 312,
-   "center": [
-    0.18461,
-    -0.21265,
-    -0.02634
-   ],
-   "min": [
-    0.16726,
-    -0.28344,
-    -0.034
-   ],
-   "max": [
-    0.20197,
-    -0.14185,
-    -0.01868
-   ],
-   "note": "",
-   "sheetThicknessMm": 0.55,
-   "sheetAnisotropy": 0.88,
-   "continuityId": "med_im_septum_arm_cont_l"
-  },
-  {
    "id": "iliocostalis_colli",
    "masterId": "iliocostalis_colli",
    "name": "Iliocostalis colli",
@@ -13911,29 +13519,421 @@
    "parentOrganId": "humerus_l"
   },
   {
+   "id": "inv_cerv_fascia",
+   "masterId": "inv_cerv_fascia",
+   "name": "Investing cervical fascia",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1800,
+   "center": [
+    -0.08601,
+    0.0686,
+    -0.01824
+   ],
+   "min": [
+    -0.17397,
+    -0.03894,
+    -0.1143
+   ],
+   "max": [
+    0.00195,
+    0.17613,
+    0.07782
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.4,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "inv_cerv_fascia_cont_r"
+  },
+  {
+   "id": "inv_cerv_fascia_l",
+   "masterId": "inv_cerv_fascia_l",
+   "name": "Investing cervical fascia (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1800,
+   "center": [
+    0.08601,
+    0.0686,
+    -0.01824
+   ],
+   "min": [
+    -0.00195,
+    -0.03894,
+    -0.1143
+   ],
+   "max": [
+    0.17397,
+    0.17613,
+    0.07782
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.4,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "inv_cerv_fascia_cont_l"
+  },
+  {
+   "id": "pec_fascia",
+   "masterId": "pec_fascia",
+   "name": "Pectoral fascia",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1800,
+   "center": [
+    -0.08614,
+    -0.09388,
+    0.07414
+   ],
+   "min": [
+    -0.17227,
+    -0.19232,
+    0.01649
+   ],
+   "max": [
+    0.0,
+    0.00456,
+    0.13179
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "pec_fascia_cont_r"
+  },
+  {
+   "id": "pec_fascia_l",
+   "masterId": "pec_fascia_l",
+   "name": "Pectoral fascia (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1800,
+   "center": [
+    0.08614,
+    -0.09388,
+    0.07414
+   ],
+   "min": [
+    -0.0,
+    -0.19232,
+    0.01649
+   ],
+   "max": [
+    0.17227,
+    0.00456,
+    0.13179
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "pec_fascia_cont_l"
+  },
+  {
+   "id": "clavipect_fascia",
+   "masterId": "clavipect_fascia",
+   "name": "Clavipectoral fascia",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 330,
+   "center": [
+    -0.11717,
+    -0.09188,
+    0.02628
+   ],
+   "min": [
+    -0.19837,
+    -0.19287,
+    -0.03738
+   ],
+   "max": [
+    -0.03598,
+    0.00911,
+    0.08995
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.86,
+   "continuityId": "clavipect_fascia_cont_r"
+  },
+  {
+   "id": "clavipect_fascia_l",
+   "masterId": "clavipect_fascia_l",
+   "name": "Clavipectoral fascia (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 330,
+   "center": [
+    0.11717,
+    -0.09188,
+    0.02628
+   ],
+   "min": [
+    0.03598,
+    -0.19287,
+    -0.03738
+   ],
+   "max": [
+    0.19837,
+    0.00911,
+    0.08995
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.86,
+   "continuityId": "clavipect_fascia_cont_l"
+  },
+  {
+   "id": "deltoid_fascia",
+   "masterId": "deltoid_fascia",
+   "name": "Deltoid fascia",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1800,
+   "center": [
+    -0.16373,
+    -0.06447,
+    -0.03925
+   ],
+   "min": [
+    -0.23492,
+    -0.14552,
+    -0.10551
+   ],
+   "max": [
+    -0.09254,
+    0.01657,
+    0.027
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "deltoid_fascia_cont_r"
+  },
+  {
+   "id": "deltoid_fascia_l",
+   "masterId": "deltoid_fascia_l",
+   "name": "Deltoid fascia (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1800,
+   "center": [
+    0.16378,
+    -0.06447,
+    -0.03923
+   ],
+   "min": [
+    0.09254,
+    -0.14552,
+    -0.10551
+   ],
+   "max": [
+    0.23503,
+    0.01657,
+    0.02704
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "deltoid_fascia_cont_l"
+  },
+  {
+   "id": "brachial_fascia",
+   "masterId": "brachial_fascia",
+   "name": "Brachial fascia",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 3018,
+   "center": [
+    -0.20246,
+    -0.1849,
+    -0.03513
+   ],
+   "min": [
+    -0.24649,
+    -0.2858,
+    -0.0859
+   ],
+   "max": [
+    -0.15844,
+    -0.08401,
+    0.01563
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "brachial_fascia_cont_r"
+  },
+  {
+   "id": "brachial_fascia_l",
+   "masterId": "brachial_fascia_l",
+   "name": "Brachial fascia (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 3018,
+   "center": [
+    0.20246,
+    -0.1849,
+    -0.03513
+   ],
+   "min": [
+    0.15844,
+    -0.2858,
+    -0.0859
+   ],
+   "max": [
+    0.24649,
+    -0.08401,
+    0.01563
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "brachial_fascia_cont_l"
+  },
+  {
+   "id": "lat_im_septum_arm",
+   "masterId": "lat_im_septum_arm",
+   "name": "Lateral intermuscular septum of arm",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 160,
+   "center": [
+    -0.22754,
+    -0.20216,
+    -0.03117
+   ],
+   "min": [
+    -0.24378,
+    -0.25175,
+    -0.04196
+   ],
+   "max": [
+    -0.21131,
+    -0.15257,
+    -0.02039
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "lat_im_septum_arm_cont_r"
+  },
+  {
+   "id": "lat_im_septum_arm_l",
+   "masterId": "lat_im_septum_arm_l",
+   "name": "Lateral intermuscular septum of arm (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 160,
+   "center": [
+    0.22754,
+    -0.20216,
+    -0.03117
+   ],
+   "min": [
+    0.21131,
+    -0.25175,
+    -0.04196
+   ],
+   "max": [
+    0.24378,
+    -0.15257,
+    -0.02039
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "lat_im_septum_arm_cont_l"
+  },
+  {
+   "id": "med_im_septum_arm",
+   "masterId": "med_im_septum_arm",
+   "name": "Medial intermuscular septum of arm",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 312,
+   "center": [
+    -0.18461,
+    -0.21265,
+    -0.02634
+   ],
+   "min": [
+    -0.20197,
+    -0.28344,
+    -0.034
+   ],
+   "max": [
+    -0.16726,
+    -0.14185,
+    -0.01868
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "med_im_septum_arm_cont_r"
+  },
+  {
+   "id": "med_im_septum_arm_l",
+   "masterId": "med_im_septum_arm_l",
+   "name": "Medial intermuscular septum of arm (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 312,
+   "center": [
+    0.18461,
+    -0.21265,
+    -0.02634
+   ],
+   "min": [
+    0.16726,
+    -0.28344,
+    -0.034
+   ],
+   "max": [
+    0.20197,
+    -0.14185,
+    -0.01868
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "med_im_septum_arm_cont_l"
+  },
+  {
    "id": "carotid_sheath",
    "masterId": "carotid_sheath",
    "name": "Carotid sheath",
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 828,
+   "tris": 1200,
    "center": [
-    -0.02857,
-    0.0839,
-    0.00704
+    -0.02724,
+    0.08165,
+    0.00769
    ],
    "min": [
-    -0.04713,
-    0.00246,
-    -0.01638
+    -0.04415,
+    0.00529,
+    -0.01479
    ],
    "max": [
-    -0.01001,
-    0.16535,
-    0.03047
+    -0.01033,
+    0.158,
+    0.03018
    ],
-   "note": "Open 2-manifold carotid sheath",
+   "note": "Conformal draped carotid sheath",
    "sheetThicknessMm": 0.35,
    "sheetAnisotropy": 0.85,
    "continuityId": "carotid_sheath_cont_r"
@@ -13945,54 +13945,26 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 64,
+   "tris": 468,
    "center": [
-    -0.04014,
-    0.0496,
-    -0.00095
+    -0.03872,
+    0.05183,
+    -0.00315
    ],
    "min": [
-    -0.04993,
-    0.03619,
-    -0.00806
+    -0.05553,
+    0.039,
+    -0.01864
    ],
    "max": [
-    -0.03035,
-    0.06301,
-    0.00615
+    -0.02191,
+    0.06466,
+    0.01233
    ],
-   "note": "Open 2-manifold interscalene sheath",
+   "note": "Conformal draped interscalene cleft sheath",
    "sheetThicknessMm": 0.3,
    "sheetAnisotropy": 0.82,
    "continuityId": "interscalene_sheath_cont_r"
-  },
-  {
-   "id": "axillary_nv_sheath",
-   "masterId": "axillary_nv_sheath",
-   "name": "Axillary neurovascular sheath",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 108,
-   "center": [
-    -0.13233,
-    -0.03899,
-    -0.00602
-   ],
-   "min": [
-    -0.15927,
-    -0.0699,
-    -0.01998
-   ],
-   "max": [
-    -0.10539,
-    -0.00809,
-    0.00794
-   ],
-   "note": "Shared cross-seam axillary sheath",
-   "sheetThicknessMm": 0.35,
-   "sheetAnisotropy": 0.85,
-   "continuityId": "axillary_nv_sheath_cont_r"
   },
   {
    "id": "prevert_fascia",
@@ -14001,26 +13973,54 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 782,
+   "tris": 850,
    "center": [
-    -0.04002,
-    0.0375,
-    0.00444
+    -0.03871,
+    0.037,
+    0.00706
    ],
    "min": [
-    -0.05776,
-    -0.02853,
-    -0.00461
+    -0.05546,
+    -0.0267,
+    -0.00589
    ],
    "max": [
-    -0.02228,
-    0.10353,
-    0.01349
+    -0.02196,
+    0.1007,
+    0.02001
    ],
-   "note": "Continuous C5-T2 prevertebral fascia open sheet",
+   "note": "Conformal draped C5-T2 prevertebral fascia",
    "sheetThicknessMm": 0.45,
    "sheetAnisotropy": 0.88,
    "continuityId": "prevert_c5_t2_r"
+  },
+  {
+   "id": "axillary_nv_sheath",
+   "masterId": "axillary_nv_sheath",
+   "name": "Axillary neurovascular sheath",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 520,
+   "center": [
+    -0.12599,
+    -0.04255,
+    -0.00517
+   ],
+   "min": [
+    -0.15,
+    -0.07389,
+    -0.01958
+   ],
+   "max": [
+    -0.10199,
+    -0.01121,
+    0.00925
+   ],
+   "note": "Shared conformal draped axillary sheath",
+   "sheetThicknessMm": 0.35,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "axillary_nv_sheath_cont_r"
   },
   {
    "id": "supraspinatus_aponeurosis",
@@ -14031,21 +14031,21 @@
    "vesselKind": "none",
    "tris": 72,
    "center": [
-    -0.14183,
-    -0.01202,
-    -0.04447
+    -0.1469,
+    -0.01247,
+    -0.04076
    ],
    "min": [
-    -0.18732,
-    -0.02098,
-    -0.07538
+    -0.18619,
+    -0.0227,
+    -0.06725
    ],
    "max": [
-    -0.09635,
-    -0.00306,
-    -0.01356
+    -0.10761,
+    -0.00224,
+    -0.01427
    ],
-   "note": "Internal central aponeurosis sheet",
+   "note": "Internal midline aponeurosis sheet",
    "sheetThicknessMm": 0.65,
    "sheetAnisotropy": 0.92,
    "continuityId": "supraspinatus_aponeurosis_cont_r"
@@ -14059,21 +14059,21 @@
    "vesselKind": "none",
    "tris": 72,
    "center": [
-    -0.13209,
-    -0.04988,
-    -0.07294
+    -0.12727,
+    -0.05408,
+    -0.07631
    ],
    "min": [
-    -0.181,
-    -0.08793,
-    -0.10289
+    -0.16683,
+    -0.08537,
+    -0.10685
    ],
    "max": [
-    -0.08319,
-    -0.01182,
-    -0.04299
+    -0.08771,
+    -0.02279,
+    -0.04577
    ],
-   "note": "Internal central aponeurosis sheet",
+   "note": "Internal midline aponeurosis sheet",
    "sheetThicknessMm": 0.6,
    "sheetAnisotropy": 0.9,
    "continuityId": "infraspinatus_aponeurosis_cont_r"
@@ -14087,21 +14087,21 @@
    "vesselKind": "none",
    "tris": 72,
    "center": [
-    -0.11459,
-    -0.05303,
-    -0.04916
+    -0.11514,
+    -0.04948,
+    -0.04647
    ],
    "min": [
-    -0.15595,
-    -0.0853,
-    -0.09204
+    -0.1519,
+    -0.0702,
+    -0.08195
    ],
    "max": [
-    -0.07323,
-    -0.02076,
-    -0.00628
+    -0.07838,
+    -0.02876,
+    -0.01099
    ],
-   "note": "Internal central aponeurosis sheet",
+   "note": "Internal midline aponeurosis sheet",
    "sheetThicknessMm": 0.6,
    "sheetAnisotropy": 0.9,
    "continuityId": "subscapularis_aponeurosis_cont_r"
@@ -14113,23 +14113,23 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 828,
+   "tris": 1200,
    "center": [
-    0.0287,
-    0.08384,
-    0.00431
+    0.02766,
+    0.08195,
+    0.00649
    ],
    "min": [
-    0.01027,
-    0.00233,
-    -0.01638
+    0.01133,
+    0.00589,
+    -0.0148
    ],
    "max": [
-    0.04713,
-    0.16535,
-    0.025
+    0.04399,
+    0.158,
+    0.02778
    ],
-   "note": "Open 2-manifold carotid sheath",
+   "note": "Conformal draped carotid sheath",
    "sheetThicknessMm": 0.35,
    "sheetAnisotropy": 0.85,
    "continuityId": "carotid_sheath_cont_l"
@@ -14141,54 +14141,26 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 64,
+   "tris": 468,
    "center": [
-    0.04017,
-    0.04999,
-    -0.00113
+    0.03872,
+    0.05183,
+    -0.00212
    ],
    "min": [
-    0.03036,
-    0.03694,
-    -0.00853
+    0.02191,
+    0.039,
+    -0.01864
    ],
    "max": [
-    0.04999,
-    0.06304,
-    0.00626
+    0.05553,
+    0.06466,
+    0.01439
    ],
-   "note": "Open 2-manifold interscalene sheath",
+   "note": "Conformal draped interscalene cleft sheath",
    "sheetThicknessMm": 0.3,
    "sheetAnisotropy": 0.82,
    "continuityId": "interscalene_sheath_cont_l"
-  },
-  {
-   "id": "axillary_nv_sheath_l",
-   "masterId": "axillary_nv_sheath_l",
-   "name": "Axillary neurovascular sheath (L)",
-   "category": "fascia",
-   "primitiveType": "acoustic_sheet",
-   "vesselKind": "none",
-   "tris": 108,
-   "center": [
-    0.13233,
-    -0.03899,
-    -0.00602
-   ],
-   "min": [
-    0.10539,
-    -0.0699,
-    -0.01998
-   ],
-   "max": [
-    0.15927,
-    -0.00809,
-    0.00794
-   ],
-   "note": "Shared cross-seam axillary sheath",
-   "sheetThicknessMm": 0.35,
-   "sheetAnisotropy": 0.85,
-   "continuityId": "axillary_nv_sheath_cont_l"
   },
   {
    "id": "prevert_fascia_l",
@@ -14197,26 +14169,54 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 782,
+   "tris": 850,
    "center": [
-    0.04002,
-    0.0375,
-    0.00444
+    0.03871,
+    0.037,
+    0.00715
    ],
    "min": [
-    0.02228,
-    -0.02853,
-    -0.00461
+    0.02196,
+    -0.0267,
+    -0.00589
    ],
    "max": [
-    0.05776,
-    0.10353,
-    0.01349
+    0.05546,
+    0.1007,
+    0.02019
    ],
-   "note": "Continuous C5-T2 prevertebral fascia open sheet",
+   "note": "Conformal draped C5-T2 prevertebral fascia",
    "sheetThicknessMm": 0.45,
    "sheetAnisotropy": 0.88,
    "continuityId": "prevert_c5_t2_l"
+  },
+  {
+   "id": "axillary_nv_sheath_l",
+   "masterId": "axillary_nv_sheath_l",
+   "name": "Axillary neurovascular sheath (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 520,
+   "center": [
+    0.12614,
+    -0.04255,
+    -0.00518
+   ],
+   "min": [
+    0.10229,
+    -0.07389,
+    -0.01961
+   ],
+   "max": [
+    0.15,
+    -0.01121,
+    0.00925
+   ],
+   "note": "Shared conformal draped axillary sheath",
+   "sheetThicknessMm": 0.35,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "axillary_nv_sheath_cont_l"
   },
   {
    "id": "supraspinatus_aponeurosis_l",
@@ -14227,21 +14227,21 @@
    "vesselKind": "none",
    "tris": 72,
    "center": [
-    0.14183,
-    -0.01202,
-    -0.04447
+    0.1469,
+    -0.01247,
+    -0.04076
    ],
    "min": [
-    0.09635,
-    -0.02098,
-    -0.07538
+    0.10761,
+    -0.0227,
+    -0.06725
    ],
    "max": [
-    0.18732,
-    -0.00306,
-    -0.01356
+    0.18619,
+    -0.00224,
+    -0.01427
    ],
-   "note": "Internal central aponeurosis sheet",
+   "note": "Internal midline aponeurosis sheet",
    "sheetThicknessMm": 0.65,
    "sheetAnisotropy": 0.92,
    "continuityId": "supraspinatus_aponeurosis_cont_l"
@@ -14255,21 +14255,21 @@
    "vesselKind": "none",
    "tris": 72,
    "center": [
-    0.13209,
-    -0.04988,
-    -0.07294
+    0.1273,
+    -0.05423,
+    -0.07634
    ],
    "min": [
-    0.08319,
-    -0.08793,
-    -0.10289
+    0.08765,
+    -0.08544,
+    -0.10692
    ],
    "max": [
-    0.181,
-    -0.01182,
-    -0.04299
+    0.16694,
+    -0.02301,
+    -0.04577
    ],
-   "note": "Internal central aponeurosis sheet",
+   "note": "Internal midline aponeurosis sheet",
    "sheetThicknessMm": 0.6,
    "sheetAnisotropy": 0.9,
    "continuityId": "infraspinatus_aponeurosis_cont_l"
@@ -14283,21 +14283,21 @@
    "vesselKind": "none",
    "tris": 72,
    "center": [
-    0.11459,
-    -0.05303,
-    -0.04916
+    0.11672,
+    -0.05103,
+    -0.04527
    ],
    "min": [
-    0.07323,
-    -0.0853,
-    -0.09204
+    0.08147,
+    -0.0735,
+    -0.08017
    ],
    "max": [
-    0.15595,
-    -0.02076,
-    -0.00628
+    0.15197,
+    -0.02856,
+    -0.01036
    ],
-   "note": "Internal central aponeurosis sheet",
+   "note": "Internal midline aponeurosis sheet",
    "sheetThicknessMm": 0.6,
    "sheetAnisotropy": 0.9,
    "continuityId": "subscapularis_aponeurosis_cont_l"
