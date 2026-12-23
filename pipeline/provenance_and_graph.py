@@ -237,6 +237,27 @@ CANONICAL_ZOBJ_MASTER_ID: dict[str, str] = {
     'Medial brachial cutaneous nerve.l': 'mbcn_l',
     'Medial antebrachial cutaneous nerve.r': 'mabcn',
     'Medial antebrachial cutaneous nerve.l': 'mabcn_l',
+    'Latissimus dorsi muscle.l': 'lat_dorsi_l',
+    'External abdominal oblique muscle.l': 'ext_oblique_l',
+    'Internal abdominal oblique muscle.l': 'int_oblique_l',
+    'Transversus abdominis muscle.l': 'transversus_abd_l',
+    'Sternocleidomastoid muscle.l': 'scm_l',
+    'Multifidus lumborum muscle.r': 'multifidus_r',
+    'Multifidus lumborum muscle.l': 'multifidus_l',
+    'Iliacus muscle.r': 'iliacus',
+    'Iliacus muscle.l': 'iliacus_l',
+    'Gluteus minimus muscle.r': 'gluteus_minimus_r',
+    'Gluteus minimus muscle.l': 'gluteus_minimus_l',
+    'Adductor brevis.r': 'add_brevis',
+    'Adductor brevis.l': 'add_brevis_l',
+    'Pectineus muscle.r': 'pectineus',
+    'Pectineus muscle.l': 'pectineus_l',
+    'Quadratus femoris muscle.r': 'qf',
+    'Quadratus femoris muscle.l': 'qf_l',
+    'Medial femoral intermuscular septum.r': 'med_im_septum',
+    'Medial femoral intermuscular septum.l': 'med_im_septum_l',
+    'Lateral femoral intermuscular septum.r': 'lat_im_septum',
+    'Lateral femoral intermuscular septum.l': 'lat_im_septum_l',
 }
 
 # Directed parent -> child anatomical graph edges across all 6 regions
@@ -905,7 +926,7 @@ def build_neurovascular_curves_v5(
 
             if z_obj and z_obj in src_curves and sid not in auth_curves:
                 cv = src_curves[z_obj]
-                rev = rev_profiles.get(z_obj)
+                rev = rev_profiles.get(z_obj) or (rev_profiles.get('Sympathetic trunk.r') if z_obj == 'Sympathetic trunk.l' else None)
                 if rev and len(rev.get('splines', [])) == len(cv['splines']):
                     cal_source = 'reviewed_clinical_profile'
                     r_lists = [sp_r['radiiMm'] for sp_r in rev['splines']]

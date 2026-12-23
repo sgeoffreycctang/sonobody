@@ -95,6 +95,7 @@ MULTI_COMPONENT_SIDS = {
     'hand_intrinsic_deep', 'lumbricals_hand', 'interossei_hand',
     'cervical_nuclei_pulposi', 'interspinales_colli', 'interspinales_thor',
     'levatores_costarum_brev', 'levatores_costarum_long',
+    'ethmoid_bone',
 }
 
 
@@ -104,7 +105,11 @@ def keep_multi_for(sid, cat=''):
     return (
         sid in MULTI_COMPONENT_SIDS
         or sid_base in MULTI_COMPONENT_SIDS
-        or cat in ('nerve', 'articular_nerve', 'artery', 'vein', 'node', 'lymph', 'bowel', 'ligament', 'bursa', 'capsule', 'airway', 'fluid_viscus')
+        or cat in (
+            'muscle', 'ligament', 'cartilage', 'fascia', 'bursa', 'gland', 'viscus',
+            'bowel', 'brain', 'meninges', 'airway', 'nerve', 'articular_nerve',
+            'artery', 'vein', 'node', 'lymph', 'capsule', 'fluid_viscus',
+        )
         or sid.startswith(('ln_', 'disc_', 'group_', 'foot_', 'hand_', 'phalang', 'metacarp', 'metatars', 'bronch', 'tendon_sheath'))
         or sid_base.startswith(('cn_', 'foot_', 'hand_', 'phalang', 'metacarp', 'metatars', 'carpal_', 'tarsal_', 'tendon_sheath', 'sesamoid', 'inteross'))
     )
@@ -144,12 +149,47 @@ def repair_mesh(m):
     return m
 
 
+def _dedup_raw_closed_shells(m):
+    """Split without welding to drop exact duplicate closed shells (e.g. Z-Anatomy longus_colli)."""
+    m_raw = trimesh.Trimesh(np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64), process=False, validate=False)
+    raw_parts = m_raw.split(only_watertight=False)
+    if len(raw_parts) <= 1:
+        return None
+    seen = set()
+    uniq = []
+    wt_cnt = 0
+    for c in raw_parts:
+        if len(c.faces) < 4:
+            continue
+        sig = (
+            len(c.faces),
+            tuple(np.round(c.bounds[0], 4).tolist()),
+            tuple(np.round(c.bounds[1], 4).tolist()),
+        )
+        if sig in seen:
+            continue
+        seen.add(sig)
+        c2 = trimesh.Trimesh(np.asarray(c.vertices, np.float64), np.asarray(c.faces, np.int64), process=False, validate=False)
+        if c2.is_watertight:
+            wt_cnt += 1
+        uniq.append(c2)
+    # Only use raw-split path when duplicate shells were found AND at least one is cleanly watertight
+    if len(uniq) < len(raw_parts) and wt_cnt > 0:
+        return uniq
+    return None
+
+
 def clean_manifold_components(m, keep_multi=False, aggressive_repair=True):
-    mw = trimesh.Trimesh(np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64), process=True, validate=False)
-    mw.merge_vertices()
-    mw.update_faces(mw.unique_faces())
-    mw.remove_unreferenced_vertices()
-    parts = [c for c in mw.split(only_watertight=False) if len(c.faces) >= 12]
+    dedup_parts = _dedup_raw_closed_shells(m)
+    if dedup_parts is not None:
+        parts = [c for c in dedup_parts if len(c.faces) >= 12]
+        mw = trimesh.util.concatenate(dedup_parts) if len(dedup_parts) > 1 else dedup_parts[0]
+    else:
+        mw = trimesh.Trimesh(np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64), process=True, validate=False)
+        mw.merge_vertices()
+        mw.update_faces(mw.unique_faces())
+        mw.remove_unreferenced_vertices()
+        parts = [c for c in mw.split(only_watertight=False) if len(c.faces) >= 12]
     if not parts:
         return mw
     good = []
@@ -171,12 +211,13 @@ def clean_manifold_components(m, keep_multi=False, aggressive_repair=True):
     if not good:
         parts.sort(key=lambda x: len(x.faces), reverse=True)
         return parts[0]
-    good.sort(key=lambda x: x.volume, reverse=True)
-    max_vol = good[0].volume
+    good.sort(key=lambda x: abs(float(x.volume)), reverse=True)
+    max_vol = abs(float(good[0].volume))
     if not keep_multi:
         keep = [good[0]]
     else:
-        keep = [c for c in good if c.volume > 0.002 * max_vol]
+        vol_thresh = max(1.5e-9, 0.012 * max_vol)
+        keep = [c for c in good if abs(float(c.volume)) >= vol_thresh or len(c.faces) >= 24][:64]
     if not keep:
         keep = [good[0]]
     if len(keep) == 1:
@@ -204,7 +245,6 @@ def clean_manifold_components(m, keep_multi=False, aggressive_repair=True):
             pass
     # Fallback: concatenate clean welded components directly (disjoint/overlapping shells, 0 pinched verts!)
     comb_clean = trimesh.util.concatenate(keep)
-    # Nudge exact coincidences between different components if any shared XYZ slipped in
     return comb_clean
 
 
@@ -218,9 +258,8 @@ def manifold_simplify(m, target_tris, keep_multi=False):
     if mm.num_tri() <= target_tris:
         return m
     orig_vol = abs(float(m.volume))
-    span = float(np.max(m.extents)) if len(m.vertices) else 0.1
-    tols = [2e-4, 6e-4, 1.5e-3, 3.5e-3, 8e-3, 1.8e-2]
-    max_tol = max(0.004, span * 0.22)
+    tols = [2e-4, 4e-4, 6e-4, 9e-4, 1.2e-3]
+    max_tol = 0.0012
     floor_tris = max(48, min(mm.num_tri() // 4, target_tris // 3))
     best_res = None
     best_tris = mm.num_tri()
@@ -235,7 +274,7 @@ def manifold_simplify(m, target_tris, keep_multi=False):
         res = trimesh.Trimesh(om.vert_properties[:, :3], om.tri_verts, process=False)
         if not is_strictly_manifold_watertight(res):
             res = clean_manifold_components(res, keep_multi=keep_multi, aggressive_repair=False)
-        if is_strictly_manifold_watertight(res) and abs(float(res.volume)) >= 0.45 * orig_vol and len(res.faces) < best_tris:
+        if is_strictly_manifold_watertight(res) and abs(float(res.volume)) >= 0.82 * orig_vol and len(res.faces) < best_tris:
             best_res = res
             best_tris = len(res.faces)
             if best_tris <= int(target_tris * 1.15):

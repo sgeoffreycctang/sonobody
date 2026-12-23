@@ -178,11 +178,11 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
         cats: [],
         ids: ['orbicularis_oculi_palp', 'orbicularis_oculi_palp_l', 'sup_tarsus_r', 'sup_tarsus_l', 'inf_tarsus_r', 'inf_tarsus_l'],
         color: '#c97165',
-        on: false,
+        on: true,
       },
       { name: 'Scalp & Orbital Fat', cats: ['fat'], color: '#e6c86e', on: false },
       { name: 'SMAS & Fasciae', cats: ['fascia'], color: '#dfe8ef', on: false },
-      { name: 'Airway & Sinuses', cats: ['airway'], color: '#8ac5e0', on: false },
+      { name: 'Airway & Sinuses', cats: ['airway'], color: '#8ac5e0', on: true },
       { name: 'Skin', cats: ['skin'], color: '#e9c4aa', on: false },
     ],
     dissectHide: [
@@ -234,11 +234,11 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     ],
     dissectHide: [
       [],
-      ['platysma', 'inv_cerv_fascia', 'pec_fascia', 'deltoid_fascia', 'scm', 'pec_maj_clav', 'pec_maj_stern', 'deltoid_clav', 'deltoid_acrom'],
+      ['platysma', 'inv_cerv_fascia', 'pec_fascia', 'deltoid_fascia', 'scm', 'pec_maj_clav', 'pec_maj_stern', 'pec_maj_abd', 'deltoid_clav', 'deltoid_acrom', 'trapezius_desc'],
       [
         'platysma', 'inv_cerv_fascia', 'pec_fascia', 'deltoid_fascia', 'scm', 'pec_maj_clav', 'pec_maj_stern',
-        'deltoid_clav', 'deltoid_acrom', 'deltoid_spin', 'omohyoid', 'sternohyoid', 'sternothyroid',
-        'pec_minor', 'subclavius', 'clavipect_fascia', 'trapezius_asc', 'trapezius_trans', 'trapezius_desc',
+        'pec_maj_abd', 'deltoid_clav', 'deltoid_acrom', 'deltoid_spin', 'omohyoid', 'sternohyoid', 'digastric_ant',
+        'pec_minor', 'subclavius', 'clavipect_fascia', 'trapezius_asc', 'trapezius_trans', 'trapezius_desc', 'splenius_cap',
       ],
     ],
   },
@@ -309,7 +309,7 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
       { name: 'Dura & Fascia', cats: ['fascia'], color: '#dfe8ef', on: false },
       { name: 'Thecal Sac (CSF)', cats: ['capsule'], color: '#73c6ea', on: true },
       { name: 'Ligaments', cats: ['ligament'], color: '#e3dac4', on: true },
-      { name: 'Retroperitoneal Viscera', cats: ['viscus', 'fluid_viscus', 'gland', 'bowel', 'fat'], color: '#a84745', on: false },
+      { name: 'Retroperitoneal Viscera', cats: ['viscus', 'fluid_viscus', 'gland', 'bowel', 'fat'], color: '#a84745', on: true },
       { name: 'Arteries', cats: ['artery'], color: '#c42f29', on: true },
       { name: 'Veins', cats: ['vein'], color: '#3553a3', on: true },
       { name: 'Nerves & Cauda', cats: ['nerve', 'articular_nerve'], color: '#efc531', on: true },
@@ -345,7 +345,7 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
         cats: [],
         ids: ['ext_oblique', 'int_oblique', 'transversus', 'rectus_abd', 'pyramidalis'],
         color: '#9a4a42',
-        on: false,
+        on: true,
       },
       {
         name: 'Pelvic Viscera',
@@ -366,9 +366,13 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     ],
     dissectHide: [
       [],
-      ['sartorius', 'rectus_fem', 'tfl', 'gracilis', 'add_longus', 'fascia_iliaca', 'iliopect_arch'],
       [
         'sartorius', 'rectus_fem', 'tfl', 'gracilis', 'add_longus', 'fascia_iliaca', 'iliopect_arch',
+        'ext_oblique', 'int_oblique', 'transversus', 'rectus_abd', 'pyramidalis',
+      ],
+      [
+        'sartorius', 'rectus_fem', 'tfl', 'gracilis', 'add_longus', 'fascia_iliaca', 'iliopect_arch',
+        'ext_oblique', 'int_oblique', 'transversus', 'rectus_abd', 'pyramidalis',
         'iliacus', 'psoas', 'psoas_tendon', 'pectineus', 'add_brevis', 'vastus_med', 'vastus_int', 'inguinal_lig',
       ],
     ],
@@ -419,7 +423,7 @@ export const REGION_DEFS: Record<BodyRegionId, RegionDef> = {
     podWorldOffset: [0.0, -0.040, -0.025],
     overviewCam: { pos: [-0.46, -0.02, 0.54], target: [-0.14, -0.04, -0.025] },
     layerDefs: [
-      { name: 'Bone', cats: ['bone'], color: '#ece1c8', on: true },
+      { name: 'Bone', cats: ['bone', 'cartilage'], color: '#ece1c8', on: true },
       { name: 'Muscle', cats: ['muscle'], color: '#b8473f', on: true },
       { name: 'Fasciae & Retinacula', cats: ['fascia'], color: '#dfe8ef', on: false },
       { name: 'Capsules & Ligaments', cats: ['capsule', 'ligament'], color: '#e3dac4', on: true },

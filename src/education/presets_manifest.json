@@ -88,7 +88,14 @@
         "scp_n",
         "c6"
       ],
-      "optionalContext": [],
+      "optionalContext": [
+        "sternothyroid",
+        "omohyoid",
+        "sternohyoid",
+        "longus_colli",
+        "stellate_ganglion",
+        "pretracheal_fascia"
+      ],
       "expectedOccluded": [],
       "labels": [
         "bp_c5",
@@ -109,7 +116,11 @@
         "sternothyroid",
         "sternohyoid",
         "scp_n",
-        "c6"
+        "c6",
+        "omohyoid",
+        "longus_colli",
+        "stellate_ganglion",
+        "pretracheal_fascia"
       ],
       "boneLabels": [
         "C6 TP"
@@ -245,7 +256,14 @@
         "ln_jug_inf",
         "trans_cerv_deep_a"
       ],
-      "optionalContext": [],
+      "optionalContext": [
+        "sternothyroid",
+        "omohyoid",
+        "sternohyoid",
+        "longus_colli",
+        "stellate_ganglion",
+        "pretracheal_fascia"
+      ],
       "expectedOccluded": [],
       "labels": [
         "bp_sup_trunk",
@@ -262,7 +280,12 @@
         "long_thor_n",
         "trans_cerv_a",
         "ln_jug_inf",
-        "trans_cerv_deep_a"
+        "trans_cerv_deep_a",
+        "sternothyroid",
+        "sternohyoid",
+        "longus_colli",
+        "stellate_ganglion",
+        "pretracheal_fascia"
       ],
       "boneLabels": [],
       "camera": {

@@ -88,6 +88,24 @@ NON_LANDMARK_BUDGET = {
     'fat': 650,
 }
 
+# Higher fidelity triangle budgets for anterior cervical strap & landmark muscles (capped <= 1.2 mm tolerance)
+MUSCLE_BUDGET_OVERRIDE = {
+    'scm': 2800,
+    'omohyoid': 2600,
+    'longus_colli': 2800,
+    'platysma': 2600,
+    'sternohyoid': 2000,
+    'sternothyroid': 2000,
+    'thyrohyoid': 1800,
+    'fdp': 2400,
+    'lat_dorsi': 2400,
+    'ecrl': 2000,
+}
+
+
+def _budget_for(sid: str, cat: str) -> int:
+    return MUSCLE_BUDGET_OVERRIDE.get(schema.strip_side_suffix(sid), NON_LANDMARK_BUDGET.get(cat, 1100))
+
 
 def to_three(V: np.ndarray, pod: str) -> np.ndarray:
     p = np.asarray(V, dtype=np.float64) - ORIGIN_BY_POD[pod]
@@ -686,15 +704,191 @@ def main() -> None:
     V_el, F_el = build_inset_lumen_from_wall(m_es.vertices, m_es.faces, inset_m=0.0018)
     authored_n['esophagus_lumen'] = ('Esophagus lumen', 'airway', V_el, F_el, 'Nested collapsed esophageal lumen')
 
-    # 3. Bilateral thyroid gland (lobes + isthmus)
-    th_raw = get_raw_n('thyroid_gland')
+    # 3. Pre-process strap/cervical landmark muscles BEFORE thyroid_gland so thyroid carves cleanly against FINAL meshes
+    def _preprocess_solid_n(sid_p: str, cat_p: str, keep_whole: bool = False) -> trimesh.Trimesh | None:
+        raw_m = get_raw_n(sid_p)
+        if raw_m is None or len(raw_m.faces) < 4:
+            return None
+        bud_p = _budget_for(sid_p, cat_p)
+        Vc, Fc = crop_watertight_or_whole(raw_m.vertices, raw_m.faces, NECK_BOUNDS_M, sid_p, cat_p, keep_whole=keep_whole, target_tris=bud_p)
+        if Vc is None or len(Fc) < 4:
+            return None
+        V2, F2 = simplify_solid_budget(Vc, Fc, bud_p, sid_p, cat_p)
+        return trimesh.Trimesh(V2, F2, process=False, validate=False)
+
+    def _carve_mesh_away(m_tgt: trimesh.Trimesh, blockers: list[tuple[trimesh.Trimesh, np.ndarray, float]], sid_c: str, cat_c: str) -> trimesh.Trimesh:
+        """Push vertices of m_tgt outside blockers along preferred direction (fallback: outward normal) to eliminate overlap."""
+        V = np.asarray(m_tgt.vertices, dtype=np.float64).copy()
+        F = np.asarray(m_tgt.faces, dtype=np.int64)
+        for _ in range(3):
+            moved = 0
+            for bm, pref_dir, clr in blockers:
+                if bm is None or len(bm.faces) < 4 or not bm.is_watertight:
+                    continue
+                bm_pos = bm.copy()
+                if bm_pos.volume < 0:
+                    bm_pos.faces = bm_pos.faces[:, ::-1].copy()
+                blo, bhi = bm_pos.bounds[0] - (clr + 0.0004), bm_pos.bounds[1] + (clr + 0.0004)
+                idx = np.where(np.all((V >= blo) & (V <= bhi), axis=1))[0]
+                if len(idx) == 0:
+                    continue
+                pts = V[idx]
+                ins = bm_pos.contains(pts)
+                cpts, dists, tids = trimesh.proximity.closest_point(bm_pos, pts)
+                need = ins | (dists < clr)
+                if not np.any(need):
+                    continue
+                fn = bm_pos.face_normals
+                for k in np.where(need)[0]:
+                    vi = int(idx[k])
+                    p = V[vi]
+                    cp = cpts[k]
+                    n_out = fn[int(tids[k])]
+                    if ins[k]:
+                        # Try ray-exit along preferred direction first for clean lamellar separation
+                        cand = cp + n_out * clr
+                        if pref_dir is not None:
+                            try:
+                                locs, _, _ = bm_pos.ray.intersects_location(
+                                    ray_origins=np.asarray([p], dtype=np.float64),
+                                    ray_directions=np.asarray([pref_dir], dtype=np.float64),
+                                )
+                                if len(locs):
+                                    fwd = (locs - p) @ pref_dir
+                                    fwd = fwd[fwd > 0.0]
+                                    if len(fwd) and float(fwd.max()) + clr <= 0.0085:
+                                        cand = p + pref_dir * (float(fwd.max()) + clr)
+                            except Exception:
+                                pass
+                        V[vi] = cand
+                    else:
+                        vec = p - cp
+                        ln = float(np.linalg.norm(vec))
+                        dvec = (vec / ln) if ln > 1e-8 else (pref_dir if pref_dir is not None else n_out)
+                        V[vi] = cp + dvec * clr
+                    moved += 1
+            if moved == 0:
+                break
+        Vr, Fr = repair_to_watertight_solid(V, F, sid_c, cat_c, _budget_for(sid_c, cat_c), allow_remesh=False)
+        return trimesh.Trimesh(Vr, Fr, process=False, validate=False)
+
+    # Process cervical landmark/strap muscles and CCAs into authored_n/proc_n first
     cric_raw = get_raw_n('cricoid_cart')
     thyr_cart_raw = get_raw_n('thyroid_cart')
-    cca_r = get_raw_n('cca')
-    cca_l = get_raw_n('cca_l')
+    cca_r = _preprocess_solid_n('cca', 'artery', keep_whole=False) or get_raw_n('cca')
+    cca_l = _preprocess_solid_n('cca_l', 'artery', keep_whole=False) or get_raw_n('cca_l')
+    pre_mus_labels = {
+        'sternohyoid': ('Sternohyoid', 'Sternohyoid strap muscle (pre-processed)'),
+        'sternohyoid_l': ('Sternohyoid (L)', 'Sternohyoid strap muscle (pre-processed)'),
+        'thyrohyoid': ('Thyrohyoid', 'Thyrohyoid strap muscle (pre-processed)'),
+        'thyrohyoid_l': ('Thyrohyoid (L)', 'Thyrohyoid strap muscle (pre-processed)'),
+        'omohyoid': ('Omohyoid', 'Omohyoid strap muscle (pre-processed)'),
+        'omohyoid_l': ('Omohyoid (L)', 'Omohyoid strap muscle (pre-processed)'),
+        'cricothyroid_m': ('Cricothyroid muscle', 'Cricothyroid muscle (pre-processed)'),
+        'cricothyroid_m_l': ('Cricothyroid muscle (L)', 'Cricothyroid muscle (pre-processed)'),
+        'scm': ('Sternocleidomastoid', 'SCM muscle (pre-processed)'),
+        'scm_l': ('Sternocleidomastoid (L)', 'SCM muscle (pre-processed)'),
+        'longus_colli': ('Longus colli', 'Longus colli (multi-belly lossless)'),
+        'longus_colli_l': ('Longus colli (L)', 'Longus colli (multi-belly lossless)'),
+    }
+    proc_n: dict[str, trimesh.Trimesh] = {}
+    if cca_r is not None:
+        proc_n['cca'] = cca_r
+    if cca_l is not None:
+        proc_n['cca_l'] = cca_l
+    for msid, (mlbl, mnote) in pre_mus_labels.items():
+        mp = _preprocess_solid_n(msid, 'muscle', keep_whole=False)
+        if mp is not None:
+            proc_n[msid] = mp
+            authored_n[msid] = (mlbl, 'muscle', np.asarray(mp.vertices), np.asarray(mp.faces), mnote)
+
+    # Pre-process cartilages watertight for strict sternothyroid containment checking
+    cric_wt = trimesh.Trimesh(*repair_to_watertight_solid(cric_raw.vertices, cric_raw.faces, 'cricoid_cart', 'cartilage', 1400, allow_remesh=False), process=False, validate=False) if cric_raw is not None else None
+    thyr_wt = trimesh.Trimesh(*repair_to_watertight_solid(thyr_cart_raw.vertices, thyr_cart_raw.faces, 'thyroid_cart', 'cartilage', 1400, allow_remesh=False), process=False, validate=False) if thyr_cart_raw is not None else None
+
+    # Smoothly widen/taper sternothyroid / sternothyroid_l anterolaterally over Z=1.430..1.472 up to |X| ~ 22.8 mm,
+    # strictly deep to sternohyoid & omohyoid (>= 0.35 mm cleavage) and 0 overlap with scm/cca/trachea/cricoid/thyroid_cart.
+    for side in ('r', 'l'):
+        sfx = '' if side == 'r' else '_l'
+        sx = -1.0 if side == 'r' else 1.0
+        slbl = '' if side == 'r' else ' (L)'
+        st_sid = f'sternothyroid{sfx}'
+        st_m = _preprocess_solid_n(st_sid, 'muscle', keep_whole=False)
+        if st_m is None:
+            continue
+        Vs = np.asarray(st_m.vertices, dtype=np.float64).copy()
+        Fs = np.asarray(st_m.faces, dtype=np.int64)
+        # Compute slice lateral envelope and smoothly widen lateral edge up to |X| = 22.8 mm over Z = 1.430..1.472
+        ax = np.abs(Vs[:, 0])
+        wz = np.sin(math.pi * np.clip((Vs[:, 2] - 1.426) / (1.476 - 1.426), 0.0, 1.0)) ** 1.15
+        shift_x = np.zeros(len(Vs), dtype=np.float64)
+        for i in range(len(Vs)):
+            if wz[i] <= 1e-4:
+                continue
+            sl = np.abs(Vs[:, 2] - Vs[i, 2]) < 0.005
+            s_max = float(ax[sl].max()) if np.any(sl) else float(ax[i])
+            s_min = float(ax[sl].min()) if np.any(sl) else 0.009
+            grow = max(0.0, 0.0228 - s_max)
+            lat_frac = float(np.clip((ax[i] - s_min - 0.002) / max(s_max - s_min - 0.002, 0.005), 0.0, 1.0)) ** 1.15
+            shift_x[i] = grow * float(wz[i]) * lat_frac
+        Vs[:, 0] += sx * shift_x
+        # Enforce strict clearance >= 0.38 mm from superficial straps/SCM (push deep +Y),
+        # CCA (push medially -sx*X so it never collides with sternohyoid!), and trachea/cartilages (push ant -Y)
+        deep_blks = []
+        for bnm in (f'sternohyoid{sfx}', f'omohyoid{sfx}', f'scm{sfx}'):
+            bm = proc_n.get(bnm)
+            if bm is not None:
+                deep_blks.append((bm, np.array([0.0, 1.0, 0.0]), 0.00040))
+        ant_blks = []
+        cca_bm = proc_n.get(f'cca{sfx}')
+        if cca_bm is not None:
+            ant_blks.append((cca_bm, np.array([-sx, 0.0, 0.0]), 0.00050))
+        for bm in (m_tr, cric_wt, thyr_wt):
+            if bm is not None:
+                ant_blks.append((bm, np.array([0.0, -1.0, 0.0]), 0.00040))
+        all_st_blks = deep_blks + ant_blks
+        st_m = _carve_mesh_away(trimesh.Trimesh(Vs, Fs, process=False, validate=False), all_st_blks, st_sid, 'muscle')
+        if cca_bm is not None and cca_bm.is_watertight and cca_bm.contains(st_m.vertices).any():
+            st_m = _carve_mesh_away(st_m, [(cca_bm, np.array([-sx, 0.0, 0.0]), 0.00055)], st_sid, 'muscle')
+        # Second pass against superficial straps/SCM only if still overlapping them
+        if any(bm.contains(st_m.vertices).any() for bm, _, _ in deep_blks if bm is not None and bm.is_watertight):
+            st_m = _carve_mesh_away(st_m, deep_blks, st_sid, 'muscle')
+        # Final voxel safety check for sternothyroid vs superficial straps/SCM/CCA/cartilages
+        if any(bm.contains(st_m.vertices).any() for bm, _, _ in all_st_blks if bm is not None and bm.is_watertight):
+            h_st = 0.00060
+            lo_s = st_m.bounds[0] - 0.003
+            hi_s = st_m.bounds[1] + 0.003
+            sh_s = tuple(np.ceil((hi_s - lo_s) / h_st).astype(int) + 1)
+            gs = rasterize_surface(st_m, lo_s, sh_s, h_st, 75000)
+            for kz in range(sh_s[2]):
+                gs[:, :, kz] = ndimage.binary_fill_holes(gs[:, :, kz])
+            gb_all = np.zeros(sh_s, dtype=bool)
+            for bm, _, clr in all_st_blks:
+                if bm is None or len(bm.faces) < 4:
+                    continue
+                gb = rasterize_surface(bm, lo_s, sh_s, h_st, 60000)
+                for kz in range(sh_s[2]):
+                    gb[:, :, kz] = ndimage.binary_fill_holes(gb[:, :, kz])
+                gb_all |= (ndimage.distance_transform_edt(~gb) * h_st <= max(clr, 0.00050))
+            gs_clean = gs & ~gb_all
+            lab_s, ns = ndimage.label(gs_clean)
+            if ns > 1:
+                gs_clean = lab_s == (1 + int(np.argmax(ndimage.sum(gs_clean, lab_s, range(1, ns + 1)))))
+            if gs_clean.any():
+                st_m = mask_to_watertight(gs_clean, lo_s, h_st, sigma=0.70, target_tris=_budget_for(st_sid, 'muscle'), sid=st_sid, cat='muscle')
+            # Final direct vertex clamp if smoothing nudged any vertex inside a blocker
+            if any(bm.contains(st_m.vertices).any() for bm, _, _ in all_st_blks if bm is not None and bm.is_watertight):
+                st_m = _carve_mesh_away(st_m, all_st_blks, st_sid, 'muscle')
+        st_ov = {bnm: int(bm.contains(st_m.vertices).sum()) for bnm, bm in ((f'sternohyoid{sfx}', proc_n.get(f'sternohyoid{sfx}')), (f'omohyoid{sfx}', proc_n.get(f'omohyoid{sfx}')), (f'scm{sfx}', proc_n.get(f'scm{sfx}')), (f'cca{sfx}', cca_bm), ('trachea', m_tr), ('cricoid_cart', cric_wt), ('thyroid_cart', thyr_wt)) if bm is not None and bm.is_watertight}
+        print(f'[emit_primitives] {st_sid} verified: X=[{st_m.bounds[0,0]:.4f},{st_m.bounds[1,0]:.4f}] tris={len(st_m.faces)} neighbor_inside={st_ov}', flush=True)
+        proc_n[st_sid] = st_m
+        authored_n[st_sid] = (f'Sternothyroid{slbl}', 'muscle', np.asarray(st_m.vertices), np.asarray(st_m.faces), 'Widened anterolateral sternothyroid strap (cleaved)')
+
+    # 3b. Bilateral thyroid gland (lobes + isthmus) strictly posterior/deep to ALL processed strap muscles
+    th_raw = get_raw_n('thyroid_gland')
     m_th = None
     if th_raw is not None:
-        h_th = 0.0011
+        h_th = 0.0006
         lo_th = np.array([-0.036, -0.040, 1.422])
         hi_th = np.array([0.036, 0.012, 1.490])
         sh_th = tuple(np.ceil((hi_th - lo_th) / h_th).astype(int) + 1)
@@ -702,32 +896,144 @@ def main() -> None:
         ys = lo_th[1] + (np.arange(sh_th[1]) + 0.5) * h_th
         zs = lo_th[2] + (np.arange(sh_th[2]) + 0.5) * h_th
         X, Y, Z = np.meshgrid(xs, ys, zs, indexing='ij')
-        g_th = rasterize_surface(th_raw, lo_th, sh_th, h_th, 100000)
+
+        # Clamp th_raw anterior vertices strictly behind the deep surface of overlying strap muscles (+0.55 mm)
+        th_v_cl = np.asarray(th_raw.vertices, dtype=np.float64).copy()
+        strap_refs = [proc_n.get(k) for k in ('sternothyroid', 'sternothyroid_l', 'sternohyoid', 'sternohyoid_l', 'thyrohyoid', 'thyrohyoid_l', 'omohyoid', 'omohyoid_l') if k in proc_n]
+        strap_v_all = np.vstack([sm.vertices for sm in strap_refs]) if strap_refs else None
+        if strap_v_all is not None:
+            for vi in range(len(th_v_cl)):
+                vx, vy, vz = th_v_cl[vi]
+                if 1.425 <= vz <= 1.482:
+                    near_s = strap_v_all[(np.abs(strap_v_all[:, 2] - vz) < 0.0035) & (np.abs(strap_v_all[:, 0] - vx) < 0.0035)]
+                    if len(near_s) >= 2:
+                        y_deep = float(near_s[:, 1].max()) + 0.00055
+                        if vy < y_deep:
+                            th_v_cl[vi, 1] = y_deep
+        th_clamped = trimesh.Trimesh(th_v_cl, np.asarray(th_raw.faces, dtype=np.int64), process=False, validate=False)
+        g_th = rasterize_surface(th_clamped, lo_th, sh_th, h_th, 130000)
         g_th = ndimage.binary_closing(g_th, iterations=2)
         for kz in range(sh_th[2]):
             g_th[:, :, kz] = ndimage.binary_fill_holes(g_th[:, :, kz])
-        tz = np.clip((Z - 1.427) / (1.474 - 1.427), 0.0, 1.0)
-        xc_l = 0.0148 + 0.0038 * tz
-        yc_l = -0.0135 + 0.0020 * tz
-        rx_l = 0.0072 + 0.0010 * np.sin(np.pi * tz)
-        ry_l = 0.0086 + 0.0016 * np.sin(np.pi * tz)
-        g_th |= (((X + xc_l) / rx_l) ** 2 + ((Y - yc_l) / ry_l) ** 2 <= 1.0) & (Z >= 1.427) & (Z <= 1.476)
-        g_th |= (((X - xc_l) / rx_l) ** 2 + ((Y - yc_l) / ry_l) ** 2 <= 1.0) & (Z >= 1.427) & (Z <= 1.476)
-        g_th |= (np.abs(X) <= 0.0145) & (((Y + 0.0182) / 0.0026) ** 2 + ((Z - 1.4455) / 0.0085) ** 2 <= 1.0)
+
+        # Add clean bilateral paratracheal lobes + anterior isthmus nestled behind straps (Z in [1.428, 1.476])
+        tz = np.clip((Z - 1.428) / (1.476 - 1.428), 0.0, 1.0)
+        xc_l = 0.0145 + 0.0032 * tz
+        yc_l = -0.0110 + 0.0022 * tz
+        rx_l = 0.0068 + 0.0010 * np.sin(np.pi * tz)
+        ry_l = 0.0080 + 0.0014 * np.sin(np.pi * tz)
+        g_th |= (((X + xc_l) / rx_l) ** 2 + ((Y - yc_l) / ry_l) ** 2 <= 1.0) & (Z >= 1.428) & (Z <= 1.476)
+        g_th |= (((X - xc_l) / rx_l) ** 2 + ((Y - yc_l) / ry_l) ** 2 <= 1.0) & (Z >= 1.428) & (Z <= 1.476)
+        # Isthmus bridging both lobes anteriorly across midline right in front of trachea (Y ≈ -0.0170..-0.0132)
+        g_th |= (np.abs(X) <= 0.0150) & (((Y + 0.0165) / 0.0028) ** 2 + ((Z - 1.4455) / 0.0095) ** 2 <= 1.0)
+
+        # Carve ALL processed straps, SCM, cricothyroid, longus_colli, trachea, cartilages, CCA & esophagus with 0.52 mm cleavage!
         blk = np.zeros(sh_th, dtype=bool)
-        for bm in (m_tr, cric_raw, thyr_cart_raw, cca_r, cca_l, m_es):
+        strap_blk_list = [proc_n.get(k) for k in ('sternothyroid', 'sternothyroid_l', 'sternohyoid', 'sternohyoid_l', 'thyrohyoid', 'thyrohyoid_l', 'omohyoid', 'omohyoid_l', 'cricothyroid_m', 'cricothyroid_m_l', 'scm', 'scm_l')]
+        deep_blk_list = [m_tr, cric_raw, thyr_cart_raw, cca_r, cca_l, m_es, proc_n.get('longus_colli'), proc_n.get('longus_colli_l')]
+        for bm in strap_blk_list:
             if bm is None or len(bm.faces) < 4:
                 continue
-            gb = rasterize_surface(bm, lo_th, sh_th, h_th, 70000)
+            gb = rasterize_surface(bm, lo_th, sh_th, h_th, 90000)
             for kz in range(sh_th[2]):
                 gb[:, :, kz] = ndimage.binary_fill_holes(gb[:, :, kz])
-            blk |= ndimage.binary_dilation(gb, iterations=1)
-        g_th = ndimage.binary_closing(ndimage.binary_opening(g_th & ~blk, iterations=1), iterations=2)
+            blk |= (ndimage.distance_transform_edt(~gb) * h_th <= 0.00055)
+        for bm in deep_blk_list:
+            if bm is None or len(bm.faces) < 4:
+                continue
+            gb = rasterize_surface(bm, lo_th, sh_th, h_th, 80000)
+            for kz in range(sh_th[2]):
+                gb[:, :, kz] = ndimage.binary_fill_holes(gb[:, :, kz])
+            blk |= (ndimage.distance_transform_edt(~gb) * h_th <= 0.00048)
+
+        # Keep anterior lobe faces strictly behind any overlying strap muscle mask (full AP clearance behind deep face)
+        g_th = g_th & ~blk
+        g_th = ndimage.binary_closing(ndimage.binary_opening(g_th, iterations=1), iterations=1) & ~blk
         lab_t, nt = ndimage.label(g_th)
         if nt > 1:
             g_th = lab_t == (1 + int(np.argmax(ndimage.sum(g_th, lab_t, range(1, nt + 1)))))
-        m_th = mask_to_watertight(g_th, lo_th, h_th, sigma=1.0, target_tris=2600, sid='thyroid_gland', cat='gland')
-        authored_n['thyroid_gland'] = ('Thyroid gland', 'gland', np.asarray(m_th.vertices), np.asarray(m_th.faces), 'Bilateral thyroid lobes + isthmus')
+        m_th = mask_to_watertight(g_th, lo_th, h_th, sigma=0.80, target_tris=2600, sid='thyroid_gland', cat='gland')
+
+        # Strict Python assertion: 0% of sternothyroid/sternohyoid/thyrohyoid/omohyoid vertices lie inside thyroid_gland
+        th_pos = m_th.copy()
+        if th_pos.is_watertight and th_pos.volume < 0:
+            th_pos.faces = th_pos.faces[:, ::-1].copy()
+        for chk_k in ('sternothyroid', 'sternothyroid_l', 'sternohyoid', 'sternohyoid_l', 'thyrohyoid', 'thyrohyoid_l', 'omohyoid', 'omohyoid_l'):
+            sm = proc_n.get(chk_k)
+            if sm is None:
+                continue
+            n_in = int(th_pos.contains(sm.vertices).sum())
+            if n_in > 0:
+                print(f'[emit_primitives] WARNING {chk_k} had {n_in} verts inside thyroid_gland; applying final posterior carve', flush=True)
+                m_th = _carve_mesh_away(m_th, [(sm, np.array([0.0, 1.0, 0.0]), 0.00048)], 'thyroid_gland', 'gland')
+                th_pos = m_th.copy()
+                if th_pos.is_watertight and th_pos.volume < 0:
+                    th_pos.faces = th_pos.faces[:, ::-1].copy()
+                n_in = int(th_pos.contains(sm.vertices).sum())
+            assert n_in == 0, f'{chk_k} still has {n_in}/{len(sm.vertices)} vertices inside thyroid_gland!'
+        tv_b = m_th.vertices
+        isthmus_n = int(((np.abs(tv_b[:, 0]) < 0.004) & (tv_b[:, 1] < -0.012) & (tv_b[:, 2] >= 1.434) & (tv_b[:, 2] <= 1.462)).sum())
+        assert tv_b[:, 0].min() < -0.015 and tv_b[:, 0].max() > 0.015 and isthmus_n >= 4, (
+            f'thyroid_gland lobes/isthmus compromised: X=[{tv_b[:,0].min():.4f},{tv_b[:,0].max():.4f}] isthmus_verts={isthmus_n}'
+        )
+        print(f'[emit_primitives] thyroid_gland verified: X=[{tv_b[:,0].min():.4f},{tv_b[:,0].max():.4f}] Y=[{tv_b[:,1].min():.4f},{tv_b[:,1].max():.4f}] Z=[{tv_b[:,2].min():.4f},{tv_b[:,2].max():.4f}] isthmus_verts={isthmus_n} strap_overlap=0%', flush=True)
+        authored_n['thyroid_gland'] = ('Thyroid gland', 'gland', np.asarray(m_th.vertices), np.asarray(m_th.faces), 'Bilateral thyroid lobes + isthmus (deep to straps)')
+
+    # 3c. Bilateral stellate (cervicothoracic) ganglion on anterolateral prevertebral face of longus_colli at C7 / rib1 neck
+    c7_raw = get_raw_n('c7')
+    for side in ('r', 'l'):
+        sfx = '' if side == 'r' else '_l'
+        sx = -1.0 if side == 'r' else 1.0
+        slbl = '' if side == 'r' else ' (L)'
+        lc_m = proc_n.get(f'longus_colli{sfx}') or get_raw_n(f'longus_colli{sfx}')
+        rib1_sg = get_raw_n(f'rib1{sfx}')
+        vert_sg = get_raw_n(f'vert_a{sfx}')
+        cca_sg = get_raw_n(f'cca{sfx}')
+        sg_ctr = np.array([sx * 0.0195, 0.0022, 1.4410], dtype=np.float64)
+        if lc_m is not None and len(lc_m.vertices) >= 4:
+            lcv = lc_m.vertices
+            sl_lc = lcv[(lcv[:, 2] >= 1.434) & (lcv[:, 2] <= 1.448)]
+            if len(sl_lc) >= 4:
+                x_lat = float(sl_lc[:, 0].min()) if side == 'r' else float(sl_lc[:, 0].max())
+                y_ant = float(np.quantile(sl_lc[:, 1], 0.12))
+                sg_ctr = np.array([x_lat - sx * 0.0008, y_ant - 0.0018, 1.4410], dtype=np.float64)
+        for blk_sg, clr_sg in ((lc_m, 0.0015), (cca_sg, 0.0018), (vert_sg, 0.0016), (c7_raw, 0.0016), (rib1_sg, 0.0016)):
+            sg_ctr = snap_outside(sg_ctr[None, :], blk_sg, clr_sg)[0]
+        sg_sp = trimesh.creation.icosphere(subdivisions=2, radius=1.0)
+        sg_sp.vertices *= np.array([0.0016, 0.0011, 0.00325])  # ~6.5 x 3.2 x 2.2 mm fusiform ganglion
+        sg_sp.vertices += sg_ctr
+        if sg_sp.volume < 0:
+            sg_sp.faces = sg_sp.faces[:, ::-1].copy()
+        authored_n[f'stellate_ganglion{sfx}'] = (
+            f'Stellate (cervicothoracic) ganglion{slbl}',
+            'nerve',
+            np.asarray(sg_sp.vertices, dtype=np.float64),
+            np.asarray(sg_sp.faces, dtype=np.int64),
+            'Anterolateral prevertebral stellate ganglion at C7/1st-rib neck',
+        )
+
+    # 3d. Record symp_trunk / symp_trunk_l elliptical curve splines into neck_curves_store
+    for side in ('r', 'l'):
+        sfx = '' if side == 'r' else '_l'
+        z_symp = 'Sympathetic trunk.r' if side == 'r' else 'Sympathetic trunk.l'
+        z_symp_r = 'Sympathetic trunk.r'
+        if z_symp in src_curves:
+            cv_s = src_curves[z_symp]
+            rev_s = rev_profiles.get(z_symp) or (rev_profiles.get(z_symp_r) if side == 'l' else None)
+            r_lists_s = (
+                [sp_r['radiiMm'] for sp_r in rev_s['splines']]
+                if (rev_s and len(rev_s.get('splines', [])) == len(cv_s['splines']))
+                else [[max(float(p['raw_r_mm']), 0.85) for p in sp['points']] for sp in cv_s['splines']]
+            )
+            sp_pts_m, sp_rm_m, sp_rn_m = [], [], []
+            for sp, rads in zip(cv_s['splines'], r_lists_s):
+                pmm, rmm = _eval_bezier_spline(sp, rads)
+                for cp, crm, crn, _ in _clip_spline_z_mm(pmm, rmm * 1.18, rmm / 1.18, np.zeros(len(pmm)), 1180.0, 1600.0):
+                    sp_pts_m.append(cp * 0.001)
+                    sp_rm_m.append(crm * 0.001)
+                    sp_rn_m.append(crn * 0.001)
+            if sp_pts_m:
+                _record_elliptical_curve(neck_curves_store, f'symp_trunk{sfx}', 'nerve', sp_pts_m, sp_rm_m, sp_rn_m, source='source_curve_elliptical_symp_trunk', vessel_kind='none')
 
     # 4. Bilateral IJV, LN, Brachial Plexus roots/trunks/divisions/cords/terminals, SCP + supraclavicular branches, fine vessels, sheets & fat pads
     extra_sheets_n = []
@@ -1129,7 +1435,7 @@ def main() -> None:
             s_out['name'] = lbl
             s_out['category'] = acat
             s_out['note'] = note
-            Va, Fa = repair_to_watertight_solid(Va, Fa, sid, acat, NON_LANDMARK_BUDGET.get(acat, 1800), allow_remesh=True)
+            Va, Fa = repair_to_watertight_solid(Va, Fa, sid, acat, _budget_for(sid, acat), allow_remesh=True)
             if not keep_multi_for(sid, acat) and acat != 'nerve':
                 m_1 = trimesh.Trimesh(Va, Fa, process=False, validate=False)
                 cs_1 = m_1.split(only_watertight=False)
@@ -1154,8 +1460,24 @@ def main() -> None:
             lb = s_entry['landmark_budget']
             V2, F2, hd_rec = optimize_landmark_bone(npz_n[f'{sid}__SRC_V'], npz_n[f'{sid}__SRC_F'], sid, lb['target_tris'], lb['max_tris'], lb['sub_if_below'])
             hausdorff_records.append({'pod': 'neck_bp', **hd_rec})
+        elif sid == 'cervical_spinal_dura':
+            from sheet_utils import extrude_surface_to_thin_sheet
+            m_d0 = trimesh.Trimesh(V_raw, F_raw, process=True, validate=False)
+            fc_d = m_d0.triangles_center
+            m_d0.update_faces((fc_d[:, 2] >= 1.180) & (fc_d[:, 2] <= 1.600))
+            m_d0.remove_unreferenced_vertices()
+            V2, F2 = extrude_surface_to_thin_sheet(
+                np.asarray(m_d0.vertices, np.float64),
+                np.asarray(m_d0.faces, np.int64),
+                thickness=0.0012,
+                target_tris=1400,
+                keep_multi=True,
+                sid='cervical_spinal_dura',
+            )
+            if len(F2) > 2200:
+                V2, F2 = simplify_solid_budget(V2, F2, 1800, sid, cat)
         else:
-            bud = NON_LANDMARK_BUDGET.get(cat, 1100)
+            bud = _budget_for(sid, cat)
             keep_w = bool(s_entry.get('keep_whole', False))
             Vc, Fc = crop_watertight_or_whole(V_raw, F_raw, NECK_BOUNDS_M, sid, cat, keep_whole=keep_w, target_tris=bud)
             if Vc is None or len(Fc) < 4:
@@ -1182,11 +1504,11 @@ def main() -> None:
         collected_n.append((s_out, sid, s_out['category'], to_three(V2, 'neck_bp'), F2, attrs2))
         s_meta_by_id_n[sid] = s_out
 
-    # Append newly authored neck_bp structures absent from catalog_neck_bp (trachea_lumen, esophagus_lumen, fat pads, supraclav_*, glenohumeral_cart)
+    # Append newly authored neck_bp structures absent from catalog_neck_bp (trachea_lumen, esophagus_lumen, fat pads, supraclav_*, stellate_ganglion, glenohumeral_cart)
     for sid, (lbl, acat, Va, Fa, note) in authored_n.items():
         if sid in seen_n:
             continue
-        Va, Fa = repair_to_watertight_solid(Va, Fa, sid, acat, NON_LANDMARK_BUDGET.get(acat, 1200), allow_remesh=True)
+        Va, Fa = repair_to_watertight_solid(Va, Fa, sid, acat, _budget_for(sid, acat), allow_remesh=True)
         pm = schema.get_primitive_metadata(sid, acat)
         s_out = {'id': sid, 'masterId': sid, 'name': lbl, 'category': acat, 'note': note, 'license': 'original_authored', **pm}
         if acat in ('muscle', 'gland', 'vein', 'artery', 'nerve') and len(Fa) >= 4:
@@ -1269,7 +1591,7 @@ def main() -> None:
             if len(F2) > 3600:
                 V2, F2 = simplify_solid_budget(V2, F2, 3200, sid, cat)
         else:
-            bud = NON_LANDMARK_BUDGET.get(cat, 1000)
+            bud = _budget_for(sid, cat)
             keep_w = bool(s_entry.get('keep_whole', False))
             Vc, Fc = crop_watertight_or_whole(V_raw, F_raw, UL_BOUNDS_M, sid, cat, keep_whole=keep_w, target_tris=bud)
             if Vc is None or len(Fc) < 4:
@@ -1585,6 +1907,49 @@ def main() -> None:
         if f'biceps_lh{sfx}' in solid_map_u and solid_map_u[f'biceps_lh{sfx}'].is_watertight:
             Vba, Fba = _midline_aponeurosis(solid_map_u[f'biceps_lh{sfx}'], u_q=(0.24, 0.76), v_q=(0.38, 0.62), nu=10, nv=4, use_world_y=True)
             extra_sheets_ul.append(_make_open_sheet_entry(f'biceps_central_aponeurosis{sfx}', f'Biceps central aponeurosis{slbl}', 'fascia', Vba, Fba, 'upper_limb', 'Internal midline tendon sheet'))
+
+    # 7. Conformal open 2-manifold pretracheal_fascia draped over thyroid_gland & trachea deep to sternothyroid/sternohyoid
+    th_f = solid_map_n.get('thyroid_gland')
+    if th_f is not None or m_tr is not None:
+        surf_pts_list = [m.vertices for m in (th_f, m_tr) if m is not None and len(m.vertices)]
+        surf_all = np.vstack(surf_pts_list)
+        strap_deep_list = [solid_map_n[k].vertices for k in ('sternothyroid', 'sternothyroid_l', 'sternohyoid', 'sternohyoid_l') if k in solid_map_n]
+        strap_all = np.vstack(strap_deep_list) if strap_deep_list else None
+        zs_pt = np.linspace(1.422, 1.472, 18)
+        xs_pt = np.linspace(-0.0225, 0.0225, 20)
+        grid_pt = np.zeros((len(zs_pt), len(xs_pt), 3), dtype=np.float64)
+        for zi, zv in enumerate(zs_pt):
+            sl_visc = surf_all[np.abs(surf_all[:, 2] - zv) < 0.005]
+            if len(sl_visc) < 4:
+                sl_visc = surf_all
+            ys_row = np.full(len(xs_pt), np.nan, dtype=np.float64)
+            for xi, xq in enumerate(xs_pt):
+                near_v = sl_visc[np.abs(sl_visc[:, 0] - xq) < 0.0032]
+                if len(near_v):
+                    y_visc = float(near_v[:, 1].min())
+                    y_tgt = y_visc - 0.00024
+                    if strap_all is not None:
+                        near_st = strap_all[(np.abs(strap_all[:, 2] - zv) < 0.004) & (np.abs(strap_all[:, 0] - xq) < 0.0032)]
+                        if len(near_st):
+                            y_st_deep = float(near_st[:, 1].max())
+                            if y_st_deep < y_visc - 0.00022:
+                                y_tgt = 0.5 * (y_visc + y_st_deep)
+                    ys_row[xi] = y_tgt
+            ok = np.isfinite(ys_row)
+            if not np.any(ok):
+                ys_row[:] = float(np.quantile(sl_visc[:, 1], 0.05)) - 0.00024
+            elif not np.all(ok):
+                ys_row = np.interp(np.arange(len(xs_pt)), np.where(ok)[0], ys_row[ok])
+            grid_pt[zi, :, 0] = xs_pt
+            grid_pt[zi, :, 1] = ys_row
+            grid_pt[zi, :, 2] = zv
+        Vpt, Fpt = build_open_grid_sheet(grid_pt, smooth_iters=1)
+        pt_blockers = [m for m in (th_f, m_tr) if m is not None]
+        for bk in ('sternothyroid', 'sternothyroid_l', 'sternohyoid', 'sternohyoid_l', 'omohyoid', 'omohyoid_l', 'cca', 'cca_l', 'ijv', 'ijv_l'):
+            if bk in solid_map_n:
+                pt_blockers.append(solid_map_n[bk])
+        Vpt, Fpt = drape_sheet_outside_solids(Vpt, Fpt, pt_blockers, clearance_m=0.00018, smooth_iters=2, max_push_m=0.005)
+        extra_sheets_n.append(_make_open_sheet_entry('pretracheal_fascia', 'Pretracheal fascia (visceral layer)', 'fascia', Vpt, Fpt, 'neck_bp', 'Conformal open pretracheal fascia deep to strap muscles'))
 
     # Drape native extrinsic sheets strictly outside pod soft-tissue solids
     n_solids_r = _side_solids(solid_map_n, '')

@@ -1,7 +1,16 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.5.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.2)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.5.3`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.3)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [5.5.3] — 2026-12-23 *(Deeper Cervical Strap Muscles, Conformal Pretracheal Fascia & Whole-Body 3D Structure Restoration)*
+
+- **Deeper Cervical Strap Muscles, Thyroid Clearance & Sympathetic Chain (`neck_bp`, `head_face`):** Restored deeper strap muscles (`sternothyroid`, `sternohyoid`, `omohyoid`, `thyrohyoid`, `cricothyroid_m`) by carving `thyroid_gland` strictly posterior/deep to all strap muscles (`0.0%` bilateral overlap across `neck_bp` and `head_face`), added conformal open 2-manifold `pretracheal_fascia`, restored full 3-belly `longus_colli`, added bilateral `stellate_ganglion` + `symp_trunk` elliptical curves (`symp_trunk_l` seam calibre parity `0.0000 mm`), and raised thin-muscle decimation accuracy (`max_tol = 1.2 mm`, `vol >= 0.82`).
+- **Whole-Body Missing & Component-Dropped 3D Restoration (`7` pods, `2,467 -> 2,577` regional + `11` shell = `2,588` meshes):** Restored 18 repaired + 61 added structures across all 7 pods (`30.78 MB` raw / `21.27 MB` gz, `2,072` unique `masterId`s / `440` shared, `0` `CC-BY-NC` leaks), including `neck_bp` jaw/suboccipital/rhomboids, `upper_limb` proximal cuff & `fdp`, `head_face` ethmoid/sinuses/pituitary/sub-hyoid continuity, `thorax_abd` bilateral `thymus` + thoracic inlet straps, `spine_pain` flank/pelvic wall, `hip` bilateral `external_anal_sphincter` + `zona_l` + lumbar paraspinals, and `lower_limb` `add_brevis`/`pectineus`/`glut_max`/`ext_digitorum_brev`.
+- **Rendering, Dissection Defaults & Mobile Layout Fixes:** Fixed `RANK['bursa']: 3 -> 0.5`, `DEEP_HIDE_CATS: ['node']`, `neck_bp` `Deep` dissection preserving `sternothyroid`/`thyrohyoid`/`cricothyroid_m`/`longus_colli`, default layer toggles (`hip` Abdominal wall, `head_face` Eyelids/Airway, `spine_pain` Retroperitoneal Viscera, `upper_limb` cartilage), and mobile `390×844` `.sweep-bar button.chip` + `infoY` clearance.
+- **Rollback:** `git checkout v5.5.2` (or revert commit on `main` and redeploy `gh-pages`).
 
 ---
 

@@ -1,6 +1,6 @@
 {
  "schemaVersion": "5.2.0",
- "generatedAt": "2026-12-23T09:04:53Z",
+ "generatedAt": "2026-12-23T11:18:51Z",
  "sourceAsset": {
   "name": "Startup.blend",
   "attribution": "Z-Anatomy (Startup.blend, CC-BY-SA-4.0 / GPLv3 source asset); UW Brainder & White Matter Atlas (CC BY-SA 3.0)",
@@ -8,48 +8,48 @@
   "sha256": "9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513ea35afcd",
   "sizeBytes": 306838281
  },
- "totalStructures": 2467,
+ "totalStructures": 2577,
  "regions": {
   "head_face": {
    "stem": "head_face_v1",
-   "structureCount": 482,
-   "nonSkinCount": 481,
+   "structureCount": 499,
+   "nonSkinCount": 498,
    "manifest": "public/models/head_face_v1_manifest.json"
   },
   "neck_bp": {
    "stem": "neck_bp_v1",
-   "structureCount": 568,
-   "nonSkinCount": 567,
+   "structureCount": 601,
+   "nonSkinCount": 600,
    "manifest": "public/models/neck_bp_v1_manifest.json"
   },
   "thorax_abd": {
    "stem": "thorax_abd_v1",
-   "structureCount": 366,
-   "nonSkinCount": 365,
+   "structureCount": 378,
+   "nonSkinCount": 377,
    "manifest": "public/models/thorax_abd_v1_manifest.json"
   },
   "spine_pain": {
    "stem": "spine_pain_v1",
-   "structureCount": 174,
-   "nonSkinCount": 173,
+   "structureCount": 187,
+   "nonSkinCount": 186,
    "manifest": "public/models/spine_pain_v1_manifest.json"
   },
   "hip": {
    "stem": "hip_v2",
-   "structureCount": 351,
-   "nonSkinCount": 350,
+   "structureCount": 358,
+   "nonSkinCount": 357,
    "manifest": "public/models/hip_v2_manifest.json"
   },
   "lower_limb": {
    "stem": "lower_limb_v1",
-   "structureCount": 281,
-   "nonSkinCount": 280,
+   "structureCount": 293,
+   "nonSkinCount": 292,
    "manifest": "public/models/lower_limb_v1_manifest.json"
   },
   "upper_limb": {
    "stem": "upper_limb_v1",
-   "structureCount": 245,
-   "nonSkinCount": 244,
+   "structureCount": 261,
+   "nonSkinCount": 260,
    "manifest": "public/models/upper_limb_v1_manifest.json"
   }
  },
@@ -165,7 +165,7 @@
    "masterId": "ethmoid_bone",
    "name": "Ethmoid bone",
    "category": "bone",
-   "tris": 480,
+   "tris": 1792,
    "zAnatomyObject": "Ethmoid bone",
    "srcObjects": [
     "Ethmoid bone"
@@ -2790,7 +2790,7 @@
    "masterId": "frontal_sinus",
    "name": "Frontal paranasal sinus",
    "category": "airway",
-   "tris": 700,
+   "tris": 790,
    "zAnatomyObject": "Sinus of frontal bone",
    "srcObjects": [
     "Sinus of frontal bone"
@@ -2805,7 +2805,7 @@
    "masterId": "sphenoid_sinus",
    "name": "Sphenoid paranasal sinus",
    "category": "airway",
-   "tris": 654,
+   "tris": 724,
    "zAnatomyObject": "Sinus of sphenoid bone",
    "srcObjects": [
     "Sinus of sphenoid bone"
@@ -6832,7 +6832,7 @@
    "masterId": "pituitary_gland",
    "name": "Pituitary gland (hypophysis)",
    "category": "gland",
-   "tris": 550,
+   "tris": 658,
    "zAnatomyObject": "GROUP:2",
    "srcObjects": [
     "Adenohypophysis",
@@ -6867,7 +6867,7 @@
    "masterId": "septum_pellucidum",
    "name": "Septum pellucidum & commissures",
    "category": "brain",
-   "tris": 1244,
+   "tris": 1426,
    "zAnatomyObject": "GROUP:6",
    "srcObjects": [
     "Septum pellucidum",
@@ -6887,7 +6887,7 @@
    "masterId": "midbrain_nuclei",
    "name": "Brainstem cranial nerve nuclei & colliculi",
    "category": "brain",
-   "tris": 2400,
+   "tris": 2304,
    "zAnatomyObject": "GROUP:32",
    "srcObjects": [
     "Superior colliculus.r",
@@ -7723,6 +7723,263 @@
    "license": "original_authored"
   },
   {
+   "region": "head_face",
+   "id": "thyrohyoid",
+   "masterId": "thyrohyoid",
+   "name": "Thyrohyoid (R)",
+   "category": "muscle",
+   "tris": 700,
+   "zAnatomyObject": "Thyrohyoid muscle.r",
+   "srcObjects": [
+    "Thyrohyoid muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "thyrohyoid_l",
+   "masterId": "thyrohyoid_l",
+   "name": "Thyrohyoid (L)",
+   "category": "muscle",
+   "tris": 700,
+   "zAnatomyObject": "Thyrohyoid muscle.l",
+   "srcObjects": [
+    "Thyrohyoid muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "sternohyoid",
+   "masterId": "sternohyoid",
+   "name": "Sternohyoid (R)",
+   "category": "muscle",
+   "tris": 580,
+   "zAnatomyObject": "Sternohyoid muscle.r",
+   "srcObjects": [
+    "Sternohyoid muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "sternohyoid_l",
+   "masterId": "sternohyoid_l",
+   "name": "Sternohyoid (L)",
+   "category": "muscle",
+   "tris": 580,
+   "zAnatomyObject": "Sternohyoid muscle.l",
+   "srcObjects": [
+    "Sternohyoid muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "sternothyroid",
+   "masterId": "sternothyroid",
+   "name": "Sternothyroid (R)",
+   "category": "muscle",
+   "tris": 298,
+   "zAnatomyObject": "Sternothyroid muscle.r",
+   "srcObjects": [
+    "Sternothyroid muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "sternothyroid_l",
+   "masterId": "sternothyroid_l",
+   "name": "Sternothyroid (L)",
+   "category": "muscle",
+   "tris": 298,
+   "zAnatomyObject": "Sternothyroid muscle.l",
+   "srcObjects": [
+    "Sternothyroid muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "omohyoid",
+   "masterId": "omohyoid",
+   "name": "Omohyoid (R)",
+   "category": "muscle",
+   "tris": 774,
+   "zAnatomyObject": "Omohyoid muscle.r",
+   "srcObjects": [
+    "Omohyoid muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "omohyoid_l",
+   "masterId": "omohyoid_l",
+   "name": "Omohyoid (L)",
+   "category": "muscle",
+   "tris": 774,
+   "zAnatomyObject": "Omohyoid muscle.l",
+   "srcObjects": [
+    "Omohyoid muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "cricothyroid_m",
+   "masterId": "cricothyroid_m",
+   "name": "Cricothyroid muscle (R)",
+   "category": "muscle",
+   "tris": 958,
+   "zAnatomyObject": "GROUP:2",
+   "srcObjects": [
+    "Oblique part of cricothyroid muscle.r",
+    "Straight part of cricothyroid muscle.r"
+   ],
+   "provenanceClass": "original_authored",
+   "validationStatus": "reconstructed_from_references",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "cricothyroid_m_l",
+   "masterId": "cricothyroid_m_l",
+   "name": "Cricothyroid muscle (L)",
+   "category": "muscle",
+   "tris": 932,
+   "zAnatomyObject": "GROUP:2",
+   "srcObjects": [
+    "Oblique part of cricothyroid muscle.l",
+    "Straight part of cricothyroid muscle.l"
+   ],
+   "provenanceClass": "original_authored",
+   "validationStatus": "reconstructed_from_references",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "thyroid_cart",
+   "masterId": "thyroid_cart",
+   "name": "Thyroid cartilage",
+   "category": "cartilage",
+   "tris": 828,
+   "zAnatomyObject": "Thyroid cartilage",
+   "srcObjects": [
+    "Thyroid cartilage"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "cricoid_cart",
+   "masterId": "cricoid_cart",
+   "name": "Cricoid cartilage",
+   "category": "cartilage",
+   "tris": 930,
+   "zAnatomyObject": "Cricoid cartilage",
+   "srcObjects": [
+    "Cricoid cartilage"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "thyroid_gland",
+   "masterId": "thyroid_gland",
+   "name": "Thyroid gland",
+   "category": "gland",
+   "tris": 1128,
+   "zAnatomyObject": "Thyroid gland",
+   "srcObjects": [
+    "Thyroid gland"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "longus_colli",
+   "masterId": "longus_colli",
+   "name": "Longus colli (R)",
+   "category": "muscle",
+   "tris": 858,
+   "zAnatomyObject": "Longus colli muscle.r",
+   "srcObjects": [
+    "Longus colli muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "longus_colli_l",
+   "masterId": "longus_colli_l",
+   "name": "Longus colli (L)",
+   "category": "muscle",
+   "tris": 860,
+   "zAnatomyObject": "Longus colli muscle.l",
+   "srcObjects": [
+    "Longus colli muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "longus_cap",
+   "masterId": "longus_cap",
+   "name": "Longus capitis (R)",
+   "category": "muscle",
+   "tris": 1082,
+   "zAnatomyObject": "Longus capitis muscle.r",
+   "srcObjects": [
+    "Longus capitis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "head_face",
+   "id": "longus_cap_l",
+   "masterId": "longus_cap_l",
+   "name": "Longus capitis (L)",
+   "category": "muscle",
+   "tris": 1088,
+   "zAnatomyObject": "Longus capitis muscle.l",
+   "srcObjects": [
+    "Longus capitis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
    "region": "neck_bp",
    "id": "c1",
    "masterId": "c1",
@@ -8102,7 +8359,7 @@
    "masterId": "cricoid_cart",
    "name": "Cricoid cartilage",
    "category": "cartilage",
-   "tris": 896,
+   "tris": 900,
    "zAnatomyObject": "Cricoid cartilage",
    "srcObjects": [
     "Cricoid cartilage"
@@ -8119,7 +8376,7 @@
    "masterId": "epiglottis",
    "name": "Epiglottis",
    "category": "cartilage",
-   "tris": 434,
+   "tris": 674,
    "zAnatomyObject": "Epiglottis",
    "srcObjects": [
     "Epiglottis"
@@ -8187,7 +8444,7 @@
    "masterId": "sternum_body",
    "name": "Body of sternum",
    "category": "bone",
-   "tris": 1868,
+   "tris": 2458,
    "zAnatomyObject": "Body of sternum",
    "srcObjects": [
     "Body of sternum"
@@ -8238,7 +8495,7 @@
    "masterId": "scapula",
    "name": "Scapula",
    "category": "bone",
-   "tris": 8178,
+   "tris": 8172,
    "zAnatomyObject": "Scapula.r",
    "srcObjects": [
     "Scapula.r"
@@ -8255,7 +8512,7 @@
    "masterId": "scapula_l",
    "name": "Scapula (L)",
    "category": "bone",
-   "tris": 8198,
+   "tris": 8196,
    "zAnatomyObject": "Scapula.l",
    "srcObjects": [
     "Scapula.l"
@@ -8408,7 +8665,7 @@
    "masterId": "rib4",
    "name": "4th rib",
    "category": "bone",
-   "tris": 1444,
+   "tris": 1942,
    "zAnatomyObject": "Fourth rib.r",
    "srcObjects": [
     "Fourth rib.r"
@@ -8425,7 +8682,7 @@
    "masterId": "rib4_l",
    "name": "4th rib (L)",
    "category": "bone",
-   "tris": 1444,
+   "tris": 1926,
    "zAnatomyObject": "Fourth rib.l",
    "srcObjects": [
     "Fourth rib.l"
@@ -8442,7 +8699,7 @@
    "masterId": "rib5",
    "name": "5th rib",
    "category": "bone",
-   "tris": 1432,
+   "tris": 1960,
    "zAnatomyObject": "Fifth rib.r",
    "srcObjects": [
     "Fifth rib.r"
@@ -8459,7 +8716,7 @@
    "masterId": "rib5_l",
    "name": "5th rib (L)",
    "category": "bone",
-   "tris": 1464,
+   "tris": 1958,
    "zAnatomyObject": "Fifth rib.l",
    "srcObjects": [
     "Fifth rib.l"
@@ -8578,7 +8835,7 @@
    "masterId": "thyroid_gland",
    "name": "Thyroid gland",
    "category": "gland",
-   "tris": 1968,
+   "tris": 1990,
    "zAnatomyObject": "Thyroid gland",
    "srcObjects": [
     "Thyroid gland"
@@ -8663,7 +8920,7 @@
    "masterId": "trachea",
    "name": "Trachea",
    "category": "airway",
-   "tris": 1270,
+   "tris": 1936,
    "zAnatomyObject": "Trachea",
    "srcObjects": [
     "Trachea"
@@ -8682,7 +8939,7 @@
    "masterId": "oropharynx",
    "name": "Oropharynx (airway)",
    "category": "airway",
-   "tris": 1092,
+   "tris": 1352,
    "zAnatomyObject": "Oropharynx",
    "srcObjects": [
     "Oropharynx"
@@ -8752,7 +9009,7 @@
    "masterId": "lung_sup_r",
    "name": "Right lung (superior lobe)",
    "category": "lung",
-   "tris": 2864,
+   "tris": 3990,
    "zAnatomyObject": "Superior lobe of right lung",
    "srcObjects": [
     "Superior lobe of right lung"
@@ -8786,7 +9043,7 @@
    "masterId": "lung_sup_l",
    "name": "Left lung (superior lobe)",
    "category": "lung",
-   "tris": 2740,
+   "tris": 3866,
    "zAnatomyObject": "Superior lobe of left lung",
    "srcObjects": [
     "Superior lobe of left lung"
@@ -8803,7 +9060,7 @@
    "masterId": "lung_inf_l",
    "name": "Left lung (inferior lobe)",
    "category": "lung",
-   "tris": 2086,
+   "tris": 2844,
    "zAnatomyObject": "Inferior lobe of left lung",
    "srcObjects": [
     "Inferior lobe of left lung"
@@ -8820,7 +9077,7 @@
    "masterId": "ln_paratrach_cerv",
    "name": "Paratracheal cervical lymph nodes",
    "category": "node",
-   "tris": 138,
+   "tris": 222,
    "zAnatomyObject": "Paratracheal cervical nodes",
    "srcObjects": [
     "Paratracheal cervical nodes"
@@ -8837,7 +9094,7 @@
    "masterId": "ln_sup_ant_cerv",
    "name": "Sup. ant. cervical lymph nodes",
    "category": "node",
-   "tris": 144,
+   "tris": 208,
    "zAnatomyObject": "Superficial anterior cervical nodes",
    "srcObjects": [
     "Superficial anterior cervical nodes"
@@ -9007,7 +9264,7 @@
    "masterId": "ln_jug_inf",
    "name": "Jugular chain lymph nodes",
    "category": "node",
-   "tris": 150,
+   "tris": 214,
    "zAnatomyObject": "Anterior inferior jugular nodes.r",
    "srcObjects": [
     "Anterior inferior jugular nodes.r"
@@ -9024,7 +9281,7 @@
    "masterId": "ln_jug_inf_l",
    "name": "Jugular chain lymph nodes (L)",
    "category": "node",
-   "tris": 138,
+   "tris": 210,
    "zAnatomyObject": "Anterior inferior jugular nodes.l",
    "srcObjects": [
     "Anterior inferior jugular nodes.l"
@@ -9075,7 +9332,7 @@
    "masterId": "ln_cerv_sup",
    "name": "Superficial cervical nodes",
    "category": "node",
-   "tris": 148,
+   "tris": 216,
    "zAnatomyObject": "Superficial lateral cervical nodes.r",
    "srcObjects": [
     "Superficial lateral cervical nodes.r"
@@ -9092,7 +9349,7 @@
    "masterId": "ln_cerv_sup_l",
    "name": "Superficial cervical nodes (L)",
    "category": "node",
-   "tris": 142,
+   "tris": 216,
    "zAnatomyObject": "Superficial lateral cervical nodes.l",
    "srcObjects": [
     "Superficial lateral cervical nodes.l"
@@ -9381,7 +9638,7 @@
    "masterId": "gh_capsule",
    "name": "Glenohumeral capsule",
    "category": "capsule",
-   "tris": 400,
+   "tris": 648,
    "zAnatomyObject": "Articular capsule of glenohumeral joint.r",
    "srcObjects": [
     "Articular capsule of glenohumeral joint.r"
@@ -9398,7 +9655,7 @@
    "masterId": "gh_capsule_l",
    "name": "Glenohumeral capsule (L)",
    "category": "capsule",
-   "tris": 388,
+   "tris": 654,
    "zAnatomyObject": "Articular capsule of glenohumeral joint.l",
    "srcObjects": [
     "Articular capsule of glenohumeral joint.l"
@@ -10095,7 +10352,7 @@
    "masterId": "quadrangular_mem",
    "name": "Quadrangular membrane",
    "category": "ligament",
-   "tris": 448,
+   "tris": 584,
    "zAnatomyObject": "Quadrangular membrane.r",
    "srcObjects": [
     "Quadrangular membrane.r"
@@ -10112,7 +10369,7 @@
    "masterId": "quadrangular_mem_l",
    "name": "Quadrangular membrane (L)",
    "category": "ligament",
-   "tris": 436,
+   "tris": 608,
    "zAnatomyObject": "Quadrangular membrane.l",
    "srcObjects": [
     "Quadrangular membrane.l"
@@ -10231,7 +10488,7 @@
    "masterId": "subacromial_bursa",
    "name": "Subacromial bursa",
    "category": "bursa",
-   "tris": 182,
+   "tris": 252,
    "zAnatomyObject": "Subacromial bursa.r",
    "srcObjects": [
     "Subacromial bursa.r"
@@ -10248,7 +10505,7 @@
    "masterId": "subacromial_bursa_l",
    "name": "Subacromial bursa (L)",
    "category": "bursa",
-   "tris": 168,
+   "tris": 248,
    "zAnatomyObject": "Subacromial bursa.l",
    "srcObjects": [
     "Subacromial bursa.l"
@@ -10265,7 +10522,7 @@
    "masterId": "subdeltoid_bursa",
    "name": "Subdeltoid bursa",
    "category": "bursa",
-   "tris": 236,
+   "tris": 348,
    "zAnatomyObject": "Subdeltoid bursa.r",
    "srcObjects": [
     "Subdeltoid bursa.r"
@@ -10282,7 +10539,7 @@
    "masterId": "subdeltoid_bursa_l",
    "name": "Subdeltoid bursa (L)",
    "category": "bursa",
-   "tris": 246,
+   "tris": 358,
    "zAnatomyObject": "Subdeltoid bursa.l",
    "srcObjects": [
     "Subdeltoid bursa.l"
@@ -10333,7 +10590,7 @@
    "masterId": "subcut_acrom_bursa",
    "name": "Subcutaneous acromial bursa",
    "category": "bursa",
-   "tris": 306,
+   "tris": 372,
    "zAnatomyObject": "Subcutaneous acromial bursa.r",
    "srcObjects": [
     "Subcutaneous acromial bursa.r"
@@ -10350,7 +10607,7 @@
    "masterId": "subcut_acrom_bursa_l",
    "name": "Subcutaneous acromial bursa (L)",
    "category": "bursa",
-   "tris": 306,
+   "tris": 378,
    "zAnatomyObject": "Subcutaneous acromial bursa.l",
    "srcObjects": [
     "Subcutaneous acromial bursa.l"
@@ -10401,7 +10658,7 @@
    "masterId": "subtend_trap_bursa",
    "name": "Trapezius subtendinous bursa",
    "category": "bursa",
-   "tris": 268,
+   "tris": 332,
    "zAnatomyObject": "Subtendinous bursa of trapezius muscle.r",
    "srcObjects": [
     "Subtendinous bursa of trapezius muscle.r"
@@ -10418,7 +10675,7 @@
    "masterId": "subtend_trap_bursa_l",
    "name": "Trapezius subtendinous bursa (L)",
    "category": "bursa",
-   "tris": 308,
+   "tris": 438,
    "zAnatomyObject": "Subtendinous bursa of trapezius muscle.l",
    "srcObjects": [
     "Subtendinous bursa of trapezius muscle.l"
@@ -10571,7 +10828,7 @@
    "masterId": "scm",
    "name": "Sternocleidomastoid",
    "category": "muscle",
-   "tris": 804,
+   "tris": 2370,
    "zAnatomyObject": "Sternocleidomastoid muscle.r",
    "srcObjects": [
     "Sternocleidomastoid muscle.r"
@@ -10588,7 +10845,7 @@
    "masterId": "scm_l",
    "name": "Sternocleidomastoid (L)",
    "category": "muscle",
-   "tris": 818,
+   "tris": 2364,
    "zAnatomyObject": "Sternocleidomastoid muscle.l",
    "srcObjects": [
     "Sternocleidomastoid muscle.l"
@@ -10605,7 +10862,7 @@
    "masterId": "omohyoid",
    "name": "Omohyoid",
    "category": "muscle",
-   "tris": 972,
+   "tris": 2706,
    "zAnatomyObject": "Omohyoid muscle.r",
    "srcObjects": [
     "Omohyoid muscle.r"
@@ -10622,7 +10879,7 @@
    "masterId": "omohyoid_l",
    "name": "Omohyoid (L)",
    "category": "muscle",
-   "tris": 976,
+   "tris": 2706,
    "zAnatomyObject": "Omohyoid muscle.l",
    "srcObjects": [
     "Omohyoid muscle.l"
@@ -10911,7 +11168,7 @@
    "masterId": "genioglossus",
    "name": "Genioglossus",
    "category": "muscle",
-   "tris": 794,
+   "tris": 1204,
    "zAnatomyObject": "Genioglossus muscle.r",
    "srcObjects": [
     "Genioglossus muscle.r"
@@ -10928,7 +11185,7 @@
    "masterId": "genioglossus_l",
    "name": "Genioglossus (L)",
    "category": "muscle",
-   "tris": 750,
+   "tris": 1210,
    "zAnatomyObject": "Genioglossus muscle.l",
    "srcObjects": [
     "Genioglossus muscle.l"
@@ -11013,7 +11270,7 @@
    "masterId": "mid_pharyngeal_constrictor",
    "name": "Mid. pharyngeal constrictor",
    "category": "muscle",
-   "tris": 702,
+   "tris": 1118,
    "zAnatomyObject": "Middle pharyngeal constrictor.r",
    "srcObjects": [
     "Middle pharyngeal constrictor.r"
@@ -11030,7 +11287,7 @@
    "masterId": "mid_pharyngeal_constrictor_l",
    "name": "Mid. pharyngeal constrictor (L)",
    "category": "muscle",
-   "tris": 686,
+   "tris": 1112,
    "zAnatomyObject": "Middle pharyngeal constrictor.l",
    "srcObjects": [
     "Middle pharyngeal constrictor.l"
@@ -11047,7 +11304,7 @@
    "masterId": "inf_pharyngeal_constrictor",
    "name": "Inf. pharyngeal constrictor",
    "category": "muscle",
-   "tris": 832,
+   "tris": 1454,
    "zAnatomyObject": "Inferior pharyngeal constrictor.r",
    "srcObjects": [
     "Inferior pharyngeal constrictor.r"
@@ -11064,7 +11321,7 @@
    "masterId": "inf_pharyngeal_constrictor_l",
    "name": "Inf. pharyngeal constrictor (L)",
    "category": "muscle",
-   "tris": 860,
+   "tris": 1446,
    "zAnatomyObject": "Inferior pharyngeal constrictor.l",
    "srcObjects": [
     "Inferior pharyngeal constrictor.l"
@@ -11081,7 +11338,7 @@
    "masterId": "palatopharyngeus",
    "name": "Palatopharyngeus",
    "category": "muscle",
-   "tris": 934,
+   "tris": 1478,
    "zAnatomyObject": "Palatopharyngeus muscle.r",
    "srcObjects": [
     "Palatopharyngeus muscle.r"
@@ -11098,7 +11355,7 @@
    "masterId": "palatopharyngeus_l",
    "name": "Palatopharyngeus (L)",
    "category": "muscle",
-   "tris": 876,
+   "tris": 1462,
    "zAnatomyObject": "Palatopharyngeus muscle.l",
    "srcObjects": [
     "Palatopharyngeus muscle.l"
@@ -11115,7 +11372,7 @@
    "masterId": "stylopharyngeus",
    "name": "Stylopharyngeus",
    "category": "muscle",
-   "tris": 710,
+   "tris": 1408,
    "zAnatomyObject": "Stylopharyngeus muscle.r",
    "srcObjects": [
     "Stylopharyngeus muscle.r"
@@ -11132,7 +11389,7 @@
    "masterId": "stylopharyngeus_l",
    "name": "Stylopharyngeus (L)",
    "category": "muscle",
-   "tris": 728,
+   "tris": 1390,
    "zAnatomyObject": "Stylopharyngeus muscle.l",
    "srcObjects": [
     "Stylopharyngeus muscle.l"
@@ -11149,7 +11406,7 @@
    "masterId": "lat_cricoarytenoid_m",
    "name": "Lateral cricoarytenoid m.",
    "category": "muscle",
-   "tris": 1618,
+   "tris": 1620,
    "zAnatomyObject": "Lateral crico-arytenoid muscle.r",
    "srcObjects": [
     "Lateral crico-arytenoid muscle.r"
@@ -11166,7 +11423,7 @@
    "masterId": "lat_cricoarytenoid_m_l",
    "name": "Lateral cricoarytenoid m. (L)",
    "category": "muscle",
-   "tris": 1618,
+   "tris": 1620,
    "zAnatomyObject": "Lateral crico-arytenoid muscle.l",
    "srcObjects": [
     "Lateral crico-arytenoid muscle.l"
@@ -11217,7 +11474,7 @@
    "masterId": "longus_colli",
    "name": "Longus colli",
    "category": "muscle",
-   "tris": 1738,
+   "tris": 2164,
    "zAnatomyObject": "Longus colli muscle.r",
    "srcObjects": [
     "Longus colli muscle.r"
@@ -11234,7 +11491,7 @@
    "masterId": "longus_colli_l",
    "name": "Longus colli (L)",
    "category": "muscle",
-   "tris": 1738,
+   "tris": 2170,
    "zAnatomyObject": "Longus colli muscle.l",
    "srcObjects": [
     "Longus colli muscle.l"
@@ -11285,7 +11542,7 @@
    "masterId": "semispinalis_colli",
    "name": "Semispinalis colli",
    "category": "muscle",
-   "tris": 1440,
+   "tris": 1898,
    "zAnatomyObject": "Semispinalis colli muscle.r",
    "srcObjects": [
     "Semispinalis colli muscle.r"
@@ -11302,7 +11559,7 @@
    "masterId": "semispinalis_colli_l",
    "name": "Semispinalis colli (L)",
    "category": "muscle",
-   "tris": 1446,
+   "tris": 1898,
    "zAnatomyObject": "Semispinalis colli muscle.l",
    "srcObjects": [
     "Semispinalis colli muscle.l"
@@ -11387,7 +11644,7 @@
    "masterId": "spinalis_cap",
    "name": "Spinalis capitis",
    "category": "muscle",
-   "tris": 1018,
+   "tris": 1546,
    "zAnatomyObject": "Spinalis capitis muscle.r",
    "srcObjects": [
     "Spinalis capitis muscle.r"
@@ -11404,7 +11661,7 @@
    "masterId": "spinalis_cap_l",
    "name": "Spinalis capitis (L)",
    "category": "muscle",
-   "tris": 1046,
+   "tris": 1560,
    "zAnatomyObject": "Spinalis capitis muscle.l",
    "srcObjects": [
     "Spinalis capitis muscle.l"
@@ -11421,7 +11678,7 @@
    "masterId": "splenius_colli",
    "name": "Splenius colli",
    "category": "muscle",
-   "tris": 780,
+   "tris": 1494,
    "zAnatomyObject": "Splenius colli muscle.r",
    "srcObjects": [
     "Splenius colli muscle.r"
@@ -11438,7 +11695,7 @@
    "masterId": "splenius_colli_l",
    "name": "Splenius colli (L)",
    "category": "muscle",
-   "tris": 794,
+   "tris": 1506,
    "zAnatomyObject": "Splenius colli muscle.l",
    "srcObjects": [
     "Splenius colli muscle.l"
@@ -11557,7 +11814,7 @@
    "masterId": "rotatores_cerv",
    "name": "Rotatores colli/thoracis",
    "category": "muscle",
-   "tris": 1480,
+   "tris": 1782,
    "zAnatomyObject": "Rotatores.r",
    "srcObjects": [
     "Rotatores.r"
@@ -11574,7 +11831,7 @@
    "masterId": "rotatores_cerv_l",
    "name": "Rotatores colli/thoracis (L)",
    "category": "muscle",
-   "tris": 1480,
+   "tris": 1784,
    "zAnatomyObject": "Rotatores.l",
    "srcObjects": [
     "Rotatores.l"
@@ -11591,7 +11848,7 @@
    "masterId": "serratus_post_sup",
    "name": "Serratus post. superior",
    "category": "muscle",
-   "tris": 948,
+   "tris": 1778,
    "zAnatomyObject": "Serratus posterior superior muscle.r",
    "srcObjects": [
     "Serratus posterior superior muscle.r"
@@ -11608,7 +11865,7 @@
    "masterId": "serratus_post_sup_l",
    "name": "Serratus post. superior (L)",
    "category": "muscle",
-   "tris": 952,
+   "tris": 1752,
    "zAnatomyObject": "Serratus posterior superior muscle.l",
    "srcObjects": [
     "Serratus posterior superior muscle.l"
@@ -11625,7 +11882,7 @@
    "masterId": "levatores_costarum_brev",
    "name": "Levatores costarum breves",
    "category": "muscle",
-   "tris": 1204,
+   "tris": 1636,
    "zAnatomyObject": "Levatores breves costarum.r",
    "srcObjects": [
     "Levatores breves costarum.r"
@@ -11642,7 +11899,7 @@
    "masterId": "levatores_costarum_brev_l",
    "name": "Levatores costarum breves (L)",
    "category": "muscle",
-   "tris": 1194,
+   "tris": 1638,
    "zAnatomyObject": "Levatores breves costarum.l",
    "srcObjects": [
     "Levatores breves costarum.l"
@@ -11659,7 +11916,7 @@
    "masterId": "levatores_costarum_long",
    "name": "Levatores costarum longi",
    "category": "muscle",
-   "tris": 998,
+   "tris": 1790,
    "zAnatomyObject": "Levatores longi costarum.r",
    "srcObjects": [
     "Levatores longi costarum.r"
@@ -11676,7 +11933,7 @@
    "masterId": "levatores_costarum_long_l",
    "name": "Levatores costarum longi (L)",
    "category": "muscle",
-   "tris": 1024,
+   "tris": 1834,
    "zAnatomyObject": "Levatores longi costarum.l",
    "srcObjects": [
     "Levatores longi costarum.l"
@@ -11727,7 +11984,7 @@
    "masterId": "platysma",
    "name": "Platysma",
    "category": "muscle",
-   "tris": 1442,
+   "tris": 2726,
    "zAnatomyObject": "Platysma.r",
    "srcObjects": [
     "Platysma.r"
@@ -11744,7 +12001,7 @@
    "masterId": "platysma_l",
    "name": "Platysma (L)",
    "category": "muscle",
-   "tris": 1450,
+   "tris": 2748,
    "zAnatomyObject": "Platysma.l",
    "srcObjects": [
     "Platysma.l"
@@ -11761,7 +12018,7 @@
    "masterId": "trapezius_desc_r",
    "name": "Trapezius (descending)",
    "category": "muscle",
-   "tris": 1812,
+   "tris": 1700,
    "zAnatomyObject": "Descending part of trapezius muscle.r",
    "srcObjects": [
     "Descending part of trapezius muscle.r"
@@ -11778,7 +12035,7 @@
    "masterId": "trapezius_desc_l",
    "name": "Trapezius (descending) (L)",
    "category": "muscle",
-   "tris": 1790,
+   "tris": 1700,
    "zAnatomyObject": "Descending part of trapezius muscle.l",
    "srcObjects": [
     "Descending part of trapezius muscle.l"
@@ -11795,7 +12052,7 @@
    "masterId": "trapezius_trans_r",
    "name": "Trapezius (transverse)",
    "category": "muscle",
-   "tris": 854,
+   "tris": 1482,
    "zAnatomyObject": "Transverse part of trapezius muscle.r",
    "srcObjects": [
     "Transverse part of trapezius muscle.r"
@@ -11812,7 +12069,7 @@
    "masterId": "trapezius_trans_l",
    "name": "Trapezius (transverse) (L)",
    "category": "muscle",
-   "tris": 842,
+   "tris": 1470,
    "zAnatomyObject": "Transverse part of trapezius muscle.l",
    "srcObjects": [
     "Transverse part of trapezius muscle.l"
@@ -11829,7 +12086,7 @@
    "masterId": "trapezius_asc_r",
    "name": "Trapezius (ascending)",
    "category": "muscle",
-   "tris": 1264,
+   "tris": 1658,
    "zAnatomyObject": "Ascending part of trapezius muscle.r",
    "srcObjects": [
     "Ascending part of trapezius muscle.r"
@@ -11846,7 +12103,7 @@
    "masterId": "trapezius_asc_l",
    "name": "Trapezius (ascending) (L)",
    "category": "muscle",
-   "tris": 1272,
+   "tris": 1648,
    "zAnatomyObject": "Ascending part of trapezius muscle.l",
    "srcObjects": [
     "Ascending part of trapezius muscle.l"
@@ -11897,7 +12154,7 @@
    "masterId": "pec_maj_stern",
    "name": "Pectoralis major (sternocostal)",
    "category": "muscle",
-   "tris": 1610,
+   "tris": 1944,
    "zAnatomyObject": "Sternocostal head of pectoralis major muscle.r",
    "srcObjects": [
     "Sternocostal head of pectoralis major muscle.r"
@@ -11914,7 +12171,7 @@
    "masterId": "pec_maj_stern_l",
    "name": "Pectoralis major (sternocostal) (L)",
    "category": "muscle",
-   "tris": 1610,
+   "tris": 1950,
    "zAnatomyObject": "Sternocostal head of pectoralis major muscle.l",
    "srcObjects": [
     "Sternocostal head of pectoralis major muscle.l"
@@ -11931,7 +12188,7 @@
    "masterId": "pec_minor",
    "name": "Pectoralis minor",
    "category": "muscle",
-   "tris": 906,
+   "tris": 1530,
    "zAnatomyObject": "Pectoralis minor muscle.r",
    "srcObjects": [
     "Pectoralis minor muscle.r"
@@ -11948,7 +12205,7 @@
    "masterId": "pec_minor_l",
    "name": "Pectoralis minor (L)",
    "category": "muscle",
-   "tris": 942,
+   "tris": 1520,
    "zAnatomyObject": "Pectoralis minor muscle.l",
    "srcObjects": [
     "Pectoralis minor muscle.l"
@@ -11999,7 +12256,7 @@
    "masterId": "serratus_ant",
    "name": "Serratus anterior",
    "category": "muscle",
-   "tris": 1464,
+   "tris": 1686,
    "zAnatomyObject": "Serratus anterior muscle.r",
    "srcObjects": [
     "Serratus anterior muscle.r"
@@ -12016,7 +12273,7 @@
    "masterId": "serratus_ant_l",
    "name": "Serratus anterior (L)",
    "category": "muscle",
-   "tris": 1508,
+   "tris": 1690,
    "zAnatomyObject": "Serratus anterior muscle.l",
    "srcObjects": [
     "Serratus anterior muscle.l"
@@ -12067,7 +12324,7 @@
    "masterId": "deltoid_acrom",
    "name": "Deltoid (acromial)",
    "category": "muscle",
-   "tris": 764,
+   "tris": 1392,
    "zAnatomyObject": "Acromial part of deltoid muscle.r",
    "srcObjects": [
     "Acromial part of deltoid muscle.r"
@@ -12084,7 +12341,7 @@
    "masterId": "deltoid_acrom_l",
    "name": "Deltoid (acromial) (L)",
    "category": "muscle",
-   "tris": 770,
+   "tris": 1402,
    "zAnatomyObject": "Acromial part of deltoid muscle.l",
    "srcObjects": [
     "Acromial part of deltoid muscle.l"
@@ -12101,7 +12358,7 @@
    "masterId": "deltoid_spin",
    "name": "Deltoid (spinal)",
    "category": "muscle",
-   "tris": 998,
+   "tris": 1906,
    "zAnatomyObject": "Scapular spinal part of deltoid muscle.r",
    "srcObjects": [
     "Scapular spinal part of deltoid muscle.r"
@@ -12118,7 +12375,7 @@
    "masterId": "deltoid_spin_l",
    "name": "Deltoid (spinal) (L)",
    "category": "muscle",
-   "tris": 1010,
+   "tris": 1920,
    "zAnatomyObject": "Scapular spinal part of deltoid muscle.l",
    "srcObjects": [
     "Scapular spinal part of deltoid muscle.l"
@@ -12339,7 +12596,7 @@
    "masterId": "biceps_sh",
    "name": "Biceps brachii (short head)",
    "category": "muscle",
-   "tris": 1560,
+   "tris": 1944,
    "zAnatomyObject": "Short head of biceps brachii.r",
    "srcObjects": [
     "Short head of biceps brachii.r"
@@ -12356,7 +12613,7 @@
    "masterId": "biceps_sh_l",
    "name": "Biceps brachii (short head) (L)",
    "category": "muscle",
-   "tris": 1556,
+   "tris": 1938,
    "zAnatomyObject": "Short head of biceps brachii.l",
    "srcObjects": [
     "Short head of biceps brachii.l"
@@ -12373,7 +12630,7 @@
    "masterId": "biceps_brachii_lh",
    "name": "Biceps brachii (long head)",
    "category": "muscle",
-   "tris": 1550,
+   "tris": 1948,
    "zAnatomyObject": "Long head of biceps brachii.r",
    "srcObjects": [
     "Long head of biceps brachii.r"
@@ -12390,7 +12647,7 @@
    "masterId": "biceps_lh_l",
    "name": "Biceps brachii (long head) (L)",
    "category": "muscle",
-   "tris": 1548,
+   "tris": 1948,
    "zAnatomyObject": "Long head of biceps brachii.l",
    "srcObjects": [
     "Long head of biceps brachii.l"
@@ -12441,7 +12698,7 @@
    "masterId": "triceps_lat",
    "name": "Triceps (lateral head)",
    "category": "muscle",
-   "tris": 922,
+   "tris": 1534,
    "zAnatomyObject": "Lateral head of triceps brachii.r",
    "srcObjects": [
     "Lateral head of triceps brachii.r"
@@ -12458,7 +12715,7 @@
    "masterId": "triceps_lat_l",
    "name": "Triceps (lateral head) (L)",
    "category": "muscle",
-   "tris": 916,
+   "tris": 1526,
    "zAnatomyObject": "Lateral head of triceps brachii.l",
    "srcObjects": [
     "Lateral head of triceps brachii.l"
@@ -12509,7 +12766,7 @@
    "masterId": "lat_dorsi",
    "name": "Latissimus dorsi",
    "category": "muscle",
-   "tris": 452,
+   "tris": 2362,
    "zAnatomyObject": "Latissimus dorsi muscle.r",
    "srcObjects": [
     "Latissimus dorsi muscle.r"
@@ -12526,7 +12783,7 @@
    "masterId": "lat_dorsi_l",
    "name": "Latissimus dorsi (L)",
    "category": "muscle",
-   "tris": 392,
+   "tris": 2374,
    "zAnatomyObject": "Latissimus dorsi muscle.l",
    "srcObjects": [
     "Latissimus dorsi muscle.l"
@@ -12543,7 +12800,7 @@
    "masterId": "ext_intercostal",
    "name": "External intercostal m.",
    "category": "muscle",
-   "tris": 20242,
+   "tris": 41408,
    "zAnatomyObject": "External intercostal muscles.r",
    "srcObjects": [
     "External intercostal muscles.r"
@@ -12560,7 +12817,7 @@
    "masterId": "ext_intercostal_l",
    "name": "External intercostal m. (L)",
    "category": "muscle",
-   "tris": 16600,
+   "tris": 41408,
    "zAnatomyObject": "External intercostal muscles.l",
    "srcObjects": [
     "External intercostal muscles.l"
@@ -12577,7 +12834,7 @@
    "masterId": "int_intercostal",
    "name": "Internal intercostal m.",
    "category": "muscle",
-   "tris": 2112,
+   "tris": 1914,
    "zAnatomyObject": "Internal intercostal muscles.r",
    "srcObjects": [
     "Internal intercostal muscles.r"
@@ -12594,10 +12851,520 @@
    "masterId": "int_intercostal_l",
    "name": "Internal intercostal m. (L)",
    "category": "muscle",
-   "tris": 1846,
+   "tris": 2372,
    "zAnatomyObject": "Internal intercostal muscles.l",
    "srcObjects": [
     "Internal intercostal muscles.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "splenius_cap",
+   "masterId": "splenius_cap",
+   "name": "Splenius capitis",
+   "category": "muscle",
+   "tris": 1560,
+   "zAnatomyObject": "Splenius capitis muscle.r",
+   "srcObjects": [
+    "Splenius capitis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "splenius_cap_l",
+   "masterId": "splenius_cap_l",
+   "name": "Splenius capitis (L)",
+   "category": "muscle",
+   "tris": 1544,
+   "zAnatomyObject": "Splenius capitis muscle.l",
+   "srcObjects": [
+    "Splenius capitis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "longissimus_cap",
+   "masterId": "longissimus_cap",
+   "name": "Longissimus capitis",
+   "category": "muscle",
+   "tris": 1572,
+   "zAnatomyObject": "Longissimus capitis muscle.r",
+   "srcObjects": [
+    "Longissimus capitis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "longissimus_cap_l",
+   "masterId": "longissimus_cap_l",
+   "name": "Longissimus capitis (L)",
+   "category": "muscle",
+   "tris": 1572,
+   "zAnatomyObject": "Longissimus capitis muscle.l",
+   "srcObjects": [
+    "Longissimus capitis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "obliquus_cap_inf",
+   "masterId": "obliquus_cap_inf",
+   "name": "Obliquus capitis inferior",
+   "category": "muscle",
+   "tris": 540,
+   "zAnatomyObject": "Obliquus inferior capitis muscle.r",
+   "srcObjects": [
+    "Obliquus inferior capitis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "obliquus_cap_inf_l",
+   "masterId": "obliquus_cap_inf_l",
+   "name": "Obliquus capitis inferior (L)",
+   "category": "muscle",
+   "tris": 540,
+   "zAnatomyObject": "Obliquus inferior capitis muscle.l",
+   "srcObjects": [
+    "Obliquus inferior capitis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "obliquus_cap_sup",
+   "masterId": "obliquus_cap_sup",
+   "name": "Obliquus capitis superior",
+   "category": "muscle",
+   "tris": 654,
+   "zAnatomyObject": "Obliquus superior capitis muscle.r",
+   "srcObjects": [
+    "Obliquus superior capitis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "obliquus_cap_sup_l",
+   "masterId": "obliquus_cap_sup_l",
+   "name": "Obliquus capitis superior (L)",
+   "category": "muscle",
+   "tris": 654,
+   "zAnatomyObject": "Obliquus superior capitis muscle.l",
+   "srcObjects": [
+    "Obliquus superior capitis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rectus_cap_post_maj",
+   "masterId": "rectus_cap_post_maj",
+   "name": "Rectus capitis posterior major",
+   "category": "muscle",
+   "tris": 788,
+   "zAnatomyObject": "Rectus posterior major capitis muscle.r",
+   "srcObjects": [
+    "Rectus posterior major capitis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rectus_cap_post_maj_l",
+   "masterId": "rectus_cap_post_maj_l",
+   "name": "Rectus capitis posterior major (L)",
+   "category": "muscle",
+   "tris": 788,
+   "zAnatomyObject": "Rectus posterior major capitis muscle.l",
+   "srcObjects": [
+    "Rectus posterior major capitis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rectus_cap_post_min",
+   "masterId": "rectus_cap_post_min",
+   "name": "Rectus capitis posterior minor",
+   "category": "muscle",
+   "tris": 432,
+   "zAnatomyObject": "Rectus posterior minor capitis muscle.r",
+   "srcObjects": [
+    "Rectus posterior minor capitis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rectus_cap_post_min_l",
+   "masterId": "rectus_cap_post_min_l",
+   "name": "Rectus capitis posterior minor (L)",
+   "category": "muscle",
+   "tris": 432,
+   "zAnatomyObject": "Rectus posterior minor capitis muscle.l",
+   "srcObjects": [
+    "Rectus posterior minor capitis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rectus_cap_lat",
+   "masterId": "rectus_cap_lat",
+   "name": "Rectus capitis lateralis",
+   "category": "muscle",
+   "tris": 360,
+   "zAnatomyObject": "Rectus lateralis capitis muscle.r",
+   "srcObjects": [
+    "Rectus lateralis capitis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rectus_cap_lat_l",
+   "masterId": "rectus_cap_lat_l",
+   "name": "Rectus capitis lateralis (L)",
+   "category": "muscle",
+   "tris": 360,
+   "zAnatomyObject": "Rectus lateralis capitis muscle.l",
+   "srcObjects": [
+    "Rectus lateralis capitis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rectus_cap_ant",
+   "masterId": "rectus_cap_ant",
+   "name": "Rectus capitis anterior",
+   "category": "muscle",
+   "tris": 396,
+   "zAnatomyObject": "Rectus anterior capitis muscle.r",
+   "srcObjects": [
+    "Rectus anterior capitis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rectus_cap_ant_l",
+   "masterId": "rectus_cap_ant_l",
+   "name": "Rectus capitis anterior (L)",
+   "category": "muscle",
+   "tris": 396,
+   "zAnatomyObject": "Rectus anterior capitis muscle.l",
+   "srcObjects": [
+    "Rectus anterior capitis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rhomboid_min",
+   "masterId": "rhomboid_min",
+   "name": "Rhomboid minor",
+   "category": "muscle",
+   "tris": 1494,
+   "zAnatomyObject": "Rhomboid minor muscle.r",
+   "srcObjects": [
+    "Rhomboid minor muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rhomboid_min_l",
+   "masterId": "rhomboid_min_l",
+   "name": "Rhomboid minor (L)",
+   "category": "muscle",
+   "tris": 1494,
+   "zAnatomyObject": "Rhomboid minor muscle.l",
+   "srcObjects": [
+    "Rhomboid minor muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rhomboid_maj",
+   "masterId": "rhomboid_maj",
+   "name": "Rhomboid major",
+   "category": "muscle",
+   "tris": 1554,
+   "zAnatomyObject": "Rhomboid major muscle.r",
+   "srcObjects": [
+    "Rhomboid major muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "rhomboid_maj_l",
+   "masterId": "rhomboid_maj_l",
+   "name": "Rhomboid major (L)",
+   "category": "muscle",
+   "tris": 1544,
+   "zAnatomyObject": "Rhomboid major muscle.l",
+   "srcObjects": [
+    "Rhomboid major muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "pec_maj_abd",
+   "masterId": "pec_maj_abd",
+   "name": "Pectoralis major (abdominal)",
+   "category": "muscle",
+   "tris": 1516,
+   "zAnatomyObject": "(Abdominal part of pectoralis major muscle).r",
+   "srcObjects": [
+    "(Abdominal part of pectoralis major muscle).r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "pec_maj_abd_l",
+   "masterId": "pec_maj_abd_l",
+   "name": "Pectoralis major (abdominal) (L)",
+   "category": "muscle",
+   "tris": 1516,
+   "zAnatomyObject": "(Abdominal part of pectoralis major muscle).l",
+   "srcObjects": [
+    "(Abdominal part of pectoralis major muscle).l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "transversus_thoracis",
+   "masterId": "transversus_thoracis",
+   "name": "Transversus thoracis",
+   "category": "muscle",
+   "tris": 1670,
+   "zAnatomyObject": "Transversus thoracis muscle.r",
+   "srcObjects": [
+    "Transversus thoracis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "transversus_thoracis_l",
+   "masterId": "transversus_thoracis_l",
+   "name": "Transversus thoracis (L)",
+   "category": "muscle",
+   "tris": 1670,
+   "zAnatomyObject": "Transversus thoracis muscle.l",
+   "srcObjects": [
+    "Transversus thoracis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "innermost_intercostal",
+   "masterId": "innermost_intercostal",
+   "name": "Innermost intercostal m.",
+   "category": "muscle",
+   "tris": 1700,
+   "zAnatomyObject": "Innermost intercostal muscles.r",
+   "srcObjects": [
+    "Innermost intercostal muscles.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "innermost_intercostal_l",
+   "masterId": "innermost_intercostal_l",
+   "name": "Innermost intercostal m. (L)",
+   "category": "muscle",
+   "tris": 1698,
+   "zAnatomyObject": "Innermost intercostal muscles.l",
+   "srcObjects": [
+    "Innermost intercostal muscles.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "mandible",
+   "masterId": "mandible",
+   "name": "Mandible",
+   "category": "bone",
+   "tris": 2800,
+   "zAnatomyObject": "Mandible",
+   "srcObjects": [
+    "Mandible"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "occipital_bone",
+   "masterId": "occipital_bone",
+   "name": "Occipital bone",
+   "category": "bone",
+   "tris": 2768,
+   "zAnatomyObject": "Occipital bone",
+   "srcObjects": [
+    "Occipital bone"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "temporal_bone",
+   "masterId": "temporal_bone",
+   "name": "Temporal bone",
+   "category": "bone",
+   "tris": 2484,
+   "zAnatomyObject": "Temporal bone.r",
+   "srcObjects": [
+    "Temporal bone.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "temporal_bone_l",
+   "masterId": "temporal_bone_l",
+   "name": "Temporal bone (L)",
+   "category": "bone",
+   "tris": 2496,
+   "zAnatomyObject": "Temporal bone.l",
+   "srcObjects": [
+    "Temporal bone.l"
    ],
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured",
@@ -12696,7 +13463,7 @@
    "masterId": "subclavian_a_l",
    "name": "Subclavian artery (L)",
    "category": "artery",
-   "tris": 534,
+   "tris": 764,
    "zAnatomyObject": "Left subclavian artery",
    "srcObjects": [
     "Left subclavian artery"
@@ -12713,7 +13480,7 @@
    "masterId": "internal_carotid_a",
    "name": "Internal carotid artery",
    "category": "artery",
-   "tris": 762,
+   "tris": 1196,
    "zAnatomyObject": "Internal carotid artery.r",
    "srcObjects": [
     "Internal carotid artery.r"
@@ -12730,7 +13497,7 @@
    "masterId": "ica_l",
    "name": "Internal carotid artery (L)",
    "category": "artery",
-   "tris": 740,
+   "tris": 1184,
    "zAnatomyObject": "Internal carotid artery.l",
    "srcObjects": [
     "Internal carotid artery.l"
@@ -12781,7 +13548,7 @@
    "masterId": "asc_pharyngeal_a",
    "name": "Ascending pharyngeal artery",
    "category": "artery",
-   "tris": 484,
+   "tris": 778,
    "zAnatomyObject": "Ascending pharyngeal artery.r",
    "srcObjects": [
     "Ascending pharyngeal artery.r"
@@ -12798,7 +13565,7 @@
    "masterId": "asc_pharyngeal_a_l",
    "name": "Ascending pharyngeal artery (L)",
    "category": "artery",
-   "tris": 466,
+   "tris": 800,
    "zAnatomyObject": "Ascending pharyngeal artery.l",
    "srcObjects": [
     "Ascending pharyngeal artery.l"
@@ -12917,7 +13684,7 @@
    "masterId": "inf_thyroid_a",
    "name": "Inferior thyroid artery",
    "category": "artery",
-   "tris": 682,
+   "tris": 670,
    "zAnatomyObject": "Inferior thyroid artery.r",
    "srcObjects": [
     "Inferior thyroid artery.r"
@@ -12934,7 +13701,7 @@
    "masterId": "inf_thyroid_a_l",
    "name": "Inferior thyroid artery (L)",
    "category": "artery",
-   "tris": 680,
+   "tris": 654,
    "zAnatomyObject": "Inferior thyroid artery.l",
    "srcObjects": [
     "Inferior thyroid artery.l"
@@ -12951,7 +13718,7 @@
    "masterId": "trans_cerv_a",
    "name": "Transverse cervical artery",
    "category": "artery",
-   "tris": 450,
+   "tris": 668,
    "zAnatomyObject": "Transverse cervical artery.r",
    "srcObjects": [
     "Transverse cervical artery.r"
@@ -12968,7 +13735,7 @@
    "masterId": "trans_cerv_a_l",
    "name": "Transverse cervical artery (L)",
    "category": "artery",
-   "tris": 452,
+   "tris": 680,
    "zAnatomyObject": "Transverse cervical artery.l",
    "srcObjects": [
     "Transverse cervical artery.l"
@@ -12985,7 +13752,7 @@
    "masterId": "trans_cerv_deep_a",
    "name": "Transverse cervical a. (deep / dorsal scapular br.)",
    "category": "artery",
-   "tris": 1796,
+   "tris": 1200,
    "zAnatomyObject": "(Deep branch of transverse cervical artery).r",
    "srcObjects": [
     "(Deep branch of transverse cervical artery).r"
@@ -13002,7 +13769,7 @@
    "masterId": "trans_cerv_deep_a_l",
    "name": "Transverse cervical a. (deep / dorsal scapular br.) (L)",
    "category": "artery",
-   "tris": 442,
+   "tris": 1192,
    "zAnatomyObject": "(Deep branch of transverse cervical artery).l",
    "srcObjects": [
     "(Deep branch of transverse cervical artery).l"
@@ -13019,7 +13786,7 @@
    "masterId": "trans_cerv_sup_a",
    "name": "Transverse cervical a. (superficial br.)",
    "category": "artery",
-   "tris": 806,
+   "tris": 1160,
    "zAnatomyObject": "(Superficial branch of transverse cervical artery).r",
    "srcObjects": [
     "(Superficial branch of transverse cervical artery).r"
@@ -13036,7 +13803,7 @@
    "masterId": "trans_cerv_sup_a_l",
    "name": "Transverse cervical a. (superficial br.) (L)",
    "category": "artery",
-   "tris": 800,
+   "tris": 1138,
    "zAnatomyObject": "(Superficial branch of transverse cervical artery).l",
    "srcObjects": [
     "(Superficial branch of transverse cervical artery).l"
@@ -13087,7 +13854,7 @@
    "masterId": "deep_cervical_a",
    "name": "Deep cervical artery",
    "category": "artery",
-   "tris": 504,
+   "tris": 846,
    "zAnatomyObject": "Deep cervical artery.r",
    "srcObjects": [
     "Deep cervical artery.r"
@@ -13104,7 +13871,7 @@
    "masterId": "deep_cervical_a_l",
    "name": "Deep cervical artery (L)",
    "category": "artery",
-   "tris": 494,
+   "tris": 840,
    "zAnatomyObject": "Deep cervical artery.l",
    "srcObjects": [
     "Deep cervical artery.l"
@@ -13155,7 +13922,7 @@
    "masterId": "post_intercostal_1_a",
    "name": "1st posterior intercostal artery",
    "category": "artery",
-   "tris": 648,
+   "tris": 942,
    "zAnatomyObject": "First posterior intercostal artery.r",
    "srcObjects": [
     "First posterior intercostal artery.r"
@@ -13172,7 +13939,7 @@
    "masterId": "post_intercostal_1_a_l",
    "name": "1st posterior intercostal artery (L)",
    "category": "artery",
-   "tris": 626,
+   "tris": 976,
    "zAnatomyObject": "First posterior intercostal artery.l",
    "srcObjects": [
     "First posterior intercostal artery.l"
@@ -13223,7 +13990,7 @@
    "masterId": "suprascapular_a",
    "name": "Suprascapular artery",
    "category": "artery",
-   "tris": 1114,
+   "tris": 1108,
    "zAnatomyObject": "Suprascapular artery.r",
    "srcObjects": [
     "Suprascapular artery.r"
@@ -13240,7 +14007,7 @@
    "masterId": "suprascap_a_l",
    "name": "Suprascapular artery (L)",
    "category": "artery",
-   "tris": 1110,
+   "tris": 1098,
    "zAnatomyObject": "Suprascapular artery.l",
    "srcObjects": [
     "Suprascapular artery.l"
@@ -13325,7 +14092,7 @@
    "masterId": "pectoral_branch_a",
    "name": "Thoracoacromial a. (pec. br.)",
    "category": "artery",
-   "tris": 684,
+   "tris": 1024,
    "zAnatomyObject": "Pectoral branches of thoraco-acromial artery.r",
    "srcObjects": [
     "Pectoral branches of thoraco-acromial artery.r"
@@ -13342,7 +14109,7 @@
    "masterId": "taa_pec_l",
    "name": "Thoracoacromial a. (pec. br.) (L)",
    "category": "artery",
-   "tris": 682,
+   "tris": 1024,
    "zAnatomyObject": "Pectoral branches of thoraco-acromial artery.l",
    "srcObjects": [
     "Pectoral branches of thoraco-acromial artery.l"
@@ -13359,7 +14126,7 @@
    "masterId": "lat_thoracic_a",
    "name": "Lateral thoracic artery",
    "category": "artery",
-   "tris": 1126,
+   "tris": 1128,
    "zAnatomyObject": "Lateral thoracic artery.r",
    "srcObjects": [
     "Lateral thoracic artery.r"
@@ -13495,7 +14262,7 @@
    "masterId": "acha",
    "name": "Ant. circumflex humeral a.",
    "category": "artery",
-   "tris": 724,
+   "tris": 1054,
    "zAnatomyObject": "Anterior circumflex humeral artery.r",
    "srcObjects": [
     "Anterior circumflex humeral artery.r"
@@ -13512,7 +14279,7 @@
    "masterId": "acha_l",
    "name": "Ant. circumflex humeral a. (L)",
    "category": "artery",
-   "tris": 714,
+   "tris": 1058,
    "zAnatomyObject": "Anterior circumflex humeral artery.l",
    "srcObjects": [
     "Anterior circumflex humeral artery.l"
@@ -13716,7 +14483,7 @@
    "masterId": "ejv",
    "name": "External jugular vein",
    "category": "vein",
-   "tris": 662,
+   "tris": 968,
    "zAnatomyObject": "External jugular vein.r",
    "srcObjects": [
     "External jugular vein.r"
@@ -13733,7 +14500,7 @@
    "masterId": "ejv_l",
    "name": "External jugular vein (L)",
    "category": "vein",
-   "tris": 668,
+   "tris": 980,
    "zAnatomyObject": "External jugular vein.l",
    "srcObjects": [
     "External jugular vein.l"
@@ -13886,7 +14653,7 @@
    "masterId": "suprascap_v",
    "name": "Suprascapular vein",
    "category": "vein",
-   "tris": 756,
+   "tris": 1108,
    "zAnatomyObject": "Suprascapular vein.r",
    "srcObjects": [
     "Suprascapular vein.r"
@@ -13903,7 +14670,7 @@
    "masterId": "suprascap_v_l",
    "name": "Suprascapular vein (L)",
    "category": "vein",
-   "tris": 754,
+   "tris": 1112,
    "zAnatomyObject": "Suprascapular vein.l",
    "srcObjects": [
     "Suprascapular vein.l"
@@ -13920,7 +14687,7 @@
    "masterId": "axillary_v",
    "name": "Axillary vein",
    "category": "vein",
-   "tris": 690,
+   "tris": 1048,
    "zAnatomyObject": "Axillary vein.r",
    "srcObjects": [
     "Axillary vein.r"
@@ -13937,7 +14704,7 @@
    "masterId": "axillary_v_l",
    "name": "Axillary vein (L)",
    "category": "vein",
-   "tris": 694,
+   "tris": 1044,
    "zAnatomyObject": "Axillary vein.l",
    "srcObjects": [
     "Axillary vein.l"
@@ -13954,7 +14721,7 @@
    "masterId": "lat_thoracic_v",
    "name": "Lateral thoracic vein",
    "category": "vein",
-   "tris": 1484,
+   "tris": 1022,
    "zAnatomyObject": "Lateral thoracic vein.r",
    "srcObjects": [
     "Lateral thoracic vein.r"
@@ -13971,7 +14738,7 @@
    "masterId": "lat_thor_v_l",
    "name": "Lateral thoracic vein (L)",
    "category": "vein",
-   "tris": 450,
+   "tris": 1038,
    "zAnatomyObject": "Lateral thoracic vein.l",
    "srcObjects": [
     "Lateral thoracic vein.l"
@@ -14022,7 +14789,7 @@
    "masterId": "subscapular_v",
    "name": "Subscapular vein",
    "category": "vein",
-   "tris": 468,
+   "tris": 848,
    "zAnatomyObject": "Subscapular vein.r",
    "srcObjects": [
     "Subscapular vein.r"
@@ -14039,7 +14806,7 @@
    "masterId": "subscapular_v_l",
    "name": "Subscapular vein (L)",
    "category": "vein",
-   "tris": 490,
+   "tris": 852,
    "zAnatomyObject": "Subscapular vein.l",
    "srcObjects": [
     "Subscapular vein.l"
@@ -14056,7 +14823,7 @@
    "masterId": "achv",
    "name": "Ant. circumflex humeral v.",
    "category": "vein",
-   "tris": 734,
+   "tris": 1112,
    "zAnatomyObject": "Anterior circumflex humeral vein.r",
    "srcObjects": [
     "Anterior circumflex humeral vein.r"
@@ -14073,7 +14840,7 @@
    "masterId": "achv_l",
    "name": "Ant. circumflex humeral v. (L)",
    "category": "vein",
-   "tris": 758,
+   "tris": 1112,
    "zAnatomyObject": "Anterior circumflex humeral vein.l",
    "srcObjects": [
     "Anterior circumflex humeral vein.l"
@@ -14090,7 +14857,7 @@
    "masterId": "pchv",
    "name": "Post. circumflex humeral v.",
    "category": "vein",
-   "tris": 374,
+   "tris": 564,
    "zAnatomyObject": "Posterior circumflex humeral vein.r",
    "srcObjects": [
     "Posterior circumflex humeral vein.r"
@@ -14107,7 +14874,7 @@
    "masterId": "pchv_l",
    "name": "Post. circumflex humeral v. (L)",
    "category": "vein",
-   "tris": 370,
+   "tris": 552,
    "zAnatomyObject": "Posterior circumflex humeral vein.l",
    "srcObjects": [
     "Posterior circumflex humeral vein.l"
@@ -14124,7 +14891,7 @@
    "masterId": "brachial_v",
    "name": "Brachial veins",
    "category": "vein",
-   "tris": 826,
+   "tris": 994,
    "zAnatomyObject": "Brachial veins.r",
    "srcObjects": [
     "Brachial veins.r"
@@ -14141,7 +14908,7 @@
    "masterId": "brachial_v_l",
    "name": "Brachial veins (L)",
    "category": "vein",
-   "tris": 832,
+   "tris": 990,
    "zAnatomyObject": "Brachial veins.l",
    "srcObjects": [
     "Brachial veins.l"
@@ -14158,7 +14925,7 @@
    "masterId": "cephalic_v",
    "name": "Cephalic vein",
    "category": "vein",
-   "tris": 592,
+   "tris": 1034,
    "zAnatomyObject": "Cephalic vein.r",
    "srcObjects": [
     "Cephalic vein.r"
@@ -14175,7 +14942,7 @@
    "masterId": "cephalic_v_l",
    "name": "Cephalic vein (L)",
    "category": "vein",
-   "tris": 600,
+   "tris": 1016,
    "zAnatomyObject": "Cephalic vein.l",
    "srcObjects": [
     "Cephalic vein.l"
@@ -14192,7 +14959,7 @@
    "masterId": "basilic_v",
    "name": "Basilic vein",
    "category": "vein",
-   "tris": 750,
+   "tris": 930,
    "zAnatomyObject": "Basilic vein.r",
    "srcObjects": [
     "Basilic vein.r"
@@ -14209,7 +14976,7 @@
    "masterId": "basilic_v_l",
    "name": "Basilic vein (L)",
    "category": "vein",
-   "tris": 748,
+   "tris": 932,
    "zAnatomyObject": "Basilic vein.l",
    "srcObjects": [
     "Basilic vein.l"
@@ -14226,7 +14993,7 @@
    "masterId": "cervical_spinal_dura",
    "name": "Cervical spinal dura mater",
    "category": "meninges",
-   "tris": 1018,
+   "tris": 1970,
    "zAnatomyObject": "Spinal dura",
    "srcObjects": [
     "Spinal dura"
@@ -14243,7 +15010,7 @@
    "masterId": "bp_roots",
    "name": "Brachial plexus roots (Z-Anat)",
    "category": "nerve",
-   "tris": 1338,
+   "tris": 1318,
    "zAnatomyObject": "Roots of brachial plexus.r",
    "srcObjects": [
     "Roots of brachial plexus.r"
@@ -14260,7 +15027,7 @@
    "masterId": "bp_roots_l",
    "name": "Brachial plexus roots (Z-Anat) (L)",
    "category": "nerve",
-   "tris": 1390,
+   "tris": 1332,
    "zAnatomyObject": "Roots of brachial plexus.l",
    "srcObjects": [
     "Roots of brachial plexus.l"
@@ -14617,7 +15384,7 @@
    "masterId": "suprascapular_n",
    "name": "Suprascapular nerve",
    "category": "nerve",
-   "tris": 1516,
+   "tris": 1476,
    "zAnatomyObject": "Suprascapular nerve.r",
    "srcObjects": [
     "Suprascapular nerve.r"
@@ -14634,7 +15401,7 @@
    "masterId": "suprascap_n_l",
    "name": "Suprascapular nerve (L)",
    "category": "nerve",
-   "tris": 1460,
+   "tris": 1434,
    "zAnatomyObject": "Suprascapular nerve.l",
    "srcObjects": [
     "Suprascapular nerve.l"
@@ -14685,7 +15452,7 @@
    "masterId": "dorsal_scap_n",
    "name": "Dorsal scapular nerve",
    "category": "nerve",
-   "tris": 860,
+   "tris": 832,
    "zAnatomyObject": "Dorsal scapular nerve.r",
    "srcObjects": [
     "Dorsal scapular nerve.r"
@@ -14702,7 +15469,7 @@
    "masterId": "dorsal_scap_n_l",
    "name": "Dorsal scapular nerve (L)",
    "category": "nerve",
-   "tris": 900,
+   "tris": 882,
    "zAnatomyObject": "Dorsal scapular nerve.l",
    "srcObjects": [
     "Dorsal scapular nerve.l"
@@ -14719,7 +15486,7 @@
    "masterId": "long_thoracic_n",
    "name": "Long thoracic nerve",
    "category": "nerve",
-   "tris": 1832,
+   "tris": 1816,
    "zAnatomyObject": "Long thoracic nerve.r",
    "srcObjects": [
     "Long thoracic nerve.r"
@@ -14736,7 +15503,7 @@
    "masterId": "long_thor_n_l",
    "name": "Long thoracic nerve (L)",
    "category": "nerve",
-   "tris": 1810,
+   "tris": 1780,
    "zAnatomyObject": "Long thoracic nerve.l",
    "srcObjects": [
     "Long thoracic nerve.l"
@@ -14753,7 +15520,7 @@
    "masterId": "lat_pectoral_n",
    "name": "Lateral pectoral nerve",
    "category": "nerve",
-   "tris": 544,
+   "tris": 1322,
    "zAnatomyObject": "Lateral pectoral nerve.r",
    "srcObjects": [
     "Lateral pectoral nerve.r"
@@ -14770,7 +15537,7 @@
    "masterId": "lat_pec_n_l",
    "name": "Lateral pectoral nerve (L)",
    "category": "nerve",
-   "tris": 598,
+   "tris": 1552,
    "zAnatomyObject": "Lateral pectoral nerve.l",
    "srcObjects": [
     "Lateral pectoral nerve.l"
@@ -14787,7 +15554,7 @@
    "masterId": "med_pectoral_n",
    "name": "Medial pectoral nerve",
    "category": "nerve",
-   "tris": 1074,
+   "tris": 1046,
    "zAnatomyObject": "Medial pectoral nerve.r",
    "srcObjects": [
     "Medial pectoral nerve.r"
@@ -14804,7 +15571,7 @@
    "masterId": "med_pec_n_l",
    "name": "Medial pectoral nerve (L)",
    "category": "nerve",
-   "tris": 1044,
+   "tris": 1030,
    "zAnatomyObject": "Medial pectoral nerve.l",
    "srcObjects": [
     "Medial pectoral nerve.l"
@@ -14821,7 +15588,7 @@
    "masterId": "sup_subscap_n",
    "name": "Sup. subscapular nerve",
    "category": "nerve",
-   "tris": 662,
+   "tris": 788,
    "zAnatomyObject": "Superior subscapular nerve.r",
    "srcObjects": [
     "Superior subscapular nerve.r"
@@ -14838,7 +15605,7 @@
    "masterId": "sup_subscap_n_l",
    "name": "Sup. subscapular nerve (L)",
    "category": "nerve",
-   "tris": 690,
+   "tris": 788,
    "zAnatomyObject": "Superior subscapular nerve.l",
    "srcObjects": [
     "Superior subscapular nerve.l"
@@ -14855,7 +15622,7 @@
    "masterId": "inf_subscap_n",
    "name": "Inf. subscapular nerve",
    "category": "nerve",
-   "tris": 1018,
+   "tris": 968,
    "zAnatomyObject": "Inferior subscapular nerve.r",
    "srcObjects": [
     "Inferior subscapular nerve.r"
@@ -14872,7 +15639,7 @@
    "masterId": "inf_subscap_n_l",
    "name": "Inf. subscapular nerve (L)",
    "category": "nerve",
-   "tris": 1018,
+   "tris": 984,
    "zAnatomyObject": "Inferior subscapular nerve.l",
    "srcObjects": [
     "Inferior subscapular nerve.l"
@@ -14889,7 +15656,7 @@
    "masterId": "thoracodorsal_n",
    "name": "Thoracodorsal nerve",
    "category": "nerve",
-   "tris": 1794,
+   "tris": 1788,
    "zAnatomyObject": "Thoracodorsal nerve.r",
    "srcObjects": [
     "Thoracodorsal nerve.r"
@@ -14923,7 +15690,7 @@
    "masterId": "axillary_n",
    "name": "Axillary nerve",
    "category": "nerve",
-   "tris": 1174,
+   "tris": 1034,
    "zAnatomyObject": "Axillary nerve.r",
    "srcObjects": [
     "Axillary nerve.r"
@@ -14940,7 +15707,7 @@
    "masterId": "axillary_n_l",
    "name": "Axillary nerve (L)",
    "category": "nerve",
-   "tris": 1182,
+   "tris": 1084,
    "zAnatomyObject": "Axillary nerve.l",
    "srcObjects": [
     "Axillary nerve.l"
@@ -14991,7 +15758,7 @@
    "masterId": "mcn",
    "name": "Musculocutaneous nerve",
    "category": "nerve",
-   "tris": 1086,
+   "tris": 1432,
    "zAnatomyObject": "Musculocutaneous nerve.r",
    "srcObjects": [
     "Musculocutaneous nerve.r"
@@ -15008,7 +15775,7 @@
    "masterId": "mcn_l",
    "name": "Musculocutaneous nerve (L)",
    "category": "nerve",
-   "tris": 1050,
+   "tris": 1426,
    "zAnatomyObject": "Musculocutaneous nerve.l",
    "srcObjects": [
     "Musculocutaneous nerve.l"
@@ -15025,7 +15792,7 @@
    "masterId": "median_n",
    "name": "Median nerve",
    "category": "nerve",
-   "tris": 1236,
+   "tris": 1666,
    "zAnatomyObject": "Median nerve.r",
    "srcObjects": [
     "Median nerve.r"
@@ -15042,7 +15809,7 @@
    "masterId": "median_n_l",
    "name": "Median nerve (L)",
    "category": "nerve",
-   "tris": 1188,
+   "tris": 1684,
    "zAnatomyObject": "Median nerve.l",
    "srcObjects": [
     "Median nerve.l"
@@ -15059,7 +15826,7 @@
    "masterId": "ulnar_n",
    "name": "Ulnar nerve",
    "category": "nerve",
-   "tris": 1550,
+   "tris": 1452,
    "zAnatomyObject": "Ulnar nerve.r",
    "srcObjects": [
     "Ulnar nerve.r"
@@ -15076,7 +15843,7 @@
    "masterId": "ulnar_n_l",
    "name": "Ulnar nerve (L)",
    "category": "nerve",
-   "tris": 1600,
+   "tris": 1488,
    "zAnatomyObject": "Ulnar nerve.l",
    "srcObjects": [
     "Ulnar nerve.l"
@@ -15093,7 +15860,7 @@
    "masterId": "radial_n",
    "name": "Radial nerve",
    "category": "nerve",
-   "tris": 1014,
+   "tris": 1392,
    "zAnatomyObject": "Radial nerve.r",
    "srcObjects": [
     "Radial nerve.r"
@@ -15110,7 +15877,7 @@
    "masterId": "radial_n_l",
    "name": "Radial nerve (L)",
    "category": "nerve",
-   "tris": 1020,
+   "tris": 1378,
    "zAnatomyObject": "Radial nerve.l",
    "srcObjects": [
     "Radial nerve.l"
@@ -15127,7 +15894,7 @@
    "masterId": "mbcn",
    "name": "Medial brachial cut. nerve",
    "category": "nerve",
-   "tris": 934,
+   "tris": 1168,
    "zAnatomyObject": "Medial brachial cutaneous nerve.r",
    "srcObjects": [
     "Medial brachial cutaneous nerve.r"
@@ -15144,7 +15911,7 @@
    "masterId": "mbcn_l",
    "name": "Medial brachial cut. nerve (L)",
    "category": "nerve",
-   "tris": 906,
+   "tris": 1140,
    "zAnatomyObject": "Medial brachial cutaneous nerve.l",
    "srcObjects": [
     "Medial brachial cutaneous nerve.l"
@@ -15161,7 +15928,7 @@
    "masterId": "mabcn",
    "name": "Medial antebrachial cut. n.",
    "category": "nerve",
-   "tris": 816,
+   "tris": 1034,
    "zAnatomyObject": "Medial antebrachial cutaneous nerve.r",
    "srcObjects": [
     "Medial antebrachial cutaneous nerve.r"
@@ -15178,7 +15945,7 @@
    "masterId": "mabcn_l",
    "name": "Medial antebrachial cut. n. (L)",
    "category": "nerve",
-   "tris": 830,
+   "tris": 1016,
    "zAnatomyObject": "Medial antebrachial cutaneous nerve.l",
    "srcObjects": [
     "Medial antebrachial cutaneous nerve.l"
@@ -15195,7 +15962,7 @@
    "masterId": "vagus_n",
    "name": "Vagus nerve (X)",
    "category": "nerve",
-   "tris": 3680,
+   "tris": 3566,
    "zAnatomyObject": "Vagus nerve (X).r",
    "srcObjects": [
     "Vagus nerve (X).r"
@@ -15212,7 +15979,7 @@
    "masterId": "vagus_n_l",
    "name": "Vagus nerve (X) (L)",
    "category": "nerve",
-   "tris": 1810,
+   "tris": 1768,
    "zAnatomyObject": "Vagus nerve (X).l",
    "srcObjects": [
     "Vagus nerve (X).l"
@@ -15229,7 +15996,7 @@
    "masterId": "accessory_n",
    "name": "Spinal accessory n. (XI)",
    "category": "nerve",
-   "tris": 2218,
+   "tris": 3332,
    "zAnatomyObject": "Accessory nerve (XI).r",
    "srcObjects": [
     "Accessory nerve (XI).r"
@@ -15246,7 +16013,7 @@
    "masterId": "accessory_n_l",
    "name": "Spinal accessory n. (XI) (L)",
    "category": "nerve",
-   "tris": 3952,
+   "tris": 3318,
    "zAnatomyObject": "Accessory nerve (XI).l",
    "srcObjects": [
     "Accessory nerve (XI).l"
@@ -15263,7 +16030,7 @@
    "masterId": "symp_trunk",
    "name": "Cervical sympathetic trunk",
    "category": "nerve",
-   "tris": 3524,
+   "tris": 2844,
    "zAnatomyObject": "Sympathetic trunk.r",
    "srcObjects": [
     "Sympathetic trunk.r"
@@ -15271,7 +16038,7 @@
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured",
    "license": "CC BY-SA 4.0",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none"
   },
   {
@@ -15280,7 +16047,7 @@
    "masterId": "symp_trunk_l",
    "name": "Cervical sympathetic trunk (L)",
    "category": "nerve",
-   "tris": 3522,
+   "tris": 2844,
    "zAnatomyObject": "Sympathetic trunk.l",
    "srcObjects": [
     "Sympathetic trunk.l"
@@ -15288,7 +16055,7 @@
    "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured",
    "license": "CC BY-SA 4.0",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none"
   },
   {
@@ -15297,7 +16064,7 @@
    "masterId": "symp_ganglia",
    "name": "Cervical sympathetic ganglia",
    "category": "nerve",
-   "tris": 830,
+   "tris": 826,
    "zAnatomyObject": "Ganglia of sympathetic trunk.r",
    "srcObjects": [
     "Ganglia of sympathetic trunk.r"
@@ -15314,7 +16081,7 @@
    "masterId": "symp_ganglia_l",
    "name": "Cervical sympathetic ganglia (L)",
    "category": "nerve",
-   "tris": 824,
+   "tris": 834,
    "zAnatomyObject": "Ganglia of sympathetic trunk.l",
    "srcObjects": [
     "Ganglia of sympathetic trunk.l"
@@ -15331,7 +16098,7 @@
    "masterId": "symp_nerves",
    "name": "Cervicothoracic sympathetic branches",
    "category": "nerve",
-   "tris": 1798,
+   "tris": 2954,
    "zAnatomyObject": "Sympathetic nerves.r",
    "srcObjects": [
     "Sympathetic nerves.r"
@@ -15348,7 +16115,7 @@
    "masterId": "symp_nerves_l",
    "name": "Cervicothoracic sympathetic branches (L)",
    "category": "nerve",
-   "tris": 1760,
+   "tris": 2962,
    "zAnatomyObject": "Sympathetic nerves.l",
    "srcObjects": [
     "Sympathetic nerves.l"
@@ -15365,7 +16132,7 @@
    "masterId": "glossophar_n",
    "name": "Glossopharyngeal nerve (IX)",
    "category": "nerve",
-   "tris": 1028,
+   "tris": 2042,
    "zAnatomyObject": "Glossopharyngeal nerve (IX).r",
    "srcObjects": [
     "Glossopharyngeal nerve (IX).r"
@@ -15382,7 +16149,7 @@
    "masterId": "glossophar_n_l",
    "name": "Glossopharyngeal nerve (IX) (L)",
    "category": "nerve",
-   "tris": 1026,
+   "tris": 3892,
    "zAnatomyObject": "Glossopharyngeal nerve (IX).l",
    "srcObjects": [
     "Glossopharyngeal nerve (IX).l"
@@ -15399,7 +16166,7 @@
    "masterId": "hypoglossal_n",
    "name": "Hypoglossal nerve (XII)",
    "category": "nerve",
-   "tris": 888,
+   "tris": 1628,
    "zAnatomyObject": "Hypoglossal nerve (XII).r",
    "srcObjects": [
     "Hypoglossal nerve (XII).r"
@@ -15416,7 +16183,7 @@
    "masterId": "hypoglossal_n_l",
    "name": "Hypoglossal nerve (XII) (L)",
    "category": "nerve",
-   "tris": 4006,
+   "tris": 1328,
    "zAnatomyObject": "Hypoglossal nerve (XII).l",
    "srcObjects": [
     "Hypoglossal nerve (XII).l"
@@ -15433,7 +16200,7 @@
    "masterId": "cervical_drg",
    "name": "Cervical dorsal root ganglia",
    "category": "nerve",
-   "tris": 678,
+   "tris": 978,
    "zAnatomyObject": "Spinal ganglion.r",
    "srcObjects": [
     "Spinal ganglion.r"
@@ -15450,7 +16217,7 @@
    "masterId": "cervical_drg_l",
    "name": "Cervical dorsal root ganglia (L)",
    "category": "nerve",
-   "tris": 680,
+   "tris": 976,
    "zAnatomyObject": "Spinal ganglion.l",
    "srcObjects": [
     "Spinal ganglion.l"
@@ -15467,7 +16234,7 @@
    "masterId": "sup_lat_brach_cut_n",
    "name": "Superior lateral brachial cutaneous nerve",
    "category": "nerve",
-   "tris": 792,
+   "tris": 1026,
    "zAnatomyObject": "Superior lateral brachial cutaneous nerve.r",
    "srcObjects": [
     "Superior lateral brachial cutaneous nerve.r"
@@ -15484,7 +16251,7 @@
    "masterId": "sup_lat_brach_cut_n_l",
    "name": "Superior lateral brachial cutaneous nerve (L)",
    "category": "nerve",
-   "tris": 774,
+   "tris": 1012,
    "zAnatomyObject": "Superior lateral brachial cutaneous nerve.l",
    "srcObjects": [
     "Superior lateral brachial cutaneous nerve.l"
@@ -15569,7 +16336,7 @@
    "masterId": "cerv_ant_long_lig",
    "name": "Anterior longitudinal ligament",
    "category": "ligament",
-   "tris": 458,
+   "tris": 710,
    "zAnatomyObject": "Anterior longitudinal ligament",
    "srcObjects": [
     "Anterior longitudinal ligament"
@@ -15586,7 +16353,7 @@
    "masterId": "cerv_post_long_lig",
    "name": "Posterior longitudinal ligament",
    "category": "ligament",
-   "tris": 384,
+   "tris": 748,
    "zAnatomyObject": "Posterior longitudinal ligament",
    "srcObjects": [
     "Posterior longitudinal ligament"
@@ -15739,7 +16506,7 @@
    "masterId": "cervical_spinal_roots__anterior_root_of_spinal_nerve",
    "name": "Anterior root of spinal nerve",
    "category": "nerve",
-   "tris": 1422,
+   "tris": 2304,
    "zAnatomyObject": "Anterior root of spinal nerve.r",
    "srcObjects": [
     "Anterior root of spinal nerve.r"
@@ -15756,7 +16523,7 @@
    "masterId": "cervical_spinal_roots__posterior_root_of_spinal_nerve",
    "name": "Posterior root of spinal nerve",
    "category": "nerve",
-   "tris": 1548,
+   "tris": 2336,
    "zAnatomyObject": "Posterior root of spinal nerve.r",
    "srcObjects": [
     "Posterior root of spinal nerve.r"
@@ -15769,11 +16536,11 @@
   },
   {
    "region": "neck_bp",
-   "id": "cervical_spinal_roots_l__anterior_root_of_spinal_nerve_l",
-   "masterId": "cervical_spinal_roots_l__anterior_root_of_spinal_nerve_l",
+   "id": "cervical_spinal_roots__anterior_root_of_spinal_nerve_l",
+   "masterId": "cervical_spinal_roots__anterior_root_of_spinal_nerve_l",
    "name": "Anterior root of spinal nerve (L)",
    "category": "nerve",
-   "tris": 1590,
+   "tris": 2318,
    "zAnatomyObject": "Anterior root of spinal nerve.l",
    "srcObjects": [
     "Anterior root of spinal nerve.l"
@@ -15786,11 +16553,11 @@
   },
   {
    "region": "neck_bp",
-   "id": "cervical_spinal_roots_l__posterior_root_of_spinal_nerve_l",
-   "masterId": "cervical_spinal_roots_l__posterior_root_of_spinal_nerve_l",
+   "id": "cervical_spinal_roots__posterior_root_of_spinal_nerve_l",
+   "masterId": "cervical_spinal_roots__posterior_root_of_spinal_nerve_l",
    "name": "Posterior root of spinal nerve (L)",
    "category": "nerve",
-   "tris": 1544,
+   "tris": 2346,
    "zAnatomyObject": "Posterior root of spinal nerve.l",
    "srcObjects": [
     "Posterior root of spinal nerve.l"
@@ -15807,7 +16574,7 @@
    "masterId": "ln_axillary_grp__anterior_axillary_nodes",
    "name": "Anterior axillary nodes",
    "category": "node",
-   "tris": 138,
+   "tris": 222,
    "zAnatomyObject": "Anterior axillary nodes.r",
    "srcObjects": [
     "Anterior axillary nodes.r"
@@ -15824,7 +16591,7 @@
    "masterId": "ln_axillary_grp__posterior_axillary_nodes",
    "name": "Posterior axillary nodes",
    "category": "node",
-   "tris": 148,
+   "tris": 208,
    "zAnatomyObject": "Posterior axillary nodes.r",
    "srcObjects": [
     "Posterior axillary nodes.r"
@@ -15871,11 +16638,11 @@
   },
   {
    "region": "neck_bp",
-   "id": "ln_axillary_grp_l__anterior_axillary_nodes_l",
-   "masterId": "ln_axillary_grp_l__anterior_axillary_nodes_l",
+   "id": "ln_axillary_grp__anterior_axillary_nodes_l",
+   "masterId": "ln_axillary_grp__anterior_axillary_nodes_l",
    "name": "Anterior axillary nodes (L)",
    "category": "node",
-   "tris": 128,
+   "tris": 214,
    "zAnatomyObject": "Anterior axillary nodes.l",
    "srcObjects": [
     "Anterior axillary nodes.l"
@@ -15888,11 +16655,11 @@
   },
   {
    "region": "neck_bp",
-   "id": "ln_axillary_grp_l__posterior_axillary_nodes_l",
-   "masterId": "ln_axillary_grp_l__posterior_axillary_nodes_l",
+   "id": "ln_axillary_grp__posterior_axillary_nodes_l",
+   "masterId": "ln_axillary_grp__posterior_axillary_nodes_l",
    "name": "Posterior axillary nodes (L)",
    "category": "node",
-   "tris": 146,
+   "tris": 208,
    "zAnatomyObject": "Posterior axillary nodes.l",
    "srcObjects": [
     "Posterior axillary nodes.l"
@@ -15905,8 +16672,8 @@
   },
   {
    "region": "neck_bp",
-   "id": "ln_axillary_grp_l__lateral_axillary_nodes_l",
-   "masterId": "ln_axillary_grp_l__lateral_axillary_nodes_l",
+   "id": "ln_axillary_grp__lateral_axillary_nodes_l",
+   "masterId": "ln_axillary_grp__lateral_axillary_nodes_l",
    "name": "Lateral axillary nodes (L)",
    "category": "node",
    "tris": 336,
@@ -15922,8 +16689,8 @@
   },
   {
    "region": "neck_bp",
-   "id": "ln_axillary_grp_l__apical_axillary_nodes_l",
-   "masterId": "ln_axillary_grp_l__apical_axillary_nodes_l",
+   "id": "ln_axillary_grp__apical_axillary_nodes_l",
+   "masterId": "ln_axillary_grp__apical_axillary_nodes_l",
    "name": "Apical axillary nodes (L)",
    "category": "node",
    "tris": 336,
@@ -15973,8 +16740,8 @@
   },
   {
    "region": "neck_bp",
-   "id": "ln_interpect_brach_l__interpectoral_nodes_l",
-   "masterId": "ln_interpect_brach_l__interpectoral_nodes_l",
+   "id": "ln_interpect_brach__interpectoral_nodes_l",
+   "masterId": "ln_interpect_brach__interpectoral_nodes_l",
    "name": "Interpectoral nodes (L)",
    "category": "node",
    "tris": 400,
@@ -15990,8 +16757,8 @@
   },
   {
    "region": "neck_bp",
-   "id": "ln_interpect_brach_l__brachial_nodes_l",
-   "masterId": "ln_interpect_brach_l__brachial_nodes_l",
+   "id": "ln_interpect_brach__brachial_nodes_l",
+   "masterId": "ln_interpect_brach__brachial_nodes_l",
    "name": "Brachial nodes (L)",
    "category": "node",
    "tris": 402,
@@ -16011,7 +16778,7 @@
    "masterId": "arytenoid_cart",
    "name": "Arytenoid & corniculate cartilages",
    "category": "cartilage",
-   "tris": 338,
+   "tris": 332,
    "zAnatomyObject": null,
    "srcObjects": [
     "Arytenoid cartilage.r",
@@ -16029,7 +16796,7 @@
    "masterId": "arytenoid_cart_l",
    "name": "Arytenoid & corniculate cartilages (L)",
    "category": "cartilage",
-   "tris": 346,
+   "tris": 340,
    "zAnatomyObject": null,
    "srcObjects": [
     "Arytenoid cartilage.l",
@@ -16047,7 +16814,7 @@
    "masterId": "thyrohyoid_lig",
    "name": "Thyrohyoid membrane & ligs.",
    "category": "ligament",
-   "tris": 450,
+   "tris": 670,
    "zAnatomyObject": null,
    "srcObjects": [
     "Median thyrohyoid ligament",
@@ -16063,7 +16830,7 @@
   {
    "region": "neck_bp",
    "id": "cricothyroid_m",
-   "masterId": "cricothyroid_m",
+   "masterId": "neck_bp__cricothyroid_m",
    "name": "Cricothyroid muscle",
    "category": "muscle",
    "tris": 1240,
@@ -16081,7 +16848,7 @@
   {
    "region": "neck_bp",
    "id": "cricothyroid_m_l",
-   "masterId": "cricothyroid_m_l",
+   "masterId": "neck_bp__cricothyroid_m_l",
    "name": "Cricothyroid muscle (L)",
    "category": "muscle",
    "tris": 1236,
@@ -16193,7 +16960,7 @@
    "masterId": "cervical_nuclei_pulposi",
    "name": "Cervical/upper-thoracic nuclei pulposi",
    "category": "cartilage",
-   "tris": 352,
+   "tris": 526,
    "zAnatomyObject": null,
    "srcObjects": [
     "Nucleus pulposus C2-C3",
@@ -16288,7 +17055,7 @@
    "masterId": "parietal_pleura_r",
    "name": "Parietal pleura (cervical/apical)",
    "category": "pleura",
-   "tris": 2892,
+   "tris": 2884,
    "zAnatomyObject": null,
    "srcObjects": [],
    "provenanceClass": "original_authored",
@@ -16303,7 +17070,7 @@
    "masterId": "parietal_pleura_l",
    "name": "Parietal pleura (cervical/apical, L)",
    "category": "pleura",
-   "tris": 2828,
+   "tris": 2752,
    "zAnatomyObject": null,
    "srcObjects": [],
    "provenanceClass": "original_authored",
@@ -16345,6 +17112,36 @@
    "vesselKind": "none",
    "layerRole": "lumen",
    "parentOrganId": "esophagus"
+  },
+  {
+   "region": "neck_bp",
+   "id": "stellate_ganglion",
+   "masterId": "stellate_ganglion",
+   "name": "Stellate (cervicothoracic) ganglion",
+   "category": "nerve",
+   "tris": 320,
+   "zAnatomyObject": null,
+   "srcObjects": [],
+   "provenanceClass": "original_authored",
+   "validationStatus": "reconstructed_from_references",
+   "license": "original_authored",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "neck_bp",
+   "id": "stellate_ganglion_l",
+   "masterId": "stellate_ganglion_l",
+   "name": "Stellate (cervicothoracic) ganglion (L)",
+   "category": "nerve",
+   "tris": 320,
+   "zAnatomyObject": null,
+   "srcObjects": [],
+   "provenanceClass": "original_authored",
+   "validationStatus": "reconstructed_from_references",
+   "license": "original_authored",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
   },
   {
    "region": "neck_bp",
@@ -16532,7 +17329,7 @@
    "masterId": "scp_n",
    "name": "Superficial cervical plexus",
    "category": "nerve",
-   "tris": 2614,
+   "tris": 2568,
    "zAnatomyObject": null,
    "srcObjects": [],
    "provenanceClass": "original_authored",
@@ -16802,7 +17599,7 @@
    "masterId": "scp_n_l",
    "name": "Superficial cervical plexus (L)",
    "category": "nerve",
-   "tris": 2614,
+   "tris": 2550,
    "zAnatomyObject": null,
    "srcObjects": [],
    "provenanceClass": "original_authored",
@@ -17451,6 +18248,24 @@
    "sheetThicknessMm": 0.6,
    "sheetAnisotropy": 0.9,
    "continuityId": "subscapularis_aponeurosis_cont_l"
+  },
+  {
+   "region": "neck_bp",
+   "id": "pretracheal_fascia",
+   "masterId": "pretracheal_fascia",
+   "name": "Pretracheal fascia (visceral layer)",
+   "category": "fascia",
+   "tris": 646,
+   "zAnatomyObject": null,
+   "srcObjects": [],
+   "provenanceClass": "original_authored",
+   "validationStatus": "reconstructed_from_references",
+   "license": "original_authored",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "sheetThicknessMm": 0.26,
+   "sheetAnisotropy": 0.82,
+   "continuityId": "pretracheal_fascia_cont_r"
   },
   {
    "region": "thorax_abd",
@@ -19165,7 +19980,7 @@
   {
    "region": "thorax_abd",
    "id": "multifidus_l",
-   "masterId": "multifidus_l",
+   "masterId": "multifidus_r",
    "name": "Multifidus lumborum (R)",
    "category": "muscle",
    "tris": 1822,
@@ -19180,7 +19995,7 @@
   {
    "region": "thorax_abd",
    "id": "multifidus_l_l",
-   "masterId": "multifidus_l_l",
+   "masterId": "multifidus_l",
    "name": "Multifidus lumborum (L)",
    "category": "muscle",
    "tris": 1798,
@@ -19300,7 +20115,7 @@
   {
    "region": "thorax_abd",
    "id": "ext_obl_l",
-   "masterId": "ext_obl_l",
+   "masterId": "ext_oblique_l",
    "name": "External abdominal oblique (L)",
    "category": "muscle",
    "tris": 2798,
@@ -19330,7 +20145,7 @@
   {
    "region": "thorax_abd",
    "id": "int_obl_l",
-   "masterId": "int_obl_l",
+   "masterId": "int_oblique_l",
    "name": "Internal abdominal oblique (L)",
    "category": "muscle",
    "tris": 2796,
@@ -19360,7 +20175,7 @@
   {
    "region": "thorax_abd",
    "id": "trans_abd_l",
-   "masterId": "trans_abd_l",
+   "masterId": "transversus_abd_l",
    "name": "Transversus abdominis (L)",
    "category": "muscle",
    "tris": 2798,
@@ -20398,12 +21213,12 @@
    "masterId": "ext_intercostal_mem",
    "name": "External intercostal membrane (R)",
    "category": "fascia",
-   "tris": 214,
+   "tris": 1324,
    "zAnatomyObject": "External intercostal membrane.r",
    "srcObjects": [
     "External intercostal membrane.r"
    ],
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured",
    "license": "CC BY-SA 4.0"
   },
@@ -20413,12 +21228,12 @@
    "masterId": "ext_intercostal_mem_l",
    "name": "External intercostal membrane (L)",
    "category": "fascia",
-   "tris": 836,
+   "tris": 1330,
    "zAnatomyObject": "External intercostal membrane.l",
    "srcObjects": [
     "External intercostal membrane.l"
    ],
-   "provenanceClass": "z_anatomy_extruded_sheet",
+   "provenanceClass": "z_anatomy_direct",
    "validationStatus": "z_anatomy_measured",
    "license": "CC BY-SA 4.0"
   },
@@ -21868,7 +22683,7 @@
    "masterId": "thymus",
    "name": "Thymus",
    "category": "gland",
-   "tris": 2044,
+   "tris": 1092,
    "zAnatomyObject": "GROUP:2",
    "srcObjects": [
     "Right lobe of thymus",
@@ -23111,6 +23926,186 @@
    "license": "NLM VH PD"
   },
   {
+   "region": "thorax_abd",
+   "id": "sternohyoid",
+   "masterId": "sternohyoid",
+   "name": "Sternohyoid (R)",
+   "category": "muscle",
+   "tris": 828,
+   "zAnatomyObject": "Sternohyoid muscle.r",
+   "srcObjects": [
+    "Sternohyoid muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "sternohyoid_l",
+   "masterId": "sternohyoid_l",
+   "name": "Sternohyoid (L)",
+   "category": "muscle",
+   "tris": 828,
+   "zAnatomyObject": "Sternohyoid muscle.l",
+   "srcObjects": [
+    "Sternohyoid muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "sternothyroid",
+   "masterId": "sternothyroid",
+   "name": "Sternothyroid (R)",
+   "category": "muscle",
+   "tris": 838,
+   "zAnatomyObject": "Sternothyroid muscle.r",
+   "srcObjects": [
+    "Sternothyroid muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "sternothyroid_l",
+   "masterId": "sternothyroid_l",
+   "name": "Sternothyroid (L)",
+   "category": "muscle",
+   "tris": 838,
+   "zAnatomyObject": "Sternothyroid muscle.l",
+   "srcObjects": [
+    "Sternothyroid muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "scm",
+   "masterId": "scm",
+   "name": "Sternocleidomastoid (R)",
+   "category": "muscle",
+   "tris": 992,
+   "zAnatomyObject": "Sternocleidomastoid muscle.r",
+   "srcObjects": [
+    "Sternocleidomastoid muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "scm_l",
+   "masterId": "scm_l",
+   "name": "Sternocleidomastoid (L)",
+   "category": "muscle",
+   "tris": 982,
+   "zAnatomyObject": "Sternocleidomastoid muscle.l",
+   "srcObjects": [
+    "Sternocleidomastoid muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "subscapularis",
+   "masterId": "subscapularis",
+   "name": "Subscapularis (R)",
+   "category": "muscle",
+   "tris": 900,
+   "zAnatomyObject": "Subscapularis muscle.r",
+   "srcObjects": [
+    "Subscapularis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "subscapularis_l",
+   "masterId": "subscapularis_l",
+   "name": "Subscapularis (L)",
+   "category": "muscle",
+   "tris": 890,
+   "zAnatomyObject": "Subscapularis muscle.l",
+   "srcObjects": [
+    "Subscapularis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "infraspinatus",
+   "masterId": "infraspinatus",
+   "name": "Infraspinatus (R)",
+   "category": "muscle",
+   "tris": 862,
+   "zAnatomyObject": "Infraspinatus muscle.r",
+   "srcObjects": [
+    "Infraspinatus muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "infraspinatus_l",
+   "masterId": "infraspinatus_l",
+   "name": "Infraspinatus (L)",
+   "category": "muscle",
+   "tris": 856,
+   "zAnatomyObject": "Infraspinatus muscle.l",
+   "srcObjects": [
+    "Infraspinatus muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "teres_major",
+   "masterId": "teres_major",
+   "name": "Teres major (R)",
+   "category": "muscle",
+   "tris": 924,
+   "zAnatomyObject": "Teres major muscle.r",
+   "srcObjects": [
+    "Teres major muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "thorax_abd",
+   "id": "teres_major_l",
+   "masterId": "teres_major_l",
+   "name": "Teres major (L)",
+   "category": "muscle",
+   "tris": 924,
+   "zAnatomyObject": "Teres major muscle.l",
+   "srcObjects": [
+    "Teres major muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
    "region": "spine_pain",
    "id": "t12",
    "masterId": "t12",
@@ -23743,7 +24738,7 @@
   {
    "region": "spine_pain",
    "id": "multifidus_l",
-   "masterId": "spine_pain__multifidus_l",
+   "masterId": "multifidus_l",
    "name": "Multifidus lumborum (L)",
    "category": "muscle",
    "tris": 2678,
@@ -25716,6 +26711,201 @@
    "license": "NLM VH PD"
   },
   {
+   "region": "spine_pain",
+   "id": "lat_dorsi",
+   "masterId": "lat_dorsi",
+   "name": "Latissimus dorsi (R)",
+   "category": "muscle",
+   "tris": 940,
+   "zAnatomyObject": "Latissimus dorsi muscle.r",
+   "srcObjects": [
+    "Latissimus dorsi muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "lat_dorsi_l",
+   "masterId": "lat_dorsi_l",
+   "name": "Latissimus dorsi (L)",
+   "category": "muscle",
+   "tris": 950,
+   "zAnatomyObject": "Latissimus dorsi muscle.l",
+   "srcObjects": [
+    "Latissimus dorsi muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "ext_obl",
+   "masterId": "ext_oblique",
+   "name": "External oblique (R)",
+   "category": "muscle",
+   "tris": 998,
+   "zAnatomyObject": "External abdominal oblique muscle.r",
+   "srcObjects": [
+    "External abdominal oblique muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "ext_obl_l",
+   "masterId": "ext_oblique_l",
+   "name": "External oblique (L)",
+   "category": "muscle",
+   "tris": 1000,
+   "zAnatomyObject": "External abdominal oblique muscle.l",
+   "srcObjects": [
+    "External abdominal oblique muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "int_obl",
+   "masterId": "int_oblique",
+   "name": "Internal oblique (R)",
+   "category": "muscle",
+   "tris": 1000,
+   "zAnatomyObject": "Internal abdominal oblique muscle.r",
+   "srcObjects": [
+    "Internal abdominal oblique muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "int_obl_l",
+   "masterId": "int_oblique_l",
+   "name": "Internal oblique (L)",
+   "category": "muscle",
+   "tris": 998,
+   "zAnatomyObject": "Internal abdominal oblique muscle.l",
+   "srcObjects": [
+    "Internal abdominal oblique muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "transversus_abd",
+   "masterId": "transversus_abd",
+   "name": "Transversus abdominis (R)",
+   "category": "muscle",
+   "tris": 1000,
+   "zAnatomyObject": "Transversus abdominis muscle.r",
+   "srcObjects": [
+    "Transversus abdominis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "transversus_abd_l",
+   "masterId": "transversus_abd_l",
+   "name": "Transversus abdominis (L)",
+   "category": "muscle",
+   "tris": 1000,
+   "zAnatomyObject": "Transversus abdominis muscle.l",
+   "srcObjects": [
+    "Transversus abdominis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "iliacus",
+   "masterId": "iliacus",
+   "name": "Iliacus (R)",
+   "category": "muscle",
+   "tris": 938,
+   "zAnatomyObject": "Iliacus muscle.r",
+   "srcObjects": [
+    "Iliacus muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "iliacus_l",
+   "masterId": "iliacus_l",
+   "name": "Iliacus (L)",
+   "category": "muscle",
+   "tris": 946,
+   "zAnatomyObject": "Iliacus muscle.l",
+   "srcObjects": [
+    "Iliacus muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "glut_min",
+   "masterId": "gluteus_minimus_r",
+   "name": "Gluteus minimus (R)",
+   "category": "muscle",
+   "tris": 1106,
+   "zAnatomyObject": "Gluteus minimus muscle.r",
+   "srcObjects": [
+    "Gluteus minimus muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "glut_min_l",
+   "masterId": "gluteus_minimus_l",
+   "name": "Gluteus minimus (L)",
+   "category": "muscle",
+   "tris": 1114,
+   "zAnatomyObject": "Gluteus minimus muscle.l",
+   "srcObjects": [
+    "Gluteus minimus muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "spine_pain",
+   "id": "diaphragm",
+   "masterId": "diaphragm",
+   "name": "Diaphragm",
+   "category": "muscle",
+   "tris": 1198,
+   "zAnatomyObject": "Diaphragm",
+   "srcObjects": [
+    "Diaphragm"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
    "region": "hip",
    "id": "hip_bone",
    "masterId": "hip_bone",
@@ -25916,7 +27106,7 @@
    "masterId": "triradiate",
    "name": "Triradiate cartilage",
    "category": "cartilage",
-   "tris": 2398,
+   "tris": 1014,
    "zAnatomyObject": "Triradiate cartilage.r",
    "srcObjects": [
     "Triradiate cartilage.r"
@@ -25931,7 +27121,7 @@
    "masterId": "triradiate_l",
    "name": "Triradiate cartilage (L)",
    "category": "cartilage",
-   "tris": 2400,
+   "tris": 956,
    "zAnatomyObject": "Triradiate cartilage.l",
    "srcObjects": [
     "Triradiate cartilage.l"
@@ -26261,7 +27451,7 @@
    "masterId": "sacrotuberous_lig_r",
    "name": "Sacrotuberous ligament",
    "category": "ligament",
-   "tris": 2624,
+   "tris": 656,
    "zAnatomyObject": "Sacrotuberous ligament.r",
    "srcObjects": [
     "Sacrotuberous ligament.r"
@@ -26276,7 +27466,7 @@
    "masterId": "sacrotuberous_l",
    "name": "Sacrotuberous ligament (L)",
    "category": "ligament",
-   "tris": 2624,
+   "tris": 656,
    "zAnatomyObject": "Sacrotuberous ligament.l",
    "srcObjects": [
     "Sacrotuberous ligament.l"
@@ -26291,7 +27481,7 @@
    "masterId": "sacrospinous_lig_r",
    "name": "Sacrospinous ligament",
    "category": "ligament",
-   "tris": 1120,
+   "tris": 280,
    "zAnatomyObject": "Sacrospinous ligament.r",
    "srcObjects": [
     "Sacrospinous ligament.r"
@@ -26306,7 +27496,7 @@
    "masterId": "sacrospinous_l",
    "name": "Sacrospinous ligament (L)",
    "category": "ligament",
-   "tris": 1120,
+   "tris": 280,
    "zAnatomyObject": "Sacrospinous ligament.l",
    "srcObjects": [
     "Sacrospinous ligament.l"
@@ -27653,7 +28843,7 @@
   {
    "region": "hip",
    "id": "glut_min",
-   "masterId": "glut_min",
+   "masterId": "gluteus_minimus_r",
    "name": "Gluteus minimus",
    "category": "muscle",
    "tris": 1830,
@@ -27668,7 +28858,7 @@
   {
    "region": "hip",
    "id": "glut_min_l",
-   "masterId": "glut_min_l",
+   "masterId": "gluteus_minimus_l",
    "name": "Gluteus minimus (L)",
    "category": "muscle",
    "tris": 1846,
@@ -28088,7 +29278,7 @@
   {
    "region": "hip",
    "id": "transversus_l",
-   "masterId": "transversus_l",
+   "masterId": "transversus_abd_l",
    "name": "Transversus abdominis (L)",
    "category": "muscle",
    "tris": 2992,
@@ -30521,14 +31711,14 @@
    "masterId": "external_anal_sphincter",
    "name": "External anal sphincter",
    "category": "muscle",
-   "tris": 1212,
+   "tris": 404,
    "zAnatomyObject": "GROUP:2",
    "srcObjects": [
     "External anal sphincter.r",
     "External anal sphincter.l"
    ],
-   "provenanceClass": "reconstructed_from_references",
-   "validationStatus": "reconstructed_from_references",
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
    "license": "CC BY-SA 4.0"
   },
   {
@@ -30978,6 +32168,111 @@
    "provenanceClass": "procedural_sheet",
    "validationStatus": "procedural_sheet",
    "license": "original_authored"
+  },
+  {
+   "region": "hip",
+   "id": "zona_l",
+   "masterId": "zona_l",
+   "name": "Zona orbicularis (L)",
+   "category": "ligament",
+   "tris": 2398,
+   "zAnatomyObject": null,
+   "srcObjects": [
+    "Zona orbicularis.r (mirrored X->-X)"
+   ],
+   "provenanceClass": "original_authored",
+   "validationStatus": "reconstructed_from_references",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "hip",
+   "id": "multifidus_lumb",
+   "masterId": "multifidus_r",
+   "name": "Multifidus lumborum (R)",
+   "category": "muscle",
+   "tris": 1086,
+   "zAnatomyObject": "Multifidus lumborum muscle.r",
+   "srcObjects": [
+    "Multifidus lumborum muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "hip",
+   "id": "multifidus_lumb_l",
+   "masterId": "multifidus_l",
+   "name": "Multifidus lumborum (L)",
+   "category": "muscle",
+   "tris": 1088,
+   "zAnatomyObject": "Multifidus lumborum muscle.l",
+   "srcObjects": [
+    "Multifidus lumborum muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "hip",
+   "id": "longissimus_thor",
+   "masterId": "longissimus_thoracis_r",
+   "name": "Longissimus thoracis (R)",
+   "category": "muscle",
+   "tris": 946,
+   "zAnatomyObject": "Longissimus thoracis muscle.r",
+   "srcObjects": [
+    "Longissimus thoracis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "hip",
+   "id": "longissimus_thor_l",
+   "masterId": "longissimus_thoracis_l",
+   "name": "Longissimus thoracis (L)",
+   "category": "muscle",
+   "tris": 944,
+   "zAnatomyObject": "Longissimus thoracis muscle.l",
+   "srcObjects": [
+    "Longissimus thoracis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "hip",
+   "id": "iliocostalis_lumb",
+   "masterId": "iliocostalis_lumborum_r",
+   "name": "Iliocostalis lumborum (R)",
+   "category": "muscle",
+   "tris": 944,
+   "zAnatomyObject": "Iliocostalis lumborum muscle.r",
+   "srcObjects": [
+    "Iliocostalis lumborum muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "hip",
+   "id": "iliocostalis_lumb_l",
+   "masterId": "iliocostalis_lumborum_l",
+   "name": "Iliocostalis lumborum (L)",
+   "category": "muscle",
+   "tris": 944,
+   "zAnatomyObject": "Iliocostalis lumborum muscle.l",
+   "srcObjects": [
+    "Iliocostalis lumborum muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
   },
   {
    "region": "lower_limb",
@@ -34195,7 +35490,7 @@
    "masterId": "ext_digitorum_brev",
    "name": "Extensor digitorum brevis (R)",
    "category": "muscle",
-   "tris": 646,
+   "tris": 1272,
    "zAnatomyObject": "Extensor digitorum brevis.r",
    "srcObjects": [
     "Extensor digitorum brevis.r"
@@ -34210,7 +35505,7 @@
    "masterId": "ext_digitorum_brev_l",
    "name": "Extensor digitorum brevis (L)",
    "category": "muscle",
-   "tris": 646,
+   "tris": 1250,
    "zAnatomyObject": "Extensor digitorum brevis.l",
    "srcObjects": [
     "Extensor digitorum brevis.l"
@@ -35480,6 +36775,186 @@
    "license": "original_authored"
   },
   {
+   "region": "lower_limb",
+   "id": "add_brevis",
+   "masterId": "add_brevis",
+   "name": "Adductor brevis (R)",
+   "category": "muscle",
+   "tris": 982,
+   "zAnatomyObject": "Adductor brevis.r",
+   "srcObjects": [
+    "Adductor brevis.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "add_brevis_l",
+   "masterId": "add_brevis_l",
+   "name": "Adductor brevis (L)",
+   "category": "muscle",
+   "tris": 984,
+   "zAnatomyObject": "Adductor brevis.l",
+   "srcObjects": [
+    "Adductor brevis.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "pectineus",
+   "masterId": "pectineus",
+   "name": "Pectineus (R)",
+   "category": "muscle",
+   "tris": 984,
+   "zAnatomyObject": "Pectineus muscle.r",
+   "srcObjects": [
+    "Pectineus muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "pectineus_l",
+   "masterId": "pectineus_l",
+   "name": "Pectineus (L)",
+   "category": "muscle",
+   "tris": 984,
+   "zAnatomyObject": "Pectineus muscle.l",
+   "srcObjects": [
+    "Pectineus muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "glut_max",
+   "masterId": "gluteus_maximus_r",
+   "name": "Gluteus maximus (R)",
+   "category": "muscle",
+   "tris": 1026,
+   "zAnatomyObject": "Gluteus maximus muscle.r",
+   "srcObjects": [
+    "Gluteus maximus muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "glut_max_l",
+   "masterId": "gluteus_maximus_l",
+   "name": "Gluteus maximus (L)",
+   "category": "muscle",
+   "tris": 1026,
+   "zAnatomyObject": "Gluteus maximus muscle.l",
+   "srcObjects": [
+    "Gluteus maximus muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "quadratus_fem",
+   "masterId": "qf",
+   "name": "Quadratus femoris (R)",
+   "category": "muscle",
+   "tris": 800,
+   "zAnatomyObject": "Quadratus femoris muscle.r",
+   "srcObjects": [
+    "Quadratus femoris muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "quadratus_fem_l",
+   "masterId": "qf_l",
+   "name": "Quadratus femoris (L)",
+   "category": "muscle",
+   "tris": 796,
+   "zAnatomyObject": "Quadratus femoris muscle.l",
+   "srcObjects": [
+    "Quadratus femoris muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "med_fem_im_septum",
+   "masterId": "med_im_septum",
+   "name": "Medial femoral intermuscular septum (R)",
+   "category": "fascia",
+   "tris": 900,
+   "zAnatomyObject": "Medial femoral intermuscular septum.r",
+   "srcObjects": [
+    "Medial femoral intermuscular septum.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "med_fem_im_septum_l",
+   "masterId": "med_im_septum_l",
+   "name": "Medial femoral intermuscular septum (L)",
+   "category": "fascia",
+   "tris": 900,
+   "zAnatomyObject": "Medial femoral intermuscular septum.l",
+   "srcObjects": [
+    "Medial femoral intermuscular septum.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "lat_fem_im_septum",
+   "masterId": "lat_im_septum",
+   "name": "Lateral femoral intermuscular septum (R)",
+   "category": "fascia",
+   "tris": 960,
+   "zAnatomyObject": "Lateral femoral intermuscular septum.r",
+   "srcObjects": [
+    "Lateral femoral intermuscular septum.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
+   "region": "lower_limb",
+   "id": "lat_fem_im_septum_l",
+   "masterId": "lat_im_septum_l",
+   "name": "Lateral femoral intermuscular septum (L)",
+   "category": "fascia",
+   "tris": 960,
+   "zAnatomyObject": "Lateral femoral intermuscular septum.l",
+   "srcObjects": [
+    "Lateral femoral intermuscular septum.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0"
+  },
+  {
    "region": "upper_limb",
    "id": "humerus",
    "masterId": "humerus",
@@ -36029,7 +37504,7 @@
    "masterId": "elbow_capsule",
    "name": "Elbow joint capsule (R)",
    "category": "capsule",
-   "tris": 412,
+   "tris": 740,
    "zAnatomyObject": "Articular capsule of elbow joint.r",
    "srcObjects": [
     "Articular capsule of elbow joint.r"
@@ -36046,7 +37521,7 @@
    "masterId": "elbow_capsule_l",
    "name": "Elbow joint capsule (L)",
    "category": "capsule",
-   "tris": 434,
+   "tris": 732,
    "zAnatomyObject": "Articular capsule of elbow joint.l",
    "srcObjects": [
     "Articular capsule of elbow joint.l"
@@ -36097,7 +37572,7 @@
    "masterId": "inteross_mem_forearm",
    "name": "Interosseous membrane of forearm (R)",
    "category": "ligament",
-   "tris": 390,
+   "tris": 624,
    "zAnatomyObject": "Interosseous membrane of forearm.r",
    "srcObjects": [
     "Interosseous membrane of forearm.r"
@@ -36114,7 +37589,7 @@
    "masterId": "inteross_mem_forearm_l",
    "name": "Interosseous membrane of forearm (L)",
    "category": "ligament",
-   "tris": 442,
+   "tris": 630,
    "zAnatomyObject": "Interosseous membrane of forearm.l",
    "srcObjects": [
     "Interosseous membrane of forearm.l"
@@ -36199,7 +37674,7 @@
    "masterId": "deltoid_spin",
    "name": "Deltoid (spinal) (R)",
    "category": "muscle",
-   "tris": 812,
+   "tris": 1460,
    "zAnatomyObject": "Scapular spinal part of deltoid muscle.r",
    "srcObjects": [
     "Scapular spinal part of deltoid muscle.r"
@@ -36216,7 +37691,7 @@
    "masterId": "deltoid_spin_l",
    "name": "Deltoid (spinal) (L)",
    "category": "muscle",
-   "tris": 794,
+   "tris": 1442,
    "zAnatomyObject": "Scapular spinal part of deltoid muscle.l",
    "srcObjects": [
     "Scapular spinal part of deltoid muscle.l"
@@ -36335,7 +37810,7 @@
    "masterId": "triceps_lh",
    "name": "Triceps (long head) (R)",
    "category": "muscle",
-   "tris": 930,
+   "tris": 1818,
    "zAnatomyObject": "Long head of triceps brachii.r",
    "srcObjects": [
     "Long head of triceps brachii.r"
@@ -36352,7 +37827,7 @@
    "masterId": "triceps_lh_l",
    "name": "Triceps (long head) (L)",
    "category": "muscle",
-   "tris": 942,
+   "tris": 1840,
    "zAnatomyObject": "Long head of triceps brachii.l",
    "srcObjects": [
     "Long head of triceps brachii.l"
@@ -36369,7 +37844,7 @@
    "masterId": "triceps_lat",
    "name": "Triceps (lateral head) (R)",
    "category": "muscle",
-   "tris": 1202,
+   "tris": 1526,
    "zAnatomyObject": "Lateral head of triceps brachii.r",
    "srcObjects": [
     "Lateral head of triceps brachii.r"
@@ -36386,7 +37861,7 @@
    "masterId": "triceps_lat_l",
    "name": "Triceps (lateral head) (L)",
    "category": "muscle",
-   "tris": 1198,
+   "tris": 1526,
    "zAnatomyObject": "Lateral head of triceps brachii.l",
    "srcObjects": [
     "Lateral head of triceps brachii.l"
@@ -36433,11 +37908,283 @@
   },
   {
    "region": "upper_limb",
+   "id": "teres_major",
+   "masterId": "teres_major",
+   "name": "Teres major (R)",
+   "category": "muscle",
+   "tris": 1154,
+   "zAnatomyObject": "Teres major muscle.r",
+   "srcObjects": [
+    "Teres major muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "teres_major_l",
+   "masterId": "teres_major_l",
+   "name": "Teres major (L)",
+   "category": "muscle",
+   "tris": 1154,
+   "zAnatomyObject": "Teres major muscle.l",
+   "srcObjects": [
+    "Teres major muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "teres_minor",
+   "masterId": "teres_minor",
+   "name": "Teres minor (R)",
+   "category": "muscle",
+   "tris": 1436,
+   "zAnatomyObject": "Teres minor muscle.r",
+   "srcObjects": [
+    "Teres minor muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "teres_minor_l",
+   "masterId": "teres_minor_l",
+   "name": "Teres minor (L)",
+   "category": "muscle",
+   "tris": 1436,
+   "zAnatomyObject": "Teres minor muscle.l",
+   "srcObjects": [
+    "Teres minor muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "subscapularis",
+   "masterId": "subscapularis",
+   "name": "Subscapularis (R)",
+   "category": "muscle",
+   "tris": 1408,
+   "zAnatomyObject": "Subscapularis muscle.r",
+   "srcObjects": [
+    "Subscapularis muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "subscapularis_l",
+   "masterId": "subscapularis_l",
+   "name": "Subscapularis (L)",
+   "category": "muscle",
+   "tris": 1952,
+   "zAnatomyObject": "Subscapularis muscle.l",
+   "srcObjects": [
+    "Subscapularis muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "infraspinatus",
+   "masterId": "infraspinatus",
+   "name": "Infraspinatus (R)",
+   "category": "muscle",
+   "tris": 1648,
+   "zAnatomyObject": "Infraspinatus muscle.r",
+   "srcObjects": [
+    "Infraspinatus muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "infraspinatus_l",
+   "masterId": "infraspinatus_l",
+   "name": "Infraspinatus (L)",
+   "category": "muscle",
+   "tris": 1644,
+   "zAnatomyObject": "Infraspinatus muscle.l",
+   "srcObjects": [
+    "Infraspinatus muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "pec_maj_clav",
+   "masterId": "pec_maj_clav",
+   "name": "Pectoralis major (clavicular) (R)",
+   "category": "muscle",
+   "tris": 458,
+   "zAnatomyObject": "Clavicular head of pectoralis major muscle.r",
+   "srcObjects": [
+    "Clavicular head of pectoralis major muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "pec_maj_clav_l",
+   "masterId": "pec_maj_clav_l",
+   "name": "Pectoralis major (clavicular) (L)",
+   "category": "muscle",
+   "tris": 458,
+   "zAnatomyObject": "Clavicular head of pectoralis major muscle.l",
+   "srcObjects": [
+    "Clavicular head of pectoralis major muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "pec_maj_stern",
+   "masterId": "pec_maj_stern",
+   "name": "Pectoralis major (sternocostal) (R)",
+   "category": "muscle",
+   "tris": 1890,
+   "zAnatomyObject": "Sternocostal head of pectoralis major muscle.r",
+   "srcObjects": [
+    "Sternocostal head of pectoralis major muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "pec_maj_stern_l",
+   "masterId": "pec_maj_stern_l",
+   "name": "Pectoralis major (sternocostal) (L)",
+   "category": "muscle",
+   "tris": 1900,
+   "zAnatomyObject": "Sternocostal head of pectoralis major muscle.l",
+   "srcObjects": [
+    "Sternocostal head of pectoralis major muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "pec_minor",
+   "masterId": "pec_minor",
+   "name": "Pectoralis minor (R)",
+   "category": "muscle",
+   "tris": 1800,
+   "zAnatomyObject": "Pectoralis minor muscle.r",
+   "srcObjects": [
+    "Pectoralis minor muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "pec_minor_l",
+   "masterId": "pec_minor_l",
+   "name": "Pectoralis minor (L)",
+   "category": "muscle",
+   "tris": 1814,
+   "zAnatomyObject": "Pectoralis minor muscle.l",
+   "srcObjects": [
+    "Pectoralis minor muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "lat_dorsi",
+   "masterId": "lat_dorsi",
+   "name": "Latissimus dorsi (R)",
+   "category": "muscle",
+   "tris": 2388,
+   "zAnatomyObject": "Latissimus dorsi muscle.r",
+   "srcObjects": [
+    "Latissimus dorsi muscle.r"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
+   "id": "lat_dorsi_l",
+   "masterId": "lat_dorsi_l",
+   "name": "Latissimus dorsi (L)",
+   "category": "muscle",
+   "tris": 6428,
+   "zAnatomyObject": "Latissimus dorsi muscle.l",
+   "srcObjects": [
+    "Latissimus dorsi muscle.l"
+   ],
+   "provenanceClass": "z_anatomy_direct",
+   "validationStatus": "z_anatomy_measured",
+   "license": "CC BY-SA 4.0",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none"
+  },
+  {
+   "region": "upper_limb",
    "id": "brachialis",
    "masterId": "brachialis",
    "name": "Brachialis (R)",
    "category": "muscle",
-   "tris": 1016,
+   "tris": 1638,
    "zAnatomyObject": "Brachialis muscle.r",
    "srcObjects": [
     "Brachialis muscle.r"
@@ -36454,7 +38201,7 @@
    "masterId": "brachialis_l",
    "name": "Brachialis (L)",
    "category": "muscle",
-   "tris": 1024,
+   "tris": 1648,
    "zAnatomyObject": "Brachialis muscle.l",
    "srcObjects": [
     "Brachialis muscle.l"
@@ -36471,7 +38218,7 @@
    "masterId": "brachioradialis",
    "name": "Brachioradialis (R)",
    "category": "muscle",
-   "tris": 1308,
+   "tris": 1642,
    "zAnatomyObject": "Brachioradialis muscle.r",
    "srcObjects": [
     "Brachioradialis muscle.r"
@@ -36488,7 +38235,7 @@
    "masterId": "brachioradialis_l",
    "name": "Brachioradialis (L)",
    "category": "muscle",
-   "tris": 1294,
+   "tris": 1642,
    "zAnatomyObject": "Brachioradialis muscle.l",
    "srcObjects": [
     "Brachioradialis muscle.l"
@@ -36539,7 +38286,7 @@
    "masterId": "pronator_teres_hum",
    "name": "Pronator teres (humeral head) (R)",
    "category": "muscle",
-   "tris": 1302,
+   "tris": 1742,
    "zAnatomyObject": "Superficial head of pronator teres.r",
    "srcObjects": [
     "Superficial head of pronator teres.r"
@@ -36556,7 +38303,7 @@
    "masterId": "pronator_teres_hum_l",
    "name": "Pronator teres (humeral head) (L)",
    "category": "muscle",
-   "tris": 1282,
+   "tris": 1744,
    "zAnatomyObject": "Superficial head of pronator teres.l",
    "srcObjects": [
     "Superficial head of pronator teres.l"
@@ -36709,7 +38456,7 @@
    "masterId": "palmaris_longus",
    "name": "Palmaris longus (R)",
    "category": "muscle",
-   "tris": 918,
+   "tris": 1672,
    "zAnatomyObject": "Palmaris longus muscle.r",
    "srcObjects": [
     "Palmaris longus muscle.r"
@@ -36726,7 +38473,7 @@
    "masterId": "palmaris_longus_l",
    "name": "Palmaris longus (L)",
    "category": "muscle",
-   "tris": 928,
+   "tris": 1674,
    "zAnatomyObject": "Palmaris longus muscle.l",
    "srcObjects": [
     "Palmaris longus muscle.l"
@@ -36811,7 +38558,7 @@
    "masterId": "fds_hu",
    "name": "Flexor digitorum superficialis (humeroulnar) (R)",
    "category": "muscle",
-   "tris": 1714,
+   "tris": 1662,
    "zAnatomyObject": "Humero-ulnar head of flexor digitorum superficialis.r",
    "srcObjects": [
     "Humero-ulnar head of flexor digitorum superficialis.r"
@@ -36828,7 +38575,7 @@
    "masterId": "fds_hu_l",
    "name": "Flexor digitorum superficialis (humeroulnar) (L)",
    "category": "muscle",
-   "tris": 1686,
+   "tris": 2198,
    "zAnatomyObject": "Humero-ulnar head of flexor digitorum superficialis.l",
    "srcObjects": [
     "Humero-ulnar head of flexor digitorum superficialis.l"
@@ -36879,7 +38626,7 @@
    "masterId": "fdp",
    "name": "Flexor digitorum profundus (FDP) (R)",
    "category": "muscle",
-   "tris": 1392,
+   "tris": 2384,
    "zAnatomyObject": "Flexor digitorum profundus.r",
    "srcObjects": [
     "Flexor digitorum profundus.r"
@@ -36896,7 +38643,7 @@
    "masterId": "fdp_l",
    "name": "Flexor digitorum profundus (FDP) (L)",
    "category": "muscle",
-   "tris": 1400,
+   "tris": 2382,
    "zAnatomyObject": "Flexor digitorum profundus.l",
    "srcObjects": [
     "Flexor digitorum profundus.l"
@@ -37015,7 +38762,7 @@
    "masterId": "extensor_digitorum",
    "name": "Extensor digitorum (EDC) (R)",
    "category": "muscle",
-   "tris": 1044,
+   "tris": 1766,
    "zAnatomyObject": "Extensor digitorum.r",
    "srcObjects": [
     "Extensor digitorum.r"
@@ -37032,7 +38779,7 @@
    "masterId": "extensor_digitorum_l",
    "name": "Extensor digitorum (EDC) (L)",
    "category": "muscle",
-   "tris": 1090,
+   "tris": 1766,
    "zAnatomyObject": "Extensor digitorum.l",
    "srcObjects": [
     "Extensor digitorum.l"
@@ -37151,7 +38898,7 @@
    "masterId": "apl",
    "name": "Abductor pollicis longus (APL) (R)",
    "category": "muscle",
-   "tris": 1130,
+   "tris": 1538,
    "zAnatomyObject": "Abductor pollicis longus.r",
    "srcObjects": [
     "Abductor pollicis longus.r"
@@ -37168,7 +38915,7 @@
    "masterId": "apl_l",
    "name": "Abductor pollicis longus (APL) (L)",
    "category": "muscle",
-   "tris": 1120,
+   "tris": 1550,
    "zAnatomyObject": "Abductor pollicis longus.l",
    "srcObjects": [
     "Abductor pollicis longus.l"
@@ -37389,7 +39136,7 @@
    "masterId": "triceps_bursa",
    "name": "Olecranon / triceps subtendinous bursa (R)",
    "category": "bursa",
-   "tris": 276,
+   "tris": 370,
    "zAnatomyObject": "Subtendinous bursa of triceps brachii muscle.r",
    "srcObjects": [
     "Subtendinous bursa of triceps brachii muscle.r"
@@ -37406,7 +39153,7 @@
    "masterId": "triceps_bursa_l",
    "name": "Olecranon / triceps subtendinous bursa (L)",
    "category": "bursa",
-   "tris": 278,
+   "tris": 372,
    "zAnatomyObject": "Subtendinous bursa of triceps brachii muscle.l",
    "srcObjects": [
     "Subtendinous bursa of triceps brachii muscle.l"
@@ -37423,7 +39170,7 @@
    "masterId": "carpal_flexor_sheath",
    "name": "Common flexor tendon sheath (ulnar bursa) (R)",
    "category": "bursa",
-   "tris": 374,
+   "tris": 480,
    "zAnatomyObject": "Common flexor tendon sheath.r",
    "srcObjects": [
     "Common flexor tendon sheath.r"
@@ -37440,7 +39187,7 @@
    "masterId": "carpal_flexor_sheath_l",
    "name": "Common flexor tendon sheath (ulnar bursa) (L)",
    "category": "bursa",
-   "tris": 398,
+   "tris": 470,
    "zAnatomyObject": "Common flexor tendon sheath.l",
    "srcObjects": [
     "Common flexor tendon sheath.l"
@@ -37457,7 +39204,7 @@
    "masterId": "brachial_a",
    "name": "Brachial artery (R)",
    "category": "artery",
-   "tris": 658,
+   "tris": 1042,
    "zAnatomyObject": "Brachial artery.r",
    "srcObjects": [
     "Brachial artery.r"
@@ -37474,7 +39221,7 @@
    "masterId": "brachial_a_l",
    "name": "Brachial artery (L)",
    "category": "artery",
-   "tris": 646,
+   "tris": 1042,
    "zAnatomyObject": "Brachial artery.l",
    "srcObjects": [
     "Brachial artery.l"
@@ -37525,7 +39272,7 @@
    "masterId": "radial_a",
    "name": "Radial artery (R)",
    "category": "artery",
-   "tris": 546,
+   "tris": 868,
    "zAnatomyObject": "Radial artery.r",
    "srcObjects": [
     "Radial artery.r"
@@ -37542,7 +39289,7 @@
    "masterId": "radial_a_l",
    "name": "Radial artery (L)",
    "category": "artery",
-   "tris": 574,
+   "tris": 902,
    "zAnatomyObject": "Radial artery.l",
    "srcObjects": [
     "Radial artery.l"
@@ -37661,7 +39408,7 @@
    "masterId": "brachial_v",
    "name": "Brachial veins (R)",
    "category": "vein",
-   "tris": 572,
+   "tris": 886,
    "zAnatomyObject": "Brachial veins.r",
    "srcObjects": [
     "Brachial veins.r"
@@ -37678,7 +39425,7 @@
    "masterId": "brachial_v_l",
    "name": "Brachial veins (L)",
    "category": "vein",
-   "tris": 584,
+   "tris": 898,
    "zAnatomyObject": "Brachial veins.l",
    "srcObjects": [
     "Brachial veins.l"
@@ -37695,7 +39442,7 @@
    "masterId": "cephalic_v",
    "name": "Cephalic vein (R)",
    "category": "vein",
-   "tris": 508,
+   "tris": 1000,
    "zAnatomyObject": "Cephalic vein.r",
    "srcObjects": [
     "Cephalic vein.r"
@@ -37712,7 +39459,7 @@
    "masterId": "cephalic_v_l",
    "name": "Cephalic vein (L)",
    "category": "vein",
-   "tris": 532,
+   "tris": 1000,
    "zAnatomyObject": "Cephalic vein.l",
    "srcObjects": [
     "Cephalic vein.l"
@@ -37729,7 +39476,7 @@
    "masterId": "basilic_v",
    "name": "Basilic vein (R)",
    "category": "vein",
-   "tris": 1046,
+   "tris": 1000,
    "zAnatomyObject": "Basilic vein.r",
    "srcObjects": [
     "Basilic vein.r"
@@ -37746,7 +39493,7 @@
    "masterId": "basilic_v_l",
    "name": "Basilic vein (L)",
    "category": "vein",
-   "tris": 1072,
+   "tris": 1000,
    "zAnatomyObject": "Basilic vein.l",
    "srcObjects": [
     "Basilic vein.l"
@@ -37831,7 +39578,7 @@
    "masterId": "med_cubital_v",
    "name": "Median cubital vein (R)",
    "category": "vein",
-   "tris": 760,
+   "tris": 1050,
    "zAnatomyObject": "Median cubital vein.r",
    "srcObjects": [
     "Median cubital vein.r"
@@ -37848,7 +39595,7 @@
    "masterId": "med_cubital_v_l",
    "name": "Median cubital vein (L)",
    "category": "vein",
-   "tris": 766,
+   "tris": 1036,
    "zAnatomyObject": "Median cubital vein.l",
    "srcObjects": [
     "Median cubital vein.l"
@@ -37865,7 +39612,7 @@
    "masterId": "med_antebrach_v",
    "name": "Median antebrachial vein (R)",
    "category": "vein",
-   "tris": 704,
+   "tris": 1108,
    "zAnatomyObject": "Median antebrachial vein.r",
    "srcObjects": [
     "Median antebrachial vein.r"
@@ -37882,7 +39629,7 @@
    "masterId": "med_antebrach_v_l",
    "name": "Median antebrachial vein (L)",
    "category": "vein",
-   "tris": 670,
+   "tris": 1138,
    "zAnatomyObject": "Median antebrachial vein.l",
    "srcObjects": [
     "Median antebrachial vein.l"
@@ -38069,7 +39816,7 @@
    "masterId": "dorsal_ulnar_n",
    "name": "Dorsal cutaneous branch (ulnar n.) (R)",
    "category": "nerve",
-   "tris": 1190,
+   "tris": 1180,
    "zAnatomyObject": "Dorsal branch of ulnar nerve.r",
    "srcObjects": [
     "Dorsal branch of ulnar nerve.r"
@@ -38086,7 +39833,7 @@
    "masterId": "dorsal_ulnar_n_l",
    "name": "Dorsal cutaneous branch (ulnar n.) (L)",
    "category": "nerve",
-   "tris": 1176,
+   "tris": 1168,
    "zAnatomyObject": "Dorsal branch of ulnar nerve.l",
    "srcObjects": [
     "Dorsal branch of ulnar nerve.l"
@@ -38205,7 +39952,7 @@
    "masterId": "deep_radial_n",
    "name": "Deep branch of radial nerve (R)",
    "category": "nerve",
-   "tris": 802,
+   "tris": 1042,
    "zAnatomyObject": "Deep branch of radial nerve.r",
    "srcObjects": [
     "Deep branch of radial nerve.r"
@@ -38222,7 +39969,7 @@
    "masterId": "deep_radial_n_l",
    "name": "Deep branch of radial nerve (L)",
    "category": "nerve",
-   "tris": 820,
+   "tris": 1038,
    "zAnatomyObject": "Deep branch of radial nerve.l",
    "srcObjects": [
     "Deep branch of radial nerve.l"
@@ -38307,7 +40054,7 @@
    "masterId": "mcn",
    "name": "Musculocutaneous nerve (R)",
    "category": "nerve",
-   "tris": 866,
+   "tris": 1180,
    "zAnatomyObject": "Musculocutaneous nerve.r",
    "srcObjects": [
     "Musculocutaneous nerve.r"
@@ -38324,7 +40071,7 @@
    "masterId": "mcn_l",
    "name": "Musculocutaneous nerve (L)",
    "category": "nerve",
-   "tris": 838,
+   "tris": 1186,
    "zAnatomyObject": "Musculocutaneous nerve.l",
    "srcObjects": [
     "Musculocutaneous nerve.l"
@@ -38341,7 +40088,7 @@
    "masterId": "labcn",
    "name": "Lateral antebrachial cutaneous n. (LABCN) (R)",
    "category": "nerve",
-   "tris": 672,
+   "tris": 876,
    "zAnatomyObject": "Lateral antebrachial cutaneous nerve.r",
    "srcObjects": [
     "Lateral antebrachial cutaneous nerve.r"
@@ -38358,7 +40105,7 @@
    "masterId": "labcn_l",
    "name": "Lateral antebrachial cutaneous n. (LABCN) (L)",
    "category": "nerve",
-   "tris": 700,
+   "tris": 880,
    "zAnatomyObject": "Lateral antebrachial cutaneous nerve.l",
    "srcObjects": [
     "Lateral antebrachial cutaneous nerve.l"
@@ -38375,7 +40122,7 @@
    "masterId": "pabcn",
    "name": "Posterior antebrachial cutaneous n. (R)",
    "category": "nerve",
-   "tris": 922,
+   "tris": 1310,
    "zAnatomyObject": "Posterior antebrachial cutaneous nerve.r",
    "srcObjects": [
     "Posterior antebrachial cutaneous nerve.r"
@@ -38392,7 +40139,7 @@
    "masterId": "pabcn_l",
    "name": "Posterior antebrachial cutaneous n. (L)",
    "category": "nerve",
-   "tris": 932,
+   "tris": 1264,
    "zAnatomyObject": "Posterior antebrachial cutaneous nerve.l",
    "srcObjects": [
     "Posterior antebrachial cutaneous nerve.l"
@@ -38443,7 +40190,7 @@
    "masterId": "mabcn",
    "name": "Medial antebrachial cutaneous n. (MABCN) (R)",
    "category": "nerve",
-   "tris": 796,
+   "tris": 954,
    "zAnatomyObject": "Medial antebrachial cutaneous nerve.r",
    "srcObjects": [
     "Medial antebrachial cutaneous nerve.r"
@@ -38460,7 +40207,7 @@
    "masterId": "mabcn_l",
    "name": "Medial antebrachial cutaneous n. (MABCN) (L)",
    "category": "nerve",
-   "tris": 788,
+   "tris": 948,
    "zAnatomyObject": "Medial antebrachial cutaneous nerve.l",
    "srcObjects": [
     "Medial antebrachial cutaneous nerve.l"
@@ -38558,8 +40305,8 @@
   },
   {
    "region": "upper_limb",
-   "id": "elbow_ligs_l__annular_ligament_of_radius_l",
-   "masterId": "elbow_ligs_l__annular_ligament_of_radius_l",
+   "id": "elbow_ligs__annular_ligament_of_radius_l",
+   "masterId": "elbow_ligs__annular_ligament_of_radius_l",
    "name": "Annular ligament of radius (L)",
    "category": "ligament",
    "tris": 376,
@@ -38575,8 +40322,8 @@
   },
   {
    "region": "upper_limb",
-   "id": "elbow_ligs_l__quadrate_ligament_l",
-   "masterId": "elbow_ligs_l__quadrate_ligament_l",
+   "id": "elbow_ligs__quadrate_ligament_l",
+   "masterId": "elbow_ligs__quadrate_ligament_l",
    "name": "Quadrate ligament (L)",
    "category": "ligament",
    "tris": 12,
@@ -38592,8 +40339,8 @@
   },
   {
    "region": "upper_limb",
-   "id": "elbow_ligs_l__oblique_cord_l",
-   "masterId": "elbow_ligs_l__oblique_cord_l",
+   "id": "elbow_ligs__oblique_cord_l",
+   "masterId": "elbow_ligs__oblique_cord_l",
    "name": "Oblique cord (L)",
    "category": "ligament",
    "tris": 12,
@@ -38609,8 +40356,8 @@
   },
   {
    "region": "upper_limb",
-   "id": "elbow_ligs_l__radial_collateral_ligament_l",
-   "masterId": "elbow_ligs_l__radial_collateral_ligament_l",
+   "id": "elbow_ligs__radial_collateral_ligament_l",
+   "masterId": "elbow_ligs__radial_collateral_ligament_l",
    "name": "Radial collateral ligament (L)",
    "category": "ligament",
    "tris": 96,
@@ -38626,8 +40373,8 @@
   },
   {
    "region": "upper_limb",
-   "id": "elbow_ligs_l__ulnar_collateral_ligament_l",
-   "masterId": "elbow_ligs_l__ulnar_collateral_ligament_l",
+   "id": "elbow_ligs__ulnar_collateral_ligament_l",
+   "masterId": "elbow_ligs__ulnar_collateral_ligament_l",
    "name": "Ulnar collateral ligament (L)",
    "category": "ligament",
    "tris": 152,
@@ -38647,7 +40394,7 @@
    "masterId": "ln_upper_limb__cubital_nodes",
    "name": "Cubital nodes",
    "category": "node",
-   "tris": 144,
+   "tris": 200,
    "zAnatomyObject": "Cubital nodes.r",
    "srcObjects": [
     "Cubital nodes.r"
@@ -38677,11 +40424,11 @@
   },
   {
    "region": "upper_limb",
-   "id": "ln_upper_limb_l__cubital_nodes_l",
-   "masterId": "ln_upper_limb_l__cubital_nodes_l",
+   "id": "ln_upper_limb__cubital_nodes_l",
+   "masterId": "ln_upper_limb__cubital_nodes_l",
    "name": "Cubital nodes (L)",
    "category": "node",
-   "tris": 140,
+   "tris": 210,
    "zAnatomyObject": "Cubital nodes.l",
    "srcObjects": [
     "Cubital nodes.l"
@@ -38694,8 +40441,8 @@
   },
   {
    "region": "upper_limb",
-   "id": "ln_upper_limb_l__supratrochlear_nodes_l",
-   "masterId": "ln_upper_limb_l__supratrochlear_nodes_l",
+   "id": "ln_upper_limb__supratrochlear_nodes_l",
+   "masterId": "ln_upper_limb__supratrochlear_nodes_l",
    "name": "Supratrochlear nodes (L)",
    "category": "node",
    "tris": 388,
@@ -38715,7 +40462,7 @@
    "masterId": "hand_phalanges",
    "name": "Phalanges of fingers (I\u2013V) (R)",
    "category": "bone",
-   "tris": 3064,
+   "tris": 2514,
    "zAnatomyObject": null,
    "srcObjects": [
     "Proximal phalanx of first finger of hand.r",
@@ -38745,7 +40492,7 @@
    "masterId": "hand_phalanges_l",
    "name": "Phalanges of fingers (I\u2013V) (L)",
    "category": "bone",
-   "tris": 3062,
+   "tris": 2524,
    "zAnatomyObject": null,
    "srcObjects": [
     "Proximal phalanx of first finger of hand.l",
@@ -38775,7 +40522,7 @@
    "masterId": "hand_intercarpal_cmc_ligs",
    "name": "Intercarpal & carpometacarpal ligs. (R)",
    "category": "ligament",
-   "tris": 352,
+   "tris": 660,
    "zAnatomyObject": null,
    "srcObjects": [
     "Scapholunate interosseous ligament.r",
@@ -38814,7 +40561,7 @@
    "masterId": "hand_intercarpal_cmc_ligs_l",
    "name": "Intercarpal & carpometacarpal ligs. (L)",
    "category": "ligament",
-   "tris": 398,
+   "tris": 596,
    "zAnatomyObject": null,
    "srcObjects": [
     "Scapholunate interosseous ligament.l",
@@ -38853,7 +40600,7 @@
    "masterId": "hand_mcp_ip_ligs",
    "name": "MCP & interphalangeal capsules/ligs. (R)",
    "category": "ligament",
-   "tris": 1984,
+   "tris": 2406,
    "zAnatomyObject": null,
    "srcObjects": [
     "Articular capsules of metacarpophalangeal joints.r",
@@ -38877,7 +40624,7 @@
    "masterId": "hand_mcp_ip_ligs_l",
    "name": "MCP & interphalangeal capsules/ligs. (L)",
    "category": "ligament",
-   "tris": 3308,
+   "tris": 2412,
    "zAnatomyObject": null,
    "srcObjects": [
     "Articular capsules of metacarpophalangeal joints.l",
@@ -38901,7 +40648,7 @@
    "masterId": "hand_intrinsic_deep",
    "name": "Deep thenar, hypothenar & interosseous mm. (R)",
    "category": "muscle",
-   "tris": 1760,
+   "tris": 1698,
    "zAnatomyObject": null,
    "srcObjects": [
     "Opponens pollicis muscle.r",
@@ -38927,7 +40674,7 @@
    "masterId": "hand_intrinsic_deep_l",
    "name": "Deep thenar, hypothenar & interosseous mm. (L)",
    "category": "muscle",
-   "tris": 1746,
+   "tris": 1712,
    "zAnatomyObject": null,
    "srcObjects": [
     "Opponens pollicis muscle.l",
@@ -38953,7 +40700,7 @@
    "masterId": "tendon_sheaths_hand",
    "name": "Digital & wrist tendon sheaths (R)",
    "category": "bursa",
-   "tris": 450,
+   "tris": 492,
    "zAnatomyObject": null,
    "srcObjects": [
     "Synovial sheaths of digits of hand.r",
@@ -38974,7 +40721,7 @@
    "masterId": "tendon_sheaths_hand_l",
    "name": "Digital & wrist tendon sheaths (L)",
    "category": "bursa",
-   "tris": 298,
+   "tris": 450,
    "zAnatomyObject": null,
    "srcObjects": [
     "Synovial sheaths of digits of hand.l",
@@ -38995,7 +40742,7 @@
    "masterId": "arm_elbow_collateral_a",
    "name": "Elbow collateral & recurrent arteries (R)",
    "category": "artery",
-   "tris": 678,
+   "tris": 1228,
    "zAnatomyObject": null,
    "srcObjects": [
     "(Ulnar recurrent artery).r",
@@ -39017,7 +40764,7 @@
    "masterId": "arm_elbow_collateral_a_l",
    "name": "Elbow collateral & recurrent arteries (L)",
    "category": "artery",
-   "tris": 662,
+   "tris": 1220,
    "zAnatomyObject": null,
    "srcObjects": [
     "(Ulnar recurrent artery).l",
@@ -39039,7 +40786,7 @@
    "masterId": "hand_arteries",
    "name": "Palmar arches & digital arteries (R)",
    "category": "artery",
-   "tris": 9434,
+   "tris": 1068,
    "zAnatomyObject": null,
    "srcObjects": [
     "Superficial palmar arch.r",
@@ -39065,7 +40812,7 @@
    "masterId": "hand_arteries_l",
    "name": "Palmar arches & digital arteries (L)",
    "category": "artery",
-   "tris": 9422,
+   "tris": 1034,
    "zAnatomyObject": null,
    "srcObjects": [
     "Superficial palmar arch.l",
@@ -39091,7 +40838,7 @@
    "masterId": "hand_veins",
    "name": "Palmar/dorsal venous arches & digital veins (R)",
    "category": "vein",
-   "tris": 10858,
+   "tris": 10556,
    "zAnatomyObject": null,
    "srcObjects": [
     "Superficial venous palmar arch.r",
@@ -39112,7 +40859,7 @@
    "masterId": "hand_veins_l",
    "name": "Palmar/dorsal venous arches & digital veins (L)",
    "category": "vein",
-   "tris": 10880,
+   "tris": 10642,
    "zAnatomyObject": null,
    "srcObjects": [
     "Superficial venous palmar arch.l",
@@ -39133,7 +40880,7 @@
    "masterId": "hand_nerves_distal",
    "name": "Forearm/hand muscular & digital branches (R)",
    "category": "nerve",
-   "tris": 33046,
+   "tris": 18418,
    "zAnatomyObject": null,
    "srcObjects": [
     "Anterior branch of medial antebrachial cutaneous nerve.r",
@@ -39161,7 +40908,7 @@
    "masterId": "hand_nerves_distal_l",
    "name": "Forearm/hand muscular & digital branches (L)",
    "category": "nerve",
-   "tris": 12812,
+   "tris": 18398,
    "zAnatomyObject": null,
    "srcObjects": [
     "Anterior branch of medial antebrachial cutaneous nerve.l",
@@ -39189,7 +40936,7 @@
    "masterId": "wrist_radiocarpal_ligs",
    "name": "Radiocarpal & TFCC ligaments (R)",
    "category": "ligament",
-   "tris": 492,
+   "tris": 630,
    "zAnatomyObject": null,
    "srcObjects": [
     "Articular disc of distal radio-ulnar joint.r",
@@ -39219,7 +40966,7 @@
    "masterId": "wrist_radiocarpal_ligs_l",
    "name": "Radiocarpal & TFCC ligaments (L)",
    "category": "ligament",
-   "tris": 506,
+   "tris": 730,
    "zAnatomyObject": null,
    "srcObjects": [
     "Articular disc of distal radio-ulnar joint.l",

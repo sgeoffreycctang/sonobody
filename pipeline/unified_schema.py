@@ -106,6 +106,7 @@ ACOUSTIC_SHEET_SPECS: dict[str, dict[str, Any]] = {
     'interscalene_sheath': {'thicknessMm': 0.30, 'anisotropy': 0.82, 'continuityId': 'interscalene_sheath_cont'},
     'axillary_nv_sheath': {'thicknessMm': 0.35, 'anisotropy': 0.85, 'continuityId': 'axillary_nv_sheath_cont'},
     'prevert_fascia': {'thicknessMm': 0.45, 'anisotropy': 0.88, 'continuityId': 'prevert_c5_t2'},
+    'pretracheal_fascia': {'thicknessMm': 0.26, 'anisotropy': 0.82, 'continuityId': 'pretracheal_fascia_cont'},
     'inv_cerv_fascia': {'thicknessMm': 0.40, 'anisotropy': 0.84, 'continuityId': 'inv_cerv_fascia_cont'},
     'pec_fascia': {'thicknessMm': 0.45, 'anisotropy': 0.80, 'continuityId': 'pec_fascia_cont'},
     'clavipect_fascia': {'thicknessMm': 0.50, 'anisotropy': 0.86, 'continuityId': 'clavipect_fascia_cont'},
@@ -142,7 +143,7 @@ ANALYTIC_TUBE_BASES: set[str] = {
     'radial_a', 'ulnar_a', 'comm_inteross_a', 'post_inteross_a',
     'brachial_v', 'axillary_v', 'subclavian_v', 'cephalic_v', 'basilic_v',
     'mbcn', 'mabcn', 'labcn', 'pabcn', 'ain_n', 'deep_radial_n',
-    'phrenic_n', 'rec_laryngeal_n', 'dorsal_scap_n', 'long_thor_n',
+    'phrenic_n', 'rec_laryngeal_n', 'dorsal_scap_n', 'long_thor_n', 'symp_trunk',
     'lat_pec_n', 'med_pec_n', 'sup_subscap_n', 'inf_subscap_n', 'thoracodorsal_n',
     'suprascap_n', 'n_subclavius',
 }
@@ -343,12 +344,11 @@ def build_pilot_entries(pod: str) -> tuple[list[dict[str, Any]], list[dict[str, 
                     raise RuntimeError(f'NC-blocked source in {pod} GROUPS: {oname}')
             if gsid in unmerge_set:
                 is_left = gsid.endswith('_l')
+                parent_base = gsid[:-2] if is_left else gsid
                 side_sfx = '_l' if is_left else ''
                 for oname in dict.fromkeys(spec):
                     slug = _slugify(oname)
-                    csid = f'{gsid}__{slug}'
-                    if csid.endswith('_l') != is_left and side_sfx:
-                        csid = f'{csid}{side_sfx}'
+                    csid = f'{parent_base}__{slug}{side_sfx}'
                     if csid in seen_sids:
                         csid = f'{csid}_{len(seen_sids)}'
                     seen_sids.add(csid)

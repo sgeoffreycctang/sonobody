@@ -237,7 +237,7 @@ const SHORT: Record<string, string> = {
   c5: 'C5 TP', c6: 'C6 TP (Chassaignac)', c7: 'C7 TP', t1: 'T1',
   rib1: '1st rib', rib2: '2nd rib', clavicle: 'Clavicle', scapula: 'Scapula', humerus: 'Humerus',
   manubrium: 'Manubrium',
-  prevert_fascia: 'Prevertebral fascia', inv_cerv_fascia: 'Investing fascia',
+  prevert_fascia: 'Prevertebral fascia', pretracheal_fascia: 'Pretracheal fascia', inv_cerv_fascia: 'Investing fascia',
   clavipect_fascia: 'Clavipectoral fascia', pec_fascia: 'Pectoral fascia',
   deltoid_fascia: 'Deltoid fascia', brachial_fascia: 'Brachial fascia',
   gh_capsule: 'GH capsule', ac_capsule: 'AC capsule',
@@ -249,6 +249,7 @@ const SHORT: Record<string, string> = {
   // Expanded small peripheral nerves, sympathetic ganglia & genicular/spinal branches
   bp_c8: 'C8 root', bp_t1: 'T1 root', rec_laryngeal_n: 'Recurrent laryngeal n.',
   symp_trunk: 'Sympathetic trunk', symp_ganglia: 'Sympathetic ganglion',
+  stellate_ganglion: 'Stellate ganglion',
   glossophar_n: 'Glossopharyngeal n. (IX)', hypoglossal_n: 'Hypoglossal n. (XII)',
   sup_lat_brach_cut_n: 'Sup. lat. brach. cut. n.',
   post_intercostal_a: 'Post. intercostal a.', subcostal_n: 'Subcostal n.',
@@ -687,7 +688,7 @@ let lastContactMetrics: ContactMetrics = {
 let lastOfflineStatus: { verified: boolean; missing: string[]; version: string } = {
   verified: false,
   missing: ['unverified'],
-  version: '5.5.2',
+  version: '5.5.3',
 };
 const MOBILE_SPLIT_MQ = '(max-width: 900px), (orientation: portrait), ((pointer: coarse) and (max-width: 1180px))';
 const DESKTOP_SITE_PHONE_MQ = '(orientation: portrait) and (min-width: 600px) and (max-aspect-ratio: 3/5)';
@@ -712,7 +713,7 @@ let labels: Lab[] = [];
 const prevLabelState = new Map<string, { ax: number; ay: number; dirIdx: number; dist: number }>();
 
 const RANK: Record<string, number> = {
-  skin: -1, fat: 0, muscle: 1, lung: 2, node: 2, bursa: 3, cartilage: 4,
+  skin: -1, fat: 0, bursa: 0.5, muscle: 1, lung: 2, node: 2, cartilage: 4,
   capsule: 4, ligament: 4, labrum: 5, fascia: 5, gland: 5, viscus: 5, bowel: 5, brain: 5,
   articular_nerve: 6, pleura: 6, nerve: 6, heart: 6, eye: 6, meninges: 6, fluid_viscus: 6,
   airway: 7, blood: 7, vein: 7, artery: 7, bone: 8,
@@ -1533,7 +1534,7 @@ function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; ve
 function initOfflineSupport() {
   const badge = $('offlineBadge');
   if (window.__SB_BUNDLE) {
-    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.5.2-standalone' });
+    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.5.3-standalone' });
     return;
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1543,7 +1544,7 @@ function initOfflineSupport() {
         updateOfflineBadgeUI({
           verified: !!data.verified,
           missing: Array.isArray(data.missing) ? data.missing : [],
-          version: String(data.version ?? '5.5.2'),
+          version: String(data.version ?? '5.5.3'),
         });
         if (window.__SP_STATE) window.__SP_STATE.offlineStatus = lastOfflineStatus;
       }
@@ -1574,7 +1575,7 @@ function initOfflineSupport() {
       }
       void navigator.serviceWorker.ready.then(() => askStatus());
     }).catch(() => {
-      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.5.2' });
+      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.5.3' });
     });
   }
 }
@@ -1847,7 +1848,7 @@ function publishSimulationSnapshot(): SimulationFrame | null {
 let LAYERS: RegionLayerDef[] = [];
 let DISSECT_HIDE: string[][] = [[]];
 const DISSECT_LEVELS: [string, string][] = [['0', 'Superficial'], ['1', 'Intermediate'], ['2', 'Deep']];
-const DEEP_HIDE_CATS = ['artery', 'vein', 'node'];
+const DEEP_HIDE_CATS = ['node'];
 let dissect = Number(new URLSearchParams(location.search).get('dissect') ?? 0);
 
 function applySkinDisplay() {
@@ -3216,10 +3217,10 @@ function layoutUS() {
         display.padTop += Math.round(38 * s);
       }
     } else if (overlaysHidden) {
-      display.layout(r.w, r.h, { padX: 16, minTop: 14, padBot: 16 });
+      display.layout(r.w, r.h, { padX: 16, minTop: 22, padBot: 16 });
     } else {
-      display.layout(r.w, r.h - 26, { padX: 18, minTop: 14, padBot: 34 });
-      display.padTop += 26;
+      display.layout(r.w, r.h - 32, { padX: 18, minTop: 24, padBot: 34 });
+      display.padTop += 32;
     }
   } else if (overlaysHidden) {
     display.layout(r.w, r.h);
@@ -3710,7 +3711,7 @@ function drawHUD() {
   g.textBaseline = 'middle';
   const name = p.kind === 'convex' ? 'C5-2' : ui.kind === 'hockey' ? 'L15-7' : 'L12-5';
   const sideTag = activeSide === 'left' ? 'L' : 'R';
-  const infoY = hudScale > 1 ? (overlaysHidden ? Math.round(12 * hudScale) : Math.round(39 * hudScale)) : 44;
+  const infoY = hudScale > 1 ? (overlaysHidden ? Math.round(12 * hudScale) : Math.round(39 * hudScale)) : (isMobileViewport() ? (overlaysHidden ? 12 : 35) : 44);
   if (!cleanImage) {
     g.fillText(`${name} · ${sideTag} ${preset.short} · ${p.freq.toFixed(1)} MHz · D ${(p.depth * 100).toFixed(1)} cm · G ${display.gain} dB · DR ${display.dr}`, Math.round(12 * hudScale), infoY);
   }

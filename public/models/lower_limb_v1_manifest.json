@@ -4717,45 +4717,45 @@
    "id": "ext_digitorum_brev",
    "name": "Extensor digitorum brevis (R)",
    "category": "muscle",
-   "tris": 646,
+   "tris": 1272,
    "center": [
-    -0.10748,
-    -0.33513,
-    0.06297
+    -0.11178,
+    -0.33527,
+    0.06538
    ],
    "min": [
-    -0.11856,
-    -0.3628,
-    -0.01074
+    -0.13284,
+    -0.36451,
+    -0.01138
    ],
    "max": [
-    -0.0964,
-    -0.30747,
-    0.13669
+    -0.09072,
+    -0.30603,
+    0.14213
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "ext_digitorum_brev_l",
    "name": "Extensor digitorum brevis (L)",
    "category": "muscle",
-   "tris": 646,
+   "tris": 1250,
    "center": [
-    0.10768,
-    -0.33513,
-    0.06287
+    0.11178,
+    -0.33527,
+    0.06533
    ],
    "min": [
-    0.0968,
-    -0.36285,
-    -0.01082
+    0.09072,
+    -0.36451,
+    -0.01153
    ],
    "max": [
-    0.11856,
-    -0.30742,
-    0.13657
+    0.13284,
+    -0.30603,
+    0.1422
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "ext_hallucis_brev",
@@ -6186,6 +6186,270 @@
     0.02974
    ],
    "note": ""
+  },
+  {
+   "id": "add_brevis",
+   "name": "Adductor brevis (R)",
+   "category": "muscle",
+   "tris": 982,
+   "center": [
+    -0.059,
+    0.37284,
+    0.04007
+   ],
+   "min": [
+    -0.09845,
+    0.28562,
+    0.01632
+   ],
+   "max": [
+    -0.01954,
+    0.46006,
+    0.06381
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "add_brevis_l",
+   "name": "Adductor brevis (L)",
+   "category": "muscle",
+   "tris": 984,
+   "center": [
+    0.05889,
+    0.37284,
+    0.04007
+   ],
+   "min": [
+    0.01954,
+    0.28562,
+    0.01632
+   ],
+   "max": [
+    0.09824,
+    0.46006,
+    0.06381
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "pectineus",
+   "name": "Pectineus (R)",
+   "category": "muscle",
+   "tris": 984,
+   "center": [
+    -0.05837,
+    0.40673,
+    0.05052
+   ],
+   "min": [
+    -0.09857,
+    0.35335,
+    0.02039
+   ],
+   "max": [
+    -0.01817,
+    0.46011,
+    0.08066
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "pectineus_l",
+   "name": "Pectineus (L)",
+   "category": "muscle",
+   "tris": 984,
+   "center": [
+    0.05837,
+    0.40673,
+    0.05052
+   ],
+   "min": [
+    0.01817,
+    0.35335,
+    0.02039
+   ],
+   "max": [
+    0.09857,
+    0.46011,
+    0.08066
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "glut_max",
+   "name": "Gluteus maximus (R)",
+   "category": "muscle",
+   "tris": 1026,
+   "center": [
+    -0.06853,
+    0.39502,
+    -0.03723
+   ],
+   "min": [
+    -0.13584,
+    0.32975,
+    -0.08467
+   ],
+   "max": [
+    -0.00122,
+    0.46029,
+    0.01022
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "glut_max_l",
+   "name": "Gluteus maximus (L)",
+   "category": "muscle",
+   "tris": 1026,
+   "center": [
+    0.06853,
+    0.39499,
+    -0.03713
+   ],
+   "min": [
+    0.00122,
+    0.32976,
+    -0.08447
+   ],
+   "max": [
+    0.13584,
+    0.46022,
+    0.01022
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "quadratus_fem",
+   "name": "Quadratus femoris (R)",
+   "category": "muscle",
+   "tris": 800,
+   "center": [
+    -0.08788,
+    0.43592,
+    -0.00683
+   ],
+   "min": [
+    -0.1218,
+    0.41307,
+    -0.01485
+   ],
+   "max": [
+    -0.05395,
+    0.45877,
+    0.00119
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "quadratus_fem_l",
+   "name": "Quadratus femoris (L)",
+   "category": "muscle",
+   "tris": 796,
+   "center": [
+    0.08788,
+    0.43592,
+    -0.00676
+   ],
+   "min": [
+    0.05395,
+    0.41307,
+    -0.01485
+   ],
+   "max": [
+    0.1218,
+    0.45877,
+    0.00134
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "med_fem_im_septum",
+   "name": "Medial femoral intermuscular septum (R)",
+   "category": "fascia",
+   "tris": 900,
+   "center": [
+    -0.05983,
+    0.28563,
+    0.03476
+   ],
+   "min": [
+    -0.09919,
+    0.11126,
+    -0.00451
+   ],
+   "max": [
+    -0.02047,
+    0.46,
+    0.07402
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "med_fem_im_septum_l",
+   "name": "Medial femoral intermuscular septum (L)",
+   "category": "fascia",
+   "tris": 900,
+   "center": [
+    0.05983,
+    0.28563,
+    0.03476
+   ],
+   "min": [
+    0.02047,
+    0.11126,
+    -0.00451
+   ],
+   "max": [
+    0.09919,
+    0.46,
+    0.07402
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "lat_fem_im_septum",
+   "name": "Lateral femoral intermuscular septum (R)",
+   "category": "fascia",
+   "tris": 960,
+   "center": [
+    -0.11215,
+    0.23785,
+    -0.005
+   ],
+   "min": [
+    -0.12659,
+    0.11016,
+    -0.01376
+   ],
+   "max": [
+    -0.0977,
+    0.36554,
+    0.00376
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "lat_fem_im_septum_l",
+   "name": "Lateral femoral intermuscular septum (L)",
+   "category": "fascia",
+   "tris": 960,
+   "center": [
+    0.11215,
+    0.23785,
+    -0.005
+   ],
+   "min": [
+    0.0977,
+    0.11016,
+    -0.01376
+   ],
+   "max": [
+    0.12659,
+    0.36554,
+    0.00376
+   ],
+   "note": "v5.5.3 continuity"
   }
  ],
  "landmarks": {

@@ -2,9 +2,9 @@
 
 **Whole-Body Regional & Pain Ultrasound Simulator with Multi-Stage WebGL2 Physics, Pre-Bake Atlas Curves, Biomechanical Deformation & Smartphone Controller Fusion**
 
-[![Version](https://img.shields.io/badge/version-v5.5.2-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.2)
+[![Version](https://img.shields.io/badge/version-v5.5.3-49b6ff?style=flat-square)](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.3)
 [![Live Simulator](https://img.shields.io/badge/live_simulator-GitHub_Pages-ff8a3d?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/)
-[![Meshes](https://img.shields.io/badge/meshes-2,467_pod_+_11_shell_(0_defects)-3ef095?style=flat-square)](./docs/SOURCE_TO_RUNTIME_GEOMETRY.md)
+[![Meshes](https://img.shields.io/badge/meshes-2,577_pod_+_11_shell_(0_defects)-3ef095?style=flat-square)](./docs/SOURCE_TO_RUNTIME_GEOMETRY.md)
 [![Standalone Whole-Body HTML](https://img.shields.io/badge/offline_HTML-29.63_MB_whole--body-3ef095?style=flat-square)](https://sgeoffreycctang.github.io/sonobody/sonobody.html)
 [![Clinical Status](https://img.shields.io/badge/clinical_review-pending-ffb347?style=flat-square)](./docs/CLINICAL_VALIDATION.md)
 [![Changelog](https://img.shields.io/badge/docs-CHANGELOG-8d99a6?style=flat-square)](./CHANGELOG.md)
@@ -13,33 +13,33 @@
 
 ---
 
-## Launch Latest Release (`v5.5.2`)
+## Launch Latest Release (`v5.5.3`)
 
-All hosted HTML links track the **latest tagged release** ([`v5.5.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.2)), while prior snapshots remain under [**GitHub Tags**](https://github.com/sgeoffreycctang/sonobody/tags):
+All hosted HTML links track the **latest tagged release** ([`v5.5.3`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.3)), while prior snapshots remain under [**GitHub Tags**](https://github.com/sgeoffreycctang/sonobody/tags):
 
 - **Live Streaming Web Simulator (PWA + Offline Cache):** <https://sgeoffreycctang.github.io/sonobody/>
 - **Complete Whole-Body Offline Single-File HTML (`sonobody.html`, `29.63 MB` SI / `28.253 MiB`):** <https://sgeoffreycctang.github.io/sonobody/sonobody.html>
 - **Smartphone Probe Companion (`sonobody_phone_probe.html`, `368.4 KB` / `359.7 KiB` — Showcase IMU+Webcam + Guided Onboarding + Optional WebXR Local 6-DoF ARCore):** <https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html>
-- **Release Tag & History:** [`v5.5.2`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.2) · [`CHANGELOG.md`](./CHANGELOG.md) · **Pre-Bake Curve Field** (`neurovascular_curves_v5.json`, `780` structures / `1,890` splines) · **PWA Manifest** (`33` files, rev `7280d507004d`)
+- **Release Tag & History:** [`v5.5.3`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.3) · [`CHANGELOG.md`](./CHANGELOG.md) · **Pre-Bake Curve Field** (`neurovascular_curves_v5.json`, `780` structures / `1,890` splines) · **PWA Manifest** (`33` files, rev `PENDING`)
 
 ---
 
-## Documentation Index (`v5.5.2`)
+## Documentation Index (`v5.5.3`)
 
-- [`docs/PHONE_ONBOARDING.md`](./docs/PHONE_ONBOARDING.md) · [`docs/RIGHTS_REGISTER.md`](./docs/RIGHTS_REGISTER.md) · [`docs/SOURCE_TO_PRODUCTION_AUDIT.md`](./docs/SOURCE_TO_PRODUCTION_AUDIT.md) · [`docs/BILATERAL_COVERAGE_MATRIX.md`](./docs/BILATERAL_COVERAGE_MATRIX.md) · [`docs/VISIBLE_HUMAN_CROSSCHECK.md`](./docs/VISIBLE_HUMAN_CROSSCHECK.md) — Guided companion onboarding state machine & Protocol v2, MediaPipe Apache-2.0 attribution (§4.3), source audit (`Startup.blend`, `7,184` Z-Anatomy objects audited → `2,467` pod structures / `2,478` shipped meshes, `0` CC-BY-NC conflicts), `389`-entry `.r` inventory (`283/389` matched), NLM Visible Human Female (`0.33 mm`), HuBMAP HRA & SPL Knee attribution
-- [`docs/SOURCE_TO_RUNTIME_GEOMETRY.md`](./docs/SOURCE_TO_RUNTIME_GEOMETRY.md) · [`docs/ANATOMICAL_REFERENCE.md`](./docs/ANATOMICAL_REFERENCE.md) · [`docs/ANATOMICAL_VALIDATION.md`](./docs/ANATOMICAL_VALIDATION.md) — `MIN_R` floor removal, `reviewed_calibre_profiles.json`, `2,065` persistent `masterId`s (`373` cross-pod shared), `2,467` pod structures across `7` pods, `2,467`-node / `168`-edge / `30`-`groupHierarchy` graph (`4.1.0`) & `38`-preset bilateral calibration
+- [`docs/PHONE_ONBOARDING.md`](./docs/PHONE_ONBOARDING.md) · [`docs/RIGHTS_REGISTER.md`](./docs/RIGHTS_REGISTER.md) · [`docs/SOURCE_TO_PRODUCTION_AUDIT.md`](./docs/SOURCE_TO_PRODUCTION_AUDIT.md) · [`docs/BILATERAL_COVERAGE_MATRIX.md`](./docs/BILATERAL_COVERAGE_MATRIX.md) · [`docs/VISIBLE_HUMAN_CROSSCHECK.md`](./docs/VISIBLE_HUMAN_CROSSCHECK.md) — Guided companion onboarding state machine & Protocol v2, MediaPipe Apache-2.0 attribution (§4.3), source audit (`Startup.blend`, `7,184` Z-Anatomy objects audited → `2,577` pod structures / `2,588` shipped meshes, `0` CC-BY-NC conflicts), `389`-entry `.r` inventory (`283/389` matched), NLM Visible Human Female (`0.33 mm`), HuBMAP HRA & SPL Knee attribution
+- [`docs/SOURCE_TO_RUNTIME_GEOMETRY.md`](./docs/SOURCE_TO_RUNTIME_GEOMETRY.md) · [`docs/ANATOMICAL_REFERENCE.md`](./docs/ANATOMICAL_REFERENCE.md) · [`docs/ANATOMICAL_VALIDATION.md`](./docs/ANATOMICAL_VALIDATION.md) — `MIN_R` floor removal, `reviewed_calibre_profiles.json`, `2,072` persistent `masterId`s (`440` cross-pod shared), `2,577` pod structures across `7` pods, `2,577`-node / `168`-edge / `30`-`groupHierarchy` graph (`4.1.0`) & `38`-preset bilateral calibration
 - [`docs/FOUR_WAY_COMPARISON.md`](./docs/FOUR_WAY_COMPARISON.md) · [`docs/CONTINUOUS_SWEEPS_REVIEW.md`](./docs/CONTINUOUS_SWEEPS_REVIEW.md) — `v4/v5` Anatomy × `v4/v5` Acoustics 4-way matrix, decoupled 3D branch emphasis (`0` B-mode leak), deformed `ANAT_FS` histology sync, `9` non-preset sweeps & `6` bidirectional seams
 - [`docs/ULTRASOUND_PHYSICS.md`](./docs/ULTRASOUND_PHYSICS.md) — `evalVessel` (`sameVesselClass` confluence exclusion), `evalFasciaV5`, `evalMuscleV5`, transducer profiles, `12/12` phantoms & `verify_us_quality.py` results
 - [`docs/ARCHITECTURE_V4.md`](./docs/ARCHITECTURE_V4.md) · [`docs/CODE_REVIEW_RESOLUTION.md`](./docs/CODE_REVIEW_RESOLUTION.md) — Modular runtime boundaries, 13 coordinate frames & traceability across `R01–R05` and Workstreams `A–H`
 - [`docs/TRACKING_CALIBRATION.md`](./docs/TRACKING_CALIBRATION.md) · [`docs/BIOMECHANICS.md`](./docs/BIOMECHANICS.md) — Camera/marker/pivot/regional registration, `ContactSolver` & `C²` `DeformationField`
 - [`docs/CLINICAL_VALIDATION.md`](./docs/CLINICAL_VALIDATION.md) · [`docs/PERFORMANCE_REPORT.md`](./docs/PERFORMANCE_REPORT.md) · [`docs/KNOWN_LIMITATIONS.md`](./docs/KNOWN_LIMITATIONS.md) — Blinded unlabelled-first review rubric, SwiftShader telemetry, verified offline SW (`33` files) & exact reproduction commands
-- [`docs/SONO_3D_MODEL_ARCHITECTURE.md`](./docs/SONO_3D_MODEL_ARCHITECTURE.md) · [`docs/EXTRACTION_PIPELINE_AUDIT.md`](./docs/EXTRACTION_PIPELINE_AUDIT.md) · [`docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`](./docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md) — Approved `ARCH-3D` 4-primitive multi-pod architecture & `ARCH-IPAD` host bridge (`neck_bp + upper_limb` Phase 2 pilot shipped: `2,467` regional + `11` shell = `2,478` meshes, `780` curves / `1,890` splines), extraction audit & Phase 3 whole-body + Native iPadOS brief
+- [`docs/SONO_3D_MODEL_ARCHITECTURE.md`](./docs/SONO_3D_MODEL_ARCHITECTURE.md) · [`docs/EXTRACTION_PIPELINE_AUDIT.md`](./docs/EXTRACTION_PIPELINE_AUDIT.md) · [`docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`](./docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md) — Approved `ARCH-3D` 4-primitive multi-pod architecture & `ARCH-IPAD` host bridge (`neck_bp + upper_limb` Phase 2 pilot + `v5.5.3` whole-body restoration: `2,577` regional + `11` shell = `2,588` meshes, `780` curves / `1,890` splines), extraction audit & Phase 3 whole-body + Native iPadOS brief
 
 ---
 
 ## Overview & Upstream Credits
 
-**SonoBody** is a complete **GPU-accelerated Whole-Body 3D Regional & Chronic Pain Sonoanatomy Simulator** spanning **`2,467` regional structures across 7 head-to-toe anatomical pods** (`2,404` closed solid non-skin + `56` open 2-manifold `acoustic_sheet` + `7` skin, plus `11` full-body shell meshes = `2,478` shipped meshes) and **38 clinically calibrated ultrasound block protocols**.
+**SonoBody** is a complete **GPU-accelerated Whole-Body 3D Regional & Chronic Pain Sonoanatomy Simulator** spanning **`2,577` regional structures across 7 head-to-toe anatomical pods** (`2,513` closed solid non-skin + `57` open 2-manifold `acoustic_sheet` + `7` skin, plus `11` full-body shell meshes = `2,588` shipped meshes) and **38 clinically calibrated ultrasound block protocols**.
 
 **Upstream Data Attributions:**
 - **Z-Anatomy (`CC BY-SA 4.0`):** *Gauthier Kervyn* and upstream contributors, deriving from *BodyParts3D* (© The Database Center for Life Science / Kousaku Okubo, `CC BY 4.0`), University of Dundee CAHID (`CC BY 4.0`), and **UW Brainder** (`CC BY-SA 3.0`, cranial brain structures including `head_face:corpus_callosum`). Upstream `Kidney` and `Inner Ear` (`CC BY-NC`) assets are explicitly excluded (`0` NC conflicts) and replaced by bilateral clean-room procedural kidneys, renal sinuses, and renal pelves (`12` `original_authored_vh_reference` meshes across `thorax_abd` and `spine_pain`). *(Note: Z-Anatomy material shared from 2027 carries `CC BY-NC-SA 4.0`; verify commercial terms upstream or use direct BodyParts3D/NLM/HRA sources.)*
@@ -55,13 +55,13 @@ Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the 
 
 ### 1. Whole-Body 7-Pod Architecture, Mobile 50/50 Split UI & Offline Streaming (`src/regions.ts`, `public/sw.js`)
 - **`🧍 Body` Overview (`body_shell.glb`, `367.1 KiB`, `11` meshes):** Displays the full Z-Anatomy skeleton, asymmetrical left and right lungs, eyes (`shell_eyes`), tongue (`shell_tongue`), and skin silhouette with live mounted regional pods across Head/Craniofacial, Neck/BP, Thorax/Abdomen, Lumbar Spine/Sacrum, Hip/Pelvis, Lower Limb, and Upper Limb.
-- **On-Demand Pod Streaming + `ServiceWorker` PWA Cache (`sw.js`, `v5.5.2`):** Boots rapidly onto **Neck · BP** while caching `body_shell.glb`, all 7 regional GLBs, offline MediaPipe Face & Hand `.task` models, and smartphone companion files for zero-CDN offline use (`33` verified manifest entries, rev `7280d507004d`, `✓ Offline Verified`).
+- **On-Demand Pod Streaming + `ServiceWorker` PWA Cache (`sw.js`, `v5.5.3`):** Boots rapidly onto **Neck · BP** while caching `body_shell.glb`, all 7 regional GLBs, offline MediaPipe Face & Hand `.task` models, and smartphone companion files for zero-CDN offline use (`33` verified manifest entries, rev `PENDING`, `✓ Offline Verified`).
 - **Universal Mobile / Portrait 50/50 Top-Anatomy / Bottom-Sonograph Split & Hideable Controls/Overlays (`<= 900px`, portrait, coarse `<= 1180px`, plus `980×1980+` Desktop-site scaling):** Stacks `#view3d` (top half) directly above `#viewUS` (bottom half) with a pinned 2-row header (Row 1: brand + side + **`👁 Toggles`** + **`🎛 Controls`** + **`📷 Webcam`**; Row 2: scrollable region/preset strip hidden under `overlays-hidden`), transform-hidden bottom-sheet drawer (**`▾ Hide Panel`** / **`✕`**, keeping `<video>` tracking mounted while hidden), and **`#restoreOverlaysFab`** while keeping fine-pointer desktop landscape 100% unchanged.
 - **Native Asymmetric `⇄ Right Side` / `⇄ Left Side` Scanning (`scaleX = 1`, `mirroredX = false`), `14` Clickable Organ/MSK Views & Live US Pixel Inspector (`src/education/diagnosticViews.ts`, `#usHoverTip`):** Preserves true right/left anatomy across side changes, adds instant navigation across `14` cranial/visceral/airway/MSK Diagnostic Views (`head_vertex_scalp`, `head_orbit`, `head_tongue`, `head_transcranial`, `neck_airway`, cardiac, lung, RUQ/LUQ, epigastric, pelvic bladder, `knee_suprapatellar`, `foot_plantar`), restores cheek/infratemporal `#hud` labels (`Masseter`, `Temporalis`, `Lat./Med. pterygoid`), and displays live structure/tissue/depth readouts on ultrasound hover/tap.
 
 ### 2. Complete Whole-Body Regional & Pain Curriculum (`38` Live Presets — Views First; Needle Optional & Off by Default)
 
-#### Pod 0: Head & Craniofacial (`482` structures: `481` watertight non-skin + skin, `4.39 MB` — Loop-smoothed craniofacial skull bones & raised caps, skull-base-to-vertex scalp, multi-part eyes/orbits, tongue/oral/pharynx, meninges, CSF, dural sinuses & intracranial brain/cerebellum/brainstem)
+#### Pod 0: Head & Craniofacial (`499` structures: `498` watertight non-skin + skin, `4.66 MB` — Loop-smoothed craniofacial skull bones & raised caps, skull-base-to-vertex scalp, ethmoid/sinuses/pituitary, multi-part eyes/orbits, tongue/oral/pharynx, meninges, CSF, dural sinuses & intracranial brain/cerebellum/brainstem)
 | Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
 | :--- | :--- | :---: | :--- |
 | **GON** | Greater Occipital Nerve (C2) | `L12-5` Linear | **C2 bifid spinous process** & arch oblique scan showing **greater occipital nerve** in the **suboccipital fascial plane** between **semispinalis capitis** and **obliquus capitis inferior** beside **occipital a.** & **trapezius**. |
@@ -73,7 +73,7 @@ Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the 
 | **PAROTID** | Parotid Gland, SMAS, Duct & Facial n. | `L12-5` Linear | Fine homogeneous echogenic **parotid gland** beneath **SMAS fascia** overlapping **masseter** & **mandibular ramus**, with **Stensen's parotid duct**, intraparotid **facial nerve**, **retromandibular vein** & **ECA**. |
 | **SUBMAND** | Submandibular Gland & Facial a. | `L12-5` Linear | Submandibular triangle oblique scan showing encapsulated **submandibular gland** nested beside **facial artery/vein**, **mylohyoid sling**, **digastric**, **lingual n.**, **mylohyoid n.**, and **hypoglossal n.** |
 
-#### Pod 1: Neck, Brachial Plexus & Shoulder (`568` structures: `539` watertight non-skin + `28` open 2-manifold sheets + skin, `5.24 MB` — includes pharynx, laryngeal airway, intrinsic vocal/arytenoid muscles, deep cervical cord/roots/dura, submandibular/sublingual glands & shoulder ligaments/bursae)
+#### Pod 1: Neck, Brachial Plexus & Shoulder (`601` structures: `571` watertight non-skin + `29` open 2-manifold sheets + skin, `6.45 MB` — includes pharynx, laryngeal airway, intrinsic vocal/arytenoid muscles, deep cervical cord/roots/dura, submandibular/sublingual glands & shoulder ligaments/bursae)
 | Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
 | :--- | :--- | :---: | :--- |
 | **ISB** | Interscalene Brachial Plexus | `L12-5` Linear | **MEDIAL Left / LATERAL Right** view: sternocleidomastoid, compressible oval **IJV**, pulsatile **common carotid a.** & **thyroid gland** medially → stacked hypoechoic **C5–C7 roots** ("traffic-light" sign, `-11` to `-16 dB` below fat) nestled between contrasting **anterior & middle scalene** deep to **prevertebral fascia**. |
@@ -84,7 +84,7 @@ Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the 
 | **SCP** | Superficial Cervical Plexus | `L15-7` Hockey | Posterior border of **SCM** at C4 level where superficial cervical plexus emerges beneath **investing cervical fascia** over **levator scapulae**. |
 | **SSB** | Suprascapular Nerve (Superior Fossa) | `L12-5` Linear | **Suprascapular nerve & artery** on the concave **scapular** floor (`68 mm` window) deep to **trapezius** and **supraspinatus** beneath **superior transverse scapular ligament**. |
 
-#### Pod 2: Thorax & Abdomen (`366` structures: `365` watertight non-skin + skin, `5.39 MB` — includes asymmetric bilateral lungs/pleura, heart/pericardium, liver/gallbladder, spleen, stomach, pancreas, bowel & bilateral clean-room kidneys)
+#### Pod 2: Thorax & Abdomen (`378` structures: `377` watertight non-skin + skin, `5.60 MB` — includes asymmetric bilateral lungs/pleura, heart/pericardium, liver/gallbladder, spleen, stomach, pancreas, bowel & bilateral clean-room kidneys)
 | Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
 | :--- | :--- | :---: | :--- |
 | **PECS** | PECS I & II Pectoral Plane Block | `L12-5` Linear | **Pectoralis major**, **clavipectoral fascia**, **pectoral branch a.** & **medial/lateral pectoral nerves** (PECS I), **pectoralis minor**, **long thoracic n.**, and **serratus anterior** over **4th rib & parietal pleura** (PECS II deep plane). |
@@ -94,7 +94,7 @@ Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the 
 | **RSB** | Rectus Sheath Block | `L12-5` Linear | Biconvex **rectus abdominis** bounded by **anterior rectus sheath**, **linea alba**, **superior epigastric a./v.**, **anterior cutaneous nerves**, and bright **posterior rectus sheath & peritoneum**. |
 | **QLB** | Quadratus Lumborum ("Shamrock") | `C5-2` Convex | L3 flank **"Shamrock sign"**: hyperechoic **L3 TP** surrounded by **quadratus lumborum** (lat), **erector spinae** (post), and **psoas major** (ant) wrapped in **thoracolumbar fascia**, beside VH-Female-referenced original **kidney**. |
 
-#### Pod 3: Lumbar Spine & Chronic Pain (`174` structures: `173` watertight non-skin + skin, `1.98 MB`)
+#### Pod 3: Lumbar Spine & Chronic Pain (`187` structures: `186` watertight non-skin + skin, `2.16 MB`)
 | Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
 | :--- | :--- | :---: | :--- |
 | **NEUR** | Lumbar Neuraxial (PSO) Scan | `C5-2` Convex | Paramedian sagittal oblique **"sawtooth" L3–L4 laminae** opening to hyperechoic **ligamentum flavum + spinal dura (Posterior Complex)**, anechoic **thecal sac (CSF)** containing **cauda equina**, and **anterior complex (PLL)**. |
@@ -102,7 +102,7 @@ Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the 
 | **SIJ** | Sacroiliac Joint Injection | `C5-2` Convex | **Posterior sacroiliac & interosseous ligaments** bridging the cleft between **PSIS (ilium)** and **dorsal sacrum** with **S1–S3 lateral branches** beneath **gluteus maximus**. |
 | **CAUDAL** | Caudal Epidural Sacral Hiatus | `L12-5` Linear | Classic **"frog sign"**: twin sacral cornua bridged superficially by taut **sacrococcygeal ligament** above **cauda equina** and hyperechoic dorsal **sacral floor**. |
 
-#### Pod 4: Hip & Pelvis (`351` structures: `350` watertight non-skin + skin, `5.08 MB` — includes pelvic viscera: urinary bladder, rectum, pelvic floor & bilateral neurovascular bundles)
+#### Pod 4: Hip & Pelvis (`358` structures: `357` watertight non-skin + skin, `5.19 MB` — includes pelvic viscera: urinary bladder, rectum, pelvic floor & bilateral neurovascular bundles)
 | Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
 | :--- | :--- | :---: | :--- |
 | **PENG** | Pericapsular Nerve Group Block | `C5-2` Convex | Superior pubic ramus from **AIIS** to **iliopubic eminence (IPE)** with **psoas tendon** deep to iliopsoas and **hip articular branches**, lateral to **femoral nerve & vessels**. |
@@ -110,7 +110,7 @@ Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the 
 | **S-FICB** | Supra-Inguinal Fascia Iliaca | `L12-5` Linear | Classic **"bowtie" sign**: **internal oblique** (cranially), **sartorius** (caudally), and **DCIA** superficial to **fascia iliaca** over **iliacus** with **lateral femoral cutaneous n.** medial to **ASIS**. |
 | **FEM** | Femoral Nerve Block | `L12-5` Linear | Crisp wedge-shaped hyperechoic **femoral nerve** lateral to pulsatile **femoral artery** beneath **fascia lata** & **fascia iliaca** in the inguinal crease. |
 
-#### Pod 5: Lower Limb — Thigh, Knee & Ankle (`281` structures: `280` watertight non-skin + skin, `3.53 MB` — expanded through the distal leg, retinacula & plantar/dorsal foot)
+#### Pod 5: Lower Limb — Thigh, Knee & Ankle (`293` structures: `292` watertight non-skin + skin, `3.73 MB` — expanded through the distal leg, retinacula & plantar/dorsal foot)
 | Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
 | :--- | :--- | :---: | :--- |
 | **ACB** | Adductor Canal Block | `L12-5` Linear | Boat-shaped **sartorius** above **vastoadductor membrane** between **vastus medialis** & **adductors**, enclosing resolved **saphenous nerve**, **nerve to vastus medialis**, and **femoral a./v.** |
@@ -119,7 +119,7 @@ Clicking **`⇄ Right Side / Left Side`** repositions the active probe onto the 
 | **PTN** | Ankle Posterior Tibial Nerve | `L15-7` Hockey | Posteromedial retromalleolar groove beneath **flexor retinaculum**: **tibial nerve** right behind **posterior tibial artery/veins** ("Tom, Dick And Very Nervous Harry"). |
 | **DPN** | Ankle Deep Peroneal Nerve | `L15-7` Hockey | Anterior ankle crease beneath **extensor retinaculum** between **tibialis anterior** & **EHL**, showing **deep fibular nerve** beside **anterior tibial artery** atop **distal tibia & talus**. |
 
-#### Pod 6: Upper Limb — Arm, Elbow, Forearm & Wrist (`245` structures: `216` watertight non-skin + `28` open 2-manifold sheets + skin, `2.76 MB` — unified lossless Z-Anatomy pod from humerus to distal digits)
+#### Pod 6: Upper Limb — Arm, Elbow, Forearm & Wrist (`261` structures: `232` watertight non-skin + `28` open 2-manifold sheets + skin, `3.00 MB` — unified lossless Z-Anatomy pod from humerus to distal digits)
 | Preset | Clinical Procedure | Array | Key Sonographic Landmarks & Procedural Focus |
 | :--- | :--- | :---: | :--- |
 | **ELBOW MED** | Elbow Median Nerve & Brachial a. | `L12-5` Linear | Ante-cubital transverse view beneath **bicipital aponeurosis** showing **median nerve** medial to pulsatile **brachial artery** over **brachialis** and **distal humerus**. |
@@ -168,7 +168,7 @@ sonobody/
 ├── index.html                        # Whole-body UI shell (#regionTabs, #sideBtn, #posBanner, Exam & Quality controls)
 ├── src/
 │   ├── core/                         # Named coordinateFrames, units, simulationClock, contracts, simulationState, capabilities, profiler
-│   ├── anatomy/                      # 7-region loader, 2,467-node graph (4.1.0), localAcousticField (780 curves), wholeBodyStream, immutable tissue tables & variants
+│   ├── anatomy/                      # 7-region loader, 2,577-node graph (4.1.0), localAcousticField (780 curves), wholeBodyStream, immutable tissue tables & variants
 │   ├── ultrasound/                   # Transducers, 3D scatterers, attenuation, PSF, artefacts, SRI/LUT, scanConversion, phantoms, mlAdapter
 │   ├── tracking/                     # Intrinsics, marker scale, SVD pivot, 7-region registration, 8-state sensor fusion & sessionRecorder
 │   ├── biomechanics/                 # Finite-footprint contactSolver, C² forward/inverse deformationField & physiologicalMotion
@@ -178,13 +178,13 @@ sonobody/
 │   └── main.ts / usSim.ts / probe.ts # Integrated simulator orchestration, #usHoverTip pixel inspector & WebGL2 engine
 ├── pipeline/                         # Unified lossless Z-Anatomy extractor (ARCH-3D), Loop skull smoothing, audit, calibre profiles, topology & seam gates
 ├── public/
-│   ├── models/                       # body_shell.glb (11 shell meshes) + 7 regional GLBs (2,467 structures), anatomical_graph_v4.json & neurovascular_curves_v5.json
+│   ├── models/                       # body_shell.glb (11 shell meshes) + 7 regional GLBs (2,577 structures), anatomical_graph_v4.json & neurovascular_curves_v5.json
 │   ├── mediapipe/                    # Offline Apache-2.0 face_landmarker.task (3.76 MB) & hand_landmarker.task (7.82 MB)
-│   ├── sw.js                         # Scoped PWA cache (sonobody-cache-* v5.5.2 + LKG backup, verified against asset_manifest.json)
-│   ├── asset_manifest.json           # Versioned SHA-256 precache manifest (33 entries, rev 7280d507004d)
+│   ├── sw.js                         # Scoped PWA cache (sonobody-cache-* v5.5.3 + LKG backup, verified against asset_manifest.json)
+│   ├── asset_manifest.json           # Versioned SHA-256 precache manifest (33 entries, rev PENDING)
 │   └── sonobody_phone_probe.html     # Smartphone controller companion (368.4 KB / 359.7 KiB)
 ├── scripts/                          # build_phone_companion.py, generate_asset_manifest.py, build_standalone.py, verify_us_quality.py, check_env.py
-├── tests/                            # Unit (61 tests), asymmetry/cranial (6 tests), decoded meshes (2,467), mobile layout E2E, phone companion E2E (3 suites), E2E & matrix suites
+├── tests/                            # Unit (61 tests), asymmetry/cranial (6 tests), decoded meshes (2,577), mobile layout E2E, phone companion E2E (3 suites), E2E & matrix suites
 ├── docs/                             # Engineering, phone onboarding, rights register, source-to-production audit, coverage matrix, VH crosscheck & validation docs
 └── serve_https.py                    # Per-install 0600 self-signed TLS relay server with short-lived room tokens
 ```
@@ -199,7 +199,7 @@ npm run build
 npm run build:manifest
 npm run build:standalone
 
-# Fast deterministic tests (61 unit + 6 asymmetry/cranial + 2,467 decoded meshes + graph + 6 seams + topology + 38 presets)
+# Fast deterministic tests (61 unit + 6 asymmetry/cranial + 2,577 decoded meshes + graph + 6 seams + topology + 38 presets)
 npm run test:unit
 node --experimental-strip-types --test tests/anatomy/asymmetry_and_cranial.test.mjs
 npm run test:meshes

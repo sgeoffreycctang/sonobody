@@ -1,6 +1,6 @@
 {
   "schemaVersion": "5.0.0",
-  "generatedAt": "2026-12-17T08:11:07Z",
+  "generatedAt": "2026-12-23T11:12:54Z",
   "sourceBlendAudit": {
     "totalObjects": 7184,
     "totalCollections": 1944,
@@ -1778,9 +1778,11 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
+        "neck_bp",
         "spine_pain"
       ],
       "matchedIds": [
+        "neck_bp:cervical_spinal_roots__anterior_root_of_spinal_nerve",
         "spine_pain:ant_root_r"
       ],
       "classification": "matched",
@@ -6029,10 +6031,12 @@
       "keywordGroup": "fascia",
       "matched": true,
       "matchedPods": [
-        "hip"
+        "hip",
+        "lower_limb"
       ],
       "matchedIds": [
-        "hip:lat_im_septum"
+        "hip:lat_im_septum",
+        "lower_limb:lat_fem_im_septum"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -6974,10 +6978,12 @@
       "keywordGroup": "fascia",
       "matched": true,
       "matchedPods": [
-        "hip"
+        "hip",
+        "lower_limb"
       ],
       "matchedIds": [
-        "hip:med_im_septum"
+        "hip:med_im_septum",
+        "lower_limb:med_fem_im_septum"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -9863,9 +9869,11 @@
       "keywordGroup": "nerve",
       "matched": true,
       "matchedPods": [
+        "neck_bp",
         "spine_pain"
       ],
       "matchedIds": [
+        "neck_bp:cervical_spinal_roots__posterior_root_of_spinal_nerve",
         "spine_pain:post_root_r"
       ],
       "classification": "matched",
@@ -12605,8 +12613,8 @@
     }
   ],
   "v5ModelSummary": {
-    "totalRegionalStructures": 2405,
-    "totalShippedMeshesWithShell": 2416,
+    "totalRegionalStructures": 2577,
+    "totalShippedMeshesWithShell": 2588,
     "ncConflictCount": 0
   }
 }

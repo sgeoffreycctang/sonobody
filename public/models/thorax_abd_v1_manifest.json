@@ -4321,45 +4321,45 @@
    "id": "ext_intercostal_mem",
    "name": "External intercostal membrane (R)",
    "category": "fascia",
-   "tris": 214,
+   "tris": 1324,
    "center": [
-    -0.1172,
-    -0.05272,
-    0.0241
+    -0.07423,
+    0.06665,
+    0.04527
    ],
    "min": [
-    -0.1316,
-    -0.0719,
-    -0.00222
+    -0.13162,
+    -0.07243,
+    -0.0024
    ],
    "max": [
-    -0.1028,
-    -0.03353,
-    0.05042
+    -0.01684,
+    0.20573,
+    0.09295
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "ext_intercostal_mem_l",
    "name": "External intercostal membrane (L)",
    "category": "fascia",
-   "tris": 836,
+   "tris": 1330,
    "center": [
-    0.07419,
-    0.06696,
-    0.03643
+    0.07425,
+    0.06644,
+    0.04515
    ],
    "min": [
-    0.01676,
-    -0.07174,
-    -0.00224
+    0.01688,
+    -0.07243,
+    -0.0024
    ],
    "max": [
-    0.13163,
-    0.20567,
-    0.0751
+    0.13162,
+    0.2053,
+    0.09271
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "int_intercostal_mem",
@@ -6477,23 +6477,23 @@
    "id": "thymus",
    "name": "Thymus",
    "category": "gland",
-   "tris": 2044,
+   "tris": 1092,
    "center": [
-    0.02391,
-    0.19444,
-    0.0287
+    0.01789,
+    0.19137,
+    0.03086
    ],
    "min": [
-    0.00493,
-    0.16677,
-    0.01403
+    -0.00703,
+    0.1605,
+    0.0141
    ],
    "max": [
-    0.04288,
-    0.22211,
-    0.04337
+    0.04281,
+    0.22224,
+    0.04762
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "myocardium",
@@ -8056,6 +8056,270 @@
     -0.01151
    ],
    "note": ""
+  },
+  {
+   "id": "sternohyoid",
+   "name": "Sternohyoid (R)",
+   "category": "muscle",
+   "tris": 828,
+   "center": [
+    -0.01595,
+    0.25972,
+    0.00697
+   ],
+   "min": [
+    -0.02741,
+    0.23944,
+    0.00067
+   ],
+   "max": [
+    -0.00449,
+    0.28,
+    0.01327
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "sternohyoid_l",
+   "name": "Sternohyoid (L)",
+   "category": "muscle",
+   "tris": 828,
+   "center": [
+    0.01595,
+    0.25972,
+    0.00697
+   ],
+   "min": [
+    0.00449,
+    0.23944,
+    0.00067
+   ],
+   "max": [
+    0.02741,
+    0.28,
+    0.01327
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "sternothyroid",
+   "name": "Sternothyroid (R)",
+   "category": "muscle",
+   "tris": 838,
+   "center": [
+    -0.01332,
+    0.25564,
+    0.00726
+   ],
+   "min": [
+    -0.02245,
+    0.23129,
+    -0.00364
+   ],
+   "max": [
+    -0.00418,
+    0.28,
+    0.01817
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "sternothyroid_l",
+   "name": "Sternothyroid (L)",
+   "category": "muscle",
+   "tris": 838,
+   "center": [
+    0.01332,
+    0.25564,
+    0.00726
+   ],
+   "min": [
+    0.00418,
+    0.23129,
+    -0.00364
+   ],
+   "max": [
+    0.02245,
+    0.28,
+    0.01817
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "scm",
+   "name": "Sternocleidomastoid (R)",
+   "category": "muscle",
+   "tris": 992,
+   "center": [
+    -0.02914,
+    0.25594,
+    0.0232
+   ],
+   "min": [
+    -0.05465,
+    0.23176,
+    0.00204
+   ],
+   "max": [
+    -0.00362,
+    0.28012,
+    0.04436
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "scm_l",
+   "name": "Sternocleidomastoid (L)",
+   "category": "muscle",
+   "tris": 982,
+   "center": [
+    0.02914,
+    0.25595,
+    0.02321
+   ],
+   "min": [
+    0.00362,
+    0.23177,
+    0.00204
+   ],
+   "max": [
+    0.05465,
+    0.28012,
+    0.04437
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "subscapularis",
+   "name": "Subscapularis (R)",
+   "category": "muscle",
+   "tris": 900,
+   "center": [
+    -0.11763,
+    0.18488,
+    -0.07368
+   ],
+   "min": [
+    -0.17013,
+    0.12773,
+    -0.12619
+   ],
+   "max": [
+    -0.06513,
+    0.24203,
+    -0.02116
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "subscapularis_l",
+   "name": "Subscapularis (L)",
+   "category": "muscle",
+   "tris": 890,
+   "center": [
+    0.11763,
+    0.18488,
+    -0.0737
+   ],
+   "min": [
+    0.06513,
+    0.12773,
+    -0.12619
+   ],
+   "max": [
+    0.17013,
+    0.24203,
+    -0.0212
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "infraspinatus",
+   "name": "Infraspinatus (R)",
+   "category": "muscle",
+   "tris": 862,
+   "center": [
+    -0.12925,
+    0.19283,
+    -0.09143
+   ],
+   "min": [
+    -0.19552,
+    0.1358,
+    -0.13726
+   ],
+   "max": [
+    -0.06299,
+    0.24986,
+    -0.04561
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "infraspinatus_l",
+   "name": "Infraspinatus (L)",
+   "category": "muscle",
+   "tris": 856,
+   "center": [
+    0.12914,
+    0.19283,
+    -0.09161
+   ],
+   "min": [
+    0.06299,
+    0.1358,
+    -0.13726
+   ],
+   "max": [
+    0.19529,
+    0.24986,
+    -0.04596
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "teres_major",
+   "name": "Teres major (R)",
+   "category": "muscle",
+   "tris": 924,
+   "center": [
+    -0.14163,
+    0.14866,
+    -0.07864
+   ],
+   "min": [
+    -0.18451,
+    0.10565,
+    -0.12003
+   ],
+   "max": [
+    -0.09875,
+    0.19166,
+    -0.03725
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "teres_major_l",
+   "name": "Teres major (L)",
+   "category": "muscle",
+   "tris": 924,
+   "center": [
+    0.14163,
+    0.14866,
+    -0.07864
+   ],
+   "min": [
+    0.09875,
+    0.10565,
+    -0.12003
+   ],
+   "max": [
+    0.18451,
+    0.19166,
+    -0.03725
+   ],
+   "note": "v5.5.3 continuity"
   }
  ],
  "landmarks": {

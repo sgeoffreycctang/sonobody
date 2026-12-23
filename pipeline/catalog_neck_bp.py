@@ -238,8 +238,26 @@ for src_base, sid, name, sub in [
     ('Latissimus dorsi muscle', 'lat_dorsi', 'Latissimus dorsi', 0),
     ('External intercostal muscles', 'ext_intercostal', 'External intercostal m.', 0),
     ('Internal intercostal muscles', 'int_intercostal', 'Internal intercostal m.', 0),
+    ('Splenius capitis muscle', 'splenius_cap', 'Splenius capitis', 0),
+    ('Longissimus capitis muscle', 'longissimus_cap', 'Longissimus capitis', 0),
+    ('Obliquus inferior capitis muscle', 'obliquus_cap_inf', 'Obliquus capitis inferior', 0),
+    ('Obliquus superior capitis muscle', 'obliquus_cap_sup', 'Obliquus capitis superior', 0),
+    ('Rectus posterior major capitis muscle', 'rectus_cap_post_maj', 'Rectus capitis posterior major', 0),
+    ('Rectus posterior minor capitis muscle', 'rectus_cap_post_min', 'Rectus capitis posterior minor', 0),
+    ('Rectus lateralis capitis muscle', 'rectus_cap_lat', 'Rectus capitis lateralis', 0),
+    ('Rectus anterior capitis muscle', 'rectus_cap_ant', 'Rectus capitis anterior', 0),
+    ('Rhomboid minor muscle', 'rhomboid_min', 'Rhomboid minor', 0),
+    ('Rhomboid major muscle', 'rhomboid_maj', 'Rhomboid major', 0),
+    ('(Abdominal part of pectoralis major muscle)', 'pec_maj_abd', 'Pectoralis major (abdominal)', 0),
+    ('Transversus thoracis muscle', 'transversus_thoracis', 'Transversus thoracis', 0),
+    ('Innermost intercostal muscles', 'innermost_intercostal', 'Innermost intercostal m.', 0),
 ]:
     add_pair(src_base, sid, name, 'muscle', sub)
+
+# Additional cranial/cervical boundary bones in ROI
+add('Mandible', 'mandible', 'Mandible', 'bone', 0)
+add('Occipital bone', 'occipital_bone', 'Occipital bone', 'bone', 0)
+add_pair('Temporal bone', 'temporal_bone', 'Temporal bone', 'bone', 0)
 
 # ---------------- Asymmetric Mediastinal & Bilateral Arteries ----------------
 add('Aortic arch', 'aortic_arch', 'Aortic arch', 'artery', 0)

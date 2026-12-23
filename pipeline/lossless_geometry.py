@@ -145,7 +145,13 @@ def surface_hausdorff_mm(V_a: np.ndarray, F_a: np.ndarray, V_b: np.ndarray, F_b:
 def repair_to_watertight_solid(V: np.ndarray, F: np.ndarray, sid: str, cat: str, target_tris: int, allow_remesh: bool = True) -> tuple[np.ndarray, np.ndarray]:
     """Repair a mesh into a strictly welded 2-manifold watertight positive-volume solid without inflating muscles."""
     keep_m = keep_multi_for(sid, cat)
-    m = strip_nonmanifold_and_repair(trimesh.Trimesh(V, F, process=False, validate=False))
+    m_raw = trimesh.Trimesh(V, F, process=False, validate=False)
+    raw_comps = m_raw.split(only_watertight=False)
+    if len(raw_comps) > 1:
+        # Preserve duplicate-shell Z-Anatomy muscles (e.g. longus_colli) before vertex welding destroys them
+        m = clean_manifold_components(m_raw, keep_multi=keep_m, aggressive_repair=True)
+    else:
+        m = strip_nonmanifold_and_repair(m_raw)
     if not is_strictly_welded_manifold_watertight(m):
         m = clean_manifold_components(m, keep_multi=keep_m, aggressive_repair=True)
     if is_strictly_welded_manifold_watertight(m):
@@ -266,7 +272,7 @@ def simplify_solid_budget(
         ms = manifold_simplify(cur, target_tris, keep_multi=keep_m)
     except Exception:
         ms = None
-    if ms is not None and is_strictly_welded_manifold_watertight(ms) and len(ms.faces) >= min_tris and abs(float(ms.volume)) >= 0.45 * orig_vol:
+    if ms is not None and is_strictly_welded_manifold_watertight(ms) and len(ms.faces) >= min_tris and abs(float(ms.volume)) >= 0.82 * orig_vol:
         cur = ms
 
     if len(cur.faces) > int(target_tris * 1.18):
@@ -284,7 +290,7 @@ def simplify_solid_budget(
                 cand = strip_nonmanifold_and_repair(trimesh.Trimesh(Vs, Fs, process=False, validate=False))
                 if not is_strictly_welded_manifold_watertight(cand):
                     cand = clean_manifold_components(cand, keep_multi=keep_m, aggressive_repair=False)
-                if is_strictly_welded_manifold_watertight(cand) and abs(float(cand.volume)) >= 0.45 * orig_vol and len(cand.faces) >= min_tris and len(cand.faces) < len(cur.faces):
+                if is_strictly_welded_manifold_watertight(cand) and abs(float(cand.volume)) >= 0.82 * orig_vol and len(cand.faces) >= min_tris and len(cand.faces) < len(cur.faces):
                     if cand.volume < 0:
                         cand.faces = cand.faces[:, ::-1].copy()
                     cur = cand

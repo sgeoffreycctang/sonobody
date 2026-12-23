@@ -163,23 +163,23 @@
    "id": "ethmoid_bone",
    "name": "Ethmoid bone",
    "category": "bone",
-   "tris": 480,
+   "tris": 1792,
    "center": [
-    0.0119,
-    0.02274,
-    0.05152
+    0.0001,
+    0.02077,
+    0.05419
    ],
    "min": [
-    0.00949,
-    0.01609,
-    0.04733
+    -0.01862,
+    0.00176,
+    0.03295
    ],
    "max": [
-    0.0143,
-    0.02939,
-    0.0557
+    0.01883,
+    0.03977,
+    0.07542
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "lacrimal_bone",
@@ -4013,45 +4013,45 @@
    "id": "frontal_sinus",
    "name": "Frontal paranasal sinus",
    "category": "airway",
-   "tris": 700,
+   "tris": 790,
    "center": [
-    0.0135,
-    0.05247,
-    0.08043
+    0.00018,
+    0.05241,
+    0.0803
    ],
    "min": [
-    0.00164,
-    0.03708,
-    0.07466
+    -0.02499,
+    0.03693,
+    0.07435
    ],
    "max": [
-    0.02537,
-    0.06786,
-    0.0862
+    0.02535,
+    0.06789,
+    0.08625
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "sphenoid_sinus",
    "name": "Sphenoid paranasal sinus",
    "category": "airway",
-   "tris": 654,
+   "tris": 724,
    "center": [
-    -0.00694,
-    0.02927,
-    0.03122
+    0.00019,
+    0.02922,
+    0.03108
    ],
    "min": [
-    -0.01419,
-    0.01843,
-    0.02238
+    -0.01425,
+    0.01832,
+    0.02239
    ],
    "max": [
-    0.00031,
+    0.01462,
     0.04011,
-    0.04007
+    0.03977
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "corrugator_supercilii",
@@ -9447,23 +9447,23 @@
    "id": "pituitary_gland",
    "name": "Pituitary gland (hypophysis)",
    "category": "gland",
-   "tris": 550,
+   "tris": 658,
    "center": [
-    -1e-05,
-    0.03645,
-    0.01684
+    7e-05,
+    0.03633,
+    0.01653
    ],
    "min": [
-    -0.00597,
-    0.03015,
-    0.01227
+    -0.00585,
+    0.03057,
+    0.01149
    ],
    "max": [
-    0.00596,
-    0.04274,
-    0.02141
+    0.006,
+    0.0421,
+    0.02157
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "hypothalamus",
@@ -9491,45 +9491,45 @@
    "id": "septum_pellucidum",
    "name": "Septum pellucidum & commissures",
    "category": "brain",
-   "tris": 1244,
+   "tris": 1426,
    "center": [
-    2e-05,
-    0.05898,
-    -0.00216
+    0.00016,
+    0.06407,
+    -0.0072
    ],
    "min": [
-    -0.01188,
-    0.05054,
-    -0.02101
+    -0.02262,
+    0.0506,
+    -0.03114
    ],
    "max": [
-    0.01191,
-    0.06742,
-    0.01668
+    0.02295,
+    0.07754,
+    0.01673
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "midbrain_nuclei",
    "name": "Brainstem cranial nerve nuclei & colliculi",
    "category": "brain",
-   "tris": 2400,
+   "tris": 2304,
    "center": [
-    0.00027,
-    0.04389,
-    -0.00771
+    0.0,
+    0.01331,
+    -0.0111
    ],
    "min": [
-    -0.01673,
-    0.03588,
-    -0.02064
+    -0.01723,
+    -0.02493,
+    -0.02779
    ],
    "max": [
-    0.01727,
-    0.05191,
-    0.00523
+    0.01723,
+    0.05156,
+    0.00559
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "cervical_spinal_cord",
@@ -10608,6 +10608,380 @@
     0.04943
    ],
    "note": ""
+  },
+  {
+   "id": "thyrohyoid",
+   "name": "Thyrohyoid (R)",
+   "category": "muscle",
+   "tris": 700,
+   "center": [
+    -0.01367,
+    -0.08305,
+    0.01961
+   ],
+   "min": [
+    -0.01981,
+    -0.09847,
+    0.0071
+   ],
+   "max": [
+    -0.00753,
+    -0.06763,
+    0.03213
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "thyrohyoid_l",
+   "name": "Thyrohyoid (L)",
+   "category": "muscle",
+   "tris": 700,
+   "center": [
+    0.01367,
+    -0.08305,
+    0.01961
+   ],
+   "min": [
+    0.00753,
+    -0.09847,
+    0.0071
+   ],
+   "max": [
+    0.01981,
+    -0.06763,
+    0.03213
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "sternohyoid",
+   "name": "Sternohyoid (R)",
+   "category": "muscle",
+   "tris": 580,
+   "center": [
+    -0.01087,
+    -0.08723,
+    0.02752
+   ],
+   "min": [
+    -0.01812,
+    -0.107,
+    0.01825
+   ],
+   "max": [
+    -0.00362,
+    -0.06746,
+    0.0368
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "sternohyoid_l",
+   "name": "Sternohyoid (L)",
+   "category": "muscle",
+   "tris": 580,
+   "center": [
+    0.01087,
+    -0.08723,
+    0.02752
+   ],
+   "min": [
+    0.00362,
+    -0.107,
+    0.01825
+   ],
+   "max": [
+    0.01812,
+    -0.06746,
+    0.0368
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "sternothyroid",
+   "name": "Sternothyroid (R)",
+   "category": "muscle",
+   "tris": 298,
+   "center": [
+    -0.01607,
+    -0.09597,
+    0.01339
+   ],
+   "min": [
+    -0.02209,
+    -0.107,
+    0.00823
+   ],
+   "max": [
+    -0.01006,
+    -0.08494,
+    0.01856
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "sternothyroid_l",
+   "name": "Sternothyroid (L)",
+   "category": "muscle",
+   "tris": 298,
+   "center": [
+    0.01607,
+    -0.09597,
+    0.01339
+   ],
+   "min": [
+    0.01006,
+    -0.107,
+    0.00823
+   ],
+   "max": [
+    0.02209,
+    -0.08494,
+    0.01856
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "omohyoid",
+   "name": "Omohyoid (R)",
+   "category": "muscle",
+   "tris": 774,
+   "center": [
+    -0.02022,
+    -0.08701,
+    0.0231
+   ],
+   "min": [
+    -0.02807,
+    -0.107,
+    0.01249
+   ],
+   "max": [
+    -0.01237,
+    -0.06702,
+    0.03371
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "omohyoid_l",
+   "name": "Omohyoid (L)",
+   "category": "muscle",
+   "tris": 774,
+   "center": [
+    0.02022,
+    -0.08701,
+    0.0231
+   ],
+   "min": [
+    0.01237,
+    -0.107,
+    0.01249
+   ],
+   "max": [
+    0.02807,
+    -0.06702,
+    0.03371
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "cricothyroid_m",
+   "name": "Cricothyroid muscle (R)",
+   "category": "muscle",
+   "tris": 958,
+   "center": [
+    -0.00799,
+    -0.09892,
+    0.01251
+   ],
+   "min": [
+    -0.01373,
+    -0.10616,
+    0.00457
+   ],
+   "max": [
+    -0.00225,
+    -0.09168,
+    0.02045
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "cricothyroid_m_l",
+   "name": "Cricothyroid muscle (L)",
+   "category": "muscle",
+   "tris": 932,
+   "center": [
+    0.00799,
+    -0.09892,
+    0.01251
+   ],
+   "min": [
+    0.00225,
+    -0.10616,
+    0.00457
+   ],
+   "max": [
+    0.01373,
+    -0.09168,
+    0.02045
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "thyroid_cart",
+   "name": "Thyroid cartilage",
+   "category": "cartilage",
+   "tris": 828,
+   "center": [
+    0.0,
+    -0.08495,
+    0.01617
+   ],
+   "min": [
+    -0.02067,
+    -0.1039,
+    0.0003
+   ],
+   "max": [
+    0.02067,
+    -0.06601,
+    0.03203
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "cricoid_cart",
+   "name": "Cricoid cartilage",
+   "category": "cartilage",
+   "tris": 930,
+   "center": [
+    0.0,
+    -0.09878,
+    0.01086
+   ],
+   "min": [
+    -0.01222,
+    -0.107,
+    0.00139
+   ],
+   "max": [
+    0.01222,
+    -0.09056,
+    0.02033
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "thyroid_gland",
+   "name": "Thyroid gland",
+   "category": "gland",
+   "tris": 1128,
+   "center": [
+    -0.00011,
+    -0.09309,
+    0.0151
+   ],
+   "min": [
+    -0.02486,
+    -0.10705,
+    -0.00374
+   ],
+   "max": [
+    0.02464,
+    -0.07914,
+    0.03393
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "longus_colli",
+   "name": "Longus colli (R)",
+   "category": "muscle",
+   "tris": 858,
+   "center": [
+    -0.01366,
+    -0.06361,
+    -0.00316
+   ],
+   "min": [
+    -0.02607,
+    -0.10716,
+    -0.01116
+   ],
+   "max": [
+    -0.00125,
+    -0.02006,
+    0.00484
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "longus_colli_l",
+   "name": "Longus colli (L)",
+   "category": "muscle",
+   "tris": 860,
+   "center": [
+    0.01366,
+    -0.06361,
+    -0.00326
+   ],
+   "min": [
+    0.00125,
+    -0.10716,
+    -0.01136
+   ],
+   "max": [
+    0.02607,
+    -0.02006,
+    0.00484
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "longus_cap",
+   "name": "Longus capitis (R)",
+   "category": "muscle",
+   "tris": 1082,
+   "center": [
+    -0.01441,
+    -0.05147,
+    -0.00198
+   ],
+   "min": [
+    -0.02659,
+    -0.10597,
+    -0.01063
+   ],
+   "max": [
+    -0.00223,
+    0.00303,
+    0.00666
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "longus_cap_l",
+   "name": "Longus capitis (L)",
+   "category": "muscle",
+   "tris": 1088,
+   "center": [
+    0.01441,
+    -0.05147,
+    -0.00198
+   ],
+   "min": [
+    0.00223,
+    -0.10597,
+    -0.01063
+   ],
+   "max": [
+    0.02659,
+    0.00303,
+    0.00666
+   ],
+   "note": "v5.5.3 continuity"
   }
  ],
  "landmarks": {

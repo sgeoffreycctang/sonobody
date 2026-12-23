@@ -96,35 +96,35 @@
       "watertight": true
     },
     "scm": {
-      "beforeRoiVolCm3": 42.136,
-      "afterVolCm3": 42.136,
+      "beforeRoiVolCm3": 42.358,
+      "afterVolCm3": 42.358,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 804,
+      "trisAfter": 2370,
       "watertight": true
     },
     "scm_l": {
-      "beforeRoiVolCm3": 42.144,
-      "afterVolCm3": 42.144,
+      "beforeRoiVolCm3": 42.357,
+      "afterVolCm3": 42.357,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 818,
+      "trisAfter": 2364,
       "watertight": true
     },
     "omohyoid": {
-      "beforeRoiVolCm3": 4.614,
-      "afterVolCm3": 4.614,
+      "beforeRoiVolCm3": 4.639,
+      "afterVolCm3": 4.639,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 972,
+      "trisAfter": 2706,
       "watertight": true
     },
     "omohyoid_l": {
-      "beforeRoiVolCm3": 4.613,
-      "afterVolCm3": 4.613,
+      "beforeRoiVolCm3": 4.639,
+      "afterVolCm3": 4.639,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 976,
+      "trisAfter": 2706,
       "watertight": true
     },
     "sternohyoid": {
@@ -144,16 +144,16 @@
       "watertight": true
     },
     "sternothyroid": {
-      "beforeRoiVolCm3": 4.047,
-      "afterVolCm3": 4.047,
+      "beforeRoiVolCm3": 4.092,
+      "afterVolCm3": 4.092,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
       "trisAfter": 1088,
       "watertight": true
     },
     "sternothyroid_l": {
-      "beforeRoiVolCm3": 4.047,
-      "afterVolCm3": 4.047,
+      "beforeRoiVolCm3": 4.199,
+      "afterVolCm3": 4.199,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
       "trisAfter": 1088,
@@ -260,15 +260,15 @@
       "afterVolCm3": 6.525,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 794,
+      "trisAfter": 1204,
       "watertight": true
     },
     "genioglossus_l": {
-      "beforeRoiVolCm3": 6.526,
-      "afterVolCm3": 6.526,
+      "beforeRoiVolCm3": 6.524,
+      "afterVolCm3": 6.524,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 750,
+      "trisAfter": 1210,
       "watertight": true
     },
     "hyoglossus": {
@@ -304,67 +304,67 @@
       "watertight": true
     },
     "mid_pharyngeal_constrictor": {
-      "beforeRoiVolCm3": 2.627,
-      "afterVolCm3": 2.627,
+      "beforeRoiVolCm3": 2.629,
+      "afterVolCm3": 2.629,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 702,
+      "trisAfter": 1118,
       "watertight": true
     },
     "mid_pharyngeal_constrictor_l": {
-      "beforeRoiVolCm3": 2.623,
-      "afterVolCm3": 2.623,
+      "beforeRoiVolCm3": 2.631,
+      "afterVolCm3": 2.631,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 686,
+      "trisAfter": 1112,
       "watertight": true
     },
     "inf_pharyngeal_constrictor": {
-      "beforeRoiVolCm3": 2.937,
-      "afterVolCm3": 2.937,
+      "beforeRoiVolCm3": 2.943,
+      "afterVolCm3": 2.943,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 832,
+      "trisAfter": 1454,
       "watertight": true
     },
     "inf_pharyngeal_constrictor_l": {
-      "beforeRoiVolCm3": 2.94,
-      "afterVolCm3": 2.94,
+      "beforeRoiVolCm3": 2.942,
+      "afterVolCm3": 2.942,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 860,
+      "trisAfter": 1446,
       "watertight": true
     },
     "palatopharyngeus": {
-      "beforeRoiVolCm3": 2.761,
-      "afterVolCm3": 2.761,
+      "beforeRoiVolCm3": 2.771,
+      "afterVolCm3": 2.771,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 934,
+      "trisAfter": 1478,
       "watertight": true
     },
     "palatopharyngeus_l": {
-      "beforeRoiVolCm3": 2.761,
-      "afterVolCm3": 2.761,
+      "beforeRoiVolCm3": 2.771,
+      "afterVolCm3": 2.771,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 876,
+      "trisAfter": 1462,
       "watertight": true
     },
     "stylopharyngeus": {
-      "beforeRoiVolCm3": 1.139,
-      "afterVolCm3": 1.139,
+      "beforeRoiVolCm3": 1.144,
+      "afterVolCm3": 1.144,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 710,
+      "trisAfter": 1408,
       "watertight": true
     },
     "stylopharyngeus_l": {
-      "beforeRoiVolCm3": 1.137,
-      "afterVolCm3": 1.137,
+      "beforeRoiVolCm3": 1.144,
+      "afterVolCm3": 1.144,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 728,
+      "trisAfter": 1390,
       "watertight": true
     },
     "lat_cricoarytenoid_m": {
@@ -372,7 +372,7 @@
       "afterVolCm3": 0.033,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1618,
+      "trisAfter": 1620,
       "watertight": true
     },
     "lat_cricoarytenoid_m_l": {
@@ -380,7 +380,7 @@
       "afterVolCm3": 0.033,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1618,
+      "trisAfter": 1620,
       "watertight": true
     },
     "post_cricoarytenoid_m": {
@@ -400,19 +400,19 @@
       "watertight": true
     },
     "longus_colli": {
-      "beforeRoiVolCm3": 2.974,
-      "afterVolCm3": 2.974,
+      "beforeRoiVolCm3": 7.012,
+      "afterVolCm3": 7.012,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1738,
+      "trisAfter": 2164,
       "watertight": true
     },
     "longus_colli_l": {
-      "beforeRoiVolCm3": 2.974,
-      "afterVolCm3": 2.974,
+      "beforeRoiVolCm3": 7.011,
+      "afterVolCm3": 7.011,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1738,
+      "trisAfter": 2170,
       "watertight": true
     },
     "longus_cap": {
@@ -432,19 +432,19 @@
       "watertight": true
     },
     "semispinalis_colli": {
-      "beforeRoiVolCm3": 6.708,
-      "afterVolCm3": 6.708,
+      "beforeRoiVolCm3": 6.71,
+      "afterVolCm3": 6.71,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1440,
+      "trisAfter": 1898,
       "watertight": true
     },
     "semispinalis_colli_l": {
-      "beforeRoiVolCm3": 6.708,
-      "afterVolCm3": 6.708,
+      "beforeRoiVolCm3": 6.71,
+      "afterVolCm3": 6.71,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1446,
+      "trisAfter": 1898,
       "watertight": true
     },
     "longissimus_colli": {
@@ -480,35 +480,35 @@
       "watertight": true
     },
     "spinalis_cap": {
-      "beforeRoiVolCm3": 8.967,
-      "afterVolCm3": 8.967,
+      "beforeRoiVolCm3": 8.989,
+      "afterVolCm3": 8.989,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1018,
+      "trisAfter": 1546,
       "watertight": true
     },
     "spinalis_cap_l": {
-      "beforeRoiVolCm3": 8.972,
-      "afterVolCm3": 8.972,
+      "beforeRoiVolCm3": 8.989,
+      "afterVolCm3": 8.989,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1046,
+      "trisAfter": 1560,
       "watertight": true
     },
     "splenius_colli": {
-      "beforeRoiVolCm3": 14.056,
-      "afterVolCm3": 14.056,
+      "beforeRoiVolCm3": 14.171,
+      "afterVolCm3": 14.171,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 780,
+      "trisAfter": 1494,
       "watertight": true
     },
     "splenius_colli_l": {
-      "beforeRoiVolCm3": 14.052,
-      "afterVolCm3": 14.052,
+      "beforeRoiVolCm3": 14.186,
+      "afterVolCm3": 14.186,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 794,
+      "trisAfter": 1506,
       "watertight": true
     },
     "multifidus_colli": {
@@ -560,67 +560,67 @@
       "watertight": true
     },
     "rotatores_cerv": {
-      "beforeRoiVolCm3": 18.492,
-      "afterVolCm3": 18.492,
+      "beforeRoiVolCm3": 18.613,
+      "afterVolCm3": 18.613,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1480,
+      "trisAfter": 1782,
       "watertight": true
     },
     "rotatores_cerv_l": {
-      "beforeRoiVolCm3": 18.462,
-      "afterVolCm3": 18.462,
+      "beforeRoiVolCm3": 18.615,
+      "afterVolCm3": 18.615,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1480,
+      "trisAfter": 1784,
       "watertight": true
     },
     "serratus_post_sup": {
-      "beforeRoiVolCm3": 21.62,
-      "afterVolCm3": 21.62,
+      "beforeRoiVolCm3": 21.745,
+      "afterVolCm3": 21.745,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 948,
+      "trisAfter": 1778,
       "watertight": true
     },
     "serratus_post_sup_l": {
-      "beforeRoiVolCm3": 21.605,
-      "afterVolCm3": 21.605,
+      "beforeRoiVolCm3": 21.773,
+      "afterVolCm3": 21.773,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 952,
+      "trisAfter": 1752,
       "watertight": true
     },
     "levatores_costarum_brev": {
-      "beforeRoiVolCm3": 5.227,
-      "afterVolCm3": 5.227,
+      "beforeRoiVolCm3": 5.254,
+      "afterVolCm3": 5.254,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1206,
+      "trisAfter": 1636,
       "watertight": true
     },
     "levatores_costarum_brev_l": {
-      "beforeRoiVolCm3": 5.228,
-      "afterVolCm3": 5.228,
+      "beforeRoiVolCm3": 5.254,
+      "afterVolCm3": 5.254,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1196,
+      "trisAfter": 1638,
       "watertight": true
     },
     "levatores_costarum_long": {
-      "beforeRoiVolCm3": 12.277,
-      "afterVolCm3": 12.277,
+      "beforeRoiVolCm3": 12.584,
+      "afterVolCm3": 12.584,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 998,
+      "trisAfter": 1790,
       "watertight": true
     },
     "levatores_costarum_long_l": {
-      "beforeRoiVolCm3": 12.219,
-      "afterVolCm3": 12.219,
+      "beforeRoiVolCm3": 12.585,
+      "afterVolCm3": 12.585,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1024,
+      "trisAfter": 1834,
       "watertight": true
     },
     "levator_scap": {
@@ -640,67 +640,67 @@
       "watertight": true
     },
     "platysma": {
-      "beforeRoiVolCm3": 34.222,
-      "afterVolCm3": 34.222,
+      "beforeRoiVolCm3": 34.333,
+      "afterVolCm3": 34.333,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1442,
+      "trisAfter": 2726,
       "watertight": true
     },
     "platysma_l": {
-      "beforeRoiVolCm3": 34.293,
-      "afterVolCm3": 34.293,
+      "beforeRoiVolCm3": 34.336,
+      "afterVolCm3": 34.336,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1450,
+      "trisAfter": 2748,
       "watertight": true
     },
     "trapezius_desc": {
-      "beforeRoiVolCm3": 137.149,
-      "afterVolCm3": 137.149,
+      "beforeRoiVolCm3": 136.91,
+      "afterVolCm3": 136.91,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1812,
+      "trisAfter": 1700,
       "watertight": true
     },
     "trapezius_desc_l": {
-      "beforeRoiVolCm3": 137.138,
-      "afterVolCm3": 137.138,
+      "beforeRoiVolCm3": 136.919,
+      "afterVolCm3": 136.919,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1790,
+      "trisAfter": 1700,
       "watertight": true
     },
     "trapezius_trans": {
-      "beforeRoiVolCm3": 47.452,
-      "afterVolCm3": 47.452,
+      "beforeRoiVolCm3": 47.565,
+      "afterVolCm3": 47.565,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 854,
+      "trisAfter": 1482,
       "watertight": true
     },
     "trapezius_trans_l": {
-      "beforeRoiVolCm3": 47.487,
-      "afterVolCm3": 47.487,
+      "beforeRoiVolCm3": 47.564,
+      "afterVolCm3": 47.564,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 842,
+      "trisAfter": 1470,
       "watertight": true
     },
     "trapezius_asc": {
-      "beforeRoiVolCm3": 85.898,
-      "afterVolCm3": 85.898,
+      "beforeRoiVolCm3": 86.077,
+      "afterVolCm3": 86.077,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1264,
+      "trisAfter": 1658,
       "watertight": true
     },
     "trapezius_asc_l": {
-      "beforeRoiVolCm3": 85.948,
-      "afterVolCm3": 85.948,
+      "beforeRoiVolCm3": 86.059,
+      "afterVolCm3": 86.059,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1272,
+      "trisAfter": 1648,
       "watertight": true
     },
     "pec_maj_clav": {
@@ -720,35 +720,35 @@
       "watertight": true
     },
     "pec_maj_stern": {
-      "beforeRoiVolCm3": 447.021,
-      "afterVolCm3": 447.021,
+      "beforeRoiVolCm3": 447.245,
+      "afterVolCm3": 447.245,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1610,
+      "trisAfter": 1944,
       "watertight": true
     },
     "pec_maj_stern_l": {
-      "beforeRoiVolCm3": 447.005,
-      "afterVolCm3": 447.005,
+      "beforeRoiVolCm3": 447.239,
+      "afterVolCm3": 447.239,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1610,
+      "trisAfter": 1950,
       "watertight": true
     },
     "pec_minor": {
-      "beforeRoiVolCm3": 38.392,
-      "afterVolCm3": 38.392,
+      "beforeRoiVolCm3": 38.45,
+      "afterVolCm3": 38.45,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 906,
+      "trisAfter": 1530,
       "watertight": true
     },
     "pec_minor_l": {
-      "beforeRoiVolCm3": 38.39,
-      "afterVolCm3": 38.39,
+      "beforeRoiVolCm3": 38.453,
+      "afterVolCm3": 38.453,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 942,
+      "trisAfter": 1520,
       "watertight": true
     },
     "subclavius": {
@@ -768,19 +768,19 @@
       "watertight": true
     },
     "serratus_ant": {
-      "beforeRoiVolCm3": 158.321,
-      "afterVolCm3": 158.321,
+      "beforeRoiVolCm3": 158.054,
+      "afterVolCm3": 158.054,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1464,
+      "trisAfter": 1686,
       "watertight": true
     },
     "serratus_ant_l": {
-      "beforeRoiVolCm3": 158.371,
-      "afterVolCm3": 158.371,
+      "beforeRoiVolCm3": 157.599,
+      "afterVolCm3": 157.599,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1508,
+      "trisAfter": 1690,
       "watertight": true
     },
     "deltoid_clav": {
@@ -800,35 +800,35 @@
       "watertight": true
     },
     "deltoid_acrom": {
-      "beforeRoiVolCm3": 101.434,
-      "afterVolCm3": 101.434,
+      "beforeRoiVolCm3": 101.442,
+      "afterVolCm3": 101.442,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 764,
+      "trisAfter": 1392,
       "watertight": true
     },
     "deltoid_acrom_l": {
-      "beforeRoiVolCm3": 101.419,
-      "afterVolCm3": 101.419,
+      "beforeRoiVolCm3": 101.449,
+      "afterVolCm3": 101.449,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 770,
+      "trisAfter": 1402,
       "watertight": true
     },
     "deltoid_spin": {
-      "beforeRoiVolCm3": 190.366,
-      "afterVolCm3": 190.366,
+      "beforeRoiVolCm3": 190.454,
+      "afterVolCm3": 190.454,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 998,
+      "trisAfter": 1906,
       "watertight": true
     },
     "deltoid_spin_l": {
-      "beforeRoiVolCm3": 190.296,
-      "afterVolCm3": 190.296,
+      "beforeRoiVolCm3": 190.494,
+      "afterVolCm3": 190.494,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1010,
+      "trisAfter": 1920,
       "watertight": true
     },
     "supraspinatus": {
@@ -928,35 +928,35 @@
       "watertight": true
     },
     "biceps_sh": {
-      "beforeRoiVolCm3": 74.76,
-      "afterVolCm3": 74.76,
+      "beforeRoiVolCm3": 74.794,
+      "afterVolCm3": 74.794,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1560,
+      "trisAfter": 1944,
       "watertight": true
     },
     "biceps_sh_l": {
-      "beforeRoiVolCm3": 74.76,
-      "afterVolCm3": 74.76,
+      "beforeRoiVolCm3": 74.795,
+      "afterVolCm3": 74.795,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1556,
+      "trisAfter": 1938,
       "watertight": true
     },
     "biceps_lh": {
-      "beforeRoiVolCm3": 89.936,
-      "afterVolCm3": 89.936,
+      "beforeRoiVolCm3": 89.956,
+      "afterVolCm3": 89.956,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1550,
+      "trisAfter": 1948,
       "watertight": true
     },
     "biceps_lh_l": {
-      "beforeRoiVolCm3": 89.935,
-      "afterVolCm3": 89.935,
+      "beforeRoiVolCm3": 89.956,
+      "afterVolCm3": 89.956,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1548,
+      "trisAfter": 1948,
       "watertight": true
     },
     "triceps_lh": {
@@ -976,19 +976,19 @@
       "watertight": true
     },
     "triceps_lat": {
-      "beforeRoiVolCm3": 127.646,
-      "afterVolCm3": 127.646,
+      "beforeRoiVolCm3": 127.799,
+      "afterVolCm3": 127.799,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 922,
+      "trisAfter": 1534,
       "watertight": true
     },
     "triceps_lat_l": {
-      "beforeRoiVolCm3": 127.627,
-      "afterVolCm3": 127.627,
+      "beforeRoiVolCm3": 127.819,
+      "afterVolCm3": 127.819,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 916,
+      "trisAfter": 1526,
       "watertight": true
     },
     "triceps_med": {
@@ -1008,51 +1008,259 @@
       "watertight": true
     },
     "lat_dorsi": {
-      "beforeRoiVolCm3": 110.448,
-      "afterVolCm3": 110.448,
+      "beforeRoiVolCm3": 196.513,
+      "afterVolCm3": 196.513,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 452,
+      "trisAfter": 2362,
       "watertight": true
     },
     "lat_dorsi_l": {
-      "beforeRoiVolCm3": 110.76,
-      "afterVolCm3": 110.76,
+      "beforeRoiVolCm3": 196.425,
+      "afterVolCm3": 196.425,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 392,
+      "trisAfter": 2374,
       "watertight": true
     },
     "ext_intercostal": {
-      "beforeRoiVolCm3": 54.1,
-      "afterVolCm3": 54.1,
+      "beforeRoiVolCm3": 87.919,
+      "afterVolCm3": 87.919,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 20242,
+      "trisAfter": 41408,
       "watertight": true
     },
     "ext_intercostal_l": {
-      "beforeRoiVolCm3": 44.608,
-      "afterVolCm3": 44.608,
+      "beforeRoiVolCm3": 87.919,
+      "afterVolCm3": 87.919,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 16600,
+      "trisAfter": 41408,
       "watertight": true
     },
     "int_intercostal": {
-      "beforeRoiVolCm3": 27.557,
-      "afterVolCm3": 27.557,
+      "beforeRoiVolCm3": 33.126,
+      "afterVolCm3": 33.126,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 2112,
+      "trisAfter": 1916,
       "watertight": true
     },
     "int_intercostal_l": {
-      "beforeRoiVolCm3": 34.929,
-      "afterVolCm3": 34.929,
+      "beforeRoiVolCm3": 33.919,
+      "afterVolCm3": 33.919,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
-      "trisAfter": 1846,
+      "trisAfter": 2372,
+      "watertight": true
+    },
+    "splenius_cap": {
+      "beforeRoiVolCm3": 29.857,
+      "afterVolCm3": 29.857,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1560,
+      "watertight": true
+    },
+    "splenius_cap_l": {
+      "beforeRoiVolCm3": 29.849,
+      "afterVolCm3": 29.849,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1544,
+      "watertight": true
+    },
+    "longissimus_cap": {
+      "beforeRoiVolCm3": 4.383,
+      "afterVolCm3": 4.383,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1572,
+      "watertight": true
+    },
+    "longissimus_cap_l": {
+      "beforeRoiVolCm3": 4.383,
+      "afterVolCm3": 4.383,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1572,
+      "watertight": true
+    },
+    "obliquus_cap_inf": {
+      "beforeRoiVolCm3": 2.407,
+      "afterVolCm3": 2.407,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 540,
+      "watertight": true
+    },
+    "obliquus_cap_inf_l": {
+      "beforeRoiVolCm3": 2.407,
+      "afterVolCm3": 2.407,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 540,
+      "watertight": true
+    },
+    "obliquus_cap_sup": {
+      "beforeRoiVolCm3": 1.194,
+      "afterVolCm3": 1.194,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 654,
+      "watertight": true
+    },
+    "obliquus_cap_sup_l": {
+      "beforeRoiVolCm3": 1.194,
+      "afterVolCm3": 1.194,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 654,
+      "watertight": true
+    },
+    "rectus_cap_post_maj": {
+      "beforeRoiVolCm3": 4.36,
+      "afterVolCm3": 4.36,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 788,
+      "watertight": true
+    },
+    "rectus_cap_post_maj_l": {
+      "beforeRoiVolCm3": 4.36,
+      "afterVolCm3": 4.36,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 788,
+      "watertight": true
+    },
+    "rectus_cap_post_min": {
+      "beforeRoiVolCm3": 1.434,
+      "afterVolCm3": 1.434,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 432,
+      "watertight": true
+    },
+    "rectus_cap_post_min_l": {
+      "beforeRoiVolCm3": 1.434,
+      "afterVolCm3": 1.434,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 432,
+      "watertight": true
+    },
+    "rectus_cap_lat": {
+      "beforeRoiVolCm3": 0.517,
+      "afterVolCm3": 0.517,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 360,
+      "watertight": true
+    },
+    "rectus_cap_lat_l": {
+      "beforeRoiVolCm3": 0.517,
+      "afterVolCm3": 0.517,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 360,
+      "watertight": true
+    },
+    "rectus_cap_ant": {
+      "beforeRoiVolCm3": 0.628,
+      "afterVolCm3": 0.628,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 396,
+      "watertight": true
+    },
+    "rectus_cap_ant_l": {
+      "beforeRoiVolCm3": 0.628,
+      "afterVolCm3": 0.628,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 396,
+      "watertight": true
+    },
+    "rhomboid_min": {
+      "beforeRoiVolCm3": 5.981,
+      "afterVolCm3": 5.981,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1494,
+      "watertight": true
+    },
+    "rhomboid_min_l": {
+      "beforeRoiVolCm3": 5.981,
+      "afterVolCm3": 5.981,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1494,
+      "watertight": true
+    },
+    "rhomboid_maj": {
+      "beforeRoiVolCm3": 21.348,
+      "afterVolCm3": 21.348,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1554,
+      "watertight": true
+    },
+    "rhomboid_maj_l": {
+      "beforeRoiVolCm3": 21.325,
+      "afterVolCm3": 21.325,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1544,
+      "watertight": true
+    },
+    "pec_maj_abd": {
+      "beforeRoiVolCm3": 27.292,
+      "afterVolCm3": 27.292,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1516,
+      "watertight": true
+    },
+    "pec_maj_abd_l": {
+      "beforeRoiVolCm3": 27.292,
+      "afterVolCm3": 27.292,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1516,
+      "watertight": true
+    },
+    "transversus_thoracis": {
+      "beforeRoiVolCm3": 11.155,
+      "afterVolCm3": 11.155,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1670,
+      "watertight": true
+    },
+    "transversus_thoracis_l": {
+      "beforeRoiVolCm3": 11.155,
+      "afterVolCm3": 11.155,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1670,
+      "watertight": true
+    },
+    "innermost_intercostal": {
+      "beforeRoiVolCm3": 49.851,
+      "afterVolCm3": 49.851,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1700,
+      "watertight": true
+    },
+    "innermost_intercostal_l": {
+      "beforeRoiVolCm3": 49.352,
+      "afterVolCm3": 49.352,
+      "deltaRoiVolCm3": 0.0,
+      "ratioRoi": 1.0,
+      "trisAfter": 1698,
       "watertight": true
     },
     "cricothyroid_m": {
@@ -1088,8 +1296,8 @@
       "watertight": true
     },
     "arytenoid_m": {
-      "beforeRoiVolCm3": 0.089,
-      "afterVolCm3": 0.089,
+      "beforeRoiVolCm3": 0.161,
+      "afterVolCm3": 0.161,
       "deltaRoiVolCm3": 0.0,
       "ratioRoi": 1.0,
       "trisAfter": 810,
@@ -1100,14 +1308,14 @@
     "scm__scalenus_ant": 3.356,
     "scalenus_ant__scalenus_med": 0.683,
     "scalenus_med__scalenus_post": 0.107,
-    "scm__omohyoid": 1.005,
+    "scm__omohyoid": 0.877,
     "scalenus_med__levator_scap": 0.221,
-    "scalenus_ant__longus_colli": 8.921,
-    "pec_maj_clav__pec_minor": 2.409,
-    "pec_minor__subclavius": 27.554,
+    "scalenus_ant__longus_colli": 0.093,
+    "pec_maj_clav__pec_minor": 1.487,
+    "pec_minor__subclavius": 26.902,
     "supraspinatus__infraspinatus": 2.208,
     "infraspinatus__subscapularis": 1.932,
-    "scm__trapezius_desc": 115.734,
-    "omohyoid__scalenus_ant": 0.246
+    "scm__trapezius_desc": 115.082,
+    "omohyoid__scalenus_ant": 0.394
   }
 }

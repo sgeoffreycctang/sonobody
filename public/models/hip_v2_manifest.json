@@ -295,45 +295,45 @@
    "id": "triradiate",
    "name": "Triradiate cartilage",
    "category": "cartilage",
-   "tris": 2398,
+   "tris": 1014,
    "center": [
-    -0.06916,
-    0.00749,
-    -0.02408
+    -0.06855,
+    0.00159,
+    -0.00825
    ],
    "min": [
-    -0.08726,
-    -0.00108,
-    -0.04183
+    -0.08719,
+    -0.01628,
+    -0.0417
    ],
    "max": [
-    -0.05105,
-    0.01607,
-    -0.00633
+    -0.04991,
+    0.01947,
+    0.02519
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "triradiate_l",
    "name": "Triradiate cartilage (L)",
    "category": "cartilage",
-   "tris": 2400,
+   "tris": 956,
    "center": [
-    0.0693,
-    0.00749,
-    -0.02408
+    0.06836,
+    0.00167,
+    -0.00818
    ],
    "min": [
-    0.05123,
-    -0.00105,
-    -0.04186
+    0.04994,
+    -0.01624,
+    -0.04185
    ],
    "max": [
-    0.08737,
-    0.01603,
-    -0.00631
+    0.08679,
+    0.01958,
+    0.02549
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "capsule",
@@ -801,89 +801,89 @@
    "id": "sacrotuberous",
    "name": "Sacrotuberous ligament",
    "category": "ligament",
-   "tris": 2624,
+   "tris": 656,
    "center": [
-    -0.03453,
-    -0.01047,
-    -0.05992
+    -0.03434,
+    -0.00994,
+    -0.05994
    ],
    "min": [
-    -0.0593,
-    -0.05326,
-    -0.06993
+    -0.05992,
+    -0.05401,
+    -0.07053
    ],
    "max": [
-    -0.00977,
-    0.03233,
-    -0.04991
+    -0.00877,
+    0.03414,
+    -0.04935
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "sacrotuberous_l",
    "name": "Sacrotuberous ligament (L)",
    "category": "ligament",
-   "tris": 2624,
+   "tris": 656,
    "center": [
-    0.03469,
-    -0.01066,
-    -0.06213
+    0.03451,
+    -0.01012,
+    -0.06216
    ],
    "min": [
-    0.01228,
-    -0.05409,
-    -0.07382
+    0.01129,
+    -0.05483,
+    -0.07444
    ],
    "max": [
-    0.05711,
-    0.03277,
-    -0.05043
+    0.05773,
+    0.03459,
+    -0.04989
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "sacrospinous",
    "name": "Sacrospinous ligament",
    "category": "ligament",
-   "tris": 1120,
+   "tris": 280,
    "center": [
-    -0.02713,
-    0.02292,
-    -0.05898
+    -0.02689,
+    0.02328,
+    -0.05906
    ],
    "min": [
-    -0.04555,
-    0.00141,
-    -0.06879
+    -0.04585,
+    0.0013,
+    -0.06929
    ],
    "max": [
-    -0.00872,
-    0.04443,
-    -0.04917
+    -0.00793,
+    0.04526,
+    -0.04884
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "sacrospinous_l",
    "name": "Sacrospinous ligament (L)",
    "category": "ligament",
-   "tris": 1120,
+   "tris": 280,
    "center": [
-    0.02638,
-    0.02258,
-    -0.06037
+    0.02606,
+    0.0229,
+    -0.0605
    ],
    "min": [
-    0.00978,
-    0.00093,
-    -0.07334
+    0.00903,
+    0.00075,
+    -0.07396
    ],
    "max": [
-    0.04299,
-    0.04422,
-    -0.04739
+    0.04308,
+    0.04504,
+    -0.04703
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "asil",
@@ -7049,23 +7049,23 @@
    "id": "external_anal_sphincter",
    "name": "External anal sphincter",
    "category": "muscle",
-   "tris": 1212,
+   "tris": 404,
    "center": [
-    0.00586,
+    0.0,
     -0.05401,
-    -0.05466
+    -0.05455
    ],
    "min": [
-    -0.00012,
-    -0.06468,
+    -0.01209,
+    -0.06481,
     -0.06596
    ],
    "max": [
-    0.01184,
-    -0.04334,
-    -0.04337
+    0.01209,
+    -0.04321,
+    -0.04314
    ],
-   "note": ""
+   "note": "v5.5.3 repaired"
   },
   {
    "id": "cecum_appendix",
@@ -7726,6 +7726,160 @@
     0.05521
    ],
    "note": "0.65 mm watertight pelvic parietal peritoneum draping superior bladder and rectovesical pouch."
+  },
+  {
+   "id": "zona_l",
+   "name": "Zona orbicularis (L)",
+   "category": "ligament",
+   "tris": 2398,
+   "center": [
+    0.10567,
+    -0.03444,
+    -0.00731
+   ],
+   "min": [
+    0.09021,
+    -0.05694,
+    -0.02211
+   ],
+   "max": [
+    0.12113,
+    -0.01193,
+    0.00749
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "multifidus_lumb",
+   "name": "Multifidus lumborum (R)",
+   "category": "muscle",
+   "tris": 1086,
+   "center": [
+    -0.02477,
+    0.19406,
+    -0.04255
+   ],
+   "min": [
+    -0.04615,
+    0.128,
+    -0.05893
+   ],
+   "max": [
+    -0.00338,
+    0.26013,
+    -0.02618
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "multifidus_lumb_l",
+   "name": "Multifidus lumborum (L)",
+   "category": "muscle",
+   "tris": 1088,
+   "center": [
+    0.02477,
+    0.19406,
+    -0.04255
+   ],
+   "min": [
+    0.00338,
+    0.128,
+    -0.05893
+   ],
+   "max": [
+    0.04615,
+    0.26013,
+    -0.02618
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "longissimus_thor",
+   "name": "Longissimus thoracis (R)",
+   "category": "muscle",
+   "tris": 946,
+   "center": [
+    -0.02103,
+    0.14868,
+    -0.06457
+   ],
+   "min": [
+    -0.04348,
+    0.03713,
+    -0.09051
+   ],
+   "max": [
+    0.00142,
+    0.26022,
+    -0.03863
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "longissimus_thor_l",
+   "name": "Longissimus thoracis (L)",
+   "category": "muscle",
+   "tris": 944,
+   "center": [
+    0.02112,
+    0.14868,
+    -0.06463
+   ],
+   "min": [
+    -0.00142,
+    0.03713,
+    -0.09063
+   ],
+   "max": [
+    0.04366,
+    0.26022,
+    -0.03863
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "iliocostalis_lumb",
+   "name": "Iliocostalis lumborum (R)",
+   "category": "muscle",
+   "tris": 944,
+   "center": [
+    -0.04522,
+    0.13968,
+    -0.06836
+   ],
+   "min": [
+    -0.08045,
+    0.01907,
+    -0.09078
+   ],
+   "max": [
+    -0.00998,
+    0.26028,
+    -0.04593
+   ],
+   "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "iliocostalis_lumb_l",
+   "name": "Iliocostalis lumborum (L)",
+   "category": "muscle",
+   "tris": 944,
+   "center": [
+    0.04573,
+    0.13993,
+    -0.06816
+   ],
+   "min": [
+    0.01045,
+    0.01957,
+    -0.09085
+   ],
+   "max": [
+    0.08101,
+    0.26028,
+    -0.04547
+   ],
+   "note": "v5.5.3 continuity"
   }
  ],
  "landmarks": {
