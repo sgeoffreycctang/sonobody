@@ -9,7 +9,7 @@ html, body { margin: 0; height: 100%; color: var(--text); overflow: hidden;
 #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
 #top { position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 7px;
   padding: 0 10px; background: rgba(14, 18, 22, 0.94); border-bottom: 1px solid var(--line); z-index: 3; overflow-x: auto; }
-.brand { display: flex; align-items: center; flex-shrink: 0; }
+.brand { display: flex; align-items: center; flex-shrink: 0; order: 0; }
 .brand b { font-size: 16px; letter-spacing: 0.3px; }
 .ver-badge { display: inline-block; margin-left: 7px; padding: 2px 7px; border-radius: 10px;
   background: rgba(73, 182, 255, 0.14); border: 1px solid rgba(73, 182, 255, 0.38); color: #8fd3ff;
@@ -17,11 +17,12 @@ html, body { margin: 0; height: 100%; color: var(--text); overflow: hidden;
 .ver-badge:hover { border-color: var(--acc2); background: rgba(73, 182, 255, 0.28); color: #fff; }
 .brand-sub { margin-left: 8px; color: var(--mute); font-size: 11px; }
 @media (max-width: 1480px) { .brand-sub { display: none; } }
-.region-tabs { flex-shrink: 0; }
+.top-nav-strip { display: contents; }
+.region-tabs { flex-shrink: 0; order: 1; }
 .region-tabs button { padding: 4px 6.5px; font-size: 11px; white-space: nowrap; }
-.side-btn { flex-shrink: 0; font-size: 11px; padding: 4.5px 8px; background: #1c242e; border-color: #36475a; white-space: nowrap; }
+.side-btn { flex-shrink: 0; font-size: 11px; padding: 4.5px 8px; background: #1c242e; border-color: #36475a; white-space: nowrap; order: 2; }
 .side-btn.left { background: #1b2d3b; border-color: var(--acc2); color: #bce6ff; font-weight: 600; }
-#presets { display: flex; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; }
+#presets { display: flex; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; order: 3; }
 #presets .chip { padding: 4px 8px; font-size: 11.5px; white-space: nowrap; }
 #presets .diag-sep { display: inline-block; width: 1px; height: 18px; background: var(--line); margin: 0 3px; align-self: center; }
 .chip { border: 1px solid var(--line); background: #1c232b; color: var(--text); padding: 6px 12px; border-radius: 16px;
@@ -31,7 +32,7 @@ html, body { margin: 0; height: 100%; color: var(--text); overflow: hidden;
 .chip.on, .chip.diag-chip.on { background: var(--acc); border-color: var(--acc); color: #1a1006; font-weight: 600; }
 .chip[disabled] { opacity: 0.45; cursor: not-allowed; }
 .chip small { font-size: 10px; margin-left: 4px; opacity: 0.8; }
-.top-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.top-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; order: 4; }
 .offline-badge { font-size: 10.5px; padding: 3px 8px; border-radius: 12px; background: #18212b; border: 1px solid #2b3847;
   color: #8ea5ba; white-space: nowrap; }
 .offline-badge.ok { background: #122d20; border-color: #2b7a53; color: #75f0b2; }
@@ -123,7 +124,7 @@ body.overlays-hidden #viewUS .panel-tools, body.overlays-hidden #viewUS .sweep-b
 /* studio plate mode (?studio=...) */
 body.studio #top, body.studio #controls, body.studio #viewUS, body.studio .panel-tools, body.studio .layers,
 body.studio .probe-hint, body.studio .sweep-bar, body.studio .restore-overlays-fab, body.studio .drawer-backdrop { display: none !important; }
-body.studio #layout { top: 0; right: 0; grid-template-columns: 1fr; }
+body.studio #layout { top: 0 !important; right: 0 !important; grid-template-columns: 1fr !important; grid-template-rows: 1fr !important; }
 body.studio { background: radial-gradient(ellipse 70% 80% at 50% 50%, #f4f1ec 0%, #dcd6cc 60%, #bfb7aa 100%); }
 
 /* Phone Probe docked right-sidebar panel */
@@ -333,18 +334,27 @@ body.studio .us-hover-tip { display: none !important; }
 .pp-ob-next { font: 600 10.5px/1.35 Inter, system-ui, sans-serif; color: #b7d3ec; }
 .pp-ob-alert { margin-top: 4px; padding: 4px 7px; border-radius: 6px; background: #361619; border: 1px solid #a83c45; color: #ffb3ba; font: 700 10.5px/1.35 Inter, system-ui, sans-serif; }
 
-/* Mobile 50/50 Top-Anatomy / Bottom-Sonograph Split + Hideable Bottom-Sheet Drawer */
-@media (max-width: 900px) {
+/* Mobile / Portrait 50/50 Top-Anatomy / Bottom-Sonograph Split + Pinned 2-Row Header + Hideable Bottom-Sheet Drawer */
+@media (max-width: 900px), (orientation: portrait), ((pointer: coarse) and (max-width: 1180px)) {
+  body { --m-top-h: 76px; }
+  body.overlays-hidden { --m-top-h: 38px; }
   html, body { height: 100%; height: 100dvh; }
   #gl { width: 100vw; height: 100vh; height: 100dvh; }
-  #top { height: 46px; padding: 0 8px; gap: 5px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #top { height: var(--m-top-h); display: flex; flex-wrap: wrap; align-content: space-between; align-items: center;
+    padding: 4px 8px; gap: 4px 6px; overflow: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   #top::-webkit-scrollbar { display: none; }
-  #top .brand b { font-size: 14px; }
+  #top .brand, #top #sideBtn, #top .top-right { height: 30px; display: flex; align-items: center; }
+  #top .brand b { font-size: 13.5px; }
   #top .ver-badge { margin-left: 5px; padding: 1.5px 5.5px; font-size: 9.5px; }
   #top .region-tabs button { padding: 3px 6px; font-size: 10.5px; }
   #top .chip { padding: 4px 8px; font-size: 10.5px; }
   #top .offline-badge { font-size: 9.5px; padding: 2px 6px; }
-  #layout { top: 46px; left: 0; right: 0; bottom: 0; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  #top .top-nav-strip { order: 10; width: 100%; height: 32px; display: flex; align-items: center; gap: 5px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
+  #top .top-nav-strip::-webkit-scrollbar { display: none; }
+  #top .top-nav-strip > * { flex-shrink: 0; }
+  body.overlays-hidden .top-nav-strip { display: none !important; }
+  #layout { top: var(--m-top-h); left: 0; right: 0; bottom: 0; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
   body.drawer-collapsed #layout { right: 0; }
   #view3d.panel { border-right: 0; border-bottom: 1px solid var(--line); min-height: 0; overflow: hidden; touch-action: none; }
   #viewUS.panel { border-right: 0; min-height: 0; overflow: hidden; touch-action: none; }
@@ -368,7 +378,54 @@ body.studio .us-hover-tip { display: none !important; }
     transform: translateY(105%); pointer-events: none; touch-action: pan-y; }
   body.drawer-collapsed #controls { transform: translateY(105%); pointer-events: none; }
   body.mobile-drawer-open #controls { transform: translateY(0); pointer-events: auto; }
-  .drawer-backdrop { position: fixed; top: 46px; left: 0; right: 0; bottom: 0; background: rgba(6, 10, 15, 0.45); z-index: 25; }
+  .drawer-backdrop { position: fixed; top: var(--m-top-h); left: 0; right: 0; bottom: 0; background: rgba(6, 10, 15, 0.45); z-index: 25; }
 }
+
+/* Narrow phone Row 1 compaction (360–560px) so Toggles / Controls / Webcam never clip */
+@media (max-width: 560px) {
+  #top { padding: 4px 6px; gap: 4px 4px; }
+  #top #offlineBadge, #top .brand-sub { display: none; }
+  #top .brand b { font-size: 12px; }
+  #top .ver-badge { margin-left: 3px; padding: 1px 4px; font-size: 8.5px; }
+  #top #sideBtn { font-size: 9.5px; padding: 3px 5px; }
+  #top .top-right { gap: 3px; }
+  #top .top-right .chip { padding: 3.5px 6px; font-size: 9.5px; }
+  #top #dlHtml { font-size: 0; padding: 3.5px 5px; }
+  #top #dlHtml::before { content: "⬇"; font-size: 10.5px; }
+}
+@media (max-width: 480px) {
+  #top #dlHtml { display: none; }
+}
+
+/* High-virtual-viewport portrait phones (Android Chrome "Desktop site", ~980×1980+ tall aspect <= 0.60; excludes 4:3 iPads) */
+@media (orientation: portrait) and (min-width: 600px) and (max-aspect-ratio: 3/5) {
+  body { --m-top-h: 144px; }
+  body.overlays-hidden { --m-top-h: 72px; }
+  #top { padding: 8px 14px; gap: 8px 10px; }
+  body.overlays-hidden #top { padding: 6px 14px; }
+  #top .brand, #top #sideBtn, #top .top-right { height: 60px; }
+  #top .brand b { font-size: 26px; }
+  #top .brand-sub, #top #offlineBadge { display: none; }
+  #top .ver-badge { font-size: 18px; padding: 3px 10px; margin-left: 8px; }
+  #top .top-nav-strip { height: 62px; gap: 8px; }
+  #top .chip, #top .region-tabs button { font-size: 20px; padding: 8px 15px; border-radius: 22px; }
+  #top #dlHtml { font-size: 0; padding: 8px 13px; }
+  #top #dlHtml::before { content: "⬇"; font-size: 20px; }
+  #top .offline-badge { font-size: 17px; padding: 5px 10px; }
+  #view3d > .panel-tools, #viewUS > .panel-tools { gap: 8px; padding: 8px 12px; }
+  #viewUS > .panel-tools { top: 6px; left: 10px; right: 10px; }
+  #view3d > .panel-tools label.tool-pill, #view3d > .panel-tools button, #view3d > .panel-tools .seg button,
+  #viewUS > .panel-tools .seg button, #viewUS > .panel-tools .chip, #viewUS > .panel-tools label,
+  .status-pill { font-size: 19px; padding: 6px 13px; }
+  #layers { left: 10px; right: 10px; bottom: 10px; }
+  #layers label { font-size: 18px; padding: 5px 13px; }
+  .sweep-bar { height: 50px; left: 12px; right: 12px; bottom: 10px; gap: 10px; padding: 0 12px; }
+  .sweep-bar button { width: 40px; height: 36px; font-size: 19px; }
+  .sweep-bar input[type=range] { width: 190px; }
+  .sweep-bar span { font-size: 19px; }
+  .restore-overlays-fab { font-size: 20px; padding: 10px 18px; border-radius: 24px; }
+  #controls { zoom: 1.95; max-height: calc(74dvh / 1.95); }
+}
+
 
 

@@ -687,9 +687,12 @@ let lastContactMetrics: ContactMetrics = {
 let lastOfflineStatus: { verified: boolean; missing: string[]; version: string } = {
   verified: false,
   missing: ['unverified'],
-  version: '5.5.0',
+  version: '5.5.1',
 };
-const isMobileViewport = () => window.innerWidth <= 900;
+const MOBILE_SPLIT_MQ = '(max-width: 900px), (orientation: portrait), ((pointer: coarse) and (max-width: 1180px))';
+const DESKTOP_SITE_PHONE_MQ = '(orientation: portrait) and (min-width: 600px) and (max-aspect-ratio: 3/5)';
+const isMobileViewport = () => window.matchMedia(MOBILE_SPLIT_MQ).matches;
+const isDesktopSitePhoneViewport = () => window.matchMedia(DESKTOP_SITE_PHONE_MQ).matches;
 let rightTab: 'controls' | 'phone' = 'controls';
 let mobileDrawerOpen = false;
 let desktopDrawerCollapsed = false;
@@ -1108,7 +1111,13 @@ async function boot() {
       else rightTab = 'controls';
       syncDrawerUI();
     });
+    $('phoneDrawer').querySelector('#ppHideBtn')?.addEventListener('click', () => {
+      if (isMobileViewport()) mobileDrawerOpen = false;
+      else desktopDrawerCollapsed = true;
+      syncDrawerUI();
+    });
   }
+  window.matchMedia(MOBILE_SPLIT_MQ).addEventListener?.('change', () => syncDrawerUI());
   const openDrawerTab = (tab: 'controls' | 'phone', toggleIfActive = false) => {
     const mobile = isMobileViewport();
     const currentlyShown = mobile ? mobileDrawerOpen : !desktopDrawerCollapsed;
@@ -1524,7 +1533,7 @@ function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; ve
 function initOfflineSupport() {
   const badge = $('offlineBadge');
   if (window.__SB_BUNDLE) {
-    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.5.0-standalone' });
+    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.5.1-standalone' });
     return;
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1534,7 +1543,7 @@ function initOfflineSupport() {
         updateOfflineBadgeUI({
           verified: !!data.verified,
           missing: Array.isArray(data.missing) ? data.missing : [],
-          version: String(data.version ?? '5.5.0'),
+          version: String(data.version ?? '5.5.1'),
         });
         if (window.__SP_STATE) window.__SP_STATE.offlineStatus = lastOfflineStatus;
       }
@@ -1565,7 +1574,7 @@ function initOfflineSupport() {
       }
       void navigator.serviceWorker.ready.then(() => askStatus());
     }).catch(() => {
-      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.5.0' });
+      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.5.1' });
     });
   }
 }
@@ -3198,7 +3207,15 @@ function layoutUS() {
   updateViewportRects();
   const r = cachedRU;
   if (isMobileViewport()) {
-    if (overlaysHidden) {
+    if (isDesktopSitePhoneViewport()) {
+      const s = 1.85;
+      if (overlaysHidden) {
+        display.layout(r.w, r.h, { padX: Math.round(16 * s), minTop: Math.round(32 * s), padBot: Math.round(16 * s) });
+      } else {
+        display.layout(r.w, r.h - Math.round(38 * s), { padX: Math.round(18 * s), minTop: Math.round(23 * s), padBot: Math.round(34 * s) });
+        display.padTop += Math.round(38 * s);
+      }
+    } else if (overlaysHidden) {
       display.layout(r.w, r.h, { padX: 16, minTop: 14, padBot: 16 });
     } else {
       display.layout(r.w, r.h - 26, { padX: 18, minTop: 14, padBot: 34 });
@@ -3685,63 +3702,76 @@ function drawHUD() {
   const W = hud.width / DPR, H = hud.height / DPR;
   g.clearRect(0, 0, W, H);
   const p = sim.probe;
-  g.font = '600 11px Inter, system-ui, sans-serif';
+  const hudScale = isDesktopSitePhoneViewport() ? 1.85 : 1.0;
+  const baseFont = `600 ${Math.round(11 * hudScale)}px Inter, system-ui, sans-serif`;
+  const boldFont = `700 ${Math.round(11 * hudScale)}px Inter, system-ui, sans-serif`;
+  g.font = baseFont;
   g.fillStyle = '#9fb0c0';
   g.textBaseline = 'middle';
   const name = p.kind === 'convex' ? 'C5-2' : ui.kind === 'hockey' ? 'L15-7' : 'L12-5';
   const sideTag = activeSide === 'left' ? 'L' : 'R';
+  const infoY = hudScale > 1 ? (overlaysHidden ? Math.round(12 * hudScale) : Math.round(39 * hudScale)) : 44;
   if (!cleanImage) {
-    g.fillText(`${name} · ${sideTag} ${preset.short} · ${p.freq.toFixed(1)} MHz · D ${(p.depth * 100).toFixed(1)} cm · G ${display.gain} dB · DR ${display.dr}`, 12, 44);
+    g.fillText(`${name} · ${sideTag} ${preset.short} · ${p.freq.toFixed(1)} MHz · D ${(p.depth * 100).toFixed(1)} cm · G ${display.gain} dB · DR ${display.dr}`, Math.round(12 * hudScale), infoY);
   }
   if (frozen && !cleanImage) {
+    const fw = Math.round(76 * hudScale);
+    const fh = Math.round(19 * hudScale);
     g.fillStyle = '#49b6ff';
-    g.fillRect(W - 88, 34, 76, 19);
+    g.fillRect(W - Math.round(12 * hudScale) - fw, Math.round(infoY - fh * 0.5), fw, fh);
     g.fillStyle = '#07131e';
-    g.font = '700 11px Inter, system-ui, sans-serif';
-    g.fillText('❄ FROZEN', W - 82, 44);
-    g.font = '600 11px Inter, system-ui, sans-serif';
+    g.font = boldFont;
+    g.fillText('❄ FROZEN', W - Math.round(6 * hudScale) - fw, infoY);
+    g.font = baseFont;
   }
 
   // Lift-off / acoustic coupling warning banner
   if (lastContactMetrics.state === 'LIFT_OFF' || lastContactMetrics.state === 'FREE_SPACE') {
     const msg = '⚠ PROBE LIFT-OFF — ACOUSTIC COUPLING LOST';
-    g.font = '700 11px Inter, system-ui, sans-serif';
-    const mw = g.measureText(msg).width + 20;
-    const mx = Math.max(12, (W - mw) * 0.5);
+    g.font = boldFont;
+    const mw = g.measureText(msg).width + Math.round(20 * hudScale);
+    const mh = Math.round(22 * hudScale);
+    const my = Math.round(infoY + 12 * hudScale);
+    const mx = Math.max(Math.round(12 * hudScale), (W - mw) * 0.5);
     g.fillStyle = 'rgba(180, 42, 42, 0.88)';
-    g.beginPath(); g.roundRect(mx, 56, mw, 22, 5); g.fill();
+    g.beginPath(); g.roundRect(mx, my, mw, mh, Math.round(5 * hudScale)); g.fill();
     g.fillStyle = '#fff5f5';
-    g.fillText(msg, mx + 10, 67);
-    g.font = '600 11px Inter, system-ui, sans-serif';
+    g.fillText(msg, mx + Math.round(10 * hudScale), my + mh * 0.5);
+    g.font = baseFont;
   }
 
   // depth scale (along the central beam)
   const r = display.planeRect();
-  const right = display.planeToCss(r.uMax, 0, W).x + 8;
-  g.strokeStyle = '#7d8a96'; g.fillStyle = '#9fb0c0'; g.lineWidth = 1;
+  const right = display.planeToCss(r.uMax, 0, W).x + Math.round(8 * hudScale);
+  g.strokeStyle = '#7d8a96'; g.fillStyle = '#9fb0c0'; g.lineWidth = hudScale > 1 ? 1.5 : 1;
   g.beginPath();
   const y0 = display.planeToCss(0, 0, W).y, y1 = display.planeToCss(0, p.depth, W).y;
   g.moveTo(right, y0); g.lineTo(right, y1);
   for (let mm = 0; mm <= p.depth * 1000 + 0.1; mm += 5) {
     const y = display.planeToCss(0, mm / 1000, W).y;
     const big = mm % 10 === 0;
-    g.moveTo(right, y); g.lineTo(right + (big ? 7 : 4), y);
-    if (big) g.fillText(`${mm / 10}`, right + 10, y);
+    g.moveTo(right, y); g.lineTo(right + Math.round((big ? 7 : 4) * hudScale), y);
+    if (big) g.fillText(`${mm / 10}`, right + Math.round(10 * hudScale), y);
   }
   g.stroke();
   // focus marker
   const fy = display.planeToCss(0, p.focus, W).y;
   g.fillStyle = '#ff8a3d';
-  g.beginPath(); g.moveTo(right - 2, fy); g.lineTo(right - 9, fy - 5); g.lineTo(right - 9, fy + 5); g.fill();
+  g.beginPath();
+  g.moveTo(right - 2 * hudScale, fy);
+  g.lineTo(right - 9 * hudScale, fy - 5 * hudScale);
+  g.lineTo(right - 9 * hudScale, fy + 5 * hudScale);
+  g.fill();
   // orientation derived from current transducer lateral vector
   const [leftLab, rightLab] = frame ? oriLabels(frame.lat) : ['LATERAL', 'MEDIAL'];
   const tl = display.planeToCss(r.uMin, r.vTop, W);
+  const oriY = y0 - Math.round(8 * hudScale);
   g.fillStyle = '#ff8a3d';
-  g.beginPath(); g.arc(tl.x + 6, y0 - 8, 4, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(tl.x + 6 * hudScale, oriY, 4 * hudScale, 0, Math.PI * 2); g.fill();
   g.fillStyle = '#9fb0c0';
-  g.fillText(leftLab, tl.x + 14, y0 - 8);
+  g.fillText(leftLab, tl.x + Math.round(14 * hudScale), oriY);
   const tr = display.planeToCss(r.uMax, r.vTop, W);
-  g.textAlign = 'right'; g.fillText(rightLab, tr.x, y0 - 8); g.textAlign = 'left';
+  g.textAlign = 'right'; g.fillText(rightLab, tr.x, oriY); g.textAlign = 'left';
 
   if (showContours && !cleanImage && examController.isRevealed() && hasLabelBuf && classifiedStructures.length) {
     const contours = extractStructureContours(centralIdsBuf, LABEL_W, LABEL_H, structs);
@@ -3768,29 +3798,33 @@ function drawHUD() {
   }
 
   if (showLabels && !cleanImage && examController.isRevealed() && labels.length) {
-    drawLabels(g, W, H);
+    drawLabels(g, W, H, hudScale);
   }
 }
 
-function drawLabels(g: CanvasRenderingContext2D, W: number, H: number) {
+function drawLabels(g: CanvasRenderingContext2D, W: number, H: number, hudScale = 1.0) {
   const compact = labels.length > 12;
-  g.font = compact ? '600 11px Inter, system-ui, sans-serif' : '600 12px Inter, system-ui, sans-serif';
+  const fPx = Math.round((compact ? 11 : 12) * hudScale);
+  g.font = `600 ${fPx}px Inter, system-ui, sans-serif`;
   const boxes: { x: number; y: number; w: number; h: number }[] = [];
   const anchors = labels.map((l) => display.planeToCss(l.ax, l.ay, W));
+  const mL = 4 * hudScale, mT = 58 * hudScale, mR = 30 * hudScale, mB = 48 * hudScale;
+  const gX = 3 * hudScale, gY = 2 * hudScale;
   const hit = (b: { x: number; y: number; w: number; h: number }, skipAnchorIdx = -1) =>
-    b.x < 4 || b.y < 58 || b.x + b.w > W - 30 || b.y + b.h > H - 48 ||
-    boxes.some((o) => !(b.x + b.w + 3 < o.x || o.x + o.w + 3 < b.x || b.y + b.h + 2 < o.y || o.y + o.h + 2 < b.y)) ||
-    anchors.some((an, ai) => ai !== skipAnchorIdx && an.x > b.x - 3 && an.x < b.x + b.w + 3 && an.y > b.y - 3 && an.y < b.y + b.h + 3);
+    b.x < mL || b.y < mT || b.x + b.w > W - mR || b.y + b.h > H - mB ||
+    boxes.some((o) => !(b.x + b.w + gX < o.x || o.x + o.w + gX < b.x || b.y + b.h + gY < o.y || o.y + o.h + gY < b.y)) ||
+    anchors.some((an, ai) => ai !== skipAnchorIdx && an.x > b.x - gX && an.x < b.x + b.w + gX && an.y > b.y - gY && an.y < b.y + b.h + gY);
   const dirs = [
     [1, -1], [-1, -1], [1, 1], [-1, 1],
     [1, 0], [-1, 0], [0, -1], [0, 1],
     [1, -0.45], [-1, -0.45], [1, 0.45], [-1, 0.45],
   ];
-  const padX = compact ? 8 : 10;
-  const th = compact ? 16 : 18;
+  const padX = Math.round((compact ? 8 : 10) * hudScale);
+  const th = Math.round((compact ? 16 : 18) * hudScale);
+  const dists = hudScale > 1 ? [16, 28, 42, 60, 82, 108].map((d) => Math.round(d * hudScale)) : [16, 28, 42, 60, 82, 108];
   labels.forEach((l, i) => {
     const a = anchors[i];
-    const cacheKey = `${compact ? '11:' : '12:'}${l.text}`;
+    const cacheKey = `${fPx}:${l.text}`;
     let tw = labelWidthCache.get(cacheKey);
     if (tw === undefined) {
       tw = g.measureText(l.text).width + padX;
@@ -3812,16 +3846,16 @@ function drawLabels(g: CanvasRenderingContext2D, W: number, H: number) {
       }
     }
     if (!placed && st && st.dirIdx >= 0 && st.dirIdx < dirs.length) {
-      const bPrev = makeBox(st.dirIdx, st.dist);
+      const bPrev = makeBox(st.dirIdx, hudScale > 1 ? Math.round(st.dist * hudScale) : st.dist);
       if (!hit(bPrev)) placed = bPrev;
     }
     if (!placed) {
-      for (const dist of [16, 28, 42, 60, 82, 108]) {
+      for (const dist of dists) {
         for (let di = 0; di < dirs.length; di++) {
           const b = makeBox(di, dist);
           if (!hit(b)) {
             placed = b;
-            if (st) { st.dirIdx = di; st.dist = dist; }
+            if (st) { st.dirIdx = di; st.dist = dist / hudScale; }
             break;
           }
         }
@@ -3832,12 +3866,12 @@ function drawLabels(g: CanvasRenderingContext2D, W: number, H: number) {
     boxes.push(placed);
     if (!isDirect) {
       const ex = Math.max(placed.x, Math.min(a.x, placed.x + placed.w)), ey = Math.max(placed.y, Math.min(a.y, placed.y + placed.h));
-      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = hudScale > 1 ? 1.5 : 1;
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(ex, ey); g.stroke();
-      g.fillStyle = l.color; g.beginPath(); g.arc(a.x, a.y, compact ? 2.1 : 2.4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = l.color; g.beginPath(); g.arc(a.x, a.y, (compact ? 2.1 : 2.4) * hudScale, 0, Math.PI * 2); g.fill();
     }
     g.fillStyle = isDirect ? 'rgba(10,13,17,0.62)' : 'rgba(10,13,17,0.74)';
-    g.beginPath(); g.roundRect(placed.x, placed.y, placed.w, placed.h, 4); g.fill();
+    g.beginPath(); g.roundRect(placed.x, placed.y, placed.w, placed.h, 4 * hudScale); g.fill();
     g.fillStyle = l.color; g.textBaseline = 'middle';
     g.fillText(l.text, placed.x + padX * 0.5, placed.y + th / 2 + 0.5);
   });

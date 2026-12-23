@@ -1313,6 +1313,7 @@ export class HostPhoneTracker {
             <button id="ppModeBodyBtn" type="button" class="chip on" title="Track your own upper body or hip on webcam">🧍 Body Scan</button>
             <button id="ppModeDeskBtn" type="button" class="chip" title="Track dual ArUco markers flat above a desk">🖥 Desk</button>
           </div>
+          <button id="ppHideBtn" type="button" class="chip" title="Hide webcam &amp; phone panel while keeping active tracking running">▾ Hide Panel</button>
           <button id="ppClose" class="pp-x" title="Switch to Controls tab">✕</button>
         </div>
       </div>
@@ -2351,7 +2352,7 @@ export class HostPhoneTracker {
       v: ONBOARDING_PROTOCOL_VERSION,
       type: 'hello_ack' as const,
       room: this.room,
-      hostVersion: '5.5.0',
+      hostVersion: '5.5.1',
       region: this.regionCtx.region,
       side: this.regionCtx.side,
       t: Date.now(),

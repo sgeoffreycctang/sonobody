@@ -4,12 +4,12 @@
 
 ## 1. Control-Plane Snapshot & Rules
 
-- **Current Release:** `v5.5.0` (`2026-12-22`) — tagged `v5.5.0` @ `85428dd`, `gh-pages` @ `4291fa8` *(prior `v5.4.0` @ `b774e2e` / `4004d7b`)*
-- **Live Endpoints (`v5.5.0` deployed):**
+- **Current Release:** `v5.5.1` (`2026-12-23`, built & verified on `main`, awaiting orchestrator tag/`gh-pages` deploy) *(prior live `v5.5.0` @ `85428dd`, `gh-pages` @ `4291fa8`)*
+- **Live Endpoints (`v5.5.0` currently deployed; `v5.5.1` staged on `main`):**
   - Web PWA: https://sgeoffreycctang.github.io/sonobody/
-  - Standalone Offline HTML: https://sgeoffreycctang.github.io/sonobody/sonobody.html (`29.62 MB` SI / `29,621,466 B`, `28.249 MiB`, `< 42 MB` budget)
+  - Standalone Offline HTML: https://sgeoffreycctang.github.io/sonobody/sonobody.html (`29.63 MB` SI / `29,625,332 B`, `28.253 MiB`, `< 42 MB` budget)
   - Phone Companion: https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html (`368.4 KB` / `368,372 B`, `359.7 KiB`)
-- **Scale & Verification Baseline (`main` `v5.5.0`):** `7` regional pods (`2,467` structures: `2,404` non-skin solid + `56` open 2-manifold `acoustic_sheet` + `7` skin) + `11` `body_shell` = **`2,478` shipped meshes** (`28.38 MB` raw / `19.82 MB` gz validated, `0` `CC-BY-NC` leaks), `2,065` unique `masterId`s (`373` shared), `2,467`-node / `168`-edge / `30`-`groupHierarchy` graph (`4.1.0`), `780` curve structures (`1,890` splines), `38` bilateral presets (`76/76` R+L), `14` Diagnostic Views, `6/6` seams valid (`activePods[]` 7-seam window ready), mobile 50/50 split + hideable controls/overlays (`390×844`), `33`-file verified SW (rev `8620ad123591`, `gitDirty: false`).
+- **Scale & Verification Baseline (`main` `v5.5.1`):** `7` regional pods (`2,467` structures: `2,404` non-skin solid + `56` open 2-manifold `acoustic_sheet` + `7` skin) + `11` `body_shell` = **`2,478` shipped meshes** (`28.38 MB` raw / `19.82 MB` gz validated, `0` `CC-BY-NC` leaks), `2,065` unique `masterId`s (`373` shared), `2,467`-node / `168`-edge / `30`-`groupHierarchy` graph (`4.1.0`), `780` curve structures (`1,890` splines), `38` bilateral presets (`76/76` R+L), `14` Diagnostic Views, `6/6` seams valid (`activePods[]` 7-seam window ready), universal mobile/portrait 50/50 split + pinned 2-row header + `980×2040` Desktop-site scaling + `#ppHideBtn`, `33`-file verified SW (rev `6baffd7da584`, `gitDirty: false`).
 - **Log Rollover Cap:** Keep `PROJECT_LOG.md` under **`250` lines (`~12 KB`)**. Retain only the **10 most recent** session entries below; move older entries to `docs/SESSION_ARCHIVE.md`.
 
 ## 2. Non-Negotiable Project Invariants (Must Never Regress)
@@ -47,12 +47,13 @@
 | `P2` | `DOC-SYNC` | Refreshed `ARCHITECTURE_V4.md`, `KNOWN_LIMITATIONS.md`, `PERFORMANCE_REPORT.md` (preserving §3 SwiftShader verbatim as historical `v5.0`), `SOURCE_TO_RUNTIME_GEOMETRY.md`, `RIGHTS_REGISTER.md`, `SOURCE_TO_PRODUCTION_AUDIT.md`, `CLINICAL_VALIDATION.md`, `README.md`, and `CHANGELOG.md` to `v5.5.0`. *(Refresh `pipeline/rights_register.json` `2026-12-17` snapshot + resolve legacy `lower_limb` `obturator_n` trace note in Phase 3.)* | Done (`2026-12-22`) |
 | `P2` | `MOD-REF` | Incrementally decompose `>100 KB` monoliths (`phoneProbe.ts`, `main.ts`, `build_phone_companion.py`, `bodyScan.ts`, `usSim.ts`) only when touched by active feature work. | Backlog |
 
-## 5. Condensed Release History (`v1.0.0` → `v5.5.0`)
+## 5. Condensed Release History (`v1.0.0` → `v5.5.1`)
 
 *(Full notes live in `CHANGELOG.md` — read selectively only when auditing a past release.)*
 
 | Version | Tag Date | Commit | Milestone Summary |
 | :--- | :---: | :---: | :--- |
+| `v5.5.1` | 2026-12-23 | *(pending tag)* | Universal mobile/portrait 50/50 split (`980×2040` Android Chrome Desktop-site fix), pinned 2-row header (`#topNavStrip`), `#ppHideBtn`, `1.85–1.95×` tall-portrait UI/HUD scaling |
 | `v5.5.0` | 2026-12-22 | `85428dd` | `ARCH-3D` Phase 1–2 (`4,096`-ID `R01`, `sheetLabel`, GPU tubes, `neck_bp + upper_limb` lossless pilot), `HostPlatformBridge`, mobile 50/50 split + hideable controls/overlays UI |
 | `v5.4.0` | 2026-12-21 | `b774e2e` | Forced phone onboarding (`S0→S7`), Protocol v2, Showcase IMU+Webcam, offline MediaPipe Face+Hand, curved head tracking, Loop-smoothed skull |
 | `v5.3.0` | 2026-12-17 | `38444ae` | 7th pod (`upper_limb`), head-to-toe completion (`2,405` structs / `38` presets / `14` views), cheek US labels, `#usHoverTip` pixel inspector |
@@ -73,17 +74,17 @@
 
 ### Prompt A — Central Orchestrator Continuation
 ```text
-Act as the Central Orchestrator for sgeoffreycctang/sonobody (`v5.5.0`).
+Act as the Central Orchestrator for sgeoffreycctang/sonobody (`v5.5.1`).
 1. This project auto-mounts sonobody on `main` via env-setup.sh; quickly verify `git status -sb`.
 2. Read ONLY `AGENTS.md`, `PROJECT_LOG.md`, and (for 3D/pipeline work) `docs/SONO_3D_MODEL_ARCHITECTURE.md` first (do NOT load CHANGELOG.md, pipeline/*.json, or >100 KB monoliths into context). Use the `sonobody-orchestrator` skill and delegate deep reads/edits/tests to subagents.
-3. Follow APPROVED `ARCH-3D` (`v5.5.0` shipped Phase 1–2 `neck_bp + upper_limb` lossless pilot + mobile 50/50 split UI) & `ARCH-IPAD` (full-fidelity binary 3D streaming + `HostPlatformBridge` for Native iPad App; no base64 `sonobody.html` cap trade-offs). Run `python3 scripts/fetch_startup_blend.py` when `Startup.blend` (`SonoBody_3D_Sources` on Drive) is needed and `node scripts/unpack_shipped_raw_cache.mjs` to seed `.cache/*_raw.glb`.
+3. Follow APPROVED `ARCH-3D` (`v5.5.0` shipped Phase 1–2 `neck_bp + upper_limb` lossless pilot; `v5.5.1` fixed mobile portrait & `980×2040` Android Chrome Desktop-site 50/50 split + pinned 2-row header) & `ARCH-IPAD` (full-fidelity binary 3D streaming + `HostPlatformBridge` for Native iPad App; no base64 `sonobody.html` cap trade-offs). Run `python3 scripts/fetch_startup_blend.py` when `Startup.blend` (`SonoBody_3D_Sources` on Drive) is needed and `node scripts/unpack_shipped_raw_cache.mjs` to seed `.cache/*_raw.glb`.
 4. Summarize the active state in 5 lines, then execute: <INSERT GOAL / e.g. v5.6.0 Phase 3 brief docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md>.
 5. Update `PROJECT_LOG.md`, commit and push verified `main` changes to GitHub (`git push origin main`; never force-push or touch `gh-pages` unless deploying), and end your response with the updated Copy-Paste Continuation Prompt.
 ```
 
 ### Prompt B — Scoped Worker Chat (Isolated Feature / Brief)
 ```text
-Work as a scoped implementation worker on sgeoffreycctang/sonobody (`v5.5.0`).
+Work as a scoped implementation worker on sgeoffreycctang/sonobody (`v5.5.1`).
 1. Confirm `git branch --show-current` is `main` (never edit `gh-pages`).
 2. Read `AGENTS.md`, `PROJECT_LOG.md` (Sections 1–2 only), `docs/SONO_3D_MODEL_ARCHITECTURE.md` (if touching 3D geometry/LabelMap/pipeline), and `<PATH_TO_BRIEF_OR_FILES>`.
 3. Align with APPROVED `ARCH-3D` + `ARCH-IPAD` (4 ultrasound-native primitives + Multi-Pod `4,096`-ID `LabelMap` + unified lossless Z-Anatomy extractor with `-ke` + full-fidelity streamed GLBs + `HostPlatformBridge`; stage `Startup.blend` via `python3 scripts/fetch_startup_blend.py` and `.cache/*_raw.glb` via `node scripts/unpack_shipped_raw_cache.mjs`; do NOT add destructive `bmesh` merges, `fill*.py` blobs, `cap=False` box clips, or `MIN_MESH_R_MM` inflation).
@@ -92,6 +93,11 @@ Work as a scoped implementation worker on sgeoffreycctang/sonobody (`v5.5.0`).
 ```
 
 ## 7. Chronological Session & Decision Log
+
+### 2026-12-23 — Session 006: `v5.5.1` Mobile Portrait & Android Chrome "Desktop Site" (`980×2040`) 50/50 Split Fix
+- **Scope:** Implemented universal mobile/portrait split MQ (`(max-width: 900px), (orientation: portrait), ((pointer: coarse) and (max-width: 1180px))`), pinned 2-row mobile header (`#topNavStrip` wrapped around `#regionTabs` + `#presets` with desktop `display: contents` + flex `order` parity; Row 1 pins `.brand` + `#sideBtn` + `#toggleOverlaysBtn` + `#controlsBtn` + relabeled `#phoneBtn` `📷 Webcam`), `#ppHideBtn` (`▾ Hide Panel`) keeping tracking running while hidden, `body.studio` portrait overrides, tall-portrait (`980×1980+`, aspect `<= 0.60`, excluding `4:3` iPads) `1.85–1.95×` UI/HUD scaling (`#controls` `zoom: 1.95; max-height: calc(74dvh / 1.95)`, `layoutUS()` clearance `padTop=114.2` vs `.us-tools` `59`, `drawHUD()`/`drawLabels()` `hudScale=1.85`, strictly `1.0` on desktop), and version bump `5.5.0 -> 5.5.1` across all surfaces. Committed cleanly on `main` awaiting orchestrator tag/`push`/`gh-pages` deploy.
+- **Verification Summary:** `npm run test:unit` (`61/61`), `verify_mobile_layout.py` PASS across 3 viewports (`390×844` touch: `top 76→38`, `390×384` split, Row 1 `190.8..384`, WebGL `0.6124`/`0.9024`; `980×2040` touch: `top 144→72`, `980×948` split, Row 1 `503.7..915` @ `20px`, `#controls top=530.4..2040`, WebGL `0.5995`/`0.8941`; `1440×860` desktop: `top 52`, header order preserved, `1108→1440`; `0` console/page errors), `verify_phone_companion.py` (`3/3`, `link_loss_alert_s=2.425 s`, `0` CDN; transient first-run SwiftShader `setRegion` 5s timeout resolved on rerun), `verify_us_quality.py --stage part1` PASS (`contrast=4.1 dB`, `fascia_p95=0.770`, `var_ratio=0.580`, `NCC=0.934`, `l_mbb deepBrightFrac=0.00548`, `l_neur capsule mean=0.01`, `0` errors), standalone `dist/sonobody.html` = `29,625,332 B` (`29.63 MB` SI / `28.253 MiB`), companion = `368,372 B` (`359.7 KiB`), manifest rev `6baffd7da584` (`33` files, `gitDirty=false`).
+- **Next Actions:** Central Orchestrator tags `v5.5.1`, pushes `main` + tag, deploys `dist/` to `gh-pages`, then proceeds to **`v5.6.0` Phase 3** (`BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`).
 
 ### 2026-12-22 — Session 005: Mobile 50/50 Split UI + `v5.5.0` Release & `gh-pages` Deploy
 - **Scope:** Implemented mobile 50/50 top-anatomy / bottom-sonograph layout (`<= 900px`), transform-hidden collapsible `#controls` / `#phoneDrawer` (keeping `<video id="ppVideo">` mounted), hideable viewport overlays (`#toggleOverlaysBtn` / `#restoreOverlaysFab`), `USDisplay.layout(..., opts)`, version bump `5.4.0 -> 5.5.0` across all surfaces (`package.json`, `index.html`, `src/main.ts`, `src/phoneProbe.ts`, `public/sw.js`, `scripts/generate_asset_manifest.py`, `scripts/build_phone_companion.py`, `README.md`, `CHANGELOG.md`), added `tests/integration/verify_mobile_layout.py`, tagged **`v5.5.0` @ `85428dd`** (`539ad2c` + `85428dd`), pushed `main` + tag, and deployed `dist/` to **`gh-pages` @ `4291fa8`** via isolated `git worktree`.

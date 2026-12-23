@@ -1,7 +1,17 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.5.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.5.1`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.5.1)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [v5.5.1] — 2026-12-23 *(Mobile Portrait & Android Chrome "Desktop Site" 50/50 Split Fix, Pinned 2-Row Header & `#ppHideBtn`)*
+
+- **Universal Mobile / Portrait 50/50 Split (`src/style.css`, `src/main.ts`):** Expanded the responsive split media query from `(max-width: 900px)` to `(max-width: 900px), (orientation: portrait), ((pointer: coarse) and (max-width: 1180px))` so Android Chrome "Desktop site" portrait phones (`980×1980–2040+`) and portrait tablets get the stacked 50/50 `#view3d` / `#viewUS` layout while fine-pointer desktop landscape (`1280×800`–`1440×900`) stays 100% unchanged; strengthened `body.studio` full-screen 3D overrides and added `matchMedia` change listener.
+- **Pinned 2-Row Mobile Header & `#ppHideBtn` (`index.html`, `src/style.css`, `src/phoneProbe.ts`, `src/main.ts`):** Wrapped `#regionTabs` and `#presets` in `#topNavStrip` (`display: contents` + flex `order` on desktop preserving exact visual order; horizontally scrollable Row 2 on mobile, hidden under `overlays-hidden` shrinking `#top` `76→38px` / `144→72px`). Pinned `.brand`, `#sideBtn`, `#toggleOverlaysBtn`, `#controlsBtn`, and relabeled `#phoneBtn` (`📷 Webcam`) onto Row 1 with zero clipping on `390×844` and `980×2040`; added `#ppHideBtn` (`▾ Hide Panel`) keeping active tracking running while hidden.
+- **Tall-Portrait `1.85–1.95×` UI & HUD Scaling (`src/style.css`, `src/main.ts`):** Added `@media (orientation: portrait) and (min-width: 600px) and (max-aspect-ratio: 3/5)` (excluding `4:3` iPads) scaling header/toolbar/sweep buttons (`20px`), `#controls` (`zoom: 1.95; max-height: calc(74dvh / 1.95)` keeping the sheet flush at `74%` height), `layoutUS()` top clearance (`display.padTop = 114.2` vs `.us-tools` bottom `59`), and `drawHUD()`/`drawLabels()` (`hudScale = 1.85`, strictly `1.0` on desktop).
+- **Verified Metrics (`v5.5.1`):** `npm run test:unit` (`61/61`), `verify_mobile_layout.py` PASS across `390×844` (`top 76→38`, `390×384` split), `980×2040` (`top 144→72`, `980×948` split, `fontSize=20px`, `controls top=530.4..2040`), and `1440×860` (`top 52`, `1108→1440`, `0` errors); `verify_phone_companion.py` (`3/3`, `link_loss_alert_s=2.425 s`, `0` CDN); `verify_us_quality.py --stage part1` PASS (`contrast=4.1 dB`, `fascia_p95=0.770`, `NCC=0.934`, `0` errors); standalone `dist/sonobody.html` = `29,625,332 B` (`29.63 MB` SI / `28.253 MiB`), manifest rev `6baffd7da584` (`33` files).
+- **Rollback:** `git checkout v5.5.0` (or revert commit on `main` and redeploy `gh-pages`).
 
 ---
 
