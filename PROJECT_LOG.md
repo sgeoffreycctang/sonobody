@@ -4,8 +4,8 @@
 
 ## 1. Control-Plane Snapshot & Rules
 
-- **Current Release:** `v5.5.0` (`2026-12-22`) — release prep on `main` *(tagging + `gh-pages` deploy handled by orchestrator; prior tag `v5.4.0` @ `b774e2e`, `gh-pages` @ `4004d7b`)*
-- **Live Endpoints (`v5.5.0` prep):**
+- **Current Release:** `v5.5.0` (`2026-12-22`) — tagged `v5.5.0` @ `85428dd`, `gh-pages` @ `4291fa8` *(prior `v5.4.0` @ `b774e2e` / `4004d7b`)*
+- **Live Endpoints (`v5.5.0` deployed):**
   - Web PWA: https://sgeoffreycctang.github.io/sonobody/
   - Standalone Offline HTML: https://sgeoffreycctang.github.io/sonobody/sonobody.html (`29.62 MB` SI / `29,621,466 B`, `28.249 MiB`, `< 42 MB` budget)
   - Phone Companion: https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html (`368.4 KB` / `368,372 B`, `359.7 KiB`)
@@ -53,7 +53,7 @@
 
 | Version | Tag Date | Commit | Milestone Summary |
 | :--- | :---: | :---: | :--- |
-| `v5.5.0` | 2026-12-22 | *pending tag* | `ARCH-3D` Phase 1–2 (`4,096`-ID `R01`, `sheetLabel`, GPU tubes, `neck_bp + upper_limb` lossless pilot), `HostPlatformBridge`, mobile 50/50 split + hideable controls/overlays UI |
+| `v5.5.0` | 2026-12-22 | `85428dd` | `ARCH-3D` Phase 1–2 (`4,096`-ID `R01`, `sheetLabel`, GPU tubes, `neck_bp + upper_limb` lossless pilot), `HostPlatformBridge`, mobile 50/50 split + hideable controls/overlays UI |
 | `v5.4.0` | 2026-12-21 | `b774e2e` | Forced phone onboarding (`S0→S7`), Protocol v2, Showcase IMU+Webcam, offline MediaPipe Face+Hand, curved head tracking, Loop-smoothed skull |
 | `v5.3.0` | 2026-12-17 | `38444ae` | 7th pod (`upper_limb`), head-to-toe completion (`2,405` structs / `38` presets / `14` views), cheek US labels, `#usHoverTip` pixel inspector |
 | `v5.2.0` | 2026-12-17 | `d1337fb` | Complete head & neck reconstruction: multi-part eyes, tongue/oral/pharynx/larynx, fine vessels, Organ Views UI |
@@ -93,10 +93,10 @@ Work as a scoped implementation worker on sgeoffreycctang/sonobody (`v5.5.0`).
 
 ## 7. Chronological Session & Decision Log
 
-### 2026-12-22 — Session 005: Mobile 50/50 Split UI + `v5.5.0` Release Prep & Verification
-- **Scope:** Implemented mobile 50/50 top-anatomy / bottom-sonograph layout (`<= 900px`), transform-hidden collapsible `#controls` / `#phoneDrawer` (keeping `<video id="ppVideo">` mounted), hideable viewport overlays (`#toggleOverlaysBtn` / `#restoreOverlaysFab`), `USDisplay.layout(..., opts)`, version bump `5.4.0 -> 5.5.0` across all surfaces (`package.json`, `index.html`, `src/main.ts`, `src/phoneProbe.ts`, `public/sw.js`, `scripts/generate_asset_manifest.py`, `scripts/build_phone_companion.py`, `README.md`, `CHANGELOG.md`), and added `tests/integration/verify_mobile_layout.py`. Tagging + `gh-pages` deploy held for orchestrator Step 4.
-- **Verification Summary:** `npm run test:unit` (`61/61`), `npm run test:meshes` (`2,467` structs: `2,404` solid + `56` sheets + `7` skin, `28.38 MB` raw / `19.82 MB` gz, `0` fail), `verify_mobile_layout.py` PASS (`390×844` top `#view3d` `390×399` & bottom `#viewUS` `390×399` non-black WebGL, drawer + overlays + desktop `1440×860` collapse `1108 -> 1440`, `0` console/page errors), `verify_phone_companion.py` (`3/3`, `0` CDN, `link_loss_alert_s=2.719 s`), `verify_us_quality.py --stage part1` PASS (`contrast=4.1 dB`, `fascia_p95=0.770`, `var_ratio=0.580`, `NCC=0.934`, `l_mbb deepBrightFrac=0.00548`, `l_neur capsule mean=0.01`, `0` errors), `verify_v4_e2e.py --stage part1a` PASS (`R01 mean_abs_diff=0.0`, stale load dropped), standalone `dist/sonobody.html` = `29,621,466 B` (`29.62 MB` SI), companion = `368,372 B` (`359.7 KiB`), manifest rev `8620ad123591` (`33` files, `gitDirty=false`).
-- **Next Actions:** Orchestrator executes Step 4 (`git tag v5.5.0`, push `main` + tag, `gh-pages` worktree deploy), then proceed to **`v5.6.0` Phase 3** (`docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`).
+### 2026-12-22 — Session 005: Mobile 50/50 Split UI + `v5.5.0` Release & `gh-pages` Deploy
+- **Scope:** Implemented mobile 50/50 top-anatomy / bottom-sonograph layout (`<= 900px`), transform-hidden collapsible `#controls` / `#phoneDrawer` (keeping `<video id="ppVideo">` mounted), hideable viewport overlays (`#toggleOverlaysBtn` / `#restoreOverlaysFab`), `USDisplay.layout(..., opts)`, version bump `5.4.0 -> 5.5.0` across all surfaces (`package.json`, `index.html`, `src/main.ts`, `src/phoneProbe.ts`, `public/sw.js`, `scripts/generate_asset_manifest.py`, `scripts/build_phone_companion.py`, `README.md`, `CHANGELOG.md`), added `tests/integration/verify_mobile_layout.py`, tagged **`v5.5.0` @ `85428dd`** (`539ad2c` + `85428dd`), pushed `main` + tag, and deployed `dist/` to **`gh-pages` @ `4291fa8`** via isolated `git worktree`.
+- **Verification Summary:** `npm run test:unit` (`61/61`), `npm run test:meshes` (`2,467` structs: `2,404` solid + `56` sheets + `7` skin, `28.38 MB` raw / `19.82 MB` gz, `0` fail), `verify_mobile_layout.py` PASS (`390×844` top `#view3d` `390×399` & bottom `#viewUS` `390×399` non-black WebGL, drawer + overlays + desktop `1440×860` collapse `1108 -> 1440`, `0` console/page errors), `verify_phone_companion.py` (`3/3`, `0` CDN, `link_loss_alert_s=2.719 s`), `verify_us_quality.py --stage part1` PASS (`contrast=4.1 dB`, `fascia_p95=0.770`, `var_ratio=0.580`, `NCC=0.934`, `l_mbb deepBrightFrac=0.00548`, `l_neur capsule mean=0.01`, `0` errors), `verify_v4_e2e.py --stage part1a` PASS (`R01 mean_abs_diff=0.0`, stale load dropped), `--stage part3` PASS (`sw_status={verified:true, missing:[], version:"5.5.0"}`), standalone `dist/sonobody.html` = `29,621,466 B` (`29.62 MB` SI / `28.249 MiB`), companion = `368,372 B` (`359.7 KiB`), manifest rev `8620ad123591` (`33` files, `gitDirty=false`).
+- **Next Actions:** Proceed to **`v5.6.0` Phase 3** ([`docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`](docs/briefs/BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md)) covering the remaining 5 pods, 7th `thorax_abd↔hip` seam, `pipeline/rights_register.json` refresh, legacy `lower_limb` `obturator_n` trace note, and Native iPadOS Swift/`WKWebView` shell (`ARCH-IPAD`).
 
 ### 2026-12-22 — Session 004: VM QA Bootstrap, `ARCH-3D` Phase 1–2 Pilot, `DOC-SYNC` & 10/10 Playwright QA
 - **Scope:** Bootstrapped fresh-VM tooling (`.venv-sp`, Blender `4.0.2`, SHA-256-verified Drive `Startup.blend` + `TA2.csv`, `scripts/unpack_shipped_raw_cache.mjs`), executed **`ARCH-3D` Phase 1** (runtime slicer + `HostPlatformBridge`), **`ARCH-3D` Phase 2** (unified lossless Z-Anatomy pilot on `neck_bp + upper_limb`), **`DOC-SYNC`** + `BRIEF_ARCH3D_PHASE3_WHOLE_BODY_AND_IPAD.md`, full 10-stage Playwright verification, clean `asset_manifest.json` rebuild (`gitDirty: false`), and locked GitHub push rule in `AGENTS.md`, `sonobody-orchestrator` skill, and §6 prompts. **Pushed to `origin/main`; `gh-pages` untouched; `v5.5.0` held.**
