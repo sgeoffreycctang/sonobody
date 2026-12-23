@@ -4,26 +4,28 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
-  <title>SonoBody v5.5.0 — whole-body regional sonoanatomy simulator</title>
-  <script type="module" crossorigin src="./assets/index-B1rvxshA.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DdGfru4V.css">
+  <title>SonoBody v5.5.1 — whole-body regional sonoanatomy simulator</title>
+  <script type="module" crossorigin src="./assets/index-CJJkwgJG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C_dIHiNj.css">
 </head>
 <body>
   <canvas id="gl"></canvas>
   <header id="top">
     <div class="brand">
       <b>SonoBody</b>
-      <a id="verBadge" class="ver-badge" href="https://github.com/sgeoffreycctang/sonobody/tree/v5.5.0" target="_blank" rel="noopener" title="SonoBody v5.5.0 — View Release &amp; Changelog on GitHub">v5.5.0</a>
+      <a id="verBadge" class="ver-badge" href="https://github.com/sgeoffreycctang/sonobody/tree/v5.5.1" target="_blank" rel="noopener" title="SonoBody v5.5.1 — View Release &amp; Changelog on GitHub">v5.5.1</a>
       <span class="brand-sub">whole-body sonoanatomy</span>
     </div>
-    <nav id="regionTabs" class="seg region-tabs" title="Switch body region pod or view whole body"></nav>
     <button id="sideBtn" type="button" class="chip side-btn" title="Switch probe side (Right / Left) over shared asymmetric anatomy">⇄ Right Side</button>
-    <nav id="presets"></nav>
+    <div id="topNavStrip" class="top-nav-strip">
+      <nav id="regionTabs" class="seg region-tabs" title="Switch body region pod or view whole body"></nav>
+      <nav id="presets"></nav>
+    </div>
     <div class="top-right">
       <span id="offlineBadge" class="offline-badge" title="Service Worker Asset Manifest verification &amp; offline status">⏳ Verifying…</span>
       <button id="toggleOverlaysBtn" type="button" class="chip ui-toggle-btn" aria-pressed="false" title="Hide or show viewport toggles and layer pills">👁 Toggles</button>
       <button id="controlsBtn" type="button" class="chip controls-btn" title="Show or hide Transducer, Physics &amp; Needle Controls">🎛 Controls</button>
-      <button id="phoneBtn" class="chip phone-btn" title="Use smartphone + webcam or WebXR 6-DoF VIO as physical USG probe">📱 Phone Probe</button>
+      <button id="phoneBtn" class="chip phone-btn" title="Webcam Body-Scan &amp; Smartphone Probe (WebXR 6-DoF VIO)">📷 Webcam</button>
       <button id="dlHtml" class="chip dl-btn" title="Save complete whole-body offline HTML bundle (sonobody.html)">⬇ Save HTML</button>
     </div>
   </header>
