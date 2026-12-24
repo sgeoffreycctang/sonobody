@@ -489,6 +489,7 @@ export class LabelMap {
       });
     }
     for (const { mesh, id, thicknessMm, anisotropy } of entries) {
+      if (!mesh.geometry.getAttribute('normal')) mesh.geometry.computeVertexNormals();
       if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
       const m = new THREE.Mesh(mesh.geometry, this.sheetMat);

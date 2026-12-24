@@ -22,8 +22,8 @@ import { arterialPulseStrain } from './ultrasound/artefacts';
  *
  *  Stage 1 (on sliceChanged, 512x512 plane space):
  *    1a. SLICE          3 elevation slices (-dE, +dE, 0) with organic soft-tissue warp & inverse deformation -> id, lnZ, nerveCode, tendon, fib, model
- *    1b. SMOOTH_H / V   separable 5x5 Gaussian (sigma = 1.0 texel) -> smooth lnZ (with elevation partial-volume), nerve masks, air, bone
- *    1c. CONTEXT        4-ring 8-dir distance-to-boundary dEdge_mm, boundary normal nEdge.xy, subcutis depth mask
+ *    1b. SMOOTH_H / V   adaptive separable Gaussian (sigma=1.0 crisp / 1.30 rigid-laminar lnZ) -> smooth lnZ, nerve masks, air, bone
+ *    1c. CONTEXT        16-dir x 6-ring ray-march + binary/normal refinement -> continuous dEdge_mm, smooth nEdge.xy, subcutis mask
  *    1d. TISSUE_FIELD   3-MRT: o0 (baseAmp, atten, gx_mm, gy_mm), o1 (interface params, lungAir), o2 (lamAmp, lamN.xy, cohWeight)
  *
  *  Stage 2 (per steered compounding angle, ending at 0 deg):
@@ -674,6 +674,14 @@ vec4 trow(float rawId, int row){
   int id = decodeIdInt(rawId);
   return texelFetch(tTissue, ivec2(id & 1023, row * 4 + (id >> 10)), 0);
 }
+bool isRigidLaminar(float md){
+  return abs(md - 2.0) < 0.5 || abs(md - 4.0) < 0.5 || abs(md - 5.0) < 0.5
+      || abs(md - 14.0) < 0.5
+      || (md >= 14.5 && md <= 22.5 && abs(md - 20.0) > 0.5);
+}
+bool isThinNerve(float md){
+  return abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5;
+}
 void sampleAcoustic(vec4 s0, vec4 s1, out float echo, out float atten){
   vec4 t0 = trow(s0.x, 0), t1 = trow(s0.x, 1);
   echo = t0.x; atten = t1.x;
@@ -687,10 +695,21 @@ void sampleAcoustic(vec4 s0, vec4 s1, out float echo, out float atten){
 }
 void main(){
   int px = int(gl_FragCoord.x), py = int(gl_FragCoord.y);
-  float w[5] = float[5](0.06136, 0.24477, 0.38774, 0.24477, 0.06136);
-  float lnZ_h = 0.0, anyN_h = 0.0, perN_h = 0.0, air_h = 0.0, bone_h = 0.0;
+  // Crisp sigma=1.0 (5-tap embedded in 7-tap) vs smooth sigma=1.30 (7-tap) for rigid/laminar lnZ
+  float wCrisp[7] = float[7](0.0, 0.06136, 0.24477, 0.38774, 0.24477, 0.06136, 0.0);
+  float wWide[7]  = float[7](0.02153, 0.09452, 0.22961, 0.30866, 0.22961, 0.09452, 0.02153);
+  bool nearRigid = false;
+  bool nearNerve = false;
+  for (int j = -1; j <= 1; j++){
+    int jx = clamp(px + j, 0, ${SLICE_SIZE - 1});
+    float mdj = texelFetch(tCenter1, ivec2(jx, py), 0).w;
+    if (isThinNerve(mdj)) nearNerve = true;
+    if (isRigidLaminar(mdj)) nearRigid = true;
+  }
+  float lnZ_crisp = 0.0, lnZ_wide = 0.0;
+  float anyN_h = 0.0, perN_h = 0.0, air_h = 0.0, bone_h = 0.0;
   float elevEcho = 0.0, elevAtten = 0.0, elevDiff = 0.0;
-  for (int k = -2; k <= 2; k++){
+  for (int k = -3; k <= 3; k++){
     int ix = clamp(px + k, 0, ${SLICE_SIZE - 1});
     vec4 c0 = texelFetch(tCenter0, ivec2(ix, py), 0);
     vec4 c1 = texelFetch(tCenter1, ivec2(ix, py), 0);
@@ -713,36 +732,66 @@ void main(){
     } else if (k == 0){
       sampleAcoustic(c0, c1, elevEcho, elevAtten);
     }
-    float wk = w[k + 2];
-    float md = c1.w;
-    lnZ_h += lnZ * wk;
-    anyN_h += (c0.z > 0.5 ? 1.0 : 0.0) * wk;
-    perN_h += (c0.z > 1.5 ? 1.0 : 0.0) * wk;
-    air_h += (abs(md - 10.0) < 0.5 || abs(md - 11.0) < 0.5 ? 1.0 : 0.0) * wk;
-    bone_h += (abs(md - 5.0) < 0.5 ? 1.0 : 0.0) * wk;
+    float wc = wCrisp[k + 3];
+    float ww = wWide[k + 3];
+    lnZ_crisp += lnZ * wc;
+    lnZ_wide += lnZ * ww;
+    if (wc > 0.0){
+      float md = c1.w;
+      anyN_h += (c0.z > 0.5 ? 1.0 : 0.0) * wc;
+      perN_h += (c0.z > 1.5 ? 1.0 : 0.0) * wc;
+      air_h += (abs(md - 10.0) < 0.5 || abs(md - 11.0) < 0.5 ? 1.0 : 0.0) * wc;
+      bone_h += (abs(md - 5.0) < 0.5 ? 1.0 : 0.0) * wc;
+    }
   }
+  float smoothW = (!nearNerve && nearRigid) ? (elevDiff > 0.01 ? 0.85 : 0.65) : 0.0;
+  float lnZ_h = mix(lnZ_crisp, lnZ_wide, smoothW);
   o0 = vec4(lnZ_h, anyN_h, perN_h, air_h);
   o1 = vec4(elevEcho, elevAtten, bone_h, elevDiff);
 }`;
 
 const SMOOTH_V_FS = /* glsl */ `
 precision highp float; precision highp int; precision highp sampler2D;
-uniform sampler2D tTmp0, tTmp1;
+uniform sampler2D tTmp0, tTmp1, tSlice1;
 in vec2 vUv;
 layout(location = 0) out vec4 o0; // lnZ_smooth, anyNerve_smooth, peripNerve_smooth, air_smooth
 layout(location = 1) out vec4 o1; // elev_echo, elev_atten, bone_smooth, elev_diff
+bool isRigidLaminar(float md){
+  return abs(md - 2.0) < 0.5 || abs(md - 4.0) < 0.5 || abs(md - 5.0) < 0.5
+      || abs(md - 14.0) < 0.5
+      || (md >= 14.5 && md <= 22.5 && abs(md - 20.0) > 0.5);
+}
+bool isThinNerve(float md){
+  return abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5;
+}
 void main(){
   int px = int(gl_FragCoord.x), py = int(gl_FragCoord.y);
-  float w[5] = float[5](0.06136, 0.24477, 0.38774, 0.24477, 0.06136);
+  float wCrisp[7] = float[7](0.0, 0.06136, 0.24477, 0.38774, 0.24477, 0.06136, 0.0);
+  float wWide[7]  = float[7](0.02153, 0.09452, 0.22961, 0.30866, 0.22961, 0.09452, 0.02153);
+  bool nearRigid = false;
+  bool nearNerve = false;
+  for (int j = -1; j <= 1; j++){
+    int jy = clamp(py + j, 0, ${SLICE_SIZE - 1});
+    float mdj = texelFetch(tSlice1, ivec2(px, jy), 0).w;
+    if (isThinNerve(mdj)) nearNerve = true;
+    if (isRigidLaminar(mdj)) nearRigid = true;
+  }
   vec4 acc0 = vec4(0.0);
+  float lnZ_wide = 0.0;
   float bone_s = 0.0;
-  for (int k = -2; k <= 2; k++){
+  for (int k = -3; k <= 3; k++){
     int iy = clamp(py + k, 0, ${SLICE_SIZE - 1});
-    float wk = w[k + 2];
-    acc0 += texelFetch(tTmp0, ivec2(px, iy), 0) * wk;
-    bone_s += texelFetch(tTmp1, ivec2(px, iy), 0).z * wk;
+    vec4 t0 = texelFetch(tTmp0, ivec2(px, iy), 0);
+    float wc = wCrisp[k + 3];
+    lnZ_wide += t0.x * wWide[k + 3];
+    if (wc > 0.0){
+      acc0 += t0 * wc;
+      bone_s += texelFetch(tTmp1, ivec2(px, iy), 0).z * wc;
+    }
   }
   vec4 c1 = texelFetch(tTmp1, ivec2(px, py), 0);
+  float smoothW = (!nearNerve && nearRigid) ? (c1.w > 0.01 ? 0.85 : 0.65) : 0.0;
+  acc0.x = mix(acc0.x, lnZ_wide, smoothW);
   o0 = acc0;
   o1 = vec4(c1.x, c1.y, bone_s, c1.w);
 }`;
@@ -767,29 +816,68 @@ bool sameVesselClass(float idA, float idB){
   bool thickB = (abs(vkB - 1.0) < 0.5) || (trow(idB, 1).z >= 1.20);
   return abs(vkA - vkB) < 0.5 && thickA == thickB;
 }
+bool isBoundaryAt(vec2 uvS, float idC){
+  float idN = texture(tSlice0, clamp(uvS, 0.0, 1.0)).x;
+  return !sameId(idN, idC) && !sameVesselClass(idC, idN);
+}
 void main(){
   vec2 span = max(uLM.yw - uLM.xz, vec2(1e-5));
   vec2 uv = mix(uLM.xz, uLM.yw, vUv);
   float idC = texture(tSlice0, vUv).x;
   float mdC = texture(tSlice1, vUv).w;
 
+  // Continuous 16-direction x 6-ring ray-march with 5-step binary refinement (<= 0.03 mm step error)
   float dMin = 4.0;
   vec2 nAcc = vec2(0.0);
-  float radii[4] = float[4](0.25, 0.65, 1.35, 2.50);
-  for (int ri = 0; ri < 4; ri++){
-    float radM = radii[ri] * 0.001;
-    for (int k = 0; k < 8; k++){
-      float ang = float(k) * 0.78539816;
-      vec2 dir = vec2(cos(ang), sin(ang));
-      vec2 suv = clamp(vUv + (dir * radM) / span, 0.0, 1.0);
-      float idN = texture(tSlice0, suv).x;
-      if (!sameId(idN, idC) && !sameVesselClass(idC, idN)){
-        dMin = min(dMin, radii[ri]);
-        nAcc += dir * (1.0 / (0.25 + radii[ri]));
+  float radii[6] = float[6](0.20, 0.45, 0.85, 1.45, 2.25, 3.20);
+  for (int k = 0; k < 16; k++){
+    float ang = float(k) * 0.39269908; // 2*pi / 16
+    vec2 dir = vec2(cos(ang), sin(ang));
+    vec2 dirUv = dir / span;
+    float lo = 0.0;
+    float hi = -1.0;
+    for (int ri = 0; ri < 6; ri++){
+      float rMm = radii[ri];
+      if (isBoundaryAt(vUv + dirUv * (rMm * 0.001), idC)){
+        hi = rMm;
+        break;
       }
+      lo = rMm;
+    }
+    if (hi > 0.0){
+      for (int bi = 0; bi < 5; bi++){
+        float mid = 0.5 * (lo + hi);
+        if (isBoundaryAt(vUv + dirUv * (mid * 0.001), idC)){
+          hi = mid;
+        } else {
+          lo = mid;
+        }
+      }
+      float dHit = 0.5 * (lo + hi);
+      dMin = min(dMin, dHit);
+      float wFade = 1.0 - smoothstep(2.45, 3.20, dHit);
+      nAcc += dir * (wFade / (0.18 + dHit * dHit));
     }
   }
-  vec2 nEdge = length(nAcc) > 1e-4 ? normalize(nAcc) : vec2(0.0, 1.0);
+  float nLen = length(nAcc);
+  vec2 nEdge = nLen > 1e-4 ? (nAcc / nLen) : vec2(0.0, 1.0);
+  // Single normal-aligned binary refinement eliminates 11.25-deg angular overestimation bias
+  if (dMin < 3.20 && nLen > 1e-4){
+    vec2 nDirUv = nEdge / span;
+    float hiN = min(3.20, dMin * 1.05 + 0.06);
+    if (isBoundaryAt(vUv + nDirUv * (hiN * 0.001), idC)){
+      float loN = 0.0;
+      for (int bi = 0; bi < 5; bi++){
+        float mid = 0.5 * (loN + hiN);
+        if (isBoundaryAt(vUv + nDirUv * (mid * 0.001), idC)){
+          hiN = mid;
+        } else {
+          loN = mid;
+        }
+      }
+      dMin = min(dMin, 0.5 * (loN + hiN));
+    }
+  }
 
   // Identify superficial subcutaneous compartment (BACKGROUND fat above first muscle/bone/gland layer)
   float distM = (uConvex > 0.5) ? (length(vec2(uv.x, uv.y + uR0)) - uR0) : uv.y;
@@ -1573,16 +1661,20 @@ void main(){
     atten = mix(atten, sm1.y, elevMix);
   }
 
-  // Smooth grad(lnZ) in 1/mm at 1.25-texel step (safe for FP16)
-  float txStep = 1.25 / float(${SLICE_SIZE});
-  float du_mm = 1.25 * (uLM.y - uLM.x) / float(${SLICE_SIZE}) * 1000.0;
-  float dv_mm = 1.25 * (uLM.w - uLM.z) / float(${SLICE_SIZE}) * 1000.0;
-  float zR = texture(tSmooth0, vUv + vec2(txStep, 0.0)).x;
-  float zL = texture(tSmooth0, vUv - vec2(txStep, 0.0)).x;
-  float zU = texture(tSmooth0, vUv + vec2(0.0, txStep)).x;
-  float zD = texture(tSmooth0, vUv - vec2(0.0, txStep)).x;
-  float gx_mm = (zR - zL) / max(2.0 * du_mm, 1e-4);
-  float gy_mm = (zU - zD) / max(2.0 * dv_mm, 1e-4);
+  // Isotropic 3x3 Scharr grad(lnZ) in 1/mm at 1.15-texel step (smooth rotationally invariant normals, FP16-safe)
+  float txStep = 1.15 / float(${SLICE_SIZE});
+  float du_mm = 1.15 * (uLM.y - uLM.x) / float(${SLICE_SIZE}) * 1000.0;
+  float dv_mm = 1.15 * (uLM.w - uLM.z) / float(${SLICE_SIZE}) * 1000.0;
+  float zTL = texture(tSmooth0, vUv + vec2(-txStep,  txStep)).x;
+  float zU  = texture(tSmooth0, vUv + vec2(   0.0,  txStep)).x;
+  float zTR = texture(tSmooth0, vUv + vec2( txStep,  txStep)).x;
+  float zL  = texture(tSmooth0, vUv + vec2(-txStep,    0.0)).x;
+  float zR  = texture(tSmooth0, vUv + vec2( txStep,    0.0)).x;
+  float zBL = texture(tSmooth0, vUv + vec2(-txStep, -txStep)).x;
+  float zD  = texture(tSmooth0, vUv + vec2(   0.0, -txStep)).x;
+  float zBR = texture(tSmooth0, vUv + vec2( txStep, -txStep)).x;
+  float gx_mm = ((3.0 * zTR + 10.0 * zR + 3.0 * zBR) - (3.0 * zTL + 10.0 * zL + 3.0 * zBL)) / max(32.0 * du_mm, 1e-4);
+  float gy_mm = ((3.0 * zTL + 10.0 * zU + 3.0 * zTR) - (3.0 * zBL + 10.0 * zD + 3.0 * zBR)) / max(32.0 * dv_mm, 1e-4);
 
   // 3x3 neighborhood interface specular params
   float bg_if = 0.0, dif_if = 1.0, sp_if = 1.0;
@@ -1846,68 +1938,142 @@ void main(){
   float outId = sl0.x;
   float outMd = sl1.w;
   if (uHasSheets > 0.5 && inLM && !(hasPleura && r >= d_p - 3.5 * sigM)){
-    vec2 taS = vec2(1.0 - uvLM.x, uvLM.y);
-    vec2 tbS = uvLM;
-    vec4 sa0 = texture(tSheetA0, taS), sa1 = texture(tSheetA1, taS);
-    vec4 sb0 = texture(tSheetB0, tbS), sb1 = texture(tSheetB1, tbS);
-    bool hitA = sa1.w > 0.5 && hasId(sa0.x);
-    bool hitB = sb1.w > 0.5 && hasId(sb0.x);
-    bool sameSheet = hitA && hitB && sameId(sa0.x, sb0.x);
-    float zA = hitA ? max(0.0, sa0.y) : 10.0;
-    float zB = hitB ? max(0.0, sb0.y) : 10.0;
-    float minZ = min(zA, zB);
-    bool nearPlane = minZ <= 0.00045;
-    bool straddlePlane = sameSheet && (zA + zB) <= 0.00095 && minZ <= 0.00055;
-    if (nearPlane || straddlePlane){
-      bool pickA = hitA && (!hitB || zA <= zB);
-      vec4 s0 = pickA ? sa0 : sb0;
-      vec4 s1 = pickA ? sa1 : sb1;
-      float zHit = pickA ? zA : zB;
-      bool isInternalAponeurosis = s0.z < 0.0;
-      float thickMm = abs(s0.z) > 0.0 ? abs(s0.z) : 0.22;
-      float aniso = clamp(s0.w, 0.0, 1.0);
-      vec3 nSheet = normalize(s1.xyz + vec3(1e-6));
-      float nE = abs(dot(nSheet, beamElev()));
-      vec2 n2Raw = vec2(dot(nSheet, uL), dot(nSheet, uD));
-      float n2Len = length(n2Raw);
-      float dPerpMm = (n2Len >= 0.35 ? (zHit * (nE / n2Len)) : (zHit * nE)) * 1000.0;
-      float elevSigmaMm = n2Len >= 0.35 ? 0.28 : 0.22;
-      float zNorm = (zHit * 1000.0) / elevSigmaMm;
-      float elevEnv = exp(-0.5 * zNorm * zNorm);
-      float sigMm = clamp(0.46 * thickMm, 0.08, 0.155);
-      float dNorm = dPerpMm / sigMm;
-      float prof = exp(-0.5 * dNorm * dNorm) * elevEnv;
-      if (prof > 0.04){
-        float dEdgeMm = ctx.x;
-        bool blockedSolid = (
-          abs(md - 4.0) < 0.5 || abs(md - 5.0) < 0.5 || abs(md - 8.0) < 0.5 ||
-          abs(md - 10.0) < 0.5 || abs(md - 11.0) < 0.5 || abs(md - 19.0) < 0.5 ||
-          abs(md - 20.0) < 0.5
-        );
-        float sheetMask = 0.0;
-        if (!blockedSolid){
-          if (isInternalAponeurosis){
-            sheetMask = abs(md - 1.0) < 0.5 ? smoothstep(0.35, 0.85, dEdgeMm) : 0.0;
-          } else {
-            sheetMask = (!hasId(sl0.x) || abs(md - 3.0) < 0.5) ? 1.0 : (1.0 - smoothstep(0.16, 0.45, dEdgeMm));
+    vec2 lmSpan = max(uLM.yw - uLM.xz, vec2(1e-5));
+    vec2 txF = uvLM * float(${SLICE_SIZE}) - 0.5;
+    ivec2 base = ivec2(floor(txF));
+    vec2 tf = txF - vec2(base);
+    vec3 elevV = beamElev();
+
+    bool found = false;
+    float bestZ = 10.0;
+    vec4 bestS0 = vec4(0.0);
+    vec3 bestNRef = vec3(0.0, 0.0, 1.0);
+
+    // Pass 1: find closest valid sheet crossing across 2x2 texel neighborhood (exact flipped Pass A lookup)
+    for (int oy = 0; oy <= 1; oy++){
+      for (int ox = 0; ox <= 1; ox++){
+        int ixB = clamp(base.x + ox, 0, ${SLICE_SIZE - 1});
+        int iy  = clamp(base.y + oy, 0, ${SLICE_SIZE - 1});
+        int ixA = ${SLICE_SIZE - 1} - ixB;
+        vec4 sa0 = texelFetch(tSheetA0, ivec2(ixA, iy), 0);
+        vec4 sa1 = texelFetch(tSheetA1, ivec2(ixA, iy), 0);
+        vec4 sb0 = texelFetch(tSheetB0, ivec2(ixB, iy), 0);
+        vec4 sb1 = texelFetch(tSheetB1, ivec2(ixB, iy), 0);
+        bool hitA = sa1.w > 0.5 && hasId(sa0.x);
+        bool hitB = sb1.w > 0.5 && hasId(sb0.x);
+        bool sameSheet = hitA && hitB && sameId(sa0.x, sb0.x);
+        float zA = hitA ? max(0.0, sa0.y) : 10.0;
+        float zB = hitB ? max(0.0, sb0.y) : 10.0;
+        float minZ = min(zA, zB);
+        bool nearPlane = minZ <= 0.00045;
+        bool straddlePlane = sameSheet && (zA + zB) <= 0.00095 && minZ <= 0.00055;
+        if ((nearPlane || straddlePlane) && minZ < bestZ){
+          bool pickA = hitA && (!hitB || zA <= zB);
+          bestZ = minZ;
+          bestS0 = pickA ? sa0 : sb0;
+          bestNRef = normalize((pickA ? sa1.xyz : sb1.xyz) + vec3(1e-6));
+          found = true;
+        }
+      }
+    }
+
+    if (found){
+      // Pass 2: sub-texel tangent-plane distance projection & consistently oriented bilinear normal smoothing
+      float dSum = 0.0, zSum = 0.0, wSum = 0.0;
+      vec3 nSum = vec3(0.0);
+      for (int oy = 0; oy <= 1; oy++){
+        for (int ox = 0; ox <= 1; ox++){
+          int ixB = clamp(base.x + ox, 0, ${SLICE_SIZE - 1});
+          int iy  = clamp(base.y + oy, 0, ${SLICE_SIZE - 1});
+          int ixA = ${SLICE_SIZE - 1} - ixB;
+          float wBil = (ox == 0 ? (1.0 - tf.x) : tf.x) * (oy == 0 ? (1.0 - tf.y) : tf.y);
+          vec2 cUv = (vec2(float(ixB), float(iy)) + 0.5) / float(${SLICE_SIZE});
+          vec2 dPlane = (uvLM - cUv) * lmSpan;
+          vec3 dPlaneW = dPlane.x * uL + dPlane.y * uD;
+
+          vec4 sa0 = texelFetch(tSheetA0, ivec2(ixA, iy), 0);
+          vec4 sa1 = texelFetch(tSheetA1, ivec2(ixA, iy), 0);
+          vec4 sb0 = texelFetch(tSheetB0, ivec2(ixB, iy), 0);
+          vec4 sb1 = texelFetch(tSheetB1, ivec2(ixB, iy), 0);
+          bool useA = sa1.w > 0.5 && hasId(sa0.x) && sameId(sa0.x, bestS0.x) && sa0.y <= 0.00060;
+          bool useB = sb1.w > 0.5 && hasId(sb0.x) && sameId(sb0.x, bestS0.x) && sb0.y <= 0.00060;
+          float zA = useA ? max(0.0, sa0.y) : 10.0;
+          float zB = useB ? max(0.0, sb0.y) : 10.0;
+          float wAraw = useA ? (1.0 / (0.08 + zA * 1000.0)) : 0.0;
+          float wBraw = useB ? (1.0 / (0.08 + zB * 1000.0)) : 0.0;
+          float wTot = wAraw + wBraw;
+          if (wTot > 0.0){
+            if (useA){
+              float sw = wBil * (wAraw / wTot);
+              vec3 nA = normalize(sa1.xyz + vec3(1e-6));
+              if (dot(nA, bestNRef) < 0.0) nA = -nA;
+              dSum += sw * dot(dPlaneW - zA * elevV, nA);
+              nSum += sw * nA;
+              zSum += sw * zA;
+              wSum += sw;
+            }
+            if (useB){
+              float sw = wBil * (wBraw / wTot);
+              vec3 nB = normalize(sb1.xyz + vec3(1e-6));
+              if (dot(nB, bestNRef) < 0.0) nB = -nB;
+              dSum += sw * dot(dPlaneW + zB * elevV, nB);
+              nSum += sw * nB;
+              zSum += sw * zB;
+              wSum += sw;
+            }
           }
         }
-        if (sheetMask > 0.001){
-          float sEcho = max(trow(s0.x, 0).x, 0.14);
-          float sTone = clamp(sEcho / 0.22, 0.68, 1.18);
-          vec2 nSheet2D = n2Len > 1e-4 ? (n2Raw / n2Len) : vec2(0.0, 1.0);
-          float cosS = max(abs(dot(nSheet2D, b2)), 0.0);
-          float specAng = pow(cosS, 3.8);
-          float fibTex = 0.42 + 0.58 * vnoise3s(pmm * 1.9 + vec3(3.7, 1.3, 5.1));
-          float wS = prof * sheetMask;
-          float sheetEcho = (0.125 * sTone * specAng * fibTex) * wS * uIfGain;
-          float sCeil = clamp(0.285 * sTone, 0.19, 0.33);
-          sc_spec = sc_spec + (sCeil - min(sc_spec, sCeil)) * tanh(sheetEcho / 0.38);
-          sc += cn * (0.011 * mix(0.18 * (1.0 - aniso), 1.0, pow(cosS, 1.6)) * fibTex * wS);
-          ifLoss_dB = clamp(ifLoss_dB + 0.22 * wS, 0.0, 28.0);
-          if (wS >= 0.32 && dPerpMm <= max(0.18, 0.48 * thickMm) && (!hasId(sl0.x) || abs(md - 3.0) < 0.5 || dEdgeMm <= 0.30 || isInternalAponeurosis)){
-            outId = s0.x;
-            outMd = 14.0;
+      }
+
+      if (wSum > 1e-4){
+        bool isInternalAponeurosis = bestS0.z < 0.0;
+        float thickMm = abs(bestS0.z) > 0.0 ? abs(bestS0.z) : 0.22;
+        float aniso = clamp(bestS0.w, 0.0, 1.0);
+        vec3 nSmooth = normalize(nSum / wSum + vec3(1e-6));
+        float zEff = zSum / wSum;
+        float dPerp3DMm = abs(dSum / wSum) * 1000.0;
+        vec2 n2Raw = vec2(dot(nSmooth, uL), dot(nSmooth, uD));
+        float n2Len = length(n2Raw);
+        float inPlaneScale = mix(1.0, 1.0 / max(n2Len, 0.35), smoothstep(0.28, 0.45, n2Len));
+        float dPerpMm = dPerp3DMm * inPlaneScale;
+        float elevSigmaMm = n2Len >= 0.35 ? 0.28 : 0.22;
+        float zNorm = (zEff * 1000.0) / elevSigmaMm;
+        float elevEnv = exp(-0.5 * zNorm * zNorm);
+        float sigMm = clamp(0.46 * thickMm, 0.08, 0.155);
+        float dNorm = dPerpMm / sigMm;
+        float prof = exp(-0.5 * dNorm * dNorm) * elevEnv;
+        if (prof > 0.04){
+          float dEdgeMm = ctx.x;
+          bool blockedSolid = (
+            abs(md - 4.0) < 0.5 || abs(md - 5.0) < 0.5 || abs(md - 8.0) < 0.5 ||
+            abs(md - 10.0) < 0.5 || abs(md - 11.0) < 0.5 || abs(md - 19.0) < 0.5 ||
+            abs(md - 20.0) < 0.5
+          );
+          float sheetMask = 0.0;
+          if (!blockedSolid){
+            if (isInternalAponeurosis){
+              sheetMask = abs(md - 1.0) < 0.5 ? smoothstep(0.35, 0.85, dEdgeMm) : 0.0;
+            } else {
+              sheetMask = (!hasId(sl0.x) || abs(md - 3.0) < 0.5) ? 1.0 : (1.0 - smoothstep(0.16, 0.45, dEdgeMm));
+            }
+          }
+          if (sheetMask > 0.001){
+            float sEcho = max(trow(bestS0.x, 0).x, 0.14);
+            float sTone = clamp(sEcho / 0.22, 0.68, 1.18);
+            vec2 nSheet2D = n2Len > 1e-4 ? (n2Raw / n2Len) : vec2(0.0, 1.0);
+            float cosS = max(abs(dot(nSheet2D, b2)), 0.0);
+            float specAng = pow(cosS, 3.8);
+            float fibTex = 0.42 + 0.58 * vnoise3s(pmm * 1.9 + vec3(3.7, 1.3, 5.1));
+            float wS = prof * sheetMask;
+            float sheetEcho = (0.125 * sTone * specAng * fibTex) * wS * uIfGain;
+            float sCeil = clamp(0.285 * sTone, 0.19, 0.33);
+            sc_spec = sc_spec + (sCeil - min(sc_spec, sCeil)) * tanh(sheetEcho / 0.38);
+            sc += cn * (0.011 * mix(0.18 * (1.0 - aniso), 1.0, pow(cosS, 1.6)) * fibTex * wS);
+            ifLoss_dB = clamp(ifLoss_dB + 0.22 * wS, 0.0, 28.0);
+            if (wS >= 0.32 && dPerpMm <= max(0.18, 0.48 * thickMm) && (!hasId(sl0.x) || abs(md - 3.0) < 0.5 || dEdgeMm <= 0.30 || isInternalAponeurosis)){
+              outId = bestS0.x;
+              outMd = 14.0;
+            }
           }
         }
       }
@@ -2410,6 +2576,7 @@ export class USSim {
     this.pSmoothV = quadPass(SMOOTH_V_FS, {
       tTmp0: { value: this.rtSmoothTmp.textures[0] },
       tTmp1: { value: this.rtSmoothTmp.textures[1] },
+      tSlice1: { value: this.rtSlice.textures[1] },
     });
     this.pContext = quadPass(CONTEXT_FS, {
       ...this.common,

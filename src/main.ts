@@ -47,6 +47,7 @@ import { SimulationStateStore } from './core/simulationState';
 import { probeCapabilities } from './core/capabilities';
 import { createHostPlatformBridge, type HostPlatformBridge } from './core/hostBridge';
 import { DIAGNOSTIC_VIEWS, getDiagnosticView, type DiagnosticViewSpec } from './education/diagnosticViews';
+import { createRefOverlayController, type RefOverlayController } from './education/refOverlay';
 import { RuntimeProfiler } from './core/profiler';
 import { AnatomicalRenderer } from './rendering/anatomicalRenderer';
 import { UltrasoundRenderer } from './rendering/ultrasoundRenderer';
@@ -656,6 +657,7 @@ let hasLabelBuf = false;
 let structIdxMap = new Map<string, number>();
 const seenBone = new Uint8Array(LABEL_W);
 const firstBoneRow = new Int16Array(LABEL_W);
+const boneRun = new Uint8Array(LABEL_W);
 const seenLung = new Uint8Array(LABEL_W);
 const labelWidthCache = new Map<string, number>();
 
@@ -729,6 +731,7 @@ const bpTraj = getBrachialPlexusTrajectory();
 const wholeBodyStream = new WholeBodyStreamManager<LoadedPod>({ initialRegion: 'neck_bp' });
 let diagnosticOverrideActive = false;
 let activeDiagnosticView: DiagnosticViewSpec | null = null;
+let refOverlay: RefOverlayController | null = null;
 function rebuildStructIdxMap() {
   structIdxMap = new Map(structs.map((s, i) => [s.id, i + 1]));
 }
@@ -2535,6 +2538,10 @@ function buildUI() {
     varSel.onchange = () => applyActiveVariant(varSel.value as AnatomicalVariantId);
   }
   bindBranchEmphasisControl(() => { dirty3D = true; });
+  refOverlay = createRefOverlayController({
+    drawerParent: document.getElementById('physicsGrp'),
+    usPanel: $('viewUS'),
+  });
 
   // Needle & injectate controls (optional, OFF by default)
   ($('needleOn') as HTMLInputElement).onchange = (e) => {
@@ -2570,6 +2577,7 @@ function buildUI() {
 
   // Exam mode interactive hit-testing on the ultrasound viewport
   $('viewUS').addEventListener('pointerdown', (e) => {
+    if (refOverlay?.handleSimPointerDown(e)) return;
     if (!examController.isActive() || examController.isRevealed()) return;
     if ((e.target as HTMLElement).closest('.panel-tools, .sweep-bar')) return;
     if (!hasLabelBuf || !frame) return;
@@ -3275,6 +3283,7 @@ function layoutUS() {
   }
   const hud = $<HTMLCanvasElement>('hud');
   hud.width = Math.round(r.w * DPR); hud.height = Math.round(r.h * DPR);
+  refOverlay?.resize();
 }
 
 /* --------------------------------------------------------- simulation run */
@@ -3563,6 +3572,7 @@ function computeLabels(readGpu = true) {
   const bonePts: number[] = [];
   seenBone.fill(0);
   firstBoneRow.fill(-1);
+  boneRun.fill(0);
   seenLung.fill(0);
   centralIdsBuf.fill(0);
   const add = (key: string, u: number, v: number) => {
@@ -3580,12 +3590,20 @@ function computeLabels(readGpu = true) {
       if (!s || s.category === 'skin') continue;
       const [u, v] = planeFromBeam(p, (i + 0.5) / LABEL_W, r);
       if (s.category === 'bone') {
-        if (firstBoneRow[i] < 0) firstBoneRow[i] = j;
-      } else if (firstBoneRow[i] >= 0 && j >= firstBoneRow[i] + 2) {
-        // Exact beam-ray bone-shadow occlusion in both linear & convex polar coordinates.
-        // Non-bone soft tissues >= 2 samples deeper than a shallower bone cortex hit on this ray
-        // are suppressed; unshadowed acoustic windows (e.g. thecal_sac / spinal_dura) remain visible.
-        continue;
+        if (firstBoneRow[i] < 0) {
+          boneRun[i] = Math.min(255, boneRun[i] + 1);
+          if (boneRun[i] >= 2) firstBoneRow[i] = j - 1;
+        }
+      } else {
+        if (firstBoneRow[i] < 0) boneRun[i] = 0;
+        const periostealExempt = (s.category === 'articular_nerve' || reqSet.has(s.id)) && j < firstBoneRow[i] + 5;
+        if (firstBoneRow[i] >= 0 && j >= firstBoneRow[i] + 2 && !periostealExempt) {
+          // Exact beam-ray bone-shadow occlusion in both linear & convex polar coordinates.
+          // Non-bone soft tissues >= 2 samples deeper than a confirmed (>= 2-sample) bone cortex
+          // hit on this ray are suppressed; periosteal articular nerves / required targets within
+          // 5 rows and unshadowed acoustic windows (e.g. thecal_sac / spinal_dura) remain visible.
+          continue;
+        }
       }
       if (s.category === 'lung' && firstBoneRow[i] < 0 && !seenLung[i]) {
         const isLeftLung = s.id.endsWith('_l') || s.id.includes('_l_');
@@ -3812,7 +3830,10 @@ function drawHUD() {
   const sideTag = activeSide === 'left' ? 'L' : 'R';
   const infoY = hudScale > 1 ? (overlaysHidden ? Math.round(12 * hudScale) : Math.round(39 * hudScale)) : (isMobileViewport() ? (overlaysHidden ? 12 : 35) : 44);
   if (!cleanImage) {
-    g.fillText(`${name} · ${sideTag} ${preset.short} · ${p.freq.toFixed(1)} MHz · D ${(p.depth * 100).toFixed(1)} cm · G ${display.gain} dB · DR ${display.dr}`, Math.round(12 * hudScale), infoY);
+    const viewTag = diagnosticOverrideActive && activeDiagnosticView
+      ? (activeDiagnosticView.shortLabel ?? activeDiagnosticView.title.split('—')[0].trim())
+      : `${sideTag} ${preset.short}`;
+    g.fillText(`${name} · ${viewTag} · ${p.freq.toFixed(1)} MHz · D ${(p.depth * 100).toFixed(1)} cm · G ${display.gain} dB · DR ${display.dr}`, Math.round(12 * hudScale), infoY);
   }
   if (frozen && !cleanImage) {
     const fw = Math.round(76 * hudScale);

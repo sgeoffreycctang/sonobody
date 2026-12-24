@@ -342,6 +342,32 @@ body.studio .us-hover-tip { display: none !important; }
 .pp-ob-next { font: 600 10.5px/1.35 Inter, system-ui, sans-serif; color: #b7d3ec; }
 .pp-ob-alert { margin-top: 4px; padding: 4px 7px; border-radius: 6px; background: #361619; border: 1px solid #a83c45; color: #ffb3ba; font: 700 10.5px/1.35 Inter, system-ui, sans-serif; }
 
+.ref-ovl-details { margin-top: 7px; padding-top: 6px; border-top: 1px solid #25303c; }
+.ref-ovl-details > summary { font-size: 11px; font-weight: 600; color: #9fc4e2; cursor: pointer; user-select: none; list-style: none; }
+.ref-ovl-details[open] > summary { margin-bottom: 6px; color: #fff; }
+.ref-ovl-drop { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px;
+  border: 1px dashed #395066; border-radius: 6px; background: #0f151c; font-size: 10.5px; color: #9fb4c9; cursor: pointer; }
+.ref-ovl-drop.drag, .ref-ovl-drop:hover { border-color: var(--acc2); color: #e2f2ff; }
+.ref-ovl-fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.ref-ovl-clear { padding: 1px 5px; font-size: 10px; line-height: 1.2; }
+.ref-ovl-seg button { padding: 2.5px 6px; font-size: 10px; }
+.ref-ovl-actions { flex-wrap: nowrap; gap: 4px; }
+.ref-ovl-actions .chip { padding: 2.5px 7px; font-size: 10px; }
+.ref-ovl-count { font: 600 10px/1.2 ui-monospace, monospace; color: #9ec0dc; margin-left: auto; margin-right: 4px; }
+.ref-ovl-thumb-wrap { margin-top: 5px; border: 1px solid #2c3e52; border-radius: 6px; background: #0a0e13; padding: 3px; }
+.ref-ovl-thumb { display: block; width: 100%; height: 140px; cursor: crosshair; }
+.ref-ovl-blend, .ref-ovl-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ref-ovl-blend { z-index: 0; }
+.ref-ovl-pins { z-index: 2; }
+#viewUS.ref-placing { cursor: crosshair; }
+.ref-ovl-sbs { position: absolute; top: 44px; bottom: 50px; right: 8px; width: calc(50% - 12px); z-index: 2;
+  background: rgba(10, 14, 19, 0.92); border: 1px solid #355068; border-radius: 8px; overflow: hidden;
+  display: flex; flex-direction: column; }
+.ref-ovl-sbs[hidden], .ref-ovl-blend[hidden], .ref-ovl-pins[hidden], .ref-ovl-thumb-wrap[hidden] { display: none !important; }
+.ref-ovl-sbs-tag { padding: 3px 8px; font: 700 10px/1.2 ui-monospace, monospace; color: #8fd3ff;
+  background: rgba(18, 28, 38, 0.95); border-bottom: 1px solid #25384a; }
+.ref-ovl-sbs-canvas { flex: 1; width: 100%; min-height: 0; display: block; cursor: crosshair; }
+
 /* Mobile / Portrait 50/50 Top-Anatomy / Bottom-Sonograph Split + Pinned 2-Row Header + Hideable Bottom-Sheet Drawer */
 @media (max-width: 900px), (orientation: portrait), ((pointer: coarse) and (max-width: 1180px)) {
   body { --m-top-h: 76px; }
