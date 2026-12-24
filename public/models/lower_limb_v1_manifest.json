@@ -4,214 +4,245 @@
   0.025,
   0.38
  ],
+ "schemaVersion": "arch3d-phase2",
  "structures": [
   {
    "id": "femur",
+   "masterId": "femur",
    "name": "Femur (R)",
    "category": "bone",
-   "tris": 3110,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 32484,
    "center": [
-    -0.09023,
-    0.25493,
+    -0.09029,
+    0.2549,
     0.00126
    ],
    "min": [
-    -0.14853,
-    0.04987,
+    -0.14866,
+    0.04975,
     -0.03435
    ],
    "max": [
-    -0.03194,
-    0.46,
+    -0.03191,
+    0.46006,
     0.03687
    ],
    "note": ""
   },
   {
    "id": "femur_l",
+   "masterId": "femur_l",
    "name": "Femur (L)",
    "category": "bone",
-   "tris": 3110,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 32328,
    "center": [
-    0.09023,
-    0.25493,
+    0.09029,
+    0.25496,
     0.00126
    ],
    "min": [
-    0.03194,
-    0.04987,
+    0.03191,
+    0.04975,
     -0.03435
    ],
    "max": [
-    0.14853,
-    0.46,
+    0.14866,
+    0.46018,
     0.03687
    ],
    "note": ""
   },
   {
    "id": "patella",
+   "masterId": "patella",
    "name": "Patella (R)",
    "category": "bone",
-   "tris": 276,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1728,
    "center": [
-    -0.08444,
-    0.06427,
-    0.03229
+    -0.08436,
+    0.06423,
+    0.03241
    ],
    "min": [
-    -0.10604,
-    0.04381,
-    0.02091
+    -0.10605,
+    0.04367,
+    0.02088
    ],
    "max": [
-    -0.06285,
-    0.08473,
-    0.04366
+    -0.06266,
+    0.0848,
+    0.04393
    ],
    "note": ""
   },
   {
    "id": "patella_l",
+   "masterId": "patella_l",
    "name": "Patella (L)",
    "category": "bone",
-   "tris": 276,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1714,
    "center": [
-    0.08444,
-    0.06427,
-    0.03229
+    0.08436,
+    0.06423,
+    0.03241
    ],
    "min": [
-    0.06285,
-    0.04381,
-    0.02091
+    0.06266,
+    0.04367,
+    0.02088
    ],
    "max": [
-    0.10604,
-    0.08473,
-    0.04366
+    0.10605,
+    0.0848,
+    0.04393
    ],
    "note": ""
   },
   {
    "id": "tibia",
+   "masterId": "tibia",
    "name": "Tibia (R)",
    "category": "bone",
-   "tris": 1670,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 26720,
    "center": [
-    -0.07657,
-    -0.1258,
-    -0.00395
+    -0.0765,
+    -0.12583,
+    -0.00394
    ],
    "min": [
     -0.11579,
-    -0.30478,
-    -0.03796
+    -0.30486,
+    -0.03803
    ],
    "max": [
-    -0.03734,
-    0.05318,
-    0.03006
+    -0.0372,
+    0.0532,
+    0.03014
    ],
    "note": ""
   },
   {
    "id": "tibia_l",
+   "masterId": "tibia_l",
    "name": "Tibia (L)",
    "category": "bone",
-   "tris": 1670,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 26720,
    "center": [
-    0.07657,
-    -0.1258,
-    -0.00395
+    0.0765,
+    -0.12583,
+    -0.00394
    ],
    "min": [
-    0.03734,
-    -0.30478,
-    -0.03796
+    0.0372,
+    -0.30486,
+    -0.03803
    ],
    "max": [
     0.11579,
-    0.05318,
-    0.03006
+    0.0532,
+    0.03014
    ],
    "note": ""
   },
   {
    "id": "fibula",
+   "masterId": "fibula",
    "name": "Fibula (R)",
    "category": "bone",
-   "tris": 1264,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 20224,
    "center": [
-    -0.10674,
+    -0.10675,
     -0.14354,
     -0.01822
    ],
    "min": [
-    -0.12485,
-    -0.32479,
-    -0.03469
+    -0.12491,
+    -0.32485,
+    -0.03477
    ],
    "max": [
-    -0.08862,
-    0.0377,
-    -0.00176
+    -0.0886,
+    0.03777,
+    -0.00166
    ],
    "note": ""
   },
   {
    "id": "fibula_l",
+   "masterId": "fibula_l",
    "name": "Fibula (L)",
    "category": "bone",
-   "tris": 1264,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 20224,
    "center": [
-    0.10674,
+    0.10675,
     -0.14354,
     -0.01822
    ],
    "min": [
-    0.08862,
-    -0.32479,
-    -0.03469
+    0.0886,
+    -0.32485,
+    -0.03477
    ],
    "max": [
-    0.12485,
-    0.0377,
-    -0.00176
+    0.12491,
+    0.03777,
+    -0.00166
    ],
    "note": ""
   },
   {
    "id": "talus",
+   "masterId": "talus",
    "name": "Talus (R)",
    "category": "bone",
-   "tris": 1350,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3288,
    "center": [
-    -0.0747,
+    -0.07476,
     -0.31233,
-    -0.01157
+    -0.01149
    ],
    "min": [
-    -0.09576,
+    -0.09587,
     -0.33014,
     -0.0411
    ],
    "max": [
     -0.05365,
-    -0.29452,
-    0.01796
+    -0.29453,
+    0.01813
    ],
    "note": ""
   },
   {
    "id": "talus_l",
+   "masterId": "talus_l",
    "name": "Talus (L)",
    "category": "bone",
-   "tris": 1350,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3284,
    "center": [
-    0.0747,
+    0.07476,
     -0.31233,
-    -0.01157
+    -0.01149
    ],
    "min": [
     0.05365,
@@ -219,65 +250,74 @@
     -0.0411
    ],
    "max": [
-    0.09576,
-    -0.29452,
-    0.01796
+    0.09587,
+    -0.29453,
+    0.01813
    ],
    "note": ""
   },
   {
    "id": "calcaneus",
+   "masterId": "calcaneus",
    "name": "Calcaneus (R)",
    "category": "bone",
-   "tris": 1448,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 5600,
    "center": [
-    -0.07846,
-    -0.343,
-    -0.02871
+    -0.07841,
+    -0.34291,
+    -0.02875
    ],
    "min": [
     -0.10223,
-    -0.36855,
-    -0.06656
+    -0.36864,
+    -0.06663
    ],
    "max": [
-    -0.05469,
-    -0.31744,
-    0.00913
+    -0.05459,
+    -0.31719,
+    0.00914
    ],
    "note": ""
   },
   {
    "id": "calcaneus_l",
+   "masterId": "calcaneus_l",
    "name": "Calcaneus (L)",
    "category": "bone",
-   "tris": 1448,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 5600,
    "center": [
-    0.07846,
-    -0.343,
-    -0.02871
+    0.07841,
+    -0.34291,
+    -0.02875
    ],
    "min": [
-    0.05469,
-    -0.36855,
-    -0.06656
+    0.05459,
+    -0.36864,
+    -0.06663
    ],
    "max": [
     0.10223,
-    -0.31744,
-    0.00913
+    -0.31719,
+    0.00914
    ],
    "note": ""
   },
   {
    "id": "navicular",
+   "masterId": "navicular",
    "name": "Navicular (R)",
    "category": "bone",
-   "tris": 732,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2928,
    "center": [
-    -0.07303,
+    -0.07297,
     -0.31778,
-    0.02191
+    0.02192
    ],
    "min": [
     -0.09338,
@@ -285,39 +325,45 @@
     0.00989
    ],
    "max": [
-    -0.05269,
+    -0.05257,
     -0.30402,
-    0.03393
+    0.03395
    ],
    "note": ""
   },
   {
    "id": "navicular_l",
+   "masterId": "navicular_l",
    "name": "Navicular (L)",
    "category": "bone",
-   "tris": 732,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2928,
    "center": [
-    0.07303,
+    0.07297,
     -0.31778,
-    0.02191
+    0.02192
    ],
    "min": [
-    0.05269,
+    0.05257,
     -0.33154,
     0.00989
    ],
    "max": [
     0.09338,
     -0.30402,
-    0.03393
+    0.03395
    ],
    "note": ""
   },
   {
    "id": "med_meniscus",
+   "masterId": "med_meniscus",
    "name": "Medial meniscus (R)",
    "category": "cartilage",
-   "tris": 284,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1136,
    "center": [
     -0.05446,
     0.04668,
@@ -337,9 +383,12 @@
   },
   {
    "id": "med_meniscus_l",
+   "masterId": "med_meniscus_l",
    "name": "Medial meniscus (L)",
    "category": "cartilage",
-   "tris": 284,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1136,
    "center": [
     0.05446,
     0.04668,
@@ -359,16 +408,19 @@
   },
   {
    "id": "lat_meniscus",
+   "masterId": "lat_meniscus",
    "name": "Lateral meniscus (R)",
    "category": "cartilage",
-   "tris": 468,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1872,
    "center": [
-    -0.09317,
+    -0.09319,
     0.05197,
     -0.00435
    ],
    "min": [
-    -0.11009,
+    -0.11012,
     0.04431,
     -0.02371
    ],
@@ -381,11 +433,14 @@
   },
   {
    "id": "lat_meniscus_l",
+   "masterId": "lat_meniscus_l",
    "name": "Lateral meniscus (L)",
    "category": "cartilage",
-   "tris": 468,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1872,
    "center": [
-    0.09317,
+    0.09319,
     0.05197,
     -0.00435
    ],
@@ -395,7 +450,7 @@
     -0.02371
    ],
    "max": [
-    0.11009,
+    0.11012,
     0.05963,
     0.01501
    ],
@@ -403,1240 +458,1411 @@
   },
   {
    "id": "sartorius",
+   "masterId": "sartorius",
    "name": "Sartorius (R)",
    "category": "muscle",
-   "tris": 2374,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4682,
    "center": [
-    -0.06895,
-    0.21873,
-    0.03398
+    -0.06656,
+    0.21479,
+    0.0326
    ],
    "min": [
-    -0.11683,
-    -0.0276,
-    -0.00711
+    -0.11193,
+    -0.0305,
+    -0.0076
    ],
    "max": [
-    -0.02107,
-    0.46507,
-    0.07507
+    -0.02119,
+    0.46008,
+    0.0728
    ],
    "note": ""
   },
   {
    "id": "sartorius_l",
+   "masterId": "sartorius_l",
    "name": "Sartorius (L)",
    "category": "muscle",
-   "tris": 2976,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4634,
    "center": [
-    0.06661,
-    0.21438,
-    0.0326
+    0.06655,
+    0.21469,
+    0.03259
    ],
    "min": [
-    0.02129,
-    -0.03124,
+    0.02118,
+    -0.03071,
     -0.0076
    ],
    "max": [
-    0.11194,
-    0.46,
-    0.07281
+    0.11192,
+    0.46009,
+    0.07279
    ],
    "note": ""
   },
   {
    "id": "vastus_med",
+   "masterId": "vastus_med",
    "name": "Vastus medialis (R)",
    "category": "muscle",
-   "tris": 2850,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3860,
    "center": [
-    -0.06891,
-    0.20988,
-    0.03796
+    -0.06884,
+    0.20844,
+    0.03977
    ],
    "min": [
-    -0.10452,
-    0.00636,
-    0.00149
+    -0.10396,
+    0.00492,
+    0.00543
    ],
    "max": [
-    -0.0333,
-    0.4134,
-    0.07443
+    -0.03372,
+    0.41197,
+    0.0741
    ],
    "note": ""
   },
   {
    "id": "vastus_med_l",
+   "masterId": "vastus_med_l",
    "name": "Vastus medialis (L)",
    "category": "muscle",
-   "tris": 3228,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3828,
    "center": [
-    0.06866,
-    0.20828,
-    0.03972
+    0.06883,
+    0.20842,
+    0.0398
    ],
    "min": [
-    0.03349,
-    0.0051,
-    0.0055
+    0.0337,
+    0.0049,
+    0.00553
    ],
    "max": [
-    0.10383,
-    0.41145,
-    0.07393
+    0.10396,
+    0.41195,
+    0.07407
    ],
    "note": ""
   },
   {
    "id": "vastus_lat",
+   "masterId": "vastus_lat",
    "name": "Vastus lateralis (R)",
    "category": "muscle",
-   "tris": 3386,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 5030,
    "center": [
-    -0.12275,
-    0.23501,
-    0.02598
+    -0.1221,
+    0.23202,
+    0.02869
    ],
    "min": [
-    -0.15986,
-    0.00567,
-    -0.01722
+    -0.15888,
+    0.00376,
+    -0.01085
    ],
    "max": [
-    -0.08563,
-    0.46436,
-    0.06917
+    -0.08531,
+    0.46028,
+    0.06823
    ],
    "note": ""
   },
   {
    "id": "vastus_lat_l",
+   "masterId": "vastus_lat_l",
    "name": "Vastus lateralis (L)",
    "category": "muscle",
-   "tris": 2990,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 5166,
    "center": [
-    0.12199,
-    0.23192,
+    0.12222,
+    0.232,
     0.0289
    ],
    "min": [
-    0.0851,
-    0.0038,
-    -0.01076
+    0.08564,
+    0.00376,
+    -0.01085
    ],
    "max": [
-    0.15888,
-    0.46005,
-    0.06857
+    0.1588,
+    0.46025,
+    0.06864
    ],
    "note": ""
   },
   {
    "id": "vastus_int",
+   "masterId": "vastus_int",
    "name": "Vastus intermedius (R)",
    "category": "muscle",
-   "tris": 2232,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4284,
    "center": [
-    -0.10534,
-    0.22308,
-    0.03981
+    -0.10482,
+    0.22276,
+    0.03922
    ],
    "min": [
-    -0.13316,
-    0.02005,
-    0.01597
+    -0.13313,
+    0.01886,
+    0.01522
    ],
    "max": [
-    -0.07753,
-    0.4261,
-    0.06365
+    -0.07651,
+    0.42667,
+    0.06322
    ],
    "note": ""
   },
   {
    "id": "vastus_int_l",
+   "masterId": "vastus_int_l",
    "name": "Vastus intermedius (L)",
    "category": "muscle",
-   "tris": 1094,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4242,
    "center": [
-    0.10459,
-    0.22322,
-    0.03671
+    0.10483,
+    0.22285,
+    0.03922
    ],
    "min": [
-    0.07671,
-    0.02039,
-    0.01673
+    0.07658,
+    0.01886,
+    0.01522
    ],
    "max": [
-    0.13247,
-    0.42604,
-    0.05669
+    0.13309,
+    0.42684,
+    0.06322
    ],
    "note": ""
   },
   {
    "id": "rectus_fem",
+   "masterId": "rectus_fem",
    "name": "Rectus femoris (R)",
    "category": "muscle",
-   "tris": 2940,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4824,
    "center": [
-    -0.10888,
-    0.22844,
-    0.05456
+    -0.10753,
+    0.22529,
+    0.05429
    ],
    "min": [
-    -0.15042,
-    -0.00858,
-    0.02279
+    -0.14834,
+    -0.00955,
+    0.02318
    ],
    "max": [
-    -0.06734,
-    0.46545,
-    0.08633
+    -0.06671,
+    0.46014,
+    0.08541
    ],
    "note": ""
   },
   {
    "id": "rectus_fem_l",
+   "masterId": "rectus_fem_l",
    "name": "Rectus femoris (L)",
    "category": "muscle",
-   "tris": 1836,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4714,
    "center": [
-    0.10734,
-    0.22607,
-    0.05404
+    0.10753,
+    0.22532,
+    0.05429
    ],
    "min": [
     0.06671,
-    -0.00786,
-    0.02327
+    -0.00955,
+    0.02318
    ],
    "max": [
-    0.14796,
-    0.46,
-    0.08481
+    0.14834,
+    0.46018,
+    0.08541
    ],
    "note": ""
   },
   {
    "id": "adductor_long",
+   "masterId": "adductor_long",
    "name": "Adductor longus (R)",
    "category": "muscle",
-   "tris": 1708,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4512,
    "center": [
-    -0.05168,
-    0.33259,
-    0.04881
+    -0.05333,
+    0.32846,
+    0.04777
    ],
    "min": [
-    -0.09442,
-    0.19812,
-    0.01811
+    -0.09499,
+    0.19681,
+    0.01805
    ],
    "max": [
-    -0.00894,
-    0.46706,
-    0.0795
+    -0.01166,
+    0.4601,
+    0.07748
    ],
    "note": ""
   },
   {
    "id": "adductor_long_l",
+   "masterId": "adductor_long_l",
    "name": "Adductor longus (L)",
    "category": "muscle",
-   "tris": 1152,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4540,
    "center": [
-    0.05333,
-    0.32845,
-    0.04787
+    0.05335,
+    0.32847,
+    0.04776
    ],
    "min": [
-    0.0118,
-    0.19691,
-    0.01832
+    0.0117,
+    0.19681,
+    0.01805
    ],
    "max": [
-    0.09486,
-    0.46,
-    0.07742
+    0.095,
+    0.46013,
+    0.07747
    ],
    "note": ""
   },
   {
    "id": "adductor_mag",
+   "masterId": "adductor_mag",
    "name": "Adductor magnus (R)",
    "category": "muscle",
-   "tris": 2920,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3934,
    "center": [
-    -0.05923,
-    0.26635,
-    0.01334
+    -0.06126,
+    0.26143,
+    0.01559
    ],
    "min": [
-    -0.11041,
-    0.08608,
-    -0.01726
+    -0.11015,
+    0.0825,
+    -0.01064
    ],
    "max": [
-    -0.00806,
-    0.44663,
-    0.04393
+    -0.01237,
+    0.44036,
+    0.04182
    ],
    "note": ""
   },
   {
    "id": "adductor_mag_l",
+   "masterId": "adductor_mag_l",
    "name": "Adductor magnus (L)",
    "category": "muscle",
-   "tris": 3184,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3824,
    "center": [
-    0.06146,
-    0.26157,
-    0.01544
+    0.06152,
+    0.26141,
+    0.01545
    ],
    "min": [
-    0.01271,
-    0.08276,
-    -0.0108
+    0.01261,
+    0.0825,
+    -0.01084
    ],
    "max": [
-    0.11021,
-    0.44038,
-    0.04168
+    0.11043,
+    0.44033,
+    0.04175
    ],
    "note": ""
   },
   {
    "id": "gracilis",
+   "masterId": "gracilis",
    "name": "Gracilis (R)",
    "category": "muscle",
-   "tris": 1916,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4758,
    "center": [
-    -0.03516,
-    0.21171,
-    0.02179
+    -0.03587,
+    0.21117,
+    0.02213
    ],
    "min": [
-    -0.06209,
-    -0.0344,
-    -0.02325
+    -0.06219,
+    -0.03484,
+    -0.02314
    ],
    "max": [
-    -0.00823,
-    0.45782,
-    0.06684
+    -0.00955,
+    0.45718,
+    0.0674
    ],
    "note": ""
   },
   {
    "id": "gracilis_l",
+   "masterId": "gracilis_l",
    "name": "Gracilis (L)",
    "category": "muscle",
-   "tris": 1826,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4756,
    "center": [
-    0.0361,
-    0.21082,
-    0.02198
+    0.03588,
+    0.21123,
+    0.02213
    ],
    "min": [
-    0.00962,
-    -0.03518,
-    -0.02314
+    0.00955,
+    -0.03472,
+    -0.02315
    ],
    "max": [
-    0.06257,
-    0.45682,
-    0.0671
+    0.06221,
+    0.45718,
+    0.0674
    ],
    "note": ""
   },
   {
    "id": "biceps_fem_long",
+   "masterId": "biceps_fem_long",
    "name": "Biceps femoris (long head) (R)",
    "category": "muscle",
-   "tris": 1136,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4964,
    "center": [
-    -0.08805,
-    0.23097,
-    -0.02316
+    -0.08927,
+    0.22746,
+    -0.02367
    ],
    "min": [
-    -0.12831,
-    0.01811,
-    -0.05148
+    -0.1284,
+    0.01497,
+    -0.05152
    ],
    "max": [
-    -0.04779,
-    0.44384,
-    0.00516
+    -0.05015,
+    0.43995,
+    0.00418
    ],
    "note": ""
   },
   {
    "id": "biceps_fem_long_l",
+   "masterId": "biceps_fem_long_l",
    "name": "Biceps femoris (long head) (L)",
    "category": "muscle",
-   "tris": 2390,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4856,
    "center": [
-    0.08934,
-    0.22794,
-    -0.02371
+    0.08927,
+    0.22751,
+    -0.02364
    ],
    "min": [
-    0.05003,
-    0.01586,
-    -0.05154
+    0.05015,
+    0.01497,
+    -0.05152
    ],
    "max": [
-    0.12864,
-    0.44002,
-    0.00411
+    0.1284,
+    0.44004,
+    0.00423
    ],
    "note": ""
   },
   {
    "id": "biceps_fem_short",
+   "masterId": "biceps_fem_short",
    "name": "Biceps femoris (short head) (R)",
    "category": "muscle",
-   "tris": 2200,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2376,
    "center": [
-    -0.10286,
-    0.17153,
-    -0.01112
+    -0.10511,
+    0.17393,
+    -0.0102
    ],
    "min": [
-    -0.12446,
-    0.02427,
-    -0.03188
+    -0.1236,
+    0.02331,
+    -0.03119
    ],
    "max": [
-    -0.08126,
-    0.3188,
-    0.00964
-   ],
-   "note": ""
-  },
-  {
-   "id": "biceps_fem_short_l",
-   "name": "Biceps femoris (short head) (L)",
-   "category": "muscle",
-   "tris": 2476,
-   "center": [
-    0.1051,
-    0.17388,
-    -0.01015
-   ],
-   "min": [
-    0.08668,
-    0.0232,
-    -0.03109
-   ],
-   "max": [
-    0.12352,
+    -0.08662,
     0.32455,
     0.01079
    ],
    "note": ""
   },
   {
-   "id": "semimembranosus",
-   "name": "Semimembranosus (R)",
+   "id": "biceps_fem_short_l",
+   "masterId": "biceps_fem_short_l",
+   "name": "Biceps femoris (short head) (L)",
    "category": "muscle",
-   "tris": 2884,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2308,
    "center": [
-    -0.04749,
-    0.21629,
-    -0.01763
+    0.10505,
+    0.17391,
+    -0.01017
    ],
    "min": [
-    -0.08061,
-    0.00667,
-    -0.04593
+    0.08655,
+    0.02331,
+    -0.03113
    ],
    "max": [
-    -0.01436,
-    0.4259,
-    0.01067
+    0.12354,
+    0.32451,
+    0.01079
+   ],
+   "note": ""
+  },
+  {
+   "id": "semimembranosus",
+   "masterId": "semimembranosus",
+   "name": "Semimembranosus (R)",
+   "category": "muscle",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3900,
+   "center": [
+    -0.0467,
+    0.21355,
+    -0.01647
+   ],
+   "min": [
+    -0.0786,
+    0.00522,
+    -0.04413
+   ],
+   "max": [
+    -0.01481,
+    0.42189,
+    0.01119
    ],
    "note": ""
   },
   {
    "id": "semimembranosus_l",
+   "masterId": "semimembranosus_l",
    "name": "Semimembranosus (L)",
    "category": "muscle",
-   "tris": 2590,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3804,
    "center": [
-    0.04676,
-    0.21357,
-    -0.01648
+    0.04688,
+    0.21355,
+    -0.01659
    ],
    "min": [
-    0.01464,
-    0.00532,
-    -0.04418
+    0.01477,
+    0.00522,
+    -0.04445
    ],
    "max": [
-    0.07888,
-    0.42183,
-    0.01122
+    0.07899,
+    0.42189,
+    0.01127
    ],
    "note": ""
   },
   {
    "id": "semitendinosus",
+   "masterId": "semitendinosus",
    "name": "Semitendinosus (R)",
    "category": "muscle",
-   "tris": 1842,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3894,
    "center": [
-    -0.05152,
-    0.20351,
-    -0.0235
+    -0.05072,
+    0.20145,
+    -0.02149
    ],
    "min": [
-    -0.07112,
-    -0.02765,
-    -0.0523
+    -0.06891,
+    -0.02865,
+    -0.05055
    ],
    "max": [
-    -0.03193,
-    0.43468,
-    0.0053
+    -0.03252,
+    0.43156,
+    0.00758
    ],
    "note": ""
   },
   {
    "id": "semitendinosus_l",
+   "masterId": "semitendinosus_l",
    "name": "Semitendinosus (L)",
    "category": "muscle",
-   "tris": 2378,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3922,
    "center": [
-    0.05086,
-    0.20166,
-    -0.02212
+    0.05072,
+    0.20134,
+    -0.02145
    ],
    "min": [
-    0.03286,
-    -0.02809,
-    -0.05045
+    0.03252,
+    -0.02865,
+    -0.05055
    ],
    "max": [
-    0.06886,
-    0.4314,
-    0.00621
+    0.06891,
+    0.43134,
+    0.00766
    ],
    "note": ""
   },
   {
    "id": "gastroc_med",
+   "masterId": "gastroc_med",
    "name": "Gastrocnemius (medial head) (R)",
    "category": "muscle",
-   "tris": 2040,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3792,
    "center": [
-    -0.06049,
-    -0.02183,
-    -0.03789
+    -0.06038,
+    -0.02385,
+    -0.03657
    ],
    "min": [
-    -0.08626,
-    -0.17118,
-    -0.07989
+    -0.08601,
+    -0.17367,
+    -0.07912
    ],
    "max": [
-    -0.03472,
-    0.12751,
-    0.0041
+    -0.03475,
+    0.12597,
+    0.00597
    ],
    "note": ""
   },
   {
    "id": "gastroc_med_l",
+   "masterId": "gastroc_med_l",
    "name": "Gastrocnemius (medial head) (L)",
    "category": "muscle",
-   "tris": 2290,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3852,
    "center": [
-    0.06033,
-    -0.02368,
-    -0.03647
+    0.06038,
+    -0.02389,
+    -0.03621
    ],
    "min": [
     0.03475,
-    -0.17332,
-    -0.07909
+    -0.17374,
+    -0.07915
    ],
    "max": [
-    0.0859,
-    0.12596,
-    0.00614
+    0.08601,
+    0.12597,
+    0.00672
    ],
    "note": ""
   },
   {
    "id": "gastroc_lat",
+   "masterId": "gastroc_lat",
    "name": "Gastrocnemius (lateral head) (R)",
    "category": "muscle",
-   "tris": 1802,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4764,
    "center": [
-    -0.10787,
-    -0.02487,
-    -0.04375
+    -0.10755,
+    -0.02523,
+    -0.04261
    ],
    "min": [
-    -0.13516,
-    -0.15868,
-    -0.08257
+    -0.13472,
+    -0.15989,
+    -0.08157
    ],
    "max": [
-    -0.08059,
-    0.10894,
-    -0.00493
+    -0.08037,
+    0.10944,
+    -0.00366
    ],
    "note": ""
   },
   {
    "id": "gastroc_lat_l",
+   "masterId": "gastroc_lat_l",
    "name": "Gastrocnemius (lateral head) (L)",
    "category": "muscle",
-   "tris": 2588,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4722,
    "center": [
-    0.10753,
-    -0.0252,
-    -0.04246
+    0.10755,
+    -0.02516,
+    -0.04257
    ],
    "min": [
-    0.08053,
-    -0.15982,
-    -0.08141
+    0.08037,
+    -0.15977,
+    -0.08157
    ],
    "max": [
-    0.13453,
-    0.10942,
-    -0.00351
+    0.13472,
+    0.10946,
+    -0.00358
    ],
    "note": ""
   },
   {
    "id": "soleus",
+   "masterId": "soleus",
    "name": "Soleus (R)",
    "category": "muscle",
-   "tris": 2136,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4616,
    "center": [
-    -0.08665,
-    -0.1092,
-    -0.02829
+    -0.08615,
+    -0.10845,
+    -0.0265
    ],
    "min": [
-    -0.12971,
-    -0.2456,
-    -0.05718
+    -0.12872,
+    -0.24644,
+    -0.05414
    ],
    "max": [
-    -0.0436,
-    0.0272,
-    0.0006
+    -0.04358,
+    0.02954,
+    0.00115
    ],
    "note": ""
   },
   {
    "id": "soleus_l",
+   "masterId": "soleus_l",
    "name": "Soleus (L)",
    "category": "muscle",
-   "tris": 2754,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4610,
    "center": [
-    0.08621,
-    -0.10837,
-    -0.02632
+    0.08615,
+    -0.10849,
+    -0.0264
    ],
    "min": [
-    0.04368,
-    -0.24624,
-    -0.05388
+    0.04358,
+    -0.24648,
+    -0.05402
    ],
    "max": [
-    0.12873,
-    0.02951,
-    0.00124
+    0.12872,
+    0.02949,
+    0.00123
    ],
    "note": ""
   },
   {
    "id": "plantaris",
+   "masterId": "plantaris",
    "name": "Plantaris (R)",
    "category": "muscle",
-   "tris": 1394,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2134,
    "center": [
-    -0.07694,
-    -0.11062,
-    -0.02052
+    -0.07716,
+    -0.11069,
+    -0.02045
    ],
    "min": [
-    -0.10437,
-    -0.3518,
-    -0.06046
+    -0.10475,
+    -0.35191,
+    -0.06032
    ],
    "max": [
-    -0.0495,
-    0.13056,
+    -0.04958,
+    0.13053,
     0.01943
    ],
    "note": ""
   },
   {
    "id": "plantaris_l",
+   "masterId": "plantaris_l",
    "name": "Plantaris (L)",
    "category": "muscle",
-   "tris": 1386,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2144,
    "center": [
-    0.07696,
-    -0.11066,
-    -0.02054
+    0.07716,
+    -0.11069,
+    -0.02045
    ],
    "min": [
-    0.04948,
-    -0.35199,
-    -0.06047
+    0.04958,
+    -0.35191,
+    -0.06032
    ],
    "max": [
-    0.10445,
-    0.13068,
-    0.0194
+    0.10475,
+    0.13053,
+    0.01943
    ],
    "note": ""
   },
   {
    "id": "popliteus",
+   "masterId": "popliteus",
    "name": "Popliteus (R)",
    "category": "muscle",
-   "tris": 1132,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2522,
    "center": [
-    -0.08747,
-    0.02252,
-    -0.01942
+    -0.08749,
+    0.02251,
+    -0.01944
    ],
    "min": [
-    -0.11706,
+    -0.1171,
     -0.04005,
-    -0.03769
+    -0.03772
    ],
    "max": [
     -0.05788,
-    0.08509,
+    0.08508,
     -0.00115
    ],
    "note": ""
   },
   {
    "id": "popliteus_l",
+   "masterId": "popliteus_l",
    "name": "Popliteus (L)",
    "category": "muscle",
-   "tris": 1132,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2532,
    "center": [
-    0.08747,
-    0.02252,
-    -0.01942
+    0.08749,
+    0.02251,
+    -0.01944
    ],
    "min": [
     0.05788,
     -0.04005,
-    -0.03769
+    -0.03772
    ],
    "max": [
-    0.11706,
-    0.08509,
+    0.1171,
+    0.08508,
     -0.00115
    ],
    "note": ""
   },
   {
    "id": "tibialis_ant",
+   "masterId": "tibialis_ant",
    "name": "Tibialis anterior (R)",
    "category": "muscle",
-   "tris": 1188,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4296,
    "center": [
-    -0.08716,
-    -0.15361,
-    0.02418
+    -0.08707,
+    -0.15333,
+    0.02495
    ],
    "min": [
-    -0.11745,
-    -0.33774,
-    -0.00988
+    -0.11757,
+    -0.33778,
+    -0.00987
    ],
    "max": [
-    -0.05686,
-    0.03052,
-    0.05824
+    -0.05656,
+    0.03112,
+    0.05976
    ],
    "note": ""
   },
   {
    "id": "tibialis_ant_l",
+   "masterId": "tibialis_ant_l",
    "name": "Tibialis anterior (L)",
    "category": "muscle",
-   "tris": 2570,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4292,
    "center": [
-    0.08708,
-    -0.15359,
-    0.02477
+    0.08707,
+    -0.15333,
+    0.02495
    ],
    "min": [
-    0.05668,
-    -0.33774,
-    -0.00988
+    0.05656,
+    -0.33778,
+    -0.00987
    ],
    "max": [
-    0.11749,
-    0.03057,
-    0.05942
+    0.11757,
+    0.03112,
+    0.05976
    ],
    "note": ""
   },
   {
    "id": "tibialis_post",
+   "masterId": "tibialis_post",
    "name": "Tibialis posterior (R)",
    "category": "muscle",
-   "tris": 2390,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4916,
    "center": [
-    -0.07863,
-    -0.17018,
-    0.00548
+    -0.07844,
+    -0.16933,
+    0.00762
    ],
    "min": [
-    -0.10821,
-    -0.34135,
-    -0.03335
+    -0.1079,
+    -0.34114,
+    -0.03297
    ],
    "max": [
-    -0.04906,
-    0.00099,
-    0.04431
+    -0.04898,
+    0.00248,
+    0.04821
    ],
    "note": ""
   },
   {
    "id": "tibialis_post_l",
+   "masterId": "tibialis_post_l",
    "name": "Tibialis posterior (L)",
    "category": "muscle",
-   "tris": 1834,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4920,
    "center": [
-    0.07851,
-    -0.16924,
+    0.07844,
+    -0.16933,
     0.00762
    ],
    "min": [
-    0.04922,
-    -0.34113,
+    0.04898,
+    -0.34114,
     -0.03297
    ],
    "max": [
-    0.1078,
-    0.00265,
+    0.1079,
+    0.00248,
     0.04821
    ],
    "note": ""
   },
   {
    "id": "fibularis_long",
+   "masterId": "fibularis_long",
    "name": "Fibularis longus (R)",
    "category": "muscle",
-   "tris": 1606,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2402,
    "center": [
-    -0.10572,
-    -0.16157,
-    0.00608
+    -0.10569,
+    -0.1614,
+    0.00619
    ],
    "min": [
-    -0.13496,
-    -0.35115,
-    -0.03875
+    -0.13505,
+    -0.3509,
+    -0.03877
    ],
    "max": [
-    -0.07647,
-    0.02801,
-    0.0509
+    -0.07632,
+    0.0281,
+    0.05114
    ],
    "note": ""
   },
   {
    "id": "fibularis_long_l",
+   "masterId": "fibularis_long_l",
    "name": "Fibularis longus (L)",
    "category": "muscle",
-   "tris": 1586,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2428,
    "center": [
-    0.10572,
-    -0.16156,
-    0.00608
+    0.10569,
+    -0.1614,
+    0.00619
    ],
    "min": [
-    0.07647,
-    -0.35114,
-    -0.03875
+    0.07632,
+    -0.3509,
+    -0.03877
    ],
    "max": [
-    0.13496,
-    0.02801,
-    0.0509
+    0.13505,
+    0.0281,
+    0.05114
    ],
    "note": ""
   },
   {
    "id": "fibularis_brev",
+   "masterId": "fibularis_brev",
    "name": "Fibularis brevis (R)",
    "category": "muscle",
-   "tris": 1994,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2870,
    "center": [
-    -0.10528,
-    -0.21981,
-    -0.01322
+    -0.10519,
+    -0.21976,
+    -0.01316
    ],
    "min": [
-    -0.11954,
-    -0.35427,
-    -0.04067
+    -0.11936,
+    -0.35422,
+    -0.04052
    ],
    "max": [
     -0.09102,
-    -0.08535,
-    0.01422
+    -0.0853,
+    0.01419
    ],
    "note": ""
   },
   {
    "id": "fibularis_brev_l",
+   "masterId": "fibularis_brev_l",
    "name": "Fibularis brevis (L)",
    "category": "muscle",
-   "tris": 1992,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2870,
    "center": [
-    0.10518,
-    -0.21965,
-    -0.0132
+    0.10519,
+    -0.21976,
+    -0.01316
    ],
    "min": [
-    0.09098,
-    -0.35395,
-    -0.04055
+    0.09102,
+    -0.35422,
+    -0.04052
    ],
    "max": [
-    0.11938,
-    -0.08535,
-    0.01415
+    0.11936,
+    -0.0853,
+    0.01419
    ],
    "note": ""
   },
   {
    "id": "fhl",
+   "masterId": "fhl",
    "name": "Flexor hallucis longus (R)",
    "category": "muscle",
-   "tris": 2244,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2498,
    "center": [
-    -0.08663,
-    -0.21382,
-    0.0483
+    -0.08657,
+    -0.21256,
+    0.05013
    ],
    "min": [
-    -0.11524,
-    -0.37208,
-    -0.04554
+    -0.11494,
+    -0.37155,
+    -0.04233
    ],
    "max": [
-    -0.05802,
-    -0.05557,
-    0.14215
+    -0.05821,
+    -0.05356,
+    0.14258
    ],
    "note": ""
   },
   {
    "id": "fhl_l",
+   "masterId": "fhl_l",
    "name": "Flexor hallucis longus (L)",
    "category": "muscle",
-   "tris": 2188,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2510,
    "center": [
-    0.08652,
-    -0.2128,
-    0.05004
+    0.08657,
+    -0.21256,
+    0.05013
    ],
    "min": [
-    0.05813,
-    -0.37156,
-    -0.04238
+    0.05821,
+    -0.37155,
+    -0.04233
    ],
    "max": [
-    0.11491,
-    -0.05404,
-    0.14246
+    0.11494,
+    -0.05356,
+    0.14258
    ],
    "note": ""
   },
   {
    "id": "fdl",
+   "masterId": "fdl",
    "name": "Flexor digitorum longus (R)",
    "category": "muscle",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 2200,
    "center": [
-    -0.09188,
-    -0.20199,
-    0.05156
+    -0.09596,
+    -0.20035,
+    0.05683
    ],
    "min": [
-    -0.13475,
-    -0.37144,
-    -0.04299
+    -0.14331,
+    -0.37208,
+    -0.03956
    ],
    "max": [
-    -0.04901,
-    -0.03255,
-    0.14611
+    -0.04861,
+    -0.02862,
+    0.15323
    ],
    "note": ""
   },
   {
    "id": "fdl_l",
+   "masterId": "fdl_l",
    "name": "Flexor digitorum longus (L)",
    "category": "muscle",
-   "tris": 2180,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2174,
    "center": [
-    0.09585,
-    -0.20035,
-    0.05675
+    0.09596,
+    -0.20044,
+    0.0568
    ],
    "min": [
-    0.04887,
-    -0.37217,
-    -0.03971
+    0.04861,
+    -0.37226,
+    -0.03963
    ],
    "max": [
-    0.14283,
-    -0.02853,
-    0.1532
+    0.14331,
+    -0.02862,
+    0.15323
    ],
    "note": ""
   },
   {
    "id": "ehl",
+   "masterId": "ehl",
    "name": "Extensor hallucis longus (R)",
    "category": "muscle",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2362,
    "center": [
-    -0.09028,
-    -0.2161,
-    0.05443
+    -0.09024,
+    -0.21587,
+    0.05434
    ],
    "min": [
-    -0.11168,
-    -0.356,
-    -0.0164
+    -0.1116,
+    -0.35612,
+    -0.01653
    ],
    "max": [
     -0.06888,
-    -0.0762,
-    0.12525
+    -0.07562,
+    0.12521
    ],
    "note": ""
   },
   {
    "id": "ehl_l",
+   "masterId": "ehl_l",
    "name": "Extensor hallucis longus (L)",
    "category": "muscle",
-   "tris": 1798,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2362,
    "center": [
-    0.09023,
-    -0.21607,
-    0.0544
+    0.09024,
+    -0.21587,
+    0.05434
    ],
    "min": [
     0.06888,
-    -0.35593,
-    -0.0164
+    -0.35612,
+    -0.01653
    ],
    "max": [
-    0.11158,
-    -0.0762,
-    0.12519
+    0.1116,
+    -0.07562,
+    0.12521
    ],
    "note": ""
   },
   {
    "id": "edl",
+   "masterId": "edl",
    "name": "Extensor digitorum longus (R)",
    "category": "muscle",
-   "tris": 2020,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2600,
    "center": [
-    -0.1031,
-    -0.1264,
-    -0.00412
+    -0.10309,
+    -0.12632,
+    -0.00418
    ],
    "min": [
-    -0.12008,
-    -0.28789,
-    -0.01931
+    -0.12006,
+    -0.28776,
+    -0.01932
    ],
    "max": [
     -0.08612,
-    0.0351,
-    0.01107
-   ],
-   "note": ""
-  },
-  {
-   "id": "edl_l",
-   "name": "Extensor digitorum longus (L)",
-   "category": "muscle",
-   "tris": 2006,
-   "center": [
-    0.10466,
-    -0.1272,
-    -0.00488
-   ],
-   "min": [
-    0.08788,
-    -0.28762,
-    -0.02073
-   ],
-   "max": [
-    0.12143,
-    0.03322,
+    0.03511,
     0.01096
    ],
    "note": ""
   },
   {
-   "id": "achilles_tendon",
-   "name": "Calcaneal (Achilles) tendon (R)",
-   "category": "ligament",
-   "tris": 1786,
+   "id": "edl_l",
+   "masterId": "edl_l",
+   "name": "Extensor digitorum longus (L)",
+   "category": "muscle",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2600,
    "center": [
-    -0.08377,
-    -0.24433,
-    -0.05352
+    0.10481,
+    -0.12709,
+    -0.00493
    ],
    "min": [
-    -0.11543,
-    -0.35413,
-    -0.06714
+    0.08821,
+    -0.28751,
+    -0.02073
    ],
    "max": [
-    -0.05212,
-    -0.13452,
-    -0.0399
+    0.12141,
+    0.03333,
+    0.01087
+   ],
+   "note": ""
+  },
+  {
+   "id": "achilles_tendon",
+   "masterId": "achilles_tendon",
+   "name": "Calcaneal (Achilles) tendon (R)",
+   "category": "ligament",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1216,
+   "center": [
+    -0.08385,
+    -0.24453,
+    -0.05365
+   ],
+   "min": [
+    -0.11527,
+    -0.35421,
+    -0.06695
+   ],
+   "max": [
+    -0.05243,
+    -0.13486,
+    -0.04036
    ],
    "note": ""
   },
   {
    "id": "achilles_tendon_l",
+   "masterId": "achilles_tendon_l",
    "name": "Calcaneal (Achilles) tendon (L)",
    "category": "ligament",
-   "tris": 1988,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1164,
    "center": [
-    0.08376,
-    -0.24442,
-    -0.05369
+    0.08385,
+    -0.24453,
+    -0.05365
    ],
    "min": [
-    0.05194,
-    -0.35447,
-    -0.06746
+    0.05243,
+    -0.35421,
+    -0.06695
    ],
    "max": [
-    0.11558,
-    -0.13437,
-    -0.03993
+    0.11527,
+    -0.13486,
+    -0.04036
    ],
    "note": ""
   },
   {
    "id": "knee_capsule",
+   "masterId": "knee_capsule",
    "name": "Posterior knee joint capsule (R)",
    "category": "capsule",
-   "tris": 2892,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1478,
    "center": [
-    -0.0754,
-    0.07421,
-    -0.00127
+    -0.07562,
+    0.07549,
+    -0.00187
    ],
    "min": [
-    -0.1145,
-    0.03391,
-    -0.03781
+    -0.11457,
+    0.03307,
+    -0.03931
    ],
    "max": [
-    -0.03629,
-    0.11452,
-    0.03527
+    -0.03668,
+    0.11792,
+    0.03557
    ],
    "note": ""
   },
   {
    "id": "knee_capsule_l",
+   "masterId": "knee_capsule_l",
    "name": "Posterior knee joint capsule (L)",
    "category": "capsule",
-   "tris": 2892,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1512,
    "center": [
-    0.0754,
-    0.07421,
-    -0.00127
+    0.07586,
+    0.07571,
+    -0.00185
    ],
    "min": [
-    0.03629,
-    0.03391,
-    -0.03781
+    0.03678,
+    0.03303,
+    -0.03951
    ],
    "max": [
-    0.1145,
-    0.11452,
-    0.03527
+    0.11494,
+    0.1184,
+    0.0358
    ],
    "note": ""
   },
   {
    "id": "oblique_popliteal_lig",
+   "masterId": "oblique_popliteal_lig",
    "name": "Oblique popliteal ligament (R)",
    "category": "ligament",
-   "tris": 1200,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 368,
    "center": [
-    -0.07568,
-    0.06658,
-    -0.02511
+    -0.0756,
+    0.06659,
+    -0.02525
    ],
    "min": [
-    -0.09723,
-    0.03125,
-    -0.03992
+    -0.09739,
+    0.03106,
+    -0.04046
    ],
    "max": [
-    -0.05413,
-    0.1019,
-    -0.01031
+    -0.05381,
+    0.10212,
+    -0.01003
    ],
    "note": ""
   },
   {
    "id": "oblique_popliteal_lig_l",
+   "masterId": "oblique_popliteal_lig_l",
    "name": "Oblique popliteal ligament (L)",
    "category": "ligament",
-   "tris": 1200,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 368,
    "center": [
-    0.07565,
-    0.06661,
-    -0.02515
+    0.0756,
+    0.06659,
+    -0.02525
    ],
    "min": [
-    0.0541,
-    0.03125,
-    -0.03999
+    0.05381,
+    0.03106,
+    -0.04046
    ],
    "max": [
-    0.0972,
-    0.10198,
-    -0.01031
+    0.09739,
+    0.10212,
+    -0.01003
    ],
    "note": ""
   },
   {
    "id": "pcl",
+   "masterId": "pcl",
    "name": "Posterior cruciate ligament (R)",
    "category": "ligament",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 788,
    "center": [
     -0.07288,
@@ -1657,8 +1883,11 @@
   },
   {
    "id": "pcl_l",
+   "masterId": "pcl_l",
    "name": "Posterior cruciate ligament (L)",
    "category": "ligament",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 788,
    "center": [
     0.07288,
@@ -1679,52 +1908,61 @@
   },
   {
    "id": "acl",
+   "masterId": "acl",
    "name": "Anterior cruciate ligament (R)",
    "category": "ligament",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 788,
    "center": [
-    -0.07745,
-    0.06174,
-    -0.0091
+    -0.07751,
+    0.0617,
+    -0.00898
    ],
    "min": [
-    -0.08841,
-    0.04655,
-    -0.02182
+    -0.0881,
+    0.04685,
+    -0.02128
    ],
    "max": [
-    -0.06649,
-    0.07693,
-    0.00361
+    -0.06692,
+    0.07656,
+    0.00332
    ],
    "note": ""
   },
   {
    "id": "acl_l",
+   "masterId": "acl_l",
    "name": "Anterior cruciate ligament (L)",
    "category": "ligament",
-   "tris": 1812,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 788,
    "center": [
-    0.07758,
-    0.06175,
-    -0.0091
+    0.07751,
+    0.0617,
+    -0.00898
    ],
    "min": [
-    0.06662,
-    0.04656,
-    -0.02181
+    0.06692,
+    0.04685,
+    -0.02128
    ],
    "max": [
-    0.08854,
-    0.07693,
-    0.00361
+    0.0881,
+    0.07656,
+    0.00332
    ],
    "note": ""
   },
   {
    "id": "mcl",
+   "masterId": "mcl",
    "name": "Medial collateral ligament (R)",
    "category": "ligament",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 496,
    "center": [
     -0.04869,
@@ -1745,9 +1983,12 @@
   },
   {
    "id": "mcl_l",
+   "masterId": "mcl_l",
    "name": "Medial collateral ligament (L)",
    "category": "ligament",
-   "tris": 152,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 608,
    "center": [
     0.04877,
     0.04363,
@@ -1767,9 +2008,12 @@
   },
   {
    "id": "lcl",
+   "masterId": "lcl",
    "name": "Lateral collateral ligament (R)",
    "category": "ligament",
-   "tris": 80,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 320,
    "center": [
     -0.11589,
     0.05355,
@@ -1789,9 +2033,12 @@
   },
   {
    "id": "lcl_l",
+   "masterId": "lcl_l",
    "name": "Lateral collateral ligament (L)",
    "category": "ligament",
-   "tris": 80,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 320,
    "center": [
     0.11589,
     0.05355,
@@ -1810,982 +2057,417 @@
    "note": ""
   },
   {
-   "id": "fascia_lata",
-   "name": "Fascia lata (R)",
-   "category": "fascia",
-   "tris": 2764,
-   "center": [
-    -0.07967,
-    0.25545,
-    0.00021
-   ],
-   "min": [
-    -0.15958,
-    0.05067,
-    -0.08559
-   ],
-   "max": [
-    0.00023,
-    0.46024,
-    0.08601
-   ],
-   "note": ""
-  },
-  {
-   "id": "fascia_lata_l",
-   "name": "Fascia lata (L)",
-   "category": "fascia",
-   "tris": 2764,
-   "center": [
-    0.07967,
-    0.25545,
-    0.00021
-   ],
-   "min": [
-    -0.00023,
-    0.05067,
-    -0.08559
-   ],
-   "max": [
-    0.15958,
-    0.46024,
-    0.08601
-   ],
-   "note": ""
-  },
-  {
-   "id": "it_tract",
-   "name": "Iliotibial tract (R)",
-   "category": "fascia",
-   "tris": 2140,
-   "center": [
-    -0.12529,
-    0.23739,
-    0.01327
-   ],
-   "min": [
-    -0.15944,
-    0.01543,
-    -0.02461
-   ],
-   "max": [
-    -0.09114,
-    0.45935,
-    0.05115
-   ],
-   "note": ""
-  },
-  {
-   "id": "it_tract_l",
-   "name": "Iliotibial tract (L)",
-   "category": "fascia",
-   "tris": 2124,
-   "center": [
-    0.1253,
-    0.23712,
-    0.01181
-   ],
-   "min": [
-    0.09084,
-    0.01556,
-    -0.02715
-   ],
-   "max": [
-    0.15977,
-    0.45869,
-    0.05078
-   ],
-   "note": ""
-  },
-  {
-   "id": "popliteal_fascia",
-   "name": "Popliteal fascia (R)",
-   "category": "fascia",
-   "tris": 1108,
-   "center": [
-    -0.07557,
-    0.11233,
-    -0.04485
-   ],
-   "min": [
-    -0.10755,
-    0.06672,
-    -0.05401
-   ],
-   "max": [
-    -0.04359,
-    0.15793,
-    -0.03569
-   ],
-   "note": ""
-  },
-  {
-   "id": "popliteal_fascia_l",
-   "name": "Popliteal fascia (L)",
-   "category": "fascia",
-   "tris": 1108,
-   "center": [
-    0.07557,
-    0.11233,
-    -0.04485
-   ],
-   "min": [
-    0.04359,
-    0.06672,
-    -0.05401
-   ],
-   "max": [
-    0.10755,
-    0.15793,
-    -0.03569
-   ],
-   "note": ""
-  },
-  {
-   "id": "crural_fascia",
-   "name": "Crural fascia (R)",
-   "category": "fascia",
-   "tris": 2632,
-   "center": [
-    -0.08673,
-    -0.15309,
-    0.04034
-   ],
-   "min": [
-    -0.14706,
-    -0.37329,
-    -0.08252
-   ],
-   "max": [
-    -0.02639,
-    0.06711,
-    0.1632
-   ],
-   "note": ""
-  },
-  {
-   "id": "crural_fascia_l",
-   "name": "Crural fascia (L)",
-   "category": "fascia",
-   "tris": 2632,
-   "center": [
-    0.08673,
-    -0.15309,
-    0.04034
-   ],
-   "min": [
-    0.02639,
-    -0.37329,
-    -0.08252
-   ],
-   "max": [
-    0.14706,
-    0.06711,
-    0.1632
-   ],
-   "note": ""
-  },
-  {
-   "id": "lat_patellar_ret",
-   "name": "Lateral patellar retinaculum (R)",
-   "category": "fascia",
-   "tris": 1198,
-   "center": [
-    -0.10911,
-    0.06678,
-    0.01027
-   ],
-   "min": [
-    -0.11582,
-    0.05562,
-    -0.01405
-   ],
-   "max": [
-    -0.1024,
-    0.07793,
-    0.03458
-   ],
-   "note": ""
-  },
-  {
-   "id": "lat_patellar_ret_l",
-   "name": "Lateral patellar retinaculum (L)",
-   "category": "fascia",
-   "tris": 1200,
-   "center": [
-    0.1091,
-    0.06678,
-    0.01027
-   ],
-   "min": [
-    0.1024,
-    0.05561,
-    -0.01402
-   ],
-   "max": [
-    0.1158,
-    0.07795,
-    0.03457
-   ],
-   "note": ""
-  },
-  {
-   "id": "med_patellar_ret",
-   "name": "Medial patellar retinaculum (R)",
-   "category": "fascia",
-   "tris": 1198,
-   "center": [
-    -0.04829,
-    0.06819,
-    0.01326
-   ],
-   "min": [
-    -0.0644,
-    0.06158,
-    -0.00941
-   ],
-   "max": [
-    -0.03218,
-    0.0748,
-    0.03592
-   ],
-   "note": ""
-  },
-  {
-   "id": "med_patellar_ret_l",
-   "name": "Medial patellar retinaculum (L)",
-   "category": "fascia",
-   "tris": 1198,
-   "center": [
-    0.04828,
-    0.0682,
-    0.01324
-   ],
-   "min": [
-    0.03219,
-    0.06158,
-    -0.00943
-   ],
-   "max": [
-    0.06437,
-    0.07482,
-    0.03592
-   ],
-   "note": ""
-  },
-  {
-   "id": "ant_im_septum_leg",
-   "name": "Anterior intermuscular septum of leg (R)",
-   "category": "fascia",
-   "tris": 1612,
-   "center": [
-    -0.1109,
-    -0.1207,
-    -0.01187
-   ],
-   "min": [
-    -0.12414,
-    -0.26183,
-    -0.02066
-   ],
-   "max": [
-    -0.09767,
-    0.02044,
-    -0.00309
-   ],
-   "note": ""
-  },
-  {
-   "id": "ant_im_septum_leg_l",
-   "name": "Anterior intermuscular septum of leg (L)",
-   "category": "fascia",
-   "tris": 1612,
-   "center": [
-    0.1109,
-    -0.1207,
-    -0.01187
-   ],
-   "min": [
-    0.09767,
-    -0.26183,
-    -0.02066
-   ],
-   "max": [
-    0.12414,
-    0.02044,
-    -0.00309
-   ],
-   "note": ""
-  },
-  {
-   "id": "post_im_septum_leg",
-   "name": "Posterior intermuscular septum of leg (R)",
-   "category": "fascia",
-   "tris": 1608,
-   "center": [
-    -0.11281,
-    -0.13439,
-    -0.03397
-   ],
-   "min": [
-    -0.13353,
-    -0.27682,
-    -0.04359
-   ],
-   "max": [
-    -0.09209,
-    0.00805,
-    -0.02435
-   ],
-   "note": ""
-  },
-  {
-   "id": "post_im_septum_leg_l",
-   "name": "Posterior intermuscular septum of leg (L)",
-   "category": "fascia",
-   "tris": 1608,
-   "center": [
-    0.11281,
-    -0.13439,
-    -0.03397
-   ],
-   "min": [
-    0.09209,
-    -0.27682,
-    -0.04359
-   ],
-   "max": [
-    0.13353,
-    0.00805,
-    -0.02435
-   ],
-   "note": ""
-  },
-  {
-   "id": "trans_im_septum",
-   "name": "Deep transverse fascia of leg (R)",
-   "category": "fascia",
-   "tris": 1200,
-   "center": [
-    -0.07949,
-    -0.12428,
-    -0.02424
-   ],
-   "min": [
-    -0.11299,
-    -0.26654,
-    -0.04117
-   ],
-   "max": [
-    -0.04599,
-    0.01798,
-    -0.0073
-   ],
-   "note": ""
-  },
-  {
-   "id": "trans_im_septum_l",
-   "name": "Deep transverse fascia of leg (L)",
-   "category": "fascia",
-   "tris": 1200,
-   "center": [
-    0.07949,
-    -0.12428,
-    -0.02424
-   ],
-   "min": [
-    0.04599,
-    -0.26654,
-    -0.04117
-   ],
-   "max": [
-    0.11299,
-    0.01798,
-    -0.0073
-   ],
-   "note": ""
-  },
-  {
    "id": "inteross_mem_leg",
+   "masterId": "inteross_mem_leg",
    "name": "Interosseous membrane of leg (R)",
    "category": "ligament",
-   "tris": 3084,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
    "center": [
-    -0.09925,
-    -0.13049,
-    -0.0067
+    -0.09926,
+    -0.12983,
+    -0.00687
    ],
    "min": [
-    -0.11046,
-    -0.27657,
-    -0.01736
+    -0.11042,
+    -0.27612,
+    -0.01747
    ],
    "max": [
-    -0.08805,
-    0.01559,
-    0.00397
+    -0.08811,
+    0.01646,
+    0.00372
    ],
    "note": ""
   },
   {
    "id": "inteross_mem_leg_l",
+   "masterId": "inteross_mem_leg_l",
    "name": "Interosseous membrane of leg (L)",
    "category": "ligament",
-   "tris": 3092,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1272,
    "center": [
-    0.09931,
-    -0.13038,
-    -0.00674
+    0.09921,
+    -0.1301,
+    -0.00691
    ],
    "min": [
-    0.08795,
-    -0.27661,
-    -0.01739
+    0.08799,
+    -0.27617,
+    -0.01747
    ],
    "max": [
-    0.11068,
-    0.01586,
-    0.0039
-   ],
-   "note": ""
-  },
-  {
-   "id": "flexor_ret",
-   "name": "Flexor retinaculum (ankle) (R)",
-   "category": "fascia",
-   "tris": 696,
-   "center": [
-    -0.05425,
-    -0.32663,
-    -0.0322
-   ],
-   "min": [
-    -0.06224,
-    -0.36639,
-    -0.05941
-   ],
-   "max": [
-    -0.04627,
-    -0.28687,
-    -0.005
-   ],
-   "note": ""
-  },
-  {
-   "id": "flexor_ret_l",
-   "name": "Flexor retinaculum (ankle) (L)",
-   "category": "fascia",
-   "tris": 696,
-   "center": [
-    0.05425,
-    -0.32663,
-    -0.0322
-   ],
-   "min": [
-    0.04627,
-    -0.36639,
-    -0.05941
-   ],
-   "max": [
-    0.06224,
-    -0.28687,
-    -0.005
-   ],
-   "note": ""
-  },
-  {
-   "id": "sup_ext_ret",
-   "name": "Superior extensor retinaculum (R)",
-   "category": "fascia",
-   "tris": 260,
-   "center": [
-    -0.0875,
-    -0.25409,
-    -0.00451
-   ],
-   "min": [
-    -0.10616,
-    -0.26985,
-    -0.01897
-   ],
-   "max": [
-    -0.06884,
-    -0.23832,
-    0.00995
-   ],
-   "note": ""
-  },
-  {
-   "id": "sup_ext_ret_l",
-   "name": "Superior extensor retinaculum (L)",
-   "category": "fascia",
-   "tris": 260,
-   "center": [
-    0.0875,
-    -0.25409,
-    -0.00451
-   ],
-   "min": [
-    0.06884,
-    -0.26985,
-    -0.01897
-   ],
-   "max": [
-    0.10616,
-    -0.23832,
-    0.00995
-   ],
-   "note": ""
-  },
-  {
-   "id": "inf_ext_ret",
-   "name": "Inferior extensor retinaculum (R)",
-   "category": "fascia",
-   "tris": 316,
-   "center": [
-    -0.07964,
-    -0.28768,
-    6e-05
-   ],
-   "min": [
-    -0.10607,
-    -0.3019,
-    -0.01835
-   ],
-   "max": [
-    -0.05321,
-    -0.27346,
-    0.01847
-   ],
-   "note": ""
-  },
-  {
-   "id": "inf_ext_ret_l",
-   "name": "Inferior extensor retinaculum (L)",
-   "category": "fascia",
-   "tris": 316,
-   "center": [
-    0.07964,
-    -0.28768,
-    6e-05
-   ],
-   "min": [
-    0.05321,
-    -0.3019,
-    -0.01835
-   ],
-   "max": [
-    0.10607,
-    -0.27346,
-    0.01847
-   ],
-   "note": ""
-  },
-  {
-   "id": "sup_fibular_ret",
-   "name": "Superior fibular retinaculum (R)",
-   "category": "fascia",
-   "tris": 1346,
-   "center": [
-    -0.08025,
-    -0.31358,
-    0.00368
-   ],
-   "min": [
-    -0.10819,
-    -0.34289,
-    -0.03603
-   ],
-   "max": [
-    -0.05231,
-    -0.28427,
-    0.04339
-   ],
-   "note": ""
-  },
-  {
-   "id": "sup_fibular_ret_l",
-   "name": "Superior fibular retinaculum (L)",
-   "category": "fascia",
-   "tris": 1348,
-   "center": [
-    0.08038,
-    -0.31361,
-    0.00367
-   ],
-   "min": [
-    0.05261,
-    -0.34295,
-    -0.03604
-   ],
-   "max": [
-    0.10815,
-    -0.28427,
-    0.04337
-   ],
-   "note": ""
-  },
-  {
-   "id": "inf_fibular_ret",
-   "name": "Inferior fibular retinaculum (R)",
-   "category": "fascia",
-   "tris": 1192,
-   "center": [
-    -0.10733,
-    -0.33046,
-    0.02935
-   ],
-   "min": [
-    -0.11973,
-    -0.35433,
-    0.01599
-   ],
-   "max": [
-    -0.09494,
-    -0.30659,
-    0.0427
-   ],
-   "note": ""
-  },
-  {
-   "id": "inf_fibular_ret_l",
-   "name": "Inferior fibular retinaculum (L)",
-   "category": "fascia",
-   "tris": 1192,
-   "center": [
-    0.10733,
-    -0.33046,
-    0.02935
-   ],
-   "min": [
-    0.09494,
-    -0.35433,
-    0.01599
-   ],
-   "max": [
-    0.11973,
-    -0.30659,
-    0.0427
+    0.11042,
+    0.01597,
+    0.00365
    ],
    "note": ""
   },
   {
    "id": "femoral_a",
+   "masterId": "femoral_a",
    "name": "Femoral artery (R)",
    "category": "artery",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1632,
    "center": [
-    -0.0625,
-    0.31985,
-    0.04097
+    -0.06236,
+    0.31988,
+    0.04034
    ],
    "min": [
-    -0.0776,
-    0.17971,
-    0.00769
+    -0.07746,
+    0.17964,
+    0.00645
    ],
    "max": [
-    -0.04741,
-    0.46,
-    0.07425
+    -0.04727,
+    0.46011,
+    0.07423
    ],
    "note": ""
   },
   {
    "id": "femoral_a_l",
+   "masterId": "femoral_a_l",
    "name": "Femoral artery (L)",
    "category": "artery",
-   "tris": 1798,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1626,
    "center": [
-    0.06234,
-    0.31985,
-    0.041
+    0.06236,
+    0.3199,
+    0.04034
    ],
    "min": [
-    0.04741,
-    0.17971,
-    0.00775
+    0.04727,
+    0.17964,
+    0.00645
    ],
    "max": [
-    0.07727,
-    0.46,
-    0.07425
+    0.07746,
+    0.46015,
+    0.07424
    ],
    "note": ""
   },
   {
    "id": "femoral_v",
+   "masterId": "femoral_v",
    "name": "Femoral vein (R)",
    "category": "vein",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1008,
    "center": [
-    -0.05957,
-    0.32265,
-    0.04102
+    -0.05981,
+    0.32263,
+    0.04092
    ],
    "min": [
-    -0.07468,
-    0.1853,
-    0.00618
+    -0.07506,
+    0.1851,
+    0.00565
    ],
    "max": [
-    -0.04447,
-    0.46,
-    0.07586
+    -0.04456,
+    0.46016,
+    0.07618
    ],
    "note": ""
   },
   {
    "id": "femoral_v_l",
+   "masterId": "femoral_v_l",
    "name": "Femoral vein (L)",
    "category": "vein",
-   "tris": 1794,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1012,
    "center": [
-    0.05978,
-    0.32264,
-    0.04108
+    0.05973,
+    0.32265,
+    0.04088
    ],
    "min": [
-    0.04453,
-    0.18527,
-    0.00614
+    0.0444,
+    0.1851,
+    0.00565
    ],
    "max": [
-    0.07503,
-    0.46001,
-    0.07601
+    0.07506,
+    0.4602,
+    0.0761
    ],
    "note": ""
   },
   {
    "id": "deep_femoral_a",
+   "masterId": "deep_femoral_a",
    "name": "Deep femoral artery (R)",
    "category": "artery",
-   "tris": 2396,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1420,
    "center": [
-    -0.07745,
-    0.33549,
-    0.02991
+    -0.07747,
+    0.33567,
+    0.03004
    ],
    "min": [
-    -0.09463,
-    0.21098,
-    -0.00504
+    -0.09475,
+    0.21126,
+    -0.00478
    ],
    "max": [
-    -0.06027,
-    0.46,
-    0.06487
+    -0.06018,
+    0.46009,
+    0.06485
    ],
    "note": ""
   },
   {
    "id": "deep_femoral_a_l",
+   "masterId": "deep_femoral_a_l",
    "name": "Deep femoral artery (L)",
    "category": "artery",
-   "tris": 2398,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1412,
    "center": [
-    0.07752,
-    0.33548,
-    0.02992
+    0.07742,
+    0.33569,
+    0.03
    ],
    "min": [
-    0.06027,
-    0.21096,
-    -0.00502
+    0.06009,
+    0.21126,
+    -0.00478
    ],
    "max": [
-    0.09478,
-    0.46,
-    0.06487
+    0.09475,
+    0.46012,
+    0.06477
    ],
    "note": ""
   },
   {
    "id": "gsv",
+   "masterId": "gsv",
    "name": "Great saphenous vein (R)",
    "category": "vein",
-   "tris": 2400,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1664,
    "center": [
     -0.04556,
-    0.0692,
-    0.02327
+    0.06919,
+    0.02325
    ],
    "min": [
     -0.07187,
     -0.32159,
-    -0.03665
+    -0.0367
    ],
    "max": [
     -0.01925,
-    0.45999,
-    0.08319
+    0.45998,
+    0.0832
    ],
    "note": ""
   },
   {
    "id": "gsv_l",
+   "masterId": "gsv_l",
    "name": "Great saphenous vein (L)",
    "category": "vein",
-   "tris": 2398,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1610,
    "center": [
-    0.04558,
+    0.04557,
     0.06918,
     0.02301
    ],
    "min": [
     0.01924,
-    -0.32164,
-    -0.03663
+    -0.32165,
+    -0.03665
    ],
    "max": [
-    0.07192,
-    0.46,
-    0.08264
+    0.07191,
+    0.46001,
+    0.08267
    ],
    "note": ""
   },
   {
    "id": "ssv",
+   "masterId": "ssv",
    "name": "Small saphenous vein (R)",
    "category": "vein",
-   "tris": 2526,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1318,
    "center": [
-    -0.09035,
-    -0.11767,
-    -0.04158
+    -0.09059,
+    -0.11776,
+    -0.04149
    ],
    "min": [
-    -0.10756,
-    -0.34591,
-    -0.07925
+    -0.10828,
+    -0.34614,
+    -0.07927
    ],
    "max": [
-    -0.07314,
-    0.11056,
-    -0.00391
+    -0.0729,
+    0.11063,
+    -0.00372
    ],
    "note": ""
   },
   {
    "id": "ssv_l",
+   "masterId": "ssv_l",
    "name": "Small saphenous vein (L)",
    "category": "vein",
-   "tris": 2526,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1302,
    "center": [
-    0.09047,
-    -0.11772,
-    -0.04182
+    0.09065,
+    -0.11776,
+    -0.04155
    ],
    "min": [
-    0.07292,
-    -0.34595,
-    -0.07928
+    0.07302,
+    -0.34614,
+    -0.07927
    ],
    "max": [
-    0.10801,
-    0.11052,
-    -0.00436
+    0.10829,
+    0.11063,
+    -0.00383
    ],
    "note": ""
   },
   {
    "id": "popliteal_a",
+   "masterId": "popliteal_a",
    "name": "Popliteal artery (R)",
    "category": "artery",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1152,
    "center": [
-    -0.07806,
-    0.08963,
-    -0.0149
+    -0.07805,
+    0.08967,
+    -0.01474
    ],
    "min": [
-    -0.09568,
-    -0.00634,
-    -0.04358
+    -0.09545,
+    -0.00633,
+    -0.04361
    ],
    "max": [
-    -0.06044,
-    0.18561,
-    0.01377
+    -0.06065,
+    0.18567,
+    0.01412
    ],
    "note": ""
   },
   {
    "id": "popliteal_a_l",
+   "masterId": "popliteal_a_l",
    "name": "Popliteal artery (L)",
    "category": "artery",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1152,
    "center": [
-    0.07803,
-    0.08962,
-    -0.01491
+    0.07805,
+    0.08967,
+    -0.01474
    ],
    "min": [
-    0.06061,
-    -0.00634,
-    -0.0436
+    0.06065,
+    -0.00633,
+    -0.04361
    ],
    "max": [
-    0.09546,
-    0.18557,
-    0.01377
+    0.09545,
+    0.18567,
+    0.01412
    ],
    "note": ""
   },
   {
    "id": "popliteal_v",
+   "masterId": "popliteal_v",
    "name": "Popliteal vein (R)",
    "category": "vein",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1570,
    "center": [
-    -0.07957,
-    0.10976,
-    -0.01606
+    -0.07973,
+    0.10966,
+    -0.01595
    ],
    "min": [
-    -0.09351,
-    0.02753,
-    -0.04538
+    -0.09379,
+    0.02755,
+    -0.04542
    ],
    "max": [
-    -0.06562,
-    0.19199,
-    0.01325
+    -0.06568,
+    0.19177,
+    0.01351
    ],
    "note": ""
   },
   {
    "id": "popliteal_v_l",
+   "masterId": "popliteal_v_l",
    "name": "Popliteal vein (L)",
    "category": "vein",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1574,
    "center": [
-    0.07957,
-    0.10976,
-    -0.0161
+    0.07973,
+    0.10966,
+    -0.01595
    ],
    "min": [
-    0.06562,
-    0.02753,
-    -0.04537
+    0.06568,
+    0.02755,
+    -0.04542
    ],
    "max": [
-    0.09351,
-    0.19199,
-    0.01317
+    0.09379,
+    0.19177,
+    0.01351
    ],
    "note": ""
   },
   {
    "id": "genicular_v",
+   "masterId": "genicular_v",
    "name": "Genicular veins (R)",
    "category": "vein",
-   "tris": 2094,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1600,
    "center": [
-    -0.07884,
+    -0.07888,
     0.07021,
-    -0.00174
+    -0.00175
    ],
    "min": [
     -0.12123,
@@ -2793,7 +2475,7 @@
     -0.04503
    ],
    "max": [
-    -0.03645,
+    -0.03653,
     0.15255,
     0.04154
    ],
@@ -2801,8 +2483,11 @@
   },
   {
    "id": "genicular_v_l",
+   "masterId": "genicular_v_l",
    "name": "Genicular veins (L)",
    "category": "vein",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
    "tris": 1600,
    "center": [
     0.07841,
@@ -2810,1693 +2495,1924 @@
     -0.00169
    ],
    "min": [
-    0.03638,
+    0.03639,
     -0.01224,
-    -0.04491
+    -0.04492
    ],
    "max": [
     0.12044,
-    0.15244,
-    0.04153
+    0.15243,
+    0.04154
    ],
    "note": ""
   },
   {
    "id": "sup_med_gen_a",
+   "masterId": "sup_med_gen_a",
    "name": "Superior medial genicular artery (R)",
    "category": "artery",
-   "tris": 2398,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1712,
    "center": [
-    -0.05953,
-    0.1178,
-    0.01324
+    -0.05949,
+    0.11762,
+    0.01325
    ],
    "min": [
-    -0.07771,
-    0.04551,
-    -0.01294
+    -0.07773,
+    0.04545,
+    -0.01286
    ],
    "max": [
-    -0.04135,
-    0.1901,
-    0.03942
+    -0.04125,
+    0.18979,
+    0.03935
    ],
    "note": ""
   },
   {
    "id": "sup_med_gen_a_l",
+   "masterId": "sup_med_gen_a_l",
    "name": "Superior medial genicular artery (L)",
    "category": "artery",
-   "tris": 2398,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1720,
    "center": [
-    0.05954,
-    0.11745,
-    0.01321
+    0.05949,
+    0.11762,
+    0.01325
    ],
    "min": [
-    0.04136,
-    0.04544,
-    -0.01294
+    0.04125,
+    0.04545,
+    -0.01286
    ],
    "max": [
     0.07773,
-    0.18947,
+    0.18979,
     0.03935
    ],
    "note": ""
   },
   {
    "id": "sup_lat_gen_a",
+   "masterId": "sup_lat_gen_a",
    "name": "Superior lateral genicular artery (R)",
    "category": "artery",
-   "tris": 2398,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1364,
    "center": [
     -0.09579,
-    0.12355,
-    0.00939
+    0.12357,
+    0.00944
    ],
    "min": [
-    -0.11957,
-    0.09876,
-    -0.01066
+    -0.11959,
+    0.09873,
+    -0.0106
    ],
    "max": [
-    -0.07201,
-    0.14835,
-    0.02944
+    -0.07199,
+    0.14841,
+    0.02949
    ],
    "note": ""
   },
   {
    "id": "sup_lat_gen_a_l",
+   "masterId": "sup_lat_gen_a_l",
    "name": "Superior lateral genicular artery (L)",
    "category": "artery",
-   "tris": 2400,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1360,
    "center": [
-    0.09578,
-    0.12362,
-    0.00939
+    0.09579,
+    0.12357,
+    0.00944
    ],
    "min": [
     0.07199,
-    0.09876,
-    -0.01068
+    0.09873,
+    -0.0106
    ],
    "max": [
-    0.11957,
-    0.14849,
-    0.02946
+    0.11959,
+    0.14841,
+    0.02949
    ],
    "note": ""
   },
   {
    "id": "inf_med_gen_a",
+   "masterId": "inf_med_gen_a",
    "name": "Inferior medial genicular artery (R)",
    "category": "artery",
-   "tris": 1000,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1668,
    "center": [
-    -0.05534,
-    0.04698,
-    -0.00373
+    -0.05533,
+    0.04703,
+    -0.00369
    ],
    "min": [
-    -0.07463,
-    0.03338,
-    -0.0413
+    -0.07449,
+    0.03343,
+    -0.04129
    ],
    "max": [
-    -0.03604,
-    0.06057,
-    0.03384
+    -0.03618,
+    0.06063,
+    0.03392
    ],
    "note": ""
   },
   {
    "id": "inf_med_gen_a_l",
+   "masterId": "inf_med_gen_a_l",
    "name": "Inferior medial genicular artery (L)",
    "category": "artery",
-   "tris": 998,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1670,
    "center": [
-    0.0552,
-    0.04704,
-    -0.00384
+    0.05533,
+    0.04703,
+    -0.00369
    ],
    "min": [
-    0.03612,
+    0.03618,
     0.03343,
-    -0.04136
+    -0.04129
    ],
    "max": [
-    0.07427,
-    0.06065,
-    0.03367
+    0.07449,
+    0.06063,
+    0.03392
    ],
    "note": ""
   },
   {
    "id": "inf_lat_gen_a",
+   "masterId": "inf_lat_gen_a",
    "name": "Inferior lateral genicular artery (R)",
    "category": "artery",
-   "tris": 1010,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1522,
    "center": [
-    -0.09632,
+    -0.09627,
     0.06233,
-    -0.00653
+    -0.00647
    ],
    "min": [
     -0.11817,
-    0.04877,
-    -0.042
+    0.04887,
+    -0.04192
    ],
    "max": [
-    -0.07447,
-    0.0759,
-    0.02894
+    -0.07436,
+    0.07578,
+    0.02898
    ],
    "note": ""
   },
   {
    "id": "inf_lat_gen_a_l",
+   "masterId": "inf_lat_gen_a_l",
    "name": "Inferior lateral genicular artery (L)",
    "category": "artery",
-   "tris": 1010,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1524,
    "center": [
-    0.09621,
-    0.0624,
-    -0.00657
+    0.09627,
+    0.06233,
+    -0.00647
    ],
    "min": [
-    0.07425,
-    0.04898,
-    -0.042
+    0.07436,
+    0.04887,
+    -0.04192
    ],
    "max": [
-    0.11818,
-    0.07581,
-    0.02886
+    0.11817,
+    0.07578,
+    0.02898
    ],
    "note": ""
   },
   {
    "id": "mid_gen_a",
+   "masterId": "mid_gen_a",
    "name": "Middle genicular artery (R)",
    "category": "artery",
-   "tris": 1112,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 930,
    "center": [
-    -0.07623,
-    0.09607,
-    -0.02777
+    -0.07627,
+    0.09615,
+    -0.0277
    ],
    "min": [
-    -0.10275,
-    0.08333,
-    -0.03654
+    -0.10288,
+    0.08338,
+    -0.03652
    ],
    "max": [
-    -0.0497,
-    0.10881,
-    -0.01901
+    -0.04966,
+    0.10892,
+    -0.01888
    ],
    "note": ""
   },
   {
    "id": "mid_gen_a_l",
+   "masterId": "mid_gen_a_l",
    "name": "Middle genicular artery (L)",
    "category": "artery",
-   "tris": 1112,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 894,
    "center": [
-    0.07628,
-    0.09601,
-    -0.02772
+    0.07627,
+    0.09615,
+    -0.02771
    ],
    "min": [
     0.04966,
-    0.0833,
+    0.08338,
     -0.03654
    ],
    "max": [
-    0.10289,
-    0.10872,
-    -0.01889
+    0.10288,
+    0.10892,
+    -0.01888
    ],
    "note": ""
   },
   {
    "id": "ant_tibial_a",
+   "masterId": "ant_tibial_a",
    "name": "Anterior tibial artery (R)",
    "category": "artery",
-   "tris": 1600,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1188,
    "center": [
-    -0.08931,
-    -0.14354,
-    -0.00646
+    -0.08924,
+    -0.14387,
+    -0.00623
    ],
    "min": [
-    -0.1085,
-    -0.29539,
-    -0.03003
+    -0.10834,
+    -0.29574,
+    -0.02946
    ],
    "max": [
-    -0.07012,
-    0.00831,
-    0.01711
+    -0.07014,
+    0.00799,
+    0.01699
    ],
    "note": ""
   },
   {
    "id": "ant_tibial_a_l",
+   "masterId": "ant_tibial_a_l",
    "name": "Anterior tibial artery (L)",
    "category": "artery",
-   "tris": 1600,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1180,
    "center": [
     0.08924,
-    -0.14352,
-    -0.00651
+    -0.14387,
+    -0.00623
    ],
    "min": [
-    0.07004,
-    -0.29535,
-    -0.03003
+    0.07014,
+    -0.29574,
+    -0.02945
    ],
    "max": [
-    0.10844,
-    0.0083,
-    0.01701
+    0.10834,
+    0.00799,
+    0.01699
    ],
    "note": ""
   },
   {
    "id": "post_tibial_a",
+   "masterId": "post_tibial_a",
    "name": "Posterior tibial artery (R)",
    "category": "artery",
-   "tris": 1770,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1364,
    "center": [
-    -0.07469,
-    -0.17313,
-    -0.02113
+    -0.07457,
+    -0.17319,
+    -0.02104
    ],
    "min": [
-    -0.09676,
-    -0.34152,
-    -0.03692
+    -0.09657,
+    -0.34151,
+    -0.03686
    ],
    "max": [
-    -0.05261,
-    -0.00474,
-    -0.00535
+    -0.05256,
+    -0.00488,
+    -0.00521
    ],
    "note": ""
   },
   {
    "id": "post_tibial_a_l",
+   "masterId": "post_tibial_a_l",
    "name": "Posterior tibial artery (L)",
    "category": "artery",
-   "tris": 1768,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1364,
    "center": [
-    0.07462,
-    -0.17302,
+    0.07458,
+    -0.17319,
     -0.02104
    ],
    "min": [
-    0.05255,
-    -0.34119,
-    -0.03672
+    0.05259,
+    -0.34151,
+    -0.03686
    ],
    "max": [
-    0.09668,
-    -0.00484,
-    -0.00535
+    0.09657,
+    -0.00488,
+    -0.00521
    ],
    "note": ""
   },
   {
    "id": "ant_tibial_v",
+   "masterId": "ant_tibial_v",
    "name": "Anterior tibial vein (R)",
    "category": "vein",
-   "tris": 2400,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1154,
    "center": [
-    -0.10172,
-    -0.11505,
-    -0.0118
+    -0.10165,
+    -0.11514,
+    -0.01162
    ],
    "min": [
-    -0.11502,
-    -0.26071,
-    -0.03564
+    -0.11512,
+    -0.2609,
+    -0.03531
    ],
    "max": [
-    -0.08841,
-    0.03061,
-    0.01204
+    -0.08818,
+    0.03062,
+    0.01206
    ],
    "note": ""
   },
   {
    "id": "ant_tibial_v_l",
+   "masterId": "ant_tibial_v_l",
    "name": "Anterior tibial vein (L)",
    "category": "vein",
-   "tris": 2398,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1162,
    "center": [
-    0.10149,
-    -0.11485,
-    -0.01152
+    0.10167,
+    -0.11514,
+    -0.01157
    ],
    "min": [
-    0.08795,
-    -0.26066,
-    -0.03512
+    0.08818,
+    -0.2609,
+    -0.03531
    ],
    "max": [
-    0.11503,
-    0.03096,
-    0.01207
+    0.11516,
+    0.03062,
+    0.01217
    ],
    "note": ""
   },
   {
    "id": "post_tibial_v",
+   "masterId": "post_tibial_v",
    "name": "Posterior tibial vein (R)",
    "category": "vein",
-   "tris": 2400,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1334,
    "center": [
-    -0.07467,
-    -0.17512,
-    -0.02185
+    -0.07524,
+    -0.17527,
+    -0.02188
    ],
    "min": [
-    -0.1008,
-    -0.34584,
-    -0.03799
+    -0.1018,
+    -0.34611,
+    -0.0381
    ],
    "max": [
-    -0.04855,
-    -0.0044,
-    -0.00572
+    -0.04868,
+    -0.00443,
+    -0.00566
    ],
    "note": ""
   },
   {
    "id": "post_tibial_v_l",
+   "masterId": "post_tibial_v_l",
    "name": "Posterior tibial vein (L)",
    "category": "vein",
-   "tris": 2398,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1346,
    "center": [
-    0.07462,
-    -0.17523,
-    -0.02193
+    0.07518,
+    -0.17525,
+    -0.02188
    ],
    "min": [
-    0.04847,
-    -0.34605,
-    -0.03824
+    0.04856,
+    -0.34607,
+    -0.0381
    ],
    "max": [
-    0.10077,
-    -0.0044,
-    -0.00563
+    0.1018,
+    -0.00443,
+    -0.00566
    ],
    "note": ""
   },
   {
    "id": "fibular_a",
+   "masterId": "fibular_a",
    "name": "Fibular artery (R)",
    "category": "artery",
-   "tris": 2394,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1474,
    "center": [
-    -0.10149,
-    -0.16498,
-    -0.03719
+    -0.10144,
+    -0.16513,
+    -0.03625
    ],
    "min": [
-    -0.11328,
-    -0.32533,
-    -0.05187
+    -0.11316,
+    -0.32542,
+    -0.04979
    ],
    "max": [
-    -0.0897,
-    -0.00463,
-    -0.02251
+    -0.08972,
+    -0.00484,
+    -0.02271
    ],
    "note": ""
   },
   {
    "id": "fibular_a_l",
+   "masterId": "fibular_a_l",
    "name": "Fibular artery (L)",
    "category": "artery",
-   "tris": 2394,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1476,
    "center": [
-    0.10135,
-    -0.16521,
-    -0.03775
+    0.10144,
+    -0.165,
+    -0.03651
    ],
    "min": [
-    0.08974,
-    -0.32529,
-    -0.05182
+    0.08972,
+    -0.32516,
+    -0.0503
    ],
    "max": [
-    0.11296,
-    -0.00512,
-    -0.02367
+    0.11316,
+    -0.00484,
+    -0.02271
    ],
    "note": ""
   },
   {
    "id": "fibular_v",
+   "masterId": "fibular_v",
    "name": "Fibular vein (R)",
    "category": "vein",
-   "tris": 2532,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1702,
    "center": [
-    -0.09543,
-    -0.18628,
-    -0.0319
+    -0.09552,
+    -0.18626,
+    -0.03185
    ],
    "min": [
-    -0.10723,
-    -0.34703,
-    -0.04813
+    -0.10726,
+    -0.34698,
+    -0.04809
    ],
    "max": [
-    -0.08363,
-    -0.02553,
-    -0.01567
+    -0.08378,
+    -0.02554,
+    -0.0156
    ],
    "note": ""
   },
   {
    "id": "fibular_v_l",
+   "masterId": "fibular_v_l",
    "name": "Fibular vein (L)",
    "category": "vein",
-   "tris": 2532,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1710,
    "center": [
-    0.09553,
-    -0.18627,
-    -0.03188
+    0.09552,
+    -0.18626,
+    -0.03185
    ],
    "min": [
-    0.08381,
-    -0.34703,
+    0.08378,
+    -0.34698,
     -0.04809
    ],
    "max": [
-    0.10724,
-    -0.02552,
-    -0.01567
+    0.10726,
+    -0.02554,
+    -0.0156
    ],
    "note": ""
   },
   {
    "id": "dorsalis_pedis_a",
+   "masterId": "dorsalis_pedis_a",
    "name": "Dorsalis pedis artery (R)",
    "category": "artery",
-   "tris": 1400,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1074,
    "center": [
-    -0.07701,
-    -0.31159,
-    0.04168
+    -0.07697,
+    -0.31154,
+    0.04156
    ],
    "min": [
-    -0.08389,
-    -0.32845,
-    0.00885
+    -0.08388,
+    -0.32838,
+    0.00859
    ],
    "max": [
-    -0.07012,
-    -0.29472,
-    0.0745
+    -0.07005,
+    -0.2947,
+    0.07454
    ],
    "note": ""
   },
   {
    "id": "dorsalis_pedis_a_l",
+   "masterId": "dorsalis_pedis_a_l",
    "name": "Dorsalis pedis artery (L)",
    "category": "artery",
-   "tris": 1400,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1076,
    "center": [
-    0.07693,
-    -0.31159,
-    0.0416
+    0.07697,
+    -0.31154,
+    0.04156
    ],
    "min": [
-    0.06997,
-    -0.32845,
-    0.00871
+    0.07005,
+    -0.32838,
+    0.00859
    ],
    "max": [
-    0.08389,
-    -0.29473,
-    0.07449
+    0.08388,
+    -0.2947,
+    0.07454
    ],
    "note": ""
   },
   {
    "id": "femoral_n",
+   "masterId": "femoral_n",
    "name": "Femoral nerve (R)",
    "category": "nerve",
-   "tris": 1004,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1180,
    "center": [
-    -0.07373,
-    0.35419,
-    0.06194
+    -0.06272,
+    0.36419,
+    0.06417
    ],
    "min": [
-    -0.08473,
+    -0.06566,
     0.24839,
-    0.05659
+    0.05965
    ],
    "max": [
-    -0.06273,
-    0.46,
-    0.06729
+    -0.05978,
+    0.48,
+    0.0687
    ],
    "note": ""
   },
   {
    "id": "femoral_n_l",
+   "masterId": "femoral_n_l",
    "name": "Femoral nerve (L)",
    "category": "nerve",
-   "tris": 1004,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1116,
    "center": [
-    0.07392,
+    0.06272,
     0.35419,
-    0.06181
+    0.06417
    ],
    "min": [
-    0.06273,
+    0.05978,
     0.24839,
-    0.05632
+    0.05965
    ],
    "max": [
-    0.08511,
+    0.06566,
     0.46,
-    0.06729
+    0.0687
    ],
    "note": ""
   },
   {
    "id": "ant_cut_fem_n",
+   "masterId": "ant_cut_fem_n",
    "name": "Anterior cutaneous femoral nerve (R)",
    "category": "nerve",
-   "tris": 1258,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1170,
    "center": [
-    -0.05598,
+    -0.05575,
     0.29035,
-    0.05786
+    0.05766
    ],
    "min": [
-    -0.06287,
-    0.1207,
-    0.04848
+    -0.06217,
+    0.12067,
+    0.04873
    ],
    "max": [
-    -0.0491,
-    0.46,
-    0.06723
+    -0.04932,
+    0.46003,
+    0.06659
    ],
    "note": ""
   },
   {
    "id": "ant_cut_fem_n_l",
+   "masterId": "ant_cut_fem_n_l",
    "name": "Anterior cutaneous femoral nerve (L)",
    "category": "nerve",
-   "tris": 1258,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1188,
    "center": [
-    0.05599,
-    0.29035,
-    0.05786
+    0.05575,
+    0.29036,
+    0.05766
    ],
    "min": [
-    0.04911,
-    0.1207,
-    0.04848
+    0.04934,
+    0.12067,
+    0.04872
    ],
    "max": [
-    0.06287,
-    0.46,
-    0.06723
+    0.06215,
+    0.46004,
+    0.0666
    ],
    "note": ""
   },
   {
    "id": "lfcn",
+   "masterId": "lfcn",
    "name": "Lateral femoral cutaneous nerve (R)",
    "category": "nerve",
-   "tris": 1496,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1600,
    "center": [
-    -0.13363,
-    0.31722,
-    0.02595
+    -0.13365,
+    0.31729,
+    0.02584
    ],
    "min": [
-    -0.15901,
-    0.17444,
-    -0.0321
+    -0.15882,
+    0.17443,
+    -0.03172
    ],
    "max": [
-    -0.10826,
-    0.46001,
-    0.08399
+    -0.10849,
+    0.46014,
+    0.08341
    ],
    "note": ""
   },
   {
    "id": "lfcn_l",
+   "masterId": "lfcn_l",
    "name": "Lateral femoral cutaneous nerve (L)",
    "category": "nerve",
-   "tris": 1498,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1592,
    "center": [
-    0.13366,
-    0.31721,
-    0.02592
+    0.13364,
+    0.31729,
+    0.02578
    ],
    "min": [
-    0.10828,
-    0.17443,
-    -0.03215
+    0.10846,
+    0.17444,
+    -0.03184
    ],
    "max": [
-    0.15905,
-    0.46,
-    0.08399
+    0.15882,
+    0.46014,
+    0.08339
    ],
    "note": ""
   },
   {
    "id": "ant_obt_n",
+   "masterId": "ant_obt_n",
    "name": "Anterior branch of obturator nerve (R)",
    "category": "nerve",
-   "tris": 1288,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1234,
    "center": [
-    -0.03286,
-    0.31861,
-    0.03795
+    -0.03275,
+    0.31872,
+    0.03779
    ],
    "min": [
-    -0.04699,
-    0.17721,
-    0.01087
+    -0.04644,
+    0.17739,
+    0.01116
    ],
    "max": [
-    -0.01873,
-    0.46,
-    0.06502
+    -0.01907,
+    0.46004,
+    0.06442
    ],
    "note": ""
   },
   {
    "id": "ant_obt_n_l",
+   "masterId": "ant_obt_n_l",
    "name": "Anterior branch of obturator nerve (L)",
    "category": "nerve",
-   "tris": 1288,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1222,
    "center": [
-    0.03287,
-    0.31861,
-    0.03788
+    0.03273,
+    0.31872,
+    0.03778
    ],
    "min": [
-    0.01875,
-    0.17722,
-    0.01084
+    0.01905,
+    0.1774,
+    0.01115
    ],
    "max": [
-    0.04699,
-    0.46,
-    0.06493
+    0.04642,
+    0.46004,
+    0.06442
    ],
    "note": ""
   },
   {
    "id": "post_obt_n",
+   "masterId": "post_obt_n",
    "name": "Posterior branch of obturator nerve (R)",
    "category": "nerve",
-   "tris": 1192,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 782,
    "center": [
-    -0.05091,
-    0.3914,
-    0.0419
+    -0.05108,
+    0.39143,
+    0.04182
    ],
    "min": [
-    -0.05665,
-    0.32279,
-    0.03533
+    -0.05635,
+    0.32278,
+    0.03572
    ],
    "max": [
-    -0.04517,
-    0.46,
-    0.04848
+    -0.04582,
+    0.46007,
+    0.04791
    ],
    "note": ""
   },
   {
    "id": "post_obt_n_l",
+   "masterId": "post_obt_n_l",
    "name": "Posterior branch of obturator nerve (L)",
    "category": "nerve",
-   "tris": 1192,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 782,
    "center": [
-    0.05091,
-    0.3914,
-    0.0419
+    0.05106,
+    0.39142,
+    0.0418
    ],
    "min": [
-    0.04517,
-    0.32279,
-    0.03534
+    0.04577,
+    0.32281,
+    0.03569
    ],
    "max": [
-    0.05665,
-    0.46,
-    0.04846
+    0.05635,
+    0.46003,
+    0.04791
    ],
    "note": ""
   },
   {
    "id": "post_fem_cut_n",
+   "masterId": "post_fem_cut_n",
    "name": "Posterior femoral cutaneous nerve (R)",
    "category": "nerve",
-   "tris": 1340,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1500,
    "center": [
     -0.0611,
     0.36549,
-    -0.06262
+    -0.06261
    ],
    "min": [
     -0.0726,
     0.27097,
-    -0.07064
+    -0.07065
    ],
    "max": [
     -0.04961,
     0.46,
-    -0.05459
+    -0.05457
    ],
    "note": ""
   },
   {
    "id": "post_fem_cut_n_l",
+   "masterId": "post_fem_cut_n_l",
    "name": "Posterior femoral cutaneous nerve (L)",
    "category": "nerve",
-   "tris": 1340,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1500,
    "center": [
     0.0611,
     0.36549,
-    -0.06262
+    -0.06261
    ],
    "min": [
     0.04961,
     0.27097,
-    -0.07064
+    -0.07065
    ],
    "max": [
     0.0726,
-    0.46001,
-    -0.05459
+    0.46,
+    -0.05457
    ],
    "note": ""
   },
   {
    "id": "sciatic_n",
+   "masterId": "sciatic_n",
    "name": "Sciatic nerve (R)",
    "category": "nerve",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1234,
    "center": [
-    -0.0651,
+    -0.06511,
     0.30987,
-    -0.02773
+    -0.02766
    ],
    "min": [
-    -0.07981,
-    0.15974,
-    -0.0468
+    -0.07989,
+    0.15965,
+    -0.04671
    ],
    "max": [
-    -0.05039,
-    0.46,
-    -0.00867
+    -0.05034,
+    0.4601,
+    -0.00861
    ],
    "note": ""
   },
   {
    "id": "sciatic_n_l",
+   "masterId": "sciatic_n_l",
    "name": "Sciatic nerve (L)",
    "category": "nerve",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1230,
    "center": [
-    0.0651,
+    0.06511,
     0.30987,
-    -0.02773
+    -0.02766
    ],
    "min": [
-    0.05039,
-    0.15974,
-    -0.0468
+    0.05034,
+    0.15965,
+    -0.04671
    ],
    "max": [
-    0.07981,
-    0.46,
-    -0.00867
+    0.07987,
+    0.4601,
+    -0.00861
    ],
    "note": ""
   },
   {
    "id": "tibial_n",
+   "masterId": "tibial_n",
    "name": "Tibial nerve (R)",
    "category": "nerve",
-   "tris": 2280,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1434,
    "center": [
-    -0.07623,
-    -0.08098,
-    -0.02683
+    -0.07622,
+    -0.08101,
+    -0.02688
    ],
    "min": [
     -0.09613,
-    -0.32244,
-    -0.04093
+    -0.32257,
+    -0.04092
    ],
    "max": [
-    -0.05633,
-    0.16048,
-    -0.01274
+    -0.05631,
+    0.16055,
+    -0.01283
    ],
    "note": ""
   },
   {
    "id": "tibial_n_l",
+   "masterId": "tibial_n_l",
    "name": "Tibial nerve (L)",
    "category": "nerve",
-   "tris": 2280,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1430,
    "center": [
-    0.07624,
+    0.07625,
     -0.08101,
-    -0.02682
+    -0.02687
    ],
    "min": [
-    0.05634,
-    -0.32247,
-    -0.04084
+    0.05633,
+    -0.32257,
+    -0.0409
    ],
    "max": [
-    0.09613,
-    0.16045,
-    -0.0128
+    0.09618,
+    0.16055,
+    -0.01283
    ],
    "note": ""
   },
   {
    "id": "common_fibular_n",
+   "masterId": "common_fibular_n",
    "name": "Common fibular (peroneal) nerve (R)",
    "category": "nerve",
-   "tris": 1798,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1576,
    "center": [
-    -0.0994,
-    0.08244,
-    -0.02531
+    -0.09963,
+    0.08262,
+    -0.0255
    ],
    "min": [
-    -0.12428,
-    0.00437,
-    -0.03787
+    -0.1232,
+    0.005,
+    -0.03666
    ],
    "max": [
-    -0.07452,
-    0.16052,
-    -0.01275
+    -0.07606,
+    0.16025,
+    -0.01434
    ],
    "note": ""
   },
   {
    "id": "common_fibular_n_l",
+   "masterId": "common_fibular_n_l",
    "name": "Common fibular (peroneal) nerve (L)",
    "category": "nerve",
-   "tris": 1800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1606,
    "center": [
-    0.09931,
-    0.08246,
-    -0.02531
+    0.09963,
+    0.08261,
+    -0.02551
    ],
    "min": [
-    0.07435,
-    0.0044,
-    -0.03787
+    0.07605,
+    0.005,
+    -0.03666
    ],
    "max": [
-    0.12428,
-    0.16052,
-    -0.01275
+    0.1232,
+    0.16023,
+    -0.01436
    ],
    "note": ""
   },
   {
    "id": "saphenous_n",
+   "masterId": "saphenous_n",
    "name": "Saphenous nerve (R)",
    "category": "nerve",
-   "tris": 2192,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2994,
    "center": [
-    -0.05224,
-    0.09208,
-    -0.00348
+    -0.05199,
+    0.10205,
+    -0.00389
    ],
    "min": [
-    -0.07419,
-    -0.27583,
-    -0.08053
+    -0.07318,
+    -0.27598,
+    -0.08042
    ],
    "max": [
-    -0.03029,
-    0.46,
-    0.07357
+    -0.0308,
+    0.48008,
+    0.07264
    ],
    "note": ""
   },
   {
    "id": "saphenous_n_l",
+   "masterId": "saphenous_n_l",
    "name": "Saphenous nerve (L)",
    "category": "nerve",
-   "tris": 2200,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2946,
    "center": [
-    0.05233,
-    0.09205,
-    -0.0035
+    0.05196,
+    0.09207,
+    -0.00389
    ],
    "min": [
-    0.03046,
-    -0.27594,
-    -0.08061
+    0.03085,
+    -0.276,
+    -0.08045
    ],
    "max": [
-    0.07419,
-    0.46004,
-    0.0736
+    0.07307,
+    0.46013,
+    0.07267
    ],
    "note": ""
   },
   {
    "id": "infrapatellar_n",
+   "masterId": "infrapatellar_n",
    "name": "Infrapatellar branch of saphenous nerve (R)",
    "category": "nerve",
-   "tris": 1032,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1180,
    "center": [
-    -0.07064,
-    -0.02696,
-    0.01927
+    -0.07076,
+    -0.02709,
+    0.01938
    ],
    "min": [
-    -0.08831,
-    -0.03329,
-    0.00373
+    -0.08822,
+    -0.03316,
+    0.00407
    ],
    "max": [
-    -0.05296,
-    -0.02063,
-    0.03481
+    -0.0533,
+    -0.02103,
+    0.03469
    ],
    "note": ""
   },
   {
    "id": "infrapatellar_n_l",
+   "masterId": "infrapatellar_n_l",
    "name": "Infrapatellar branch of saphenous nerve (L)",
    "category": "nerve",
-   "tris": 1032,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1180,
    "center": [
-    0.07064,
-    -0.02696,
-    0.01927
+    0.07076,
+    -0.02709,
+    0.01938
    ],
    "min": [
-    0.05296,
-    -0.03329,
-    0.00373
+    0.0533,
+    -0.03316,
+    0.00407
    ],
    "max": [
-    0.08831,
-    -0.02063,
-    0.03481
+    0.08822,
+    -0.02103,
+    0.03469
    ],
    "note": ""
   },
   {
    "id": "med_crural_cut_n",
+   "masterId": "med_crural_cut_n",
    "name": "Medial crural cutaneous branch of saphenous nerve (R)",
    "category": "nerve",
-   "tris": 874,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 988,
    "center": [
-    -0.03971,
-    0.42052,
-    0.06737
+    -0.03958,
+    0.42055,
+    0.06729
    ],
    "min": [
-    -0.05476,
-    0.38104,
-    0.05674
+    -0.0544,
+    0.38109,
+    0.05683
    ],
    "max": [
-    -0.02466,
+    -0.02475,
     0.46,
-    0.07801
+    0.07776
    ],
    "note": ""
   },
   {
    "id": "med_crural_cut_n_l",
+   "masterId": "med_crural_cut_n_l",
    "name": "Medial crural cutaneous branch of saphenous nerve (L)",
    "category": "nerve",
-   "tris": 874,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 988,
    "center": [
-    0.03971,
-    0.42052,
-    0.06737
+    0.03958,
+    0.42055,
+    0.06729
    ],
    "min": [
-    0.02466,
-    0.38104,
-    0.05674
+    0.02475,
+    0.38109,
+    0.05683
    ],
    "max": [
-    0.05476,
+    0.0544,
     0.46,
-    0.07801
+    0.07776
    ],
    "note": ""
   },
   {
    "id": "deep_fibular_n",
+   "masterId": "deep_fibular_n",
    "name": "Deep fibular (peroneal) nerve (R)",
    "category": "nerve",
-   "tris": 1600,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1536,
    "center": [
-    -0.09628,
-    -0.1653,
-    0.02961
+    -0.09591,
+    -0.16541,
+    0.02979
    ],
    "min": [
-    -0.12433,
-    -0.33672,
-    -0.02232
+    -0.12331,
+    -0.33641,
+    -0.02185
    ],
    "max": [
-    -0.06822,
-    0.00612,
-    0.08154
+    -0.06852,
+    0.00559,
+    0.08143
    ],
    "note": ""
   },
   {
    "id": "deep_fibular_n_l",
+   "masterId": "deep_fibular_n_l",
    "name": "Deep fibular (peroneal) nerve (L)",
    "category": "nerve",
-   "tris": 1600,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1554,
    "center": [
-    0.09615,
-    -0.16521,
-    0.02948
+    0.0959,
+    -0.16538,
+    0.02987
    ],
    "min": [
-    0.06826,
-    -0.3367,
-    -0.02248
+    0.06857,
+    -0.33641,
+    -0.02169
    ],
    "max": [
-    0.12404,
-    0.00628,
-    0.08144
+    0.12322,
+    0.00565,
+    0.08143
    ],
    "note": ""
   },
   {
    "id": "sup_fibular_n",
+   "masterId": "sup_fibular_n",
    "name": "Superficial fibular nerve (R)",
    "category": "nerve",
-   "tris": 1396,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1326,
    "center": [
-    -0.11311,
-    -0.1398,
-    -0.01415
+    -0.11304,
+    -0.13985,
+    -0.01404
    ],
    "min": [
-    -0.12379,
-    -0.28539,
-    -0.02241
+    -0.12321,
+    -0.28527,
+    -0.02183
    ],
    "max": [
-    -0.10244,
-    0.00579,
-    -0.00589
+    -0.10286,
+    0.00557,
+    -0.00624
    ],
    "note": ""
   },
   {
    "id": "sup_fibular_n_l",
+   "masterId": "sup_fibular_n_l",
    "name": "Superficial fibular nerve (L)",
    "category": "nerve",
-   "tris": 1400,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1278,
    "center": [
-    0.11315,
-    -0.13968,
-    -0.01419
+    0.11303,
+    -0.13983,
+    -0.01409
    ],
    "min": [
-    0.10244,
-    -0.28524,
-    -0.02249
+    0.10282,
+    -0.28526,
+    -0.02195
    ],
    "max": [
-    0.12387,
-    0.00587,
-    -0.00588
+    0.12325,
+    0.00561,
+    -0.00622
    ],
    "note": ""
   },
   {
    "id": "med_sural_cut_n",
+   "masterId": "med_sural_cut_n",
    "name": "Medial sural cutaneous nerve (R)",
    "category": "nerve",
-   "tris": 528,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 604,
    "center": [
-    -0.07369,
-    0.09523,
-    -0.04
+    -0.07356,
+    0.09517,
+    -0.04014
    ],
    "min": [
-    -0.07769,
-    0.02993,
-    -0.06627
+    -0.07705,
+    0.03004,
+    -0.06594
    ],
    "max": [
-    -0.06969,
-    0.16053,
-    -0.01372
+    -0.07008,
+    0.1603,
+    -0.01433
    ],
    "note": ""
   },
   {
    "id": "med_sural_cut_n_l",
+   "masterId": "med_sural_cut_n_l",
    "name": "Medial sural cutaneous nerve (L)",
    "category": "nerve",
-   "tris": 528,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 604,
    "center": [
-    0.07369,
-    0.09523,
-    -0.04
+    0.07356,
+    0.09517,
+    -0.04014
    ],
    "min": [
-    0.06969,
-    0.02993,
-    -0.06627
+    0.07008,
+    0.03004,
+    -0.06594
    ],
    "max": [
-    0.07769,
-    0.16053,
-    -0.01372
+    0.07705,
+    0.1603,
+    -0.01433
    ],
    "note": ""
   },
   {
    "id": "sural_comm_n",
+   "masterId": "sural_comm_n",
    "name": "Sural communicating nerve (R)",
    "category": "nerve",
-   "tris": 1200,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 900,
    "center": [
-    -0.09629,
-    -0.00633,
-    -0.0528
+    -0.09619,
+    -0.00642,
+    -0.05288
    ],
    "min": [
-    -0.1147,
-    -0.02876,
-    -0.07667
+    -0.11431,
+    -0.02858,
+    -0.07656
    ],
    "max": [
-    -0.07788,
-    0.01611,
-    -0.02894
+    -0.07807,
+    0.01574,
+    -0.0292
    ],
    "note": ""
   },
   {
    "id": "sural_comm_n_l",
+   "masterId": "sural_comm_n_l",
    "name": "Sural communicating nerve (L)",
    "category": "nerve",
-   "tris": 1200,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 904,
    "center": [
-    0.09631,
-    -0.00635,
-    -0.05279
+    0.09618,
+    -0.0064,
+    -0.05287
    ],
    "min": [
-    0.07788,
-    -0.02875,
-    -0.07667
+    0.07806,
+    -0.02855,
+    -0.07654
    ],
    "max": [
-    0.11475,
-    0.01605,
-    -0.02891
+    0.11431,
+    0.01574,
+    -0.0292
    ],
    "note": ""
   },
   {
    "id": "sural_n",
+   "masterId": "sural_n",
    "name": "Sural nerve (R)",
    "category": "nerve",
-   "tris": 1486,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1622,
    "center": [
-    -0.10715,
-    -0.16828,
-    0.01294
+    -0.10755,
+    -0.16816,
+    0.01332
    ],
    "min": [
-    -0.14483,
-    -0.36714,
-    -0.07853
+    -0.14478,
+    -0.36672,
+    -0.07775
    ],
    "max": [
-    -0.06946,
-    0.03057,
-    0.10441
-   ],
-   "note": ""
-  },
-  {
-   "id": "sural_n_l",
-   "name": "Sural nerve (L)",
-   "category": "nerve",
-   "tris": 1484,
-   "center": [
-    0.10712,
-    -0.16821,
-    0.0129
-   ],
-   "min": [
-    0.06934,
-    -0.36701,
-    -0.07861
-   ],
-   "max": [
-    0.14491,
-    0.03058,
+    -0.07032,
+    0.0304,
     0.1044
    ],
    "note": ""
   },
   {
-   "id": "med_plantar_n",
-   "name": "Medial plantar nerve (R)",
+   "id": "sural_n_l",
+   "masterId": "sural_n_l",
+   "name": "Sural nerve (L)",
    "category": "nerve",
-   "tris": 1392,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1634,
    "center": [
-    -0.06693,
-    -0.33809,
-    0.0093
+    0.10763,
+    -0.16819,
+    0.01332
    ],
    "min": [
-    -0.07738,
-    -0.35464,
-    -0.03121
+    0.07054,
+    -0.3668,
+    -0.07777
    ],
    "max": [
-    -0.05647,
-    -0.32155,
-    0.04981
+    0.14473,
+    0.03042,
+    0.10441
+   ],
+   "note": ""
+  },
+  {
+   "id": "med_plantar_n",
+   "masterId": "med_plantar_n",
+   "name": "Medial plantar nerve (R)",
+   "category": "nerve",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 944,
+   "center": [
+    -0.06723,
+    -0.33815,
+    0.00966
+   ],
+   "min": [
+    -0.077,
+    -0.35429,
+    -0.03038
+   ],
+   "max": [
+    -0.05747,
+    -0.32201,
+    0.04969
    ],
    "note": ""
   },
   {
    "id": "med_plantar_n_l",
+   "masterId": "med_plantar_n_l",
    "name": "Medial plantar nerve (L)",
    "category": "nerve",
-   "tris": 1396,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 968,
    "center": [
-    0.06692,
-    -0.33808,
-    0.0093
+    0.06723,
+    -0.33815,
+    0.00966
    ],
    "min": [
-    0.05644,
-    -0.3546,
-    -0.03121
+    0.05747,
+    -0.35429,
+    -0.03038
    ],
    "max": [
-    0.07739,
-    -0.32157,
-    0.0498
+    0.077,
+    -0.32201,
+    0.04969
    ],
    "note": ""
   },
   {
    "id": "lat_plantar_n",
+   "masterId": "lat_plantar_n",
    "name": "Lateral plantar nerve (R)",
    "category": "nerve",
-   "tris": 1400,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 808,
    "center": [
-    -0.07636,
-    -0.34,
-    -0.00108
+    -0.07664,
+    -0.33997,
+    -0.00085
    ],
    "min": [
-    -0.09616,
-    -0.35839,
-    -0.03112
+    -0.09583,
+    -0.35797,
+    -0.03036
    ],
    "max": [
-    -0.05657,
-    -0.32161,
-    0.02896
+    -0.05745,
+    -0.32198,
+    0.02866
    ],
    "note": ""
   },
   {
    "id": "lat_plantar_n_l",
+   "masterId": "lat_plantar_n_l",
    "name": "Lateral plantar nerve (L)",
    "category": "nerve",
-   "tris": 1400,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 812,
    "center": [
-    0.07636,
-    -0.34,
-    -0.00108
+    0.07663,
+    -0.33998,
+    -0.00085
    ],
    "min": [
-    0.05657,
-    -0.35839,
-    -0.03112
+    0.05744,
+    -0.35797,
+    -0.03036
    ],
    "max": [
-    0.09616,
-    -0.32161,
-    0.02896
+    0.09583,
+    -0.322,
+    0.02866
    ],
    "note": ""
   },
   {
    "id": "cuboid",
+   "masterId": "cuboid",
    "name": "Cuboid bone (R)",
    "category": "bone",
-   "tris": 550,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3992,
    "center": [
-    -0.09553,
-    -0.3357,
-    0.01859
+    -0.09567,
+    -0.33567,
+    0.01862
    ],
    "min": [
-    -0.11173,
-    -0.35116,
-    0.00148
+    -0.11183,
+    -0.3511,
+    0.00153
    ],
    "max": [
-    -0.07933,
-    -0.32023,
-    0.0357
+    -0.07952,
+    -0.32024,
+    0.03572
    ],
    "note": ""
   },
   {
    "id": "cuboid_l",
+   "masterId": "cuboid_l",
    "name": "Cuboid bone (L)",
    "category": "bone",
-   "tris": 550,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3992,
    "center": [
-    0.09549,
-    -0.3357,
-    0.0186
+    0.09567,
+    -0.33567,
+    0.01862
    ],
    "min": [
-    0.07924,
-    -0.35116,
+    0.07952,
+    -0.3511,
     0.00153
    ],
    "max": [
-    0.11175,
+    0.11183,
     -0.32024,
-    0.03568
+    0.03572
    ],
    "note": ""
   },
   {
    "id": "metatarsal_1",
+   "masterId": "metatarsal_1",
    "name": "1st metatarsal bone (R)",
    "category": "bone",
-   "tris": 542,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2224,
    "center": [
-    -0.07137,
-    -0.343,
-    0.07758
+    -0.07125,
+    -0.3429,
+    0.07763
    ],
    "min": [
-    -0.08247,
-    -0.36554,
-    0.04589
+    -0.08223,
+    -0.36536,
+    0.0458
    ],
    "max": [
-    -0.06027,
-    -0.32047,
-    0.10927
+    -0.06026,
+    -0.32043,
+    0.10945
    ],
    "note": ""
   },
   {
    "id": "metatarsal_1_l",
+   "masterId": "metatarsal_1_l",
    "name": "1st metatarsal bone (L)",
    "category": "bone",
-   "tris": 544,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2208,
    "center": [
-    0.07136,
-    -0.34282,
-    0.07764
+    0.07125,
+    -0.3429,
+    0.07763
    ],
    "min": [
-    0.06032,
-    -0.36525,
-    0.04581
+    0.06026,
+    -0.36536,
+    0.0458
    ],
    "max": [
-    0.0824,
-    -0.32038,
-    0.10947
+    0.08223,
+    -0.32043,
+    0.10945
    ],
    "note": ""
   },
   {
    "id": "metatarsal_2",
+   "masterId": "metatarsal_2",
    "name": "2nd metatarsal bone (R)",
    "category": "bone",
-   "tris": 448,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1512,
    "center": [
-    -0.08945,
-    -0.34145,
+    -0.08944,
+    -0.34151,
     0.07491
    ],
    "min": [
-    -0.09821,
-    -0.36633,
-    0.03967
+    -0.09814,
+    -0.3665,
+    0.03966
    ],
    "max": [
-    -0.08068,
-    -0.31656,
+    -0.08075,
+    -0.31653,
     0.11015
    ],
    "note": ""
   },
   {
    "id": "metatarsal_2_l",
+   "masterId": "metatarsal_2_l",
    "name": "2nd metatarsal bone (L)",
    "category": "bone",
-   "tris": 448,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1516,
    "center": [
-    0.08949,
-    -0.34156,
-    0.07478
+    0.08945,
+    -0.34151,
+    0.07491
    ],
    "min": [
-    0.08076,
-    -0.36653,
-    0.03969
+    0.08075,
+    -0.3665,
+    0.03966
    ],
    "max": [
-    0.09821,
-    -0.3166,
-    0.10987
+    0.09814,
+    -0.31653,
+    0.11015
    ],
    "note": ""
   },
   {
    "id": "metatarsal_3",
+   "masterId": "metatarsal_3",
    "name": "3rd metatarsal bone (R)",
    "category": "bone",
-   "tris": 446,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1706,
    "center": [
-    -0.10074,
-    -0.34439,
-    0.07243
+    -0.10069,
+    -0.34436,
+    0.07246
    ],
    "min": [
-    -0.11243,
-    -0.36664,
-    0.03855
+    -0.11224,
+    -0.36659,
+    0.03854
    ],
    "max": [
-    -0.08904,
+    -0.08914,
     -0.32214,
-    0.10631
+    0.10638
    ],
    "note": ""
   },
   {
    "id": "metatarsal_3_l",
+   "masterId": "metatarsal_3_l",
    "name": "3rd metatarsal bone (L)",
    "category": "bone",
-   "tris": 446,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1706,
    "center": [
-    0.10072,
-    -0.34448,
-    0.0725
+    0.10069,
+    -0.34436,
+    0.07246
    ],
    "min": [
-    0.08918,
-    -0.36674,
-    0.03869
+    0.08914,
+    -0.36659,
+    0.03854
    ],
    "max": [
-    0.11225,
-    -0.32222,
-    0.10631
+    0.11224,
+    -0.32214,
+    0.10638
    ],
    "note": ""
   },
   {
    "id": "metatarsal_4",
+   "masterId": "metatarsal_4",
    "name": "4th metatarsal bone (R)",
    "category": "bone",
-   "tris": 446,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1812,
    "center": [
-    -0.10937,
-    -0.34903,
-    0.06297
+    -0.10928,
+    -0.3491,
+    0.06298
    ],
    "min": [
-    -0.12438,
-    -0.36745,
-    0.02875
+    -0.12422,
+    -0.36759,
+    0.02867
    ],
    "max": [
-    -0.09437,
-    -0.33061,
-    0.0972
+    -0.09434,
+    -0.33062,
+    0.09729
    ],
    "note": ""
   },
   {
    "id": "metatarsal_4_l",
+   "masterId": "metatarsal_4_l",
    "name": "4th metatarsal bone (L)",
    "category": "bone",
-   "tris": 446,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1800,
    "center": [
-    0.10937,
-    -0.34911,
-    0.06289
+    0.10928,
+    -0.3491,
+    0.06298
    ],
    "min": [
-    0.09435,
-    -0.36761,
+    0.09434,
+    -0.36759,
     0.02867
    ],
    "max": [
-    0.12439,
+    0.12422,
     -0.33062,
-    0.09711
+    0.09729
    ],
    "note": ""
   },
   {
    "id": "metatarsal_5",
+   "masterId": "metatarsal_5",
    "name": "5th metatarsal bone (R)",
    "category": "bone",
-   "tris": 444,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2198,
    "center": [
-    -0.11942,
-    -0.35454,
-    0.04777
+    -0.11945,
+    -0.35453,
+    0.0478
    ],
    "min": [
-    -0.13804,
-    -0.37011,
-    0.01085
+    -0.13796,
+    -0.37013,
+    0.0109
    ],
    "max": [
-    -0.1008,
-    -0.33898,
-    0.08469
+    -0.10093,
+    -0.33894,
+    0.0847
    ],
    "note": ""
   },
   {
    "id": "metatarsal_5_l",
+   "masterId": "metatarsal_5_l",
    "name": "5th metatarsal bone (L)",
    "category": "bone",
-   "tris": 448,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2204,
    "center": [
-    0.11943,
-    -0.35443,
-    0.04778
+    0.11945,
+    -0.35453,
+    0.0478
    ],
    "min": [
-    0.10082,
-    -0.36988,
-    0.01085
+    0.10093,
+    -0.37013,
+    0.0109
    ],
    "max": [
-    0.13804,
-    -0.33898,
-    0.08471
+    0.13796,
+    -0.33894,
+    0.0847
    ],
    "note": ""
   },
   {
    "id": "foot_sesamoids",
+   "masterId": "foot_sesamoids",
    "name": "Hallucial sesamoid bones (R)",
    "category": "bone",
-   "tris": 290,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1160,
    "center": [
-    -0.0717,
+    -0.07174,
     -0.36535,
-    0.09545
+    0.09543
    ],
    "min": [
-    -0.08038,
+    -0.08046,
     -0.36936,
-    0.08864
+    0.08859
    ],
    "max": [
     -0.06302,
     -0.36134,
-    0.10227
+    0.10228
    ],
    "note": ""
   },
   {
    "id": "foot_sesamoids_l",
+   "masterId": "foot_sesamoids_l",
    "name": "Hallucial sesamoid bones (L)",
    "category": "bone",
-   "tris": 290,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1160,
    "center": [
-    0.0717,
+    0.07174,
     -0.36535,
-    0.09545
+    0.09543
    ],
    "min": [
     0.06302,
     -0.36936,
-    0.08864
+    0.08859
    ],
    "max": [
-    0.08038,
+    0.08046,
     -0.36134,
-    0.10227
+    0.10228
    ],
    "note": ""
   },
   {
    "id": "hoffa_fat_pad",
+   "masterId": "hoffa_fat_pad",
    "name": "Hoffa's (infrapatellar) fat pad (R)",
    "category": "fat",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 768,
    "center": [
     -0.08077,
@@ -4517,8 +4433,11 @@
   },
   {
    "id": "hoffa_fat_pad_l",
+   "masterId": "hoffa_fat_pad_l",
    "name": "Hoffa's (infrapatellar) fat pad (L)",
    "category": "fat",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 768,
    "center": [
     0.08138,
@@ -4538,58 +4457,17 @@
    "note": ""
   },
   {
-   "id": "plantar_aponeurosis",
-   "name": "Plantar aponeurosis (fascia) (R)",
-   "category": "fascia",
-   "tris": 788,
-   "center": [
-    -0.09418,
-    -0.36416,
-    0.0262
-   ],
-   "min": [
-    -0.12363,
-    -0.37301,
-    -0.04173
-   ],
-   "max": [
-    -0.06474,
-    -0.35531,
-    0.09412
-   ],
-   "note": ""
-  },
-  {
-   "id": "plantar_aponeurosis_l",
-   "name": "Plantar aponeurosis (fascia) (L)",
-   "category": "fascia",
-   "tris": 788,
-   "center": [
-    0.09418,
-    -0.36416,
-    0.0262
-   ],
-   "min": [
-    0.06474,
-    -0.37301,
-    -0.04173
-   ],
-   "max": [
-    0.12363,
-    -0.35531,
-    0.09412
-   ],
-   "note": ""
-  },
-  {
    "id": "abductor_hallucis",
+   "masterId": "abductor_hallucis",
    "name": "Abductor hallucis (R)",
    "category": "muscle",
-   "tris": 568,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1686,
    "center": [
-    -0.06549,
-    -0.35213,
-    0.03685
+    -0.06534,
+    -0.3521,
+    0.03711
    ],
    "min": [
     -0.07555,
@@ -4597,227 +4475,257 @@
     -0.0355
    ],
    "max": [
-    -0.05544,
-    -0.3387,
-    0.1092
+    -0.05513,
+    -0.33863,
+    0.10972
    ],
    "note": ""
   },
   {
    "id": "abductor_hallucis_l",
+   "masterId": "abductor_hallucis_l",
    "name": "Abductor hallucis (L)",
    "category": "muscle",
-   "tris": 578,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1686,
    "center": [
-    0.06549,
-    -0.35213,
-    0.03685
+    0.06534,
+    -0.3521,
+    0.03711
    ],
    "min": [
-    0.05544,
+    0.05513,
     -0.36557,
     -0.0355
    ],
    "max": [
     0.07555,
-    -0.3387,
-    0.1092
+    -0.33863,
+    0.10972
    ],
    "note": ""
   },
   {
    "id": "flexor_digitorum_brev",
+   "masterId": "flexor_digitorum_brev",
    "name": "Flexor digitorum brevis (R)",
    "category": "muscle",
-   "tris": 776,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2290,
    "center": [
-    -0.10423,
-    -0.36298,
-    0.05044
+    -0.10424,
+    -0.3631,
+    0.05057
    ],
    "min": [
-    -0.14336,
-    -0.37315,
-    -0.04352
+    -0.14339,
+    -0.37314,
+    -0.04343
    ],
    "max": [
-    -0.0651,
-    -0.35281,
-    0.14439
+    -0.06508,
+    -0.35306,
+    0.14458
    ],
    "note": ""
   },
   {
    "id": "flexor_digitorum_brev_l",
+   "masterId": "flexor_digitorum_brev_l",
    "name": "Flexor digitorum brevis (L)",
    "category": "muscle",
-   "tris": 762,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2290,
    "center": [
-    0.10295,
-    -0.36303,
-    0.0511
+    0.10424,
+    -0.3631,
+    0.05057
    ],
    "min": [
-    0.06512,
-    -0.37248,
-    -0.04235
+    0.06508,
+    -0.37314,
+    -0.04343
    ],
    "max": [
-    0.14077,
-    -0.35357,
-    0.14455
+    0.14339,
+    -0.35306,
+    0.14458
    ],
    "note": ""
   },
   {
    "id": "quadratus_plantae",
+   "masterId": "quadratus_plantae",
    "name": "Quadratus plantae (R)",
    "category": "muscle",
-   "tris": 584,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1176,
    "center": [
-    -0.08402,
-    -0.35397,
-    0.00099
+    -0.08397,
+    -0.35412,
+    0.0014
    ],
    "min": [
-    -0.10188,
-    -0.36235,
-    -0.03715
+    -0.10177,
+    -0.36262,
+    -0.03701
    ],
    "max": [
     -0.06617,
-    -0.34559,
-    0.03913
+    -0.34562,
+    0.0398
    ],
    "note": ""
   },
   {
    "id": "quadratus_plantae_l",
+   "masterId": "quadratus_plantae_l",
    "name": "Quadratus plantae (L)",
    "category": "muscle",
-   "tris": 584,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1176,
    "center": [
     0.08397,
-    -0.35395,
-    0.00115
+    -0.35412,
+    0.0014
    ],
    "min": [
-    0.06615,
-    -0.36229,
-    -0.03691
+    0.06617,
+    -0.36262,
+    -0.03701
    ],
    "max": [
-    0.10178,
+    0.10177,
     -0.34562,
-    0.03922
+    0.0398
    ],
    "note": ""
   },
   {
    "id": "ext_digitorum_brev",
+   "masterId": "ext_digitorum_brev",
    "name": "Extensor digitorum brevis (R)",
    "category": "muscle",
-   "tris": 1272,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1784,
    "center": [
-    -0.11178,
-    -0.33527,
-    0.06538
+    -0.11204,
+    -0.33534,
+    0.06523
    ],
    "min": [
-    -0.13284,
-    -0.36451,
-    -0.01138
+    -0.13346,
+    -0.36464,
+    -0.0117
    ],
    "max": [
-    -0.09072,
+    -0.09062,
     -0.30603,
-    0.14213
+    0.14217
    ],
    "note": "v5.5.3 repaired"
   },
   {
    "id": "ext_digitorum_brev_l",
+   "masterId": "ext_digitorum_brev_l",
    "name": "Extensor digitorum brevis (L)",
    "category": "muscle",
-   "tris": 1250,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1798,
    "center": [
-    0.11178,
-    -0.33527,
-    0.06533
+    0.11204,
+    -0.33534,
+    0.06523
    ],
    "min": [
-    0.09072,
-    -0.36451,
-    -0.01153
+    0.09062,
+    -0.36464,
+    -0.0117
    ],
    "max": [
-    0.13284,
+    0.13346,
     -0.30603,
-    0.1422
+    0.14217
    ],
    "note": "v5.5.3 repaired"
   },
   {
    "id": "ext_hallucis_brev",
+   "masterId": "ext_hallucis_brev",
    "name": "Extensor hallucis brevis (R)",
    "category": "muscle",
-   "tris": 444,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1118,
    "center": [
-    -0.08478,
-    -0.32877,
-    0.05635
+    -0.08448,
+    -0.32889,
+    0.05622
    ],
    "min": [
-    -0.10146,
-    -0.35269,
-    -0.00449
+    -0.10142,
+    -0.35285,
+    -0.0047
    ],
    "max": [
-    -0.0681,
-    -0.30485,
-    0.11718
+    -0.06754,
+    -0.30493,
+    0.11714
    ],
    "note": ""
   },
   {
    "id": "ext_hallucis_brev_l",
+   "masterId": "ext_hallucis_brev_l",
    "name": "Extensor hallucis brevis (L)",
    "category": "muscle",
-   "tris": 440,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1118,
    "center": [
-    0.08438,
-    -0.32878,
-    0.05604
+    0.08448,
+    -0.32889,
+    0.05622
    ],
    "min": [
-    0.06763,
-    -0.3527,
-    -0.00452
+    0.06754,
+    -0.35285,
+    -0.0047
    ],
    "max": [
-    0.10114,
-    -0.30487,
-    0.11659
+    0.10142,
+    -0.30493,
+    0.11714
    ],
    "note": ""
   },
   {
    "id": "fibularis_tertius",
+   "masterId": "fibularis_tertius",
    "name": "Fibularis (peroneus) tertius (R)",
    "category": "muscle",
-   "tris": 448,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 586,
    "center": [
-    -0.10541,
+    -0.10538,
     -0.28612,
-    0.01106
+    0.01107
    ],
    "min": [
     -0.1181,
     -0.34755,
-    -0.0166
+    -0.01657
    ],
    "max": [
-    -0.09272,
+    -0.09265,
     -0.2247,
     0.03872
    ],
@@ -4825,18 +4733,21 @@
   },
   {
    "id": "fibularis_tertius_l",
+   "masterId": "fibularis_tertius_l",
    "name": "Fibularis (peroneus) tertius (L)",
    "category": "muscle",
-   "tris": 448,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 586,
    "center": [
-    0.10537,
+    0.10538,
     -0.28612,
-    0.01106
+    0.01107
    ],
    "min": [
-    0.09263,
+    0.09265,
     -0.34755,
-    -0.0166
+    -0.01657
    ],
    "max": [
     0.1181,
@@ -4847,910 +4758,1036 @@
   },
   {
    "id": "abductor_digiti_min_foot",
+   "masterId": "abductor_digiti_min_foot",
    "name": "Abductor digiti minimi (foot) (R)",
    "category": "muscle",
-   "tris": 628,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
    "center": [
-    -0.10398,
-    -0.36157,
-    0.02014
+    -0.10389,
+    -0.36155,
+    0.02016
    ],
    "min": [
-    -0.13955,
-    -0.36985,
+    -0.13937,
+    -0.36981,
     -0.04356
    ],
    "max": [
     -0.06841,
     -0.35329,
-    0.08385
+    0.08388
    ],
    "note": ""
   },
   {
    "id": "abductor_digiti_min_foot_l",
+   "masterId": "abductor_digiti_min_foot_l",
    "name": "Abductor digiti minimi (foot) (L)",
    "category": "muscle",
-   "tris": 628,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
    "center": [
-    0.10387,
-    -0.36157,
-    0.02001
+    0.10389,
+    -0.36155,
+    0.02016
    ],
    "min": [
     0.06841,
-    -0.36985,
-    -0.04367
+    -0.36981,
+    -0.04356
    ],
    "max": [
-    0.13933,
+    0.13937,
     -0.35329,
-    0.0837
+    0.08388
    ],
    "note": ""
   },
   {
    "id": "suprapatellar_bursa",
+   "masterId": "suprapatellar_bursa",
    "name": "Suprapatellar bursa (recess) (R)",
    "category": "bursa",
-   "tris": 550,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 702,
    "center": [
-    -0.08495,
-    0.14962,
-    0.03135
+    -0.08496,
+    0.14964,
+    0.03139
    ],
    "min": [
     -0.09822,
     0.11599,
-    0.02747
+    0.02757
    ],
    "max": [
-    -0.07168,
-    0.18325,
-    0.03523
+    -0.07171,
+    0.1833,
+    0.03521
    ],
    "note": ""
   },
   {
    "id": "suprapatellar_bursa_l",
+   "masterId": "suprapatellar_bursa_l",
    "name": "Suprapatellar bursa (recess) (L)",
    "category": "bursa",
-   "tris": 550,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 696,
    "center": [
-    0.08493,
-    0.14962,
-    0.03142
+    0.08496,
+    0.14964,
+    0.03139
    ],
    "min": [
-    0.07166,
-    0.11598,
-    0.02761
+    0.07171,
+    0.11599,
+    0.02757
    ],
    "max": [
-    0.09821,
-    0.18326,
-    0.03523
+    0.09822,
+    0.1833,
+    0.03521
    ],
    "note": ""
   },
   {
    "id": "deep_infrapatellar_bursa",
+   "masterId": "deep_infrapatellar_bursa",
    "name": "Deep infrapatellar bursa (R)",
    "category": "bursa",
-   "tris": 360,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 992,
    "center": [
-    -0.08634,
-    0.03578,
-    0.02911
+    -0.08633,
+    0.03577,
+    0.02914
    ],
    "min": [
-    -0.09499,
+    -0.09498,
     0.02754,
-    0.02685
+    0.02687
    ],
    "max": [
-    -0.0777,
-    0.04402,
-    0.03137
+    -0.07769,
+    0.044,
+    0.0314
    ],
    "note": ""
   },
   {
    "id": "deep_infrapatellar_bursa_l",
+   "masterId": "deep_infrapatellar_bursa_l",
    "name": "Deep infrapatellar bursa (L)",
    "category": "bursa",
-   "tris": 360,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 992,
    "center": [
-    0.08636,
-    0.0358,
-    0.02911
+    0.08633,
+    0.03577,
+    0.02914
    ],
    "min": [
     0.07769,
-    0.02759,
-    0.02686
+    0.02754,
+    0.02687
    ],
    "max": [
-    0.09502,
+    0.09498,
     0.044,
-    0.03137
+    0.0314
    ],
    "note": ""
   },
   {
    "id": "prepatellar_bursa",
+   "masterId": "prepatellar_bursa",
    "name": "Prepatellar bursa (R)",
    "category": "bursa",
-   "tris": 420,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 992,
    "center": [
     -0.08498,
-    0.06096,
-    0.04231
+    0.061,
+    0.04235
    ],
    "min": [
     -0.09401,
-    0.05182,
-    0.03933
+    0.05189,
+    0.03941
    ],
    "max": [
     -0.07595,
     0.0701,
-    0.04529
+    0.04528
    ],
    "note": ""
   },
   {
    "id": "prepatellar_bursa_l",
+   "masterId": "prepatellar_bursa_l",
    "name": "Prepatellar bursa (L)",
    "category": "bursa",
-   "tris": 420,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 992,
    "center": [
-    0.08499,
-    0.06101,
-    0.04232
+    0.08498,
+    0.061,
+    0.04235
    ],
    "min": [
-    0.07596,
-    0.05191,
-    0.03936
+    0.07595,
+    0.05189,
+    0.03941
    ],
    "max": [
-    0.09403,
-    0.07011,
+    0.09401,
+    0.0701,
     0.04528
    ],
    "note": ""
   },
   {
    "id": "anserine_bursa",
+   "masterId": "anserine_bursa",
    "name": "Pes anserine bursa (R)",
    "category": "bursa",
-   "tris": 360,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 520,
    "center": [
-    -0.05475,
-    -0.00058,
-    0.00175
+    -0.05471,
+    -0.0006,
+    0.00189
    ],
    "min": [
-    -0.06181,
-    -0.0147,
-    -0.00688
+    -0.06168,
+    -0.01464,
+    -0.00671
    ],
    "max": [
-    -0.04769,
-    0.01353,
-    0.01037
+    -0.04773,
+    0.01344,
+    0.01048
    ],
    "note": ""
   },
   {
    "id": "anserine_bursa_l",
+   "masterId": "anserine_bursa_l",
    "name": "Pes anserine bursa (L)",
    "category": "bursa",
-   "tris": 360,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 520,
    "center": [
-    0.05468,
-    -0.00061,
-    0.00195
+    0.05471,
+    -0.0006,
+    0.00189
    ],
    "min": [
     0.04773,
-    -0.01465,
-    -0.00674
+    -0.01464,
+    -0.00671
    ],
    "max": [
-    0.06163,
-    0.01343,
-    0.01065
+    0.06168,
+    0.01344,
+    0.01048
    ],
    "note": ""
   },
   {
    "id": "retrocalcaneal_bursa",
+   "masterId": "retrocalcaneal_bursa",
    "name": "Retrocalcaneal bursa (R)",
    "category": "bursa",
-   "tris": 360,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 544,
    "center": [
-    -0.07443,
-    -0.31416,
-    -0.05083
+    -0.07451,
+    -0.31413,
+    -0.05082
    ],
    "min": [
     -0.08416,
-    -0.32755,
+    -0.3275,
     -0.05545
    ],
    "max": [
-    -0.06469,
+    -0.06485,
     -0.30077,
-    -0.04622
+    -0.04619
    ],
    "note": ""
   },
   {
    "id": "retrocalcaneal_bursa_l",
+   "masterId": "retrocalcaneal_bursa_l",
    "name": "Retrocalcaneal bursa (L)",
    "category": "bursa",
-   "tris": 360,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 544,
    "center": [
-    0.07442,
-    -0.31409,
+    0.07451,
+    -0.31413,
     -0.05082
    ],
    "min": [
-    0.06469,
-    -0.32741,
+    0.06485,
+    -0.3275,
     -0.05545
    ],
    "max": [
     0.08416,
     -0.30077,
-    -0.0462
+    -0.04619
    ],
    "note": ""
   },
   {
    "id": "med_plantar_a",
+   "masterId": "med_plantar_a",
    "name": "Medial plantar artery (R)",
    "category": "artery",
-   "tris": 550,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 800,
    "center": [
-    -0.06372,
-    -0.33983,
-    0.01446
+    -0.06353,
+    -0.33984,
+    0.01464
    ],
    "min": [
-    -0.06797,
+    -0.068,
     -0.34331,
-    -0.00594
+    -0.006
    ],
    "max": [
-    -0.05947,
-    -0.33634,
-    0.03485
+    -0.05906,
+    -0.33638,
+    0.03528
    ],
    "note": ""
   },
   {
    "id": "med_plantar_a_l",
+   "masterId": "med_plantar_a_l",
    "name": "Medial plantar artery (L)",
    "category": "artery",
-   "tris": 550,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 794,
    "center": [
-    0.06357,
-    -0.33986,
+    0.06353,
+    -0.33984,
     0.01464
    ],
    "min": [
-    0.0591,
-    -0.34332,
-    -0.00598
+    0.05906,
+    -0.34331,
+    -0.006
    ],
    "max": [
-    0.06804,
-    -0.3364,
-    0.03526
+    0.068,
+    -0.33638,
+    0.03528
    ],
    "note": ""
   },
   {
    "id": "lat_plantar_a",
+   "masterId": "lat_plantar_a",
    "name": "Lateral plantar artery (R)",
    "category": "artery",
-   "tris": 550,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 672,
    "center": [
-    -0.08341,
-    -0.34966,
-    0.00395
+    -0.08348,
+    -0.34977,
+    0.00408
    ],
    "min": [
     -0.10384,
-    -0.35984,
-    -0.00618
+    -0.35999,
+    -0.00614
    ],
    "max": [
-    -0.06298,
-    -0.33948,
-    0.01408
+    -0.06311,
+    -0.33955,
+    0.0143
    ],
    "note": ""
   },
   {
    "id": "lat_plantar_a_l",
+   "masterId": "lat_plantar_a_l",
    "name": "Lateral plantar artery (L)",
    "category": "artery",
-   "tris": 550,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 676,
    "center": [
-    0.08345,
-    -0.34969,
-    0.00396
+    0.08348,
+    -0.34977,
+    0.00408
    ],
    "min": [
-    0.06305,
-    -0.35988,
-    -0.00616
+    0.06311,
+    -0.35999,
+    -0.00614
    ],
    "max": [
     0.10384,
-    -0.33949,
-    0.01407
+    -0.33955,
+    0.0143
    ],
    "note": ""
   },
   {
    "id": "plantar_arch_a",
+   "masterId": "plantar_arch_a",
    "name": "Deep plantar arterial arch (R)",
    "category": "artery",
-   "tris": 504,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1386,
    "center": [
-    -0.082,
-    -0.34841,
-    0.02807
+    -0.0819,
+    -0.3486,
+    0.02816
    ],
    "min": [
-    -0.10408,
-    -0.35985,
-    0.01319
+    -0.10405,
+    -0.36013,
+    0.01324
    ],
    "max": [
-    -0.05992,
-    -0.33697,
-    0.04296
+    -0.05974,
+    -0.33706,
+    0.04308
    ],
    "note": ""
   },
   {
    "id": "plantar_arch_a_l",
+   "masterId": "plantar_arch_a_l",
    "name": "Deep plantar arterial arch (L)",
    "category": "artery",
-   "tris": 506,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1334,
    "center": [
-    0.0817,
-    -0.34844,
+    0.0819,
+    -0.3486,
     0.02816
    ],
    "min": [
-    0.05982,
-    -0.35987,
-    0.01332
+    0.05974,
+    -0.36013,
+    0.01324
    ],
    "max": [
-    0.10359,
-    -0.33701,
-    0.04301
+    0.10405,
+    -0.33706,
+    0.04307
    ],
    "note": ""
   },
   {
    "id": "arcuate_a",
+   "masterId": "arcuate_a",
    "name": "Arcuate artery (R)",
    "category": "artery",
-   "tris": 450,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 968,
    "center": [
-    -0.09499,
-    -0.32798,
-    0.02857
+    -0.09497,
+    -0.32802,
+    0.02858
    ],
    "min": [
-    -0.11028,
-    -0.34305,
-    0.01034
+    -0.11021,
+    -0.34308,
+    0.01024
    ],
    "max": [
-    -0.0797,
-    -0.31292,
-    0.0468
+    -0.07972,
+    -0.31296,
+    0.04692
    ],
    "note": ""
   },
   {
    "id": "arcuate_a_l",
+   "masterId": "arcuate_a_l",
    "name": "Arcuate artery (L)",
    "category": "artery",
-   "tris": 448,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 962,
    "center": [
-    0.09501,
-    -0.32794,
-    0.02866
+    0.09497,
+    -0.32802,
+    0.02858
    ],
    "min": [
-    0.07978,
-    -0.34284,
-    0.01045
+    0.07972,
+    -0.34308,
+    0.01024
    ],
    "max": [
-    0.11023,
-    -0.31303,
-    0.04686
+    0.11021,
+    -0.31296,
+    0.04692
    ],
    "note": ""
   },
   {
    "id": "dorsal_venous_arch_foot",
+   "masterId": "dorsal_venous_arch_foot",
    "name": "Dorsal venous arch of foot (R)",
    "category": "vein",
-   "tris": 598,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1478,
    "center": [
-    -0.09004,
-    -0.32599,
-    0.02707
+    -0.08994,
+    -0.32607,
+    0.02717
    ],
    "min": [
-    -0.11273,
-    -0.33597,
-    -0.00499
+    -0.11271,
+    -0.33608,
+    -0.00513
    ],
    "max": [
-    -0.06735,
-    -0.31601,
-    0.05912
+    -0.06717,
+    -0.31606,
+    0.05947
    ],
    "note": ""
   },
   {
    "id": "dorsal_venous_arch_foot_l",
+   "masterId": "dorsal_venous_arch_foot_l",
    "name": "Dorsal venous arch of foot (L)",
    "category": "vein",
-   "tris": 598,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1476,
    "center": [
-    0.09023,
-    -0.3261,
-    0.0272
+    0.08994,
+    -0.32607,
+    0.02717
    ],
    "min": [
-    0.06765,
-    -0.3362,
-    -0.00497
+    0.06717,
+    -0.33608,
+    -0.00513
    ],
    "max": [
-    0.1128,
-    -0.31601,
-    0.05938
+    0.11271,
+    -0.31606,
+    0.05947
    ],
    "note": ""
   },
   {
    "id": "tarsal_cuneiforms",
+   "masterId": "tarsal_cuneiforms",
    "name": "Cuneiform bones (R)",
    "category": "bone",
-   "tris": 390,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3802,
    "center": [
-    -0.08181,
-    -0.32704,
-    0.03775
+    -0.08179,
+    -0.32693,
+    0.03794
    ],
    "min": [
-    -0.10554,
+    -0.10553,
     -0.34457,
-    0.0188
+    0.01881
    ],
    "max": [
-    -0.05807,
-    -0.30952,
-    0.05669
+    -0.05804,
+    -0.3093,
+    0.05707
    ],
    "note": ""
   },
   {
    "id": "tarsal_cuneiforms_l",
+   "masterId": "tarsal_cuneiforms_l",
    "name": "Cuneiform bones (L)",
    "category": "bone",
-   "tris": 390,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3784,
    "center": [
-    0.08181,
-    -0.32704,
-    0.03775
+    0.08179,
+    -0.32693,
+    0.03792
    ],
    "min": [
-    0.05807,
+    0.05804,
     -0.34457,
-    0.0188
+    0.01876
    ],
    "max": [
-    0.10554,
-    -0.30952,
-    0.05669
+    0.10553,
+    -0.3093,
+    0.05707
    ],
    "note": ""
   },
   {
    "id": "foot_phalanges",
+   "masterId": "foot_phalanges",
    "name": "Phalanges of toes (I\u2013V) (R)",
    "category": "bone",
-   "tris": 654,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 19942,
    "center": [
     -0.10364,
-    -0.36101,
-    0.12086
+    -0.36087,
+    0.12113
    ],
    "min": [
-    -0.14615,
-    -0.37106,
+    -0.14642,
+    -0.37086,
     0.07994
    ],
    "max": [
-    -0.06114,
-    -0.35095,
-    0.16177
+    -0.06085,
+    -0.35087,
+    0.16231
    ],
    "note": ""
   },
   {
    "id": "foot_phalanges_l",
+   "masterId": "foot_phalanges_l",
    "name": "Phalanges of toes (I\u2013V) (L)",
    "category": "bone",
-   "tris": 894,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 19900,
    "center": [
-    0.10371,
-    -0.36119,
-    0.12099
+    0.10364,
+    -0.36087,
+    0.12113
    ],
    "min": [
-    0.06069,
-    -0.37091,
-    0.0801
+    0.06085,
+    -0.37086,
+    0.07994
    ],
    "max": [
-    0.14673,
-    -0.35147,
-    0.16189
+    0.14642,
+    -0.35087,
+    0.16231
    ],
    "note": ""
   },
   {
    "id": "knee_ligs_extra",
+   "masterId": "knee_ligs_extra",
    "name": "Deep knee & tibiofibular ligaments (R)",
    "category": "ligament",
-   "tris": 552,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2182,
    "center": [
-    -0.07596,
-    0.04279,
-    -0.00153
+    -0.07619,
+    0.05533,
+    -0.00152
    ],
    "min": [
-    -0.11941,
-    0.01171,
-    -0.03816
+    -0.11952,
+    0.01177,
+    -0.03818
    ],
    "max": [
-    -0.03252,
-    0.07387,
-    0.0351
+    -0.03286,
+    0.09889,
+    0.03515
    ],
    "note": ""
   },
   {
    "id": "knee_ligs_extra_l",
+   "masterId": "knee_ligs_extra_l",
    "name": "Deep knee & tibiofibular ligaments (L)",
    "category": "ligament",
-   "tris": 1432,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2162,
    "center": [
-    0.07625,
-    0.05334,
-    -0.00177
+    0.07619,
+    0.05533,
+    -0.00152
    ],
    "min": [
-    0.03256,
-    0.01125,
-    -0.03857
+    0.03286,
+    0.01177,
+    -0.03818
    ],
    "max": [
-    0.11994,
-    0.09544,
-    0.03503
+    0.11952,
+    0.09889,
+    0.03515
    ],
    "note": ""
   },
   {
    "id": "ankle_tarsal_ligs",
+   "masterId": "ankle_tarsal_ligs",
    "name": "Ankle collateral & tarsal ligaments (R)",
    "category": "ligament",
-   "tris": 3614,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1282,
    "center": [
-    -0.08078,
-    -0.31876,
-    0.00826
+    -0.08133,
+    -0.31852,
+    0.00777
    ],
    "min": [
-    -0.11149,
-    -0.36172,
-    -0.04217
+    -0.11212,
+    -0.36083,
+    -0.04209
    ],
    "max": [
-    -0.05007,
-    -0.2758,
-    0.0587
+    -0.05055,
+    -0.2762,
+    0.05764
    ],
    "note": ""
   },
   {
    "id": "ankle_tarsal_ligs_l",
+   "masterId": "ankle_tarsal_ligs_l",
    "name": "Ankle collateral & tarsal ligaments (L)",
    "category": "ligament",
-   "tris": 742,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1256,
    "center": [
-    0.08468,
-    -0.31867,
-    0.00732
+    0.08251,
+    -0.3184,
+    0.00764
    ],
    "min": [
-    0.05687,
-    -0.3613,
-    -0.04188
+    0.05246,
+    -0.36094,
+    -0.04214
    ],
    "max": [
-    0.1125,
-    -0.27604,
-    0.05653
+    0.11255,
+    -0.27586,
+    0.05743
    ],
    "note": ""
   },
   {
    "id": "foot_joint_ligs",
+   "masterId": "foot_joint_ligs",
    "name": "Foot, MTP & interphalangeal ligs./capsules (R)",
    "category": "ligament",
-   "tris": 844,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1626,
    "center": [
-    -0.10152,
-    -0.35951,
-    0.07306
+    -0.10261,
+    -0.34076,
+    0.07484
    ],
    "min": [
-    -0.1438,
-    -0.37309,
-    -0.00689
+    -0.14674,
+    -0.37404,
+    -0.00344
    ],
    "max": [
-    -0.05924,
-    -0.34593,
-    0.15301
+    -0.05848,
+    -0.30747,
+    0.15312
    ],
    "note": ""
   },
   {
    "id": "foot_joint_ligs_l",
+   "masterId": "foot_joint_ligs_l",
    "name": "Foot, MTP & interphalangeal ligs./capsules (L)",
    "category": "ligament",
-   "tris": 1028,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1600,
    "center": [
-    0.10121,
-    -0.36011,
-    0.07056
+    0.10265,
+    -0.34534,
+    0.07452
    ],
    "min": [
-    0.05846,
-    -0.37339,
-    -0.00652
+    0.05892,
+    -0.37383,
+    -0.00443
    ],
    "max": [
-    0.14397,
-    -0.34682,
-    0.14764
+    0.14638,
+    -0.31685,
+    0.15347
    ],
    "note": ""
   },
   {
    "id": "foot_intrinsic_deep",
+   "masterId": "foot_intrinsic_deep",
    "name": "Deep intrinsic plantar & interosseous mm. (R)",
    "category": "muscle",
-   "tris": 10826,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2226,
    "center": [
-    -0.09826,
-    -0.34929,
-    0.06562
+    -0.09881,
+    -0.34838,
+    0.06642
    ],
    "min": [
-    -0.13794,
-    -0.3712,
-    0.02019
+    -0.13848,
+    -0.37122,
+    0.01947
    ],
    "max": [
-    -0.05858,
-    -0.32738,
-    0.11106
+    -0.05914,
+    -0.32554,
+    0.11338
    ],
    "note": ""
   },
   {
    "id": "foot_intrinsic_deep_l",
+   "masterId": "foot_intrinsic_deep_l",
    "name": "Deep intrinsic plantar & interosseous mm. (L)",
    "category": "muscle",
-   "tris": 36032,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2210,
    "center": [
-    0.09838,
-    -0.35155,
-    0.06576
+    0.09862,
+    -0.34838,
+    0.06625
    ],
    "min": [
-    0.05909,
-    -0.37123,
-    0.02049
+    0.05914,
+    -0.37122,
+    0.01913
    ],
    "max": [
-    0.13767,
-    -0.33188,
-    0.11104
+    0.13809,
+    -0.32554,
+    0.11338
    ],
    "note": ""
   },
   {
    "id": "knee_bursae_other",
+   "masterId": "knee_bursae_other",
    "name": "Perigenicular & hamstring bursae (R)",
    "category": "bursa",
-   "tris": 698,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 864,
    "center": [
-    -0.08145,
-    0.04802,
-    0.00786
+    -0.08104,
+    0.04868,
+    0.00766
    ],
    "min": [
-    -0.12641,
-    -0.02218,
-    -0.0289
+    -0.12524,
+    -0.02065,
+    -0.02883
    ],
    "max": [
-    -0.03648,
-    0.11822,
-    0.04462
+    -0.03685,
+    0.11802,
+    0.04415
    ],
    "note": ""
   },
   {
    "id": "knee_bursae_other_l",
+   "masterId": "knee_bursae_other_l",
    "name": "Perigenicular & hamstring bursae (L)",
    "category": "bursa",
-   "tris": 688,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 840,
    "center": [
-    0.0812,
-    0.0495,
-    0.00743
+    0.0813,
+    0.04864,
+    0.00773
    ],
    "min": [
-    0.0364,
-    -0.01904,
-    -0.02928
+    0.03685,
+    -0.02073,
+    -0.02869
    ],
    "max": [
-    0.12601,
-    0.11804,
+    0.12575,
+    0.11802,
     0.04415
    ],
    "note": ""
   },
   {
    "id": "ankle_foot_bursae_other",
+   "masterId": "ankle_foot_bursae_other",
    "name": "Malleolar & calcaneal bursae (R)",
    "category": "bursa",
-   "tris": 450,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 802,
    "center": [
-    -0.07757,
-    -0.31502,
-    -0.00963
+    -0.07782,
+    -0.31498,
+    -0.00988
    ],
    "min": [
-    -0.11018,
-    -0.3512,
-    -0.06878
+    -0.1102,
+    -0.35119,
+    -0.06936
    ],
    "max": [
-    -0.04496,
-    -0.27885,
-    0.04952
+    -0.04545,
+    -0.27878,
+    0.04959
    ],
    "note": ""
   },
   {
    "id": "ankle_foot_bursae_other_l",
+   "masterId": "ankle_foot_bursae_other_l",
    "name": "Malleolar & calcaneal bursae (L)",
    "category": "bursa",
-   "tris": 448,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 806,
    "center": [
     0.07782,
-    -0.3148,
-    -0.01006
+    -0.31498,
+    -0.00989
    ],
    "min": [
-    0.04546,
-    -0.35071,
-    -0.06966
+    0.04545,
+    -0.35119,
+    -0.06936
    ],
    "max": [
-    0.11019,
-    -0.27889,
-    0.04953
+    0.1102,
+    -0.27878,
+    0.04957
    ],
    "note": ""
   },
   {
    "id": "tendon_sheaths_foot",
+   "masterId": "tendon_sheaths_foot",
    "name": "Ankle/foot tendon sheaths & EDL tendons (R)",
    "category": "bursa",
-   "tris": 1222,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 900,
    "center": [
-    -0.09525,
-    -0.30123,
-    0.05239
+    -0.07687,
+    -0.29354,
+    -0.00428
    ],
    "min": [
-    -0.14283,
-    -0.36681,
-    -0.04295
+    -0.10572,
+    -0.35147,
+    -0.04265
    ],
    "max": [
-    -0.04767,
-    -0.23565,
-    0.14773
+    -0.04802,
+    -0.23561,
+    0.03409
    ],
    "note": ""
   },
   {
    "id": "tendon_sheaths_foot_l",
+   "masterId": "tendon_sheaths_foot_l",
    "name": "Ankle/foot tendon sheaths & EDL tendons (L)",
    "category": "bursa",
-   "tris": 814,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 900,
    "center": [
-    0.09533,
-    -0.3011,
-    0.05439
+    0.07678,
+    -0.29351,
+    -0.00428
    ],
    "min": [
-    0.04783,
-    -0.36681,
-    -0.04271
+    0.04794,
+    -0.35141,
+    -0.04263
    ],
    "max": [
-    0.14283,
-    -0.23539,
-    0.1515
+    0.10563,
+    -0.23561,
+    0.03408
    ],
    "note": ""
   },
   {
    "id": "foot_arteries_distal",
+   "masterId": "foot_arteries_distal",
    "name": "Ankle/foot metatarsal & digital aa. (R)",
    "category": "artery",
-   "tris": 3390,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
+   "tris": 1390,
    "center": [
-    -0.09508,
-    -0.12542,
-    0.04518
+    -0.09332,
+    -0.12541,
+    0.02397
    ],
    "min": [
-    -0.13541,
-    -0.37129,
-    -0.04794
+    -0.13206,
+    -0.37127,
+    -0.04781
    ],
    "max": [
-    -0.05476,
-    0.12045,
-    0.13829
+    -0.05458,
+    0.12046,
+    0.09576
    ],
    "note": ""
   },
   {
    "id": "foot_arteries_distal_l",
+   "masterId": "foot_arteries_distal_l",
    "name": "Ankle/foot metatarsal & digital aa. (L)",
    "category": "artery",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "artery",
    "tris": 1040,
    "center": [
     0.09808,
@@ -5758,21 +5795,24 @@
     0.05112
    ],
    "min": [
-    0.05487,
+    0.05488,
     -0.37185,
     -0.0501
    ],
    "max": [
     0.14128,
     0.10674,
-    0.15235
+    0.15234
    ],
    "note": ""
   },
   {
    "id": "foot_veins_distal",
+   "masterId": "foot_veins_distal",
    "name": "Plantar/dorsal foot & digital veins (R)",
    "category": "vein",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
    "tris": 796,
    "center": [
     -0.10285,
@@ -5782,10 +5822,10 @@
    "min": [
     -0.1239,
     -0.36646,
-    0.0335
+    0.03351
    ],
    "max": [
-    -0.08181,
+    -0.0818,
     -0.31708,
     0.10393
    ],
@@ -5793,109 +5833,124 @@
   },
   {
    "id": "foot_veins_distal_l",
+   "masterId": "foot_veins_distal_l",
    "name": "Plantar/dorsal foot & digital veins (L)",
    "category": "vein",
-   "tris": 2312,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "vein",
+   "tris": 1498,
    "center": [
-    0.09243,
-    -0.3432,
-    0.08536
+    0.09244,
+    -0.34319,
+    0.0833
    ],
    "min": [
-    0.06127,
+    0.06129,
     -0.3692,
-    0.03357
+    0.03349
    ],
    "max": [
-    0.12359,
-    -0.3172,
-    0.13714
+    0.1236,
+    -0.31718,
+    0.13312
    ],
    "note": ""
   },
   {
    "id": "ln_popliteal_crural",
+   "masterId": "ln_popliteal_crural",
    "name": "Popliteal & tibial lymph nodes (R)",
    "category": "node",
-   "tris": 420,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 258,
    "center": [
-    -0.09305,
-    0.0284,
-    -0.00902
+    -0.093,
+    0.02841,
+    -0.00906
    ],
    "min": [
-    -0.11452,
-    -0.06267,
-    -0.03011
+    -0.11451,
+    -0.06272,
+    -0.0302
    ],
    "max": [
-    -0.07159,
-    0.11948,
-    0.01208
+    -0.07149,
+    0.11955,
+    0.01207
    ],
    "note": ""
   },
   {
    "id": "ln_popliteal_crural_l",
+   "masterId": "ln_popliteal_crural_l",
    "name": "Popliteal & tibial lymph nodes (L)",
    "category": "node",
-   "tris": 420,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 254,
    "center": [
-    0.09295,
+    0.09299,
     0.02836,
     -0.00901
    ],
    "min": [
-    0.0714,
-    -0.06263,
-    -0.03014
+    0.07152,
+    -0.06273,
+    -0.0302
    ],
    "max": [
-    0.1145,
-    0.11934,
-    0.01213
+    0.11446,
+    0.11945,
+    0.01217
    ],
    "note": ""
   },
   {
    "id": "foot_nerves_distal",
+   "masterId": "foot_nerves_distal",
    "name": "Cutaneous & digital nerves of foot (R)",
    "category": "nerve",
-   "tris": 2538,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1470,
    "center": [
-    -0.09794,
-    -0.33587,
-    0.08275
+    -0.09797,
+    -0.3358,
+    0.08276
    ],
    "min": [
-    -0.13488,
-    -0.37067,
-    0.01074
+    -0.13495,
+    -0.37047,
+    0.0108
    ],
    "max": [
-    -0.061,
-    -0.30107,
-    0.15476
+    -0.06099,
+    -0.30112,
+    0.15471
    ],
    "note": ""
   },
   {
    "id": "foot_nerves_distal_l",
+   "masterId": "foot_nerves_distal_l",
    "name": "Cutaneous & digital nerves of foot (L)",
    "category": "nerve",
-   "tris": 2916,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1564,
    "center": [
-    0.09816,
-    -0.33622,
-    0.08262
+    0.09807,
+    -0.33615,
+    0.08263
    ],
    "min": [
-    0.06165,
-    -0.36963,
+    0.06153,
+    -0.3695,
     0.01106
    ],
    "max": [
-    0.13467,
+    0.13461,
     -0.3028,
     0.15419
    ],
@@ -5903,11 +5958,14 @@
   },
   {
    "id": "skin",
+   "masterId": "skin",
    "name": "Skin",
    "category": "skin",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 8999,
    "center": [
-    0.0,
+    1e-05,
     0.03962,
     0.03798
    ],
@@ -5917,38 +5975,19 @@
     -0.09516
    ],
    "max": [
-    0.18188,
-    0.46,
+    0.18189,
+    0.45999,
     0.17113
    ],
    "note": ""
   },
   {
-   "id": "vasoadductor_mem",
-   "name": "Vastoadductor membrane (R)",
-   "category": "fascia",
-   "tris": 2056,
-   "center": [
-    -0.04865,
-    0.24874,
-    0.03454
-   ],
-   "min": [
-    -0.07444,
-    0.15453,
-    0.00576
-   ],
-   "max": [
-    -0.02286,
-    0.34295,
-    0.06333
-   ],
-   "note": ""
-  },
-  {
    "id": "nvm",
+   "masterId": "nvm",
    "name": "Nerve to vastus medialis (R)",
    "category": "nerve",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 392,
    "center": [
     -0.06709,
@@ -5968,53 +6007,37 @@
    "note": ""
   },
   {
-   "id": "vl_paraneural",
-   "name": "Vloka's paraneural sheath (R)",
-   "category": "fascia",
-   "tris": 2288,
-   "center": [
-    -0.08433,
-    0.1725,
-    -0.02327
-   ],
-   "min": [
-    -0.1008,
-    0.088,
-    -0.04052
-   ],
-   "max": [
-    -0.06786,
-    0.257,
-    -0.00603
-   ],
-   "note": ""
-  },
-  {
    "id": "smgn",
+   "masterId": "smgn",
    "name": "Superior medial genicular nerve (R)",
    "category": "articular_nerve",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 288,
    "center": [
-    -0.05429,
+    -0.05428,
     0.12055,
     0.02268
    ],
    "min": [
-    -0.06411,
-    0.05611,
+    -0.0641,
+    0.05612,
     0.00876
    ],
    "max": [
-    -0.04446,
-    0.18498,
+    -0.04447,
+    0.18497,
     0.0366
    ],
    "note": ""
   },
   {
    "id": "slgn",
+   "masterId": "slgn",
    "name": "Superior lateral genicular nerve (R)",
    "category": "articular_nerve",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 288,
    "center": [
     -0.09928,
@@ -6022,21 +6045,24 @@
     0.00763
    ],
    "min": [
-    -0.11979,
-    0.10416,
-    -0.00882
+    -0.11978,
+    0.10417,
+    -0.00881
    ],
    "max": [
     -0.07877,
     0.14914,
-    0.02408
+    0.02407
    ],
    "note": ""
   },
   {
    "id": "imgn",
+   "masterId": "imgn",
    "name": "Inferior medial genicular nerve (R)",
    "category": "articular_nerve",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 288,
    "center": [
     -0.05135,
@@ -6046,49 +6072,30 @@
    "min": [
     -0.06584,
     0.03014,
-    -0.03923
+    -0.03922
    ],
    "max": [
-    -0.03685,
-    0.04926,
+    -0.03686,
+    0.04925,
     0.02974
    ],
    "note": ""
   },
   {
-   "id": "vasoadductor_mem_l",
-   "name": "Vastoadductor membrane (L)",
-   "category": "fascia",
-   "tris": 2056,
-   "center": [
-    0.04865,
-    0.24874,
-    0.03454
-   ],
-   "min": [
-    0.02286,
-    0.15453,
-    0.00576
-   ],
-   "max": [
-    0.07444,
-    0.34295,
-    0.06333
-   ],
-   "note": ""
-  },
-  {
    "id": "nvm_l",
+   "masterId": "nvm_l",
    "name": "Nerve to vastus medialis (L)",
    "category": "nerve",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 392,
    "center": [
-    0.06709,
+    0.0671,
     0.26734,
     0.04394
    ],
    "min": [
-    0.05607,
+    0.05608,
     0.17444,
     0.01891
    ],
@@ -6100,31 +6107,12 @@
    "note": ""
   },
   {
-   "id": "vl_paraneural_l",
-   "name": "Vloka's paraneural sheath (L)",
-   "category": "fascia",
-   "tris": 2288,
-   "center": [
-    0.08433,
-    0.1725,
-    -0.02327
-   ],
-   "min": [
-    0.06786,
-    0.088,
-    -0.04052
-   ],
-   "max": [
-    0.1008,
-    0.257,
-    -0.00603
-   ],
-   "note": ""
-  },
-  {
    "id": "smgn_l",
+   "masterId": "smgn_l",
    "name": "Superior medial genicular nerve (L)",
    "category": "articular_nerve",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 288,
    "center": [
     0.05429,
@@ -6133,20 +6121,23 @@
    ],
    "min": [
     0.04446,
-    0.05611,
+    0.05612,
     0.00876
    ],
    "max": [
     0.06411,
-    0.18498,
+    0.18497,
     0.0366
    ],
    "note": ""
   },
   {
    "id": "slgn_l",
+   "masterId": "slgn_l",
    "name": "Superior lateral genicular nerve (L)",
    "category": "articular_nerve",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 288,
    "center": [
     0.09928,
@@ -6155,301 +6146,1512 @@
    ],
    "min": [
     0.07877,
-    0.10416,
-    -0.00882
+    0.10417,
+    -0.00881
    ],
    "max": [
     0.11979,
     0.14914,
-    0.02408
+    0.02407
    ],
    "note": ""
   },
   {
    "id": "imgn_l",
+   "masterId": "imgn_l",
    "name": "Inferior medial genicular nerve (L)",
    "category": "articular_nerve",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
    "tris": 288,
    "center": [
-    0.05135,
+    0.05134,
     0.0397,
     -0.00474
    ],
    "min": [
-    0.03685,
+    0.03686,
     0.03014,
-    -0.03923
+    -0.03922
    ],
    "max": [
-    0.06584,
-    0.04926,
+    0.06583,
+    0.04925,
     0.02974
    ],
    "note": ""
   },
   {
    "id": "add_brevis",
+   "masterId": "add_brevis",
    "name": "Adductor brevis (R)",
    "category": "muscle",
-   "tris": 982,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2732,
    "center": [
-    -0.059,
+    -0.05901,
     0.37284,
-    0.04007
+    0.04008
    ],
    "min": [
-    -0.09845,
-    0.28562,
-    0.01632
+    -0.09852,
+    0.28552,
+    0.01618
    ],
    "max": [
-    -0.01954,
-    0.46006,
-    0.06381
+    -0.01949,
+    0.46016,
+    0.06398
    ],
    "note": "v5.5.3 continuity"
   },
   {
    "id": "add_brevis_l",
+   "masterId": "add_brevis_l",
    "name": "Adductor brevis (L)",
    "category": "muscle",
-   "tris": 984,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2736,
    "center": [
-    0.05889,
+    0.05901,
     0.37284,
-    0.04007
+    0.04015
    ],
    "min": [
-    0.01954,
-    0.28562,
-    0.01632
+    0.01949,
+    0.28552,
+    0.0163
    ],
    "max": [
-    0.09824,
-    0.46006,
-    0.06381
+    0.09852,
+    0.46016,
+    0.064
    ],
    "note": "v5.5.3 continuity"
   },
   {
    "id": "pectineus",
+   "masterId": "pectineus",
    "name": "Pectineus (R)",
    "category": "muscle",
-   "tris": 984,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2364,
    "center": [
-    -0.05837,
-    0.40673,
-    0.05052
+    -0.05838,
+    0.4067,
+    0.05047
    ],
    "min": [
     -0.09857,
-    0.35335,
+    0.35331,
     0.02039
    ],
    "max": [
-    -0.01817,
-    0.46011,
-    0.08066
+    -0.01818,
+    0.46009,
+    0.08056
    ],
    "note": "v5.5.3 continuity"
   },
   {
    "id": "pectineus_l",
+   "masterId": "pectineus_l",
    "name": "Pectineus (L)",
    "category": "muscle",
-   "tris": 984,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2370,
    "center": [
     0.05837,
-    0.40673,
-    0.05052
+    0.4067,
+    0.05049
    ],
    "min": [
-    0.01817,
-    0.35335,
+    0.01818,
+    0.35331,
     0.02039
    ],
    "max": [
     0.09857,
-    0.46011,
-    0.08066
+    0.46009,
+    0.08058
    ],
    "note": "v5.5.3 continuity"
   },
   {
    "id": "glut_max",
+   "masterId": "glut_max",
    "name": "Gluteus maximus (R)",
    "category": "muscle",
-   "tris": 1026,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3296,
    "center": [
-    -0.06853,
-    0.39502,
-    -0.03723
+    -0.06874,
+    0.39493,
+    -0.03718
    ],
    "min": [
-    -0.13584,
-    0.32975,
-    -0.08467
+    -0.13612,
+    0.32974,
+    -0.08447
    ],
    "max": [
-    -0.00122,
-    0.46029,
-    0.01022
+    -0.00135,
+    0.46011,
+    0.0101
    ],
    "note": "v5.5.3 continuity"
   },
   {
    "id": "glut_max_l",
+   "masterId": "glut_max_l",
    "name": "Gluteus maximus (L)",
    "category": "muscle",
-   "tris": 1026,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3252,
    "center": [
-    0.06853,
-    0.39499,
-    -0.03713
+    0.06872,
+    0.39491,
+    -0.03715
    ],
    "min": [
-    0.00122,
-    0.32976,
-    -0.08447
+    0.00135,
+    0.32974,
+    -0.08441
    ],
    "max": [
-    0.13584,
-    0.46022,
-    0.01022
+    0.13609,
+    0.46007,
+    0.0101
    ],
    "note": "v5.5.3 continuity"
   },
   {
    "id": "quadratus_fem",
+   "masterId": "quadratus_fem",
    "name": "Quadratus femoris (R)",
    "category": "muscle",
-   "tris": 800,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1646,
    "center": [
-    -0.08788,
-    0.43592,
-    -0.00683
+    -0.08817,
+    0.43584,
+    -0.0068
    ],
    "min": [
-    -0.1218,
-    0.41307,
+    -0.1224,
+    0.41298,
     -0.01485
    ],
    "max": [
     -0.05395,
-    0.45877,
-    0.00119
+    0.4587,
+    0.00126
    ],
    "note": "v5.5.3 continuity"
   },
   {
    "id": "quadratus_fem_l",
+   "masterId": "quadratus_fem_l",
    "name": "Quadratus femoris (L)",
    "category": "muscle",
-   "tris": 796,
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1646,
    "center": [
-    0.08788,
-    0.43592,
-    -0.00676
+    0.08817,
+    0.43584,
+    -0.0068
    ],
    "min": [
     0.05395,
-    0.41307,
+    0.41298,
     -0.01485
    ],
    "max": [
-    0.1218,
-    0.45877,
-    0.00134
+    0.1224,
+    0.4587,
+    0.00126
    ],
    "note": "v5.5.3 continuity"
+  },
+  {
+   "id": "fascia_lata",
+   "masterId": "fascia_lata",
+   "name": "Fascia lata (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 11996,
+   "center": [
+    -0.07955,
+    0.33548,
+    -0.00129
+   ],
+   "min": [
+    -0.1593,
+    0.0507,
+    -0.08796
+   ],
+   "max": [
+    0.0002,
+    0.62027,
+    0.08537
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.86,
+   "continuityId": "fascia_lata_cont_r"
+  },
+  {
+   "id": "fascia_lata_l",
+   "masterId": "fascia_lata_l",
+   "name": "Fascia lata (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 11996,
+   "center": [
+    0.07955,
+    0.33548,
+    -0.00132
+   ],
+   "min": [
+    -0.0002,
+    0.0507,
+    -0.08796
+   ],
+   "max": [
+    0.1593,
+    0.62027,
+    0.08531
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.55,
+   "sheetAnisotropy": 0.86,
+   "continuityId": "fascia_lata_cont_l"
+  },
+  {
+   "id": "it_tract",
+   "masterId": "it_tract",
+   "name": "Iliotibial tract (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 19913,
+   "center": [
+    -0.1267,
+    0.31504,
+    0.01231
+   ],
+   "min": [
+    -0.16111,
+    0.01242,
+    -0.0285
+   ],
+   "max": [
+    -0.09229,
+    0.61766,
+    0.05313
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.9,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "it_tract_cont_r"
+  },
+  {
+   "id": "it_tract_l",
+   "masterId": "it_tract_l",
+   "name": "Iliotibial tract (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 19916,
+   "center": [
+    0.1267,
+    0.31504,
+    0.01231
+   ],
+   "min": [
+    0.0923,
+    0.01242,
+    -0.0285
+   ],
+   "max": [
+    0.16111,
+    0.61766,
+    0.05313
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.9,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "it_tract_cont_l"
+  },
+  {
+   "id": "popliteal_fascia",
+   "masterId": "popliteal_fascia",
+   "name": "Popliteal fascia (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1952,
+   "center": [
+    -0.07561,
+    0.11261,
+    -0.04508
+   ],
+   "min": [
+    -0.11133,
+    0.06423,
+    -0.05516
+   ],
+   "max": [
+    -0.0399,
+    0.16098,
+    -0.03501
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.46,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "popliteal_fascia_cont_r"
+  },
+  {
+   "id": "popliteal_fascia_l",
+   "masterId": "popliteal_fascia_l",
+   "name": "Popliteal fascia (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1952,
+   "center": [
+    0.07561,
+    0.11261,
+    -0.04508
+   ],
+   "min": [
+    0.0399,
+    0.06423,
+    -0.05516
+   ],
+   "max": [
+    0.11133,
+    0.16098,
+    -0.035
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.46,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "popliteal_fascia_cont_l"
+  },
+  {
+   "id": "crural_fascia",
+   "masterId": "crural_fascia",
+   "name": "Crural fascia (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 10873,
+   "center": [
+    -0.08602,
+    -0.15223,
+    0.04008
+   ],
+   "min": [
+    -0.14611,
+    -0.37323,
+    -0.08206
+   ],
+   "max": [
+    -0.02592,
+    0.06877,
+    0.16223
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.52,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "crural_fascia_cont_r"
+  },
+  {
+   "id": "crural_fascia_l",
+   "masterId": "crural_fascia_l",
+   "name": "Crural fascia (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 10873,
+   "center": [
+    0.08602,
+    -0.15223,
+    0.04008
+   ],
+   "min": [
+    0.02592,
+    -0.37323,
+    -0.08206
+   ],
+   "max": [
+    0.14611,
+    0.06877,
+    0.16223
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.52,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "crural_fascia_cont_l"
+  },
+  {
+   "id": "lat_patellar_ret",
+   "masterId": "lat_patellar_ret",
+   "name": "Lateral patellar retinaculum (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 672,
+   "center": [
+    -0.10952,
+    0.0667,
+    0.01039
+   ],
+   "min": [
+    -0.11611,
+    0.05524,
+    -0.01409
+   ],
+   "max": [
+    -0.10294,
+    0.07817,
+    0.03487
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.68,
+   "sheetAnisotropy": 0.87,
+   "continuityId": "lat_patellar_ret_cont_r"
+  },
+  {
+   "id": "lat_patellar_ret_l",
+   "masterId": "lat_patellar_ret_l",
+   "name": "Lateral patellar retinaculum (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 672,
+   "center": [
+    0.10952,
+    0.06669,
+    0.01039
+   ],
+   "min": [
+    0.10294,
+    0.05522,
+    -0.01409
+   ],
+   "max": [
+    0.11611,
+    0.07817,
+    0.03487
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.68,
+   "sheetAnisotropy": 0.87,
+   "continuityId": "lat_patellar_ret_cont_l"
+  },
+  {
+   "id": "med_patellar_ret",
+   "masterId": "med_patellar_ret",
+   "name": "Medial patellar retinaculum (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 848,
+   "center": [
+    -0.04836,
+    0.06801,
+    0.01347
+   ],
+   "min": [
+    -0.06461,
+    0.06119,
+    -0.00943
+   ],
+   "max": [
+    -0.03211,
+    0.07482,
+    0.03636
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.68,
+   "sheetAnisotropy": 0.87,
+   "continuityId": "med_patellar_ret_cont_r"
+  },
+  {
+   "id": "med_patellar_ret_l",
+   "masterId": "med_patellar_ret_l",
+   "name": "Medial patellar retinaculum (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 848,
+   "center": [
+    0.04836,
+    0.06801,
+    0.01347
+   ],
+   "min": [
+    0.03211,
+    0.06119,
+    -0.00943
+   ],
+   "max": [
+    0.06461,
+    0.07482,
+    0.03636
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.68,
+   "sheetAnisotropy": 0.87,
+   "continuityId": "med_patellar_ret_cont_l"
+  },
+  {
+   "id": "ant_im_septum_leg",
+   "masterId": "ant_im_septum_leg",
+   "name": "Anterior intermuscular septum of leg (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 3328,
+   "center": [
+    -0.11154,
+    -0.12072,
+    -0.01147
+   ],
+   "min": [
+    -0.12568,
+    -0.2663,
+    -0.02164
+   ],
+   "max": [
+    -0.0974,
+    0.02487,
+    -0.00129
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.48,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "ant_im_septum_leg_cont_r"
+  },
+  {
+   "id": "ant_im_septum_leg_l",
+   "masterId": "ant_im_septum_leg_l",
+   "name": "Anterior intermuscular septum of leg (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 3328,
+   "center": [
+    0.11154,
+    -0.12072,
+    -0.01147
+   ],
+   "min": [
+    0.0974,
+    -0.2663,
+    -0.02164
+   ],
+   "max": [
+    0.12568,
+    0.02487,
+    -0.00129
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.48,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "ant_im_septum_leg_cont_l"
+  },
+  {
+   "id": "post_im_septum_leg",
+   "masterId": "post_im_septum_leg",
+   "name": "Posterior intermuscular septum of leg (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 4240,
+   "center": [
+    -0.11332,
+    -0.13462,
+    -0.03362
+   ],
+   "min": [
+    -0.13501,
+    -0.28013,
+    -0.04355
+   ],
+   "max": [
+    -0.09163,
+    0.01088,
+    -0.02369
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.48,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "post_im_septum_leg_cont_r"
+  },
+  {
+   "id": "post_im_septum_leg_l",
+   "masterId": "post_im_septum_leg_l",
+   "name": "Posterior intermuscular septum of leg (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 4240,
+   "center": [
+    0.11332,
+    -0.13462,
+    -0.0336
+   ],
+   "min": [
+    0.09163,
+    -0.28013,
+    -0.04355
+   ],
+   "max": [
+    0.13501,
+    0.01088,
+    -0.02366
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.48,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "post_im_septum_leg_cont_l"
+  },
+  {
+   "id": "trans_im_septum",
+   "masterId": "trans_im_septum",
+   "name": "Deep transverse fascia of leg (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 4398,
+   "center": [
+    -0.08178,
+    -0.12392,
+    -0.02417
+   ],
+   "min": [
+    -0.1203,
+    -0.2704,
+    -0.04437
+   ],
+   "max": [
+    -0.04326,
+    0.02257,
+    -0.00397
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.46,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "trans_im_septum_cont_r"
+  },
+  {
+   "id": "trans_im_septum_l",
+   "masterId": "trans_im_septum_l",
+   "name": "Deep transverse fascia of leg (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 4400,
+   "center": [
+    0.08177,
+    -0.12399,
+    -0.02418
+   ],
+   "min": [
+    0.04326,
+    -0.2704,
+    -0.04437
+   ],
+   "max": [
+    0.12029,
+    0.02242,
+    -0.00399
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.46,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "trans_im_septum_cont_l"
+  },
+  {
+   "id": "flexor_ret",
+   "masterId": "flexor_ret",
+   "name": "Flexor retinaculum (ankle) (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1408,
+   "center": [
+    -0.0544,
+    -0.32643,
+    -0.03222
+   ],
+   "min": [
+    -0.06224,
+    -0.36588,
+    -0.05943
+   ],
+   "max": [
+    -0.04655,
+    -0.28697,
+    -0.005
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.82,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "ankle_flexor_ret_cont_r"
+  },
+  {
+   "id": "flexor_ret_l",
+   "masterId": "flexor_ret_l",
+   "name": "Flexor retinaculum (ankle) (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1408,
+   "center": [
+    0.0544,
+    -0.32643,
+    -0.03222
+   ],
+   "min": [
+    0.04655,
+    -0.36588,
+    -0.05943
+   ],
+   "max": [
+    0.06224,
+    -0.28697,
+    -0.005
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.82,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "ankle_flexor_ret_cont_l"
+  },
+  {
+   "id": "sup_ext_ret",
+   "masterId": "sup_ext_ret",
+   "name": "Superior extensor retinaculum (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 2608,
+   "center": [
+    -0.08766,
+    -0.25409,
+    -0.00467
+   ],
+   "min": [
+    -0.10585,
+    -0.26985,
+    -0.01897
+   ],
+   "max": [
+    -0.06946,
+    -0.23833,
+    0.00962
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.66,
+   "sheetAnisotropy": 0.87,
+   "continuityId": "sup_ext_ret_cont_r"
+  },
+  {
+   "id": "sup_ext_ret_l",
+   "masterId": "sup_ext_ret_l",
+   "name": "Superior extensor retinaculum (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 2608,
+   "center": [
+    0.08766,
+    -0.25409,
+    -0.00467
+   ],
+   "min": [
+    0.06946,
+    -0.26985,
+    -0.01897
+   ],
+   "max": [
+    0.10585,
+    -0.23833,
+    0.00962
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.66,
+   "sheetAnisotropy": 0.87,
+   "continuityId": "sup_ext_ret_cont_l"
+  },
+  {
+   "id": "inf_ext_ret",
+   "masterId": "inf_ext_ret",
+   "name": "Inferior extensor retinaculum (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 3088,
+   "center": [
+    -0.07944,
+    -0.28785,
+    -0.00013
+   ],
+   "min": [
+    -0.10566,
+    -0.3019,
+    -0.01835
+   ],
+   "max": [
+    -0.05321,
+    -0.27381,
+    0.0181
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.7,
+   "sheetAnisotropy": 0.87,
+   "continuityId": "inf_ext_ret_cont_r"
+  },
+  {
+   "id": "inf_ext_ret_l",
+   "masterId": "inf_ext_ret_l",
+   "name": "Inferior extensor retinaculum (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 3088,
+   "center": [
+    0.07944,
+    -0.28785,
+    -0.00013
+   ],
+   "min": [
+    0.05321,
+    -0.3019,
+    -0.01835
+   ],
+   "max": [
+    0.10566,
+    -0.2738,
+    0.0181
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.7,
+   "sheetAnisotropy": 0.87,
+   "continuityId": "inf_ext_ret_cont_l"
+  },
+  {
+   "id": "sup_fibular_ret",
+   "masterId": "sup_fibular_ret",
+   "name": "Superior fibular retinaculum (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1472,
+   "center": [
+    -0.07959,
+    -0.314,
+    0.00338
+   ],
+   "min": [
+    -0.10813,
+    -0.34371,
+    -0.03676
+   ],
+   "max": [
+    -0.05106,
+    -0.2843,
+    0.04353
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.62,
+   "sheetAnisotropy": 0.86,
+   "continuityId": "sup_fibular_ret_cont_r"
+  },
+  {
+   "id": "sup_fibular_ret_l",
+   "masterId": "sup_fibular_ret_l",
+   "name": "Superior fibular retinaculum (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1472,
+   "center": [
+    0.07959,
+    -0.314,
+    0.00338
+   ],
+   "min": [
+    0.05106,
+    -0.34371,
+    -0.03676
+   ],
+   "max": [
+    0.10813,
+    -0.2843,
+    0.04353
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.62,
+   "sheetAnisotropy": 0.86,
+   "continuityId": "sup_fibular_ret_cont_l"
+  },
+  {
+   "id": "inf_fibular_ret",
+   "masterId": "inf_fibular_ret",
+   "name": "Inferior fibular retinaculum (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 560,
+   "center": [
+    -0.10645,
+    -0.33068,
+    0.02941
+   ],
+   "min": [
+    -0.1202,
+    -0.35509,
+    0.01529
+   ],
+   "max": [
+    -0.09271,
+    -0.30628,
+    0.04352
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.62,
+   "sheetAnisotropy": 0.86,
+   "continuityId": "inf_fibular_ret_cont_r"
+  },
+  {
+   "id": "inf_fibular_ret_l",
+   "masterId": "inf_fibular_ret_l",
+   "name": "Inferior fibular retinaculum (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 560,
+   "center": [
+    0.10645,
+    -0.33068,
+    0.02941
+   ],
+   "min": [
+    0.09271,
+    -0.35509,
+    0.01529
+   ],
+   "max": [
+    0.1202,
+    -0.30628,
+    0.04352
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.62,
+   "sheetAnisotropy": 0.86,
+   "continuityId": "inf_fibular_ret_cont_l"
+  },
+  {
+   "id": "plantar_aponeurosis",
+   "masterId": "plantar_aponeurosis",
+   "name": "Plantar aponeurosis (fascia) (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1624,
+   "center": [
+    -0.09495,
+    -0.36369,
+    0.02705
+   ],
+   "min": [
+    -0.12681,
+    -0.37333,
+    -0.04434
+   ],
+   "max": [
+    -0.06309,
+    -0.35404,
+    0.09844
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.88,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "plantar_aponeurosis_cont_r"
+  },
+  {
+   "id": "plantar_aponeurosis_l",
+   "masterId": "plantar_aponeurosis_l",
+   "name": "Plantar aponeurosis (fascia) (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 1624,
+   "center": [
+    0.09495,
+    -0.36369,
+    0.02705
+   ],
+   "min": [
+    0.06309,
+    -0.37334,
+    -0.04434
+   ],
+   "max": [
+    0.12681,
+    -0.35404,
+    0.09844
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.88,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "plantar_aponeurosis_cont_l"
+  },
+  {
+   "id": "vasoadductor_mem",
+   "masterId": "vasoadductor_mem",
+   "name": "Vastoadductor membrane (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 3412,
+   "center": [
+    -0.04853,
+    0.24894,
+    0.03602
+   ],
+   "min": [
+    -0.07421,
+    0.15476,
+    0.00638
+   ],
+   "max": [
+    -0.02286,
+    0.34313,
+    0.06567
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.44,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "vasoadductor_mem_cont_r"
+  },
+  {
+   "id": "vl_paraneural",
+   "masterId": "vl_paraneural",
+   "name": "Vloka's paraneural sheath (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 2797,
+   "center": [
+    -0.08414,
+    0.1717,
+    -0.02371
+   ],
+   "min": [
+    -0.10136,
+    0.08644,
+    -0.04133
+   ],
+   "max": [
+    -0.06691,
+    0.25695,
+    -0.00609
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.3,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "vl_paraneural_cont_r"
+  },
+  {
+   "id": "vasoadductor_mem_l",
+   "masterId": "vasoadductor_mem_l",
+   "name": "Vastoadductor membrane (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 3577,
+   "center": [
+    0.04852,
+    0.24909,
+    0.03604
+   ],
+   "min": [
+    0.02286,
+    0.15479,
+    0.00638
+   ],
+   "max": [
+    0.07418,
+    0.34339,
+    0.06571
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.44,
+   "sheetAnisotropy": 0.84,
+   "continuityId": "vasoadductor_mem_cont_l"
+  },
+  {
+   "id": "vl_paraneural_l",
+   "masterId": "vl_paraneural_l",
+   "name": "Vloka's paraneural sheath (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 2890,
+   "center": [
+    0.08408,
+    0.17176,
+    -0.02369
+   ],
+   "min": [
+    0.06646,
+    0.08645,
+    -0.04134
+   ],
+   "max": [
+    0.10171,
+    0.25706,
+    -0.00605
+   ],
+   "note": "",
+   "sheetThicknessMm": 0.3,
+   "sheetAnisotropy": 0.8,
+   "continuityId": "vl_paraneural_cont_l"
   },
   {
    "id": "med_fem_im_septum",
+   "masterId": "med_fem_im_septum",
    "name": "Medial femoral intermuscular septum (R)",
    "category": "fascia",
-   "tris": 900,
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 5596,
    "center": [
-    -0.05983,
-    0.28563,
-    0.03476
+    -0.0633,
+    0.31398,
+    0.03732
    ],
    "min": [
-    -0.09919,
-    0.11126,
-    -0.00451
+    -0.10627,
+    0.11127,
+    -0.00459
    ],
    "max": [
-    -0.02047,
-    0.46,
-    0.07402
+    -0.02034,
+    0.51669,
+    0.07924
    ],
-   "note": "v5.5.3 continuity"
+   "note": "v5.5.3 continuity",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "med_fem_septum_cont_r"
   },
   {
    "id": "med_fem_im_septum_l",
+   "masterId": "med_fem_im_septum_l",
    "name": "Medial femoral intermuscular septum (L)",
    "category": "fascia",
-   "tris": 900,
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 5600,
    "center": [
-    0.05983,
-    0.28563,
-    0.03476
+    0.0633,
+    0.31398,
+    0.03732
    ],
    "min": [
-    0.02047,
-    0.11126,
-    -0.00451
+    0.02034,
+    0.11127,
+    -0.00459
    ],
    "max": [
-    0.09919,
-    0.46,
-    0.07402
+    0.10627,
+    0.51669,
+    0.07924
    ],
-   "note": "v5.5.3 continuity"
+   "note": "v5.5.3 continuity",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "med_fem_septum_cont_l"
   },
   {
    "id": "lat_fem_im_septum",
+   "masterId": "lat_fem_im_septum",
    "name": "Lateral femoral intermuscular septum (R)",
    "category": "fascia",
-   "tris": 960,
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 2352,
    "center": [
-    -0.11215,
-    0.23785,
-    -0.005
+    -0.11194,
+    0.23705,
+    -0.00516
    ],
    "min": [
-    -0.12659,
-    0.11016,
-    -0.01376
+    -0.12982,
+    0.10338,
+    -0.01871
    ],
    "max": [
-    -0.0977,
-    0.36554,
-    0.00376
+    -0.09405,
+    0.37073,
+    0.00839
    ],
-   "note": "v5.5.3 continuity"
+   "note": "v5.5.3 continuity",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "lat_fem_septum_cont_r"
   },
   {
    "id": "lat_fem_im_septum_l",
+   "masterId": "lat_fem_im_septum_l",
    "name": "Lateral femoral intermuscular septum (L)",
    "category": "fascia",
-   "tris": 960,
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 2352,
    "center": [
-    0.11215,
-    0.23785,
-    -0.005
+    0.11194,
+    0.23705,
+    -0.00516
    ],
    "min": [
-    0.0977,
-    0.11016,
-    -0.01376
+    0.09405,
+    0.10338,
+    -0.01871
    ],
    "max": [
-    0.12659,
-    0.36554,
-    0.00376
+    0.12982,
+    0.37073,
+    0.00839
    ],
-   "note": "v5.5.3 continuity"
+   "note": "v5.5.3 continuity",
+   "sheetThicknessMm": 0.5,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "lat_fem_septum_cont_l"
+  },
+  {
+   "id": "kagers_fat_pad",
+   "masterId": "kagers_fat_pad",
+   "name": "Kager's (pre-Achilles) fat pad (R)",
+   "category": "fat",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    -0.07381,
+    -0.29317,
+    -0.04109
+   ],
+   "min": [
+    -0.08032,
+    -0.32114,
+    -0.04865
+   ],
+   "max": [
+    -0.06731,
+    -0.26519,
+    -0.03352
+   ],
+   "note": "Pre-Achilles fat triangle cushion"
+  },
+  {
+   "id": "popliteal_fat_pad",
+   "masterId": "popliteal_fat_pad",
+   "name": "Popliteal fossa fat pad (R)",
+   "category": "fat",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    -0.0847,
+    0.09198,
+    -0.05561
+   ],
+   "min": [
+    -0.0977,
+    0.06798,
+    -0.06561
+   ],
+   "max": [
+    -0.0717,
+    0.11598,
+    -0.04561
+   ],
+   "note": "Popliteal fossa echogenic adipose cushion"
+  },
+  {
+   "id": "knee_articular_cart",
+   "masterId": "knee_articular_cart",
+   "name": "Knee articular cartilage (R)",
+   "category": "cartilage",
+   "primitiveType": "layered_organ",
+   "vesselKind": "none",
+   "tris": 1744,
+   "center": [
+    -0.07432,
+    0.06592,
+    -0.00271
+   ],
+   "min": [
+    -0.11774,
+    0.04824,
+    -0.03581
+   ],
+   "max": [
+    -0.03089,
+    0.08361,
+    0.03039
+   ],
+   "note": "1.3 mm hyaline articular cartilage cap on femoral condyles",
+   "layerRole": "articular_cartilage",
+   "parentOrganId": "femur"
+  },
+  {
+   "id": "talocrural_cart",
+   "masterId": "talocrural_cart",
+   "name": "Talocrural articular cartilage (R)",
+   "category": "cartilage",
+   "primitiveType": "layered_organ",
+   "vesselKind": "none",
+   "tris": 1164,
+   "center": [
+    -0.07421,
+    -0.3004,
+    -0.00759
+   ],
+   "min": [
+    -0.0938,
+    -0.30735,
+    -0.03393
+   ],
+   "max": [
+    -0.05463,
+    -0.29344,
+    0.01875
+   ],
+   "note": "1.0 mm hyaline articular cartilage cap on talar dome",
+   "layerRole": "articular_cartilage",
+   "parentOrganId": "talus"
+  },
+  {
+   "id": "kagers_fat_pad_l",
+   "masterId": "kagers_fat_pad_l",
+   "name": "Kager's (pre-Achilles) fat pad (L)",
+   "category": "fat",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    0.07388,
+    -0.29316,
+    -0.04108
+   ],
+   "min": [
+    0.06732,
+    -0.32114,
+    -0.04865
+   ],
+   "max": [
+    0.08044,
+    -0.26519,
+    -0.03351
+   ],
+   "note": "Pre-Achilles fat triangle cushion"
+  },
+  {
+   "id": "popliteal_fat_pad_l",
+   "masterId": "popliteal_fat_pad_l",
+   "name": "Popliteal fossa fat pad (L)",
+   "category": "fat",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    0.0847,
+    0.09198,
+    -0.05561
+   ],
+   "min": [
+    0.0717,
+    0.06798,
+    -0.06561
+   ],
+   "max": [
+    0.0977,
+    0.11598,
+    -0.04561
+   ],
+   "note": "Popliteal fossa echogenic adipose cushion"
+  },
+  {
+   "id": "knee_articular_cart_l",
+   "masterId": "knee_articular_cart_l",
+   "name": "Knee articular cartilage (L)",
+   "category": "cartilage",
+   "primitiveType": "layered_organ",
+   "vesselKind": "none",
+   "tris": 1642,
+   "center": [
+    0.07431,
+    0.06604,
+    -0.00286
+   ],
+   "min": [
+    0.03088,
+    0.04836,
+    -0.03588
+   ],
+   "max": [
+    0.11774,
+    0.08371,
+    0.03015
+   ],
+   "note": "1.3 mm hyaline articular cartilage cap on femoral condyles",
+   "layerRole": "articular_cartilage",
+   "parentOrganId": "femur_l"
+  },
+  {
+   "id": "talocrural_cart_l",
+   "masterId": "talocrural_cart_l",
+   "name": "Talocrural articular cartilage (L)",
+   "category": "cartilage",
+   "primitiveType": "layered_organ",
+   "vesselKind": "none",
+   "tris": 1152,
+   "center": [
+    0.07417,
+    -0.3004,
+    -0.00758
+   ],
+   "min": [
+    0.05457,
+    -0.30738,
+    -0.03392
+   ],
+   "max": [
+    0.09378,
+    -0.29342,
+    0.01876
+   ],
+   "note": "1.0 mm hyaline articular cartilage cap on talar dome",
+   "layerRole": "articular_cartilage",
+   "parentOrganId": "talus_l"
   }
  ],
  "landmarks": {

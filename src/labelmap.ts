@@ -498,7 +498,12 @@ export class LabelMap {
       m.visible = true;
       const sid = (mesh.userData?.sid as string) || mesh.name || '';
       const category = (mesh.userData?.category as string) || '';
-      const isInternalAponeurosis = sid.includes('aponeurosis') && !sid.startsWith('palmar_');
+      const isInternalAponeurosis =
+        sid.includes('_central_aponeurosis') ||
+        sid.includes('_intramuscular_aponeurosis') ||
+        sid.startsWith('supraspinatus_aponeurosis') ||
+        sid.startsWith('infraspinatus_aponeurosis') ||
+        sid.startsWith('subscapularis_aponeurosis');
       const absThick = (typeof thicknessMm === 'number' && Number.isFinite(thicknessMm)) ? Math.abs(thicknessMm) : 0.25;
       const signedThicknessMm = isInternalAponeurosis ? -absThick : absThick;
       this.sheetItems.push({

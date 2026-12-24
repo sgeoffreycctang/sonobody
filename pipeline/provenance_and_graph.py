@@ -113,7 +113,9 @@ CANONICAL_ZOBJ_MASTER_ID: dict[str, str] = {
     'Deep femoral artery.r': 'deep_femoral_a',
     'Great saphenous vein.r': 'gsv',
     'Inferior epigastric artery.r': 'inf_epigastric_a',
+    'Inferior epigastric artery.l': 'inf_epigastric_a_l',
     'Inferior epigastric vein.r': 'inf_epigastric_v',
+    'Inferior epigastric vein.l': 'inf_epigastric_v_l',
     'Superior gluteal artery.r': 'sup_gluteal_a',
     'Inferior gluteal artery.r': 'inf_gluteal_a',
     'Superior gluteal nerve.r': 'sup_gluteal_n',
@@ -129,8 +131,11 @@ CANONICAL_ZOBJ_MASTER_ID: dict[str, str] = {
     'Posterior branch of obturator nerve.r': 'obturator_n_post',
     'Lateral femoral cutaneous nerve.r': 'lfcn',
     'Genitofemoral nerve.r': 'genitofemoral_n',
+    'Genitofemoral nerve.l': 'genitofemoral_n_l',
     'Iliohypogastric nerve.r': 'iliohypogastric_n',
+    'Iliohypogastric nerve.l': 'iliohypogastric_n_l',
     'Ilio-inguinal nerve.r': 'ilioinguinal_n',
+    'Ilio-inguinal nerve.l': 'ilioinguinal_n_l',
     'Pudendal nerve.r': 'pudendal_n',
     'Posterior femoral cutaneous nerve.r': 'pfcn',
     'Anterior root of posterior femoral cutaneous nerve.r': 'pfcn_ant_root',
@@ -613,7 +618,7 @@ def load_region_sources(region: str) -> tuple[dict[str, str], dict[str, list[str
     if region == 'thorax_abd':
         z_obj_by_id['trapezius_desc'] = 'Descending part of trapezius muscle.r'
     if region in ('thorax_abd', 'spine_pain'):
-        for k_id in ('kidney', 'kidney_r', 'kidney_l', 'renal_sinus', 'renal_sinus_r', 'renal_sinus_l', 'renal_pelvis', 'renal_pelvis_r', 'renal_pelvis_l'):
+        for k_id in ('kidney', 'kidney_r', 'kidney_l', 'renal_sinus', 'renal_sinus_r', 'renal_sinus_l', 'renal_pelvis', 'renal_pelvis_r', 'renal_pelvis_l', 'renal_pyramids', 'renal_pyramids_r', 'renal_pyramids_l'):
             z_obj_by_id.pop(k_id, None)  # VH-Female-referenced procedural clean-room kidneys
             src_objs_by_id.pop(k_id, None)
 
@@ -632,6 +637,7 @@ CLEANROOM_RENAL_IDS = {
     'kidney', 'kidney_r', 'kidney_l',
     'renal_sinus', 'renal_sinus_r', 'renal_sinus_l',
     'renal_pelvis', 'renal_pelvis_r', 'renal_pelvis_l',
+    'renal_pyramids', 'renal_pyramids_r', 'renal_pyramids_l',
 }
 
 
@@ -1114,19 +1120,20 @@ def main() -> None:
                 lm = lossless_by_id.get(sid, {})
                 p_cls = 'z_anatomy_direct' if z_obj else 'original_authored'
                 val_status = 'z_anatomy_measured' if z_obj else 'reconstructed_from_references'
-                lic_str = lm.get('license') or ('CC BY-SA 4.0' if z_obj else 'original_authored')
             elif p_old and not (CACHE_DIR / ('zanat_raw.json' if region == 'hip' else f'{region}_raw.json')).exists():
                 p_cls = p_old.get('provenanceClass', 'z_anatomy_direct')
                 val_status = p_old.get('validationStatus', 'z_anatomy_measured')
-                lic_str = p_old.get('license') or ('CC BY-SA 4.0' if z_obj else 'original_authored')
             else:
                 p_cls, val_status = classify_provenance(region, sid, cat, z_obj, authored_ids, filled_ids)
-                lic_str = 'CC BY-SA 4.0' if z_obj else 'original_authored'
 
             if region in ('thorax_abd', 'spine_pain') and (sid in CLEANROOM_RENAL_IDS or sid.startswith('perirenal_fascia')):
+                p_cls = 'original_authored_vh_reference'
                 lic_str = 'NLM VH PD'
-            elif region == 'head_face' and cat in ('brain', 'fluid_viscus', 'meninges'):
-                lic_str = 'CC BY-SA 3.0'
+            else:
+                from unified_schema import classify_license  # noqa: E402
+                lic_str = classify_license(z_obj, p_cls, region)
+                if region == 'head_face' and cat in ('brain', 'fluid_viscus', 'meninges'):
+                    lic_str = 'CC BY-SA 3.0'
 
             mid = canonical_master_id(region, sid, z_obj)
             if mid in master_entries and master_entries[mid]['zAnatomyObject'] != z_obj:

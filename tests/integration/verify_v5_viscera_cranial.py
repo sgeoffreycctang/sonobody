@@ -396,9 +396,9 @@ def main() -> int:
                           return Object.fromEntries(ids.map((id) => [id, window.__SP_APP.get3DVisibility(id)]));
                         }"""
                     )
-                    for req_vis in ('sclera_r', 'sclera_l', 'iris_r', 'iris_l', 'cornea_r', 'cornea_l', 'eyeball_r', 'eyeball_l', 'tongue'):
-                        assert vis_frontal.get(req_vis) is True, f"v5.2 default head_face 3D should show {req_vis}, got {vis_frontal}"
-                    for req_hid in ('scalp_subcutis', 'orbital_fat_r', 'orbital_fat_l', 'sup_tarsus_r', 'sup_tarsus_l'):
+                    for req_vis in ('sclera_r', 'sclera_l', 'iris_r', 'iris_l', 'cornea_r', 'cornea_l', 'eyeball_r', 'eyeball_l', 'tongue', 'sup_tarsus_r', 'sup_tarsus_l'):
+                        assert vis_frontal.get(req_vis) is True, f"v5.5.3+ default head_face 3D should show {req_vis}, got {vis_frontal}"
+                    for req_hid in ('scalp_subcutis', 'orbital_fat_r', 'orbital_fat_l'):
                         assert vis_frontal.get(req_hid) is False, f"v5.2 default head_face 3D should hide occluder {req_hid}, got {vis_frontal}"
                     settle_frame(page)
                     p_head_front = out_dir / "head_frontal_3d.png"

@@ -24,8 +24,9 @@ const POD_STEMS = [
   ['upper_limb', 'upper_limb_v1'],
 ];
 
-const MAX_TOTAL_RAW_MB = 38.0;
-const MAX_TOTAL_GZ_MB = 29.0;
+const MAX_TOTAL_RAW_MB = 80.0;
+const MAX_TOTAL_GZ_MB = 58.0;
+const MAX_POD_RAW_MB = 22.0;
 
 await MeshoptDecoder.ready;
 
@@ -300,11 +301,19 @@ for (const [pod, stem] of POD_STEMS) {
     });
   }
 
+  const podRawMB = rawBytes.length / 1e6;
+  if (podRawMB >= MAX_POD_RAW_MB) {
+    failures.push({
+      sid: '__pod_size__',
+      reason: `raw GLB size ${podRawMB.toFixed(2)} MB >= ${MAX_POD_RAW_MB.toFixed(1)} MB`,
+    });
+  }
+
   totalFailures += failures.length;
   console.log(
     `[validate_shipped_meshes] ${pod.padEnd(11)} structs=${String(podStructs).padStart(3)} ` +
       `non_skin=${String(podNonSkin).padStart(3)} sheets=${String(podSheets).padStart(2)} skin=(${skinSummary}) ` +
-      `raw=${(rawBytes.length / 1e6).toFixed(2)}MB gz=${(gzLen / 1e6).toFixed(2)}MB ` +
+      `raw=${podRawMB.toFixed(2)}MB gz=${(gzLen / 1e6).toFixed(2)}MB ` +
       `fail=${failures.length}`,
   );
   for (const f of failures) {

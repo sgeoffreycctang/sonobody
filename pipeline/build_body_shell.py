@@ -1,9 +1,10 @@
 """Build the lightweight full-body 3D mannequin shell (body_shell.glb + body_shell_manifest.json).
 
 Usage:
-  blender --background --python pipeline/build_body_shell.py -- --extract
-  python3 pipeline/build_body_shell.py --process
-  npx gltfpack -i .cache/body_shell_raw.glb -o public/models/body_shell.glb -km -kn -cc -vp 16 -vn 10
+  PYTHONPATH=/home/antigravity/.venv-sp/lib/python3.12/site-packages blender --background --python pipeline/build_body_shell.py -- --extract
+  /home/antigravity/.venv-sp/bin/python pipeline/build_body_shell.py --process
+  /home/antigravity/.venv-sp/bin/python pipeline/pack_glb_with_fibres.py .cache/body_shell_raw.glb public/models/body_shell.glb
+  # (runs gltfpack -km -kn -kv -ke -cc -vp 16 -vn 10 -vtf -vc 8 and mirrors node/mesh extras)
 """
 import json
 import os
@@ -32,6 +33,11 @@ SKELETON_OBJS = [
     'Frontal bone', 'Occipital bone', 'Mandible', 'Hyoid bone',
     'Parietal bone.r', 'Parietal bone.l', 'Temporal bone.r', 'Temporal bone.l',
     'Maxilla.r', 'Maxilla.l', 'Zygomatic bone.r', 'Zygomatic bone.l',
+    'Sphenoid bone', 'Ethmoid bone', 'Vomer',
+    'Nasal bone.r', 'Nasal bone.l',
+    'Lacrimal bone.r', 'Lacrimal bone.l',
+    'Palatine bone.r', 'Palatine bone.l',
+    'Inferior nasal concha bone.r', 'Inferior nasal concha bone.l',
     'Atlas (C1)', 'Axis (C2)',
     'Vertebra C3', 'Vertebra C4', 'Vertebra C5', 'Vertebra C6', 'Vertebra C7',
     'Vertebra T1', 'Vertebra T2', 'Vertebra T3', 'Vertebra T4',
@@ -49,9 +55,31 @@ for rn in RIB_NAMES:
     SKELETON_OBJS.extend([f'{rn} rib.r', f'{rn} rib.l'])
 for paired in [
     'Clavicle', 'Scapula', 'Humerus', 'Radius', 'Ulna',
-    'Hip bone', 'Femur', 'Patella', 'Tibia', 'Fibula', 'Talus', 'Calcaneus',
+    'Scaphoid bone', 'Lunate bone', 'Triquetrum bone', 'Pisiform bone',
+    'Trapezium bone', 'Trapezoid bone', 'Capitate bone', 'Hamate bone',
+    'Hip bone', 'Femur', 'Patella', 'Tibia', 'Fibula',
+    'Talus', 'Calcaneus', 'Navicular bone', 'Cuboid bone',
+    'Medial cuneiform bone', 'Intermediate cuneiform bone', 'Lateral cuneiform bone',
 ]:
     SKELETON_OBJS.extend([f'{paired}.r', f'{paired}.l'])
+for ord_name in ['First', 'Second', 'Third', 'Fourth', 'Fifth']:
+    SKELETON_OBJS.extend([
+        f'{ord_name} metacarpal bone.r', f'{ord_name} metacarpal bone.l',
+        f'{ord_name} metatarsal bone.r', f'{ord_name} metatarsal bone.l',
+    ])
+for digit_name in ['first', 'second', 'third', 'fourth', 'fifth']:
+    for limb_region in ('hand', 'foot'):
+        SKELETON_OBJS.extend([
+            f'Proximal phalanx of {digit_name} finger of {limb_region}.r',
+            f'Proximal phalanx of {digit_name} finger of {limb_region}.l',
+            f'Distal phalanx of {digit_name} finger of {limb_region}.r',
+            f'Distal phalanx of {digit_name} finger of {limb_region}.l',
+        ])
+        if digit_name != 'first':
+            SKELETON_OBJS.extend([
+                f'Middle phalanx of {digit_name} finger of {limb_region}.r',
+                f'Middle phalanx of {digit_name} finger of {limb_region}.l',
+            ])
 
 LUNG_OBJS = [
     'Superior lobe of right lung', 'Middle lobe of right lung', 'Inferior lobe of right lung',
@@ -237,6 +265,8 @@ def run_process():
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from process import GLB, vertex_normals
+    from lossless_geometry import edge_length_percentiles_mm, subdivide_curved_anatomical_surface
+    from mesh_repair import welded_topology_stats
 
     os.makedirs(OUT_DIR, exist_ok=True)
     raw = np.load(os.path.join(CACHE, 'shell_raw.npz'))
@@ -247,43 +277,71 @@ def run_process():
         p = V.astype(np.float64) - origin
         return np.stack([p[:, 0], p[:, 2], -p[:, 1]], axis=1)
 
-    def simplify_group(V, F, target_tris, is_skin=False):
+    def _drop_degenerate_faces(V, F):
+        if len(F) == 0:
+            return V, F
+        v0, v1, v2 = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+        area2 = np.linalg.norm(np.cross(v1 - v0, v2 - v0), axis=1)
+        valid = (F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 2] != F[:, 0]) & (area2 > 1e-16)
+        if np.all(valid):
+            return V, F
+        Fk = F[valid]
+        used = np.unique(Fk.ravel())
+        remap = np.full(len(V), -1, dtype=np.int64)
+        remap[used] = np.arange(len(used), dtype=np.int64)
+        return V[used], remap[Fk]
+
+    def simplify_group(V, F, target_tris, is_skin=False, subdivide_coarse=False):
         if len(V) == 0 or len(F) == 0:
             return np.zeros((0, 3), np.float64), np.zeros((0, 3), np.int32)
-        m = trimesh.Trimesh(V.astype(np.float32), F.astype(np.int32), process=True, validate=False)
-        V2, F2 = np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.int32)
+        m = trimesh.Trimesh(V.astype(np.float64), F.astype(np.int64), process=True, validate=False)
+        V2, F2 = _drop_degenerate_faces(np.asarray(m.vertices, np.float64), np.asarray(m.faces, np.int64))
+        # Apply welded PN-Hermite 1-to-4 curved subdivision on coarse groups prior to decimation
+        # (respects max_verts=58000 guard inside subdivide_curved_anatomical_surface).
+        if subdivide_coarse and len(V2) < 12000:
+            V2, F2, _ = subdivide_curved_anatomical_surface(V2, F2, passes=1, max_verts=58000)
         if len(F2) > target_tris:
             red = float(np.clip(1.0 - float(target_tris) / len(F2), 0.0, 0.96))
-            V2, F2 = fast_simplification.simplify(V2, F2, red)
+            Vs, Fs = fast_simplification.simplify(V2.astype(np.float32), F2.astype(np.int32), red)
+            V2, F2 = Vs.astype(np.float64), Fs.astype(np.int64)
         ms = trimesh.Trimesh(V2, F2, process=True, validate=False)
         if is_skin:
             trimesh.repair.fix_normals(ms)
-        Vt = to_three(np.asarray(ms.vertices))
-        Ft = np.asarray(ms.faces, dtype=np.int32)
+        Vf, Ff = _drop_degenerate_faces(np.asarray(ms.vertices, np.float64), np.asarray(ms.faces, np.int64))
+        if len(Vf) >= 58000:
+            raise RuntimeError(f'body_shell group exceeded uint16 vertex safety cap: {len(Vf)} >= 58000')
+        Vt = to_three(Vf)
+        Ft = Ff.astype(np.int32)
         return Vt, Ft
 
+    # (raw_key, id, label, category, target_tris, is_skin, subdivide_coarse)
     specs = [
-        ('skel', 'shell_skeleton', 'Full-body skeleton', 'bone', 36000, False),
-        ('lung', 'shell_lungs', 'Lungs (3-lobe R / 2-lobe L)', 'lung', 6000, False),
-        ('trachea', 'shell_trachea', 'Trachea', 'airway', 900, False),
-        ('heart', 'shell_heart', 'Heart (4-chamber silhouette)', 'heart', 2400, False),
-        ('liver', 'shell_liver', 'Liver', 'gland', 1600, False),
-        ('spleen', 'shell_spleen', 'Spleen', 'gland', 900, False),
-        ('stomach', 'shell_stomach', 'Stomach', 'bowel', 1200, False),
-        ('bladder', 'shell_bladder', 'Urinary bladder', 'fluid_viscus', 600, False),
-        ('eyes', 'shell_eyes', 'Eyes (bilateral globes)', 'eye', 1200, False),
-        ('tongue', 'shell_tongue', 'Tongue', 'muscle', 600, False),
-        ('skin', 'shell_skin', 'Full-body skin envelope', 'skin', 28000, True),
+        ('skel', 'shell_skeleton', 'Full-body skeleton', 'bone', 92000, False, True),
+        ('lung', 'shell_lungs', 'Lungs (3-lobe R / 2-lobe L)', 'lung', 14000, False, True),
+        ('trachea', 'shell_trachea', 'Trachea', 'airway', 4200, False, True),
+        ('heart', 'shell_heart', 'Heart (4-chamber silhouette)', 'heart', 8000, False, True),
+        ('liver', 'shell_liver', 'Liver', 'gland', 6000, False, True),
+        ('spleen', 'shell_spleen', 'Spleen', 'gland', 3500, False, True),
+        ('stomach', 'shell_stomach', 'Stomach', 'bowel', 4500, False, True),
+        ('bladder', 'shell_bladder', 'Urinary bladder', 'fluid_viscus', 3800, False, True),
+        ('eyes', 'shell_eyes', 'Eyes (bilateral globes)', 'eye', 3800, False, False),
+        ('tongue', 'shell_tongue', 'Tongue', 'muscle', 2800, False, True),
+        ('skin', 'shell_skin', 'Full-body skin envelope', 'skin', 66000, True, True),
     ]
 
     glb = GLB()
     manifest = []
-    for key, sid, name, cat, target_tris, is_skin in specs:
+    for key, sid, name, cat, target_tris, is_skin, sub_c in specs:
         if f'{key}_v' not in raw.files or f'{key}_f' not in raw.files:
             continue
-        Vt, Ft = simplify_group(raw[f'{key}_v'], raw[f'{key}_f'], target_tris, is_skin=is_skin)
+        Vt, Ft = simplify_group(
+            raw[f'{key}_v'], raw[f'{key}_f'], target_tris,
+            is_skin=is_skin, subdivide_coarse=sub_c,
+        )
         if len(Ft) == 0:
             continue
+        p50, p95, mx = edge_length_percentiles_mm(Vt, Ft)
+        dup_v, degen_f, open_e, nonman_e, comps, _ = welded_topology_stats(Vt, Ft.astype(np.int64))
         attrs = {'normal': vertex_normals(Vt, Ft)}
         if cat == 'bone':
             attrs['ao'] = np.ones(len(Vt), dtype=np.float32) * 0.92
@@ -298,7 +356,11 @@ def run_process():
             'min': lo.round(5).tolist(),
             'max': hi.round(5).tolist(),
         })
-        print(f'  {sid:16s} tris={len(Ft):6d}')
+        print(
+            f'  {sid:16s} verts={len(Vt):5d} tris={len(Ft):6d} '
+            f'p50={p50:5.2f}mm p95={p95:5.2f}mm max={mx:6.2f}mm '
+            f'deg={degen_f} nm={nonman_e} open={open_e} comps={comps}'
+        )
 
     raw_glb = os.path.join(CACHE, 'body_shell_raw.glb')
     glb.write(raw_glb)

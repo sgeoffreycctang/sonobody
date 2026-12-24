@@ -61,7 +61,7 @@ def build_standalone_html(
     dist_dir: Path,
     models_dir: Path,
     out_path: Path,
-    max_mb: float = 42.0,
+    max_mb: float = 85.0,
 ) -> Path:
     index_path = dist_dir / "index.html"
     if not index_path.is_file():
@@ -146,7 +146,7 @@ def main() -> None:
     parser.add_argument("--dist-dir", type=Path, default=ROOT / "dist", help="Vite build dist directory")
     parser.add_argument("--models-dir", type=Path, default=ROOT / "public" / "models", help="Models directory")
     parser.add_argument("--skip-vite", action="store_true", help="Reuse existing --dist-dir without invoking vite build")
-    parser.add_argument("--max-mb", type=float, default=42.0, help="Maximum allowed standalone HTML size in MB (default: 42.0)")
+    parser.add_argument("--max-mb", type=float, default=85.0, help="Maximum allowed standalone HTML size in MB (default: 85.0)")
     args = parser.parse_args()
 
     dist_dir = args.dist_dir.resolve()

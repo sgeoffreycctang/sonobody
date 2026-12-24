@@ -688,7 +688,7 @@ let lastContactMetrics: ContactMetrics = {
 let lastOfflineStatus: { verified: boolean; missing: string[]; version: string } = {
   verified: false,
   missing: ['unverified'],
-  version: '5.5.3',
+  version: '5.6.0',
 };
 const MOBILE_SPLIT_MQ = '(max-width: 900px), (orientation: portrait), ((pointer: coarse) and (max-width: 1180px))';
 const DESKTOP_SITE_PHONE_MQ = '(orientation: portrait) and (min-width: 600px) and (max-aspect-ratio: 3/5)';
@@ -1534,7 +1534,7 @@ function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; ve
 function initOfflineSupport() {
   const badge = $('offlineBadge');
   if (window.__SB_BUNDLE) {
-    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.5.3-standalone' });
+    updateOfflineBadgeUI({ verified: true, missing: [], version: '5.6.0-standalone' });
     return;
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1544,7 +1544,7 @@ function initOfflineSupport() {
         updateOfflineBadgeUI({
           verified: !!data.verified,
           missing: Array.isArray(data.missing) ? data.missing : [],
-          version: String(data.version ?? '5.5.3'),
+          version: String(data.version ?? '5.6.0'),
         });
         if (window.__SP_STATE) window.__SP_STATE.offlineStatus = lastOfflineStatus;
       }
@@ -1575,7 +1575,7 @@ function initOfflineSupport() {
       }
       void navigator.serviceWorker.ready.then(() => askStatus());
     }).catch(() => {
-      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.5.3' });
+      updateOfflineBadgeUI({ verified: false, missing: ['sw_registration_failed'], version: '5.6.0' });
     });
   }
 }
@@ -3225,8 +3225,8 @@ function layoutUS() {
   } else if (overlaysHidden) {
     display.layout(r.w, r.h);
   } else {
-    display.layout(r.w, r.h - 30);
-    display.padTop += 30;
+    display.layout(r.w, r.h - 34);
+    display.padTop += 34;
   }
   const hud = $<HTMLCanvasElement>('hud');
   hud.width = Math.round(r.w * DPR); hud.height = Math.round(r.h * DPR);
@@ -3593,7 +3593,14 @@ function computeLabels(readGpu = true) {
       area: a.n,
     });
   }
-  const out = soft.sort((a, b) => b.pri - a.pri).slice(0, 22);
+  const seenSoftText = new Set<string>();
+  const out: Lab[] = [];
+  for (const l of soft.sort((a, b) => b.pri - a.pri)) {
+    if (seenSoftText.has(l.text)) continue;
+    seenSoftText.add(l.text);
+    out.push(l);
+    if (out.length >= 22) break;
+  }
 
   // cortical bony landmarks for hip pod transformed into active side probe coordinates over shared bilateral pelvis
   const wideScan = userMovedProbe || sweepPlaying || sweepT < 0.98 || Math.hypot(pose.slide, pose.shift) > 20;

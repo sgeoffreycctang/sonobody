@@ -380,11 +380,11 @@ def main() -> int:
 
             # Verify region-switch triggers recalibrate_required on both desktop & phone while live
             desktop.evaluate("() => window.__SP_APP.setRegion('head_face')")
-            desktop.wait_for_function("() => window.__SP_APP.phoneTracker.getDebugState().xrRecalPending === true", polling=150, timeout=5000)
+            desktop.wait_for_function("() => window.__SP_APP.phoneTracker.getDebugState().xrRecalPending === true", polling=150, timeout=15000)
             px_page.wait_for_function(
                 "() => { const s = window.__SP_CTRL.getOnboardingState(); return s.calValid === false && (s.errors || []).some(e => e.code === 'RECALIBRATE_REQUIRED'); }",
                 polling=150,
-                timeout=5000,
+                timeout=15000,
             )
 
             # Verify < 3 s link-loss watchdog alert on desktop

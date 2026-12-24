@@ -539,7 +539,7 @@ def reconcile_v5() -> None:
     assert len(nc_conflicts) == 0, f'Unexpected NC third-party Z-Anatomy assets remain: {nc_conflicts}'
 
     rr['generatedAt'] = now_utc
-    rr['schemaVersion'] = '5.1.0'
+    rr['schemaVersion'] = '5.6.0'
     rr['auditBaseline']['v5ShippedRegionalStructures'] = len(prov_structs)
     rr['auditBaseline']['v5ShippedBodyShellMeshes'] = len(shell_structs)
     rr['auditBaseline']['v5ShippedTotalMeshes'] = len(v5_assets)
@@ -547,7 +547,7 @@ def reconcile_v5() -> None:
     rr['policySummary'] = {
         'v4HistoricalBaseline': 'CC BY-SA 4.0 (pre-2027 Z-Anatomy) WITH 1 historical NC blocker (thorax_abd:kidney = Kidney.r CC BY-NC 4.0).',
         'v5CurrentPosture': f'CC BY-SA 4.0 / CC BY-SA 3.0 (pre-2027 Z-Anatomy + UW Brainder/White Matter Atlas CC BY-SA 3.0) WITH 0 NON-COMMERCIAL BLOCKERS across all {len(v5_assets)} shipped meshes.',
-        'v5RemediationApplied': f'Removed Z-Anatomy Kidney.r/l and Renal pelvis (Lissie Cowley CC BY-NC 4.0) from all catalogs & provenance; authored original clean-room NLM Visible Human Female-referenced bilateral procedural kidneys (kidney/kidney_r, kidney_l, renal_sinus_r/l, renal_pelvis_r/l, perirenal_fascia_r/l). Confirmed 0 Dundee Inner Ear (CC BY-NC-SA 4.0) assets across all {len(v5_assets)} meshes.',
+        'v5RemediationApplied': f'Removed Z-Anatomy Kidney.r/l and Renal pelvis (Lissie Cowley CC BY-NC 4.0) from all catalogs & provenance; authored original clean-room NLM Visible Human Female-referenced bilateral procedural kidneys (kidney/kidney_r, kidney_l, renal_sinus_r/l, renal_pelvis_r/l, renal_pyramids_r/l, perirenal_fascia_r/l). Confirmed 0 Dundee Inner Ear (CC BY-NC-SA 4.0) assets across all {len(v5_assets)} meshes.',
         'webOfflineDistributionAllowed': True,
         'webOfflineCondition': 'Permitted under CC BY-SA 4.0 with full SonoBody app source + modified models open-sourced per Z-LICENSE FAQ and full upstream attributions preserved.',
         'commercialClosedSourceAllowedCurrently': False,
@@ -558,7 +558,7 @@ def reconcile_v5() -> None:
             'thirdPartyAsset': 'Lissie Cowley — Kidney (Z-Anatomy Kidney.r/l, Renal pelvis)',
             'upstreamLicense': 'CC BY-NC 4.0',
             'v4Status': 'REMOVED_IN_V5 (previously thorax_abd:kidney, 2,322 tris)',
-            'v5Disposition': 'Replaced with original clean-room bilateral VH-Female-referenced procedural kidneys (`kidney`/`kidney_r`, `kidney_l`, `renal_sinus_r/l`, `renal_pelvis_r/l`, `perirenal_fascia_r/l`, provenanceClass original_authored_vh_reference); 0 Z-Anatomy Kidney derivatives remain.',
+            'v5Disposition': 'Replaced with original clean-room bilateral VH-Female-referenced procedural kidneys (`kidney`/`kidney_r`, `kidney_l`, `renal_sinus_r/l`, `renal_pelvis_r/l`, `renal_pyramids_r/l`, `perirenal_fascia_r/l`, provenanceClass original_authored_vh_reference); 0 Z-Anatomy Kidney derivatives remain.',
         },
         {
             'thirdPartyAsset': 'University of Dundee — Anatomy of the Inner Ear',
@@ -574,17 +574,18 @@ def reconcile_v5() -> None:
         'z_anatomy_extruded_sheet': 'Fasciae/aponeuroses/septa/retinacula extracted from Z-Anatomy surfaces and solidified into watertight manifold shells.',
         'reconstructed_from_references': 'Original variable-calibre swept tubes (C5-T1, dorsal rami, genicular/articular nerves, peripheral branches) authored from anatomical references.',
         'procedural_sheet': 'Conformal procedural fascial sheets (bilateral pleura, rectus sheaths, peritoneum, scalp layers, cranial dura, tentorium, prevertebral/suboccipital/clavipectoral/SMAS fasciae, thecal sac, spinal dura, paraneural sheath).',
-        'original_authored_vh_reference': 'Clean-room original SonoBody bilateral procedural organs (`kidney`/`kidney_r`, `kidney_l`, `renal_sinus_*`, `renal_pelvis_*`, `perirenal_fascia_*`) referenced directly against Public-Domain NLM Visible Human Female cryosections (avf1588a, avf1645a).',
+        'original_authored': 'Clean-room original SonoBody procedural structures (Phase 3 joint capsules, hyaline articular cartilage caps, fat pads, linea semilunaris, Scarpa fascia, Tenon capsule, epidural fat).',
+        'original_authored_vh_reference': 'Clean-room original SonoBody bilateral procedural organs (`kidney`/`kidney_r`, `kidney_l`, `renal_sinus_*`, `renal_pelvis_*`, `renal_pyramids_*`, `perirenal_fascia_*`) referenced directly against Public-Domain NLM Visible Human Female cryosections (avf1588a, avf1645a).',
     }
     rr['assetCategories'] = []
-    for pcls in ['z_anatomy_direct', 'z_anatomy_compartment_filled', 'z_anatomy_extruded_sheet', 'reconstructed_from_references', 'procedural_sheet', 'original_authored_vh_reference']:
+    for pcls in ['z_anatomy_direct', 'z_anatomy_compartment_filled', 'z_anatomy_extruded_sheet', 'reconstructed_from_references', 'procedural_sheet', 'original_authored', 'original_authored_vh_reference']:
         cnt = class_counts.get(pcls, 0)
-        is_clean_portable = pcls in ('reconstructed_from_references', 'original_authored_vh_reference')
+        is_clean_portable = pcls in ('reconstructed_from_references', 'original_authored', 'original_authored_vh_reference')
         rr['assetCategories'].append({
             'provenanceClass': pcls,
             'count': cnt,
             'description': class_descriptions[pcls],
-            'referenceRights': 'Public Domain NLM VH Female (PD)' if pcls == 'original_authored_vh_reference' else ('HuBMAP HRA (CC BY 4.0) & NLM VH Female (PD)' if pcls == 'reconstructed_from_references' else 'Pre-2027 Z-Anatomy Startup.blend (CC BY-SA 4.0 / Brainder CC BY-SA 3.0)'),
+            'referenceRights': 'Public Domain NLM VH Female (PD)' if pcls == 'original_authored_vh_reference' else ('Original SonoBody procedural geometry' if pcls == 'original_authored' else ('HuBMAP HRA (CC BY 4.0) & NLM VH Female (PD)' if pcls == 'reconstructed_from_references' else 'Pre-2027 Z-Anatomy Startup.blend (CC BY-SA 4.0 / Brainder CC BY-SA 3.0)')),
             'adaptationRights': 'Full SonoBody author rights' if is_clean_portable else 'Permitted under CC BY-SA 4.0',
             'webOfflineDistributionRights': 'Permitted in web PWA & offline standalone HTML (app/model source open under CC BY-SA 4.0)',
             'commercialDistributionStatus': 'PROPRIETARY_PORTABLE' if is_clean_portable else ('CLEAN_ROOM_PORTABLE_AFTER_PARENT_SWAP' if pcls == 'procedural_sheet' else 'SHAREALIKE_OPEN_ONLY'),

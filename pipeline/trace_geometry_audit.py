@@ -36,7 +36,7 @@ from process_neck_bp import keep_multi_for  # noqa: E402
 from sheet_utils import mean_sheet_thickness  # noqa: E402
 
 ALL_PODS = ('head_face', 'neck_bp', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb', 'upper_limb')
-MAX_TOTAL_RAW_GLB_MB = 38.0
+MAX_TOTAL_RAW_GLB_MB = 80.0
 _NC_BLOCKED_RE = re.compile(
     r'(kidney|renal\s+pelvis|cochlea|vestibul|semicircular|malleus|incus|stapes|tympanic|bony\s+labyrinth|membranous\s+labyrinth|inner\s+ear)',
     re.I,

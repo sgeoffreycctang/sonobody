@@ -952,11 +952,11 @@ void evalMuscleV5(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell,
   if (tw > 0.0){
     vec3 gT;
     float sf = septumRW(pw3, Fm, 0.42, 9.0, 0.18, 0.65, gT);
-    float mt = (0.65 + 0.95 * sf) * mix(0.22, 1.35, pow(sinFibBeam, 3.0));
-    echo = mix(echo, 0.28, tw);
+    float mt = (0.48 + 0.84 * sf) * mix(0.22, 0.96, pow(sinFibBeam, 3.0));
+    echo = mix(echo, 0.175, tw);
     m = mix(m, mt, tw);
     atten = mix(atten, 1.45, tw);
-    lamAmp = mix(lamAmp, max(0.24 * sf, 0.18 * epiRim), tw);
+    lamAmp = mix(lamAmp, max(0.24 * sf, 0.17 * epiRim), tw);
     lamN = normalize(mix(lamN, proj2(gT), tw * 0.7) + vec2(1e-5));
     cohW = mix(cohW, 0.75, tw);
   }
@@ -1077,9 +1077,9 @@ void evalFasciaV5(vec3 local, vec3 pw3, vec3 beam, vec4 ctx, out float m, out fl
 
   // Separate crisp specular laminar interface from lower-level stratified fibrous bulk
   float bulk = (0.38 + 0.28 * f1 + 0.16 * f2) * (0.40 + 0.60 * lamStrata);
-  float interfaceBoost = faceRim * (0.40 + 1.05 * specFace) * (0.72 + 0.28 * f1);
+  float interfaceBoost = faceRim * (0.22 + 0.55 * specFace) * (0.72 + 0.28 * f1);
   m = bulk * (0.38 + 0.62 * cosF) + interfaceBoost;
-  lamAmp = (0.13 + 0.20 * faceRim) * (0.10 + 0.90 * specFace) * (0.68 + 0.32 * f1);
+  lamAmp = (0.08 + 0.12 * faceRim) * (0.10 + 0.90 * specFace) * (0.68 + 0.32 * f1);
   lamN = nEdge;
   cohW = mix(0.76, 0.94, faceRim);
 }
@@ -1614,7 +1614,7 @@ void main(){
 }`;
 
 const SCATTER_FS = COMMON + NOISE_GLSL + /* glsl */ `
-uniform sampler2D tSlice0, tSlice1, tSmooth0, tContext, tPlaneField0, tPlaneField1, tPlaneField2, tPleura;
+uniform sampler2D tSlice0, tSlice1, tSmooth0, tContext, tPlaneField0, tPlaneField1, tPlaneField2, tPleura, tTissue;
 uniform sampler2D tSheetA0, tSheetA1, tSheetB0, tSheetB1;
 uniform float uHasSheets;
 uniform vec4 uLM;
@@ -1623,6 +1623,11 @@ uniform vec2 uNeedleA, uNeedleB;
 in vec2 vUv;
 layout(location = 0) out vec4 o0; // sc.x, sc.y, atten, sc_spec
 layout(location = 1) out vec4 o1; // id, tendon, ifLoss_dB, model
+
+vec4 trow(float rawId, int row){
+  int id = decodeIdInt(rawId);
+  return texelFetch(tTissue, ivec2(id & 1023, row * 4 + (id >> 10)), 0);
+}
 
 void main(){
   int line = int(gl_FragCoord.x);
@@ -1830,7 +1835,7 @@ void main(){
       float elevSigmaMm = n2Len >= 0.35 ? 0.28 : 0.22;
       float zNorm = (zHit * 1000.0) / elevSigmaMm;
       float elevEnv = exp(-0.5 * zNorm * zNorm);
-      float sigMm = clamp(0.55 * thickMm, 0.09, 0.18);
+      float sigMm = clamp(0.46 * thickMm, 0.08, 0.155);
       float dNorm = dPerpMm / sigMm;
       float prof = exp(-0.5 * dNorm * dNorm) * elevEnv;
       if (prof > 0.04){
@@ -1849,16 +1854,19 @@ void main(){
           }
         }
         if (sheetMask > 0.001){
+          float sEcho = max(trow(s0.x, 0).x, 0.14);
+          float sTone = clamp(sEcho / 0.22, 0.68, 1.18);
           vec2 nSheet2D = n2Len > 1e-4 ? (n2Raw / n2Len) : vec2(0.0, 1.0);
           float cosS = max(abs(dot(nSheet2D, b2)), 0.0);
           float specAng = pow(cosS, 3.8);
           float fibTex = 0.42 + 0.58 * vnoise3s(pmm * 1.9 + vec3(3.7, 1.3, 5.1));
           float wS = prof * sheetMask;
-          float sheetEcho = (0.14 * specAng * fibTex) * wS * uIfGain;
-          sc_spec = sc_spec + (0.34 - min(sc_spec, 0.34)) * tanh(sheetEcho / 0.40);
+          float sheetEcho = (0.125 * sTone * specAng * fibTex) * wS * uIfGain;
+          float sCeil = clamp(0.285 * sTone, 0.19, 0.33);
+          sc_spec = sc_spec + (sCeil - min(sc_spec, sCeil)) * tanh(sheetEcho / 0.38);
           sc += cn * (0.011 * mix(0.18 * (1.0 - aniso), 1.0, pow(cosS, 1.6)) * fibTex * wS);
           ifLoss_dB = clamp(ifLoss_dB + 0.22 * wS, 0.0, 28.0);
-          if (wS >= 0.35 && dPerpMm <= max(0.16, 0.45 * thickMm) && (!hasId(sl0.x) || isInternalAponeurosis)){
+          if (wS >= 0.32 && dPerpMm <= max(0.18, 0.48 * thickMm) && (!hasId(sl0.x) || abs(md - 3.0) < 0.5 || dEdgeMm <= 0.30 || isInternalAponeurosis)){
             outId = s0.x;
             outMd = 14.0;
           }

@@ -120,7 +120,15 @@ def run_static_checks() -> list[str]:
     print(f'[phase2_static] Disconnected nerve/ramus stubs (neck_bp+upper_limb): {len(disc_edges)}')
 
     # 5. GLB node.extras & mesh.extras round-trip parity post gltfpack -ke
-    for pod, stem in (('neck_bp', 'neck_bp_v1'), ('upper_limb', 'upper_limb_v1')):
+    for pod, stem in (
+        ('head_face', 'head_face_v1'),
+        ('neck_bp', 'neck_bp_v1'),
+        ('thorax_abd', 'thorax_abd_v1'),
+        ('spine_pain', 'spine_pain_v1'),
+        ('hip', 'hip_v2'),
+        ('lower_limb', 'lower_limb_v1'),
+        ('upper_limb', 'upper_limb_v1'),
+    ):
         man = json.loads((MODELS_DIR / f'{stem}_manifest.json').read_text())
         man_by_id = {s['id']: s for s in man['structures']}
         j = read_glb_json(MODELS_DIR / f'{stem}.glb')

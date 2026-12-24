@@ -689,7 +689,7 @@ def main() -> int:
                 standalone_path = dist_dir / "sonobody.html"
                 assert standalone_path.is_file(), f"Missing {standalone_path}"
                 sa_size_mb = standalone_path.stat().st_size / (1024 * 1024)
-                assert sa_size_mb <= 42.0, f"Standalone bundle too large: {sa_size_mb:.2f} MB"
+                assert sa_size_mb <= 85.0, f"Standalone bundle too large: {sa_size_mb:.2f} MB"
                 sa_page = context.new_page()
                 sa_errors: List[str] = []
                 sa_page.on("pageerror", lambda err: sa_errors.append(str(err)))

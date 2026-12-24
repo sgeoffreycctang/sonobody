@@ -1,12 +1,14 @@
-"""Bidirectional cross-pod seam & variable-calibre validation across all 5 regional seams.
+"""Bidirectional cross-pod seam & variable-calibre validation across all 7 regional seams.
 
 Verifies:
-  1. All 5 regional seams bidirectionally (< 2.0 mm endpoint/overlap gap & continuous calibre):
-       head_face <-> neck_bp
-       neck_bp   <-> thorax_abd
+  1. All 7 regional seams bidirectionally (< 2.0 mm endpoint/overlap gap & continuous calibre):
+       head_face  <-> neck_bp
+       neck_bp    <-> thorax_abd
+       neck_bp    <-> upper_limb
        thorax_abd <-> spine_pain
-       hip       <-> spine_pain
-       hip       <-> lower_limb
+       thorax_abd <-> hip
+       hip        <-> spine_pain
+       hip        <-> lower_limb
   2. Preserved variable calibres from Z-Anatomy curves (zero uniform-flattening regressions)
      and reviewed proximal-to-distal clinical tapers for uniform source curves (saphenous_n, bp_sup_trunk, etc.).
 
@@ -41,6 +43,7 @@ SEAMS: list[tuple[str, str]] = [
     ('neck_bp', 'thorax_abd'),
     ('neck_bp', 'upper_limb'),
     ('thorax_abd', 'spine_pain'),
+    ('thorax_abd', 'hip'),
     ('hip', 'spine_pain'),
     ('hip', 'lower_limb'),
 ]
@@ -282,7 +285,7 @@ def main() -> None:
         for e in errors:
             print('  ERROR:', e)
         sys.exit(1)
-    print('[validate_seams_and_calibres] ALL 6 SEAMS & CALIBRE CHECKS PASSED!')
+    print('[validate_seams_and_calibres] ALL 7 SEAMS & CALIBRE CHECKS PASSED!')
 
 
 if __name__ == '__main__':

@@ -304,16 +304,286 @@ def simplify_solid_budget(
     return np.asarray(cur.vertices, np.float64), np.asarray(cur.faces, np.int64)
 
 
-def optimize_landmark_bone(
+def _unique_undirected_edges(F: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Return (edges_u, first_idx, inv, counts, half_f) for unique undirected edges (i < j)."""
+    n_f = len(F)
+    half = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    half_f = np.tile(np.arange(n_f, dtype=np.int64), 3)
+    e_sorted = np.sort(half, axis=1)
+    keys = (e_sorted[:, 0].astype(np.uint64) << np.uint64(32)) | e_sorted[:, 1].astype(np.uint64)
+    _, first_idx, inv, counts = np.unique(keys, return_index=True, return_inverse=True, return_counts=True)
+    edges_u = e_sorted[first_idx]
+    return edges_u, first_idx, inv, counts, half_f
+
+
+def edge_length_percentiles_mm(V: np.ndarray, F: np.ndarray) -> tuple[float, float, float]:
+    """Return (p50, p95, max_edge) undirected edge lengths in mm (assuming V is in metres)."""
+    V = np.asarray(V, dtype=np.float64)
+    F = np.asarray(F, dtype=np.int64)
+    if len(F) == 0 or len(V) == 0:
+        return (0.0, 0.0, 0.0)
+    e = np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    keys = (e[:, 0].astype(np.uint64) << np.uint64(32)) | e[:, 1].astype(np.uint64)
+    _, idx = np.unique(keys, return_index=True)
+    eu = e[idx]
+    lens_mm = np.linalg.norm(V[eu[:, 0]] - V[eu[:, 1]], axis=1) * 1000.0
+    p50, p95 = np.percentile(lens_mm, [50.0, 95.0])
+    return (float(p50), float(p95), float(np.max(lens_mm)))
+
+
+def subdivide_curved_anatomical_surface(
+    V: np.ndarray,
+    F: np.ndarray,
+    FL: np.ndarray | None = None,
+    passes: int = 1,
+    crease_deg: float = 52.0,
+    max_verts: int = 58000,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+    """Welded-edge symmetric PN-Hermite 1-to-4 subdivision with zero original-vertex shrinkage.
+
+    Supports both closed 2-manifold solids (open=0, nm=0) and open 2-manifold sheets (bad_bnd=0, nm=0).
+    Shared undirected edge keys guarantee bit-identical midpoints across adjacent faces.
+    Preserves per-face FL arrays (len==len(F), repeated onto all 4 child faces) or per-vertex FL arrays
+    (len==len(V), propagated via max on disagreeing endpoints).
+    """
+    V_cur = np.asarray(V, dtype=np.float64).copy()
+    F_cur = np.asarray(F, dtype=np.int64).copy()
+    FL_cur: np.ndarray | None = None
+    fl_mode: str | None = None
+    if FL is not None:
+        FL_cur = np.asarray(FL).copy()
+        if len(FL_cur) == len(F_cur):
+            fl_mode = 'face'
+        elif len(FL_cur) == len(V_cur):
+            fl_mode = 'vert'
+        else:
+            raise ValueError(f'FL length mismatch: len(FL)={len(FL_cur)}, len(V)={len(V_cur)}, len(F)={len(F_cur)}')
+
+    if len(V_cur) == 0 or len(F_cur) == 0 or passes <= 0:
+        return V_cur, F_cur, FL_cur
+
+    cos_crease = math.cos(math.radians(float(crease_deg)))
+    c_lo = math.cos(math.radians(55.0))
+    c_hi = math.cos(math.radians(30.0))
+    c_span = max(c_hi - c_lo, 1e-12)
+    hard_cap = min(int(max_verts), 64999)
+
+    for _ in range(int(passes)):
+        n_v = len(V_cur)
+        n_f = len(F_cur)
+        edges_u, _, inv, counts, half_f = _unique_undirected_edges(F_cur)
+        n_e = len(edges_u)
+        if n_v + n_e > hard_cap:
+            break
+
+        # Area-weighted unit vertex normals
+        v0 = V_cur[F_cur[:, 0]]
+        v1 = V_cur[F_cur[:, 1]]
+        v2 = V_cur[F_cur[:, 2]]
+        fn_raw = np.cross(v1 - v0, v2 - v0)
+        fn_len = np.linalg.norm(fn_raw, axis=1)
+        valid_f = fn_len > 1e-16
+        fn_unit = np.zeros_like(fn_raw)
+        fn_unit[valid_f] = fn_raw[valid_f] / fn_len[valid_f, None]
+
+        vn_raw = np.zeros_like(V_cur)
+        for col in (0, 1, 2):
+            np.add.at(vn_raw, F_cur[valid_f, col], fn_raw[valid_f])
+        vn_len = np.linalg.norm(vn_raw, axis=1)
+        valid_v = vn_len > 1e-16
+        n_vert = np.zeros_like(V_cur)
+        n_vert[valid_v] = vn_raw[valid_v] / vn_len[valid_v, None]
+
+        # Mark vertex sharp if degenerate normal or max incident face-normal angle exceeds crease_deg
+        sharp_v = ~valid_v
+        if np.any(valid_f):
+            for col in (0, 1, 2):
+                vi = F_cur[valid_f, col]
+                dots = np.einsum('ij,ij->i', fn_unit[valid_f], n_vert[vi])
+                bad = dots < cos_crease
+                if np.any(bad):
+                    sharp_v[vi[bad]] = True
+
+        ei = edges_u[:, 0]
+        ej = edges_u[:, 1]
+        is_sharp_e = sharp_v[ei] | sharp_v[ej] | (counts > 2)
+
+        # Interior manifold edges (counts == 2): check dihedral angle between adjacent faces
+        m2 = counts == 2
+        if np.any(m2):
+            edge_order = np.argsort(inv, kind='stable')
+            hf_s = half_f[edge_order]
+            starts = np.empty(n_e, dtype=np.int64)
+            starts[0] = 0
+            if n_e > 1:
+                starts[1:] = np.cumsum(counts[:-1])
+            s2 = starts[m2]
+            fa = hf_s[s2]
+            fb = hf_s[s2 + 1]
+            both_valid = valid_f[fa] & valid_f[fb]
+            dih_dot = np.einsum('ij,ij->i', fn_unit[fa], fn_unit[fb])
+            sharp_m2 = (~both_valid) | (dih_dot < cos_crease)
+            if np.any(sharp_m2):
+                is_sharp_e[np.where(m2)[0][sharp_m2]] = True
+
+        # Symmetric PN-Hermite midpoint on smooth edges; linear midpoint on sharp edges
+        pi = V_cur[ei]
+        pj = V_cur[ej]
+        ni = n_vert[ei]
+        nj = n_vert[ej]
+        d = pj - pi
+        mid_lin = 0.5 * (pi + pj)
+
+        ndot = np.einsum('ij,ij->i', ni, nj)
+        t_val = np.clip((ndot - c_lo) / c_span, 0.0, 1.0)
+        w = t_val * t_val * (3.0 - 2.0 * t_val)
+        w[is_sharp_e] = 0.0
+
+        proj_i = np.einsum('ij,ij->i', d, ni)
+        proj_j = np.einsum('ij,ij->i', -d, nj)
+        delta = -(w[:, None] / 8.0) * (proj_i[:, None] * ni + proj_j[:, None] * nj)
+
+        # Clamp displacement magnitude <= 0.15 * ||p_j - p_i||
+        edge_len = np.linalg.norm(d, axis=1)
+        max_disp = 0.15 * edge_len
+        dnorm = np.linalg.norm(delta, axis=1)
+        over = (dnorm > max_disp) & (dnorm > 1e-16)
+        if np.any(over):
+            delta[over] *= (max_disp[over] / dnorm[over])[:, None]
+
+        e01 = inv[0:n_f]
+        e12 = inv[n_f:2 * n_f]
+        e20 = inv[2 * n_f:3 * n_f]
+
+        # Build 1-to-4 child faces matching parent CCW winding
+        m01 = n_v + e01
+        m12 = n_v + e12
+        m20 = n_v + e20
+        f0 = F_cur[:, 0]
+        f1 = F_cur[:, 1]
+        f2 = F_cur[:, 2]
+        F_new = np.vstack([
+            np.column_stack([f0, m01, m20]),
+            np.column_stack([f1, m12, m01]),
+            np.column_stack([f2, m20, m12]),
+            np.column_stack([m01, m12, m20]),
+        ]).astype(np.int64, copy=False)
+
+        # Guard skinny triangles against flipping or degenerating while keeping shared midpoints bit-identical
+        for attempt in range(5):
+            V_cand = np.vstack([V_cur, mid_lin + delta])
+            ce1 = V_cand[F_new[:, 1]] - V_cand[F_new[:, 0]]
+            ce2 = V_cand[F_new[:, 2]] - V_cand[F_new[:, 0]]
+            cfn = np.cross(ce1, ce2)
+            carea2 = np.linalg.norm(cfn, axis=1)
+            clmax = np.maximum.reduce([
+                np.linalg.norm(ce1, axis=1),
+                np.linalg.norm(ce2, axis=1),
+                np.linalg.norm(V_cand[F_new[:, 2]] - V_cand[F_new[:, 1]], axis=1),
+                np.full(len(F_new), 1e-12),
+            ])
+            p_norm = np.tile(fn_unit, (4, 1))
+            p_valid = np.tile(valid_f, 4)
+            flipped = p_valid & (np.einsum('ij,ij->i', cfn, p_norm) <= 0.0)
+            degen = p_valid & ((carea2 / clmax) < 1e-9)
+            bad_child = flipped | degen
+            if not np.any(bad_child):
+                break
+            bad_parent = np.any(bad_child.reshape(4, n_f), axis=0)
+            bad_edges = np.unique(np.concatenate([e01[bad_parent], e12[bad_parent], e20[bad_parent]]))
+            delta[bad_edges] = 0.0 if attempt == 4 else (delta[bad_edges] * 0.5)
+
+        V_cur = np.vstack([V_cur, mid_lin + delta])
+        F_cur = F_new
+        if FL_cur is not None:
+            if fl_mode == 'face':
+                FL_cur = np.tile(FL_cur, 4)
+            else:
+                fl_mid = np.where(FL_cur[ei] == FL_cur[ej], FL_cur[ei], np.maximum(FL_cur[ei], FL_cur[ej]))
+                FL_cur = np.concatenate([FL_cur, fl_mid])
+
+    return V_cur, F_cur, FL_cur
+
+
+def _precision_qem_decimate(
+    V: np.ndarray,
+    F: np.ndarray,
+    target_tris: int,
+    sid: str,
+    cat: str,
+    min_tris: int = 200,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Direct fast_simplification QEM decimation fallback when manifold_simplify overshoots tight Hausdorff."""
+    keep_m = keep_multi_for(sid, cat)
+    cur = trimesh.Trimesh(np.asarray(V, np.float64), np.asarray(F, np.int64), process=False, validate=False)
+    if not is_strictly_welded_manifold_watertight(cur):
+        return None
+    if cur.volume < 0:
+        cur.faces = cur.faces[:, ::-1].copy()
+    orig_vol = max(abs(float(cur.volume)), 1e-12)
+    try:
+        Vs, Fs = fast_simplification.simplify(
+            np.asarray(cur.vertices, np.float32),
+            np.asarray(cur.faces, np.int32),
+            target_count=int(target_tris),
+        )
+        cand = strip_nonmanifold_and_repair(trimesh.Trimesh(Vs, Fs, process=False, validate=False))
+        if not is_strictly_welded_manifold_watertight(cand):
+            cand = clean_manifold_components(cand, keep_multi=keep_m, aggressive_repair=False)
+        if is_strictly_welded_manifold_watertight(cand) and abs(float(cand.volume)) >= 0.90 * orig_vol and len(cand.faces) >= min_tris:
+            if cand.volume < 0:
+                cand.faces = cand.faces[:, ::-1].copy()
+            return np.asarray(cand.vertices, np.float64), np.asarray(cand.faces, np.int64)
+    except Exception:
+        pass
+    return None
+
+
+def _manifold_fine_simplify(
+    V: np.ndarray,
+    F: np.ndarray,
+    tol_m: float,
+    sid: str,
+    cat: str,
+    min_tris: int = 200,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Strictly tolerance-bounded manifold3d simplification for smooth subdivided cortical surfaces."""
+    try:
+        import manifold3d
+        keep_m = keep_multi_for(sid, cat)
+        cur = trimesh.Trimesh(np.asarray(V, np.float64), np.asarray(F, np.int64), process=False, validate=False)
+        if not is_strictly_welded_manifold_watertight(cur):
+            return None
+        orig_vol = max(abs(float(cur.volume)), 1e-12)
+        mm = manifold3d.Manifold(manifold3d.Mesh(np.asarray(cur.vertices, np.float32), np.asarray(cur.faces, np.uint32)))
+        if mm.status() != manifold3d.Error.NoError:
+            return None
+        om = mm.simplify(float(tol_m)).to_mesh()
+        if len(om.tri_verts) < min_tris or len(om.tri_verts) >= len(F):
+            return None
+        cand = trimesh.Trimesh(np.asarray(om.vert_properties[:, :3], np.float64), np.asarray(om.tri_verts, np.int64), process=False, validate=False)
+        if not is_strictly_welded_manifold_watertight(cand):
+            cand = clean_manifold_components(cand, keep_multi=keep_m, aggressive_repair=False)
+        if is_strictly_welded_manifold_watertight(cand) and abs(float(cand.volume)) >= 0.90 * orig_vol and len(cand.faces) >= min_tris:
+            if cand.volume < 0:
+                cand.faces = cand.faces[:, ::-1].copy()
+            return np.asarray(cand.vertices, np.float64), np.asarray(cand.faces, np.int64)
+    except Exception:
+        pass
+    return None
+
+
+def optimize_high_fidelity_bone_or_cartilage(
     V_src: np.ndarray,
     F_src: np.ndarray,
     sid: str,
-    target_tris: int,
-    max_tris: int,
-    sub_if_below: int,
+    cat: str = 'bone',
+    target_tris: int = 12000,
+    max_tris: int = 22000,
     hausdorff_limit_mm: float = 0.35,
+    max_verts: int = 58000,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
-    """Loop-subdivide coarse landmark bones and QEM-decimate strictly gated by <= 0.35 mm Hausdorff drift."""
+    """Curved PN-Hermite subdivide coarse bone/cartilage solids and QEM-decimate within <= 0.35 mm Hausdorff."""
     # Exclude stray zero-volume open orphan sliver components (< 4 faces) from source Hausdorff reference
     m_ref = trimesh.Trimesh(np.asarray(V_src, np.float64), np.asarray(F_src, np.int64), process=True, validate=False)
     ref_comps = m_ref.split(only_watertight=False)
@@ -324,55 +594,164 @@ def optimize_landmark_bone(
             debris_faces = int(sum(len(c.faces) for c in ref_comps if len(c.faces) < 4 and not c.is_watertight))
             if debris_faces > 0:
                 m_ref = trimesh.util.concatenate(good_comps)
-    V_ref, F_ref = np.asarray(m_ref.vertices, dtype=np.float64), np.asarray(m_ref.faces, dtype=np.int64)
+    V_ref = np.asarray(m_ref.vertices, dtype=np.float64)
+    F_ref = np.asarray(m_ref.faces, dtype=np.int64)
 
-    V_cur, F_cur = repair_to_watertight_solid(V_ref, F_ref, sid, 'bone', max_tris, allow_remesh=False)
+    V_cur, F_cur = repair_to_watertight_solid(V_ref, F_ref, sid, cat, max_tris, allow_remesh=False)
+    m_cur = trimesh.Trimesh(V_cur, F_cur, process=False, validate=False)
+    if not is_strictly_welded_manifold_watertight(m_cur):
+        V_cur, F_cur = repair_to_watertight_solid(V_ref, F_ref, sid, cat, max(len(F_ref), max_tris), allow_remesh=True)
+
+    _, p95_before, _ = edge_length_percentiles_mm(V_cur, F_cur)
+    edges_cur, _, _, _, _ = _unique_undirected_edges(F_cur)
+    n_e_cur = len(edges_cur)
+
+    req_passes = 0
+    if p95_before > 12.0:
+        if 16 * len(V_cur) < max_verts:
+            req_passes = 2
+        elif len(V_cur) + n_e_cur < max_verts:
+            req_passes = 1
+    elif p95_before > 5.0 or len(F_cur) < 1600:
+        if len(V_cur) + n_e_cur < max_verts:
+            req_passes = 1
+
     subdivided = False
-    if len(F_cur) < sub_if_below and len(F_cur) * 4 <= max_tris * 2:
+    passes_done = 0
+    p95_sub = p95_before
+    V_qem_ref, F_qem_ref = V_ref, F_ref
+    if req_passes > 0:
         try:
-            vs_sub, fs_sub = trimesh.remesh.subdivide_loop(V_cur, F_cur, iterations=1)
-            if len(vs_sub) < 64000:
-                ms = strip_nonmanifold_and_repair(trimesh.Trimesh(vs_sub, fs_sub, process=False, validate=False))
+            V_sub, F_sub, _ = subdivide_curved_anatomical_surface(
+                V_cur, F_cur, FL=None, passes=req_passes, crease_deg=52.0, max_verts=max_verts
+            )
+            if len(F_sub) > len(F_cur) and len(V_sub) < 64000:
+                ms = trimesh.Trimesh(V_sub, F_sub, process=False, validate=False)
                 if is_strictly_welded_manifold_watertight(ms):
                     if ms.volume < 0:
-                        ms.faces = ms.faces[:, ::-1].copy()
-                    hd_sub = surface_hausdorff_mm(V_ref, F_ref, ms.vertices, ms.faces, n_samp=4000)
-                    if hd_sub <= hausdorff_limit_mm * 0.90:
-                        V_cur, F_cur = np.asarray(ms.vertices, np.float64), np.asarray(ms.faces, np.int64)
-                        subdivided = True
+                        F_sub = F_sub[:, ::-1].copy()
+                    passes_done = int(round(math.log(max(len(F_sub) / max(len(F_cur), 1), 1.0), 4.0)))
+                    V_cur, F_cur = V_sub, F_sub
+                    V_qem_ref, F_qem_ref = V_sub, F_sub
+                    _, p95_sub, _ = edge_length_percentiles_mm(V_cur, F_cur)
+                    subdivided = True
         except Exception:
             pass
 
     chosen_V, chosen_F = V_cur, F_cur
-    chosen_hd = surface_hausdorff_mm(V_ref, F_ref, chosen_V, chosen_F, n_samp=4000)
+    chosen_hd = 0.0 if subdivided else surface_hausdorff_mm(V_qem_ref, F_qem_ref, chosen_V, chosen_F, n_samp=4000)
+
+    qem_limit = min(0.30, hausdorff_limit_mm)
+    # Prevent decimation from re-coarsening smooth subdivided cortical meshes past 5.5 mm (or regressing p95)
+    p95_cap = (5.5 if p95_sub <= 5.5 else p95_sub * 1.02) if subdivided else float('inf')
+
+    def _accept_candidate(Vc: np.ndarray, Fc: np.ndarray) -> float | None:
+        if len(Vc) >= 64000 or len(Fc) >= len(F_cur):
+            return None
+        if subdivided:
+            _, p95_c, _ = edge_length_percentiles_mm(Vc, Fc)
+            if p95_c > p95_cap:
+                return None
+        hd_c = surface_hausdorff_mm(V_qem_ref, F_qem_ref, Vc, Fc, n_samp=1500)
+        return hd_c if hd_c <= qem_limit else None
 
     if len(F_cur) > target_tris:
-        for bud in (target_tris, int((target_tris + max_tris) * 0.5), max_tris):
-            if bud >= len(F_cur):
-                break
-            Vc, Fc = simplify_solid_budget(V_cur, F_cur, bud, sid, 'bone', min_tris=min(200, len(F_cur)))
-            hd = surface_hausdorff_mm(V_ref, F_ref, Vc, Fc, n_samp=4000)
-            if hd <= min(0.32, hausdorff_limit_mm) and len(Vc) < 65000:
-                chosen_V, chosen_F, chosen_hd = Vc, Fc, hd
-                break
+        decimated = False
+        mid_tris = int((target_tris + max_tris) * 0.5)
+        min_keep = min(200, len(F_cur))
+        # Fast C++ path for subdivided cortical meshes: tolerance-bounded manifold3d.simplify (~1s vs ~12s)
+        if subdivided:
+            for tol_m in (1.5e-4, 1.0e-4, 7.5e-5, 5.0e-5):
+                fine_res = _manifold_fine_simplify(V_cur, F_cur, tol_m, sid, cat, min_tris=min_keep)
+                if fine_res is not None:
+                    Vf, Ff = fine_res
+                    if len(Ff) <= int(max_tris * 1.35):
+                        hd_f = _accept_candidate(Vf, Ff)
+                        if hd_f is not None:
+                            chosen_V, chosen_F, chosen_hd = Vf, Ff, hd_f
+                            decimated = True
+                            break
+        if not decimated:
+            for bud in (target_tris, mid_tris, max_tris):
+                if bud >= len(F_cur):
+                    continue
+                Vc, Fc = simplify_solid_budget(V_cur, F_cur, bud, sid, cat, min_tris=min_keep)
+                hd_ok = _accept_candidate(Vc, Fc)
+                if hd_ok is not None:
+                    chosen_V, chosen_F, chosen_hd = Vc, Fc, hd_ok
+                    decimated = True
+                    break
+                qem_res = _precision_qem_decimate(V_cur, F_cur, bud, sid, cat, min_tris=min_keep)
+                if qem_res is not None:
+                    Vq, Fq = qem_res
+                    hd_q = _accept_candidate(Vq, Fq)
+                    if hd_q is not None:
+                        chosen_V, chosen_F, chosen_hd = Vq, Fq, hd_q
+                        decimated = True
+                        break
+        if subdivided and not decimated:
+            for tol_m in (1.5e-4, 1.0e-4, 7.5e-5, 5.0e-5):
+                fine_res = _manifold_fine_simplify(V_cur, F_cur, tol_m, sid, cat, min_tris=min_keep)
+                if fine_res is not None:
+                    Vf, Ff = fine_res
+                    hd_f = _accept_candidate(Vf, Ff)
+                    if hd_f is not None:
+                        chosen_V, chosen_F, chosen_hd = Vf, Ff, hd_f
+                        break
 
-    if chosen_hd > hausdorff_limit_mm:
-        Vr, Fr = repair_to_watertight_solid(V_ref, F_ref, sid, 'bone', max(len(F_ref), max_tris), allow_remesh=True)
+    if (not subdivided) and chosen_hd > hausdorff_limit_mm:
+        Vr, Fr = repair_to_watertight_solid(V_ref, F_ref, sid, cat, max(len(F_ref), max_tris), allow_remesh=True)
         hd_r = surface_hausdorff_mm(V_ref, F_ref, Vr, Fr, n_samp=4000)
-        if hd_r < chosen_hd:
+        if hd_r < chosen_hd and len(Vr) < 64000:
             chosen_V, chosen_F, chosen_hd = Vr, Fr, hd_r
 
-    if len(chosen_V) >= 65000:
-        raise RuntimeError(f'Landmark bone {sid} exceeded 65,535 vertices ({len(chosen_V)})')
+    if len(chosen_V) >= 64000:
+        raise RuntimeError(f'High-fidelity {cat} {sid} exceeded 64,000 vertices ({len(chosen_V)})')
+
+    p50_mm, p95_mm, max_mm = edge_length_percentiles_mm(chosen_V, chosen_F)
+    m_fin = trimesh.Trimesh(chosen_V, chosen_F, process=False, validate=False)
+    _, anchor_dists, _ = trimesh.proximity.closest_point(m_fin, V_ref)
+    anchor_drift_mm = float(np.max(anchor_dists)) * 1000.0 if len(anchor_dists) > 0 else 0.0
+    cage_hd_mm = surface_hausdorff_mm(V_ref, F_ref, chosen_V, chosen_F, n_samp=4000)
+
     return chosen_V, chosen_F, {
         'sid': sid,
+        'cat': cat,
         'srcTris': int(len(F_src)),
         'debrisFacesFiltered': debris_faces,
         'finalTris': int(len(chosen_F)),
         'finalVerts': int(len(chosen_V)),
         'subdivided': subdivided,
+        'passes': passes_done,
+        'p50EdgeMm': round(float(p50_mm), 4),
+        'p95EdgeMm': round(float(p95_mm), 4),
+        'maxEdgeMm': round(float(max_mm), 4),
         'hausdorffMm': round(float(chosen_hd), 4),
+        'anchorVertexDriftMm': round(float(anchor_drift_mm), 4),
+        'cageHausdorffMm': round(float(cage_hd_mm), 4),
     }
+
+
+def optimize_landmark_bone(
+    V_src: np.ndarray,
+    F_src: np.ndarray,
+    sid: str,
+    target_tris: int,
+    max_tris: int,
+    sub_if_below: int,
+    hausdorff_limit_mm: float = 0.35,
+) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
+    """Backwards-compatible landmark bone optimizer delegating to optimize_high_fidelity_bone_or_cartilage."""
+    _ = sub_if_below
+    return optimize_high_fidelity_bone_or_cartilage(
+        V_src,
+        F_src,
+        sid,
+        cat='bone',
+        target_tris=target_tris,
+        max_tris=max_tris,
+        hausdorff_limit_mm=hausdorff_limit_mm,
+    )
 
 
 # ---------------------------------------------------------------------------

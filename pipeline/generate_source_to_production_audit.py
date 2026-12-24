@@ -186,8 +186,9 @@ def main() -> None:
     authored_structures: list[dict[str, Any]] = []
 
     raw_lookup: dict[tuple[str, str], dict[str, Any]] = {}
-    for pod, fname in RAW_JSON_NAME.items():
-        p = CACHE_DIR / fname
+    for pod, legacy_fname in RAW_JSON_NAME.items():
+        lossless_p = CACHE_DIR / f'{pod}_lossless.json'
+        p = lossless_p if lossless_p.exists() else (CACHE_DIR / legacy_fname)
         if p.exists():
             rj = json.loads(p.read_text())
             for s in rj.get('structures', []):
@@ -225,7 +226,7 @@ def main() -> None:
         )
 
         sid_base = re.sub(r'_(r|l)$', '', sid)
-        is_cleanroom_kidney = sid_base in ('kidney', 'renal_sinus', 'renal_pelvis', 'perirenal_fascia')
+        is_cleanroom_kidney = sid_base in ('kidney', 'renal_sinus', 'renal_pelvis', 'renal_pyramids', 'perirenal_fascia')
         raw_entry = raw_lookup.get((pod, sid))
         src_objects = list(raw_entry.get('src_objects', [])) if raw_entry else []
         if not src_objects and raw_entry and raw_entry.get('src') and raw_entry['src'] not in ('regions',):

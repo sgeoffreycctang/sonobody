@@ -1,20 +1,19 @@
-"""Unified headless Blender extractor for ARCH-3D Phase 2 (neck_bp + upper_limb).
+"""Unified headless Blender extractor for ARCH-3D (all 7 SonoBody pods).
 
 Run via Blender:
-  blender --background --python pipeline/extract_unified.py
+  blender --background --python pipeline/extract_unified.py -- --mode extract --pods head_face,thorax_abd,spine_pain,hip,lower_limb
+  blender --background --python pipeline/extract_unified.py -- --mode all --pods all
 
-Verifies Startup.blend SHA-256 & byte size, audits ALL 7,184 objects (strictly blocking
+Verifies Startup.blend SHA-256 & byte size, optionally audits ALL 7,184 objects (strictly blocking
 all 132/132 CC-BY-NC / CC-BY-NC-SA objects + verifying zero unexpected NC tags),
-exports un-clamped source_curves_mm.json (zero 0.28 mm floor), and exports lossless
-.cache/{neck_bp,upper_limb}_lossless.{npz,json} with aligned per-face FL flags
-(1 = tendon/aponeurosis, 2 = cartilage) and un-decimated landmark bone source arrays.
+and exports lossless .cache/<pod>_lossless.{npz,json} with aligned per-face FL flags
+(1 = tendon/aponeurosis, 2 = cartilage) and process=False zero-drop arrays.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
-import os
-import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -126,7 +125,6 @@ def bake_object_to_mesh(obj, use_mesh_surv_floor: bool = False):
     old_bevel = None
     old_mode = None
     old_bevel_obj = None
-    old_radii = None
     if obj.type == 'CURVE':
         c = obj.data
         c.use_fill_caps = True
@@ -186,19 +184,34 @@ def mesh_to_arrays_preserve_fl(me, mat_names: list[str]) -> tuple[np.ndarray, np
     return V, F, FL
 
 
+def _parse_pods(pods_arg: str) -> list[str]:
+    raw = pods_arg.strip().lower()
+    if raw == 'all':
+        return list(schema.ALL_PODS)
+    pods = [p.strip() for p in raw.split(',') if p.strip()]
+    for p in pods:
+        if p not in schema.ALL_PODS:
+            raise ValueError(f'Unknown pod "{p}". Valid: {schema.ALL_PODS}')
+    return pods
+
+
 def main() -> None:
-    import argparse
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     ap = argparse.ArgumentParser()
     ap.add_argument('--mode', choices=('audit', 'extract', 'all'), default='all')
+    ap.add_argument('--pods', default='all', help='Comma-separated pod names or "all"')
     args = ap.parse_args(argv)
 
+    pods = _parse_pods(args.pods)
     blend_path = Path(config.resolve_blend_path(must_exist=True))
     size, sha = verify_startup_blend(blend_path)
-    print(f'[extract_unified] Verified Startup.blend: {blend_path} ({size} bytes, sha256={sha}) mode={args.mode}', flush=True)
+    print(f'[extract_unified] Verified Startup.blend: {blend_path} ({size} bytes, sha256={sha}) mode={args.mode} pods={pods}', flush=True)
 
     ta2_idx = schema.load_ta2_taxonomy()
     print(f'[extract_unified] Loaded TA2.csv entries: {len(ta2_idx)}', flush=True)
+
+    audit_path = CACHE_DIR / 'source_audit_all_objects.json'
+    curves_path = CACHE_DIR / 'source_curves_mm.json'
 
     if args.mode in ('audit', 'all'):
         bpy.ops.wm.open_mainfile(filepath=str(blend_path))
@@ -263,7 +276,6 @@ def main() -> None:
         if unexpected_lic_hits:
             raise RuntimeError(f'Unexpected CC-BY-NC license marker found outside 132 blocked objects: {unexpected_lic_hits[:5]}')
 
-        audit_path = CACHE_DIR / 'source_audit_all_objects.json'
         audit_path.write_text(json.dumps({
             'sourceBlend': str(blend_path),
             'sha256': sha,
@@ -277,7 +289,6 @@ def main() -> None:
             'objects': audit_rows,
         }, indent=1))
 
-        curves_path = CACHE_DIR / 'source_curves_mm.json'
         curves_path.write_text(json.dumps({
             'sourceBlend': str(blend_path),
             'sha256': sha,
@@ -291,30 +302,66 @@ def main() -> None:
             f'blocked NC={len(nc_blocked_names)}, curves={len(curves_out)}',
             flush=True,
         )
+    else:
+        if not audit_path.is_file() or not curves_path.is_file():
+            raise RuntimeError('Cached source_audit_all_objects.json / source_curves_mm.json missing; run --mode all first.')
+        aud_meta = json.loads(audit_path.read_text())
+        if int(aud_meta.get('ncBlockedCount', 0)) < 132:
+            raise RuntimeError(f'Unexpected cached ncBlockedCount={aud_meta.get("ncBlockedCount")}')
+        print(f'[extract_unified] Reusing cached audit ({aud_meta["totalObjects"]} objs, blocked NC={aud_meta["ncBlockedCount"]})', flush=True)
 
     if args.mode not in ('extract', 'all'):
         return
 
-    # 2. Extract lossless neck_bp + upper_limb payloads in a clean minimal scene
     pod_specs_loaded = {}
     want_names: set[str] = set()
     attach_prefixes_all: set[str] = set()
-    for pod in ('neck_bp', 'upper_limb'):
-        singles, groups_keep, unmerged_edges, skin_regions, pin_names, attach_prefix = schema.build_pilot_entries(pod)
+    for pod in pods:
+        singles, groups_keep, unmerged_edges, skin_regions, pin_names, attach_prefix = schema.build_pod_entries(pod)
         pod_specs_loaded[pod] = (singles, groups_keep, unmerged_edges, skin_regions, pin_names, attach_prefix)
         want_names.update(e['src'] for e in singles)
         for g in groups_keep:
-            want_names.update(g['spec'])
+            spec = g['spec']
+            if not (len(spec) == 2 and spec[0] == 'COLLECTION'):
+                want_names.update(spec)
         want_names.update(skin_regions)
         want_names.update(pin_names)
         for prefs in attach_prefix.values():
             attach_prefixes_all.update(prefs)
 
+    # Also support COLLECTION-based GROUPS (if any catalog uses ('COLLECTION', name))
+    has_col_groups = any(
+        len(g['spec']) == 2 and g['spec'][0] == 'COLLECTION'
+        for pod in pods
+        for g in pod_specs_loaded[pod][1]
+    )
+
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    col_obj_names: dict[str, list[str]] = {}
+    if has_col_groups:
+        # Read cached collection map from source_audit_all_objects.json to avoid loading full 307MB blend
+        aud = json.loads(audit_path.read_text())
+        for row in aud.get('objects', []):
+            if row.get('ncBlocked') or not row.get('nonempty'):
+                continue
+            for cn in row.get('collections', []):
+                col_obj_names.setdefault(cn, []).append(row['name'])
+        for pod in pods:
+            for g in pod_specs_loaded[pod][1]:
+                spec = g['spec']
+                if len(spec) == 2 and spec[0] == 'COLLECTION':
+                    want_names.update(col_obj_names.get(spec[1], []))
+
     with bpy.data.libraries.load(str(blend_path), link=False) as (df, dt):
         avail = set(df.objects)
-        att_want = {n for n in avail if any(n.startswith(p) for p in attach_prefixes_all) and not schema.NC_BLOCKED_RE.search(n)}
-        dt.objects = sorted(((want_names & avail) | att_want))
+        att_want = {
+            n for n in avail
+            if any(n.startswith(p) for p in attach_prefixes_all)
+            and (n.endswith('.o') or n.endswith('.e') or '.o.' in n or '.e.' in n)
+            and not schema.NC_BLOCKED_RE.search(n)
+        }
+        want_safe = {n for n in want_names if not schema.NC_BLOCKED_RE.search(n)}
+        dt.objects = sorted((want_safe & avail) | att_want)
 
     objs_by_name = {}
     for o in dt.objects:
@@ -322,10 +369,10 @@ def main() -> None:
             continue
         bpy.context.collection.objects.link(o)
         objs_by_name[o.name] = o
-    print(f'[extract_unified] Linked {len(objs_by_name)} minimal pilot objects for fast baking', flush=True)
+    print(f'[extract_unified] Linked {len(objs_by_name)} minimal objects for {pods}', flush=True)
 
     nc_leaks = 0
-    for pod in ('neck_bp', 'upper_limb'):
+    for pod in pods:
         singles, groups_keep, unmerged_edges, skin_regions, pin_names, attach_prefix = pod_specs_loaded[pod]
         arrays: dict[str, np.ndarray] = {}
         meta_structs: list[dict[str, Any]] = []
@@ -340,7 +387,7 @@ def main() -> None:
                 nc_leaks += 1
                 raise RuntimeError(f'NC leak blocked in {pod}: {src}')
             o = objs_by_name.get(src)
-            if o is None:
+            if o is None or o.type not in ('MESH', 'CURVE'):
                 continue
             mat_names = [m.name if m else '' for m in o.data.materials] if hasattr(o.data, 'materials') else []
             me = bake_object_to_mesh(o, use_mesh_surv_floor=False)
@@ -352,8 +399,8 @@ def main() -> None:
             arrays[f'{sid}__V'] = V
             arrays[f'{sid}__F'] = F
             arrays[f'{sid}__FL'] = FL
-            # Keep raw un-decimated source for landmark Hausdorff verification
-            if entry.get('landmark_budget') is not None:
+            # Keep raw un-decimated source for explicit pilot landmark Hausdorff verification
+            if pod in ('neck_bp', 'upper_limb') and entry.get('landmark_budget') is not None:
                 arrays[f'{sid}__SRC_V'] = V.copy()
                 arrays[f'{sid}__SRC_F'] = F.copy()
 
@@ -365,7 +412,7 @@ def main() -> None:
 
             ta2 = schema.lookup_ta2(src, ta2_idx)
             lic = schema.classify_license(src, 'z_anatomy_direct', pod)
-            prim_meta = schema.get_primitive_metadata(sid, entry['category'])
+            prim_meta = schema.get_primitive_metadata(sid, entry['category'], pod=pod)
             meta_structs.append({
                 'id': sid,
                 'src': src,
@@ -389,7 +436,14 @@ def main() -> None:
         for g in groups_keep:
             spec = g['spec']
             sid = g['sid']
-            group_objs = [objs_by_name[n] for n in dict.fromkeys(spec) if n in objs_by_name and not schema.NC_BLOCKED_RE.search(n)]
+            if len(spec) == 2 and spec[0] == 'COLLECTION':
+                spec_names = col_obj_names.get(spec[1], [])
+            else:
+                spec_names = spec
+            group_objs = [
+                objs_by_name[n] for n in dict.fromkeys(spec_names)
+                if n in objs_by_name and objs_by_name[n].type in ('MESH', 'CURVE') and not schema.NC_BLOCKED_RE.search(n)
+            ]
             if not group_objs:
                 continue
             all_V = []
@@ -422,7 +476,7 @@ def main() -> None:
             fl_summary['tendon_faces'] += t_cnt
             fl_summary['cartilage_faces'] += c_cnt
             fl_summary['total_faces'] += int(len(F))
-            prim_meta = schema.get_primitive_metadata(sid, g['category'])
+            prim_meta = schema.get_primitive_metadata(sid, g['category'], pod=pod)
             meta_structs.append({
                 'id': sid,
                 'src': f'GROUP:{len(used_names)}',
@@ -471,17 +525,18 @@ def main() -> None:
 
         # Muscle attachments (.o / .e)
         prefixes = sorted({p for v in attach_prefix.values() for p in v})
-        for n in sorted(objs_by_name.keys()):
-            if schema.NC_BLOCKED_RE.search(n):
-                continue
-            if not any(n.startswith(p) for p in prefixes):
-                continue
-            o = objs_by_name[n]
-            if o.type != 'MESH' or len(o.data.vertices) == 0:
-                continue
-            pts = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices], dtype=np.float32)
-            arrays[f'att::{n}'] = pts
-            attachments[n] = int(len(pts))
+        if prefixes:
+            for n in sorted(objs_by_name.keys()):
+                if schema.NC_BLOCKED_RE.search(n):
+                    continue
+                if not any(n.startswith(p) for p in prefixes):
+                    continue
+                o = objs_by_name[n]
+                if o.type != 'MESH' or len(o.data.vertices) == 0:
+                    continue
+                pts = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices], dtype=np.float32)
+                arrays[f'att::{n}'] = pts
+                attachments[n] = int(len(pts))
 
         # Anatomical pins (.i)
         for n in pin_names:
@@ -496,7 +551,7 @@ def main() -> None:
         np.savez_compressed(str(npz_path), **arrays)
         json_path.write_text(json.dumps({
             'pod': pod,
-            'schemaVersion': 'arch3d-phase2',
+            'schemaVersion': 'arch3d-v5.6',
             'sourceBlendSha256': sha,
             'ncLeaks': nc_leaks,
             'flSummary': fl_summary,
@@ -507,8 +562,10 @@ def main() -> None:
         }, indent=1))
         print(
             f'[extract_unified] {pod}: {len(meta_structs)} structs, '
-            f'FL(tendon={fl_summary["tendon_faces"]}, cart={fl_summary["cartilage_faces"]}), '
-            f'unmergedEdges={len(unmerged_edges)}, att={len(attachments)}, pins={len(pins)}, ncLeaks={nc_leaks}'
+            f'FL(tendon={fl_summary["tendon_faces"]}, cart={fl_summary["cartilage_faces"]}, total={fl_summary["total_faces"]}), '
+            f'unmergedEdges={len(unmerged_edges)}, att={len(attachments)}, pins={len(pins)}, '
+            f'npz={npz_path.stat().st_size/1e6:.2f}MB, ncLeaks={nc_leaks}',
+            flush=True,
         )
 
     assert nc_leaks == 0, f'CC-BY-NC leaks detected: {nc_leaks}'

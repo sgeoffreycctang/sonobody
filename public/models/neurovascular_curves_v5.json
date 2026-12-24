@@ -206,7 +206,9 @@
      ],
      "minRadiusMm": 2.5,
      "maxRadiusMm": 3.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "eca_l",
@@ -402,7 +404,9 @@
      ],
      "minRadiusMm": 2.5,
      "maxRadiusMm": 3.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ica",
@@ -752,7 +756,9 @@
      ],
      "minRadiusMm": 1.5,
      "maxRadiusMm": 4.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ica_l",
@@ -1102,7 +1108,9 @@
      ],
      "minRadiusMm": 1.5,
      "maxRadiusMm": 4.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "facial_a",
@@ -1342,7 +1350,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "facial_a_l",
@@ -1582,7 +1592,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "trans_facial_a",
@@ -1921,7 +1933,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.8,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "trans_facial_a_l",
@@ -2260,7 +2274,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.8,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "angular_a",
@@ -3236,7 +3252,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "angular_a_l",
@@ -4212,7 +4230,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "submental_a",
@@ -4580,7 +4600,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "submental_a_l",
@@ -4948,7 +4970,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "maxillary_a",
@@ -5766,7 +5790,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "maxillary_a_l",
@@ -6584,7 +6610,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_temp_a",
@@ -8778,7 +8806,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_temp_a_l",
@@ -10972,7 +11002,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_temp_frontal_a",
@@ -11344,7 +11376,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_temp_frontal_a_l",
@@ -11716,7 +11750,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "occipital_a",
@@ -12985,7 +13021,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "occipital_a_l",
@@ -14254,7 +14292,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "infraorbital_a",
@@ -14362,7 +14402,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "infraorbital_a_l",
@@ -14470,7 +14512,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "supraorbital_a",
@@ -15137,7 +15181,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.35,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "supraorbital_a_l",
@@ -15804,7 +15850,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.35,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "supratrochlear_a",
@@ -16291,7 +16339,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "supratrochlear_a_l",
@@ -16778,7 +16828,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ophthalmic_a_r",
@@ -16930,7 +16982,9 @@
      ],
      "minRadiusMm": 0.35,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ophthalmic_a_l",
@@ -17082,7 +17136,9 @@
      ],
      "minRadiusMm": 0.35,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "central_retinal_a_r",
@@ -33635,7 +33691,9 @@
      ],
      "minRadiusMm": -0.0385,
      "maxRadiusMm": 0.35,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "central_retinal_a_l",
@@ -50188,7 +50246,9 @@
      ],
      "minRadiusMm": -0.0385,
      "maxRadiusMm": 0.35,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lacrimal_a_r",
@@ -50567,7 +50627,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lacrimal_a_l",
@@ -50946,7 +51008,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_labial_a",
@@ -51065,7 +51129,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_labial_a_l",
@@ -51184,7 +51250,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_labial_a",
@@ -51380,7 +51448,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_labial_a_l",
@@ -51576,7 +51646,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_alveolar_a",
@@ -52003,7 +52075,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_alveolar_a_l",
@@ -52430,7 +52504,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "mental_a",
@@ -52547,7 +52623,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "mental_a_l",
@@ -52664,7 +52742,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "mylohyoid_a",
@@ -52944,7 +53024,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "mylohyoid_a_l",
@@ -53224,7 +53306,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "post_sup_alveolar_a",
@@ -53442,7 +53526,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "post_sup_alveolar_a_l",
@@ -53660,7 +53746,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "buccal_a",
@@ -53790,7 +53878,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "buccal_a_l",
@@ -53920,7 +54010,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "deep_temp_ant_a",
@@ -54266,7 +54358,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 0.6,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "deep_temp_ant_a_l",
@@ -54612,7 +54706,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 0.6,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "deep_temp_post_a",
@@ -54947,7 +55043,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "deep_temp_post_a_l",
@@ -55282,7 +55380,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "desc_palatine_a",
@@ -55566,7 +55666,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "desc_palatine_a_l",
@@ -55850,7 +55952,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "greater_palatine_a",
@@ -56024,7 +56128,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "greater_palatine_a_l",
@@ -56198,7 +56304,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "asc_pharyngeal_a",
@@ -56764,7 +56872,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "asc_pharyngeal_a_l",
@@ -57330,7 +57440,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "pterygoid_canal_a",
@@ -57460,7 +57572,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 0.6,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "pterygoid_canal_a_l",
@@ -57590,7 +57704,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 0.6,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ant_spinal_a",
@@ -57742,7 +57858,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 0.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ant_spinal_a_l",
@@ -57894,7 +58012,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 0.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "retromandibular_v",
@@ -57958,7 +58078,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "retromandibular_v_l",
@@ -58022,7 +58144,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "retromandibular_ant_v",
@@ -58097,7 +58221,9 @@
      ],
      "minRadiusMm": 1.1,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "retromandibular_ant_v_l",
@@ -58172,7 +58298,9 @@
      ],
      "minRadiusMm": 1.2,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "retromandibular_post_v",
@@ -58236,7 +58364,9 @@
      ],
      "minRadiusMm": 0.8,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "retromandibular_post_v_l",
@@ -58300,7 +58430,9 @@
      ],
      "minRadiusMm": 0.8,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "common_facial_v",
@@ -58364,7 +58496,9 @@
      ],
      "minRadiusMm": 1.3,
      "maxRadiusMm": 1.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "common_facial_v_l",
@@ -58428,7 +58562,9 @@
      ],
      "minRadiusMm": 1.3,
      "maxRadiusMm": 1.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "facial_v",
@@ -58723,7 +58859,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "facial_v_l",
@@ -59018,7 +59156,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "angular_v",
@@ -59388,7 +59528,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "angular_v_l",
@@ -59758,7 +59900,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "submental_v",
@@ -59954,7 +60098,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "submental_v_l",
@@ -60150,7 +60296,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "lingual_v",
@@ -60291,7 +60439,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "lingual_v_l",
@@ -60432,7 +60582,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_labial_v",
@@ -60551,7 +60703,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_labial_v_l",
@@ -60670,7 +60824,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "inf_labial_v",
@@ -61170,7 +61326,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "inf_labial_v_l",
@@ -61670,7 +61828,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "maxillary_v",
@@ -61910,7 +62070,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "maxillary_v_l",
@@ -62150,7 +62312,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_ophthalmic_v_r",
@@ -62313,7 +62477,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_ophthalmic_v_l",
@@ -62476,7 +62642,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "inf_ophthalmic_v_r",
@@ -62573,7 +62741,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "inf_ophthalmic_v_l",
@@ -62670,7 +62840,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ejv",
@@ -62943,7 +63115,9 @@
      ],
      "minRadiusMm": 1.3,
      "maxRadiusMm": 2.052,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ejv_l",
@@ -63216,7 +63390,9 @@
      ],
      "minRadiusMm": 1.3,
      "maxRadiusMm": 2.052,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ijv",
@@ -63610,7 +63786,9 @@
      ],
      "minRadiusMm": 1.0625,
      "maxRadiusMm": 4.3258,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ijv_l",
@@ -64004,7 +64182,9 @@
      ],
      "minRadiusMm": 1.0625,
      "maxRadiusMm": 4.3258,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_temp_v",
@@ -64385,7 +64565,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_temp_v_l",
@@ -64766,7 +64948,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "post_auricular_v",
@@ -64962,7 +65146,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "post_auricular_v_l",
@@ -65158,7 +65344,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "occipital_v",
@@ -65704,7 +65892,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "occipital_v_l",
@@ -66250,7 +66440,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_sagittal_sinus",
@@ -67029,7 +67221,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "inf_sagittal_sinus",
@@ -67357,7 +67551,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "straight_sinus",
@@ -67564,7 +67760,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "occipital_sinus",
@@ -67683,7 +67881,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "olfactory_n",
@@ -69947,7 +70147,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "olfactory_n_l",
@@ -72211,7 +72413,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "optic_nerve_r",
@@ -72396,7 +72600,9 @@
      ],
      "minRadiusMm": 0.6,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "optic_nerve_l",
@@ -72581,7 +72787,9 @@
      ],
      "minRadiusMm": 0.6,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "oculomotor_n",
@@ -73337,7 +73545,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.35,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "oculomotor_n_l",
@@ -74093,7 +74303,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.35,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "trochlear_n",
@@ -74421,7 +74633,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "trochlear_n_l",
@@ -74749,7 +74963,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "trigeminal_n",
@@ -74965,7 +75181,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "trigeminal_n_l",
@@ -75181,7 +75399,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ophthalmic_n",
@@ -75754,7 +75974,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ophthalmic_n_l",
@@ -76327,7 +76549,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "maxillary_n",
@@ -76999,7 +77223,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "maxillary_n_l",
@@ -77671,7 +77897,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "mandibular_ant_n",
@@ -77735,7 +77963,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "mandibular_ant_n_l",
@@ -77799,7 +78029,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "mandibular_post_n",
@@ -77907,7 +78139,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "mandibular_post_n_l",
@@ -78015,7 +78249,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "inf_alveolar_n",
@@ -79432,7 +79668,9 @@
      ],
      "minRadiusMm": 0.0265,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "inf_alveolar_n_l",
@@ -80849,7 +81087,9 @@
      ],
      "minRadiusMm": 0.0265,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "mylohyoid_n",
@@ -81153,7 +81393,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "mylohyoid_n_l",
@@ -81457,7 +81699,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lingual_n",
@@ -81697,7 +81941,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lingual_n_l",
@@ -81937,7 +82183,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "mental_n",
@@ -82173,7 +82421,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 0.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "mental_n_l",
@@ -82409,7 +82659,9 @@
      ],
      "minRadiusMm": 0.05,
      "maxRadiusMm": 0.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "buccal_n",
@@ -82658,7 +82910,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "buccal_n_l",
@@ -82907,7 +83161,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "abducens_n",
@@ -83321,7 +83577,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.35,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "abducens_n_l",
@@ -83735,7 +83993,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.35,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "facial_n",
@@ -85977,7 +86237,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.65,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "facial_n_l",
@@ -88219,7 +88481,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.65,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "chorda_tympani",
@@ -88371,7 +88635,9 @@
      ],
      "minRadiusMm": 0.25,
      "maxRadiusMm": 0.25,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "chorda_tympani_l",
@@ -88523,7 +88789,9 @@
      ],
      "minRadiusMm": 0.25,
      "maxRadiusMm": 0.25,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "glossophar_n",
@@ -89675,7 +89943,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.35,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "glossophar_n_l",
@@ -90827,7 +91097,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.35,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "vagus_n",
@@ -91913,7 +92185,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "vagus_n_l",
@@ -92999,7 +93273,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "accessory_n",
@@ -94197,7 +94473,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "accessory_n_l",
@@ -95395,7 +95673,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "hypoglossal_n",
@@ -96721,7 +97001,9 @@
      ],
      "minRadiusMm": 0.15,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "hypoglossal_n_l",
@@ -98047,7 +98329,9 @@
      ],
      "minRadiusMm": 0.15,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     }
    ]
   },
@@ -226100,7 +226384,9 @@
      ],
      "minRadiusMm": 14.0,
      "maxRadiusMm": 15.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "aortic_arch",
@@ -226274,7 +226560,9 @@
      ],
      "minRadiusMm": 11.0,
      "maxRadiusMm": 14.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "thoracic_aorta",
@@ -226591,7 +226879,9 @@
      ],
      "minRadiusMm": 9.5,
      "maxRadiusMm": 11.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "brachiocephalic_trunk",
@@ -226699,7 +226989,9 @@
      ],
      "minRadiusMm": 5.0,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "svc",
@@ -226785,7 +227077,9 @@
      ],
      "minRadiusMm": 10.5,
      "maxRadiusMm": 12.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ivc_thoracic",
@@ -226992,7 +227286,9 @@
      ],
      "minRadiusMm": 9.0,
      "maxRadiusMm": 12.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "brachiocephalic_v_r",
@@ -227100,7 +227396,9 @@
      ],
      "minRadiusMm": 5.0,
      "maxRadiusMm": 10.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "brachiocephalic_v_l",
@@ -227241,7 +227539,9 @@
      ],
      "minRadiusMm": 5.5,
      "maxRadiusMm": 10.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "azygos_v",
@@ -227855,7 +228155,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "hepatic_portal_v",
@@ -227974,7 +228276,9 @@
      ],
      "minRadiusMm": 2.75,
      "maxRadiusMm": 2.75,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "hepatic_veins",
@@ -228091,7 +228395,9 @@
      ],
      "minRadiusMm": 3.5,
      "maxRadiusMm": 3.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "splenic_a",
@@ -228847,7 +229153,9 @@
      ],
      "minRadiusMm": 0.2833,
      "maxRadiusMm": 4.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "splenic_v",
@@ -229680,7 +229988,9 @@
      ],
      "minRadiusMm": 0.2833,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "abd_aorta",
@@ -230074,7 +230384,9 @@
      ],
      "minRadiusMm": 9.0,
      "maxRadiusMm": 9.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ivc",
@@ -230369,7 +230681,9 @@
      ],
      "minRadiusMm": 8.5,
      "maxRadiusMm": 9.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "celiac_trunk",
@@ -230444,7 +230758,9 @@
      ],
      "minRadiusMm": 4.0,
      "maxRadiusMm": 4.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sma",
@@ -231605,7 +231921,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "smv",
@@ -232285,7 +232603,9 @@
      ],
      "minRadiusMm": 1.2,
      "maxRadiusMm": 2.75,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ima",
@@ -232503,7 +232823,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 2.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "imv",
@@ -232886,7 +233208,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "renal_a_r",
@@ -232994,7 +233318,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 6.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "renal_a_l",
@@ -233069,7 +233395,9 @@
      ],
      "minRadiusMm": 3.5,
      "maxRadiusMm": 5.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "renal_v_r",
@@ -233155,7 +233483,9 @@
      ],
      "minRadiusMm": 2.5,
      "maxRadiusMm": 6.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "renal_v_l",
@@ -233318,7 +233648,9 @@
      ],
      "minRadiusMm": 2.5,
      "maxRadiusMm": 4.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "thoracoacromial_a",
@@ -233360,7 +233692,9 @@
      ],
      "minRadiusMm": 1.95,
      "maxRadiusMm": 2.15,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "thoracoacromial_a_l",
@@ -233402,7 +233736,9 @@
      ],
      "minRadiusMm": 2.0,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "pectoral_branch_a",
@@ -233697,7 +234033,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "pectoral_branch_a_l",
@@ -233992,7 +234330,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lat_thoracic_a",
@@ -234527,7 +234867,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lat_thoracic_a_l",
@@ -235062,7 +235404,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lat_thoracic_v",
@@ -236680,7 +237024,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "lat_thoracic_v_l",
@@ -238298,7 +238644,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "thoracodorsal_a",
@@ -238494,7 +238842,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "thoracodorsal_a_l",
@@ -238690,7 +239040,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "thoracodorsal_v",
@@ -238963,7 +239315,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "thoracodorsal_v_l",
@@ -239236,7 +239590,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "thoracodorsal_n",
@@ -239636,6 +239992,117 @@
          91.0018,
          1218.7318
         ]
+       ],
+       "rMajorMm": [
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.68,
+        0.66,
+        0.64,
+        0.62,
+        0.6,
+        0.5667,
+        0.5333,
+        0.5,
+        0.4667,
+        0.4333,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rMinorMm": [
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.68,
+        0.66,
+        0.64,
+        0.62,
+        0.6,
+        0.5667,
+        0.5333,
+        0.5,
+        0.4667,
+        0.4333,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rollRad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
        ]
       },
       {
@@ -239898,6 +240365,81 @@
          57.229,
          1226.6182
         ]
+       ],
+       "rMajorMm": [
+        0.6,
+        0.55,
+        0.5,
+        0.45,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rMinorMm": [
+        0.6,
+        0.55,
+        0.5,
+        0.45,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rollRad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
        ]
       },
       {
@@ -240028,12 +240570,53 @@
          103.79,
          1235.903
         ]
+       ],
+       "rMajorMm": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rMinorMm": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rollRad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
        ]
       }
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "analytic_tube",
+     "vesselKind": "none"
     },
     {
      "id": "thoracodorsal_n_l",
@@ -240433,6 +241016,117 @@
          91.0018,
          1218.7318
         ]
+       ],
+       "rMajorMm": [
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.68,
+        0.66,
+        0.64,
+        0.62,
+        0.6,
+        0.5667,
+        0.5333,
+        0.5,
+        0.4667,
+        0.4333,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rMinorMm": [
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.68,
+        0.66,
+        0.64,
+        0.62,
+        0.6,
+        0.5667,
+        0.5333,
+        0.5,
+        0.4667,
+        0.4333,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rollRad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
        ]
       },
       {
@@ -240695,6 +241389,81 @@
          57.229,
          1226.6182
         ]
+       ],
+       "rMajorMm": [
+        0.6,
+        0.55,
+        0.5,
+        0.45,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rMinorMm": [
+        0.6,
+        0.55,
+        0.5,
+        0.45,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rollRad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
        ]
       },
       {
@@ -240825,12 +241594,53 @@
          103.79,
          1235.903
         ]
+       ],
+       "rMajorMm": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rMinorMm": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+       ],
+       "rollRad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
        ]
       }
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "analytic_tube",
+     "vesselKind": "none"
     },
     {
      "id": "long_thoracic_n",
@@ -241422,7 +242232,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "long_thoracic_n_l",
@@ -242014,7 +242826,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lat_pectoral_n",
@@ -243247,7 +244061,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lat_pectoral_n_l",
@@ -244480,7 +245296,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "med_pectoral_n",
@@ -244850,7 +245668,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "med_pectoral_n_l",
@@ -245220,7 +246040,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "int_thoracic_a",
@@ -245669,7 +246491,9 @@
      ],
      "minRadiusMm": 1.15,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "int_thoracic_a_l",
@@ -246118,7 +246942,9 @@
      ],
      "minRadiusMm": 1.15,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "int_thoracic_v",
@@ -246534,7 +247360,9 @@
      ],
      "minRadiusMm": 1.3,
      "maxRadiusMm": 1.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "int_thoracic_v_l",
@@ -246950,7 +247778,9 @@
      ],
      "minRadiusMm": 1.3,
      "maxRadiusMm": 1.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "musculophrenic_a",
@@ -247487,7 +248317,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.1,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "musculophrenic_a_l",
@@ -248024,7 +248856,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.1,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "musculophrenic_v",
@@ -248451,7 +249285,9 @@
      ],
      "minRadiusMm": 0.65,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "musculophrenic_v_l",
@@ -248878,7 +249714,9 @@
      ],
      "minRadiusMm": 0.65,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_epigastric_a",
@@ -249336,7 +250174,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_epigastric_a_l",
@@ -249794,7 +250634,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_epigastric_a",
@@ -250287,7 +251129,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_epigastric_a_l",
@@ -250780,7 +251624,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_epigastric_v",
@@ -251130,7 +251976,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_epigastric_v_l",
@@ -251480,7 +252328,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "inf_epigastric_v",
@@ -251962,7 +252812,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "inf_epigastric_v_l",
@@ -252444,7 +253296,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "intercostal_n",
@@ -260210,7 +261064,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "intercostal_n_l",
@@ -267976,7 +268832,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sup_intercostal_v",
@@ -276281,7 +277139,9 @@
      ],
      "minRadiusMm": 0.15,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_intercostal_v_l",
@@ -283510,7 +284370,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "subcostal_a",
@@ -283904,7 +284766,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "subcostal_a_l",
@@ -284298,7 +285162,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "subcostal_v",
@@ -284659,7 +285525,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "subcostal_v_l",
@@ -284965,7 +285833,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.8,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "iliohypogastric_n",
@@ -285423,7 +286293,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "iliohypogastric_n_l",
@@ -285881,7 +286753,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ilioinguinal_n",
@@ -286605,7 +287479,9 @@
      ],
      "minRadiusMm": 0.904,
      "maxRadiusMm": 1.35,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ilioinguinal_n_l",
@@ -287329,7 +288205,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "genitofemoral_n",
@@ -287589,7 +288467,9 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "genitofemoral_n_l",
@@ -287849,7 +288729,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "symp_trunk",
@@ -289228,12 +290110,392 @@
          48.8354,
          1133.3525
         ]
+       ],
+       "rMajorMm": [
+        0.9037,
+        0.9037,
+        0.9027,
+        0.9017,
+        0.901,
+        0.9004,
+        0.8999,
+        0.8994,
+        0.8989,
+        0.8985,
+        0.898,
+        0.8974,
+        0.8962,
+        0.8951,
+        0.8943,
+        0.8936,
+        0.8914,
+        0.8893,
+        0.8884,
+        0.8875,
+        0.8863,
+        0.8852,
+        0.8839,
+        0.8826,
+        0.8818,
+        0.881,
+        0.8794,
+        0.8777,
+        0.8761,
+        0.8745,
+        0.8731,
+        0.8717,
+        0.8711,
+        0.8705,
+        0.8697,
+        0.8688,
+        0.8669,
+        0.865,
+        0.863,
+        0.8611,
+        0.86,
+        0.8589,
+        0.8579,
+        0.8569,
+        0.8554,
+        0.8539,
+        0.8511,
+        0.8484,
+        0.8456,
+        0.8448,
+        0.8439,
+        0.8429,
+        0.8419,
+        0.8409,
+        0.84,
+        0.8387,
+        0.8374,
+        0.8365,
+        0.8355,
+        0.8344,
+        0.8332,
+        0.8325,
+        0.8317,
+        0.8303,
+        0.8289,
+        0.8279,
+        0.8269,
+        0.8256,
+        0.8243,
+        0.8235,
+        0.8226,
+        0.8216,
+        0.8205,
+        0.8194,
+        0.8182,
+        0.817,
+        0.8158,
+        0.8142,
+        0.8126,
+        0.8115,
+        0.8104,
+        0.8095,
+        0.8085,
+        0.8071,
+        0.8056,
+        0.8035,
+        0.8015,
+        0.7998,
+        0.7981,
+        0.7972,
+        0.7963,
+        0.7949,
+        0.7935,
+        0.792,
+        0.7905,
+        0.7892,
+        0.7878,
+        0.7867,
+        0.7856,
+        0.785,
+        0.7843,
+        0.7832,
+        0.7821,
+        0.7811,
+        0.78,
+        0.7792,
+        0.7785,
+        0.7776,
+        0.7767,
+        0.7758,
+        0.7749,
+        0.7736,
+        0.7724,
+        0.7707,
+        0.769,
+        0.7674,
+        0.7659,
+        0.7641,
+        0.7623,
+        0.7597,
+        0.7572,
+        0.7557,
+        0.7542,
+        0.75
+       ],
+       "rMinorMm": [
+        0.9037,
+        0.9037,
+        0.9027,
+        0.9017,
+        0.901,
+        0.9004,
+        0.8999,
+        0.8994,
+        0.8989,
+        0.8985,
+        0.898,
+        0.8974,
+        0.8962,
+        0.8951,
+        0.8943,
+        0.8936,
+        0.8914,
+        0.8893,
+        0.8884,
+        0.8875,
+        0.8863,
+        0.8852,
+        0.8839,
+        0.8826,
+        0.8818,
+        0.881,
+        0.8794,
+        0.8777,
+        0.8761,
+        0.8745,
+        0.8731,
+        0.8717,
+        0.8711,
+        0.8705,
+        0.8697,
+        0.8688,
+        0.8669,
+        0.865,
+        0.863,
+        0.8611,
+        0.86,
+        0.8589,
+        0.8579,
+        0.8569,
+        0.8554,
+        0.8539,
+        0.8511,
+        0.8484,
+        0.8456,
+        0.8448,
+        0.8439,
+        0.8429,
+        0.8419,
+        0.8409,
+        0.84,
+        0.8387,
+        0.8374,
+        0.8365,
+        0.8355,
+        0.8344,
+        0.8332,
+        0.8325,
+        0.8317,
+        0.8303,
+        0.8289,
+        0.8279,
+        0.8269,
+        0.8256,
+        0.8243,
+        0.8235,
+        0.8226,
+        0.8216,
+        0.8205,
+        0.8194,
+        0.8182,
+        0.817,
+        0.8158,
+        0.8142,
+        0.8126,
+        0.8115,
+        0.8104,
+        0.8095,
+        0.8085,
+        0.8071,
+        0.8056,
+        0.8035,
+        0.8015,
+        0.7998,
+        0.7981,
+        0.7972,
+        0.7963,
+        0.7949,
+        0.7935,
+        0.792,
+        0.7905,
+        0.7892,
+        0.7878,
+        0.7867,
+        0.7856,
+        0.785,
+        0.7843,
+        0.7832,
+        0.7821,
+        0.7811,
+        0.78,
+        0.7792,
+        0.7785,
+        0.7776,
+        0.7767,
+        0.7758,
+        0.7749,
+        0.7736,
+        0.7724,
+        0.7707,
+        0.769,
+        0.7674,
+        0.7659,
+        0.7641,
+        0.7623,
+        0.7597,
+        0.7572,
+        0.7557,
+        0.7542,
+        0.75
+       ],
+       "rollRad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
        ]
       }
      ],
      "minRadiusMm": 0.75,
      "maxRadiusMm": 0.9037,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "analytic_tube",
+     "vesselKind": "none"
     },
     {
      "id": "symp_trunk_l",
@@ -290612,12 +291874,392 @@
          48.8355,
          1133.3525
         ]
+       ],
+       "rMajorMm": [
+        0.9037,
+        0.9037,
+        0.9027,
+        0.9017,
+        0.901,
+        0.9004,
+        0.8999,
+        0.8994,
+        0.8989,
+        0.8985,
+        0.898,
+        0.8974,
+        0.8962,
+        0.8951,
+        0.8943,
+        0.8936,
+        0.8914,
+        0.8893,
+        0.8884,
+        0.8875,
+        0.8863,
+        0.8852,
+        0.8839,
+        0.8826,
+        0.8818,
+        0.881,
+        0.8794,
+        0.8777,
+        0.8761,
+        0.8745,
+        0.8731,
+        0.8717,
+        0.8711,
+        0.8705,
+        0.8697,
+        0.8688,
+        0.8669,
+        0.865,
+        0.863,
+        0.8611,
+        0.86,
+        0.8589,
+        0.8579,
+        0.8569,
+        0.8554,
+        0.8539,
+        0.8511,
+        0.8484,
+        0.8456,
+        0.8448,
+        0.8439,
+        0.8429,
+        0.8419,
+        0.8409,
+        0.84,
+        0.8387,
+        0.8374,
+        0.8365,
+        0.8355,
+        0.8344,
+        0.8332,
+        0.8325,
+        0.8317,
+        0.8303,
+        0.8289,
+        0.8279,
+        0.8269,
+        0.8256,
+        0.8243,
+        0.8235,
+        0.8226,
+        0.8216,
+        0.8205,
+        0.8194,
+        0.8182,
+        0.817,
+        0.8158,
+        0.8142,
+        0.8126,
+        0.8115,
+        0.8104,
+        0.8095,
+        0.8085,
+        0.8071,
+        0.8056,
+        0.8035,
+        0.8015,
+        0.7998,
+        0.7981,
+        0.7972,
+        0.7963,
+        0.7949,
+        0.7935,
+        0.792,
+        0.7905,
+        0.7892,
+        0.7878,
+        0.7867,
+        0.7856,
+        0.785,
+        0.7843,
+        0.7832,
+        0.7821,
+        0.7811,
+        0.78,
+        0.7792,
+        0.7785,
+        0.7776,
+        0.7767,
+        0.7758,
+        0.7749,
+        0.7736,
+        0.7724,
+        0.7707,
+        0.769,
+        0.7674,
+        0.7659,
+        0.7641,
+        0.7623,
+        0.7597,
+        0.7572,
+        0.7557,
+        0.7542,
+        0.75
+       ],
+       "rMinorMm": [
+        0.9037,
+        0.9037,
+        0.9027,
+        0.9017,
+        0.901,
+        0.9004,
+        0.8999,
+        0.8994,
+        0.8989,
+        0.8985,
+        0.898,
+        0.8974,
+        0.8962,
+        0.8951,
+        0.8943,
+        0.8936,
+        0.8914,
+        0.8893,
+        0.8884,
+        0.8875,
+        0.8863,
+        0.8852,
+        0.8839,
+        0.8826,
+        0.8818,
+        0.881,
+        0.8794,
+        0.8777,
+        0.8761,
+        0.8745,
+        0.8731,
+        0.8717,
+        0.8711,
+        0.8705,
+        0.8697,
+        0.8688,
+        0.8669,
+        0.865,
+        0.863,
+        0.8611,
+        0.86,
+        0.8589,
+        0.8579,
+        0.8569,
+        0.8554,
+        0.8539,
+        0.8511,
+        0.8484,
+        0.8456,
+        0.8448,
+        0.8439,
+        0.8429,
+        0.8419,
+        0.8409,
+        0.84,
+        0.8387,
+        0.8374,
+        0.8365,
+        0.8355,
+        0.8344,
+        0.8332,
+        0.8325,
+        0.8317,
+        0.8303,
+        0.8289,
+        0.8279,
+        0.8269,
+        0.8256,
+        0.8243,
+        0.8235,
+        0.8226,
+        0.8216,
+        0.8205,
+        0.8194,
+        0.8182,
+        0.817,
+        0.8158,
+        0.8142,
+        0.8126,
+        0.8115,
+        0.8104,
+        0.8095,
+        0.8085,
+        0.8071,
+        0.8056,
+        0.8035,
+        0.8015,
+        0.7998,
+        0.7981,
+        0.7972,
+        0.7963,
+        0.7949,
+        0.7935,
+        0.792,
+        0.7905,
+        0.7892,
+        0.7878,
+        0.7867,
+        0.7856,
+        0.785,
+        0.7843,
+        0.7832,
+        0.7821,
+        0.7811,
+        0.78,
+        0.7792,
+        0.7785,
+        0.7776,
+        0.7767,
+        0.7758,
+        0.7749,
+        0.7736,
+        0.7724,
+        0.7707,
+        0.769,
+        0.7674,
+        0.7659,
+        0.7641,
+        0.7623,
+        0.7597,
+        0.7572,
+        0.7557,
+        0.7542,
+        0.75
+       ],
+       "rollRad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
        ]
       }
      ],
      "minRadiusMm": 0.75,
      "maxRadiusMm": 0.9037,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "analytic_tube",
+     "vesselKind": "none"
     },
     {
      "id": "vagus_n",
@@ -293645,7 +295287,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "vagus_n_l",
@@ -293918,7 +295562,9 @@
      ],
      "minRadiusMm": 0.4459,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "post_intercostal_a",
@@ -300929,7 +302575,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "post_intercostal_a_l",
@@ -307401,7 +309049,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lumbar_a",
@@ -308647,7 +310297,9 @@
      ],
      "minRadiusMm": 0.15,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lumbar_a_l",
@@ -309772,7 +311424,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lumbar_v",
@@ -310963,7 +312617,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "lumbar_v_l",
@@ -311769,7 +313425,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "asc_lumbar_v",
@@ -312597,7 +314255,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "asc_lumbar_v_l",
@@ -313046,7 +314706,9 @@
      ],
      "minRadiusMm": 1.2,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "circumflex_scap_a",
@@ -313198,7 +314860,9 @@
      ],
      "minRadiusMm": 0.6,
      "maxRadiusMm": 0.8,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "circumflex_scap_a_l",
@@ -313350,7 +315014,9 @@
      ],
      "minRadiusMm": 0.6,
      "maxRadiusMm": 0.8,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "circumflex_scap_v",
@@ -313535,7 +315201,9 @@
      ],
      "minRadiusMm": 0.6,
      "maxRadiusMm": 0.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "circumflex_scap_v_l",
@@ -313720,7 +315388,9 @@
      ],
      "minRadiusMm": 0.6,
      "maxRadiusMm": 0.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "inf_suprarenal_a",
@@ -314086,7 +315756,9 @@
      ],
      "minRadiusMm": 0.25,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_suprarenal_a_l",
@@ -314560,7 +316232,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     }
    ]
   },
@@ -315717,7 +317391,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ant_root_r",
@@ -315865,7 +317541,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "post_root_r",
@@ -316013,7 +317691,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ant_root_l",
@@ -316161,7 +317841,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "post_root_l",
@@ -316309,7 +317991,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sciatic_n",
@@ -316974,7 +318658,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sciatic_n_l",
@@ -317639,7 +319325,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "symp_trunk",
@@ -317753,12 +319441,47 @@
          48.8354,
          1133.3525
         ]
+       ],
+       "rMajorMm": [
+        0.7673,
+        0.7659,
+        0.7641,
+        0.7623,
+        0.7597,
+        0.7572,
+        0.7557,
+        0.7542,
+        0.75
+       ],
+       "rMinorMm": [
+        0.7673,
+        0.7659,
+        0.7641,
+        0.7623,
+        0.7597,
+        0.7572,
+        0.7557,
+        0.7542,
+        0.75
+       ],
+       "rollRad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
        ]
       }
      ],
      "minRadiusMm": 0.75,
      "maxRadiusMm": 0.7673,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "analytic_tube",
+     "vesselKind": "none"
     },
     {
      "id": "symp_trunk_l",
@@ -317872,12 +319595,47 @@
          48.8355,
          1133.3525
         ]
+       ],
+       "rMajorMm": [
+        0.7673,
+        0.7659,
+        0.7641,
+        0.7623,
+        0.7597,
+        0.7572,
+        0.7557,
+        0.7542,
+        0.75
+       ],
+       "rMinorMm": [
+        0.7673,
+        0.7659,
+        0.7641,
+        0.7623,
+        0.7597,
+        0.7572,
+        0.7557,
+        0.7542,
+        0.75
+       ],
+       "rollRad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
        ]
       }
      ],
      "minRadiusMm": 0.75,
      "maxRadiusMm": 0.7673,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "analytic_tube",
+     "vesselKind": "none"
     },
     {
      "id": "femoral_n",
@@ -319037,7 +320795,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "femoral_n_l",
@@ -320197,7 +321957,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "obturator_n",
@@ -321038,7 +322800,9 @@
      ],
      "minRadiusMm": 1.2,
      "maxRadiusMm": 1.95,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "obturator_n_l",
@@ -321879,7 +323643,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lfcn",
@@ -322689,7 +324455,9 @@
      ],
      "minRadiusMm": 0.9893,
      "maxRadiusMm": 1.65,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lfcn_l",
@@ -323499,7 +325267,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "genitofemoral_n",
@@ -323759,7 +325529,9 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "genitofemoral_n_l",
@@ -324019,7 +325791,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "iliohypogastric_n",
@@ -324477,7 +326251,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "iliohypogastric_n_l",
@@ -324935,7 +326711,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ilioinguinal_n",
@@ -325736,7 +327514,9 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.35,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ilioinguinal_n_l",
@@ -326537,7 +328317,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pudendal_n",
@@ -327103,7 +328885,9 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.65,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pudendal_n_l",
@@ -327669,7 +329453,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "post_fem_cut_n",
@@ -328136,7 +329922,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "post_fem_cut_n_l",
@@ -328603,7 +330391,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pfcn_ant_root",
@@ -328850,7 +330640,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pfcn_ant_root_l",
@@ -329097,7 +330889,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pfcn_post_root",
@@ -329542,7 +331336,9 @@
      ],
      "minRadiusMm": 0.75,
      "maxRadiusMm": 1.15,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pfcn_post_root_l",
@@ -329987,7 +331783,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "n_piriformis",
@@ -330225,7 +332023,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "n_piriformis_l",
@@ -330463,7 +332263,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "nqf",
@@ -331203,7 +333005,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "nqf_l",
@@ -331943,7 +333747,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sup_gluteal_a",
@@ -332455,7 +334261,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_gluteal_a_l",
@@ -332967,7 +334775,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_gluteal_a",
@@ -333401,7 +335211,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_gluteal_a_l",
@@ -333835,7 +335647,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_gluteal_n",
@@ -334346,7 +336160,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sup_gluteal_n_l",
@@ -334857,7 +336673,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "median_sacral_a",
@@ -335284,7 +337102,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lumbar_a",
@@ -336530,7 +338350,9 @@
      ],
      "minRadiusMm": 0.15,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lumbar_a_l",
@@ -337655,7 +339477,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lumbar_v",
@@ -338846,7 +340670,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "lumbar_v_l",
@@ -339652,7 +341478,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "asc_lumbar_v",
@@ -340480,7 +342308,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "asc_lumbar_v_l",
@@ -340929,7 +342759,9 @@
      ],
      "minRadiusMm": 1.2,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "lat_sacral_v",
@@ -341114,7 +342946,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "lat_sacral_v_l",
@@ -341299,7 +343133,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 1.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "iliolumbar_lumbar_a",
@@ -341590,7 +343426,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iliolumbar_lumbar_a_l",
@@ -341881,7 +343719,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iliolumbar_spinal_a",
@@ -341945,7 +343785,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iliolumbar_spinal_a_l",
@@ -342009,7 +343851,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "abd_aorta",
@@ -342304,7 +344148,9 @@
      ],
      "minRadiusMm": 9.0,
      "maxRadiusMm": 9.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ivc",
@@ -342577,7 +344423,9 @@
      ],
      "minRadiusMm": 8.5,
      "maxRadiusMm": 8.8978,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "renal_a_r",
@@ -342685,7 +344533,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 6.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "renal_a_l",
@@ -342760,7 +344610,9 @@
      ],
      "minRadiusMm": 3.5,
      "maxRadiusMm": 5.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "renal_v_r",
@@ -342846,7 +344698,9 @@
      ],
      "minRadiusMm": 2.5,
      "maxRadiusMm": 6.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "renal_v_l",
@@ -343009,7 +344863,9 @@
      ],
      "minRadiusMm": 2.5,
      "maxRadiusMm": 4.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "cia",
@@ -343150,7 +345006,9 @@
      ],
      "minRadiusMm": 6.0,
      "maxRadiusMm": 9.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "cia_l",
@@ -343280,7 +345138,9 @@
      ],
      "minRadiusMm": 6.0,
      "maxRadiusMm": 9.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "civ",
@@ -343399,7 +345259,9 @@
      ],
      "minRadiusMm": 6.5,
      "maxRadiusMm": 8.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "civ_l",
@@ -343540,7 +345402,9 @@
      ],
      "minRadiusMm": 6.5,
      "maxRadiusMm": 8.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "iia",
@@ -343659,7 +345523,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iia_l",
@@ -343778,7 +345644,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iiv",
@@ -343897,7 +345765,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 6.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "iiv_l",
@@ -344016,7 +345886,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 6.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ima",
@@ -344234,7 +346106,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 2.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "imv",
@@ -344617,7 +346491,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     }
    ]
   },
@@ -344866,7 +346742,9 @@
      ],
      "minRadiusMm": 9.0,
      "maxRadiusMm": 9.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "cia",
@@ -345007,7 +346885,9 @@
      ],
      "minRadiusMm": 6.0,
      "maxRadiusMm": 9.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "cia_l",
@@ -345137,7 +347017,9 @@
      ],
      "minRadiusMm": 6.0,
      "maxRadiusMm": 9.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "eia",
@@ -345355,7 +347237,9 @@
      ],
      "minRadiusMm": 4.65,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "eia_l",
@@ -345573,7 +347457,9 @@
      ],
      "minRadiusMm": 4.65,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iia",
@@ -345692,7 +347578,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iia_l",
@@ -345811,7 +347699,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "fa",
@@ -346381,7 +348271,9 @@
      ],
      "minRadiusMm": 4.443,
      "maxRadiusMm": 4.65,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "fa_l",
@@ -346951,7 +348843,9 @@
      ],
      "minRadiusMm": 4.65,
      "maxRadiusMm": 4.65,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "dfa",
@@ -347400,7 +349294,9 @@
      ],
      "minRadiusMm": 1.7008,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "dfa_l",
@@ -347849,7 +349745,9 @@
      ],
      "minRadiusMm": 1.7008,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lcfa",
@@ -348241,7 +350139,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lcfa_l",
@@ -348633,7 +350533,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "mcfa",
@@ -348928,7 +350830,9 @@
      ],
      "minRadiusMm": 0.35,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "mcfa_l",
@@ -349223,7 +351127,9 @@
      ],
      "minRadiusMm": 0.35,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "obt_a",
@@ -349419,7 +351325,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "obt_a_l",
@@ -349615,7 +351523,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sga",
@@ -350127,7 +352037,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sga_l",
@@ -350639,7 +352551,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iga",
@@ -351073,7 +352987,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iga_l",
@@ -351507,7 +353423,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ipa",
@@ -351824,7 +353742,9 @@
      ],
      "minRadiusMm": 0.8,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ipa_l",
@@ -352141,7 +354061,9 @@
      ],
      "minRadiusMm": 0.8,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iea",
@@ -352634,11 +354556,13 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iea_l",
-     "masterId": "iea_l",
+     "masterId": "inf_epigastric_a_l",
      "name": "Inferior epigastric artery (L)",
      "category": "artery",
      "splines": [
@@ -353127,7 +355051,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sea",
@@ -353794,7 +355720,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sea_l",
@@ -354461,7 +356389,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sepa",
@@ -354842,7 +356772,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sepa_l",
@@ -355223,7 +357155,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "depa",
@@ -355342,7 +357276,9 @@
      ],
      "minRadiusMm": 0.65,
      "maxRadiusMm": 0.85,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "depa_l",
@@ -355461,7 +357397,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ila",
@@ -355547,7 +357485,9 @@
      ],
      "minRadiusMm": 1.75,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ila_l",
@@ -355633,7 +357573,9 @@
      ],
      "minRadiusMm": 1.75,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ila_iliac",
@@ -356049,7 +357991,9 @@
      ],
      "minRadiusMm": 0.25,
      "maxRadiusMm": 1.75,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ila_iliac_l",
@@ -356465,7 +358409,9 @@
      ],
      "minRadiusMm": 0.25,
      "maxRadiusMm": 1.75,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "perf_a",
@@ -356745,7 +358691,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "perf_a_l",
@@ -357025,7 +358973,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iia_ant",
@@ -357078,7 +359028,9 @@
      ],
      "minRadiusMm": 2.0,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iia_ant_l",
@@ -357131,7 +359083,9 @@
      ],
      "minRadiusMm": 2.0,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iia_post",
@@ -357173,7 +359127,9 @@
      ],
      "minRadiusMm": 2.5,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "iia_post_l",
@@ -357215,7 +359171,9 @@
      ],
      "minRadiusMm": 2.5,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lcfa_desc",
@@ -357609,7 +359567,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lcfa_desc_l",
@@ -358003,7 +359963,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ivc",
@@ -358221,7 +360183,9 @@
      ],
      "minRadiusMm": 8.5,
      "maxRadiusMm": 8.6719,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "civ",
@@ -358340,7 +360304,9 @@
      ],
      "minRadiusMm": 6.5,
      "maxRadiusMm": 8.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "civ_l",
@@ -358481,7 +360447,9 @@
      ],
      "minRadiusMm": 6.5,
      "maxRadiusMm": 8.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "eiv",
@@ -358710,7 +360678,9 @@
      ],
      "minRadiusMm": 5.0,
      "maxRadiusMm": 6.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "eiv_l",
@@ -358939,7 +360909,9 @@
      ],
      "minRadiusMm": 5.0,
      "maxRadiusMm": 6.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "iiv",
@@ -359058,7 +361030,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 6.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "iiv_l",
@@ -359177,7 +361151,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 6.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "fv",
@@ -359692,7 +361668,9 @@
      ],
      "minRadiusMm": 4.6544,
      "maxRadiusMm": 5.0,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "fv_l",
@@ -360207,7 +362185,9 @@
      ],
      "minRadiusMm": 5.0,
      "maxRadiusMm": 5.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "dfv",
@@ -360645,7 +362625,9 @@
      ],
      "minRadiusMm": 1.9432,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "dfv_l",
@@ -361083,7 +363065,9 @@
      ],
      "minRadiusMm": 1.9432,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "gsv",
@@ -361510,7 +363494,9 @@
      ],
      "minRadiusMm": 2.1,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "gsv_l",
@@ -361937,7 +363923,9 @@
      ],
      "minRadiusMm": 2.1,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "lcfv",
@@ -362395,7 +364383,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "lcfv_l",
@@ -362853,7 +364843,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "mcfv",
@@ -363214,7 +365206,9 @@
      ],
      "minRadiusMm": 0.35,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "mcfv_l",
@@ -363575,7 +365569,9 @@
      ],
      "minRadiusMm": 0.35,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sgv",
@@ -364109,7 +366105,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sgv_l",
@@ -364643,7 +366641,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "igv",
@@ -365152,7 +367152,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "igv_l",
@@ -365661,7 +367663,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ipv",
@@ -366099,7 +368103,9 @@
      ],
      "minRadiusMm": 0.8,
      "maxRadiusMm": 1.6,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ipv_l",
@@ -366537,7 +368543,9 @@
      ],
      "minRadiusMm": 0.8,
      "maxRadiusMm": 1.6,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "iev",
@@ -367019,11 +369027,13 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "iev_l",
-     "masterId": "iev_l",
+     "masterId": "inf_epigastric_v_l",
      "name": "Inferior epigastric vein (L)",
      "category": "vein",
      "splines": [
@@ -367501,7 +369511,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sev",
@@ -368527,7 +370539,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sev_l",
@@ -369553,7 +371567,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "epv",
@@ -369890,7 +371906,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "epv_l",
@@ -370227,7 +372245,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ilv",
@@ -370676,7 +372696,9 @@
      ],
      "minRadiusMm": 0.25,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ilv_l",
@@ -371125,7 +373147,9 @@
      ],
      "minRadiusMm": 0.25,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "perf_v",
@@ -371427,7 +373451,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "perf_v_l",
@@ -371729,7 +373755,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "fn",
@@ -373153,7 +375181,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "fn_l",
@@ -374577,7 +376607,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "fn_ant_cut",
@@ -374993,7 +377025,9 @@
      ],
      "minRadiusMm": 0.9213,
      "maxRadiusMm": 1.2,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "fn_ant_cut_l",
@@ -375409,7 +377443,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "saphenous",
@@ -375836,7 +377872,9 @@
      ],
      "minRadiusMm": 1.2984,
      "maxRadiusMm": 1.55,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "saphenous_l",
@@ -376263,7 +378301,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lfcn",
@@ -377742,7 +379782,9 @@
      ],
      "minRadiusMm": 0.75,
      "maxRadiusMm": 1.65,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lfcn_l",
@@ -379221,7 +381263,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "obn",
@@ -380062,7 +382106,9 @@
      ],
      "minRadiusMm": 1.2,
      "maxRadiusMm": 1.95,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "obn_l",
@@ -380903,7 +382949,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "obn_ant",
@@ -381352,7 +383400,9 @@
      ],
      "minRadiusMm": 0.9891,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "obn_ant_l",
@@ -381801,7 +383851,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "obn_post",
@@ -382140,7 +384192,9 @@
      ],
      "minRadiusMm": 0.8,
      "maxRadiusMm": 1.15,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "obn_post_l",
@@ -382479,7 +384533,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "gfn",
@@ -382739,11 +384795,13 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.25,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "gfn_l",
-     "masterId": "gfn_l",
+     "masterId": "genitofemoral_n_l",
      "name": "Genitofemoral nerve (L)",
      "category": "nerve",
      "splines": [
@@ -382999,7 +385057,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "gfn_fem",
@@ -383534,7 +385594,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "gfn_fem_l",
@@ -384069,7 +386131,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "gfn_gen",
@@ -384606,7 +386670,9 @@
      ],
      "minRadiusMm": 0.65,
      "maxRadiusMm": 0.95,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "gfn_gen_l",
@@ -385143,7 +387209,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ilioinguinal",
@@ -385944,11 +388012,13 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.35,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ilioinguinal_l",
-     "masterId": "ilioinguinal_l",
+     "masterId": "ilioinguinal_n_l",
      "name": "Ilio-inguinal nerve (L)",
      "category": "nerve",
      "splines": [
@@ -386745,7 +388815,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "iliohypogastric",
@@ -387203,11 +389275,13 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "iliohypogastric_l",
-     "masterId": "iliohypogastric_l",
+     "masterId": "iliohypogastric_n_l",
      "name": "Iliohypogastric nerve (L)",
      "category": "nerve",
      "splines": [
@@ -387661,7 +389735,9 @@
      ],
      "minRadiusMm": 0.1,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sciatic",
@@ -388601,7 +390677,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sciatic_l",
@@ -389541,7 +391619,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 6.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sgn",
@@ -390052,7 +392132,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sgn_l",
@@ -390563,7 +392645,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 0.7,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "nqf",
@@ -391303,7 +393387,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "nqf_l",
@@ -392043,7 +394129,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "n_piriformis",
@@ -392281,7 +394369,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "n_piriformis_l",
@@ -392519,7 +394609,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pfcn",
@@ -393250,7 +395342,9 @@
      ],
      "minRadiusMm": 0.3258,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pfcn_l",
@@ -393981,7 +396075,9 @@
      ],
      "minRadiusMm": 0.3258,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pfcn_ant_root",
@@ -394228,7 +396324,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pfcn_ant_root_l",
@@ -394475,7 +396573,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pfcn_post_root",
@@ -394920,7 +397020,9 @@
      ],
      "minRadiusMm": 0.75,
      "maxRadiusMm": 1.15,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pfcn_post_root_l",
@@ -395365,7 +397467,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pudendal",
@@ -395931,7 +398035,9 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.65,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "pudendal_l",
@@ -396497,7 +398603,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "testicular_a_r",
@@ -397529,7 +399637,9 @@
      ],
      "minRadiusMm": 0.3024,
      "maxRadiusMm": 0.5714,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "testicular_a_l",
@@ -398495,7 +400605,9 @@
      ],
      "minRadiusMm": 0.3024,
      "maxRadiusMm": 0.5714,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "testicular_v_r",
@@ -399516,7 +401628,9 @@
      ],
      "minRadiusMm": 0.1261,
      "maxRadiusMm": 0.4204,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "testicular_v_l",
@@ -400548,7 +402662,9 @@
      ],
      "minRadiusMm": 0.1261,
      "maxRadiusMm": 0.4204,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_rectal_a",
@@ -400953,7 +403069,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 0.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     }
    ]
   },
@@ -401609,7 +403727,9 @@
      ],
      "minRadiusMm": 4.35,
      "maxRadiusMm": 4.5985,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "femoral_a_l",
@@ -402256,7 +404376,9 @@
      ],
      "minRadiusMm": 4.65,
      "maxRadiusMm": 4.65,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "femoral_v",
@@ -402881,7 +405003,9 @@
      ],
      "minRadiusMm": 4.5,
      "maxRadiusMm": 4.9305,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "femoral_v_l",
@@ -403506,7 +405630,9 @@
      ],
      "minRadiusMm": 5.0,
      "maxRadiusMm": 5.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "deep_femoral_a",
@@ -404087,7 +406213,9 @@
      ],
      "minRadiusMm": 0.25,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "deep_femoral_a_l",
@@ -404668,7 +406796,9 @@
      ],
      "minRadiusMm": 0.25,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "gsv",
@@ -406677,7 +408807,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.4002,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "gsv_l",
@@ -408686,7 +410818,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.4002,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ssv",
@@ -409762,7 +411896,9 @@
      ],
      "minRadiusMm": 1.1,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ssv_l",
@@ -410838,7 +412974,9 @@
      ],
      "minRadiusMm": 1.1,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "popliteal_a",
@@ -411254,7 +413392,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 4.65,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "popliteal_a_l",
@@ -411670,7 +413810,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 4.65,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "popliteal_v",
@@ -412053,7 +414195,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 5.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "popliteal_v_l",
@@ -412436,7 +414580,9 @@
      ],
      "minRadiusMm": 3.0,
      "maxRadiusMm": 5.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "genicular_v",
@@ -413847,7 +415993,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "genicular_v_l",
@@ -415258,7 +417406,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.2,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "sup_med_gen_a",
@@ -415989,7 +418139,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 3.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_med_gen_a_l",
@@ -416720,7 +418872,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 3.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_lat_gen_a",
@@ -416927,7 +419081,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "sup_lat_gen_a_l",
@@ -417134,7 +419290,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_med_gen_a",
@@ -417418,7 +419576,9 @@
      ],
      "minRadiusMm": 0.6,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_med_gen_a_l",
@@ -417702,7 +419862,9 @@
      ],
      "minRadiusMm": 0.6,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_lat_gen_a",
@@ -417975,7 +420137,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 1.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "inf_lat_gen_a_l",
@@ -418248,7 +420412,9 @@
      ],
      "minRadiusMm": 0.4,
      "maxRadiusMm": 1.9,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "mid_gen_a",
@@ -418678,7 +420844,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "mid_gen_a_l",
@@ -419108,7 +421276,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ant_tibial_a",
@@ -419821,7 +421991,9 @@
      ],
      "minRadiusMm": 1.45,
      "maxRadiusMm": 1.75,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ant_tibial_a_l",
@@ -420534,7 +422706,9 @@
      ],
      "minRadiusMm": 1.5,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "post_tibial_a",
@@ -421302,7 +423476,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "post_tibial_a_l",
@@ -422070,7 +424246,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "ant_tibial_v",
@@ -422739,7 +424917,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "ant_tibial_v_l",
@@ -423408,7 +425588,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "post_tibial_v",
@@ -424198,7 +426380,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 2.75,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "post_tibial_v_l",
@@ -424988,7 +427172,9 @@
      ],
      "minRadiusMm": 1.0,
      "maxRadiusMm": 2.75,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "fibular_a",
@@ -426012,7 +428198,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "fibular_a_l",
@@ -427036,7 +429224,9 @@
      ],
      "minRadiusMm": 0.2,
      "maxRadiusMm": 3.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "fibular_v",
@@ -427727,7 +429917,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "fibular_v_l",
@@ -428418,7 +430610,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.4,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "dorsalis_pedis_a",
@@ -428603,7 +430797,9 @@
      ],
      "minRadiusMm": 1.2,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "dorsalis_pedis_a_l",
@@ -428788,7 +430984,9 @@
      ],
      "minRadiusMm": 1.2,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "femoral_n",
@@ -429215,7 +431413,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "femoral_n_l",
@@ -429642,7 +431842,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ant_cut_fem_n",
@@ -430322,7 +432524,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 1.1726,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ant_cut_fem_n_l",
@@ -431002,7 +433206,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lfcn",
@@ -432316,7 +434522,9 @@
      ],
      "minRadiusMm": 0.65,
      "maxRadiusMm": 1.3055,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lfcn_l",
@@ -433630,7 +435838,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ant_obt_n",
@@ -434222,7 +436432,9 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.2172,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "ant_obt_n_l",
@@ -434814,7 +437026,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "post_obt_n",
@@ -435109,7 +437323,9 @@
      ],
      "minRadiusMm": 0.8,
      "maxRadiusMm": 1.0988,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "post_obt_n_l",
@@ -435404,7 +437620,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "post_fem_cut_n",
@@ -435798,7 +438016,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.9511,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "post_fem_cut_n_l",
@@ -436192,7 +438412,9 @@
      ],
      "minRadiusMm": 0.3,
      "maxRadiusMm": 0.9511,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sciatic_n",
@@ -436806,7 +439028,9 @@
      ],
      "minRadiusMm": 2.0,
      "maxRadiusMm": 5.607,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sciatic_n_l",
@@ -437420,7 +439644,9 @@
      ],
      "minRadiusMm": 2.0,
      "maxRadiusMm": 5.607,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "tibial_n",
@@ -438397,7 +440623,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "tibial_n_l",
@@ -439374,7 +441602,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 2.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "common_fibular_n",
@@ -439735,7 +441965,9 @@
      ],
      "minRadiusMm": 1.55,
      "maxRadiusMm": 2.05,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "common_fibular_n_l",
@@ -440096,7 +442328,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "saphenous_n",
@@ -442134,7 +444368,9 @@
      ],
      "minRadiusMm": 0.48,
      "maxRadiusMm": 1.5225,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "saphenous_n_l",
@@ -444172,7 +446408,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "infrapatellar_n",
@@ -444291,7 +446529,9 @@
      ],
      "minRadiusMm": 0.65,
      "maxRadiusMm": 0.95,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "infrapatellar_n_l",
@@ -444410,7 +446650,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "med_crural_cut_n",
@@ -444606,7 +446848,9 @@
      ],
      "minRadiusMm": 0.6,
      "maxRadiusMm": 0.8375,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "med_crural_cut_n_l",
@@ -444802,7 +447046,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "deep_fibular_n",
@@ -445647,7 +447893,9 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.45,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "deep_fibular_n_l",
@@ -446492,7 +448740,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sup_fibular_n",
@@ -447117,7 +449367,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.45,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sup_fibular_n_l",
@@ -447742,7 +449994,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "med_sural_cut_n",
@@ -448026,7 +450280,9 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.15,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "med_sural_cut_n_l",
@@ -448310,7 +450566,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sural_comm_n",
@@ -448506,7 +450764,9 @@
      ],
      "minRadiusMm": 0.7,
      "maxRadiusMm": 0.95,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sural_comm_n_l",
@@ -448702,7 +450962,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sural_n",
@@ -449796,7 +452058,9 @@
      ],
      "minRadiusMm": 0.55,
      "maxRadiusMm": 1.3,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "sural_n_l",
@@ -450890,7 +453154,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "med_plantar_n",
@@ -451161,7 +453427,9 @@
      ],
      "minRadiusMm": 0.85,
      "maxRadiusMm": 1.5,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "med_plantar_n_l",
@@ -451432,7 +453700,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lat_plantar_n",
@@ -451639,7 +453909,9 @@
      ],
      "minRadiusMm": 0.95,
      "maxRadiusMm": 1.4,
-     "reviewedCalibreSource": "reviewed_clinical_profile"
+     "reviewedCalibreSource": "reviewed_clinical_profile",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "lat_plantar_n_l",
@@ -451846,7 +454118,9 @@
      ],
      "minRadiusMm": 0.5,
      "maxRadiusMm": 0.5,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "none"
     },
     {
      "id": "med_plantar_a",
@@ -451987,7 +454261,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "med_plantar_a_l",
@@ -452128,7 +454404,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lat_plantar_a",
@@ -452258,7 +454536,9 @@
      ],
      "minRadiusMm": 0.6762,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "lat_plantar_a_l",
@@ -452388,7 +454668,9 @@
      ],
      "minRadiusMm": 0.6762,
      "maxRadiusMm": 1.0,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "plantar_arch_a",
@@ -452606,7 +454888,9 @@
      ],
      "minRadiusMm": 0.8,
      "maxRadiusMm": 0.8,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "plantar_arch_a_l",
@@ -452824,7 +455108,9 @@
      ],
      "minRadiusMm": 0.8,
      "maxRadiusMm": 0.8,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "arcuate_a",
@@ -452987,7 +455273,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.1,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "arcuate_a_l",
@@ -453150,7 +455438,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.1,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "artery"
     },
     {
      "id": "dorsal_venous_arch_foot",
@@ -453390,7 +455680,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.1,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     },
     {
      "id": "dorsal_venous_arch_foot_l",
@@ -453630,7 +455922,9 @@
      ],
      "minRadiusMm": 0.9,
      "maxRadiusMm": 1.1,
-     "reviewedCalibreSource": "source_curve_preserved"
+     "reviewedCalibreSource": "source_curve_preserved",
+     "primitiveType": "volumetric_solid",
+     "vesselKind": "vein"
     }
    ]
   },

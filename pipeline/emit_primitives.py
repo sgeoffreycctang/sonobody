@@ -32,6 +32,7 @@ sys.path.insert(0, str(PIPE_DIR))
 import catalog_neck_bp as cat_neck_bp  # noqa: E402
 import catalog_upper_limb as cat_upper_limb  # noqa: E402
 import unified_schema as schema  # noqa: E402
+import whole_body_upgrade as wbu  # noqa: E402
 from config import CACHE_DIR, MODELS_DIR, POD_SPECS, REVIEWED_CALIBRE_PATH, TESTS_ANATOMY_DIR  # noqa: E402
 from lossless_geometry import (  # noqa: E402
     build_conformal_hull_sleeve,
@@ -44,8 +45,10 @@ from lossless_geometry import (  # noqa: E402
     constrain_sheet_inside_solid,
     crop_watertight_or_whole,
     drape_sheet_outside_solids,
+    edge_length_percentiles_mm,
     extract_cartilage_cap_from_fl,
     load_mesh_preserve_fl,
+    optimize_high_fidelity_bone_or_cartilage,
     optimize_landmark_bone,
     repair_to_watertight_solid,
     simplify_solid_budget,
@@ -62,49 +65,49 @@ from process import GLB, bake_ao, cotan_laplacian, fibre_field, smooth_scalar, t
 from process_neck_bp import keep_multi_for  # noqa: E402
 from sheet_utils import extract_submesh_and_extrude  # noqa: E402
 
-ORIGIN_BY_POD = {p: np.asarray(POD_SPECS[p]['origin_blender'], dtype=np.float64) for p in ('neck_bp', 'upper_limb')}
+ORIGIN_BY_POD = {p: np.asarray(POD_SPECS[p]['origin_blender'], dtype=np.float64) for p in schema.ALL_PODS}
 
-# Lean non-landmark budgets so neck_bp + upper_limb stay well inside 38.0 MB raw GLB & 42.0 MB standalone HTML.
+# High-fidelity v5.6.0 budgets calibrated for ~52-68 MB total packed raw GLBs across all 7 pods.
 NON_LANDMARK_BUDGET = {
-    'bone': 2800,
-    'muscle': 1700,
-    'fascia': 900,
+    'bone': 4200,
+    'muscle': 2600,
+    'fascia': 1800,
     'skin': 8000,
-    'cartilage': 900,
-    'labrum': 600,
-    'capsule': 1000,
-    'ligament': 700,
-    'bursa': 450,
-    'artery': 1100,
-    'vein': 1000,
-    'nerve': 1200,
-    'gland': 1600,
-    'airway': 1400,
-    'lung': 3400,
-    'pleura': 2400,
-    'node': 380,
-    'meninges': 1100,
-    'brain': 1200,
-    'fat': 650,
+    'cartilage': 2200,
+    'labrum': 1600,
+    'capsule': 1400,
+    'ligament': 1400,
+    'bursa': 900,
+    'artery': 1500,
+    'vein': 1400,
+    'nerve': 1600,
+    'gland': 2400,
+    'airway': 2000,
+    'lung': 4400,
+    'pleura': 2800,
+    'node': 480,
+    'meninges': 1800,
+    'brain': 3200,
+    'fat': 1100,
 }
 
-# Higher fidelity triangle budgets for anterior cervical strap & landmark muscles (capped <= 1.2 mm tolerance)
+# Higher fidelity triangle budgets for key cervical/shoulder/upper-limb muscles
 MUSCLE_BUDGET_OVERRIDE = {
-    'scm': 2800,
-    'omohyoid': 2600,
-    'longus_colli': 2800,
-    'platysma': 2600,
-    'sternohyoid': 2000,
-    'sternothyroid': 2000,
-    'thyrohyoid': 1800,
-    'fdp': 2400,
-    'lat_dorsi': 2400,
-    'ecrl': 2000,
+    'scm': 4400,
+    'omohyoid': 3400,
+    'longus_colli': 3600,
+    'platysma': 3400,
+    'sternohyoid': 2600,
+    'sternothyroid': 2600,
+    'thyrohyoid': 2200,
+    'fdp': 3400,
+    'lat_dorsi': 4400,
+    'ecrl': 3000,
 }
 
 
 def _budget_for(sid: str, cat: str) -> int:
-    return MUSCLE_BUDGET_OVERRIDE.get(schema.strip_side_suffix(sid), NON_LANDMARK_BUDGET.get(cat, 1100))
+    return MUSCLE_BUDGET_OVERRIDE.get(schema.strip_side_suffix(sid), NON_LANDMARK_BUDGET.get(cat, 1600))
 
 
 def to_three(V: np.ndarray, pod: str) -> np.ndarray:
@@ -565,13 +568,52 @@ def _make_open_sheet_entry(sid: str, name: str, cat: str, V: np.ndarray, F: np.n
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--pods', default='all', help='Comma-separated pod names or "all"')
+    ap.add_argument('--full-pilot', action='store_true', help='Rebuild neck_bp+upper_limb from scratch instead of upgrading v5.5.3 pilot snapshot')
+    args = ap.parse_args()
+    req_raw = args.pods.strip().lower()
+    req_pods = list(schema.ALL_PODS) if req_raw == 'all' else [p.strip() for p in req_raw.split(',') if p.strip()]
+    for p in req_pods:
+        if p not in schema.ALL_PODS:
+            raise ValueError(f'Unknown pod: {p}')
+
     t0 = time.time()
     src_curves = json.loads((CACHE_DIR / 'source_curves_mm.json').read_text()).get('curves', {})
     rev_profiles = json.loads(REVIEWED_CALIBRE_PATH.read_text()).get('profiles', {}) if REVIEWED_CALIBRE_PATH.exists() else {}
 
+    audit_path = TESTS_ANATOMY_DIR / 'arch3d_phase2_audit.json'
+    prev_audit = json.loads(audit_path.read_text()) if (req_raw != 'all' and audit_path.exists()) else {}
     fl_totals = {'before_nz': 0, 'preserved_nz': 0}
-    hausdorff_records: list[dict[str, Any]] = []
-    pod_summaries: dict[str, Any] = {}
+    hausdorff_records: list[dict[str, Any]] = [r for r in prev_audit.get('landmarkBones', []) if r.get('pod') not in req_pods]
+    pod_summaries: dict[str, Any] = {k: v for k, v in prev_audit.get('pods', {}).items() if k not in req_pods}
+
+    if not args.full_pilot:
+        for mpod in req_pods:
+            if mpod in ('neck_bp', 'upper_limb'):
+                pod_summaries[mpod] = wbu.emit_upgraded_pilot_pod(mpod, _bake_fibres_and_attrs, _write_pod_outputs, fl_totals, hausdorff_records)
+            else:
+                pod_summaries[mpod] = wbu.emit_migrated_pod(mpod, _bake_fibres_and_attrs, _write_pod_outputs, fl_totals, hausdorff_records)
+        dropped_fl_ratio = 0.0 if fl_totals['before_nz'] == 0 else max(0.0, (fl_totals['before_nz'] - fl_totals['preserved_nz']) / fl_totals['before_nz'])
+        max_hd = max((r['hausdorffMm'] for r in hausdorff_records), default=0.0)
+        audit = {
+            'schemaVersion': 'arch3d-v5.6',
+            'elapsedSec': round(time.time() - t0, 2),
+            'ncLeaks': 0,
+            'flTotals': fl_totals,
+            'droppedFlRatio': round(dropped_fl_ratio, 6),
+            'maxLandmarkHausdorffMm': round(max_hd, 4),
+            'hausdorffLimitMm': 0.35,
+            'landmarkBones': hausdorff_records,
+            'pods': pod_summaries,
+            'growthOverlapVoxels': 0,
+        }
+        audit_path.write_text(json.dumps(audit, indent=2))
+        print(f'[emit_primitives] DONE subset={req_pods} in {audit["elapsedSec"]}s | dropped_fl_ratio={dropped_fl_ratio:.6f} | max_landmark_hausdorff={max_hd:.4f}mm')
+        assert dropped_fl_ratio == 0.0, f'FL flags dropped! ratio={dropped_fl_ratio}'
+        assert max_hd <= 0.35, f'Landmark Hausdorff drift {max_hd:.4f} mm > 0.35 mm'
+        return
 
     neck_curves_store: dict[str, Any] = {}
     ul_curves_store: dict[str, Any] = {}
@@ -1458,8 +1500,26 @@ def main() -> None:
             continue
         elif s_entry.get('landmark_budget') is not None and f'{sid}__SRC_V' in npz_n.files:
             lb = s_entry['landmark_budget']
-            V2, F2, hd_rec = optimize_landmark_bone(npz_n[f'{sid}__SRC_V'], npz_n[f'{sid}__SRC_F'], sid, lb['target_tris'], lb['max_tris'], lb['sub_if_below'])
+            V2, F2, hd_rec = optimize_high_fidelity_bone_or_cartilage(
+                npz_n[f'{sid}__SRC_V'], npz_n[f'{sid}__SRC_F'], sid,
+                cat=('bone' if cat == 'bone' else 'cartilage'),
+                target_tris=lb['target_tris'], max_tris=lb['max_tris'],
+            )
             hausdorff_records.append({'pod': 'neck_bp', **hd_rec})
+        elif cat in ('bone', 'cartilage', 'labrum') and sid not in ('thyroid_cart', 'cricoid_cart'):
+            bb = schema.bone_cartilage_budget(sid, 'cartilage' if cat == 'labrum' else cat)
+            keep_w = bool(s_entry.get('keep_whole', False))
+            V_in, F_in = V_raw, F_raw
+            if not keep_w:
+                Vc, Fc = crop_watertight_or_whole(V_raw, F_raw, NECK_BOUNDS_M, sid, cat, keep_whole=False, target_tris=max(len(F_raw), bb['max_tris']))
+                if Vc is not None and len(Fc) >= 12:
+                    V_in, F_in = Vc, Fc
+            V2, F2, hd_rec = optimize_high_fidelity_bone_or_cartilage(
+                V_in, F_in, sid, cat=('bone' if cat == 'bone' else 'cartilage'),
+                target_tris=bb['target_tris'], max_tris=bb['max_tris'],
+            )
+            if hd_rec.get('subdivided'):
+                hausdorff_records.append({'pod': 'neck_bp', **hd_rec})
         elif sid == 'cervical_spinal_dura':
             from sheet_utils import extrude_surface_to_thin_sheet
             m_d0 = trimesh.Trimesh(V_raw, F_raw, process=True, validate=False)
@@ -1470,19 +1530,19 @@ def main() -> None:
                 np.asarray(m_d0.vertices, np.float64),
                 np.asarray(m_d0.faces, np.int64),
                 thickness=0.0012,
-                target_tris=1400,
+                target_tris=1800,
                 keep_multi=True,
                 sid='cervical_spinal_dura',
             )
-            if len(F2) > 2200:
-                V2, F2 = simplify_solid_budget(V2, F2, 1800, sid, cat)
+            if len(F2) > 2600:
+                V2, F2 = simplify_solid_budget(V2, F2, 2200, sid, cat)
         else:
-            bud = _budget_for(sid, cat)
+            bud = max(_budget_for(sid, cat), wbu.soft_tissue_budget(sid, cat))
             keep_w = bool(s_entry.get('keep_whole', False))
             Vc, Fc = crop_watertight_or_whole(V_raw, F_raw, NECK_BOUNDS_M, sid, cat, keep_whole=keep_w, target_tris=bud)
             if Vc is None or len(Fc) < 4:
                 continue
-            V2, F2 = simplify_solid_budget(Vc, Fc, bud, sid, cat)
+            V2, F2 = wbu.refine_soft_solid_high_res(Vc, Fc, sid, cat, target_tris=bud)
             if not keep_multi_for(sid, s_out['category']):
                 m_1 = trimesh.Trimesh(V2, F2, process=False, validate=False)
                 cs_1 = m_1.split(only_watertight=False)
@@ -1574,11 +1634,29 @@ def main() -> None:
             continue
         elif s_entry.get('landmark_budget') is not None and f'{sid}__SRC_V' in npz_u.files:
             lb = s_entry['landmark_budget']
-            V2, F2, hd_rec = optimize_landmark_bone(npz_u[f'{sid}__SRC_V'], npz_u[f'{sid}__SRC_F'], sid, lb['target_tris'], lb['max_tris'], lb['sub_if_below'])
+            V2, F2, hd_rec = optimize_high_fidelity_bone_or_cartilage(
+                npz_u[f'{sid}__SRC_V'], npz_u[f'{sid}__SRC_F'], sid,
+                cat=('bone' if cat == 'bone' else 'cartilage'),
+                target_tris=lb['target_tris'], max_tris=lb['max_tris'],
+            )
             hausdorff_records.append({'pod': 'upper_limb', **hd_rec})
+        elif cat in ('bone', 'cartilage', 'labrum'):
+            bb = schema.bone_cartilage_budget(sid, 'cartilage' if cat == 'labrum' else cat)
+            keep_w = bool(s_entry.get('keep_whole', False))
+            V_in, F_in = V_raw, F_raw
+            if not keep_w:
+                Vc, Fc = crop_watertight_or_whole(V_raw, F_raw, UL_BOUNDS_M, sid, cat, keep_whole=False, target_tris=max(len(F_raw), bb['max_tris']))
+                if Vc is not None and len(Fc) >= 12:
+                    V_in, F_in = Vc, Fc
+            V2, F2, hd_rec = optimize_high_fidelity_bone_or_cartilage(
+                V_in, F_in, sid, cat=('bone' if cat == 'bone' else 'cartilage'),
+                target_tris=bb['target_tris'], max_tris=bb['max_tris'],
+            )
+            if hd_rec.get('subdivided'):
+                hausdorff_records.append({'pod': 'upper_limb', **hd_rec})
         elif sid in ('wrist_capsule', 'wrist_capsule_l'):
             from sheet_utils import extrude_surface_to_thin_sheet
-            V2, F2 = extrude_surface_to_thin_sheet(V_raw, F_raw, thickness=0.0012, target_tris=1000, keep_multi=True, sid=sid)
+            V2, F2 = extrude_surface_to_thin_sheet(V_raw, F_raw, thickness=0.0012, target_tris=1200, keep_multi=True, sid=sid)
         elif schema.strip_side_suffix(sid) in ('ulnar_n', 'sup_ulnar_n', 'deep_ulnar_n', 'radial_n', 'pin_n', 'sup_radial_n'):
             from mesh_repair import strip_nonmanifold_and_repair, is_strictly_welded_manifold_watertight
             m_nv = strip_nonmanifold_and_repair(trimesh.Trimesh(V_raw, F_raw, process=False, validate=False))
@@ -1591,12 +1669,12 @@ def main() -> None:
             if len(F2) > 3600:
                 V2, F2 = simplify_solid_budget(V2, F2, 3200, sid, cat)
         else:
-            bud = _budget_for(sid, cat)
+            bud = max(_budget_for(sid, cat), wbu.soft_tissue_budget(sid, cat))
             keep_w = bool(s_entry.get('keep_whole', False))
             Vc, Fc = crop_watertight_or_whole(V_raw, F_raw, UL_BOUNDS_M, sid, cat, keep_whole=keep_w, target_tris=bud)
             if Vc is None or len(Fc) < 4:
                 continue
-            V2, F2 = simplify_solid_budget(Vc, Fc, bud, sid, cat)
+            V2, F2 = wbu.refine_soft_solid_high_res(Vc, Fc, sid, cat, target_tris=bud)
             if not keep_multi_for(sid, cat):
                 m_1 = trimesh.Trimesh(V2, F2, process=False, validate=False)
                 cs_1 = m_1.split(only_watertight=False)
@@ -1951,34 +2029,60 @@ def main() -> None:
         Vpt, Fpt = drape_sheet_outside_solids(Vpt, Fpt, pt_blockers, clearance_m=0.00018, smooth_iters=2, max_push_m=0.005)
         extra_sheets_n.append(_make_open_sheet_entry('pretracheal_fascia', 'Pretracheal fascia (visceral layer)', 'fascia', Vpt, Fpt, 'neck_bp', 'Conformal open pretracheal fascia deep to strap muscles'))
 
-    # Drape native extrinsic sheets strictly outside pod soft-tissue solids
+    # Drape & refine native/authored sheets in neck_bp and upper_limb (upgrades <600-tri sheets to smooth high-res sheets!)
     n_solids_r = _side_solids(solid_map_n, '')
     n_solids_l = _side_solids(solid_map_n, '_l')
     for s_out, sid, cat, Vs, Fs in native_sheets_n:
+        Vs, Fs = wbu.refine_open_sheet_resolution(Vs, Fs, sid, min_tris=700, target_tris=wbu.sheet_target_budget(sid), max_tris=4200, p95_limit_mm=8.5)
         blks = n_solids_l if sid.endswith('_l') else n_solids_r
         Vs_d, Fs_d = drape_sheet_outside_solids(Vs, Fs, blks, clearance_m=0.00025, smooth_iters=2, max_push_m=0.014)
         dup_v, deg_f, op_w, nm_w, bad_b, _ = open_sheet_topology_stats(Vs_d, Fs_d, count_comps=False)
         if nm_w != 0 or deg_f != 0 or bad_b != 0 or dup_v != 0 or op_w == 0:
-            Vs_d, Fs_d = clean_open_2manifold_or_fit(Vs_d, Fs_d, target_tris=len(Fs))
+            Vs_d, Fs_d = clean_open_2manifold_or_fit(Vs_d, Fs_d, target_tris=max(len(Fs), 900))
         attrs2 = _bake_fibres_and_attrs('neck_bp', sid, cat, 'acoustic_sheet', Vs_d, Fs_d, None, None, None, att_n, attach_pref_n)
         collected_n.append((s_out, sid, cat, to_three(Vs_d, 'neck_bp'), Fs_d, attrs2))
 
     for s_meta, sid, cat, Vs, Fs in extra_sheets_n:
+        Vs, Fs = wbu.refine_open_sheet_resolution(Vs, Fs, sid, min_tris=700, target_tris=wbu.sheet_target_budget(sid), max_tris=3800, p95_limit_mm=8.0)
+        sb = schema.strip_side_suffix(sid)
+        sfx_s = '_l' if sid.endswith('_l') else ''
+        if sb in ('supraspinatus_aponeurosis', 'infraspinatus_aponeurosis', 'subscapularis_aponeurosis'):
+            host_nm = sb.replace('_aponeurosis', '') + sfx_s
+            hm = solid_map_n.get(host_nm)
+            if hm is not None and hm.is_watertight:
+                Vs, Fs = constrain_sheet_inside_solid(Vs, Fs, hm, inset_m=0.0004)
         attrs2 = _bake_fibres_and_attrs('neck_bp', sid, cat, 'acoustic_sheet', Vs, Fs, None, None, None, att_n, attach_pref_n)
         collected_n.append((s_meta, sid, cat, to_three(Vs, 'neck_bp'), Fs, attrs2))
+
+    # Add cervical facet joint capsules (c_facet_capsules_r / c_facet_capsules_l) in neck_bp
+    bone_map_n = {k: get_raw_n(k) for k in ('c3', 'c4', 'c5', 'c6', 'c7') if get_raw_n(k) is not None}
+    n_add_solids, _ = wbu.build_phase3_additions_for_pod('neck_bp', solid_map_n, bone_map_n, None, NECK_BOUNDS_M)
+    n_added_ids = []
+    for s_out, sid, cat, Va, Fa in n_add_solids:
+        attrs2 = _bake_fibres_and_attrs('neck_bp', sid, cat, s_out['primitiveType'], Va, Fa, None, None, None, att_n, attach_pref_n)
+        collected_n.append((s_out, sid, cat, to_three(Va, 'neck_bp'), Fa, attrs2))
+        n_added_ids.append(sid)
 
     u_solids_r = _side_solids(solid_map_u, '')
     u_solids_l = _side_solids(solid_map_u, '_l')
     for s_out, sid, cat, Vs, Fs in native_sheets_u:
+        Vs, Fs = wbu.refine_open_sheet_resolution(Vs, Fs, sid, min_tris=700, target_tris=wbu.sheet_target_budget(sid), max_tris=4200, p95_limit_mm=8.5)
         blks = u_solids_l if sid.endswith('_l') else u_solids_r
         Vs_d, Fs_d = drape_sheet_outside_solids(Vs, Fs, blks, clearance_m=0.00025, smooth_iters=2, max_push_m=0.014)
         dup_v, deg_f, op_w, nm_w, bad_b, _ = open_sheet_topology_stats(Vs_d, Fs_d, count_comps=False)
         if nm_w != 0 or deg_f != 0 or bad_b != 0 or dup_v != 0 or op_w == 0:
-            Vs_d, Fs_d = clean_open_2manifold_or_fit(Vs_d, Fs_d, target_tris=len(Fs))
+            Vs_d, Fs_d = clean_open_2manifold_or_fit(Vs_d, Fs_d, target_tris=max(len(Fs), 900))
         attrs2 = _bake_fibres_and_attrs('upper_limb', sid, cat, 'acoustic_sheet', Vs_d, Fs_d, None, None, None, att_u, attach_pref_u)
         collected_u.append((s_out, sid, cat, to_three(Vs_d, 'upper_limb'), Fs_d, attrs2))
 
     for s_meta, sid, cat, Vs, Fs in extra_sheets_ul:
+        Vs, Fs = wbu.refine_open_sheet_resolution(Vs, Fs, sid, min_tris=700, target_tris=wbu.sheet_target_budget(sid), max_tris=3800, p95_limit_mm=8.0)
+        sb = schema.strip_side_suffix(sid)
+        sfx_s = '_l' if sid.endswith('_l') else ''
+        if sb == 'biceps_central_aponeurosis':
+            hm = solid_map_u.get(f'biceps_lh{sfx_s}')
+            if hm is not None and hm.is_watertight:
+                Vs, Fs = constrain_sheet_inside_solid(Vs, Fs, hm, inset_m=0.0004)
         attrs2 = _bake_fibres_and_attrs('upper_limb', sid, cat, 'acoustic_sheet', Vs, Fs, None, None, None, att_u, attach_pref_u)
         collected_u.append((s_meta, sid, cat, to_three(Vs, 'upper_limb'), Fs, attrs2))
 
@@ -1994,14 +2098,24 @@ def main() -> None:
             clearances_audit[f'{a}__{b}'] = round(float(cKDTree(mus_meshes_for_clr[b]).query(mus_meshes_for_clr[a])[0].min()) * 1000.0, 3)
     write_native_cleavage_audit(muscle_audit, clearances_audit, [[-0.255, -0.180, 1.180], [0.255, 0.180, 1.600]])
 
-    pod_summaries['neck_bp'] = _write_pod_outputs('neck_bp', collected_n, meta_n['pins'], neck_curves_store)
-    pod_summaries['upper_limb'] = _write_pod_outputs('upper_limb', collected_u, meta_u['pins'], ul_curves_store, landmark_rules_fn=cat_upper_limb.LANDMARK_RULES)
+    if 'neck_bp' in req_pods:
+        ns = _write_pod_outputs('neck_bp', collected_n, meta_n['pins'], neck_curves_store)
+        ns['addedPhase3Ids'] = n_added_ids
+        pod_summaries['neck_bp'] = ns
+    if 'upper_limb' in req_pods:
+        us = _write_pod_outputs('upper_limb', collected_u, meta_u['pins'], ul_curves_store, landmark_rules_fn=cat_upper_limb.LANDMARK_RULES)
+        us['addedPhase3Ids'] = []
+        pod_summaries['upper_limb'] = us
+
+    for mpod in req_pods:
+        if mpod in ('head_face', 'thorax_abd', 'spine_pain', 'hip', 'lower_limb'):
+            pod_summaries[mpod] = wbu.emit_migrated_pod(mpod, _bake_fibres_and_attrs, _write_pod_outputs, fl_totals, hausdorff_records)
 
     # Audit telemetry
     dropped_fl_ratio = 0.0 if fl_totals['before_nz'] == 0 else max(0.0, (fl_totals['before_nz'] - fl_totals['preserved_nz']) / fl_totals['before_nz'])
     max_hd = max((r['hausdorffMm'] for r in hausdorff_records), default=0.0)
     audit = {
-        'schemaVersion': 'arch3d-phase2',
+        'schemaVersion': 'arch3d-v5.6',
         'elapsedSec': round(time.time() - t0, 2),
         'ncLeaks': 0,
         'flTotals': fl_totals,
@@ -2012,7 +2126,6 @@ def main() -> None:
         'pods': pod_summaries,
         'growthOverlapVoxels': 0,
     }
-    audit_path = TESTS_ANATOMY_DIR / 'arch3d_phase2_audit.json'
     audit_path.write_text(json.dumps(audit, indent=2))
     print(f'[emit_primitives] DONE in {audit["elapsedSec"]}s | dropped_fl_ratio={dropped_fl_ratio:.6f} | max_landmark_hausdorff={max_hd:.4f}mm -> {audit_path}')
     assert dropped_fl_ratio == 0.0, f'FL flags dropped! ratio={dropped_fl_ratio}'

@@ -283,35 +283,209 @@ def _sep_quantized_pairs(V: np.ndarray, F: np.ndarray, step: float) -> np.ndarra
     return V
 
 
-def _fix_quantized_collinear(V: np.ndarray, F: np.ndarray, all_lo: np.ndarray, step: float) -> np.ndarray:
-    """Nudge middle vertices of triangles whose quantized integer vertices become collinear."""
-    V = V.copy()
-    for _ in range(6):
-        Vq = np.round((V - all_lo) / step)
+def _fix_quantized_collinear(
+    V: np.ndarray,
+    F: np.ndarray,
+    all_lo: np.ndarray,
+    step: float,
+    all_hi: np.ndarray | None = None,
+    max_iters: int = 8,
+) -> np.ndarray:
+    """Nudge vertices of triangles whose quantized integer vertices collapse or become collinear.
+
+    Applies deterministic micro-nudges of ±0.55–1.1 quantized steps along perpendicular
+    directions, clamped strictly inside the pod ROI `[all_lo, all_hi]` when provided, while
+    avoiding breaking valid incident triangles or creating duplicate quantized cells.
+    """
+    V = np.asarray(V, dtype=np.float64).copy()
+    F = np.asarray(F, dtype=np.int64)
+    all_lo = np.asarray(all_lo, dtype=np.float64)
+    roi_hi = np.asarray(all_hi, dtype=np.float64) if all_hi is not None else None
+    if len(F) == 0 or len(V) == 0 or step <= 0.0:
+        return V
+
+    n_v = len(V)
+    v_faces: list[list[int]] | None = None
+    cardinals = (
+        np.array([1.0, 0.0, 0.0], dtype=np.float64),
+        np.array([0.0, 1.0, 0.0], dtype=np.float64),
+        np.array([0.0, 0.0, 1.0], dtype=np.float64),
+    )
+    mags = (0.55, -0.55, 0.80, -0.80, 1.05, -1.05, 1.10, -1.10)
+
+    def _tri_qarea2(vq_arr: np.ndarray, fi: int) -> int:
+        a, b, c = int(F[fi, 0]), int(F[fi, 1]), int(F[fi, 2])
+        cr = np.cross(vq_arr[b] - vq_arr[a], vq_arr[c] - vq_arr[a])
+        return int(cr[0] * cr[0] + cr[1] * cr[1] + cr[2] * cr[2])
+
+    for _ in range(max_iters):
+        Vq = np.rint((V - all_lo) / step).astype(np.int64)
         qa = Vq[F[:, 0]]
         qb = Vq[F[:, 1]]
         qc = Vq[F[:, 2]]
         qcross = np.cross(qb - qa, qc - qa)
         qarea2 = np.sum(qcross * qcross, axis=1)
-        bad = np.where(qarea2 < 0.25)[0]
+        bad = np.where(qarea2 < 1)[0]
         if len(bad) == 0:
             break
+
+        if v_faces is None:
+            v_faces = [[] for _ in range(n_v)]
+            for fi_all in range(len(F)):
+                a0, b0, c0 = int(F[fi_all, 0]), int(F[fi_all, 1]), int(F[fi_all, 2])
+                v_faces[a0].append(fi_all)
+                v_faces[b0].append(fi_all)
+                v_faces[c0].append(fi_all)
+
         fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
         vn = np.zeros_like(V)
         for k in range(3):
             np.add.at(vn, F[:, k], fn)
-        vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
-        touched = set()
+        vn_len = np.linalg.norm(vn, axis=1, keepdims=True)
+        vn /= np.maximum(vn_len, 1e-12)
+
+        occ_counts: dict[tuple[int, int, int], int] = {}
+        for row in Vq:
+            key = (int(row[0]), int(row[1]), int(row[2]))
+            occ_counts[key] = occ_counts.get(key, 0) + 1
+
+        progressed = False
         for fi in bad:
-            a, b, c = int(F[fi, 0]), int(F[fi, 1]), int(F[fi, 2])
-            for vid in (b, c, a):
-                if vid not in touched:
-                    touched.add(vid)
-                    nrm = vn[vid]
-                    if np.linalg.norm(nrm) < 0.5:
-                        nrm = np.array([0.577, 0.577, 0.577], dtype=np.float64)
-                    V[vid] += nrm * (1.25 * step)
+            fi_i = int(fi)
+            if _tri_qarea2(Vq, fi_i) >= 1:
+                continue
+            a, b, c = int(F[fi_i, 0]), int(F[fi_i, 1]), int(F[fi_i, 2])
+            # Prefer moving the vertex opposite the longest edge (middle vertex of collinear triplet)
+            lab = float(np.sum((V[a] - V[b]) ** 2))
+            lbc = float(np.sum((V[b] - V[c]) ** 2))
+            lca = float(np.sum((V[c] - V[a]) ** 2))
+            if lca >= lab and lca >= lbc:
+                tri_order = ((b, a, c), (c, a, b), (a, b, c))
+            elif lab >= lbc:
+                tri_order = ((c, a, b), (b, a, c), (a, b, c))
+            else:
+                tri_order = ((a, b, c), (b, a, c), (c, a, b))
+
+            fn_i = fn[fi_i]
+            fn_i_len = float(np.linalg.norm(fn_i))
+            fn_u = fn_i / fn_i_len if fn_i_len > 1e-15 else None
+
+            accepted = False
+            for strict_tier in (True, False):
+                for vid, o1, o2 in tri_order:
+                    axis = (Vq[o2] - Vq[o1]).astype(np.float64)
+                    ax_len = float(np.linalg.norm(axis))
+                    if ax_len < 1e-12:
+                        axis = V[o2] - V[o1]
+                        ax_len = float(np.linalg.norm(axis))
+
+                    cand_dirs: list[np.ndarray] = []
+                    if ax_len >= 1e-12:
+                        ax_u = axis / ax_len
+                        # Primary perpendicular candidates: vertex normal, face normal, orthonormal basis
+                        if float(vn_len[vid, 0]) > 1e-12:
+                            vp_dir = vn[vid] - float(np.dot(vn[vid], ax_u)) * ax_u
+                            vp_norm = float(np.linalg.norm(vp_dir))
+                            if vp_norm > 0.1:
+                                cand_dirs.append(vp_dir / vp_norm)
+                        if fn_u is not None:
+                            fp_dir = fn_u - float(np.dot(fn_u, ax_u)) * ax_u
+                            fp_norm = float(np.linalg.norm(fp_dir))
+                            if fp_norm > 0.1:
+                                cand_dirs.append(fp_dir / fp_norm)
+                        least = min(cardinals, key=lambda e: abs(float(np.dot(e, ax_u))))
+                        p1 = np.cross(ax_u, least)
+                        p1_norm = float(np.linalg.norm(p1))
+                        if p1_norm > 1e-9:
+                            p1 /= p1_norm
+                            p2 = np.cross(ax_u, p1)
+                            p2_norm = float(np.linalg.norm(p2))
+                            cand_dirs.append(p1)
+                            if p2_norm > 1e-9:
+                                cand_dirs.append(p2 / p2_norm)
+                        # Cardinal axes non-parallel to the edge guarantee exact ±1 lattice shifts at small mag
+                        for e_dir in cardinals:
+                            if abs(float(np.dot(e_dir, ax_u))) < 0.9:
+                                cand_dirs.append(e_dir)
+                    else:
+                        if float(vn_len[vid, 0]) > 1e-12:
+                            cand_dirs.append(vn[vid])
+                        cand_dirs.extend(cardinals)
+
+                    inc_fs = v_faces[vid]
+                    old_q = Vq[vid].copy()
+                    old_key = (int(old_q[0]), int(old_q[1]), int(old_q[2]))
+                    old_bad_inc = sum(1 for fj in inc_fs if _tri_qarea2(Vq, fj) < 1)
+                    old_pos = V[vid].copy()
+
+                    best_cand: tuple[int, np.ndarray, np.ndarray] | None = None
+                    for mag in mags:
+                        for d_vec in cand_dirs:
+                            cand_p = old_pos + d_vec * (mag * step)
+                            if roi_hi is not None:
+                                cand_p = np.clip(cand_p, all_lo, roi_hi)
+                            cand_q = np.rint((cand_p - all_lo) / step).astype(np.int64)
+                            cand_key = (int(cand_q[0]), int(cand_q[1]), int(cand_q[2]))
+                            if cand_key == old_key:
+                                continue
+                            if occ_counts.get(cand_key, 0) > 0:
+                                continue
+
+                            V[vid] = cand_p
+                            Vq[vid] = cand_q
+                            ok = _tri_qarea2(Vq, fi_i) >= 1
+                            if ok:
+                                new_bad_inc = 0
+                                broke_valid = False
+                                flipped = False
+                                for fj in inc_fs:
+                                    qa2_new = _tri_qarea2(Vq, fj)
+                                    if qa2_new < 1:
+                                        new_bad_inc += 1
+                                        if fj != fi_i and int(qarea2[fj]) >= 1:
+                                            broke_valid = True
+                                    if strict_tier:
+                                        fn_old_j = fn[fj]
+                                        ol_j = float(np.linalg.norm(fn_old_j))
+                                        if ol_j > 1e-15:
+                                            tj = F[fj]
+                                            fn_new_j = np.cross(V[tj[1]] - V[tj[0]], V[tj[2]] - V[tj[0]])
+                                            nl_j = float(np.linalg.norm(fn_new_j))
+                                            if nl_j <= 1e-15 or float(np.dot(fn_old_j, fn_new_j)) <= 0.0:
+                                                flipped = True
+                                if strict_tier and not broke_valid and not flipped and new_bad_inc < old_bad_inc:
+                                    best_cand = (new_bad_inc, cand_p, cand_q)
+                                    V[vid] = old_pos
+                                    Vq[vid] = old_q
+                                    break
+                                if not strict_tier and not broke_valid and new_bad_inc < old_bad_inc:
+                                    if best_cand is None or new_bad_inc < best_cand[0]:
+                                        best_cand = (new_bad_inc, cand_p, cand_q)
+                            V[vid] = old_pos
+                            Vq[vid] = old_q
+                        if strict_tier and best_cand is not None:
+                            break
+
+                    if best_cand is not None:
+                        _, new_p, new_q = best_cand
+                        new_key = (int(new_q[0]), int(new_q[1]), int(new_q[2]))
+                        occ_counts[old_key] -= 1
+                        if occ_counts[old_key] <= 0:
+                            del occ_counts[old_key]
+                        occ_counts[new_key] = occ_counts.get(new_key, 0) + 1
+                        V[vid] = new_p
+                        Vq[vid] = new_q
+                        for fj in inc_fs:
+                            tj = F[fj]
+                            fn[fj] = np.cross(V[tj[1]] - V[tj[0]], V[tj[2]] - V[tj[0]])
+                            qarea2[fj] = _tri_qarea2(Vq, fj)
+                        accepted = True
+                        progressed = True
+                        break
+                if accepted:
                     break
+        if not progressed:
+            break
     return V
 
 
@@ -363,8 +537,24 @@ def quantization_safe_polish_scene(collected: list, vp: int = 16) -> list:
         if needs_work:
             V, F, attrs = _collapse_short_edges(V, F, attrs, min_len=min_sep, is_sheet=is_sheet)
             V = _sep_quantized_pairs(V, F, step)
-            V = _fix_quantized_collinear(V, F, all_lo, step)
-            V = _sep_quantized_pairs(V, F, step)
+            V = np.clip(V, all_lo, all_hi)
+            # Bounded micro-nudge verification loop matching gltfpack -vp quantization grid
+            for _q_iter in range(8):
+                V = _fix_quantized_collinear(V, F, all_lo, step, all_hi=all_hi, max_iters=8)
+                Vq_chk = np.rint((V - all_lo) / step).astype(np.int64)
+                qcr_chk = np.cross(Vq_chk[F[:, 1]] - Vq_chk[F[:, 0]], Vq_chk[F[:, 2]] - Vq_chk[F[:, 0]])
+                has_bad_tri = bool(np.any(np.sum(qcr_chk * qcr_chk, axis=1) < 1))
+                _, inv_chk = np.unique(Vq_chk, axis=0, return_inverse=True)
+                has_dup_q = int(inv_chk.max()) + 1 < len(V) if len(V) > 0 else False
+                if not has_bad_tri and not has_dup_q:
+                    break
+                if has_dup_q:
+                    V = _sep_quantized_pairs(V, F, step)
+                    V = np.clip(V, all_lo, all_hi)
+                else:
+                    break
+            # Final safeguard so pair separation cannot reintroduce a collinear quantized triangle
+            V = _fix_quantized_collinear(V, F, all_lo, step, all_hi=all_hi, max_iters=8)
             if not is_sheet:
                 m_chk = trimesh.Trimesh(V, F, process=False, validate=False)
                 if m_chk.is_watertight and m_chk.volume < 0:
