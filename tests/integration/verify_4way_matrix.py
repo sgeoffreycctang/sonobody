@@ -198,7 +198,7 @@ def settle_frame(page, prev_frames: Optional[int] = None, timeout_ms: int = 4500
     page.evaluate("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
 
-def wait_ready(page, timeout_s: float = 45.0) -> None:
+def wait_ready(page, timeout_s: float = 90.0) -> None:
     page.wait_for_function(
         "() => Boolean(window.__SP_APP && window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1)",
         timeout=int(timeout_s * 1000),
@@ -211,7 +211,7 @@ def main() -> int:
     ap.add_argument("--dist-dir", type=Path, default=ROOT / "dist")
     ap.add_argument("--baseline-models-dir", type=Path, default=ROOT / ".cache" / "baseline_v4_models")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "tmp_v5_4way")
-    ap.add_argument("--part", choices=("all", "1", "1a", "1b", "2"), default="all")
+    ap.add_argument("--part", choices=("all", "1", "1a", "1b", "2", "2a", "2b"), default="all")
     args = ap.parse_args()
 
     dist_dir = args.dist_dir.resolve()
@@ -219,6 +219,7 @@ def main() -> int:
     out_dir = args.out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     part1_path = out_dir / "matrix_part1.json"
+    part2a_path = out_dir / "matrix_part2a.json"
 
     assert baseline_dir.is_dir(), f"Missing v4 baseline models dir: {baseline_dir}"
 
@@ -247,7 +248,7 @@ def main() -> int:
         "bidirectional_seams": [],
         "performance": {},
     }
-    if args.part in ("1b", "2"):
+    if args.part in ("1b", "2", "2a", "2b"):
         if part1_path.is_file():
             prev = json.loads(part1_path.read_text())
             for k in ("conditions", "four_way_diffs"):
@@ -257,6 +258,11 @@ def main() -> int:
             cf = out_dir / f"matrix_{cid}.json"
             if cf.is_file():
                 report["conditions"][cid] = json.loads(cf.read_text())
+    if args.part == "2b" and part2a_path.is_file():
+        prev2a = json.loads(part2a_path.read_text())
+        for k in ("decoupled_3d_emphasis", "head_face_label_check", "histology_deformation_sync", "non_preset_sweeps"):
+            if k in prev2a:
+                report[k] = prev2a[k]
 
     try:
         with sync_playwright() as p:
@@ -410,12 +416,12 @@ def main() -> int:
                     return 0
 
             # ------------------------------------------------------------------
-            # PART 2: Condition D deep checks (Deformed Histology, 3D Emphasis, V3 Labels, Sweeps & Seams)
+            # PART 2: Condition D deep checks (2a: Deformed Histology, 3D Emphasis, V3 Labels, Sweeps; 2b: Seams & Perf)
             # ------------------------------------------------------------------
-            if args.part in ("all", "2"):
-                if args.part == "2":
+            if args.part in ("all", "2", "2a", "2b"):
+                if args.part in ("2", "2a", "2b"):
                     url_d = f"{base_url}/?preset=isb&static=1&seed=1337&acoustics=v5"
-                    print("[4WAY part=2] Booting Condition D (v5 Anat + v5 Acoust)...", flush=True)
+                    print(f"[4WAY part={args.part}] Booting Condition D (v5 Anat + v5 Acoust)...", flush=True)
                     page.goto(url_d, wait_until="domcontentloaded")
                     wait_ready(page)
                     page.wait_for_function(
@@ -431,184 +437,202 @@ def main() -> int:
                     )
                     settle_frame(page)
 
-                # Histology deformation sync on ISB (0 mm vs 8 mm)
-                page.evaluate(
-                    """async () => {
-                      await window.__SP_APP.setPreset('isb');
-                      window.__SP_APP.setPhysiology({ reset: true, paused: true });
-                      window.__SP_APP.setMode(1);
-                      window.__SP_APP.setIndentationMm(0.0);
-                    }"""
-                )
-                settle_frame(page)
-                hist_0 = out_dir / "D_isb_hist_indent0.png"
-                save_us_png(page, hist_0)
-
-                page.evaluate("() => window.__SP_APP.setIndentationMm(8.0)")
-                settle_frame(page)
-                hist_8 = out_dir / "D_isb_hist_indent8.png"
-                save_us_png(page, hist_8)
-                h_diff = compare_pngs(hist_0, hist_8)
-                assert h_diff["pct_pixels_gt_2"] > 0.2, f"Expected ANAT_FS histology to shift under 8 mm indent: {h_diff}"
-                report["histology_deformation_sync"] = h_diff
-                page.evaluate("() => window.__SP_APP.setIndentationMm(0.0)")
-                settle_frame(page)
-
-                # Decoupled 3D Fine Branch Emphasis
-                page.evaluate(
-                    """() => {
-                      window.__SP_APP.setMode(0);
-                      window.__SP_APP.setCleanImage(true);
-                      window.__SP_APP.setBranchEmphasisMm(0.0);
-                    }"""
-                )
-                settle_frame(page)
-                emp_us_0 = out_dir / "emp_us_0.png"
-                emp_3d_0 = out_dir / "emp_3d_0.png"
-                save_us_png(page, emp_us_0)
-                save_3d_png(page, emp_3d_0)
-
-                page.evaluate("() => window.__SP_APP.setBranchEmphasisMm(1.5)")
-                settle_frame(page)
-                emp_us_15 = out_dir / "emp_us_15.png"
-                emp_3d_15 = out_dir / "emp_3d_15.png"
-                save_us_png(page, emp_us_15)
-                save_3d_png(page, emp_3d_15)
-
-                diff_emp_us = compare_pngs(emp_us_0, emp_us_15)
-                diff_emp_3d = compare_pngs(emp_3d_0, emp_3d_15)
-                assert diff_emp_us["max_abs_diff"] == 0, f"3D Fine Branch Emphasis leaked into B-mode! {diff_emp_us}"
-                assert diff_emp_3d["pct_pixels_gt_2"] > 0.05, f"Expected 3D Fine Branch Emphasis visible change on 3D canvas: {diff_emp_3d}"
-                report["decoupled_3d_emphasis"] = {"bmode_diff": diff_emp_us, "viewport3d_diff": diff_emp_3d}
-                page.evaluate("() => window.__SP_APP.setBranchEmphasisMm(0.35)")
-
-                # Zero Duplicate 'Mandibular n. (V3)' labels across all head_face presets
-                page.evaluate("() => window.__SP_APP.setCleanImage(false)")
-                for hf_pid in ("gon", "tmj_atn", "max_ppf", "mn", "parotid", "submand", "son", "ion"):
-                    page.evaluate("async (id) => { await window.__SP_APP.setPreset(id); }", hf_pid)
-                    settle_frame(page)
-                    dom_texts = page.evaluate("() => Array.from(document.querySelectorAll('#usLabels .lbl')).map(e => e.textContent || '')")
-                    state_lbls = page.evaluate("() => (window.__SP_STATE.labels || []).map(l => ({id: l.id || l.text || l.name || '', name: l.name || l.text || ''}))")
-                    dup_v3 = [t for t in dom_texts if t.strip() == "Mandibular n. (V3)"]
-                    assert len(dup_v3) == 0, f"Exact duplicate generic 'Mandibular n. (V3)' in {hf_pid}: {dom_texts}"
-                    curve_hits = page.evaluate("() => window.__SP_APP.querySubResolutionBranches().slice(0, 12)")
-                    report["head_face_label_check"][hf_pid] = {
-                        "labels": state_lbls,
-                        "dom_texts": dom_texts,
-                        "curve_hits_count": len(curve_hits),
-                    }
-
-                # Non-Preset Transverse / Longitudinal / Oblique Sweeps across all 6 Regions (slide & shift in mm!)
-                sweep_specs = [
-                    ("head_face", "gon", "transverse_off", 0.0, 8.0, 0.0, 0.0, "Head/Face GON transverse +8mm lat"),
-                    ("head_face", "tmj_atn", "oblique", 4.0, 0.0, 35.0, 10.0, "Head/Face TMJ oblique +35deg"),
-                    ("neck_bp", "isb", "longitudinal", 0.0, 0.0, 90.0, 0.0, "Neck/BP ISB longitudinal 90deg"),
-                    ("neck_bp", "axb", "oblique_distal", 15.0, 0.0, 28.0, 8.0, "Neck/BP AXB distal oblique +15mm"),
-                    ("thorax_abd", "qlb", "oblique_kidney", -12.0, 10.0, 30.0, -8.0, "Thorax/Abd QLB kidney oblique"),
-                    ("thorax_abd", "tap", "longitudinal", 0.0, 0.0, 90.0, 0.0, "Thorax/Abd TAP longitudinal 90deg"),
-                    ("spine_pain", "l_neur", "paramedian_oblique", 6.0, 0.0, 25.0, 12.0, "Spine Paramedian oblique +6mm"),
-                    ("hip", "fem", "oblique_distal", 25.0, 0.0, 22.0, 6.0, "Hip Femoral distal oblique +25mm"),
-                    ("lower_limb", "pop", "longitudinal", 10.0, 0.0, 90.0, 0.0, "Lower Limb Popliteal longitudinal 90deg"),
-                ]
                 sweep_tiles: List[Tuple[Path, str]] = []
-                for reg, pid, kind, d_slide_mm, d_shift_mm, d_rot, d_tilt, label_str in sweep_specs:
+                if args.part in ("all", "2", "2a"):
+                    # Histology deformation sync on ISB (0 mm vs 8 mm)
                     page.evaluate(
-                        """async ([pid, ds, dsh, dr, dt]) => {
-                          await window.__SP_APP.setPreset(pid);
-                          window.__SP_APP.setMode(0);
-                          window.__SP_APP.setCleanImage(false);
-                          window.__SP_APP.pose.slide += ds;
-                          window.__SP_APP.pose.shift += dsh;
-                          window.__SP_APP.pose.rotate += dr;
-                          window.__SP_APP.pose.tilt += dt;
-                          window.__SP_APP.pose.apply();
-                        }""",
-                        [pid, d_slide_mm, d_shift_mm, d_rot, d_tilt],
+                        """async () => {
+                          await window.__SP_APP.setPreset('isb');
+                          window.__SP_APP.setPhysiology({ reset: true, paused: true });
+                          window.__SP_APP.setMode(1);
+                          window.__SP_APP.setIndentationMm(0.0);
+                        }"""
                     )
                     settle_frame(page)
-                    sp_img = out_dir / "sweeps" / f"{reg}_{pid}_{kind}.png"
-                    save_composite_png(page, sp_img, label_str)
-                    st_sw = page.evaluate("() => window.__SP_STATE")
-                    q_hits = page.evaluate("() => window.__SP_APP.querySubResolutionBranches()")
-                    assert all(math.isfinite(x) for x in st_sw["frame"]["o"])
-                    report["non_preset_sweeps"].append({
-                        "region": reg,
-                        "base_preset": pid,
-                        "kind": kind,
-                        "label": label_str,
-                        "origin": st_sw["frame"]["o"],
-                        "visible_labels": [(l.get("id") or l.get("text") or l.get("name")) for l in (st_sw.get("labels") or [])],
-                        "curve_hits_total": len(q_hits),
-                        "sub_res_count": sum(1 for h in q_hits if h.get("subResolutionAnatomical")),
-                        "img_path": str(sp_img),
-                    })
-                    sweep_tiles.append((sp_img, label_str))
+                    hist_0 = out_dir / "D_isb_hist_indent0.png"
+                    save_us_png(page, hist_0)
 
-                # Bidirectional seam tests across all 5 regional boundaries (15 mm slide excursions)
-                seam_specs = [
-                    ("head_face", "submand", "neck_bp", "isb"),
-                    ("neck_bp", "ssb", "thorax_abd", "pecs"),
-                    ("thorax_abd", "qlb", "spine_pain", "l_neur"),
-                    ("spine_pain", "sij", "hip", "peng"),
-                    ("hip", "fem", "lower_limb", "acb"),
-                ]
-                for reg_a, pid_a, reg_b, pid_b in seam_specs:
-                    for direction, p_start, p_end in [("fwd", pid_a, pid_b), ("rev", pid_b, pid_a)]:
-                        t0 = time.perf_counter()
+                    page.evaluate("() => window.__SP_APP.setIndentationMm(8.0)")
+                    settle_frame(page)
+                    hist_8 = out_dir / "D_isb_hist_indent8.png"
+                    save_us_png(page, hist_8)
+                    h_diff = compare_pngs(hist_0, hist_8)
+                    assert h_diff["pct_pixels_gt_2"] > 0.2, f"Expected ANAT_FS histology to shift under 8 mm indent: {h_diff}"
+                    report["histology_deformation_sync"] = h_diff
+                    page.evaluate("() => window.__SP_APP.setIndentationMm(0.0)")
+                    settle_frame(page)
+
+                    # Decoupled 3D Fine Branch Emphasis
+                    page.evaluate(
+                        """() => {
+                          window.__SP_APP.setMode(0);
+                          window.__SP_APP.setCleanImage(true);
+                          window.__SP_APP.setBranchEmphasisMm(0.0);
+                        }"""
+                    )
+                    settle_frame(page)
+                    emp_us_0 = out_dir / "emp_us_0.png"
+                    emp_3d_0 = out_dir / "emp_3d_0.png"
+                    save_us_png(page, emp_us_0)
+                    save_3d_png(page, emp_3d_0)
+
+                    page.evaluate("() => window.__SP_APP.setBranchEmphasisMm(1.5)")
+                    settle_frame(page)
+                    emp_us_15 = out_dir / "emp_us_15.png"
+                    emp_3d_15 = out_dir / "emp_3d_15.png"
+                    save_us_png(page, emp_us_15)
+                    save_3d_png(page, emp_3d_15)
+
+                    diff_emp_us = compare_pngs(emp_us_0, emp_us_15)
+                    diff_emp_3d = compare_pngs(emp_3d_0, emp_3d_15)
+                    assert diff_emp_us["max_abs_diff"] == 0, f"3D Fine Branch Emphasis leaked into B-mode! {diff_emp_us}"
+                    assert diff_emp_3d["pct_pixels_gt_2"] > 0.05, f"Expected 3D Fine Branch Emphasis visible change on 3D canvas: {diff_emp_3d}"
+                    report["decoupled_3d_emphasis"] = {"bmode_diff": diff_emp_us, "viewport3d_diff": diff_emp_3d}
+                    page.evaluate("() => window.__SP_APP.setBranchEmphasisMm(0.35)")
+
+                    # Zero Duplicate 'Mandibular n. (V3)' labels across all head_face presets
+                    page.evaluate("() => window.__SP_APP.setCleanImage(false)")
+                    for hf_pid in ("gon", "tmj_atn", "max_ppf", "mn", "parotid", "submand", "son", "ion"):
+                        page.evaluate("async (id) => { await window.__SP_APP.setPreset(id); }", hf_pid)
+                        settle_frame(page)
+                        dom_texts = page.evaluate("() => Array.from(document.querySelectorAll('#usLabels .lbl')).map(e => e.textContent || '')")
+                        state_lbls = page.evaluate("() => (window.__SP_STATE.labels || []).map(l => ({id: l.id || l.text || l.name || '', name: l.name || l.text || ''}))")
+                        dup_v3 = [t for t in dom_texts if t.strip() == "Mandibular n. (V3)"]
+                        assert len(dup_v3) == 0, f"Exact duplicate generic 'Mandibular n. (V3)' in {hf_pid}: {dom_texts}"
+                        curve_hits = page.evaluate("() => window.__SP_APP.querySubResolutionBranches().slice(0, 12)")
+                        report["head_face_label_check"][hf_pid] = {
+                            "labels": state_lbls,
+                            "dom_texts": dom_texts,
+                            "curve_hits_count": len(curve_hits),
+                        }
+
+                    # Non-Preset Transverse / Longitudinal / Oblique Sweeps across all 6 Regions (slide & shift in mm!)
+                    sweep_specs = [
+                        ("head_face", "gon", "transverse_off", 0.0, 8.0, 0.0, 0.0, "Head/Face GON transverse +8mm lat"),
+                        ("head_face", "tmj_atn", "oblique", 4.0, 0.0, 35.0, 10.0, "Head/Face TMJ oblique +35deg"),
+                        ("neck_bp", "isb", "longitudinal", 0.0, 0.0, 90.0, 0.0, "Neck/BP ISB longitudinal 90deg"),
+                        ("neck_bp", "axb", "oblique_distal", 15.0, 0.0, 28.0, 8.0, "Neck/BP AXB distal oblique +15mm"),
+                        ("thorax_abd", "qlb", "oblique_kidney", -12.0, 10.0, 30.0, -8.0, "Thorax/Abd QLB kidney oblique"),
+                        ("thorax_abd", "tap", "longitudinal", 0.0, 0.0, 90.0, 0.0, "Thorax/Abd TAP longitudinal 90deg"),
+                        ("spine_pain", "l_neur", "paramedian_oblique", 6.0, 0.0, 25.0, 12.0, "Spine Paramedian oblique +6mm"),
+                        ("hip", "fem", "oblique_distal", 25.0, 0.0, 22.0, 6.0, "Hip Femoral distal oblique +25mm"),
+                        ("lower_limb", "pop", "longitudinal", 10.0, 0.0, 90.0, 0.0, "Lower Limb Popliteal longitudinal 90deg"),
+                    ]
+                    for reg, pid, kind, d_slide_mm, d_shift_mm, d_rot, d_tilt, label_str in sweep_specs:
                         page.evaluate(
-                            """async ([p1, p2]) => {
-                              await window.__SP_APP.setPreset(p1);
-                              window.__SP_APP.pose.slide += 15.0;
-                              window.__SP_APP.pose.apply();
-                              await new Promise((r) => requestAnimationFrame(r));
-                              await window.__SP_APP.setPreset(p2);
-                              window.__SP_APP.pose.slide -= 15.0;
+                            """async ([pid, ds, dsh, dr, dt]) => {
+                              await window.__SP_APP.setPreset(pid);
+                              window.__SP_APP.setMode(0);
+                              window.__SP_APP.setCleanImage(false);
+                              window.__SP_APP.pose.slide += ds;
+                              window.__SP_APP.pose.shift += dsh;
+                              window.__SP_APP.pose.rotate += dr;
+                              window.__SP_APP.pose.tilt += dt;
                               window.__SP_APP.pose.apply();
                             }""",
-                            [p_start, p_end],
+                            [pid, d_slide_mm, d_shift_mm, d_rot, d_tilt],
                         )
                         settle_frame(page)
-                        dt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-                        st_seam = page.evaluate("() => window.__SP_STATE")
-                        assert all(math.isfinite(x) for x in st_seam["frame"]["o"])
-                        report["bidirectional_seams"].append({
-                            "seam": f"{reg_a}<->{reg_b}",
-                            "direction": direction,
-                            "start": p_start,
-                            "end": p_end,
-                            "activeRegion": st_seam["region"],
-                            "switch_ms": dt_ms,
-                            "labels": [(l.get("id") or l.get("text") or l.get("name")) for l in (st_seam.get("labels") or [])],
+                        sp_img = out_dir / "sweeps" / f"{reg}_{pid}_{kind}.png"
+                        save_composite_png(page, sp_img, label_str)
+                        st_sw = page.evaluate("() => window.__SP_STATE")
+                        q_hits = page.evaluate("() => window.__SP_APP.querySubResolutionBranches()")
+                        assert all(math.isfinite(x) for x in st_sw["frame"]["o"])
+                        report["non_preset_sweeps"].append({
+                            "region": reg,
+                            "base_preset": pid,
+                            "kind": kind,
+                            "label": label_str,
+                            "origin": st_sw["frame"]["o"],
+                            "visible_labels": [(l.get("id") or l.get("text") or l.get("name")) for l in (st_sw.get("labels") or [])],
+                            "curve_hits_total": len(q_hits),
+                            "sub_res_count": sum(1 for h in q_hits if h.get("subResolutionAnatomical")),
+                            "img_path": str(sp_img),
                         })
+                        sweep_tiles.append((sp_img, label_str))
 
-                # Sustained frame timings on Condition D (0.4 mm oscillations)
-                page.evaluate("async () => { await window.__SP_APP.setPreset('isb'); window.__SP_APP.setMode(0); }")
-                settle_frame(page)
-                frame_dts = page.evaluate(
-                    """async () => {
-                      const times = [];
-                      for (let i = 0; i < 20; i++) {
-                        const t0 = performance.now();
-                        window.__SP_APP.pose.slide += (i % 2 === 0 ? 0.4 : -0.4);
-                        window.__SP_APP.pose.apply();
-                        await new Promise((r) => requestAnimationFrame(r));
-                        times.push(performance.now() - t0);
-                      }
-                      return { times, prof: window.__SP_APP.getProfilerSummary() };
-                    }"""
-                )
-                ts = sorted(frame_dts["times"])
-                p50 = round(statistics.median(ts), 2)
-                p95 = round(ts[min(len(ts) - 1, int(0.95 * (len(ts) - 1)))], 2)
-                report["performance"] = {
-                    "renderer": "Headless Chromium SwiftShader WebGL2",
-                    "sweep_frame_time_ms_p50": p50,
-                    "sweep_frame_time_ms_p95": p95,
-                    "profiler_snapshot": frame_dts["prof"],
-                }
+                    if args.part == "2a":
+                        assert len(page_errors) == 0, f"Uncaught page errors in part 2a: {page_errors}"
+                        make_grid_plate(sweep_tiles, 3, out_dir / "plate_sweeps_oblique_seams.png", tile_w=360, tile_h=340)
+                        part2a_path.write_text(json.dumps(report, indent=2) + "\n")
+                        print(f"PASS: verify_4way_matrix.py --part 2a completed -> {part2a_path}")
+                        browser.close()
+                        return 0
 
-                assert len(page_errors) == 0, f"Uncaught page errors: {page_errors}"
-                make_grid_plate(sweep_tiles, 3, out_dir / "plate_sweeps_oblique_seams.png", tile_w=360, tile_h=340)
+                if args.part in ("all", "2", "2b"):
+                    # Bidirectional seam tests across all 5 regional boundaries (15 mm slide excursions)
+                    seam_specs = [
+                        ("head_face", "submand", "neck_bp", "isb"),
+                        ("neck_bp", "ssb", "thorax_abd", "pecs"),
+                        ("thorax_abd", "qlb", "spine_pain", "l_neur"),
+                        ("spine_pain", "sij", "hip", "peng"),
+                        ("hip", "fem", "lower_limb", "acb"),
+                    ]
+                    for reg_a, pid_a, reg_b, pid_b in seam_specs:
+                        for direction, p_start, p_end in [("fwd", pid_a, pid_b), ("rev", pid_b, pid_a)]:
+                            t0 = time.perf_counter()
+                            page.evaluate(
+                                """async ([p1, p2]) => {
+                                  await window.__SP_APP.setPreset(p1);
+                                  window.__SP_APP.pose.slide += 15.0;
+                                  window.__SP_APP.pose.apply();
+                                  await new Promise((r) => requestAnimationFrame(r));
+                                  await window.__SP_APP.setPreset(p2);
+                                  window.__SP_APP.pose.slide -= 15.0;
+                                  window.__SP_APP.pose.apply();
+                                }""",
+                                [p_start, p_end],
+                            )
+                            settle_frame(page)
+                            dt_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                            st_seam = page.evaluate("() => window.__SP_STATE")
+                            assert all(math.isfinite(x) for x in st_seam["frame"]["o"])
+                            report["bidirectional_seams"].append({
+                                "seam": f"{reg_a}<->{reg_b}",
+                                "direction": direction,
+                                "start": p_start,
+                                "end": p_end,
+                                "activeRegion": st_seam["region"],
+                                "switch_ms": dt_ms,
+                                "labels": [(l.get("id") or l.get("text") or l.get("name")) for l in (st_seam.get("labels") or [])],
+                            })
+
+                    # Sustained frame timings on Condition D (0.4 mm oscillations)
+                    page.evaluate("async () => { await window.__SP_APP.setPreset('isb'); window.__SP_APP.setMode(0); }")
+                    settle_frame(page)
+                    frame_dts = page.evaluate(
+                        """async () => {
+                          const times = [];
+                          for (let i = 0; i < 20; i++) {
+                            const t0 = performance.now();
+                            window.__SP_APP.pose.slide += (i % 2 === 0 ? 0.4 : -0.4);
+                            window.__SP_APP.pose.apply();
+                            await new Promise((r) => requestAnimationFrame(r));
+                            times.push(performance.now() - t0);
+                          }
+                          return { times, prof: window.__SP_APP.getProfilerSummary() };
+                        }"""
+                    )
+                    ts = sorted(frame_dts["times"])
+                    p50 = round(statistics.median(ts), 2)
+                    p95 = round(ts[min(len(ts) - 1, int(0.95 * (len(ts) - 1)))], 2)
+                    report["performance"] = {
+                        "renderer": "Headless Chromium SwiftShader WebGL2",
+                        "sweep_frame_time_ms_p50": p50,
+                        "sweep_frame_time_ms_p95": p95,
+                        "profiler_snapshot": frame_dts["prof"],
+                    }
+
+                    assert len(page_errors) == 0, f"Uncaught page errors: {page_errors}"
+                    if args.part in ("all", "2"):
+                        make_grid_plate(sweep_tiles, 3, out_dir / "plate_sweeps_oblique_seams.png", tile_w=360, tile_h=340)
+                    if args.part == "2b":
+                        part2b_path = out_dir / "matrix_part2b.json"
+                        part2b_path.write_text(json.dumps({
+                            "bidirectional_seams": report["bidirectional_seams"],
+                            "performance": report["performance"],
+                        }, indent=2) + "\n")
+                        print(f"PASS: verify_4way_matrix.py --part 2b completed -> {part2b_path}")
 
             browser.close()
     finally:

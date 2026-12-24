@@ -17,10 +17,11 @@ export function receiverThermalNoiseDb(freqMHz: number, depthCm: number): number
 /** Clinical grayscale S-curve LUT matching `sonoAt()` in `src/display.ts`. */
 export function clinicalGrayscaleLut(gNorm: number): number {
   const g = Math.min(1, Math.max(0, gNorm));
-  const loToe = smoothstep(0.0, 0.19, g) * 0.09;
+  const lutBase = 0.028;
+  const loToe = lutBase + smoothstep(0.0, 0.20, g) * 0.068;
   const sCurve = g * g * (3.0 - 2.0 * g);
-  const lut = Math.pow(g, 1.62) * 0.62 + sCurve * 0.38;
-  const out = loToe + (lut - loToe) * smoothstep(0.05, 0.25, g);
+  const lut = lutBase + (Math.pow(g, 1.88) * 0.92 + sCurve * 0.08) * (0.965 - lutBase);
+  const out = loToe + (lut - loToe) * smoothstep(0.06, 0.28, g);
   return Math.min(0.965, Math.max(0, out));
 }
 

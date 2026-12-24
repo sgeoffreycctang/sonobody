@@ -45,7 +45,7 @@
       "freqMHz": 10,
       "depthM": 0.042,
       "focusM": 0.028560000000000006,
-      "gainDb": -5,
+      "gainDb": -9,
       "pressMm": 5,
       "poseMode": "static_local",
       "rightLocalPose": {
@@ -357,7 +357,7 @@
       "freqMHz": 10,
       "depthM": 0.045,
       "focusM": 0.030600000000000002,
-      "gainDb": -5,
+      "gainDb": -1,
       "pressMm": 8,
       "poseMode": "static_local",
       "rightLocalPose": {
@@ -1096,7 +1096,7 @@
       "freqMHz": 4,
       "depthM": 0.065,
       "focusM": 0.0442,
-      "gainDb": -6,
+      "gainDb": -5,
       "pressMm": 12,
       "poseMode": "landmark_offset",
       "rightLocalPose": {
@@ -1397,7 +1397,7 @@
       "freqMHz": 10,
       "depthM": 0.055,
       "focusM": 0.030799999999999998,
-      "gainDb": -3,
+      "gainDb": 5,
       "pressMm": 6,
       "poseMode": "landmark_offset",
       "rightLocalPose": {
@@ -1538,7 +1538,7 @@
       "freqMHz": 10,
       "depthM": 0.042,
       "focusM": 0.028560000000000006,
-      "gainDb": -3,
+      "gainDb": -8,
       "pressMm": 8,
       "poseMode": "static_local",
       "rightLocalPose": {
@@ -1976,7 +1976,7 @@
       "freqMHz": 10,
       "depthM": 0.064,
       "focusM": 0.030799999999999998,
-      "gainDb": -3,
+      "gainDb": -5,
       "pressMm": 8,
       "poseMode": "static_local",
       "rightLocalPose": {
@@ -2559,7 +2559,7 @@
       "freqMHz": 4,
       "depthM": 0.105,
       "focusM": 0.0588,
-      "gainDb": -5,
+      "gainDb": -1,
       "pressMm": 10,
       "poseMode": "static_local",
       "rightLocalPose": {

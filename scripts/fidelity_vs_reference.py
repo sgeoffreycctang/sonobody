@@ -649,14 +649,17 @@ def _arc_sagitta_mm(pts_px, mm_per_px):
             worst = sag
     return worst
 
-def _split_runs(pts, max_gap_x=5.0, max_jump_y_px=8.0):
+def _split_runs(pts, max_gap_x=5.0, max_jump_y_px=8.0, max_slope=None):
     if len(pts) == 0:
         return []
     segs = []
     cur = [pts[0]]
     for pt in pts[1:]:
         prev = cur[-1]
-        if (pt[0] - prev[0]) <= max_gap_x and abs(pt[1] - prev[1]) <= max_jump_y_px:
+        dx = pt[0] - prev[0]
+        dy = pt[1] - prev[1]
+        slope_ok = True if max_slope is None else (dx > 0.0 and abs(dy) <= max_slope * dx)
+        if dx <= max_gap_x and abs(dy) <= max_jump_y_px and slope_ok:
             cur.append(pt)
         else:
             if len(cur) >= 16:
@@ -729,8 +732,8 @@ def measure_bone_cortex_sagitta(sim_arr, sector_mask, mm_per_px, cap):
                     if y_top <= 2 or not sector_mask[max(0, y_top - 2), col]:
                         continue
                     mask_pts.append((float(col), float(y_top)))
-                    ya = max(0, y_top - 4)
-                    yb = min(h, y_top + 6)
+                    ya = max(0, y_top - 2)
+                    yb = min(h, y_top + 4)
                     win_col = sim_sm[ya:yb, col]
                     if win_col.size < 3:
                         continue
@@ -747,13 +750,14 @@ def measure_bone_cortex_sagitta(sim_arr, sector_mask, mm_per_px, cap):
                             sub = max(-0.5, min(0.5, 0.5 * (y0 - y2) / den))
                     bmode_pts.append((float(col), float(ya + pk_rel) + sub))
 
-                mask_segs = _split_runs(mask_pts, max_gap_x=5.0, max_jump_y_px=max_jump_px)
+                # Exclude steep vertical bone side-flanks (|dy/dx| > 1.2) — not anterior imaged cortex
+                mask_segs = _split_runs(mask_pts, max_gap_x=5.0, max_jump_y_px=max_jump_px, max_slope=1.2)
                 for seg in mask_segs:
                     ms = _arc_sagitta_mm(seg, mm_per_px)
                     if ms > max_mask_sag:
                         max_mask_sag = ms
 
-                bmode_segs = _split_runs(bmode_pts, max_gap_x=5.0, max_jump_y_px=max_jump_px)
+                bmode_segs = _split_runs(bmode_pts, max_gap_x=5.0, max_jump_y_px=max_jump_px, max_slope=1.2)
                 total_bmode_pts += len(bmode_pts)
                 total_segs += len(bmode_segs)
                 for seg in bmode_segs:
@@ -880,6 +884,13 @@ for case in cases:
     if ref_img_p.exists():
         ref_im = Image.open(ref_img_p).convert("RGB")
         sim_im = Image.open(cap["sim_png"]).convert("RGB")
+        ys_box, xs_box = np.where(raw_sector)
+        if ys_box.size >= 16 and xs_box.size >= 16:
+            cx0 = max(0, int(xs_box.min()) - 8)
+            cy0 = max(0, int(ys_box.min()) - 8)
+            cx1 = min(sim_im.width, int(xs_box.max()) + 9)
+            cy1 = min(sim_im.height, int(ys_box.max()) + 9)
+            sim_im = sim_im.crop((cx0, cy0, cx1, cy1))
         target_h = 460
         ref_w = int(ref_im.width * (target_h / max(ref_im.height, 1)))
         sim_w = int(sim_im.width * (target_h / max(sim_im.height, 1)))

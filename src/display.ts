@@ -334,7 +334,7 @@ uniform vec4 uAnatRect; // uMin, uMax, vTop, vBot
 uniform vec4 uView;     // viewport w, h (px), pxPerM, top padding px
 uniform float uVTop;    // plane v at top of image (m)
 uniform int uMode, uDebugMode;
-uniform float uSplit, uGain, uDR, uSeed, uAlphaOut, uElecNoiseOn, uContourAlpha;
+uniform float uSplit, uGain, uDR, uSeed, uAlphaOut, uElecNoiseOn, uContourAlpha, uAcousticsV5;
 ` + HASH_GLSL + /* glsl */ `
 in vec2 vUv;
 out vec4 fragColor;
@@ -363,19 +363,22 @@ float idAtPx(vec2 px){
 float sonoAt(vec3 b, vec2 px){
   float env = texture(tEnv, b.xy).x;
   float rcm = b.y * uDepth * 100.0;
-  // TGC is already applied inside TRANSMIT_FS; add depth-dependent receiver thermal floor
-  float nDb = -74.0 + min(2.0 * uFreq * 0.16 * rcm, 18.0);
+  float nDb = (uAcousticsV5 > 0.5)
+    ? (-67.5 + min(2.0 * uFreq * 0.14 * rcm, 11.0))
+    : (-74.0 + min(2.0 * uFreq * 0.16 * rcm, 18.0));
   vec3 h = hash3(vec3(px, uSeed));
   float n = (uElecNoiseOn > 0.5)
     ? (pow(10.0, nDb / 20.0) * sqrt(-2.0 * log(max(h.x, 1e-6))))
     : 0.0;
   env = sqrt(env * env + n * n);
-  float db = 20.0 * log(max(env, 1e-7)) / log(10.0) + uGain;
+  float v5Gain = (uAcousticsV5 > 0.5) ? 5.0 : 0.0;
+  float db = 20.0 * log(max(env, 1e-7)) / log(10.0) + uGain + v5Gain;
   float g = clamp((db + uDR) / uDR, 0.0, 1.0);
-  float loToe = smoothstep(0.0, 0.19, g) * 0.09;
+  float lutBase = 0.028;
+  float loToe = lutBase + smoothstep(0.0, 0.20, g) * 0.068;
   float sCurve = g * g * (3.0 - 2.0 * g);
-  float lut = mix(pow(g, 1.62), sCurve, 0.38);
-  return clamp(mix(loToe, lut, smoothstep(0.05, 0.25, g)), 0.0, 0.965);
+  float lut = lutBase + (pow(g, 1.88) * 0.92 + sCurve * 0.08) * (0.965 - lutBase);
+  return clamp(mix(loToe, lut, smoothstep(0.06, 0.28, g)), 0.0, 0.965);
 }
 
 vec3 debugColor(vec3 b, vec2 uv){
@@ -571,6 +574,7 @@ export class USDisplay {
         uView: { value: new THREE.Vector4() }, uVTop: { value: 0 }, uMode: { value: 0 }, uDebugMode: { value: 0 },
         uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uSeed: { value: 1 },
         uAlphaOut: { value: 0 }, uElecNoiseOn: { value: 1 }, uContourAlpha: { value: 0 },
+        uAcousticsV5: sim.common.uAcousticsV5,
       },
     });
     this.mainGeo = new THREE.PlaneGeometry(2, 2);

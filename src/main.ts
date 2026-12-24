@@ -3782,12 +3782,14 @@ function computeLabels(readGpu = true) {
     for (let i = 0; i < NL; i += 2) {
       const o = (j * NL + i) * 4;
       const e = THREE.DataUtils.fromHalfFloat(env[o]);
-      const db = 20 * Math.log10(Math.max(e, 1e-7)) + display.gain;
+      const v5Gain = (Number(sim.common.uAcousticsV5.value) > 0.5) ? 5.0 : 0.0;
+      const db = 20 * Math.log10(Math.max(e, 1e-7)) + display.gain + v5Gain;
       const g0 = Math.min(1, Math.max(0, (db + display.dr) / display.dr));
       const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-      const loToe = ss(0, 0.19, g0) * 0.09;
-      const lut = Math.pow(g0, 1.62) * 0.62 + g0 * g0 * (3 - 2 * g0) * 0.38;
-      const g = Math.min(0.965, loToe + (lut - loToe) * ss(0.05, 0.25, g0));
+      const lutBase = 0.028;
+      const loToe = lutBase + ss(0, 0.20, g0) * 0.068;
+      const lut = lutBase + (Math.pow(g0, 1.88) * 0.92 + g0 * g0 * (3 - 2 * g0) * 0.08) * (0.965 - lutBase);
+      const g = Math.min(0.965, Math.max(0, loToe + (lut - loToe) * ss(0.06, 0.28, g0)));
       const id = decodeHalfFloatId(THREE.DataUtils.fromHalfFloat(fullInfo[o]));
       const ten = THREE.DataUtils.fromHalfFloat(fullInfo[o + 1]);
       const st = id > 0 ? structs[id - 1] : undefined;

@@ -332,7 +332,7 @@ export const DIAGNOSTIC_VIEWS: DiagnosticViewSpec[] = [
     probe: 'linear',
     depthM: 0.034,
     focusM: 0.018,
-    gainDb: -2,
+    gainDb: -5,
     pressMm: 3,
     anchorLocalM: [-0.028, 0.052, 0.0415],
     lat: [1, 0, 0],

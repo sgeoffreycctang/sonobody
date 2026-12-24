@@ -473,6 +473,7 @@ def run_corpus_analysis(roi_files: Dict[str, Tuple[str, str]], analysis_python: 
 
 
 def main() -> None:
+    sys.stdout.reconfigure(line_buffering=True)
     parser = argparse.ArgumentParser(description="SonoBody v4.0 Ultrasound Quality Verification Gate")
     parser.add_argument("--dist-dir", type=Path, default=ROOT / "dist", help="Built dist directory (default: <repo>/dist)")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "artifacts" / "us_quality", help="Output PNG & metadata directory")
@@ -486,7 +487,7 @@ def main() -> None:
     parser.add_argument("--compound", choices=["off", "medium", "high"], default="medium", help="Target compounding setting")
     parser.add_argument("--quality-tier", choices=["compat", "standard", "high", "research"], default="standard", help="QualityTier label")
     parser.add_argument("--timeout-ms", type=int, default=90000, help="Playwright navigation/frame timeout in ms")
-    parser.add_argument("--stage", choices=["all", "part1", "part2"], default="all", help="Run all checks or split across part1/part2")
+    parser.add_argument("--stage", choices=["all", "part1", "part1a", "part1b", "part2"], default="all", help="Run all checks or split across part1/part1a/part1b/part2")
     parser.add_argument("--headed", action="store_true", help="Launch Chromium with visible window")
     args = parser.parse_args()
 
@@ -535,23 +536,24 @@ def main() -> None:
             tmp_roi_root = out_dir / "_roi_tmp"
             tmp_roi_root.mkdir(parents=True, exist_ok=True)
             roi_files: Dict[str, Tuple[str, str]] = {}
-            if args.stage == "part2":
-                p1_path = out_dir / "run_metadata_part1.json"
-                if not p1_path.is_file():
-                    raise FileNotFoundError(f"Missing part1 metadata {p1_path}; run --stage part1 first.")
-                p1 = json.loads(p1_path.read_text(encoding="utf-8"))
-                roi_files = {k: (str(v[0]), str(v[1])) for k, v in p1.get("roiFiles", {}).items()}
-                metadata["metrics"].update(p1.get("metrics", {}))
-                if p1.get("glInfo"):
-                    metadata["glInfo"] = p1["glInfo"]
-                if p1.get("compounding"):
-                    metadata["compounding"] = p1["compounding"]
-                if p1.get("qualityTier"):
-                    metadata["qualityTier"] = p1["qualityTier"]
-                if p1.get("runtimeSeed") is not None:
-                    metadata["runtimeSeed"] = p1["runtimeSeed"]
-                console_errors.extend(p1.get("consoleErrors", []))
-                page_errors.extend(p1.get("pageErrors", []))
+            if args.stage in ("part1b", "part2"):
+                prev_label = "part1a" if args.stage == "part1b" else "part1"
+                prev_path = out_dir / f"run_metadata_{prev_label}.json"
+                if not prev_path.is_file():
+                    raise FileNotFoundError(f"Missing {prev_label} metadata {prev_path}; run --stage {prev_label} first.")
+                prev = json.loads(prev_path.read_text(encoding="utf-8"))
+                roi_files = {k: (str(v[0]), str(v[1])) for k, v in prev.get("roiFiles", {}).items()}
+                metadata["metrics"].update(prev.get("metrics", {}))
+                if prev.get("glInfo"):
+                    metadata["glInfo"] = prev["glInfo"]
+                if prev.get("compounding"):
+                    metadata["compounding"] = prev["compounding"]
+                if prev.get("qualityTier"):
+                    metadata["qualityTier"] = prev["qualityTier"]
+                if prev.get("runtimeSeed") is not None:
+                    metadata["runtimeSeed"] = prev["runtimeSeed"]
+                console_errors.extend(prev.get("consoleErrors", []))
+                page_errors.extend(prev.get("pageErrors", []))
 
             with sync_playwright() as pw:
                 browser = launch(pw, headless=not args.headed)
@@ -646,293 +648,304 @@ def main() -> None:
                     print("ALL v4.0 ULTRASOUND QUALITY CHECKS PASSED (part1 + part2 merged, 0 console/page errors)!")
                     return
 
-                # 1. Load default ISB
-                print("[1] Verifying ISB SONO + ANATOMY + orientation + echogenicity...")
-                page.goto(f"{base_url}/index.html", wait_until="domcontentloaded")
-                page.wait_for_function("() => !!window.__SP_STATE && !!window.__SP_APP && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
-                page.wait_for_timeout(400)
+                if args.stage != "part1b":
+                    # 1. Load default ISB
+                    print("[1] Verifying ISB SONO + ANATOMY + orientation + echogenicity...")
+                    page.goto(f"{base_url}/index.html", wait_until="domcontentloaded")
+                    page.wait_for_function("() => !!window.__SP_STATE && !!window.__SP_APP && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
+                    page.wait_for_timeout(400)
 
-                metadata["glInfo"] = query_gl_metadata(page)
-                runtime_compound = page.evaluate("() => window.__SP_APP?.debug?.getCompound?.() ?? null")
-                runtime_tier = page.evaluate("() => window.__SP_STATE?.qualityTier ?? null")
-                runtime_seed = page.evaluate("() => window.__SP_STATE?.randomSeed ?? null")
-                metadata["compounding"]["runtime"] = runtime_compound
-                metadata["qualityTier"]["runtime"] = runtime_tier or args.quality_tier
-                if runtime_seed is not None:
-                    metadata["runtimeSeed"] = runtime_seed
+                    metadata["glInfo"] = query_gl_metadata(page)
+                    runtime_compound = page.evaluate("() => window.__SP_APP?.debug?.getCompound?.() ?? null")
+                    runtime_tier = page.evaluate("() => window.__SP_STATE?.qualityTier ?? null")
+                    runtime_seed = page.evaluate("() => window.__SP_STATE?.randomSeed ?? null")
+                    metadata["compounding"]["runtime"] = runtime_compound
+                    metadata["qualityTier"]["runtime"] = runtime_tier or args.quality_tier
+                    if runtime_seed is not None:
+                        metadata["runtimeSeed"] = runtime_seed
 
-                if args.compound != runtime_compound and runtime_compound is not None:
-                    f0 = page.evaluate("window.__SP_FRAMES")
-                    page.evaluate(f'window.__SP_APP.debug.setCompound("{args.compound}")')
-                    wait_settled(page, f0, timeout_ms)
-                    metadata["compounding"]["runtime"] = args.compound
+                    if args.compound != runtime_compound and runtime_compound is not None:
+                        f0 = page.evaluate("window.__SP_FRAMES")
+                        page.evaluate(f'window.__SP_APP.debug.setCompound("{args.compound}")')
+                        wait_settled(page, f0, timeout_ms)
+                        metadata["compounding"]["runtime"] = args.compound
 
-                st = page.evaluate("window.__SP_STATE")
-                lat = st["frame"]["l"]
-                assert lat[0] < 0 and abs(lat[0]) > abs(lat[2]) and abs(lat[0]) > abs(lat[1]), (
-                    f"Expected MEDIAL left / LATERAL right (lat.x<0 dominant), got lat={lat}"
-                )
-                labs = [l["text"] for l in st["labels"]]
-                print("  ISB labels:", labs)
-                assert any("C5" in l or "C6" in l or "C7" in l for l in labs), f"ISB missing roots: {labs}"
-                assert any("scalene" in l for l in labs), f"ISB missing scalene muscle: {labs}"
+                    st = page.evaluate("window.__SP_STATE")
+                    lat = st["frame"]["l"]
+                    assert lat[0] < 0 and abs(lat[0]) > abs(lat[2]) and abs(lat[0]) > abs(lat[1]), (
+                        f"Expected MEDIAL left / LATERAL right (lat.x<0 dominant), got lat={lat}"
+                    )
+                    labs = [l["text"] for l in st["labels"]]
+                    print("  ISB labels:", labs)
+                    assert any("C5" in l or "C6" in l or "C7" in l for l in labs), f"ISB missing roots: {labs}"
+                    assert any("scalene" in l for l in labs), f"ISB missing scalene muscle: {labs}"
 
-                save_us_png(page, out_dir / "isb.png")
-                page.screenshot(path=str(out_dir / "isb_full.png"))
+                    save_us_png(page, out_dir / "isb.png")
+                    page.screenshot(path=str(out_dir / "isb_full.png"))
 
-                stats_isb = eval_env_and_info_stats(page)
-                print("  ISB __spStats:", json.dumps(stats_isb, indent=1))
-                disp_cfg = page.evaluate("({gain: window.__SP_APP.display.gain, dr: window.__SP_APP.display.dr})")
-                fat_m = stats_isb["fat(bg)"]["mean"]
-                mus_m = stats_isb["muscle"]["mean"]
-                fas_p95 = stats_isb["fascia"]["p95"] if "fascia" in stats_isb else 0.0
+                    stats_isb = eval_env_and_info_stats(page)
+                    print("  ISB __spStats:", json.dumps(stats_isb, indent=1))
+                    disp_cfg = page.evaluate("({gain: window.__SP_APP.display.gain, dr: window.__SP_APP.display.dr})")
+                    fat_m = stats_isb["fat(bg)"]["mean"]
+                    mus_m = stats_isb["muscle"]["mean"]
+                    fas_p95 = stats_isb["fascia"]["p95"] if "fascia" in stats_isb else 0.0
 
-                def sono_lut(g0: float) -> float:
-                    def ss(a: float, b: float, x: float) -> float:
-                        t = min(1.0, max(0.0, (x - a) / (b - a)))
-                        return t * t * (3.0 - 2.0 * t)
+                    def sono_lut(g0: float) -> float:
+                        def ss(a: float, b: float, x: float) -> float:
+                            t = min(1.0, max(0.0, (x - a) / (b - a)))
+                            return t * t * (3.0 - 2.0 * t)
 
-                    lo_toe = ss(0.0, 0.19, g0) * 0.09
-                    lut = (g0 ** 1.62) * 0.62 + g0 * g0 * (3.0 - 2.0 * g0) * 0.38
-                    return min(0.965, lo_toe + (lut - lo_toe) * ss(0.05, 0.25, g0))
+                        lut_base = 0.028
+                        lo_toe = lut_base + ss(0.0, 0.20, g0) * 0.068
+                        lut = lut_base + ((g0 ** 1.88) * 0.92 + g0 * g0 * (3.0 - 2.0 * g0) * 0.08) * (0.965 - lut_base)
+                        return min(0.965, max(0.0, lo_toe + (lut - lo_toe) * ss(0.06, 0.28, g0)))
 
-                def gray_to_db(g: float, gain=disp_cfg["gain"], dr=disp_cfg["dr"]) -> float:
-                    y = min(0.965, max(0.0, g))
-                    lo, hi = 0.0, 1.0
-                    for _ in range(32):
-                        mid = 0.5 * (lo + hi)
-                        if sono_lut(mid) < y:
-                            lo = mid
-                        else:
-                            hi = mid
-                    g0 = 0.5 * (lo + hi)
-                    return (g0 - 1.0) * dr - gain
+                    def gray_to_db(g: float, gain=disp_cfg["gain"], dr=disp_cfg["dr"]) -> float:
+                        y = min(0.965, max(0.0, g))
+                        lo, hi = 0.0, 1.0
+                        for _ in range(32):
+                            mid = 0.5 * (lo + hi)
+                            if sono_lut(mid) < y:
+                                lo = mid
+                            else:
+                                hi = mid
+                        g0 = 0.5 * (lo + hi)
+                        return (g0 - 1.0) * dr - gain
 
-                fat_db = gray_to_db(fat_m)
-                mus_db = gray_to_db(mus_m)
-                contrast_db = fat_db - mus_db
-                print(f"  ISB fat_mean={fat_m:.3f} ({fat_db:.1f}dB), mus_mean={mus_m:.3f} ({mus_db:.1f}dB), contrast={contrast_db:.1f}dB, fascia_p95={fas_p95:.3f}")
-                assert contrast_db >= 3.0, f"Muscle-vs-fat contrast too low: {contrast_db:.2f} dB"
-                assert fas_p95 < 0.96, f"Fascia saturated: p95={fas_p95:.3f}"
-                metadata["metrics"]["isbContrastDb"] = round(contrast_db, 3)
-                metadata["metrics"]["isbFasciaP95"] = round(fas_p95, 4)
+                    fat_db = gray_to_db(fat_m)
+                    mus_db = gray_to_db(mus_m)
+                    contrast_db = fat_db - mus_db
+                    print(f"  ISB fat_mean={fat_m:.3f} ({fat_db:.1f}dB), mus_mean={mus_m:.3f} ({mus_db:.1f}dB), contrast={contrast_db:.1f}dB, fascia_p95={fas_p95:.3f}")
+                    assert contrast_db >= 3.0, f"Muscle-vs-fat contrast too low: {contrast_db:.2f} dB"
+                    assert fas_p95 < 0.96, f"Fascia saturated: p95={fas_p95:.3f}"
+                    metadata["metrics"]["isbContrastDb"] = round(contrast_db, 3)
+                    metadata["metrics"]["isbFasciaP95"] = round(fas_p95, 4)
 
-                # Check root dark core directly inside rtEnv via canvas pixel / root center
-                root_stats = page.evaluate(
-                    """() => {
-                  const st = window.__SP_STATE;
-                  const d = window.__SP_APP.display;
-                  const usRect = document.getElementById('viewUS').getBoundingClientRect();
-                  const glc = document.getElementById('gl');
-                  const gl = glc.getContext('webgl2') || glc.getContext('webgl');
-                  const res = {};
-                  for (const l of st.labels) {
-                    if (!/C[567] root/.test(l.text)) continue;
-                    const css = d.planeToCss(l.ax, l.ay, usRect.width);
-                    const gx = Math.round(usRect.left + css.x);
-                    const gy = Math.round(window.innerHeight - (usRect.top + css.y));
-                    const buf = new Uint8Array(7 * 7 * 4);
-                    gl.readPixels(gx - 3, gy - 3, 7, 7, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-                    const vals = [];
-                    for (let i = 0; i < buf.length; i += 4) vals.push(buf[i] / 255);
-                    vals.sort((a, b) => a - b);
-                    res[l.text] = { p25: vals[Math.floor(vals.length * 0.25)], median: vals[Math.floor(vals.length * 0.5)] };
-                  }
-                  return res;
-                }"""
-                )
-                print("  ISB C5-C7 root dark-core samples (normalized gray):", root_stats)
-                assert len(root_stats) >= 1, "No C5-C7 root label anchored for core test"
-                for rname, rv in root_stats.items():
-                    r_db = gray_to_db(rv["p25"])
-                    print(f'    {rname}: core_p25={rv["p25"]:.3f} ({r_db:.1f} dB vs fat {fat_db:.1f} dB, diff={fat_db - r_db:.1f} dB)')
-                    assert fat_db - r_db >= 8.0, f"{rname} core not hypoechoic enough: only {fat_db - r_db:.1f} dB below fat"
-
-                # ANATOMY mode on ISB
-                f0 = page.evaluate("window.__SP_FRAMES")
-                page.evaluate("window.__SP_APP.setMode(1)")
-                wait_settled(page, f0, timeout_ms)
-                save_us_png(page, out_dir / "isb_anat.png")
-                f0 = page.evaluate("window.__SP_FRAMES")
-                page.evaluate("window.__SP_APP.setMode(0)")
-                wait_settled(page, f0, timeout_ms)
-
-                # 2. Compounding 'high' vs 'off' speckle variance ratio + Debug views
-                print("[2] Verifying spatial compounding speckle variance reduction & debug modes...")
-
-                def sample_us_roi(x_frac: float = 0.22, y_frac: float = 0.35, w: int = 56, h: int = 40):
-                    return page.evaluate(
-                        """({xFrac, yFrac, w, h}) => {
+                    # Check root dark core directly inside rtEnv via canvas pixel / root center
+                    root_stats = page.evaluate(
+                        """() => {
+                      const st = window.__SP_STATE;
+                      const d = window.__SP_APP.display;
                       const usRect = document.getElementById('viewUS').getBoundingClientRect();
                       const glc = document.getElementById('gl');
                       const gl = glc.getContext('webgl2') || glc.getContext('webgl');
-                      const gx = Math.round(usRect.left + usRect.width * xFrac - w / 2);
-                      const gy = Math.round(window.innerHeight - (usRect.top + usRect.height * yFrac) - h / 2);
-                      const buf = new Uint8Array(w * h * 4);
-                      gl.readPixels(gx, gy, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-                      const out = [];
-                      for (let i = 0; i < buf.length; i += 4) out.push(buf[i] / 255);
-                      const mean = out.reduce((a, b) => a + b, 0) / out.length;
-                      const variance = out.reduce((a, b) => a + (b - mean) ** 2, 0) / out.length;
-                      return { mean, std: Math.sqrt(variance), variance, vals: out };
-                    }""",
-                        {"xFrac": x_frac, "yFrac": y_frac, "w": w, "h": h},
-                    )
-
-                page.click("#labels")
-                page.wait_for_timeout(150)
-                isb_roi_png = tmp_roi_root / "usq_isb.png"
-                save_us_png(page, isb_roi_png)
-                roi_files["isb"] = ("linear", str(isb_roi_png))
-                f0 = page.evaluate("window.__SP_FRAMES")
-                page.evaluate('window.__SP_APP.debug.setCompound("high")')
-                wait_settled(page, f0, timeout_ms)
-                roi_high = sample_us_roi(0.25, 0.65, 34, 34)
-                f0 = page.evaluate("window.__SP_FRAMES")
-                page.evaluate('window.__SP_APP.debug.setCompound("off")')
-                wait_settled(page, f0, timeout_ms)
-                roi_off = sample_us_roi(0.25, 0.65, 34, 34)
-                page.click("#labels")
-                page.wait_for_timeout(150)
-                cv_ratio = (roi_high["std"] / max(roi_high["mean"], 1e-4)) / (roi_off["std"] / max(roi_off["mean"], 1e-4))
-                var_ratio = (roi_high["std"] ** 2) / max(roi_off["std"] ** 2, 1e-8)
-                print(f'  Compound high std={roi_high["std"]:.4f} vs off std={roi_off["std"]:.4f} -> var_ratio={var_ratio:.3f}, cv_ratio={cv_ratio:.3f}')
-                assert var_ratio < 0.80, f"Compounding high did not reduce speckle variance enough: var_ratio={var_ratio:.3f}"
-                metadata["metrics"]["speckleVarRatio"] = round(var_ratio, 4)
-                metadata["metrics"]["speckleCvRatio"] = round(cv_ratio, 4)
-
-                # Restore configured compounding
-                f0 = page.evaluate("window.__SP_FRAMES")
-                page.evaluate(f'window.__SP_APP.debug.setCompound("{args.compound}")')
-                wait_settled(page, f0, timeout_ms)
-
-                # Debug views (including fibre & lamella diagnostics)
-                dbg_means = {}
-                for dm in ["impedance", "atten", "reflectivity", "label", "fibre", "lamella"]:
-                    f0 = page.evaluate("window.__SP_FRAMES")
-                    page.evaluate(f'window.__SP_APP.debug.setMode("{dm}")')
-                    wait_settled(page, f0, timeout_ms)
-                    dbg = page.evaluate(
-                        """() => {
-                      const r = document.getElementById('viewUS').getBoundingClientRect();
-                      const gl = document.getElementById('gl').getContext('webgl2');
-                      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                      const w = Math.round(r.width * dpr * 0.72), h = Math.round(r.height * dpr * 0.72);
-                      const x0 = Math.round((r.left + r.width * 0.14) * dpr);
-                      const y0 = Math.round((window.innerHeight - (r.top + r.height * 0.86)) * dpr);
-                      const buf = new Uint8Array(w * h * 4);
-                      gl.readPixels(x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-                      let sr=0, sg=0, sb=0, sr2=0, sg2=0, sb2=0, n=buf.length/4;
-                      for (let i=0;i<buf.length;i+=4){
-                        const rv=buf[i], gv=buf[i+1], bv=buf[i+2];
-                        sr+=rv; sg+=gv; sb+=bv;
-                        sr2+=rv*rv; sg2+=gv*gv; sb2+=bv*bv;
+                      const res = {};
+                      for (const l of st.labels) {
+                        if (!/C[567] root/.test(l.text)) continue;
+                        const css = d.planeToCss(l.ax, l.ay, usRect.width);
+                        const gx = Math.round(usRect.left + css.x);
+                        const gy = Math.round(window.innerHeight - (usRect.top + css.y));
+                        const buf = new Uint8Array(7 * 7 * 4);
+                        gl.readPixels(gx - 3, gy - 3, 7, 7, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+                        const vals = [];
+                        for (let i = 0; i < buf.length; i += 4) vals.push(buf[i] / 255);
+                        vals.sort((a, b) => a - b);
+                        res[l.text] = { p25: vals[Math.floor(vals.length * 0.25)], median: vals[Math.floor(vals.length * 0.5)] };
                       }
-                      const mr=sr/n, mg=sg/n, mb=sb/n;
-                      return {
-                        mean: [mr, mg, mb],
-                        std: [Math.sqrt(Math.max(0, sr2/n - mr*mr)), Math.sqrt(Math.max(0, sg2/n - mg*mg)), Math.sqrt(Math.max(0, sb2/n - mb*mb))]
-                      };
+                      return res;
                     }"""
                     )
-                    rgb = dbg["mean"]
-                    dbg_means[dm] = rgb
-                    assert max(rgb) > (4.0 if dm == "lamella" else 12.0), f"Debug mode {dm} appeared blank: {rgb}"
-                    if dm == "fibre":
-                        assert dbg["std"][0] > 8.0 or dbg["std"][2] > 8.0, f"Fibre field looks constant green/collapsed: {dbg}"
-                    if dm in ("impedance", "reflectivity", "fibre", "lamella"):
-                        save_us_png(page, out_dir / f"isb_debug_{dm}.png")
-                f0 = page.evaluate("window.__SP_FRAMES")
-                page.evaluate('window.__SP_APP.debug.setMode("off")')
-                wait_settled(page, f0, timeout_ms)
-                print("  Debug mode mean RGBs:", {k: [round(x, 1) for x in v] for k, v in dbg_means.items()})
+                    print("  ISB C5-C7 root dark-core samples (normalized gray):", root_stats)
+                    assert len(root_stats) >= 1, "No C5-C7 root label anchored for core test"
+                    for rname, rv in root_stats.items():
+                        r_db = gray_to_db(rv["p25"])
+                        print(f'    {rname}: core_p25={rv["p25"]:.3f} ({r_db:.1f} dB vs fat {fat_db:.1f} dB, diff={fat_db - r_db:.1f} dB)')
+                        assert fat_db - r_db >= 8.0, f"{rname} core not hypoechoic enough: only {fat_db - r_db:.1f} dB below fat"
 
-                # 3. 0.2 mm probe-shift speckle continuity (NCC > 0.65)
-                print("[3] Verifying 0.2 mm continuous speckle continuity (NCC > 0.65)...")
-                roi_a = sample_us_roi(0.50, 0.38, 80, 60)["vals"]
-                page.goto(f"{base_url}/index.html?preset=isb&pose=0,0.2,0,0,0,5", wait_until="domcontentloaded")
-                page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
-                page.wait_for_timeout(350)
-                roi_b = sample_us_roi(0.50, 0.38, 80, 60)["vals"]
-                ma = sum(roi_a) / len(roi_a)
-                mb = sum(roi_b) / len(roi_b)
-                cov = sum((a - ma) * (b - mb) for a, b in zip(roi_a, roi_b))
-                va = math.sqrt(sum((a - ma) ** 2 for a in roi_a))
-                vb = math.sqrt(sum((b - mb) ** 2 for b in roi_b))
-                ncc = cov / max(va * vb, 1e-8)
-                print(f"  0.2 mm shift ROI NCC = {ncc:.3f}")
-                assert ncc > 0.65, f"Speckle continuity too low on 0.2mm shift: NCC={ncc:.3f}"
-                metadata["metrics"]["ncc02mm"] = round(ncc, 4)
+                    # ANATOMY mode on ISB
+                    f0 = page.evaluate("window.__SP_FRAMES")
+                    page.evaluate("window.__SP_APP.setMode(1)")
+                    wait_settled(page, f0, timeout_ms)
+                    save_us_png(page, out_dir / "isb_anat.png")
+                    f0 = page.evaluate("window.__SP_FRAMES")
+                    page.evaluate("window.__SP_APP.setMode(0)")
+                    wait_settled(page, f0, timeout_ms)
 
-                # 4. Pleura & lung quality (isb_slid30, scb, esp) + capture pectoralis
-                print("[4] Verifying Pleura & Lung views (isb slid -30mm, scb, esp, pecs)...")
-                pleura_results: Dict[str, Any] = {}
+                    # 2. Compounding 'high' vs 'off' speckle variance ratio + Debug views
+                    print("[2] Verifying spatial compounding speckle variance reduction & debug modes...")
 
-                def check_pleura_view(url_q: str, tag: str, save_roi: bool = False) -> None:
-                    page.goto(f"{base_url}/index.html?{url_q}", wait_until="domcontentloaded")
+                    def sample_us_roi(x_frac: float = 0.22, y_frac: float = 0.35, w: int = 56, h: int = 40):
+                        return page.evaluate(
+                            """({xFrac, yFrac, w, h}) => {
+                          const usRect = document.getElementById('viewUS').getBoundingClientRect();
+                          const glc = document.getElementById('gl');
+                          const gl = glc.getContext('webgl2') || glc.getContext('webgl');
+                          const gx = Math.round(usRect.left + usRect.width * xFrac - w / 2);
+                          const gy = Math.round(window.innerHeight - (usRect.top + usRect.height * yFrac) - h / 2);
+                          const buf = new Uint8Array(w * h * 4);
+                          gl.readPixels(gx, gy, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+                          const out = [];
+                          for (let i = 0; i < buf.length; i += 4) out.push(buf[i] / 255);
+                          const mean = out.reduce((a, b) => a + b, 0) / out.length;
+                          const variance = out.reduce((a, b) => a + (b - mean) ** 2, 0) / out.length;
+                          return { mean, std: Math.sqrt(variance), variance, vals: out };
+                        }""",
+                            {"xFrac": x_frac, "yFrac": y_frac, "w": w, "h": h},
+                        )
+
+                    page.click("#labels")
+                    page.wait_for_timeout(150)
+                    isb_roi_png = tmp_roi_root / "usq_isb.png"
+                    save_us_png(page, isb_roi_png)
+                    roi_files["isb"] = ("linear", str(isb_roi_png))
+                    f0 = page.evaluate("window.__SP_FRAMES")
+                    page.evaluate('window.__SP_APP.debug.setCompound("high")')
+                    wait_settled(page, f0, timeout_ms)
+                    roi_high = sample_us_roi(0.25, 0.65, 34, 34)
+                    f0 = page.evaluate("window.__SP_FRAMES")
+                    page.evaluate('window.__SP_APP.debug.setCompound("off")')
+                    wait_settled(page, f0, timeout_ms)
+                    roi_off = sample_us_roi(0.25, 0.65, 34, 34)
+                    page.click("#labels")
+                    page.wait_for_timeout(150)
+                    cv_ratio = (roi_high["std"] / max(roi_high["mean"], 1e-4)) / (roi_off["std"] / max(roi_off["mean"], 1e-4))
+                    var_ratio = (roi_high["std"] ** 2) / max(roi_off["std"] ** 2, 1e-8)
+                    print(f'  Compound high std={roi_high["std"]:.4f} vs off std={roi_off["std"]:.4f} -> var_ratio={var_ratio:.3f}, cv_ratio={cv_ratio:.3f}')
+                    assert var_ratio < 0.80, f"Compounding high did not reduce speckle variance enough: var_ratio={var_ratio:.3f}"
+                    metadata["metrics"]["speckleVarRatio"] = round(var_ratio, 4)
+                    metadata["metrics"]["speckleCvRatio"] = round(cv_ratio, 4)
+
+                    # Restore configured compounding
+                    f0 = page.evaluate("window.__SP_FRAMES")
+                    page.evaluate(f'window.__SP_APP.debug.setCompound("{args.compound}")')
+                    wait_settled(page, f0, timeout_ms)
+
+                    # Debug views (including fibre & lamella diagnostics)
+                    dbg_means = {}
+                    for dm in ["impedance", "atten", "reflectivity", "label", "fibre", "lamella"]:
+                        f0 = page.evaluate("window.__SP_FRAMES")
+                        page.evaluate(f'window.__SP_APP.debug.setMode("{dm}")')
+                        wait_settled(page, f0, timeout_ms)
+                        dbg = page.evaluate(
+                            """() => {
+                          const r = document.getElementById('viewUS').getBoundingClientRect();
+                          const gl = document.getElementById('gl').getContext('webgl2');
+                          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                          const w = Math.round(r.width * dpr * 0.72), h = Math.round(r.height * dpr * 0.72);
+                          const x0 = Math.round((r.left + r.width * 0.14) * dpr);
+                          const y0 = Math.round((window.innerHeight - (r.top + r.height * 0.86)) * dpr);
+                          const buf = new Uint8Array(w * h * 4);
+                          gl.readPixels(x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+                          let sr=0, sg=0, sb=0, sr2=0, sg2=0, sb2=0, n=buf.length/4;
+                          for (let i=0;i<buf.length;i+=4){
+                            const rv=buf[i], gv=buf[i+1], bv=buf[i+2];
+                            sr+=rv; sg+=gv; sb+=bv;
+                            sr2+=rv*rv; sg2+=gv*gv; sb2+=bv*bv;
+                          }
+                          const mr=sr/n, mg=sg/n, mb=sb/n;
+                          return {
+                            mean: [mr, mg, mb],
+                            std: [Math.sqrt(Math.max(0, sr2/n - mr*mr)), Math.sqrt(Math.max(0, sg2/n - mg*mg)), Math.sqrt(Math.max(0, sb2/n - mb*mb))]
+                          };
+                        }"""
+                        )
+                        rgb = dbg["mean"]
+                        dbg_means[dm] = rgb
+                        assert max(rgb) > (4.0 if dm == "lamella" else 12.0), f"Debug mode {dm} appeared blank: {rgb}"
+                        if dm == "fibre":
+                            assert dbg["std"][0] > 8.0 or dbg["std"][2] > 8.0, f"Fibre field looks constant green/collapsed: {dbg}"
+                        if dm in ("impedance", "reflectivity", "fibre", "lamella"):
+                            save_us_png(page, out_dir / f"isb_debug_{dm}.png")
+                    f0 = page.evaluate("window.__SP_FRAMES")
+                    page.evaluate('window.__SP_APP.debug.setMode("off")')
+                    wait_settled(page, f0, timeout_ms)
+                    print("  Debug mode mean RGBs:", {k: [round(x, 1) for x in v] for k, v in dbg_means.items()})
+
+                    # 3. 0.2 mm probe-shift speckle continuity (NCC > 0.65)
+                    print("[3] Verifying 0.2 mm continuous speckle continuity (NCC > 0.65)...")
+                    roi_a = sample_us_roi(0.50, 0.38, 80, 60)["vals"]
+                    page.goto(f"{base_url}/index.html?preset=isb&pose=0,0.2,0,0,0,5", wait_until="domcontentloaded")
                     page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
                     page.wait_for_timeout(350)
-                    save_us_png(page, out_dir / f"{tag}.png")
-                    if save_roi:
-                        save_unlabelled_roi(tag, "linear")
-                    st_p = eval_env_and_info_stats(page)
-                    labs_p = [l["text"] for l in page.evaluate("window.__SP_STATE.labels")]
-                    if tag == "esp":
-                        assert any("trapezius" in l.lower() for l in labs_p), f"ESP missing Trapezius label: {labs_p}"
-                    pl_metrics = page.evaluate(
-                        """() => {
-                      const r = document.getElementById('viewUS').getBoundingClientRect();
-                      const gl = document.getElementById('gl').getContext('webgl2');
-                      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                      const w = Math.round(r.width * dpr * 0.72);
-                      const h = Math.round(r.height * dpr * 0.72);
-                      const x0 = Math.round((r.left + r.width * 0.14) * dpr);
-                      const y0 = Math.round((window.innerHeight - (r.top + r.height * 0.86)) * dpr);
-                      const buf = new Uint8Array(w * h * 4);
-                      gl.readPixels(x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-                      const peakRows = [];
-                      const deepMeans = [];
-                      const rowAt = (col, rowTop) => buf[((h - 1 - rowTop) * w + col) * 4] / 255;
-                      for (let c = 0; c < w; c += 2) {
-                        let bestR = -1, bestV = 0;
-                        for (let rt = Math.floor(h * 0.25); rt < Math.floor(h * 0.72); rt++) {
-                          const v = rowAt(c, rt);
-                          if (v > bestV) { bestV = v; bestR = rt; }
-                        }
-                        if (bestV > 0.55) {
-                          peakRows.push(bestR);
-                          let s = 0, cnt = 0;
-                          for (let rt = bestR + 12; rt < Math.min(h - 6, bestR + 75); rt++) { s += rowAt(c, rt); cnt++; }
-                          if (cnt > 10) deepMeans.push(s / cnt);
-                        }
-                      }
-                      const diffs = [];
-                      for (let i = 1; i < peakRows.length; i++) diffs.push(Math.abs(peakRows[i] - peakRows[i - 1]));
-                      diffs.sort((a, b) => a - b);
-                      const jitter = diffs.length ? diffs[Math.floor(diffs.length * 0.5)] : 0;
-                      const deepMean = deepMeans.length ? deepMeans.reduce((a, b) => a + b, 0) / deepMeans.length : 0;
-                      return { nCols: peakRows.length, jitter, deepMean };
-                    }"""
-                    )
-                    lung_stats = st_p.get("lung")
-                    print(f"  {tag:10s}: pl_metrics={pl_metrics}  lung_stats={lung_stats} labels={labs_p[:4]}")
-                    if lung_stats:
-                        assert lung_stats["mean"] < 0.25, f'{tag} lung interior too bright: mean={lung_stats["mean"]}'
-                    if pl_metrics["nCols"] >= 15:
-                        assert pl_metrics["jitter"] <= 2.0, f'{tag} pleural jaggedness high: median_dy={pl_metrics["jitter"]}'
-                    pleura_results[tag] = {"plMetrics": pl_metrics, "lungMean": lung_stats["mean"] if lung_stats else None}
+                    roi_b = sample_us_roi(0.50, 0.38, 80, 60)["vals"]
+                    ma = sum(roi_a) / len(roi_a)
+                    mb = sum(roi_b) / len(roi_b)
+                    cov = sum((a - ma) * (b - mb) for a, b in zip(roi_a, roi_b))
+                    va = math.sqrt(sum((a - ma) ** 2 for a in roi_a))
+                    vb = math.sqrt(sum((b - mb) ** 2 for b in roi_b))
+                    ncc = cov / max(va * vb, 1e-8)
+                    print(f"  0.2 mm shift ROI NCC = {ncc:.3f}")
+                    assert ncc > 0.65, f"Speckle continuity too low on 0.2mm shift: NCC={ncc:.3f}"
+                    metadata["metrics"]["ncc02mm"] = round(ncc, 4)
 
-                check_pleura_view("preset=isb&pose=-30,0,0,0,0,5", "isb_slid30")
-                check_pleura_view("preset=scb", "scb")
-                check_pleura_view("preset=esp", "esp", save_roi=True)
-                metadata["metrics"]["pleura"] = pleura_results
+                    # 4. Pleura & lung quality (isb_slid30, scb, esp) + capture pectoralis
+                    print("[4] Verifying Pleura & Lung views (isb slid -30mm, scb, esp, pecs)...")
+                    pleura_results: Dict[str, Any] = {}
 
-                # PECS screenshot
-                page.goto(f"{base_url}/index.html?preset=pecs", wait_until="domcontentloaded")
-                page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
-                page.wait_for_timeout(350)
-                save_us_png(page, out_dir / "pecs.png")
-                save_unlabelled_roi("pecs", "linear")
+                    def check_pleura_view(url_q: str, tag: str, save_roi: bool = False) -> None:
+                        page.goto(f"{base_url}/index.html?{url_q}", wait_until="domcontentloaded")
+                        page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
+                        page.wait_for_timeout(350)
+                        save_us_png(page, out_dir / f"{tag}.png")
+                        if save_roi:
+                            save_unlabelled_roi(tag, "linear")
+                        st_p = eval_env_and_info_stats(page)
+                        labs_p = [l["text"] for l in page.evaluate("window.__SP_STATE.labels")]
+                        if tag == "esp":
+                            assert any("trapezius" in l.lower() for l in labs_p), f"ESP missing Trapezius label: {labs_p}"
+                        pl_metrics = page.evaluate(
+                            """() => {
+                          const r = document.getElementById('viewUS').getBoundingClientRect();
+                          const gl = document.getElementById('gl').getContext('webgl2');
+                          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                          const w = Math.round(r.width * dpr * 0.72);
+                          const h = Math.round(r.height * dpr * 0.72);
+                          const x0 = Math.round((r.left + r.width * 0.14) * dpr);
+                          const y0 = Math.round((window.innerHeight - (r.top + r.height * 0.86)) * dpr);
+                          const buf = new Uint8Array(w * h * 4);
+                          gl.readPixels(x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+                          const peakRows = [];
+                          const deepMeans = [];
+                          const rowAt = (col, rowTop) => buf[((h - 1 - rowTop) * w + col) * 4] / 255;
+                          for (let c = 0; c < w; c += 2) {
+                            let bestR = -1, bestV = 0;
+                            for (let rt = Math.floor(h * 0.25); rt < Math.floor(h * 0.72); rt++) {
+                              const v = rowAt(c, rt);
+                              if (v > bestV) { bestV = v; bestR = rt; }
+                            }
+                            if (bestV > 0.55) {
+                              peakRows.push(bestR);
+                              let s = 0, cnt = 0;
+                              for (let rt = bestR + 12; rt < Math.min(h - 6, bestR + 75); rt++) { s += rowAt(c, rt); cnt++; }
+                              if (cnt > 10) deepMeans.push(s / cnt);
+                            }
+                          }
+                          const diffs = [];
+                          for (let i = 1; i < peakRows.length; i++) diffs.push(Math.abs(peakRows[i] - peakRows[i - 1]));
+                          diffs.sort((a, b) => a - b);
+                          const jitter = diffs.length ? diffs[Math.floor(diffs.length * 0.5)] : 0;
+                          const deepMean = deepMeans.length ? deepMeans.reduce((a, b) => a + b, 0) / deepMeans.length : 0;
+                          return { nCols: peakRows.length, jitter, deepMean };
+                        }"""
+                        )
+                        lung_stats = st_p.get("lung")
+                        print(f"  {tag:10s}: pl_metrics={pl_metrics}  lung_stats={lung_stats} labels={labs_p[:4]}")
+                        if lung_stats:
+                            assert lung_stats["mean"] < 0.25, f'{tag} lung interior too bright: mean={lung_stats["mean"]}'
+                        if pl_metrics["nCols"] >= 15:
+                            assert pl_metrics["jitter"] <= 2.0, f'{tag} pleural jaggedness high: median_dy={pl_metrics["jitter"]}'
+                        pleura_results[tag] = {"plMetrics": pl_metrics, "lungMean": lung_stats["mean"] if lung_stats else None}
+
+                    check_pleura_view("preset=isb&pose=-30,0,0,0,0,5", "isb_slid30")
+                    check_pleura_view("preset=scb", "scb")
+                    check_pleura_view("preset=esp", "esp", save_roi=True)
+                    metadata["metrics"]["pleura"] = pleura_results
+
+                    # PECS screenshot
+                    page.goto(f"{base_url}/index.html?preset=pecs", wait_until="domcontentloaded")
+                    page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
+                    page.wait_for_timeout(350)
+                    save_us_png(page, out_dir / "pecs.png")
+                    save_unlabelled_roi("pecs", "linear")
+
+                    if args.stage == "part1a":
+                        browser.close()
+                        assert not console_errors, f"Console errors detected: {console_errors}"
+                        assert not page_errors, f"Page errors detected: {page_errors}"
+                        metadata["roiFiles"] = roi_files
+                        metadata["passed"] = True
+                        print("PART1A v4.0 ULTRASOUND QUALITY CHECKS PASSED (0 console/page errors)!")
+                        return
 
                 # 5. Spine & Pain views (l_mbb, l_neur, caudal)
                 print("[5] Verifying Lumbar Spine & Pain views (l_mbb, l_neur, caudal)...")
@@ -982,13 +995,14 @@ def main() -> None:
                 page.wait_for_timeout(350)
                 save_us_png(page, out_dir / "caudal.png")
 
-                if args.stage == "part1":
+                if args.stage in ("part1", "part1b"):
                     browser.close()
                     assert not console_errors, f"Console errors detected: {console_errors}"
                     assert not page_errors, f"Page errors detected: {page_errors}"
                     metadata["roiFiles"] = roi_files
                     metadata["passed"] = True
-                    print(f"PART1 v4.0 ULTRASOUND QUALITY CHECKS PASSED (0 console/page errors)!")
+                    label = "PART1B (merged part1)" if args.stage == "part1b" else "PART1"
+                    print(f"{label} v4.0 ULTRASOUND QUALITY CHECKS PASSED (0 console/page errors)!")
                     return
 
                 # 6-7. Hip, Lower Limb, Head/Craniofacial & Clinical Corpus Checks
@@ -1013,9 +1027,14 @@ def main() -> None:
     finally:
         metadata["consoleErrors"] = console_errors
         metadata["pageErrors"] = page_errors
-        if args.stage == "part1":
+        if args.stage in ("part1", "part1a", "part1b"):
             metadata["roiFiles"] = roi_files
-        meta_file = "run_metadata_part1.json" if args.stage == "part1" else "run_metadata.json"
+        if args.stage == "part1a":
+            meta_file = "run_metadata_part1a.json"
+        elif args.stage in ("part1", "part1b"):
+            meta_file = "run_metadata_part1.json"
+        else:
+            meta_file = "run_metadata.json"
         (out_dir / meta_file).write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         print(f"Wrote run metadata: {out_dir / meta_file}")
         httpd.shutdown()

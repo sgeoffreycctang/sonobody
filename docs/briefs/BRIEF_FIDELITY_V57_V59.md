@@ -1,6 +1,6 @@
 # BRIEF — Fidelity Programme `v5.7 → v5.9` (`FID-REF`, `FID-US`, `ANAT-SMALL`)
 
-Status: **PROPOSED 2026-12-24** (Session 010). Supersedes reactive screenshot-driven fixes.
+Status: **IMPLEMENTED & VERIFIED ON `main` (2026-12-24, Session 011)** — executed per user order `5.9` (`e4263a9`) → `5.7` (`4aa6257`) → `5.8` (this push). All deterministic & Playwright gates PASS (`verify_anatomical_precision` `258/258`, `Mean EMD 19.81 → 11.09 [+44.0%]`, `eq0 = 0.0%` 6/6, `sagitta = 0.103 mm`, `verify_us_quality` `part1a/1b/2` PASS, `R01 mean_abs_diff = 0.0`, `76/76` bilateral, `7/7` seams, `0` NC leaks). Live `gh-pages` remains `v5.6.0` until release deploy is requested.
 Governing docs: `AGENTS.md`, `docs/SONO_3D_MODEL_ARCHITECTURE.md` (`ARCH-3D`), this brief.
 
 ## 1. Review — why the gap persists after `v5.6.0`
