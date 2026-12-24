@@ -33,6 +33,7 @@ from config import (  # noqa: E402
     Z_ANATOMY_ATTRIBUTION,
     master_mm_to_pod_local_m,
     origin_master_mm,
+    pod_local_m_to_master_mm,
     pod_manifest_path,
     pod_raw_glb_path,
 )
@@ -547,8 +548,10 @@ def classify_system_and_track(region: str, sid: str, cat: str) -> tuple[str, str
             return 'cranial', 'non_bp_cranial', False
         if region == 'spine_pain' and sid in (
             'cauda_equina', 'ant_root_r', 'post_root_r', 'ant_root_l', 'post_root_l',
-            'spinal_drg_r', 'spinal_drg_l', 'l1_medial_branch', 'l2_medial_branch',
-            'l3_medial_branch', 'l4_medial_branch', 'l5_dorsal_ramus', 's1_s3_lat_branches',
+            'spinal_drg_r', 'spinal_drg_l',
+            'c3_medial_branch', 'c4_medial_branch', 'c5_medial_branch', 'c6_medial_branch', 'c7_medial_branch',
+            'l1_medial_branch', 'l2_medial_branch', 'l3_medial_branch', 'l4_medial_branch', 'l5_dorsal_ramus',
+            's1_lat_branch', 's2_lat_branch', 's3_lat_branch',
         ):
             return 'spinal_neuraxial', 'spinal', False
         if region in ('hip', 'lower_limb'):
@@ -640,6 +643,35 @@ CLEANROOM_RENAL_IDS = {
     'renal_pyramids', 'renal_pyramids_r', 'renal_pyramids_l',
 }
 
+PRECISION_ZOBJ_OVERRIDES: dict[tuple[str, str], str] = {
+    ('neck_bp', 'anterior_jugular_v'): 'Anterior jugular vein.r',
+    ('neck_bp', 'anterior_jugular_v_l'): 'Anterior jugular vein.l',
+    ('neck_bp', 'scm_sternal'): 'Sternocleidomastoid muscle.r',
+    ('neck_bp', 'scm_sternal_l'): 'Sternocleidomastoid muscle.l',
+    ('neck_bp', 'scm_clavicular'): 'Sternocleidomastoid muscle.r',
+    ('neck_bp', 'scm_clavicular_l'): 'Sternocleidomastoid muscle.l',
+    ('head_face', 'ica_intracranial'): 'Internal carotid artery.r',
+    ('head_face', 'ica_intracranial_l'): 'Internal carotid artery.l',
+    ('head_face', 'mca_r'): 'Middle cerebral artery (M1-segment).r',
+    ('head_face', 'mca_l'): 'Middle cerebral artery (M1-segment).l',
+    ('head_face', 'aca_r'): 'Anterior cerebral artery.r',
+    ('head_face', 'aca_l'): 'Anterior cerebral artery.l',
+    ('head_face', 'pca_r'): 'Posterior cerebral artery.r',
+    ('head_face', 'pca_l'): 'Posterior cerebral artery.l',
+    ('head_face', 'basilar_a'): 'Basilar artery',
+    ('head_face', 'pcoma_r'): 'Posterior communicating artery.r',
+    ('head_face', 'pcoma_l'): 'Posterior communicating artery.l',
+    ('head_face', 'acoma'): 'Anterior communicating artery',
+    ('head_face', 'eye_anterior_segment_r'): 'Anterior segment of eyeball.r',
+    ('head_face', 'eye_anterior_segment_l'): 'Anterior segment of eyeball.l',
+    ('head_face', 'eye_posterior_segment_r'): 'Posterior segment of eyeball.r',
+    ('head_face', 'eye_posterior_segment_l'): 'Posterior segment of eyeball.l',
+    ('head_face', 'ciliary_body_r'): 'Ciliary body-curve.r',
+    ('head_face', 'ciliary_body_l'): 'Ciliary body-curve.l',
+    ('upper_limb', 'sbrn'): 'Superficial branch of radial nerve.r',
+    ('upper_limb', 'sbrn_l'): 'Superficial branch of radial nerve.l',
+}
+
 
 def classify_provenance(region: str, sid: str, cat: str, z_obj: str | None, authored_ids: set[str], filled_ids: set[str]) -> tuple[str, str]:
     if region in ('thorax_abd', 'spine_pain') and sid in CLEANROOM_RENAL_IDS:
@@ -679,6 +711,8 @@ def canonical_master_id(region: str, sid: str, z_obj: str | None) -> str:
         return 'kidney_vh_r'
     if region in ('thorax_abd', 'spine_pain') and sid == 'kidney_l':
         return 'kidney_vh_l'
+    if sid in ('ica_intracranial', 'ica_intracranial_l', 'scm_sternal', 'scm_sternal_l', 'scm_clavicular', 'scm_clavicular_l'):
+        return sid
     if sid == 'parietal_pleura':
         return 'parietal_pleura_r'
     if sid == 'parietal_pleura_l':
@@ -893,13 +927,24 @@ def build_neurovascular_curves_v5(
                 spline_objs = []
                 all_rads: list[float] = []
                 for sp_i, sp in enumerate(ec['splines']):
-                    pts_mm = np.asarray(sp['pointsMasterMm'], dtype=np.float64)
-                    r_maj = [round(float(x), 4) for x in sp.get('rMajorMm', sp['radiiMm'])]
-                    r_min = [round(float(x), 4) for x in sp.get('rMinorMm', sp['radiiMm'])]
+                    if 'pointsMasterMm' in sp:
+                        pts_mm = np.asarray(sp['pointsMasterMm'], dtype=np.float64)
+                        pts_local = [master_mm_to_pod_local_m(pt, pod) for pt in pts_mm]
+                    elif 'pointsThreeM' in sp:
+                        pts_local = [[float(v) for v in pt] for pt in sp['pointsThreeM']]
+                        pts_mm = np.asarray([pod_local_m_to_master_mm(pt, pod) for pt in pts_local], dtype=np.float64)
+                    else:
+                        continue
+                    raw_r_maj = sp.get('rMajorMm', sp.get('radiiMm'))
+                    raw_r_min = sp.get('rMinorMm', sp.get('radiiMm', raw_r_maj))
+                    r_maj = [round(float(x), 4) for x in raw_r_maj]
+                    r_min = [round(float(x), 4) for x in raw_r_min]
                     roll = [round(float(x), 4) for x in sp.get('rollRad', [0.0] * len(pts_mm))]
-                    rads_list = [round(float(x), 4) for x in sp['radiiMm']]
+                    if 'radiiMm' in sp:
+                        rads_list = [round(float(x), 4) for x in sp['radiiMm']]
+                    else:
+                        rads_list = [round(0.5 * (a + b), 4) for a, b in zip(r_maj, r_min)]
                     all_rads.extend(rads_list)
-                    pts_local = [master_mm_to_pod_local_m(pt, pod) for pt in pts_mm]
                     spline_objs.append({
                         'splineIndex': sp_i,
                         'pointsLocalM': [[round(v, 6) for v in lp] for lp in pts_local],
@@ -1113,6 +1158,8 @@ def main() -> None:
             sid = s['id']
             cat = s['category']
             z_obj = z_obj_by_id.get(sid)
+            if not z_obj:
+                z_obj = PRECISION_ZOBJ_OVERRIDES.get((region, sid))
             src_objs = src_objs_by_id.get(sid, [])
             z_obj_by_pod[region][sid] = z_obj
             p_old = prior_prov.get((region, sid))

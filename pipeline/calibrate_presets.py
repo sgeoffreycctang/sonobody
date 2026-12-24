@@ -312,7 +312,7 @@ def calibrate_pod(pod):
         specs = [
             ('l_neur', 'convex', 0.072, 0.105, neur_tgt, neur_lat, neur_beam, ['multifidus_r', 'lig_flavum', 'spinal_dura', 'thecal_sac', 'l4']),
             ('l_mbb',  'convex', 0.068, 0.095, mbb_tgt,  mbb_lat,  mbb_beam,  ['multifidus_r', 'l5', 'l4_medial_branch']),
-            ('sij',    'convex', 0.064, 0.088, ps_c,     sij_lat,  sij_beam,  ['glut_max_r', 'ilium_r', 'sacrum', 'post_si_lig', 's1_s3_lat_branches']),
+            ('sij',    'convex', 0.064, 0.088, ps_c,     sij_lat,  sij_beam,  ['glut_max_r', 'ilium_r', 'sacrum', 'post_si_lig', 's2_lat_branch']),
             ('caudal', 'linear', 0.048, 0.055, sc_c,     caud_lat, caud_beam, ['sacrum', 'sacrococcygeal_lig', 'cauda_equina']),
         ]
 

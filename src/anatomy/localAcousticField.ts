@@ -312,7 +312,14 @@ function normalizeCurveRecords(raw: any, fallbackRegion?: BodyRegionId): Neurova
           }
         }
       }
-      const rec = makeCurveRecordFromPoints(id, region, name, category, 'pod_local_m', pointsM, radiiMm, raw, spIdx);
+      const splineRaw = {
+        ...raw,
+        rMajorMm: Array.isArray(sp.rMajorMm) ? sp.rMajorMm : raw.rMajorMm,
+        rMinorMm: Array.isArray(sp.rMinorMm) ? sp.rMinorMm : raw.rMinorMm,
+        rollRad: Array.isArray(sp.rollRad) ? sp.rollRad : raw.rollRad,
+        sNorm: Array.isArray(sp.sNorm) ? sp.sNorm : undefined,
+      };
+      const rec = makeCurveRecordFromPoints(id, region, name, category, 'pod_local_m', pointsM, radiiMm, splineRaw, spIdx);
       if (rec) out.push(rec);
     }
   }
@@ -757,9 +764,18 @@ export function querySubResolutionBranches(
 
 /* ------------------------------------------- ARCH-3D GPU ANALYTIC_TUBE_FIELD */
 
-export const TUBE_MAX_SEGMENTS = 256;
+export const TUBE_MAX_SEGMENTS = 512;
 export const TUBE_TILE_GRID = 16;
-export const TUBE_TILE_CAPACITY = 8; // 8 packed seg indices per 16x16 RGBA32F texel (2 per channel)
+export const TUBE_TILE_TEXELS_X = 2; // 2 RGBA32F texels per tile -> 32x16 total
+export const TUBE_TILE_CAPACITY = 16; // 16 packed seg indices per tile (2 texels x 4 channels x 2 slots/float)
+
+export interface TubeDeformState {
+  enabled: boolean;
+  origin: Vec3Like;
+  dir: Vec3Like;
+  indentM: number;
+  radiusM: number;
+}
 
 export interface TubePackPlaneFrame {
   origin: Vec3Like;
@@ -774,9 +790,9 @@ export interface TubePackPlaneFrame {
 
 export interface PackedTubeFieldResult {
   segCount: number;
-  /** `256 x 4` RGBA32F layout (4096 floats): row0=(p0.xyz, rMaj0M), row1=(p1.xyz, rMaj1M), row2=(refN.xyz, rMinRatio0), row3=(encId, rMinRatio1, vesselKindCode, priorityRank). */
+  /** `512 x 4` RGBA32F layout (8192 floats): row0=(p0.xyz, rMaj0M), row1=(p1.xyz, rMaj1M), row2=(refN.xyz, rMinRatio0), row3=(encId, rMinRatio1, vesselKindCode, priorityRank). */
   segData: Float32Array;
-  /** `16 x 16` RGBA32F spatial tile index over `uLM` (1024 floats), 2 packed `segIdx+1` slots per float channel (8 per tile). */
+  /** `32 x 16` RGBA32F spatial tile index over `uLM` (2048 floats), 2 texels per tile x 4 channels x 2 packed `segIdx+1` slots per float (16 per tile). */
   tileData: Float32Array;
   activeStructureIds: Set<string>;
 }
@@ -787,20 +803,63 @@ export interface PackTubeFieldOptions {
   bilateralNative?: boolean;
   includeAllCurves?: boolean;
   priorityById?: ReadonlyMap<string, number>;
+  excludedSids?: ReadonlySet<string>;
+  deform?: TubeDeformState;
+  respExcursionM?: number;
+  respWeightById?: ReadonlyMap<string, number>;
 }
 
-/** Losslessly pack two segment indices (`segIdx+1` in `0..256`, `0`=empty) into one exact IEEE-754 float32. */
+/** Losslessly pack two segment indices (`segIdx+1` in `0..512`, `0`=empty) into one exact IEEE-754 float32 (10-bit each, max 1,048,575 < 2^24). */
 export function encodeTubeTilePair(slotA: number, slotB: number): number {
-  const a = Math.max(0, Math.min(511, Math.floor(slotA)));
-  const b = Math.max(0, Math.min(511, Math.floor(slotB)));
-  return a + b * 512;
+  const a = Math.max(0, Math.min(1023, Math.floor(slotA)));
+  const b = Math.max(0, Math.min(1023, Math.floor(slotB)));
+  return a + b * 1024;
 }
 
 export function decodeTubeTilePair(packed: number): [number, number] {
   const n = Math.max(0, Math.round(packed));
-  const a = n & 511;
-  const b = n >> 9;
+  const a = n & 1023;
+  const b = n >> 10;
   return [a, b];
+}
+
+function applyTubeDeformCpu(
+  wp: Vec3Tuple,
+  respMask: number,
+  respExcursionM: number,
+  deform?: TubeDeformState,
+): Vec3Tuple {
+  let x = wp[0];
+  let y = wp[1];
+  let z = wp[2];
+  if (Math.abs(respExcursionM) > 1e-6 && respMask > 0) {
+    const respShiftY = (respExcursionM < 0 ? respExcursionM : -respExcursionM) * respMask;
+    y += respShiftY;
+  }
+  if (!deform || !deform.enabled || deform.indentM <= 1e-6) {
+    return [x, y, z];
+  }
+  const orig = toVec3Tuple(deform.origin);
+  const dAxis = normalize3(toVec3Tuple(deform.dir), [0, 0, -1]);
+  const rx = x - orig[0];
+  const ry = y - orig[1];
+  const rz = z - orig[2];
+  const sAlong = rx * dAxis[0] + ry * dAxis[1] + rz * dAxis[2];
+  const px = rx - sAlong * dAxis[0];
+  const py = ry - sAlong * dAxis[1];
+  const pz = rz - sAlong * dAxis[2];
+  const rP = Math.max(deform.radiusM, 0.015);
+  const lD = Math.max(rP * 1.4, 7.2 * deform.indentM);
+  const q2 = (px * px + py * py + pz * pz) / (rP * rP) + (sAlong * sAlong) / (lD * lD);
+  if (q2 >= 1) return [x, y, z];
+  const q = Math.sqrt(q2);
+  const omq = 1 - q;
+  const w = omq * omq * omq * omq * (4 * q + 1) * Math.exp(-0.5 * q2);
+  const perpScale = (0.16 * deform.indentM) / rP;
+  x += w * (deform.indentM * dAxis[0] + perpScale * px);
+  y += w * (deform.indentM * dAxis[1] + perpScale * py);
+  z += w * (deform.indentM * dAxis[2] + perpScale * pz);
+  return [x, y, z];
 }
 
 function buildOrthogonalRefNormal(tangent: Vec3Tuple, rollRad = 0): Vec3Tuple {
@@ -888,13 +947,13 @@ export function evalEllipticalTubeSdf(
 /**
  * Reusable CPU-to-GPU packer for `ANALYTIC_TUBE_FIELD` spline segments:
  * - Culls segments intersecting the probe's `±8 mm` elevation slab and `uLM` bounds
- * - Transforms `pod_local_m` points to world metres
- * - Packs up to 256 segments into a `256 x 4` RGBA32F buffer
- * - Bins segment indices into a `16 x 16` `(u, v)` spatial tile index buffer over `uLM`
+ * - Transforms `pod_local_m` points to world metres (respecting `excludedSids`)
+ * - Packs up to 512 segments into a `512 x 4` RGBA32F buffer (rest-pose endpoints; GPU applies deformation)
+ * - Bins deformed segment indices into a `32 x 16` `(u, v)` spatial tile index buffer (16 slots/tile) over `uLM`
  */
 export class AnalyticTubeFieldPacker {
   readonly segData = new Float32Array(TUBE_MAX_SEGMENTS * 4 * 4);
-  readonly tileData = new Float32Array(TUBE_TILE_GRID * TUBE_TILE_GRID * 4);
+  readonly tileData = new Float32Array(TUBE_TILE_GRID * TUBE_TILE_TEXELS_X * TUBE_TILE_GRID * 4);
   private readonly tileLists: number[][] = Array.from(
     { length: TUBE_TILE_GRID * TUBE_TILE_GRID },
     () => [],
@@ -926,6 +985,8 @@ export class AnalyticTubeFieldPacker {
     const elevSlabM = opts.elevSlabM ?? 0.008;
     const side = opts.side ?? 'right';
     const bilateralNative = opts.bilateralNative ?? true;
+    const respExcursionM = opts.respExcursionM ?? 0;
+    const deform = opts.deform;
     const uSpan = Math.max(1e-5, frame.uMax - frame.uMin);
     const vSpan = Math.max(1e-5, frame.vMax - frame.vMin);
     const W = TUBE_MAX_SEGMENTS;
@@ -933,6 +994,10 @@ export class AnalyticTubeFieldPacker {
 
     for (const curve of curves) {
       if (!opts.includeAllCurves && curve.primitiveType !== 'analytic_tube') continue;
+      if (curve.category === 'pleura') continue;
+      if (opts.excludedSids && (opts.excludedSids.has(curve.id) || (curve.masterId && opts.excludedSids.has(curve.masterId)))) {
+        continue;
+      }
       const runtimeId = idByStructureId.get(curve.id) ?? (curve.masterId ? idByStructureId.get(curve.masterId) : undefined);
       if (!runtimeId || runtimeId <= 0 || runtimeId > 4095) continue;
       if (curve.pointsM.length < 2) continue;
@@ -942,7 +1007,12 @@ export class AnalyticTubeFieldPacker {
       );
       const vkCode = resolveTubeVesselKindCode(curve);
       const encId = encodeHalfFloatId(runtimeId);
-      const prio = opts.priorityById?.get(curve.id) ?? (curve.category === 'artery' || curve.category === 'vein' ? 7 : 6);
+      const prio = opts.priorityById?.get(curve.id)
+        ?? (curve.masterId ? opts.priorityById?.get(curve.masterId) : undefined)
+        ?? (curve.category === 'artery' || curve.category === 'vein' ? 7 : 6);
+      const respW = opts.respWeightById?.get(curve.id)
+        ?? (curve.masterId ? opts.respWeightById?.get(curve.masterId) : undefined)
+        ?? 0;
 
       for (let i = 0; i < worldPts.length - 1; i++) {
         if (segCount >= TUBE_MAX_SEGMENTS) break;
@@ -956,8 +1026,11 @@ export class AnalyticTubeFieldPacker {
         const rMaj1M = Math.max(2e-5, rMaj1Mm * 0.001);
         const rMaxM = Math.max(rMaj0M, rMaj1M);
 
-        const rel0 = sub3(p0, origin);
-        const rel1 = sub3(p1, origin);
+        // Bin & cull using deformed world endpoints (matching GPU applyTubeDeformW) while storing rest-pose p0/p1.
+        const b0 = (deform?.enabled || respW > 0) ? applyTubeDeformCpu(p0, respW, respExcursionM, deform) : p0;
+        const b1 = (deform?.enabled || respW > 0) ? applyTubeDeformCpu(p1, respW, respExcursionM, deform) : p1;
+        const rel0 = sub3(b0, origin);
+        const rel1 = sub3(b1, origin);
         const e0 = dot3(rel0, elev);
         const e1 = dot3(rel1, elev);
         if (Math.min(e0, e1) - rMaxM > elevSlabM || Math.max(e0, e1) + rMaxM < -elevSlabM) continue;
@@ -1007,11 +1080,17 @@ export class AnalyticTubeFieldPacker {
     for (let tIdx = 0; tIdx < this.tileLists.length; tIdx++) {
       const list = this.tileLists[tIdx];
       if (list.length === 0) continue;
-      const o = tIdx * 4;
+      const o = tIdx * TUBE_TILE_TEXELS_X * 4;
       this.tileData[o] = encodeTubeTilePair(list[0] ?? 0, list[1] ?? 0);
       this.tileData[o + 1] = encodeTubeTilePair(list[2] ?? 0, list[3] ?? 0);
       this.tileData[o + 2] = encodeTubeTilePair(list[4] ?? 0, list[5] ?? 0);
       this.tileData[o + 3] = encodeTubeTilePair(list[6] ?? 0, list[7] ?? 0);
+      if (list.length > 8) {
+        this.tileData[o + 4] = encodeTubeTilePair(list[8] ?? 0, list[9] ?? 0);
+        this.tileData[o + 5] = encodeTubeTilePair(list[10] ?? 0, list[11] ?? 0);
+        this.tileData[o + 6] = encodeTubeTilePair(list[12] ?? 0, list[13] ?? 0);
+        this.tileData[o + 7] = encodeTubeTilePair(list[14] ?? 0, list[15] ?? 0);
+      }
     }
 
     return {

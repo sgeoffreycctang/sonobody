@@ -2874,7 +2874,7 @@
       "requiredTargets": [
         "post_si_lig",
         "inteross_si_lig",
-        "s1_s3_lat_branches",
+        "s2_lat_branch",
         "ilium_r"
       ],
       "conditionalTargets": [
@@ -2889,7 +2889,7 @@
       "labels": [
         "post_si_lig",
         "inteross_si_lig",
-        "s1_s3_lat_branches",
+        "s2_lat_branch",
         "ilium_r",
         "sacrum",
         "glut_max_r",

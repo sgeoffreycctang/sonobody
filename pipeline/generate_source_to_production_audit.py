@@ -115,7 +115,7 @@ def sonographic_visibility(region: str, sid: str, cat: str, model_id: int) -> st
         return 'Near-field standoff/dermis coupling boundary'
     if model_id == 5:
         return 'Bright cortical bone reflection + strong distal acoustic shadow'
-    if model_id == 22 or cat == 'brain' or sid in ('cranial_dura', 'falx_cerebri', 'tentorium_cerebelli', 'csf_subarachnoid', 'lateral_ventricles', 'third_fourth_ventricle', 'sup_sagittal_sinus', 'inf_sagittal_sinus', 'straight_sinus', 'transverse_sigmoid_sinus_r', 'transverse_sigmoid_sinus_l', 'cavernous_sinus_r', 'cavernous_sinus_l', 'intracranial_arteries'):
+    if model_id == 22 or cat == 'brain' or sid in ('cranial_dura', 'falx_cerebri', 'tentorium_cerebelli', 'csf_subarachnoid', 'lateral_ventricles', 'third_fourth_ventricle', 'sup_sagittal_sinus', 'inf_sagittal_sinus', 'straight_sinus', 'transverse_sigmoid_sinus_r', 'transverse_sigmoid_sinus_l', 'cavernous_sinus_r', 'cavernous_sinus_l', 'ica_intracranial', 'ica_intracranial_l', 'mca_r', 'mca_l', 'aca_r', 'aca_l', 'pca_r', 'pca_l', 'basilar_a', 'pcoma_r', 'pcoma_l', 'acoma'):
         return 'Posterior to calvarial shadow in intact B-mode; resolved via Reverse-US / Dissection / temporal window'
     if model_id == 10 or cat in ('lung', 'pleura', 'airway'):
         return 'Bright pleural line + lung A-line reverberation / airway ring-down'

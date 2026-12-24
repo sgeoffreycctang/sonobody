@@ -3,7 +3,7 @@ import type { TransducerProfile } from './core/contracts';
 import type { LabelMap, PlaneFrame } from './labelmap';
 import { TISSUE_TABLE_W } from './tissues';
 import { TISSUE_TABLE_FLOATS, TISSUE_TABLE_ROWS, hashTissueTable } from './anatomy/tissueProperties';
-import { TUBE_MAX_SEGMENTS, TUBE_TILE_GRID } from './anatomy/localAcousticField';
+import { TUBE_MAX_SEGMENTS, TUBE_TILE_CAPACITY, TUBE_TILE_GRID, TUBE_TILE_TEXELS_X } from './anatomy/localAcousticField';
 import {
   TRANSDUCER_PROFILES,
   axialSigmaM,
@@ -437,7 +437,7 @@ vec4 trow(float rawId, int row){
   int id = decodeIdInt(rawId);
   return texelFetch(tTissue, ivec2(id & 1023, row * 4 + (id >> 10)), 0);
 }
-struct Hit { float id; float tendon; vec3 fib; };
+struct Hit { float id; float tendon; vec3 fib; float rank; };
 float boneAt(vec2 ta, vec2 tb){
   vec4 c = texture(tC0, ta), d = texture(tD0, tb);
   bool bc = c.y > 0.5, bd = d.y > 0.5;
@@ -446,26 +446,57 @@ float boneAt(vec2 ta, vec2 tb){
   if (bd && (d.y - 1.0) < 0.096) return d.x;
   return 0.0;
 }
-int tubeDecodeLow(float p){ return int(floor(p + 0.5)) & 511; }
-int tubeDecodeHigh(float p){ return int(floor(p + 0.5)) >> 9; }
+int tubeDecodeLow(float p){ return int(floor(p + 0.5)) & 1023; }
+int tubeDecodeHigh(float p){ return int(floor(p + 0.5)) >> 10; }
+vec3 applyTubeDeformW(vec3 wp, float respMask){
+  if (abs(uRespExcursionM) > 1e-6 && respMask > 0.0){
+    float respShiftY = (uRespExcursionM < 0.0 ? uRespExcursionM : -uRespExcursionM) * respMask;
+    wp.y += respShiftY;
+  }
+  if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return wp;
+  vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
+  vec3 rel = wp - uDeformOrigin;
+  float sAlong = dot(rel, dAxis);
+  vec3 rPerp = rel - sAlong * dAxis;
+  float rP = max(uDeformRadius, 0.015);
+  float lD = max(rP * 1.4, 7.2 * uDeformIndent);
+  float q2 = dot(rPerp, rPerp) / (rP * rP) + (sAlong * sAlong) / (lD * lD);
+  if (q2 >= 1.0) return wp;
+  float q = sqrt(q2);
+  float omq = 1.0 - q;
+  float w = omq * omq * omq * omq * (4.0 * q + 1.0) * exp(-0.5 * q2);
+  return wp + w * (uDeformIndent * dAxis + (0.16 * uDeformIndent / rP) * rPerp);
+}
 Hit evalAnalyticTubeAt(vec2 uv, Hit baseHit){
   if (uTubeSegCount < 0.5) return baseHit;
   vec2 span = max(uLM.yw - uLM.xz, vec2(1e-5));
   vec2 nUv = (uv - uLM.xz) / span;
   if (nUv.x < 0.0 || nUv.x > 1.0 || nUv.y < 0.0 || nUv.y > 1.0) return baseHit;
   ivec2 tileCoord = clamp(ivec2(floor(nUv * float(${TUBE_TILE_GRID}))), ivec2(0), ivec2(${TUBE_TILE_GRID - 1}));
-  vec4 packed = texelFetch(tTubeTiles, tileCoord, 0);
-  int slots[8] = int[8](
-    tubeDecodeLow(packed.x), tubeDecodeHigh(packed.x),
-    tubeDecodeLow(packed.y), tubeDecodeHigh(packed.y),
-    tubeDecodeLow(packed.z), tubeDecodeHigh(packed.z),
-    tubeDecodeLow(packed.w), tubeDecodeHigh(packed.w)
-  );
+  int baseTexX = tileCoord.x * ${TUBE_TILE_TEXELS_X};
+  vec4 packed0 = texelFetch(tTubeTiles, ivec2(baseTexX, tileCoord.y), 0);
+  int slots[${TUBE_TILE_CAPACITY}];
+  slots[0] = tubeDecodeLow(packed0.x);  slots[1] = tubeDecodeHigh(packed0.x);
+  slots[2] = tubeDecodeLow(packed0.y);  slots[3] = tubeDecodeHigh(packed0.y);
+  slots[4] = tubeDecodeLow(packed0.z);  slots[5] = tubeDecodeHigh(packed0.z);
+  slots[6] = tubeDecodeLow(packed0.w);  slots[7] = tubeDecodeHigh(packed0.w);
+  int slotCount = 8;
+  if (slots[7] > 0){
+    vec4 packed1 = texelFetch(tTubeTiles, ivec2(baseTexX + 1, tileCoord.y), 0);
+    slots[8]  = tubeDecodeLow(packed1.x); slots[9]  = tubeDecodeHigh(packed1.x);
+    slots[10] = tubeDecodeLow(packed1.y); slots[11] = tubeDecodeHigh(packed1.y);
+    slots[12] = tubeDecodeLow(packed1.z); slots[13] = tubeDecodeHigh(packed1.z);
+    slots[14] = tubeDecodeLow(packed1.w); slots[15] = tubeDecodeHigh(packed1.w);
+    slotCount = ${TUBE_TILE_CAPACITY};
+  }
   vec3 p = uO + uv.x * uL + uv.y * uD;
-  float bestPrio = -1.0;
+  bool hasBase = hasId(baseHit.id);
+  float bestPrio = hasBase ? baseHit.rank : -1.0;
   float bestQ = 2.0;
+  bool bestFromTube = false;
   Hit outHit = baseHit;
-  for (int k = 0; k < 8; k++){
+  for (int k = 0; k < ${TUBE_TILE_CAPACITY}; k++){
+    if (k >= slotCount) break;
     int sPlus = slots[k];
     if (sPlus <= 0) break;
     int segIdx = sPlus - 1;
@@ -473,10 +504,13 @@ Hit evalAnalyticTubeAt(vec2 uv, Hit baseHit){
     vec4 r1 = texelFetch(tTubeSegs, ivec2(segIdx, 1), 0);
     vec4 r2 = texelFetch(tTubeSegs, ivec2(segIdx, 2), 0);
     vec4 r3 = texelFetch(tTubeSegs, ivec2(segIdx, 3), 0);
-    vec3 ab = r1.xyz - r0.xyz;
+    float respW = modelRespWeight(trow(r3.x, 0).y);
+    vec3 p0 = applyTubeDeformW(r0.xyz, respW);
+    vec3 p1 = applyTubeDeformW(r1.xyz, respW);
+    vec3 ab = p1 - p0;
     float ab2 = max(dot(ab, ab), 1e-10);
-    float t = clamp(dot(p - r0.xyz, ab) / ab2, 0.0, 1.0);
-    vec3 dVec = p - (r0.xyz + ab * t);
+    float t = clamp(dot(p - p0, ab) / ab2, 0.0, 1.0);
+    vec3 dVec = p - (p0 + ab * t);
     vec3 tan = normalize(ab + vec3(1e-7));
     vec3 n1 = normalize(r2.xyz - dot(r2.xyz, tan) * tan + vec3(1e-7));
     vec3 n2 = normalize(cross(tan, n1) + vec3(1e-7));
@@ -497,25 +531,30 @@ Hit evalAnalyticTubeAt(vec2 uv, Hit baseHit){
     float q = sqrt((lx * lx) / (rMaj * rMaj) + (ly * ly) / (rMin * rMin) + (lz * lz) / (rMin * rMin));
     if (q <= 1.0){
       float prio = r3.w;
-      if (prio > bestPrio + 0.01 || (abs(prio - bestPrio) <= 0.01 && q < bestQ)){
+      bool wins = prio > bestPrio + 0.01
+        || (bestFromTube && abs(prio - bestPrio) <= 0.01 && q < bestQ)
+        || (!bestFromTube && hasBase && abs(prio - bestPrio) <= 0.01 && sameId(r3.x, baseHit.id));
+      if (wins){
         bestPrio = prio;
         bestQ = q;
+        bestFromTube = true;
         outHit.id = r3.x;
         outHit.tendon = 0.0;
         outHit.fib = tan;
+        outHit.rank = prio;
       }
     }
   }
   return outHit;
 }
 Hit resolve(vec2 uv){
-  Hit h; h.id = 0.0; h.tendon = 0.0; h.fib = vec3(0.0, 1.0, 0.0);
+  Hit h; h.id = 0.0; h.tendon = 0.0; h.fib = vec3(0.0, 1.0, 0.0); h.rank = -1.0;
   float tx = (uv.x - uLM.x) / (uLM.y - uLM.x);
   float ty = (uv.y - uLM.z) / (uLM.w - uLM.z);
   if (tx < 0.0 || tx > 1.0 || ty < 0.0 || ty > 1.0) return h;
   vec2 ta = vec2(1.0 - tx, ty), tb = vec2(tx, ty);
   float bone = boneAt(ta, tb);
-  if (hasId(bone)){ h.id = bone; return h; }
+  if (hasId(bone)){ h.id = bone; h.rank = 8.0; return h; }
   vec4 a = texture(tA0, ta), b = texture(tB0, tb);
   bool ba = a.y > 0.5, bb = b.y > 0.5;
   bool same = ba && bb && sameId(a.x, b.x);
@@ -523,13 +562,13 @@ Hit resolve(vec2 uv){
   bool vb = bb && (same || (b.y - 1.0) < 0.096);
   if (va && vb){
     if (same){
-      h.id = a.x; h.tendon = 0.5 * (a.z + b.z);
+      h.id = a.x; h.tendon = 0.5 * (a.z + b.z); h.rank = max(a.w, b.w);
       vec3 fa = texture(tA1, ta).xyz, fb = texture(tB1, tb).xyz;
       h.fib = normalize(fa + (dot(fa, fb) < 0.0 ? -fb : fb) + 1e-5);
-    } else if (a.w >= b.w){ h.id = a.x; h.tendon = a.z; h.fib = texture(tA1, ta).xyz; }
-    else { h.id = b.x; h.tendon = b.z; h.fib = texture(tB1, tb).xyz; }
-  } else if (va){ h.id = a.x; h.tendon = a.z; h.fib = texture(tA1, ta).xyz; }
-  else if (vb){ h.id = b.x; h.tendon = b.z; h.fib = texture(tB1, tb).xyz; }
+    } else if (a.w >= b.w){ h.id = a.x; h.tendon = a.z; h.fib = texture(tA1, ta).xyz; h.rank = a.w; }
+    else { h.id = b.x; h.tendon = b.z; h.fib = texture(tB1, tb).xyz; h.rank = b.w; }
+  } else if (va){ h.id = a.x; h.tendon = a.z; h.fib = texture(tA1, ta).xyz; h.rank = a.w; }
+  else if (vb){ h.id = b.x; h.tendon = b.z; h.fib = texture(tB1, tb).xyz; h.rank = b.w; }
   return evalAnalyticTubeAt(uv, h);
 }
 float nerveCode(float md){
@@ -2235,7 +2274,7 @@ export class USSim {
   private tissueWorkingBuf = new Float32Array(TISSUE_TABLE_FLOATS);
   private tissueTableHash = '';
   private tubeSegBuf = new Float32Array(TUBE_MAX_SEGMENTS * 4 * 4);
-  private tubeTileBuf = new Float32Array(TUBE_TILE_GRID * TUBE_TILE_GRID * 4);
+  private tubeTileBuf = new Float32Array(TUBE_TILE_GRID * TUBE_TILE_TEXELS_X * TUBE_TILE_GRID * 4);
   readonly tubeSegTex: THREE.DataTexture;
   readonly tubeTileTex: THREE.DataTexture;
   private readonly emptySheetTex: THREE.DataTexture;
@@ -2301,7 +2340,7 @@ export class USSim {
     this.tubeSegTex.generateMipmaps = false;
     this.tubeSegTex.needsUpdate = true;
 
-    this.tubeTileTex = new THREE.DataTexture(this.tubeTileBuf, TUBE_TILE_GRID, TUBE_TILE_GRID, THREE.RGBAFormat, THREE.FloatType);
+    this.tubeTileTex = new THREE.DataTexture(this.tubeTileBuf, TUBE_TILE_GRID * TUBE_TILE_TEXELS_X, TUBE_TILE_GRID, THREE.RGBAFormat, THREE.FloatType);
     this.tubeTileTex.minFilter = THREE.NearestFilter;
     this.tubeTileTex.magFilter = THREE.NearestFilter;
     this.tubeTileTex.generateMipmaps = false;
@@ -2586,6 +2625,11 @@ export class USSim {
     this.excludedDirty = true;
     this.lastSlicePhysSig = '';
     this.visualSyncVersion++;
+  }
+
+  getExcludedSids(): string[] {
+    const lblAny = this.label as any;
+    return typeof lblAny.getExcludedSids === 'function' ? lblAny.getExcludedSids() : [];
   }
 
   setAnalyticTubes(segCount: number, segData?: Float32Array, tileData?: Float32Array) {

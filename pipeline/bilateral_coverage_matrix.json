@@ -1,6 +1,6 @@
 {
   "schemaVersion": "5.0.0",
-  "generatedAt": "2026-12-24T04:05:46Z",
+  "generatedAt": "2026-12-24T16:11:56Z",
   "sourceBlendAudit": {
     "totalObjects": 7184,
     "totalCollections": 1944,
@@ -230,10 +230,10 @@
     "v5AfterRecovery": {
       "artery": {
         "total": 161,
-        "v4Matched": 98,
-        "v5Matched": 98,
+        "v4Matched": 102,
+        "v5Matched": 102,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 63
+        "v5Unmatched": 59
       },
       "vein": {
         "total": 72,
@@ -258,14 +258,14 @@
       },
       "total": {
         "total": 389,
-        "v4Matched": 283,
-        "v5Matched": 283,
+        "v4Matched": 287,
+        "v5Matched": 287,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 106
+        "v5Unmatched": 102
       },
       "v5RemainingUnmatchedReasons": {
         "outside_pod_roi": 52,
-        "non_target_cns_nucleus": 44,
+        "non_target_cns_nucleus": 40,
         "grouped_into_parent_structure": 4,
         "recovered_in_v5": 1,
         "deferred_sub_resolution": 5
@@ -1318,10 +1318,14 @@
       "blenderName": "Anterior cerebral artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:aca_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -1338,8 +1342,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Anterior circumflex humeral artery.r",
@@ -1686,7 +1691,8 @@
         "neck_bp"
       ],
       "matchedIds": [
-        "neck_bp:ajv"
+        "neck_bp:ajv",
+        "neck_bp:anterior_jugular_v"
       ],
       "classification": "matched",
       "targetRef": null,
@@ -5597,6 +5603,7 @@
       ],
       "matchedIds": [
         "head_face:ica",
+        "head_face:ica_intracranial",
         "neck_bp:ica"
       ],
       "classification": "matched",
@@ -7467,10 +7474,14 @@
       "blenderName": "Middle cerebral artery (M1-segment).r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:mca_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -7487,8 +7498,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Middle cerebral artery (M3-segment).r",
@@ -9281,10 +9293,14 @@
       "blenderName": "Posterior cerebral artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:pca_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -9300,8 +9316,9 @@
         "Systemic arteries",
         "Vertebral artery'"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Posterior circumflex humeral artery.r",
@@ -9365,10 +9382,14 @@
       "blenderName": "Posterior communicating artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:pcoma_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -9383,8 +9404,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Posterior deep temporal artery.r",
@@ -10907,7 +10929,8 @@
         "upper_limb"
       ],
       "matchedIds": [
-        "upper_limb:sup_radial_n"
+        "upper_limb:sup_radial_n",
+        "upper_limb:sbrn"
       ],
       "classification": "recovered_in_v5",
       "targetRef": null,
@@ -12615,8 +12638,8 @@
     }
   ],
   "v5ModelSummary": {
-    "totalRegionalStructures": 2610,
-    "totalShippedMeshesWithShell": 2621,
+    "totalRegionalStructures": 2684,
+    "totalShippedMeshesWithShell": 2695,
     "ncConflictCount": 0
   }
 }

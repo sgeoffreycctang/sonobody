@@ -888,10 +888,17 @@ test('ARCH-3D Phase 1: 4096-ID tiled R01, lossless signed-float16 IDs 0..4095, v
     const {
       AnalyticTubeFieldPacker,
       TUBE_MAX_SEGMENTS,
+      TUBE_TILE_CAPACITY,
+      TUBE_TILE_TEXELS_X,
       decodeTubeTilePair,
       encodeTubeTilePair,
       evalEllipticalTubeSdf,
+      parseNeurovascularCurvesPayload,
     } = await import('../../src/anatomy/localAcousticField.ts');
+
+    assert.equal(TUBE_MAX_SEGMENTS, 512, 'TUBE_MAX_SEGMENTS must be 512');
+    assert.equal(TUBE_TILE_TEXELS_X, 2, 'TUBE_TILE_TEXELS_X must be 2');
+    assert.equal(TUBE_TILE_CAPACITY, 16, 'TUBE_TILE_CAPACITY must be 16');
 
     // Sheet crossing with high ID (>2048 encoded as negative float16)
     const highEnc = encodeHalfFloatId(3123);
@@ -930,8 +937,8 @@ test('ARCH-3D Phase 1: 4096-ID tiled R01, lossless signed-float16 IDs 0..4095, v
     );
     assert.equal(outOfPlane.crossed, false);
 
-    // Tube tile pair lossless packing
-    for (const [a, b] of [[0, 0], [1, 256], [255, 17], [256, 256]]) {
+    // Tube tile pair lossless 10-bit packing up to 512
+    for (const [a, b] of [[0, 0], [1, 256], [255, 17], [256, 256], [1, 512], [512, 512]]) {
       assert.deepEqual(decodeTubeTilePair(encodeTubeTilePair(a, b)), [a, b]);
     }
 
@@ -957,7 +964,7 @@ test('ARCH-3D Phase 1: 4096-ID tiled R01, lossless signed-float16 IDs 0..4095, v
       origin: [0, 0, 0], lat: [1, 0, 0], depth: [0, 1, 0], elev: [0, 0, 1],
       uMin: -0.025, uMax: 0.025, vMin: 0, vMax: 0.05,
     };
-    const idMap = new Map([['legacy_n', 10], ['tube_v', 2500]]);
+    const idMap = new Map([['legacy_n', 10], ['tube_v', 2500], ['ell_n', 42], ['ell_n_roll0', 43]]);
     const resLegacy = packer.pack([
       { id: 'legacy_n', region: 'neck_bp', name: 'Legacy', category: 'nerve', pointsM: [[0, 0.02, -0.005], [0, 0.02, 0.005]], radiiMm: [0.5, 0.5], sNorm: [0, 1], totalLengthM: 0.01, minM: [0, 0.02, -0.005], maxM: [0, 0.02, 0.005], coordinateSpace: 'whole_body_m' },
     ], frame, idMap);
@@ -976,6 +983,124 @@ test('ARCH-3D Phase 1: 4096-ID tiled R01, lossless signed-float16 IDs 0..4095, v
       if (resTube.tileData[i] > 0) nonZeroTiles++;
     }
     assert.ok(nonZeroTiles >= 1, 'at least 1 spatial tile must index segment 0');
+
+    // excludedSids filters tube out cleanly
+    const resExcl = packer.pack([
+      { id: 'tube_v', region: 'neck_bp', name: 'Tube V', category: 'vein', primitiveType: 'analytic_tube', vesselKind: 'vein', pointsM: [[0, 0.025, -0.005], [0, 0.025, 0.005]], radiiMm: [2.0, 2.0], sNorm: [0, 1], totalLengthM: 0.01, minM: [0, 0.025, -0.005], maxM: [0, 0.025, 0.005], coordinateSpace: 'whole_body_m' },
+    ], frame, idMap, { excludedSids: new Set(['tube_v']) });
+    assert.equal(resExcl.segCount, 0);
+
+    // Per-spline ellipticity/roll roundtrip (rMajorMm/rMinorMm/rollRad live on sp, NOT parent raw)
+    const parsedEll = parseNeurovascularCurvesPayload({
+      schemaVersion: '5.0.0',
+      units: 'm',
+      bilateralNative: true,
+      pods: {
+        neck_bp: {
+          structures: [
+            {
+              id: 'ell_n',
+              name: 'Elliptical Nerve',
+              category: 'nerve',
+              primitiveType: 'analytic_tube',
+              vesselKind: 'none',
+              splines: [{
+                splineIndex: 0,
+                pointsLocalM: [[0, 0.025, -0.005], [0, 0.025, 0.005]],
+                radiiMm: [1.5, 1.5],
+                rMajorMm: [2.4, 2.0],
+                rMinorMm: [1.0, 0.8],
+                rollRad: [0.65, 0.65],
+              }],
+            },
+            {
+              id: 'ell_n_roll0',
+              name: 'Elliptical Nerve Unrolled',
+              category: 'nerve',
+              primitiveType: 'analytic_tube',
+              vesselKind: 'none',
+              splines: [{
+                splineIndex: 0,
+                pointsLocalM: [[0, 0.025, -0.005], [0, 0.025, 0.005]],
+                radiiMm: [1.5, 1.5],
+                rMajorMm: [2.4, 2.0],
+                rMinorMm: [1.0, 0.8],
+                rollRad: [0.0, 0.0],
+              }],
+            },
+          ],
+        },
+      },
+    });
+    assert.equal(parsedEll.allCurves.length, 2);
+    assert.deepEqual(parsedEll.allCurves[0].rMajorMm, [2.4, 2.0]);
+    assert.deepEqual(parsedEll.allCurves[0].rMinorMm, [1.0, 0.8]);
+    assert.deepEqual(parsedEll.allCurves[0].rollRad, [0.65, 0.65]);
+    const ellWorld = parsedEll.allCurves.map((c) => ({ ...c, coordinateSpace: 'whole_body_m' }));
+    const resEll = packer.pack(ellWorld, frame, idMap);
+    assert.equal(resEll.segCount, 2);
+    const r2a = (2 * TUBE_MAX_SEGMENTS + 0) * 4;
+    const r3a = (3 * TUBE_MAX_SEGMENTS + 0) * 4;
+    const r2b = (2 * TUBE_MAX_SEGMENTS + 1) * 4;
+    assert.ok(Math.abs(resEll.segData[r2a + 3] - (1.0 / 2.4)) < 1e-5, 'ratio0 preserved from spline rMinor/rMajor');
+    assert.ok(Math.abs(resEll.segData[r3a + 1] - (0.8 / 2.0)) < 1e-5, 'ratio1 preserved from spline rMinor/rMajor');
+    const nDot = resEll.segData[r2a] * resEll.segData[r2b] + resEll.segData[r2a + 1] * resEll.segData[r2b + 1] + resEll.segData[r2a + 2] * resEll.segData[r2b + 2];
+    assert.ok(Math.abs(nDot - Math.cos(0.65)) < 1e-4, `refN rotated by rollRad=0.65 (got dot=${nDot})`);
+
+    // Real neurovascular_curves_v5.json preserves elliptical & rolled analytic splines
+    const realCurvesRaw = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'public/models/neurovascular_curves_v5.json'), 'utf8'));
+    const realCurves = parseNeurovascularCurvesPayload(realCurvesRaw);
+    const ellAnalytic = realCurves.allCurves.filter((c) => c.primitiveType === 'analytic_tube' && c.rMajorMm && c.rMinorMm && c.rMajorMm.some((rm, idx) => Math.abs(rm - c.rMinorMm[idx]) > 1e-4));
+    const rolledAnalytic = realCurves.allCurves.filter((c) => c.primitiveType === 'analytic_tube' && c.rollRad && c.rollRad.some((r) => Math.abs(r) > 1e-4));
+    assert.ok(ellAnalytic.length >= 60, `expected >=60 non-circular analytic splines, got ${ellAnalytic.length}`);
+    assert.ok(rolledAnalytic.length >= 4, `expected >=4 rolled analytic splines, got ${rolledAnalytic.length}`);
+    const firstEll = ellAnalytic[0];
+    const ellPacked = packer.pack([{ ...firstEll, coordinateSpace: 'whole_body_m' }], {
+      origin: firstEll.pointsM[0], lat: [1, 0, 0], depth: [0, 1, 0], elev: [0, 0, 1],
+      uMin: -0.05, uMax: 0.05, vMin: -0.05, vMax: 0.05,
+    }, new Map([[firstEll.id, 100]]));
+    assert.ok(ellPacked.segCount >= 1);
+    assert.ok(ellPacked.segData[(2 * TUBE_MAX_SEGMENTS + 0) * 4 + 3] < 0.999, 'packed real spline ratio0 must be < 1.0');
+
+    // Tile capacity > 8 (12 overlapping segments in single tile populate texel 1)
+    const densePts = Array.from({ length: 13 }, (_, k) => [0, 0.025, -0.004 + k * 0.0005]);
+    const denseCurve = {
+      id: 'tube_v', region: 'neck_bp', name: 'Dense', category: 'vein', primitiveType: 'analytic_tube', vesselKind: 'vein',
+      pointsM: densePts, radiiMm: new Array(13).fill(0.4), sNorm: densePts.map((_, k) => k / 12),
+      totalLengthM: 0.006, minM: [0, 0.025, -0.004], maxM: [0, 0.025, 0.002], coordinateSpace: 'whole_body_m',
+    };
+    const denseRes = packer.pack([denseCurve], frame, idMap);
+    assert.equal(denseRes.segCount, 12);
+    const tileIdx = 8 * 16 + 8; // u=0 -> tx=8, v=0.025 -> ty=8
+    const tOff = tileIdx * TUBE_TILE_TEXELS_X * 4;
+    const decodedSlots = [
+      ...decodeTubeTilePair(denseRes.tileData[tOff]),
+      ...decodeTubeTilePair(denseRes.tileData[tOff + 1]),
+      ...decodeTubeTilePair(denseRes.tileData[tOff + 2]),
+      ...decodeTubeTilePair(denseRes.tileData[tOff + 3]),
+      ...decodeTubeTilePair(denseRes.tileData[tOff + 4]),
+      ...decodeTubeTilePair(denseRes.tileData[tOff + 5]),
+      ...decodeTubeTilePair(denseRes.tileData[tOff + 6]),
+      ...decodeTubeTilePair(denseRes.tileData[tOff + 7]),
+    ];
+    assert.deepEqual(decodedSlots.slice(0, 12), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    assert.equal(decodedSlots[12], 0);
+
+    // Deformed tile binning shifts tube into deeper tile while keeping rest-pose p0/p1 in segData
+    const defRes = packer.pack([
+      { id: 'tube_v', region: 'neck_bp', name: 'Deform Tube', category: 'vein', primitiveType: 'analytic_tube', vesselKind: 'vein', pointsM: [[0, 0.020, -0.002], [0, 0.020, 0.002]], radiiMm: [0.4, 0.4], sNorm: [0, 1], totalLengthM: 0.004, minM: [0, 0.020, -0.002], maxM: [0, 0.020, 0.002], coordinateSpace: 'whole_body_m' },
+    ], frame, idMap, {
+      deform: { enabled: true, origin: [0, 0, 0], dir: [0, 1, 0], indentM: 0.012, radiusM: 0.04 },
+    });
+    assert.equal(defRes.segCount, 1);
+    assert.ok(Math.abs(defRes.segData[1] - 0.020) < 1e-6, 'rest-pose p0.y preserved in segData');
+    let maxTy = -1;
+    for (let ty = 0; ty < 16; ty++) {
+      for (let tx = 0; tx < 16; tx++) {
+        if (defRes.tileData[(ty * 16 + tx) * TUBE_TILE_TEXELS_X * 4] > 0) maxTy = Math.max(maxTy, ty);
+      }
+    }
+    assert.ok(maxTy >= 8, `deformed tube must bin into deeper tile row (got maxTy=${maxTy}, rest ty=6)`);
   } finally {
     if (typeof hook?.deregister === 'function') hook.deregister();
   }

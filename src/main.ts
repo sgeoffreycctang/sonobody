@@ -140,25 +140,31 @@ const SHORT: Record<string, string> = {
   fa: 'Femoral a.', fv: 'Femoral v.', fn: 'Femoral n.', iliacus: 'Iliacus', psoas: 'Psoas major',
   psoas_tendon: 'Psoas tendon', pectineus: 'Pectineus', sartorius: 'Sartorius', rectus_fem: 'Rectus femoris',
   fascia_iliaca: 'Fascia iliaca', fascia_lata: 'Fascia lata', hip_bone: 'Pelvis', tfl: 'TFL',
-  glut_min: 'Gluteus minimus', glut_med: 'Gluteus medius', glut_max: 'Gluteus maximus',
+  glut_min: 'Gluteus minimus', glut_med: 'Gluteus medius', glut_max: 'Gluteus max.',
   capsule: 'Capsule', labrum: 'Labrum', femur: 'Femur', lfcn: 'LFCN', obn: 'Obturator n.',
-  dfa: 'Deep femoral a.', lcfa: 'Lat. circumflex a.', iliopect_bursa: 'Iliopectineal bursa',
-  it_tract: 'IT tract', inguinal_lig: 'Inguinal lig.', int_oblique: 'Internal oblique',
-  ext_oblique: 'External oblique', transversus: 'Transversus abd.', dcia: 'DCIA', scia: 'SCIA',
+  dfa: 'Deep femoral a.', deep_femoral_a: 'Deep femoral a.', lcfa: 'Lat. circumflex a.', iliopect_bursa: 'Iliopectineal bursa',
+  it_tract: 'IT tract', inguinal_lig: 'Inguinal lig.', int_oblique: 'Int. oblique',
+  ext_oblique: 'Ext. oblique', transversus: 'Transv. abd.', transversus_abd: 'Transv. abd.',
+  transversalis: 'Transversalis f.', dcia: 'DCIA', scia: 'SCIA',
   sciatic: 'Sciatic n.', qf: 'Quadratus femoris', obt_ext: 'Obturator externus', obt_int: 'Obturator internus',
   piriformis: 'Piriformis', piriformis_fascia: 'Piriformis fascia', gem_sup: 'Superior gemellus', gem_inf: 'Inferior gemellus',
-  sgn: 'Sup. gluteal n.', nqf: 'N. to quadratus fem.', pfcn: 'Post. fem. cut. n.',
+  sgn: 'Sup. gluteal n.', sup_gluteal_n: 'Sup. gluteal n.', nqf: 'N. to quadratus fem.', pfcn: 'Post. fem. cut. n.',
   obn_ant: 'Obturator n. (ant.)', obn_post: 'Obturator n. (post.)',
-  add_longus: 'Adductor longus', add_brevis: 'Adductor brevis',
-  add_magnus: 'Adductor magnus', gracilis: 'Gracilis', vastus_lat: 'Vastus lateralis',
+  add_longus: 'Add. longus', add_brevis: 'Adductor brevis',
+  add_magnus: 'Add. magnus', gracilis: 'Gracilis', vastus_lat: 'Vastus lateralis',
   vastus_int: 'Vastus intermedius', vastus_med: 'Vastus medialis', eia: 'Ext. iliac a.', eiv: 'Ext. iliac v.',
-  sga: 'Sup. gluteal a.', iga: 'Inf. gluteal a.', gsv: 'Great saphenous v.',
+  sga: 'Sup. gluteal a.', sup_gluteal_a: 'Sup. gluteal a.', iga: 'Inf. gluteal a.', inf_gluteal_a: 'Inf. gluteal a.', gsv: 'Great saphenous v.',
+  gfn: 'Genitofemoral n.', iliohypogastric: 'Iliohypogastric n.', pudendal: 'Pudendal n.',
+  iea: 'Inf. epigastric a.', iev: 'Inf. epigastric v.',
+  lat_thor_a: 'Lat. thoracic a.', lat_thor_v: 'Lat. thoracic v.',
+  obliquus_cap_inf: 'Obliquus capitis inf.', obliquus_cap_sup: 'Obliquus capitis sup.',
+  intermuscular_septum_lumbar_l: 'Lumbar IM septum',
   iflig_t: 'Iliofemoral lig.', iflig_d: 'Iliofemoral lig.', pflig: 'Pubofemoral lig.', isflig: 'Ischiofemoral lig.',
   fn_art_1: 'FN art. br.', fn_art_2: 'FN art. br.', aon: 'Acc. obturator n.',
   obn_art: 'Obturator art. br.', nqf_art: 'NQF art. br.', sgn_art: 'SGN art. br.',
 
   // Neck, Brachial Plexus & Shoulder
-  bp_c5: 'C5 root', bp_c6: 'C6 root', bp_c7: 'C7 root', bp_roots: 'BP roots',
+  bp_c5: 'C5 root', bp_c6: 'C6 root', bp_c7: 'C7 root',
   bp_sup_trunk: 'Sup. trunk', bp_mid_trunk: 'Mid. trunk', bp_inf_trunk: 'Inf. trunk',
   bp_ant_div_sup: 'Ant. div.', bp_ant_div_mid: 'Ant. div.', bp_ant_div_inf: 'Ant. div.',
   bp_post_div_sup: 'Post. div.', bp_post_div_mid: 'Post. div.', bp_post_div_inf: 'Post. div.',
@@ -198,7 +204,7 @@ const SHORT: Record<string, string> = {
   iliocostalis_t: 'Erector spinae', iliocostalis_l: 'Erector spinae', longissimus_t: 'Erector spinae',
   ext_intercostal: 'Ext. intercostal', int_intercostal: 'Int. intercostal', inner_intercostal: 'Inner intercostal',
   ext_obl: 'Ext. oblique', int_obl: 'Int. oblique', trans_abd: 'Transv. abd.', rectus_abd: 'Rectus abd.',
-  quad_lumb: 'Quad. lumborum', psoas_major: 'Psoas major', diaphragm: 'Diaphragm',
+  ql: 'Quad. lumborum', quad_lumb: 'Quad. lumborum', psoas_major: 'Psoas major', diaphragm: 'Diaphragm',
   liver: 'Liver', kidney: 'Right kidney', linea_alba: 'Linea alba',
   ant_rectus_sheath: 'Ant. rectus sheath', post_rectus_sheath: 'Post. rectus sheath',
   transversalis_fascia: 'Transversalis f.', peritoneum: 'Peritoneum',
@@ -215,13 +221,13 @@ const SHORT: Record<string, string> = {
   post_long_lig: 'Ant. complex (PLL)', sacrococcygeal_lig: 'Sacrococcygeal lig.',
   post_si_lig: 'Post. SI lig.', post_si_lig_l: 'Post. SI lig.', inteross_si_lig: 'Inteross. SI lig.',
   cauda_equina: 'Cauda equina', l4_medial_branch: 'L4 medial branch', l5_dorsal_ramus: 'L5 dorsal ramus',
-  multifidus_r: 'Multifidus', longissimus_r: 'Longissimus', iliocostalis_r: 'Iliocostalis',
+  multifidus_r: 'Multifidus', multifidus_l: 'Multifidus', multifidus_lumb: 'Multifidus', longissimus_r: 'Longissimus', iliocostalis_r: 'Iliocostalis',
   glut_max_r: 'Gluteus max.', glut_max_l: 'Gluteus max.', tlf_post_r: 'Post. TLF', median_sacral_a: 'Med. sacral a.',
   disc_l34: 'L3–L4 disc', disc_l45: 'L4–L5 disc', disc_l5s1: 'L5–S1 disc',
   // Lower Limb
   tibia: 'Tibia', fibula: 'Fibula', talus: 'Talus', calcaneus: 'Calcaneus', patella: 'Patella',
   adductor_long: 'Add. longus', adductor_mag: 'Add. magnus', vasoadductor_mem: 'Vastoadductor m.',
-  nvm: 'Nerve to VM', saphenous_n: 'Saphenous n.', femoral_a: 'Femoral a.', femoral_v: 'Femoral v.', ssv: 'SSV',
+  nvm: 'Nerve to VM', saphenous: 'Saphenous n.', saphenous_n: 'Saphenous n.', femoral_a: 'Femoral a.', femoral_v: 'Femoral v.', ssv: 'SSV',
   sciatic_n: 'Sciatic n.', tibial_n: 'Tibial n.', common_fibular_n: 'Common fibular n.',
   vl_paraneural: 'Paraneural sheath', popliteal_a: 'Popliteal a.', popliteal_v: 'Popliteal v.',
   popliteal_fascia: 'Popliteal fascia', biceps_fem_long: 'Biceps fem. (L)', biceps_fem_short: 'Biceps fem. (S)',
@@ -256,7 +262,10 @@ const SHORT: Record<string, string> = {
   thoracic_dorsal_rami: 'Thoracic dorsal rami', lat_cut_intercostal_n: 'Lat. cut. intercostal n.',
   ant_cut_intercostal_n: 'Ant. cut. thoracoabd. n.', genitofemoral_n: 'Genitofemoral n.',
   l2_medial_branch: 'L2 medial branch', l3_medial_branch: 'L3 medial branch',
-  s1_s3_lat_branches: 'S1–S3 lat. sacral br.', spinal_drg_r: 'Spinal DRG', spinal_drg_l: 'Spinal DRG',
+  c3_medial_branch: 'C3 MBB', c4_medial_branch: 'C4 MBB', c5_medial_branch: 'C5 MBB',
+  c6_medial_branch: 'C6 MBB', c7_medial_branch: 'C7 MBB',
+  s1_lat_branch: 'S1 lat. br.', s2_lat_branch: 'S2 lat. br.', s3_lat_branch: 'S3 lat. br.',
+  spinal_drg_r: 'Spinal DRG', spinal_drg_l: 'Spinal DRG',
   pudendal_n: 'Pudendal n.', post_fem_cut_n: 'Post. fem. cut. n.', n_piriformis: 'N. to piriformis',
   femoral_n: 'Femoral n.', ant_cut_fem_n: 'Ant. cut. fem. n.', obturator_n: 'Obturator n.',
   ant_obt_n: 'Ant. obturator n.', post_obt_n: 'Post. obturator n.',
@@ -359,7 +368,8 @@ const SHORT: Record<string, string> = {
   splenic_a: 'Splenic a.', splenic_v: 'Splenic v.', celiac_trunk: 'Celiac trunk', sma: 'SMA', smv: 'SMV',
   thymus: 'Thymus', sup_sagittal_sinus: 'Sup. sagittal sinus', inf_sagittal_sinus: 'Inf. sagittal sinus',
   straight_sinus: 'Straight sinus', transverse_sigmoid_sinus: 'Transverse sinus',
-  intracranial_arteries: 'Intracranial aa. (CoW)', optic_chiasm: 'Optic chiasm',
+  ica_intracranial: 'Intracranial ICA', mca: 'MCA (M1)', aca: 'ACA', pca: 'PCA',
+  basilar_a: 'Basilar a.', pcoma: 'PComA', acoma: 'AComA', optic_chiasm: 'Optic chiasm',
   // v5.2 Multi-part Eye, Tongue/Oral/Airway, Spinal & Small Vessels
   sclera: 'Sclera', sclera_r: 'R. sclera', sclera_l: 'L. sclera',
   cornea: 'Cornea', cornea_r: 'R. cornea', cornea_l: 'L. cornea',
@@ -440,6 +450,20 @@ const SHORT: Record<string, string> = {
   pubic_symphysis: 'Pubic symphysis', biceps_fem_sup_bursa: 'Biceps fem. bursa',
   corpus_cavernosum_r: 'R. corpus cavernosum', corpus_cavernosum_l: 'L. corpus cavernosum',
   corpus_spongiosum: 'Corpus spongiosum', testis_r: 'R. testis', testis_l: 'L. testis',
+  // v5.6 Stage 1 Precision & Ungrouped Structures
+  iliopect_arch: 'Iliopectineal arch',
+  ansa_cervicalis: 'Ansa cervicalis', anterior_jugular_v: 'Ant. jugular v.',
+  dorsal_scap_a: 'Dorsal scapular a.', scm_sternal: 'Sternal SCM', scm_clavicular: 'Clavicular SCM',
+  suprapleural_membrane: 'Suprapleural mem.', thoracic_duct_l: 'Thoracic duct',
+  ppg: 'Pterygopalatine g.', greater_palatine_n: 'Greater palatine n.', psa_n: 'Post. sup. alveolar n.',
+  masseter_tendinous_septa: 'Masseter septa',
+  eye_anterior_segment: 'Eye ant. segment', eye_posterior_segment: 'Eye post. segment', ciliary_body: 'Ciliary body',
+  sbrn: 'SBRN', deltoid_intramuscular_septa: 'Deltoid septa',
+  dciv: 'DCIV', ipgn: 'IPGN', rfn: 'RFN',
+  vl_tn_cpn_septum: 'Vloka septum',
+  rectus_femoris_central_apo: 'RF central apo.', gastroc_soleus_apo: 'Gastroc-soleus apo.',
+  interpectoral_fascia: 'Interpectoral f.', pectoserratus_fascia: 'Pectoserratus f.', subserratus_fascia: 'Subserratus f.',
+  gallbladder_lumen: 'GB lumen (bile)', stomach_lumen: 'Stomach lumen', colon_lumen: 'Colon lumen', bladder_lumen: 'Bladder lumen',
 };
 
 async function decodeGzB64(b64: string): Promise<ArrayBuffer> {
@@ -631,7 +655,7 @@ const centralIdsBuf = new Uint16Array(LABEL_W * LABEL_H);
 let hasLabelBuf = false;
 let structIdxMap = new Map<string, number>();
 const seenBone = new Uint8Array(LABEL_W);
-const seenBoneCol = new Uint8Array(LABEL_W);
+const firstBoneRow = new Int16Array(LABEL_W);
 const seenLung = new Uint8Array(LABEL_W);
 const labelWidthCache = new Map<string, number>();
 
@@ -708,7 +732,7 @@ let activeDiagnosticView: DiagnosticViewSpec | null = null;
 function rebuildStructIdxMap() {
   structIdxMap = new Map(structs.map((s, i) => [s.id, i + 1]));
 }
-type Lab = { text: string; ax: number; ay: number; color: string; pri: number; visibilityClass?: string; sid?: string; category?: string; area?: number };
+type Lab = { text: string; ax: number; ay: number; color: string; pri: number; visibilityClass?: string; sid?: string; category?: string; area?: number; isRequired?: boolean };
 let labels: Lab[] = [];
 const prevLabelState = new Map<string, { ax: number; ay: number; dirIdx: number; dist: number }>();
 
@@ -771,7 +795,7 @@ function bindActivePodWindow(windowIds: BodyRegionId[], force = false): boolean 
   hasLabelBuf = false;
   label.setEntries(merged.solidEntries);
   label.setSheetEntries(merged.sheetEntries);
-  label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.sid !== 'bp_roots' && m.userData.sid !== 'bp_roots_l' && m.userData.category !== 'pleura');
+  label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.category !== 'pleura');
   label.syncTransforms();
   boneLabel.setEntries(merged.boneEntries);
   boneLabel.syncTransforms();
@@ -793,10 +817,32 @@ function syncAnalyticTubeFieldForFrame(curFrame: PlaneFrame) {
     const list = ds.curvesByRegion[rid];
     if (list) curves.push(...list);
   }
+  const excludedSids = new Set<string>(['skin', ...sim.getExcludedSids()]);
+  const priorityById = new Map<string, number>();
+  for (const c of curves) {
+    const sid = structIdxMap.get(c.id) ?? (c.masterId ? structIdxMap.get(c.masterId) : undefined);
+    const meta = sid ? structs[sid - 1] : undefined;
+    if (meta) priorityById.set(c.id, rankForStructure(meta));
+  }
+  const cDefOn = Number(sim.common.uDeformOn.value) > 0.5;
+  const cDefIndent = Number(sim.common.uDeformIndent.value) || 0;
+  const deform = cDefOn && cDefIndent > 1e-6
+    ? {
+        enabled: true,
+        origin: sim.common.uDeformOrigin.value as THREE.Vector3,
+        dir: sim.common.uDeformDir.value as THREE.Vector3,
+        indentM: cDefIndent,
+        radiusM: Number(sim.common.uDeformRadius.value) || 0.024,
+      }
+    : undefined;
   const packed = tubeFieldPacker.pack(curves, curFrame, structIdxMap, {
     side: activeSide,
     bilateralNative: Boolean(ds.bilateralNative),
     elevSlabM: 0.008,
+    excludedSids,
+    priorityById,
+    deform,
+    respExcursionM: sim.getRespiratoryExcursionM(),
   });
   sim.setAnalyticTubes(packed.segCount, packed.segData, packed.tileData);
 }
@@ -1376,6 +1422,7 @@ async function boot() {
     },
     setExcludedSids: (sids: string[]) => {
       sim.setExcludedSids(sids);
+      if (frame && !wholeBodyOverview) syncAnalyticTubeFieldForFrame(frame);
       dirtySim = true;
       dirtyUS = true;
     },
@@ -1870,8 +1917,6 @@ function applyLayers() {
     const baseId = sid.replace(/_(r|l)$/, '');
     let v = visId.get(sid) ?? visId.get(baseId) ?? vis.get(s.meta.category) ?? true;
     if (
-      sid === 'bp_roots' ||
-      sid === 'bp_roots_l' ||
       hide.has(sid) ||
       hide.has(baseId) ||
       (dissect >= 2 && DEEP_HIDE_CATS.includes(s.meta.category))
@@ -3241,6 +3286,25 @@ function planeFromBeam(p: ProbeSpec, s: number, r: number): [number, number] {
   if (p.kind === 'convex') { const th = (s - 0.5) * 2 * p.thetaMax; return [(p.radius + r) * Math.sin(th), (p.radius + r) * Math.cos(th) - p.radius]; }
   return [(s - 0.5) * p.width, r];
 }
+function beamFromPlane(p: ProbeSpec, u: number, v: number): [number, number] {
+  if (p.kind === 'convex') {
+    const th = Math.atan2(u, v + p.radius);
+    const r = Math.hypot(u, v + p.radius) - p.radius;
+    return [th / (2 * p.thetaMax) + 0.5, r];
+  }
+  return [u / p.width + 0.5, v];
+}
+function isRayBoneShadowed(p: ProbeSpec, u: number, v: number): boolean {
+  const [s, r] = beamFromPlane(p, u, v);
+  if (s < 0 || s > 1 || r <= 0) return false;
+  const col = Math.min(LABEL_W - 1, Math.max(0, Math.floor(s * LABEL_W)));
+  const row = Math.min(LABEL_H - 1, Math.max(0, Math.floor((r / p.depth) * LABEL_H)));
+  for (let j = 1; j <= row - 2; j++) {
+    const cid = centralIdsBuf[j * LABEL_W + col];
+    if (cid > 0 && structs[cid - 1]?.category === 'bone') return true;
+  }
+  return false;
+}
 
 let was3DDeformed = false;
 
@@ -3330,8 +3394,10 @@ function runSim(sliceChanged = true) {
   }
   const du = deformField.uniforms();
   const deformRev = deformField.getRevision();
+  let tubeDeformChanged = false;
   if (deformRev !== lastAppliedDeformRev) {
     lastAppliedDeformRev = deformRev;
+    tubeDeformChanged = true;
     stateStore.bumpDeformationRevision();
     const wantDeform = extraIndentMm > 0 && du.uDeformOn > 0.5;
     sim.setDeformation({
@@ -3369,6 +3435,8 @@ function runSim(sliceChanged = true) {
         void ensurePodLoaded(qReg);
       }
     }
+  } else if (frame && tubeDeformChanged && !wholeBodyOverview) {
+    syncAnalyticTubeFieldForFrame(frame);
   }
 
   const loseCoupling = isAirGap || (!diagnosticOverrideActive && (lastContactMetrics.state === 'LIFT_OFF' || lastContactMetrics.state === 'FREE_SPACE'));
@@ -3465,13 +3533,22 @@ function computeLabels(readGpu = true) {
   const p = sim.probe;
   const idx = structIdxMap;
   const activeLabelList = diagnosticOverrideActive && activeDiagnosticView ? activeDiagnosticView.labels : preset.labels;
+  const activeReqList = diagnosticOverrideActive && activeDiagnosticView ? activeDiagnosticView.labels : (preset.requiredTargets ?? []);
   const wantSet = new Set(activeLabelList);
+  const reqSet = new Set(activeReqList);
   if (activeSide === 'left') {
     for (const lid of activeLabelList) {
       if (idx.has(`${lid}_l`)) wantSet.add(`${lid}_l`);
       if (lid.endsWith('_r')) {
         const lCounter = `${lid.slice(0, -2)}_l`;
         if (idx.has(lCounter)) wantSet.add(lCounter);
+      }
+    }
+    for (const lid of activeReqList) {
+      if (idx.has(`${lid}_l`)) reqSet.add(`${lid}_l`);
+      if (lid.endsWith('_r')) {
+        const lCounter = `${lid.slice(0, -2)}_l`;
+        if (idx.has(lCounter)) reqSet.add(lCounter);
       }
     }
   }
@@ -3485,7 +3562,7 @@ function computeLabels(readGpu = true) {
   const acc = new Map<string, Acc>();
   const bonePts: number[] = [];
   seenBone.fill(0);
-  seenBoneCol.fill(0);
+  firstBoneRow.fill(-1);
   seenLung.fill(0);
   centralIdsBuf.fill(0);
   const add = (key: string, u: number, v: number) => {
@@ -3502,8 +3579,15 @@ function computeLabels(readGpu = true) {
       const s = structs[id - 1];
       if (!s || s.category === 'skin') continue;
       const [u, v] = planeFromBeam(p, (i + 0.5) / LABEL_W, r);
-      if (s.category === 'bone') seenBoneCol[i] = 1;
-      if (s.category === 'lung' && !seenBoneCol[i] && !seenLung[i]) {
+      if (s.category === 'bone') {
+        if (firstBoneRow[i] < 0) firstBoneRow[i] = j;
+      } else if (firstBoneRow[i] >= 0 && j >= firstBoneRow[i] + 2) {
+        // Exact beam-ray bone-shadow occlusion in both linear & convex polar coordinates.
+        // Non-bone soft tissues >= 2 samples deeper than a shallower bone cortex hit on this ray
+        // are suppressed; unshadowed acoustic windows (e.g. thecal_sac / spinal_dura) remain visible.
+        continue;
+      }
+      if (s.category === 'lung' && firstBoneRow[i] < 0 && !seenLung[i]) {
         const isLeftLung = s.id.endsWith('_l') || s.id.includes('_l_');
         const plK = isLeftLung && pleuraLK > 0 ? pleuraLK : pleuraK;
         const plId = isLeftLung && pleuraLK > 0 ? pleuraLId : 'parietal_pleura';
@@ -3569,19 +3653,22 @@ function computeLabels(readGpu = true) {
     const meta = structs[(idx.get(key) ?? 1) - 1];
     if (!meta) continue;
     if (meta.category === 'articular_nerve' && display.mode === MODES.SONO) continue;
+    const baseKey = key.replace(/_(r|l)$/, '');
     const inPreset = wantSet.has(key);
-    const minN = inPreset ? 3 : (meta.category === 'artery' || meta.category === 'vein' || meta.category === 'nerve' ? 8 : 10);
+    const isRequired = reqSet.has(key) || (activeSide === 'left' && reqSet.has(baseKey));
+    const minN = isRequired ? 2 : (inPreset ? 3 : (meta.category === 'artery' || meta.category === 'vein' || meta.category === 'nerve' ? 8 : 10));
     if (a.n < minN) continue;
     const q = nearest(a.pts, a.su / a.n, a.sv / a.n)!;
     const t = tissueFor(meta);
     const basePri = key === 'psoas_tendon' || key === 'psoas_tendon_l' ? 9.5 : (t.priority ?? 1);
-    const labelIdx = activeLabelList.indexOf(key);
+    const directLabelIdx = activeLabelList.indexOf(key);
+    const labelIdx = directLabelIdx >= 0 ? directLabelIdx : (inPreset ? activeLabelList.indexOf(baseKey) : -1);
     const orderBoost = labelIdx >= 0 && !userMovedProbe ? Math.max(0, 1.8 - labelIdx * 0.14) : 0;
     const areaBoost = Math.min(3.4, Math.log1p(a.n / 35) * 1.15);
     const isNamedFat = meta.category === 'fat' && (meta.id.startsWith('orbital_fat') || meta.id.startsWith('infrapatellar_fat'));
     const dominantBoost = (DOMINANT_CATS.has(meta.category) || isNamedFat) && a.n >= minDominantArea ? 2.2 : 0;
-    const pri = basePri + (inPreset && !userMovedProbe ? 3.0 : (inPreset ? 1.0 : 0)) + orderBoost + areaBoost + dominantBoost;
-    const baseKey = key.replace(/_(r|l)$/, '');
+    const requiredBoost = isRequired ? 2.0 : 0;
+    const pri = basePri + (inPreset && !userMovedProbe ? 3.0 : (inPreset ? 1.0 : 0)) + orderBoost + areaBoost + dominantBoost + requiredBoost;
     soft.push({
       text: SHORT[key] ?? SHORT[baseKey] ?? meta.name.replace(/\s+\((R|L)\)$/, ''),
       ax: q[0], ay: q[1],
@@ -3591,6 +3678,7 @@ function computeLabels(readGpu = true) {
       sid: meta.id,
       category: meta.category,
       area: a.n,
+      isRequired,
     });
   }
   const seenSoftText = new Set<string>();
@@ -3644,8 +3732,12 @@ function computeLabels(readGpu = true) {
   for (const l of out) {
     const prev = prevLabelState.get(l.text);
     if (prev && Math.hypot(l.ax - prev.ax, l.ay - prev.ay) < 0.025) {
-      l.ax = prev.ax * 0.42 + l.ax * 0.58;
-      l.ay = prev.ay * 0.42 + l.ay * 0.58;
+      const smAx = prev.ax * 0.42 + l.ax * 0.58;
+      const smAy = prev.ay * 0.42 + l.ay * 0.58;
+      if (l.category === 'bone' || !isRayBoneShadowed(p, smAx, smAy)) {
+        l.ax = smAx;
+        l.ay = smAy;
+      }
       prev.ax = l.ax;
       prev.ay = l.ay;
     } else {
@@ -3862,6 +3954,23 @@ function drawLabels(g: CanvasRenderingContext2D, W: number, H: number, hudScale 
         for (let di = 0; di < dirs.length; di++) {
           const b = makeBox(di, dist);
           if (!hit(b)) {
+            placed = b;
+            if (st) { st.dirIdx = di; st.dist = dist / hudScale; }
+            break;
+          }
+        }
+        if (placed) break;
+      }
+    }
+    if (!placed && l.isRequired) {
+      const hitNoAnchor = (b: { x: number; y: number; w: number; h: number }) =>
+        b.x < mL || b.y < mT || b.x + b.w > W - mR || b.y + b.h > H - mB ||
+        boxes.some((o) => !(b.x + b.w + gX < o.x || o.x + o.w + gX < b.x || b.y + b.h + gY < o.y || o.y + o.h + gY < b.y));
+      const extDists = hudScale > 1 ? [16, 28, 42, 60, 82, 108, 134, 162].map((d) => Math.round(d * hudScale)) : [16, 28, 42, 60, 82, 108, 134, 162];
+      for (const dist of extDists) {
+        for (let di = 0; di < dirs.length; di++) {
+          const b = makeBox(di, dist);
+          if (!hitNoAnchor(b)) {
             placed = b;
             if (st) { st.dirIdx = di; st.dist = dist / hudScale; }
             break;

@@ -505,6 +505,492 @@ def subdivide_curved_anatomical_surface(
     return V_cur, F_cur, FL_cur
 
 
+def _compute_pn_edge_deltas(
+    V: np.ndarray,
+    F: np.ndarray,
+    edges_u: np.ndarray,
+    inv: np.ndarray,
+    counts: np.ndarray,
+    half_f: np.ndarray,
+    split_edge_ids: np.ndarray,
+    crease_deg: float,
+    is_sheet: bool,
+    cum_drift: np.ndarray | None,
+    max_hausdorff_m: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Compute crease-preserving PN-Hermite midpoint offsets for selected undirected edges."""
+    n_e = len(edges_u)
+    v0 = V[F[:, 0]]
+    v1 = V[F[:, 1]]
+    v2 = V[F[:, 2]]
+    fn_raw = np.cross(v1 - v0, v2 - v0)
+    fn_len = np.linalg.norm(fn_raw, axis=1)
+    valid_f = fn_len > 1e-16
+    fn_unit = np.zeros_like(fn_raw)
+    fn_unit[valid_f] = fn_raw[valid_f] / fn_len[valid_f, None]
+
+    vn_raw = np.zeros_like(V)
+    for col in (0, 1, 2):
+        np.add.at(vn_raw, F[valid_f, col], fn_raw[valid_f])
+    vn_len = np.linalg.norm(vn_raw, axis=1)
+    valid_v = vn_len > 1e-16
+    n_vert = np.zeros_like(V)
+    n_vert[valid_v] = vn_raw[valid_v] / vn_len[valid_v, None]
+
+    cos_crease = math.cos(math.radians(float(crease_deg)))
+    c_lo = math.cos(math.radians(min(float(crease_deg) + 8.0, 72.0)))
+    c_hi = math.cos(math.radians(max(float(crease_deg) - 14.0, 12.0)))
+    c_span = max(c_hi - c_lo, 1e-12)
+
+    sharp_v = ~valid_v
+    if np.any(valid_f):
+        for col in (0, 1, 2):
+            vi = F[valid_f, col]
+            dots = np.einsum('ij,ij->i', fn_unit[valid_f], n_vert[vi])
+            bad = dots < cos_crease
+            if np.any(bad):
+                sharp_v[vi[bad]] = True
+
+    ei = edges_u[split_edge_ids, 0]
+    ej = edges_u[split_edge_ids, 1]
+    cnt_s = counts[split_edge_ids]
+    # Keep open boundary edges (counts == 1) and non-manifold edges linear for zero boundary drift
+    is_sharp_s = sharp_v[ei] | sharp_v[ej] | (cnt_s != 2)
+    if is_sheet:
+        # Also detect any edge incident to an open boundary edge stays strictly anchored if counts == 1
+        is_sharp_s |= (cnt_s == 1)
+
+    # Check dihedral angle for interior manifold edges among split_edge_ids
+    m2_local = np.where(cnt_s == 2)[0]
+    if len(m2_local) > 0:
+        edge_order = np.argsort(inv, kind='stable')
+        hf_s = half_f[edge_order]
+        starts = np.empty(n_e, dtype=np.int64)
+        starts[0] = 0
+        if n_e > 1:
+            starts[1:] = np.cumsum(counts[:-1])
+        global_e = split_edge_ids[m2_local]
+        s2 = starts[global_e]
+        fa = hf_s[s2]
+        fb = hf_s[s2 + 1]
+        both_valid = valid_f[fa] & valid_f[fb]
+        dih_dot = np.einsum('ij,ij->i', fn_unit[fa], fn_unit[fb])
+        sharp_m2 = (~both_valid) | (dih_dot < cos_crease)
+        if np.any(sharp_m2):
+            is_sharp_s[m2_local[sharp_m2]] = True
+
+    pi = V[ei]
+    pj = V[ej]
+    ni = n_vert[ei]
+    nj = n_vert[ej]
+    d = pj - pi
+    mid_lin = 0.5 * (pi + pj)
+
+    ndot = np.einsum('ij,ij->i', ni, nj)
+    t_val = np.clip((ndot - c_lo) / c_span, 0.0, 1.0)
+    w = t_val * t_val * (3.0 - 2.0 * t_val)
+    w[is_sharp_s] = 0.0
+
+    proj_i = np.einsum('ij,ij->i', d, ni)
+    proj_j = np.einsum('ij,ij->i', -d, nj)
+    delta = -(w[:, None] / 8.0) * (proj_i[:, None] * ni + proj_j[:, None] * nj)
+
+    edge_len = np.linalg.norm(d, axis=1)
+    max_disp = 0.15 * edge_len
+    if cum_drift is not None and max_hausdorff_m > 0.0:
+        base_drift = np.maximum(cum_drift[ei], cum_drift[ej])
+        rem_budget = np.maximum(0.0, max_hausdorff_m - base_drift)
+        max_disp = np.minimum(max_disp, rem_budget)
+    dnorm = np.linalg.norm(delta, axis=1)
+    over = (dnorm > max_disp) & (dnorm > 1e-16)
+    if np.any(over):
+        delta[over] *= (max_disp[over] / dnorm[over])[:, None]
+    delta[max_disp <= 1e-12] = 0.0
+    return mid_lin, delta, fn_unit, valid_f
+
+
+def _pick_quad_split_tris(
+    V_all: np.ndarray,
+    a: int,
+    mab: int,
+    mbc: int,
+    c: int,
+) -> tuple[list[int], list[int]]:
+    """Split quad (a, mab, mbc, c) via the diagonal maximizing minimum triangle quality."""
+    def _qscore(p0: int, p1: int, p2: int) -> float:
+        e1 = V_all[p1] - V_all[p0]
+        e2 = V_all[p2] - V_all[p0]
+        e3 = V_all[p2] - V_all[p1]
+        a2 = float(np.linalg.norm(np.cross(e1, e2)))
+        lmax = max(float(np.linalg.norm(e1)), float(np.linalg.norm(e2)), float(np.linalg.norm(e3)), 1e-12)
+        return a2 / lmax
+
+    s_a = min(_qscore(a, mab, mbc), _qscore(a, mbc, c))
+    s_b = min(_qscore(a, mab, c), _qscore(c, mab, mbc))
+    if s_a >= s_b:
+        return [a, mab, mbc], [a, mbc, c]
+    return [a, mab, c], [c, mab, mbc]
+
+
+def _conforming_pn_split(
+    V: np.ndarray,
+    F: np.ndarray,
+    FL: np.ndarray | None,
+    fl_mode: str | None,
+    edges_u: np.ndarray,
+    inv: np.ndarray,
+    counts: np.ndarray,
+    half_f: np.ndarray,
+    split_mask: np.ndarray,
+    max_verts: int,
+    crease_deg: float,
+    is_sheet: bool,
+    cum_drift: np.ndarray,
+    max_hausdorff_m: float = 0.00027,
+    promote_two_to_three: bool = True,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray | None, np.ndarray]:
+    """Execute one conforming red-green PN-Hermite split pass with zero T-junctions and FL preservation."""
+    n_v = len(V)
+    n_f = len(F)
+    n_e = len(edges_u)
+    hard_cap = min(int(max_verts), 64999)
+
+    e01 = inv[0:n_f]
+    e12 = inv[n_f:2 * n_f]
+    e20 = inv[2 * n_f:3 * n_f]
+
+    sm = split_mask.astype(bool, copy=True)
+    if promote_two_to_three:
+        for _ in range(12):
+            scnt = sm[e01].astype(np.int8) + sm[e12].astype(np.int8) + sm[e20].astype(np.int8)
+            two = np.where(scnt == 2)[0]
+            if len(two) == 0:
+                break
+            cand_edges = np.concatenate([
+                e01[two][~sm[e01[two]]],
+                e12[two][~sm[e12[two]]],
+                e20[two][~sm[e20[two]]],
+            ])
+            cand_edges = np.unique(cand_edges)
+            if len(cand_edges) == 0:
+                break
+            cur_n = int(sm.sum())
+            room = hard_cap - n_v - cur_n
+            if room <= 0:
+                break
+            if len(cand_edges) <= room:
+                sm[cand_edges] = True
+            else:
+                el = np.linalg.norm(V[edges_u[cand_edges, 0]] - V[edges_u[cand_edges, 1]], axis=1)
+                pick = cand_edges[np.argsort(-el)[:room]]
+                sm[pick] = True
+                break
+
+    split_edge_ids = np.where(sm)[0]
+    if len(split_edge_ids) == 0:
+        return V, F, FL, cum_drift
+
+    # Respect hard_cap strictly even if caller marked too many edges
+    room = hard_cap - n_v
+    if room <= 0:
+        return V, F, FL, cum_drift
+    if len(split_edge_ids) > room:
+        el = np.linalg.norm(V[edges_u[split_edge_ids, 0]] - V[edges_u[split_edge_ids, 1]], axis=1)
+        keep_ids = split_edge_ids[np.argsort(-el)[:room]]
+        sm = np.zeros(n_e, dtype=bool)
+        sm[keep_ids] = True
+        split_edge_ids = np.where(sm)[0]
+
+    edge_to_mid = np.full(n_e, -1, dtype=np.int64)
+    edge_to_local = np.full(n_e, -1, dtype=np.int64)
+    edge_to_mid[split_edge_ids] = n_v + np.arange(len(split_edge_ids), dtype=np.int64)
+    edge_to_local[split_edge_ids] = np.arange(len(split_edge_ids), dtype=np.int64)
+
+    mid_lin, delta, fn_unit, valid_f = _compute_pn_edge_deltas(
+        V, F, edges_u, inv, counts, half_f, split_edge_ids,
+        crease_deg=crease_deg, is_sheet=is_sheet,
+        cum_drift=cum_drift, max_hausdorff_m=max_hausdorff_m,
+    )
+
+    V_tmp = np.vstack([V, mid_lin + delta])
+    m01_arr = edge_to_mid[e01]
+    m12_arr = edge_to_mid[e12]
+    m20_arr = edge_to_mid[e20]
+
+    new_faces: list[list[int]] = []
+    parent_idx: list[int] = []
+    for fi in range(n_f):
+        f0, f1, f2 = int(F[fi, 0]), int(F[fi, 1]), int(F[fi, 2])
+        m01, m12, m20 = int(m01_arr[fi]), int(m12_arr[fi]), int(m20_arr[fi])
+        c = (m01 >= 0) + (m12 >= 0) + (m20 >= 0)
+        if c == 0:
+            new_faces.append([f0, f1, f2])
+            parent_idx.append(fi)
+            continue
+        if c == 3:
+            children = (
+                [f0, m01, m20],
+                [f1, m12, m01],
+                [f2, m20, m12],
+                [m01, m12, m20],
+            )
+        elif c == 1:
+            if m01 >= 0:
+                children = ([f0, m01, f2], [m01, f1, f2])
+            elif m12 >= 0:
+                children = ([f1, m12, f0], [m12, f2, f0])
+            else:
+                children = ([f2, m20, f1], [m20, f0, f1])
+        else:
+            # 2 split edges: rotate so unsplit edge is (vc, va), split edges are (va, vb)->mab and (vb, vc)->mbc
+            if m20 < 0:
+                va, vb, vc, mab, mbc = f0, f1, f2, m01, m12
+            elif m01 < 0:
+                va, vb, vc, mab, mbc = f1, f2, f0, m12, m20
+            else:
+                va, vb, vc, mab, mbc = f2, f0, f1, m20, m01
+            q1, q2 = _pick_quad_split_tris(V_tmp, va, mab, mbc, vc)
+            children = ([mab, vb, mbc], q1, q2)
+        for ch in children:
+            new_faces.append(ch)
+            parent_idx.append(fi)
+
+    F_new = np.asarray(new_faces, dtype=np.int64)
+    p_arr = np.asarray(parent_idx, dtype=np.int64)
+
+    # Guard newly split child triangles against flipping or degeneracy while keeping shared midpoints identical
+    split_child_mask = (m01_arr[p_arr] >= 0) | (m12_arr[p_arr] >= 0) | (m20_arr[p_arr] >= 0)
+    sc_idx = np.where(split_child_mask)[0]
+    if len(sc_idx) > 0:
+        sc_p = p_arr[sc_idx]
+        p_norm = fn_unit[sc_p]
+        p_valid = valid_f[sc_p]
+        sc_F = F_new[sc_idx]
+        for attempt in range(5):
+            V_cand = np.vstack([V, mid_lin + delta])
+            ce1 = V_cand[sc_F[:, 1]] - V_cand[sc_F[:, 0]]
+            ce2 = V_cand[sc_F[:, 2]] - V_cand[sc_F[:, 0]]
+            cfn = np.cross(ce1, ce2)
+            carea2 = np.linalg.norm(cfn, axis=1)
+            clmax = np.maximum.reduce([
+                np.linalg.norm(ce1, axis=1),
+                np.linalg.norm(ce2, axis=1),
+                np.linalg.norm(V_cand[sc_F[:, 2]] - V_cand[sc_F[:, 1]], axis=1),
+                np.full(len(sc_F), 1e-12),
+            ])
+            flipped = p_valid & (np.einsum('ij,ij->i', cfn, p_norm) <= 0.0)
+            degen = p_valid & ((carea2 / clmax) < 1e-9)
+            bad = np.where(flipped | degen)[0]
+            if len(bad) == 0:
+                break
+            bad_parents = np.unique(sc_p[bad])
+            bad_local = np.unique(np.concatenate([
+                np.array([x for x in (edge_to_local[e01[fp]], edge_to_local[e12[fp]], edge_to_local[e20[fp]]) if x >= 0], dtype=np.int64)
+                for fp in bad_parents
+            ]))
+            if len(bad_local) == 0:
+                break
+            delta[bad_local] = 0.0 if attempt == 4 else (delta[bad_local] * 0.5)
+
+    V_new = np.vstack([V, mid_lin + delta])
+    d_new = np.linalg.norm(delta, axis=1)
+    ei = edges_u[split_edge_ids, 0]
+    ej = edges_u[split_edge_ids, 1]
+    cum_new = np.concatenate([cum_drift, np.maximum(cum_drift[ei], cum_drift[ej]) + d_new])
+
+    FL_new: np.ndarray | None = None
+    if FL is not None:
+        if fl_mode == 'face':
+            FL_new = FL[p_arr].copy()
+        else:
+            fl_mid = np.where(FL[ei] == FL[ej], FL[ei], np.maximum(FL[ei], FL[ej]))
+            FL_new = np.concatenate([FL, fl_mid])
+
+    return V_new, F_new, FL_new, cum_new
+
+
+def _init_fl_mode(V: np.ndarray, F: np.ndarray, FL: np.ndarray | None) -> tuple[np.ndarray | None, str | None]:
+    if FL is None:
+        return None, None
+    FL_cur = np.asarray(FL).copy()
+    if len(FL_cur) == len(F):
+        return FL_cur, 'face'
+    if len(FL_cur) == len(V):
+        return FL_cur, 'vert'
+    raise ValueError(f'FL length mismatch: len(FL)={len(FL_cur)}, len(V)={len(V)}, len(F)={len(F)}')
+
+
+def roi_adaptive_subdivide_curved_surface(
+    V: np.ndarray,
+    F: np.ndarray,
+    FL: np.ndarray | None = None,
+    roi_boxes_m: list[tuple[np.ndarray, np.ndarray]] | None = None,
+    target_p95_mm: float = 1.8,
+    max_edge_mm: float | None = None,
+    max_verts: int = 60000,
+    crease_deg: float = 42.0,
+    is_sheet: bool = False,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+    """Conforming red-green PN-Hermite subdivision restricted to triangles intersecting roi_boxes_m.
+
+    - Strictly preserves 2-manifoldness (0 T-junctions, 0 open/non-manifold defects introduced).
+    - Anchors non-ROI vertices and open sheet boundaries (`is_sheet=True`) with zero drift.
+    - Caps cumulative PN-Hermite displacement to <= 0.27 mm (`<= 0.30 mm` Hausdorff drift).
+    - Preserves per-face (or per-vertex) `FL` material flags 100% (`len(FL_new) == len(F_new)`).
+    """
+    V_cur = np.asarray(V, dtype=np.float64).copy()
+    F_cur = np.asarray(F, dtype=np.int64).copy()
+    FL_cur, fl_mode = _init_fl_mode(V_cur, F_cur, FL)
+
+    if len(V_cur) == 0 or len(F_cur) == 0:
+        return V_cur, F_cur, FL_cur
+    if roi_boxes_m is not None and len(roi_boxes_m) == 0:
+        return V_cur, F_cur, FL_cur
+
+    boxes = None
+    if roi_boxes_m is not None:
+        boxes = [(np.asarray(b[0], dtype=np.float64), np.asarray(b[1], dtype=np.float64)) for b in roi_boxes_m]
+
+    hard_cap = min(int(max_verts), 64999)
+    cum_drift = np.zeros(len(V_cur), dtype=np.float64)
+    p95_split_thresh = float(target_p95_mm) * 0.96
+
+    for _ in range(10):
+        n_v = len(V_cur)
+        n_f = len(F_cur)
+        if n_v >= hard_cap:
+            break
+        edges_u, _, inv, counts, half_f = _unique_undirected_edges(F_cur)
+        n_e = len(edges_u)
+        e01 = inv[0:n_f]
+        e12 = inv[n_f:2 * n_f]
+        e20 = inv[2 * n_f:3 * n_f]
+
+        if boxes is None:
+            in_roi_e = np.ones(n_e, dtype=bool)
+        else:
+            t_pts = V_cur[F_cur]
+            t_lo = t_pts.min(axis=1)
+            t_hi = t_pts.max(axis=1)
+            in_roi_f = np.zeros(n_f, dtype=bool)
+            for blo, bhi in boxes:
+                in_roi_f |= np.all((t_hi >= blo) & (t_lo <= bhi), axis=1)
+            if not np.any(in_roi_f):
+                break
+            in_roi_e = np.zeros(n_e, dtype=bool)
+            in_roi_e[e01[in_roi_f]] = True
+            in_roi_e[e12[in_roi_f]] = True
+            in_roi_e[e20[in_roi_f]] = True
+
+        lens_mm = np.linalg.norm(V_cur[edges_u[:, 0]] - V_cur[edges_u[:, 1]], axis=1) * 1000.0
+        roi_lens = lens_mm[in_roi_e]
+        if len(roi_lens) == 0:
+            break
+        cur_p95 = float(np.percentile(roi_lens, 95.0))
+        cur_max = float(roi_lens.max())
+        need_p95 = cur_p95 > float(target_p95_mm)
+        need_max = (max_edge_mm is not None) and (cur_max > float(max_edge_mm))
+        if not need_p95 and not need_max:
+            break
+
+        split_mask = np.zeros(n_e, dtype=bool)
+        if need_max:
+            split_mask |= in_roi_e & (lens_mm > float(max_edge_mm) * 0.98)
+        if need_p95:
+            split_mask |= in_roi_e & (lens_mm > p95_split_thresh)
+        if not np.any(split_mask):
+            break
+
+        # Leave a modest vertex headroom for 2->3 promotion when approaching hard_cap
+        room = hard_cap - n_v
+        cand_ids = np.where(split_mask)[0]
+        max_mark = max(1, int(room * 0.85)) if room < len(cand_ids) * 2 else room
+        if len(cand_ids) > max_mark:
+            pick = cand_ids[np.argsort(-lens_mm[cand_ids])[:max_mark]]
+            split_mask = np.zeros(n_e, dtype=bool)
+            split_mask[pick] = True
+
+        prev_nf = len(F_cur)
+        V_cur, F_cur, FL_cur, cum_drift = _conforming_pn_split(
+            V_cur, F_cur, FL_cur, fl_mode,
+            edges_u, inv, counts, half_f,
+            split_mask=split_mask,
+            max_verts=hard_cap,
+            crease_deg=crease_deg,
+            is_sheet=is_sheet,
+            cum_drift=cum_drift,
+            max_hausdorff_m=0.00027,
+            promote_two_to_three=True,
+        )
+        if len(F_cur) == prev_nf:
+            break
+
+    return V_cur, F_cur, FL_cur
+
+
+def ensure_min_triangles_curved(
+    V: np.ndarray,
+    F: np.ndarray,
+    FL: np.ndarray | None = None,
+    min_tris: int = 600,
+    max_verts: int = 60000,
+    is_sheet: bool = False,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+    """Iteratively apply conforming PN-Hermite subdivision until len(F) >= min_tris."""
+    V_cur = np.asarray(V, dtype=np.float64).copy()
+    F_cur = np.asarray(F, dtype=np.int64).copy()
+    FL_cur, fl_mode = _init_fl_mode(V_cur, F_cur, FL)
+
+    if len(V_cur) == 0 or len(F_cur) == 0 or len(F_cur) >= int(min_tris):
+        return V_cur, F_cur, FL_cur
+
+    hard_cap = min(int(max_verts), 64999)
+    cum_drift = np.zeros(len(V_cur), dtype=np.float64)
+
+    for _ in range(8):
+        n_v = len(V_cur)
+        n_f = len(F_cur)
+        if n_f >= int(min_tris) or n_v >= hard_cap:
+            break
+        edges_u, _, inv, counts, half_f = _unique_undirected_edges(F_cur)
+        n_e = len(edges_u)
+        room = hard_cap - n_v
+        if room <= 0:
+            break
+
+        # Full uniform 1-to-4 pass for small meshes; longest-edge conforming split otherwise
+        if n_e <= room and (n_f * 4 <= max(int(min_tris) * 4, 2400) or (int(min_tris) - n_f) > n_f * 0.65):
+            split_mask = np.ones(n_e, dtype=bool)
+            promote = True
+        else:
+            lens = np.linalg.norm(V_cur[edges_u[:, 0]] - V_cur[edges_u[:, 1]], axis=1)
+            need_f = int(min_tris) - n_f
+            # Each interior split adds ~2 faces (1 boundary adds ~1); overshoot gently so 1 pass usually suffices
+            n_pick = max(1, min(n_e, room, int(math.ceil(need_f * 0.65))))
+            pick = np.argsort(-lens)[:n_pick]
+            split_mask = np.zeros(n_e, dtype=bool)
+            split_mask[pick] = True
+            promote = (n_pick * 2 <= room)
+
+        prev_nf = n_f
+        V_cur, F_cur, FL_cur, cum_drift = _conforming_pn_split(
+            V_cur, F_cur, FL_cur, fl_mode,
+            edges_u, inv, counts, half_f,
+            split_mask=split_mask,
+            max_verts=hard_cap,
+            crease_deg=42.0,
+            is_sheet=is_sheet,
+            cum_drift=cum_drift,
+            max_hausdorff_m=0.00027,
+            promote_two_to_three=promote,
+        )
+        if len(F_cur) == prev_nf:
+            break
+
+    return V_cur, F_cur, FL_cur
+
+
+
 def _precision_qem_decimate(
     V: np.ndarray,
     F: np.ndarray,

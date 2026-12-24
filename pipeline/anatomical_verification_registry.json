@@ -1,0 +1,401 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Authoritative SonoBody Stage 1 anatomical precision, spatial-ordering, calibre, mesh-quality, licensing, and bundle-budget verification registry.",
+  "sliceFovToleranceMm": 1.4,
+  "requiredPresetCount": 38,
+  "requiredDiagnosticViewCount": 15,
+  "pods": [
+    "head_face",
+    "neck_bp",
+    "thorax_abd",
+    "spine_pain",
+    "hip",
+    "lower_limb",
+    "upper_limb"
+  ],
+  "meshQuality": {
+    "hardFloorTris": 300,
+    "fineTargetTris": 600,
+    "muscleTargetTris": 1200,
+    "fineCategories": [
+      "ligament",
+      "artery",
+      "vein",
+      "nerve"
+    ],
+    "muscleCategories": [
+      "muscle"
+    ],
+    "articularNervePattern": "(?:_art(?:_\\d+)?$|^slgn(?:_l)?$|^smgn(?:_l)?$|^imgn(?:_l)?$|^ipgn(?:_l)?$|^rfn(?:_l)?$|^fn_art_|^obn_art|_medial_branch|_lat_branch|dorsal_ram)",
+    "maxBoneVerts": 65535,
+    "roiMarginMm": 25.0,
+    "roiBoneEdgeP95Mm": 1.8,
+    "roiBoneEdgeMaxMm": 3.0,
+    "roiAcousticSheetEdgeP95Mm": 2.0,
+    "roiPleuraLungEdgeP95Mm": 2.5,
+    "roiMuscleEdgeP95Mm": 4.0,
+    "maxPackedTotalRawMb": 80.0,
+    "maxPackedTotalGzMb": 58.0
+  },
+  "diagnosticViews": {
+    "neck_ijv_cca": {
+      "required": [
+        "scm",
+        "ijv",
+        "cca",
+        "carotid_sheath",
+        "vagus_n",
+        "ejv",
+        "anterior_jugular_v",
+        "ansa_cervicalis",
+        "prevert_fascia",
+        "phrenic_n",
+        "scalenus_ant"
+      ]
+    }
+  },
+  "invariants": {
+    "hip_ificb_fem": {
+      "presets": [
+        "ificb",
+        "fem"
+      ],
+      "fnMinWidthMm": 6.0,
+      "fnMinAspectRatio": 1.7,
+      "fnDeepToleranceMm": 0.3,
+      "requiredInSlice": [
+        "fn",
+        "fa",
+        "fv",
+        "fascia_iliaca",
+        "iliopect_arch"
+      ]
+    },
+    "hip_peng": {
+      "preset": "peng",
+      "psoasTendonMinWidthMm": 8.0,
+      "psoasTendonMinThicknessMm": 4.0,
+      "psoasTendonBoneGapMm": 6.0,
+      "requiredInSlice": [
+        "psoas_tendon",
+        "hip_bone",
+        "pectineus",
+        "iliopect_arch",
+        "fn_art_1",
+        "fn_art_2",
+        "obn_art",
+        "fa",
+        "fv",
+        "fn",
+        "iliacus",
+        "psoas"
+      ],
+      "requiredAnyInSlice": [
+        [
+          "capsule",
+          "iflig_t",
+          "iflig_d"
+        ]
+      ],
+      "absentFromPod": [
+        "triradiate",
+        "triradiate_l"
+      ],
+      "absentFromSlice": [
+        "testicular_a_r",
+        "testicular_a_l",
+        "testicular_v_r",
+        "testicular_v_l",
+        "ductus_deferens_r",
+        "ductus_deferens_l"
+      ]
+    },
+    "hip_sficb": {
+      "preset": "sficb",
+      "linearHalfFovMm": 24.0,
+      "requiredInSlice": [
+        "sartorius",
+        "int_oblique",
+        "fascia_iliaca",
+        "iliacus",
+        "hip_bone",
+        "dcia",
+        "dciv",
+        "lfcn",
+        "scarpas_fascia",
+        "peritoneum_pelvic"
+      ]
+    },
+    "neck_bp_isb": {
+      "preset": "isb",
+      "roots": [
+        "bp_c5",
+        "bp_c6",
+        "bp_c7"
+      ],
+      "rootDiaMinMm": 2.8,
+      "rootDiaMaxMm": 4.8,
+      "maxInterRootEdgeGapMm": 3.0,
+      "asmMinWidthMm": 10.0,
+      "phrenicToAsmMaxGapMm": 3.5,
+      "dorsalScapToMsmMaxGapMm": 4.0,
+      "requiredInSlice": [
+        "bp_c5",
+        "bp_c6",
+        "bp_c7",
+        "scalenus_ant",
+        "scalenus_med",
+        "prevert_fascia",
+        "phrenic_n",
+        "dorsal_scap_n",
+        "long_thor_n"
+      ],
+      "requiredAnyInSlice": [
+        [
+          "dorsal_scap_a",
+          "trans_cerv_deep_a"
+        ]
+      ],
+      "absentFromPod": [
+        "bp_roots",
+        "bp_roots_l"
+      ]
+    },
+    "neck_bp_scb": {
+      "preset": "scb",
+      "subclavianToRib1MaxGapMm": 3.5,
+      "maxClusterDistFromSubclavianMm": 10.0,
+      "trunksAndDivisions": [
+        "bp_sup_trunk",
+        "bp_mid_trunk",
+        "bp_inf_trunk",
+        "bp_ant_div_sup",
+        "bp_ant_div_mid",
+        "bp_ant_div_inf",
+        "bp_post_div_sup",
+        "bp_post_div_mid",
+        "bp_post_div_inf"
+      ],
+      "requiredInSlice": [
+        "subclavian_a",
+        "rib1",
+        "parietal_pleura",
+        "lung_sup",
+        "scalenus_ant",
+        "scalenus_med",
+        "suprapleural_membrane"
+      ],
+      "requiredAnyInSlice": [
+        [
+          "trans_cerv_a",
+          "dorsal_scap_a",
+          "trans_cerv_sup_a",
+          "trans_cerv_deep_a"
+        ]
+      ]
+    },
+    "neck_bp_ijv_cca": {
+      "viewId": "neck_ijv_cca",
+      "c6YLocalM": 0.052,
+      "sedillotYLocalM": 0.032,
+      "ccaDiaMinMm": 6.2,
+      "ccaDiaMaxMm": 8.2,
+      "ijvC6MinWidthMm": 8.0,
+      "ijvC6MinDepthMm": 5.0,
+      "ijvSedillotMinWidthMm": 6.5,
+      "ijvSedillotMinDepthMm": 4.0,
+      "vagusDiaMinMm": 1.8,
+      "vagusDiaMaxMm": 3.5,
+      "scmHeadGroups": [
+        [
+          "scm_sternal",
+          "scm_sternal_head",
+          "scm_stern"
+        ],
+        [
+          "scm_clavicular",
+          "scm_clavicular_head",
+          "scm_clav"
+        ]
+      ],
+      "requiredInPod": [
+        "anterior_jugular_v",
+        "ansa_cervicalis"
+      ],
+      "requiredAnyInPod": [
+        [
+          "thoracic_duct",
+          "thoracic_duct_l"
+        ]
+      ]
+    },
+    "lower_limb_acb": {
+      "preset": "acb",
+      "requiredAnyInSlice": [
+        [
+          "saphenous_n"
+        ],
+        [
+          "nvm"
+        ],
+        [
+          "vasoadductor_mem"
+        ],
+        [
+          "femoral_a"
+        ],
+        [
+          "femoral_v"
+        ],
+        [
+          "sartorius"
+        ],
+        [
+          "vastus_med",
+          "vastus_medialis"
+        ],
+        [
+          "adductor_long",
+          "adductor_longus"
+        ]
+      ]
+    },
+    "lower_limb_pop_ipack": {
+      "popPreset": "pop",
+      "ipackPreset": "ipack",
+      "requiredInPopSlice": [
+        "vl_paraneural",
+        "vl_tn_cpn_septum"
+      ],
+      "genicularNerves": [
+        "slgn",
+        "smgn",
+        "imgn",
+        "ipgn",
+        "rfn"
+      ],
+      "genicularMinCalibreMm": 0.6,
+      "genicularMinTris": 300
+    },
+    "thorax_abd_rsb": {
+      "preset": "rsb",
+      "maxTransAbdMedialOverlapBehindRectusMm": 2.0
+    },
+    "thorax_abd_fascia_and_rami": {
+      "requiredInPod": [
+        "interpectoral_fascia",
+        "pectoserratus_fascia",
+        "subserratus_fascia",
+        "sctl_r",
+        "sctl_l"
+      ],
+      "dorsalRamiLevels": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "t8",
+        "t9",
+        "t10",
+        "t11",
+        "t12"
+      ],
+      "dorsalRamiGroupedId": "thoracic_dorsal_rami",
+      "dorsalRamiMinComponents": 12
+    },
+    "spine_pain_mbb_sij": {
+      "cervicalMbbs": [
+        "c3_medial_branch",
+        "c4_medial_branch",
+        "c5_medial_branch",
+        "c6_medial_branch",
+        "c7_medial_branch"
+      ],
+      "lumbarMbbGroups": [
+        [
+          "l1_medial_branch"
+        ],
+        [
+          "l2_medial_branch"
+        ],
+        [
+          "l3_medial_branch"
+        ],
+        [
+          "l4_medial_branch"
+        ],
+        [
+          "l5_medial_branch",
+          "l5_dorsal_ramus"
+        ]
+      ],
+      "sacralLateralBranches": [
+        "s1_lat_branch",
+        "s2_lat_branch",
+        "s3_lat_branch"
+      ],
+      "absentGroupedIds": [
+        "s1_s3_lat_branches",
+        "s1_s3_lat_branches_l"
+      ]
+    },
+    "upper_limb_branches_and_carpal": {
+      "requiredAnyInPod": [
+        [
+          "pin_n"
+        ],
+        [
+          "sbrn",
+          "superficial_branch_radial_n"
+        ],
+        [
+          "ain_n"
+        ],
+        [
+          "palmar_cut_median_n",
+          "palmar_median_n"
+        ],
+        [
+          "recurrent_thenar_n"
+        ]
+      ],
+      "forbiddenCatchAllPatterns": [
+        "elbow_forearm_n",
+        "forearm_nerves",
+        "elbow_nerves"
+      ],
+      "wristCarpalPreset": "wrist_carpal",
+      "medianCarpalMinWidthMm": 4.5,
+      "medianCarpalMaxWidthMm": 7.0,
+      "medianCarpalMinThicknessMm": 1.5,
+      "medianCarpalMaxThicknessMm": 3.2,
+      "medianCarpalMinAspectRatio": 1.8
+    },
+    "head_face_cranial_and_curves": {
+      "absentFromPod": [
+        "intracranial_arteries"
+      ],
+      "requiredCerebralArteries": [
+        "ica_intracranial",
+        "mca_r",
+        "mca_l",
+        "aca_r",
+        "aca_l",
+        "pca_r",
+        "pca_l",
+        "basilar_a"
+      ],
+      "requiredCurvesInHeadFace": [
+        "ppg",
+        "greater_palatine_n",
+        "psa_n",
+        "lingual_a",
+        "lingual_a_l"
+      ],
+      "sternothyroidMinTris": 1200
+    }
+  }
+}
