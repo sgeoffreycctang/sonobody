@@ -76,7 +76,7 @@ def read_package_version(root: Path) -> str:
                 return data["version"].strip()
         except (OSError, json.JSONDecodeError):
             pass
-    return "5.6.0"
+    return "5.7.0"
 
 
 def build_manifest(

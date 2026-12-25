@@ -2,7 +2,7 @@
 const CACHE_PREFIX = 'sonobody-cache-v5-';
 const LKG_NAME = 'sonobody-cache-v5-lkg';
 const OPTIONAL_CACHE_NAME = 'sonobody-cache-v5-optional';
-const FALLBACK_VERSION = '5.6.0';
+const FALLBACK_VERSION = '5.7.0';
 
 const FALLBACK_CORE_URLS = [
   './',

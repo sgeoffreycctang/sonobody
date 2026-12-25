@@ -1,7 +1,16 @@
 # Changelog
 
 All notable changes to **SonoBody** are documented in this file.  
-Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.6.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.6.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+Live web endpoints ([Web Simulator](https://sgeoffreycctang.github.io/sonobody/), [Standalone Whole-Body `sonobody.html`](https://sgeoffreycctang.github.io/sonobody/sonobody.html), and [Phone Probe Companion `sonobody_phone_probe.html`](https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html)) always track the **latest tagged release** ([`v5.7.0`](https://github.com/sgeoffreycctang/sonobody/releases/tag/v5.7.0)), while full version history remains preserved under [GitHub Tags](https://github.com/sgeoffreycctang/sonobody/tags).
+
+---
+
+## [5.7.0] — 2026-12-25 *(Maximal-Fidelity 3-Stage Upgrade: Whole-Body & Small-Structure Precision, Reference Fidelity Harness, Sub-Mesh Microanatomy, Probe-PSF Artefacts & 4-Way Highlight-Preserving LUT)*
+
+- **Whole-Body & Small-Structure Precision (`2,684` regional + `11` shell = `2,695` meshes, `68.21 MB` raw / `47.82 MB` gz, `258/258` `verify_anatomical_precision.py`):** ROI-adaptive PN-Hermite cortical subdivision (`bone p95 <= 1.8 mm`, `sagitta = 0.1033 mm`), `200` open 2-manifold `ACOUSTIC_SHEET`s, Diagnostic View #15 (`neck_ijv_cca`), fixed `fascia_iliaca`/`fn` & `pleura`/`lung` inversions, SCB corner pocket, PENG `psoas_tendon`, SFICB `lfcn`/`dciv`, `vl_tn_cpn_septum`, `rsb` `trans_abd` clip, `T1–T12` dorsal rami, `C3–C7`/`L1–L5` MBBs, `S1–S3` lat. branches, ungrouped cerebral aa., `sbrn`, flat `median_n`, `860` curves (`276` elliptical, `274` GPU `ANALYTIC_TUBE_FIELD`, `512`-seg packer + deformation/respiration/rank), and exact beam-ray bone-shadow label occlusion (`boneRun >= 2` + periosteal exemption).
+- **Reference Fidelity Harness, Local Overlay & Smooth Slicing (`Mean EMD 19.81 → 11.09 [-44.02%]`):** Added `scripts/fidelity_vs_reference.py`, `pipeline/us_reference_targets.json` (numeric derived stats across 6 clinical scan groups; zero third-party images in repo), local drag-drop `src/education/refOverlay.ts` (default OFF, 1–4 landmark affine), continuous `CONTEXT_FS` (`8×5+4+3`), adaptive 7-tap `SMOOTH_H/V` + 3×3 Scharr `grad(lnZ)`, and 2×2 bilinear tangent-plane `ACOUSTIC_SHEET` crossing.
+- **Sub-Mesh Microanatomy, K-Distributed Speckle, Probe-PSF Artefacts & 4-Way LUT (`uAcousticsV5`-gated, `R01` immutable):** Voronoi subcutis fat lobules, starry-night/pennate `evalMuscleV5` (`ISB 4.56 dB`), noise-broken epimysium, root/grape/honeycomb `evalNerve` (`C5–C7 19.0–20.6 dB`, `lfcn` zebra grating removed), thin specular vessel walls + lateral refraction edge shadows + differential enhancement, textured charcoal bone shadow (`SHADOW_BLUR_FS 0.015`, `eq0 = 0.0%` 6/6), phase-coherent specular + depth frequency downshift + `-26 dB` sidelobe + steered anisotropy + pleural mirror, highlight-preserving 4-way synced LUT (`pwr=1.88, scw=0.08, base=0.028`), and calibrated per-preset `gainDb`.
+- **Rollback:** `git checkout v5.6.0` (or revert commit on `main` and redeploy `gh-pages`).
 
 ---
 

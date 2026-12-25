@@ -3,6 +3,19 @@
 > `PROJECT_LOG.md` keeps the **10 most recent** session entries (`< 250` lines / `~12 KB` startup budget).
 > When rolling over older sessions from `PROJECT_LOG.md` §7, append them verbatim below in reverse chronological order (newest archived session at top).
 
+### 2026-12-22 — Session 002: 3D Model Structure Review & Sono-First Architecture Proposal (`ARCH-3D`)
+- **Scope:** Completed two read-only audits (runtime 3D-to-B-mode slicer + 7-pod clinical sonoanatomy structure) and manifest/provenance queries across `2,405` shipped structures (`3,928,500` tris) and `7,333` audit rows. **Zero code, pipeline, or GLB changes executed** (awaiting user sign-off).
+- **Six Root-Cause Flaws Documented (`docs/SONO_3D_MODEL_ARCHITECTURE.md`):**
+  1. Single-pod `LabelMap` (`TISSUE_TABLE_W = 1024`) + flat 6-plane ROI box cuts amputating cross-seam sweeps (incl. missing `thorax_abd ↔ hip` seam & `2.24 mm` `fn` jump).
+  2. Fascial planes/sheaths forced into `0.55–2.2 mm` extruded slabs (missing carotid/axillary/interscalene sheaths, SCTL, linea semilunaris, `spine_pain` `tlf_ant`, Vloka internal septum, Guyon's roof, Arcade of Frohse, etc.).
+  3. Three bugs erasing tendons/aponeuroses/cleavage planes (`process=True` flag wipe, `15 mm` `TENDON_CAP` + outer-shell-only `COLOR_0.r`, `fill*.py` `3–20 mm` voxel muscle dilation).
+  4. CPU-only `neurovascular_curves_v5.json` (`0` GPU bindings), `MIN_MESH_R_MM = 0.28 mm` tube inflation, `1,640→176` `GROUPS` lumping, and floating/missing rami & articular stubs.
+  5. Low-poly bony landmarks outside `head_face` (`450–5,500` tris) + SDF blunting + missing facet capsules & 3D hyaline cartilage thickness.
+  6. Solidified hollow viscera (no wall/lumen layers, smooth kidneys lacking pyramids) & fragile `bgain`-based 2D vein/artery mechanics.
+- **Proposal Saved:** `docs/SONO_3D_MODEL_ARCHITECTURE.md` (`PROPOSED`) defining 4 ultrasound-native primitives (`VOLUMETRIC_SOLID`, `ACOUSTIC_SHEET` + `sheetLabel` pass, GPU `ANALYTIC_TUBE_FIELD`, `LAYERED_ORGAN_OR_CARTILAGE`), Multi-Pod `4,096`-ID `LabelMap`, and unified lossless Z-Anatomy extractor across Phases 1–3.
+- **Changes Pushed to `main`:** `docs/SONO_3D_MODEL_ARCHITECTURE.md`, updated `AGENTS.md` (§4 #6 & §5 prompt rule), and updated `PROJECT_LOG.md` (§4 `ARCH-3D`, §6 Prompts A/B, §7 Session 002).
+- **Next Actions:** Await user decisions on (1) `ARCH-3D` approval + pilot pod pair, (2) `Startup.blend` staging (`306.84 MB`), and (3) streamed Web/PWA vs `sonobody.html` base64 size budget trade-off.
+
 ### 2026-12-22 — Session 001: Central Orchestrator Bootstrap, Repo Cleanup & 3D Extraction Audit
 - **Scope:** Audited `sonobody` (`main` @ `b774e2e`, `gh-pages` @ `4004d7b`, tags `v1.0.0`–`v5.4.0`), `pipeline/` extraction scripts, docs, GitHub metadata, and Google Drive (literature PDFs only).
 - **Decisions & Findings:**
