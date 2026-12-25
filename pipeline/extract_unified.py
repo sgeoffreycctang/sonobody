@@ -217,8 +217,10 @@ def main() -> None:
         bpy.ops.wm.open_mainfile(filepath=str(blend_path))
         col_map: dict[str, list[str]] = {}
         for col in bpy.data.collections:
-            for o in col.objects:
-                col_map.setdefault(o.name, []).append(col.name)
+            for o in col.all_objects:
+                lst = col_map.setdefault(o.name, [])
+                if col.name not in lst:
+                    lst.append(col.name)
 
         audit_rows: list[dict[str, Any]] = []
         curves_out: dict[str, Any] = {}
@@ -259,7 +261,7 @@ def main() -> None:
                 'license': lic,
                 'ta2Id': ta2['ta2Id'] if ta2 else None,
                 'ta2English': ta2['english'] if ta2 else None,
-                'collections': col_map.get(name, [])[:4],
+                'collections': col_map.get(name, []),
                 'bboxMm': {'min': bb[0], 'max': bb[1]} if bb else None,
             })
 

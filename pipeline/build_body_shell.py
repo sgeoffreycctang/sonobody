@@ -362,6 +362,58 @@ def run_process():
             f'deg={degen_f} nm={nonman_e} open={open_e} comps={comps}'
         )
 
+    # Inject clean-room NLM VH Female bilateral kidneys (0 Z-Anatomy NC geometry!)
+    thorax_raw_p = os.path.join(CACHE, 'v570_backup', 'thorax_abd_v1_raw.glb')
+    if not os.path.isfile(thorax_raw_p):
+        thorax_raw_p = os.path.join(CACHE, 'thorax_abd_v1_raw.glb')
+    if os.path.isfile(thorax_raw_p):
+        t_scene = trimesh.load(thorax_raw_p, force='scene', process=False)
+        t_off = np.array(POD_SPECS['thorax_abd']['pod_world_offset'], dtype=np.float64)
+        kv_list, kf_list = [], []
+        v_off = 0
+        for kid_id in ('kidney', 'kidney_r', 'kidney_l'):
+            if kid_id in t_scene.graph.nodes_geometry:
+                tf, gname = t_scene.graph[kid_id]
+                gm = t_scene.geometry[gname]
+                vv = trimesh.transformations.transform_points(np.asarray(gm.vertices, np.float64), tf) + t_off
+                ff = np.asarray(gm.faces, np.int64)
+                kv_list.append(vv)
+                kf_list.append(ff + v_off)
+                v_off += len(vv)
+        if kv_list:
+            kv = np.vstack(kv_list)
+            kf = np.vstack(kf_list)
+            # simplify each pair cleanly if > 3200 tris
+            if len(kf) > 3200:
+                red = float(np.clip(1.0 - 3200.0 / len(kf), 0.0, 0.90))
+                vs, fs = fast_simplification.simplify(kv.astype(np.float32), kf.astype(np.int32), red)
+                kv, kf = vs.astype(np.float64), fs.astype(np.int64)
+            mk = trimesh.Trimesh(kv, kf, process=True, validate=False)
+            Vt_k, Ft_k = _drop_degenerate_faces(np.asarray(mk.vertices, np.float64), np.asarray(mk.faces, np.int64))
+            Ft_k = Ft_k.astype(np.int32)
+            p50, p95, mx = edge_length_percentiles_mm(Vt_k, Ft_k)
+            dup_v, degen_f, open_e, nonman_e, comps, _ = welded_topology_stats(Vt_k, Ft_k.astype(np.int64))
+            attrs_k = {'normal': vertex_normals(Vt_k, Ft_k)}
+            lo, hi = Vt_k.min(0), Vt_k.max(0)
+            glb.add_mesh(
+                'shell_kidneys', Vt_k, Ft_k, attrs_k,
+                {'id': 'shell_kidneys', 'name': 'Kidneys (clean-room NLM VH reference)', 'category': 'viscus'},
+            )
+            manifest.append({
+                'id': 'shell_kidneys',
+                'name': 'Kidneys (clean-room NLM VH reference)',
+                'category': 'viscus',
+                'tris': int(len(Ft_k)),
+                'center': ((lo + hi) / 2).round(5).tolist(),
+                'min': lo.round(5).tolist(),
+                'max': hi.round(5).tolist(),
+            })
+            print(
+                f'  {"shell_kidneys":16s} verts={len(Vt_k):5d} tris={len(Ft_k):6d} '
+                f'p50={p50:5.2f}mm p95={p95:5.2f}mm max={mx:6.2f}mm '
+                f'deg={degen_f} nm={nonman_e} open={open_e} comps={comps}'
+            )
+
     raw_glb = os.path.join(CACHE, 'body_shell_raw.glb')
     glb.write(raw_glb)
 

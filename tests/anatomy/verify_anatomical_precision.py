@@ -474,6 +474,10 @@ class Verifier:
         if 'head_face' in meshes_by_pod:
             self._check_head_face(meshes_by_pod['head_face'], cats_by_pod['head_face'], inv)
 
+        # Head-to-toe v6.0.0 completeness, TA2 coverage, male baseline & body_shell
+        if 'v6_head_to_toe_completeness' in inv:
+            self._check_v6_completeness(meta_by_pod, cats_by_pod, inv['v6_head_to_toe_completeness'])
+
         # Whole-body mesh quality thresholds
         self._check_mesh_quality(meshes_by_pod, meta_by_pod, cats_by_pod, roi_boxes_by_pod)
 
@@ -989,9 +993,12 @@ class Verifier:
                 'present' if req in avail else 'MISSING',
             )
         levels = fcfg['dorsalRamiLevels']
-        indiv = [lv for lv in levels if f'{lv}_dorsal_ramus' in avail]
-        if len(indiv) == len(levels):
-            self.add('presence.thorax_abd.t1_t12_dorsal_rami', 'presence', 'thorax_abd', 'thorax_abd T1-T12 dorsal rami', True, '12 levels', '12/12 individual')
+        indiv_r = [lv for lv in levels if f'{lv}_dorsal_ramus' in avail]
+        indiv_l = [lv for lv in levels if f'{lv}_dorsal_ramus_l' in avail]
+        if len(indiv_r) == len(levels) and len(indiv_l) == len(levels):
+            self.add('presence.thorax_abd.t1_t12_dorsal_rami', 'presence', 'thorax_abd', 'thorax_abd T1-T12 dorsal rami (R+L)', True, '24 bilateral individual', f'{len(indiv_r)}R+{len(indiv_l)}L individual')
+        elif len(indiv_r) == len(levels):
+            self.add('presence.thorax_abd.t1_t12_dorsal_rami', 'presence', 'thorax_abd', 'thorax_abd T1-T12 dorsal rami (R+L)', False, '24 bilateral individual', f'{len(indiv_r)}R+{len(indiv_l)}L individual')
         else:
             gid = fcfg['dorsalRamiGroupedId']
             if gid in meshes:
@@ -1005,10 +1012,10 @@ class Verifier:
                     'thorax_abd T1-T12 dorsal rami completeness',
                     ok,
                     f'12 individual OR >=12 comps & span>=180mm',
-                    f'indiv={len(indiv)}, {gid}: comps={ncc}, span_y={span_mm:.1f}mm',
+                    f'indiv={len(indiv_r)}R+{len(indiv_l)}L, {gid}: comps={ncc}, span_y={span_mm:.1f}mm',
                 )
             else:
-                self.add('presence.thorax_abd.t1_t12_dorsal_rami', 'presence', 'thorax_abd', 'thorax_abd T1-T12 dorsal rami', False, '12 levels', 'MISSING')
+                self.add('presence.thorax_abd.t1_t12_dorsal_rami', 'presence', 'thorax_abd', 'thorax_abd T1-T12 dorsal rami', False, '24 bilateral individual', 'MISSING')
 
     def _check_spine_and_cervical_mbb(self, meshes_by_pod: dict, cats_by_pod: dict, inv: dict) -> None:
         scfg = inv['spine_pain_mbb_sij']
@@ -1154,6 +1161,143 @@ class Verifier:
                 f'{nt} tris',
             )
 
+    def _check_v6_completeness(
+        self,
+        meta_by_pod: dict[str, dict[str, dict[str, Any]]],
+        cats_by_pod: dict[str, dict[str, str]],
+        cfg: dict[str, Any],
+    ) -> None:
+        # 1. Required IDs per pod
+        for pod, req_ids in (cfg.get('requiredByPod') or {}).items():
+            if pod not in meta_by_pod:
+                continue
+            avail = set(meta_by_pod[pod].keys())
+            miss = [rid for rid in req_ids if rid not in avail]
+            self.add(
+                f'v6.complete.{pod}',
+                'v6',
+                pod,
+                f'{pod} v6.0.0 required structures',
+                not miss,
+                f'all {len(req_ids)} present',
+                f'missed={miss[:10]}' if miss else f'{len(req_ids)}/{len(req_ids)} present',
+            )
+
+        # 2. Retired duplicate IDs absent
+        for pod, abs_ids in (cfg.get('absentByPod') or {}).items():
+            if pod not in meta_by_pod:
+                continue
+            avail = set(meta_by_pod[pod].keys())
+            found = [aid for aid in abs_ids if aid in avail]
+            self.add(
+                f'v6.absent.{pod}',
+                'v6',
+                pod,
+                f'{pod} retired duplicate IDs absent',
+                not found,
+                '0 present',
+                f'found={found}' if found else '0 present',
+            )
+
+        # 3. bp_c5 1-based manifest index >= 170
+        if 'neck_bp' in meta_by_pod:
+            nb_man = json.loads(pod_manifest_path('neck_bp').read_text())['structures']
+            idxs = [i + 1 for i, s in enumerate(nb_man) if s['id'] == 'bp_c5']
+            idx = idxs[0] if idxs else -1
+            min_idx = int(cfg.get('bpC5MinIndex1Based', 170))
+            self.add(
+                'v6.neck_bp.bp_c5_index',
+                'v6',
+                'neck_bp',
+                f'bp_c5 1-based manifest index >= {min_idx}',
+                idx >= min_idx,
+                f'>= {min_idx}',
+                str(idx),
+            )
+
+        # 4. Reclassified categories
+        for pod, cmap in (cfg.get('expectedCategories') or {}).items():
+            if pod not in cats_by_pod:
+                continue
+            bad = [f'{sid}:{cats_by_pod[pod].get(sid)}!={exp}' for sid, exp in cmap.items() if cats_by_pod[pod].get(sid) != exp]
+            self.add(
+                f'v6.categories.{pod}',
+                'v6',
+                pod,
+                f'{pod} v6.0.0 category reclassifications',
+                not bad,
+                'all match',
+                f'bad={bad}' if bad else f'{len(cmap)}/{len(cmap)} match',
+            )
+
+        # 5. parentOrganId links (e.g., 8 Couinaud liver segments -> liver)
+        for pod, pmap in (cfg.get('expectedParentOrgan') or {}).items():
+            if pod not in meta_by_pod:
+                continue
+            bad = [
+                f'{sid}:{meta_by_pod[pod].get(sid, {}).get("parentOrganId")}!={exp}'
+                for sid, exp in pmap.items()
+                if meta_by_pod[pod].get(sid, {}).get('parentOrganId') != exp
+            ]
+            self.add(
+                f'v6.parent_organ.{pod}',
+                'v6',
+                pod,
+                f'{pod} parentOrganId subdivisions',
+                not bad,
+                f'all {len(pmap)} linked',
+                f'bad={bad}' if bad else f'{len(pmap)}/{len(pmap)} linked',
+            )
+
+        # 6. Adult male baseline: zero female reproductive organ IDs
+        fem_re = re.compile(cfg.get('femaleOrganExcludeRegex', r'(?:^|_)(?:uterus|ovary|vagina|fallopian)(?:_|$)'), re.I)
+        fem_hits = [f'{pod}:{sid}' for pod, smap in meta_by_pod.items() for sid in smap if fem_re.search(sid)]
+        self.add(
+            'v6.male_baseline.no_female_organs',
+            'v6',
+            'all',
+            'Adult male baseline excludes female reproductive organs',
+            not fem_hits,
+            '0 hits',
+            f'hits={fem_hits[:8]}' if fem_hits else '0 hits',
+        )
+
+        # 7. body_shell_manifest.json (12 meshes incl. clean-room shell_kidneys)
+        bs_path = ROOT / 'public' / 'models' / 'body_shell_manifest.json'
+        if bs_path.exists():
+            bs_structs = json.loads(bs_path.read_text()).get('structures', [])
+            bs_ids = {s['id'] for s in bs_structs}
+            exp_cnt = int(cfg.get('bodyShellCount', 12))
+            req_bs = list(cfg.get('bodyShellRequired') or [])
+            miss_bs = [x for x in req_bs if x not in bs_ids]
+            self.add(
+                'v6.body_shell.completeness',
+                'v6',
+                'body_shell',
+                f'body_shell {exp_cnt} meshes incl. {req_bs}',
+                len(bs_structs) == exp_cnt and not miss_bs,
+                f'{exp_cnt} meshes, 0 missed',
+                f'{len(bs_structs)} meshes, missed={miss_bs}',
+            )
+        else:
+            self.add('v6.body_shell.completeness', 'v6', 'body_shell', 'body_shell_manifest.json exists', False, 'present', 'MISSING')
+
+        # 8. TA2 provenance coverage >= minTa2CoveragePct
+        prov = json.loads(PROVENANCE_PATH.read_text())
+        pstructs = prov.get('structures', [])
+        ta2_n = sum(1 for s in pstructs if s.get('ta2Id'))
+        pct = 100.0 * ta2_n / max(len(pstructs), 1)
+        min_pct = float(cfg.get('minTa2CoveragePct', 85.0))
+        self.add(
+            'v6.provenance.ta2_coverage',
+            'v6',
+            'all',
+            f'provenance.json ta2Id coverage >= {min_pct:.1f}%',
+            pct >= min_pct,
+            f'>= {min_pct:.1f}%',
+            f'{ta2_n}/{len(pstructs)} ({pct:.1f}%)',
+        )
+
     def _check_mesh_quality(
         self,
         meshes_by_pod: dict[str, dict[str, trimesh.Trimesh]],
@@ -1169,6 +1313,8 @@ class Verifier:
         muscle_cats = set(mq['muscleCategories'])
         art_re = re.compile(mq['articularNervePattern'], re.I)
         margin_m = float(mq['roiMarginMm']) * 0.001
+        global_bone_cap = float(mq.get('globalBoneEdgeP95Mm', 0.0))
+        global_sheet_cap = float(mq.get('globalAcousticSheetEdgeP95Mm', 0.0))
 
         for pod, meshes in meshes_by_pod.items():
             cats = cats_by_pod[pod]
@@ -1182,6 +1328,8 @@ class Verifier:
             roi_sheet_fail: list[str] = []
             roi_pl_fail: list[str] = []
             roi_mus_fail: list[str] = []
+            glob_bone_fail: list[str] = []
+            glob_sheet_fail: list[str] = []
 
             boxes = roi_boxes_by_pod.get(pod, [])
             for sid, m in meshes.items():
@@ -1204,6 +1352,17 @@ class Verifier:
 
                 if cat == 'bone' and len(m.vertices) >= int(mq['maxBoneVerts']):
                     bone_vert_over.append(f'{sid}({len(m.vertices)})')
+
+                # Global off-ROI p95 caps on all bones & acoustic sheets
+                if (global_bone_cap > 0 and cat == 'bone') or (global_sheet_cap > 0 and prim == 'acoustic_sheet'):
+                    if len(m.edges_unique) > 0:
+                        V = np.asarray(m.vertices, dtype=np.float64)
+                        eu = np.asarray(m.edges_unique, dtype=np.int64)
+                        gp95 = float(np.percentile(np.linalg.norm(V[eu[:, 1]] - V[eu[:, 0]], axis=1) * 1000.0, 95))
+                        if global_bone_cap > 0 and cat == 'bone' and gp95 > global_bone_cap:
+                            glob_bone_fail.append(f'{sid}({gp95:.2f}mm)')
+                        if global_sheet_cap > 0 and prim == 'acoustic_sheet' and gp95 > global_sheet_cap:
+                            glob_sheet_fail.append(f'{sid}({gp95:.2f}mm)')
 
                 if not boxes:
                     continue
@@ -1260,6 +1419,16 @@ class Verifier:
                 f'mesh_roi.{pod}.muscle_p95', 'mesh_roi', pod, f'{pod} ROI muscle p95 <= {mq["roiMuscleEdgeP95Mm"]}mm',
                 not roi_mus_fail, '0 failing', f'{len(roi_mus_fail)}: {roi_mus_fail[:8]}' if roi_mus_fail else '0',
             )
+            if global_bone_cap > 0:
+                self.add(
+                    f'mesh_global.{pod}.bone_p95', 'mesh_roi', pod, f'{pod} global bone edge p95 <= {global_bone_cap}mm',
+                    not glob_bone_fail, '0 failing', f'{len(glob_bone_fail)}: {glob_bone_fail[:8]}' if glob_bone_fail else '0',
+                )
+            if global_sheet_cap > 0:
+                self.add(
+                    f'mesh_global.{pod}.sheet_p95', 'mesh_roi', pod, f'{pod} global acoustic_sheet p95 <= {global_sheet_cap}mm',
+                    not glob_sheet_fail, '0 failing', f'{len(glob_sheet_fail)}: {glob_sheet_fail[:8]}' if glob_sheet_fail else '0',
+                )
 
     def _check_licensing(self) -> None:
         prov = json.loads(PROVENANCE_PATH.read_text())

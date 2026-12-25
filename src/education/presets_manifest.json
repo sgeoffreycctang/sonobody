@@ -2452,7 +2452,7 @@
       "requiredTargets": [
         "quad_lumb",
         "psoas_major",
-        "iliocostalis_l",
+        "iliocostalis_lumb_r",
         "longissimus_t"
       ],
       "conditionalTargets": [
@@ -2473,7 +2473,7 @@
       "labels": [
         "quad_lumb",
         "psoas_major",
-        "iliocostalis_l",
+        "iliocostalis_lumb_r",
         "longissimus_t",
         "l3",
         "tlf_ant",

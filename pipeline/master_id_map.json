@@ -1,6 +1,6 @@
 {
  "version": "5.1.0",
- "generatedAt": "2026-12-24T16:11:52Z",
+ "generatedAt": "2026-12-25T11:15:31Z",
  "coordinateFrame": "Z-Anatomy master world mm (-X right, +X left, -Y anterior, +Y posterior, +Z cranial)",
  "podSpecs": {
   "head_face": {
@@ -130,8 +130,8 @@
    ]
   }
  },
- "totalUniqueMasterIds": 2183,
- "sharedCrossPodCount": 437,
+ "totalUniqueMasterIds": 2549,
+ "sharedCrossPodCount": 440,
  "entries": {
   "mandible": {
    "masterId": "mandible",
@@ -4604,7 +4604,7 @@
   },
   "transverse_sigmoid_sinus_r": {
    "masterId": "transverse_sigmoid_sinus_r",
-   "name": "Transverse & sigmoid sinus (R)",
+   "name": "Petrosal dural sinuses (R)",
    "category": "vein",
    "side": "r",
    "zAnatomyObject": null,
@@ -4615,7 +4615,7 @@
   },
   "transverse_sigmoid_sinus_l": {
    "masterId": "transverse_sigmoid_sinus_l",
-   "name": "Transverse & sigmoid sinus (L)",
+   "name": "Petrosal dural sinuses (L)",
    "category": "vein",
    "side": "l",
    "zAnatomyObject": null,
@@ -5777,7 +5777,7 @@
   },
   "mca_r": {
    "masterId": "mca_r",
-   "name": "Middle cerebral artery (R)",
+   "name": "Middle cerebral artery M1 (R)",
    "category": "artery",
    "side": "r",
    "zAnatomyObject": "Middle cerebral artery (M1-segment).r",
@@ -5788,7 +5788,7 @@
   },
   "mca_l": {
    "masterId": "mca_l",
-   "name": "Middle cerebral artery (L)",
+   "name": "Middle cerebral artery M1 (L)",
    "category": "artery",
    "side": "l",
    "zAnatomyObject": "Middle cerebral artery (M1-segment).l",
@@ -6037,6 +6037,765 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "head_face": "ciliary_body_l"
+   }
+  },
+  "epicranial_aponeurosis_l": {
+   "masterId": "epicranial_aponeurosis_l",
+   "name": "Epicranial aponeurosis (galea) (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "epicranial_aponeurosis_l"
+   }
+  },
+  "frontal_cortex_r": {
+   "masterId": "frontal_cortex_r",
+   "name": "Frontal Cortex (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "frontal_cortex_r"
+   }
+  },
+  "parietal_cortex_r": {
+   "masterId": "parietal_cortex_r",
+   "name": "Parietal Cortex (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "parietal_cortex_r"
+   }
+  },
+  "temporal_cortex_r": {
+   "masterId": "temporal_cortex_r",
+   "name": "Temporal Cortex (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "temporal_cortex_r"
+   }
+  },
+  "occipital_cortex_r": {
+   "masterId": "occipital_cortex_r",
+   "name": "Occipital Cortex (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "occipital_cortex_r"
+   }
+  },
+  "insula_cortex_r": {
+   "masterId": "insula_cortex_r",
+   "name": "Insula Cortex (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "insula_cortex_r"
+   }
+  },
+  "cingulate_limbic_cortex_r": {
+   "masterId": "cingulate_limbic_cortex_r",
+   "name": "Cingulate Limbic Cortex (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "cingulate_limbic_cortex_r"
+   }
+  },
+  "frontal_cortex_l": {
+   "masterId": "frontal_cortex_l",
+   "name": "Frontal Cortex (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "frontal_cortex_l"
+   }
+  },
+  "parietal_cortex_l": {
+   "masterId": "parietal_cortex_l",
+   "name": "Parietal Cortex (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "parietal_cortex_l"
+   }
+  },
+  "temporal_cortex_l": {
+   "masterId": "temporal_cortex_l",
+   "name": "Temporal Cortex (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "temporal_cortex_l"
+   }
+  },
+  "occipital_cortex_l": {
+   "masterId": "occipital_cortex_l",
+   "name": "Occipital Cortex (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "occipital_cortex_l"
+   }
+  },
+  "insula_cortex_l": {
+   "masterId": "insula_cortex_l",
+   "name": "Insula Cortex (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "insula_cortex_l"
+   }
+  },
+  "cingulate_limbic_cortex_l": {
+   "masterId": "cingulate_limbic_cortex_l",
+   "name": "Cingulate Limbic Cortex (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "cingulate_limbic_cortex_l"
+   }
+  },
+  "mca_m2_r": {
+   "masterId": "mca_m2_r",
+   "name": "Middle cerebral artery M2 insular (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "mca_m2_r"
+   }
+  },
+  "mca_m2_l": {
+   "masterId": "mca_m2_l",
+   "name": "Middle cerebral artery M2 insular (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "mca_m2_l"
+   }
+  },
+  "mca_m3_r": {
+   "masterId": "mca_m3_r",
+   "name": "Middle cerebral artery M3 opercular (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "mca_m3_r"
+   }
+  },
+  "mca_m3_l": {
+   "masterId": "mca_m3_l",
+   "name": "Middle cerebral artery M3 opercular (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "mca_m3_l"
+   }
+  },
+  "pericallosal_a_r": {
+   "masterId": "pericallosal_a_r",
+   "name": "Pericallosal artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "pericallosal_a_r"
+   }
+  },
+  "pericallosal_a_l": {
+   "masterId": "pericallosal_a_l",
+   "name": "Pericallosal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "pericallosal_a_l"
+   }
+  },
+  "callosomarginal_a_r": {
+   "masterId": "callosomarginal_a_r",
+   "name": "Callosomarginal artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "callosomarginal_a_r"
+   }
+  },
+  "callosomarginal_a_l": {
+   "masterId": "callosomarginal_a_l",
+   "name": "Callosomarginal artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "callosomarginal_a_l"
+   }
+  },
+  "sca_cerebellar_a_r": {
+   "masterId": "sca_cerebellar_a_r",
+   "name": "Superior cerebellar artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "sca_cerebellar_a_r"
+   }
+  },
+  "sca_cerebellar_a_l": {
+   "masterId": "sca_cerebellar_a_l",
+   "name": "Superior cerebellar artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "sca_cerebellar_a_l"
+   }
+  },
+  "aica_a_r": {
+   "masterId": "aica_a_r",
+   "name": "Anterior inferior cerebellar artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "aica_a_r"
+   }
+  },
+  "aica_a_l": {
+   "masterId": "aica_a_l",
+   "name": "Anterior inferior cerebellar artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "aica_a_l"
+   }
+  },
+  "pica_a_r": {
+   "masterId": "pica_a_r",
+   "name": "Posterior inferior cerebellar artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "pica_a_r"
+   }
+  },
+  "pica_a_l": {
+   "masterId": "pica_a_l",
+   "name": "Posterior inferior cerebellar artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "pica_a_l"
+   }
+  },
+  "lenticulostriate_a_r": {
+   "masterId": "lenticulostriate_a_r",
+   "name": "Lenticulostriate arteries (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "lenticulostriate_a_r"
+   }
+  },
+  "lenticulostriate_a_l": {
+   "masterId": "lenticulostriate_a_l",
+   "name": "Lenticulostriate arteries (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "lenticulostriate_a_l"
+   }
+  },
+  "pontine_aa_r": {
+   "masterId": "pontine_aa_r",
+   "name": "Pontine branches of basilar artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "pontine_aa_r"
+   }
+  },
+  "pontine_aa_l": {
+   "masterId": "pontine_aa_l",
+   "name": "Pontine branches of basilar artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "pontine_aa_l"
+   }
+  },
+  "midbrain": {
+   "masterId": "midbrain",
+   "name": "Midbrain",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "midbrain"
+   }
+  },
+  "pons": {
+   "masterId": "pons",
+   "name": "Pons",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "pons"
+   }
+  },
+  "medulla_oblongata": {
+   "masterId": "medulla_oblongata",
+   "name": "Medulla oblongata",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "medulla_oblongata"
+   }
+  },
+  "thalamus_r": {
+   "masterId": "thalamus_r",
+   "name": "Thalamus (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "thalamus_r"
+   }
+  },
+  "caudate_nucleus_r": {
+   "masterId": "caudate_nucleus_r",
+   "name": "Caudate nucleus (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "caudate_nucleus_r"
+   }
+  },
+  "lentiform_putamen_pallidum_r": {
+   "masterId": "lentiform_putamen_pallidum_r",
+   "name": "Lentiform nucleus / putamen / globus pallidus (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "lentiform_putamen_pallidum_r"
+   }
+  },
+  "transverse_sinus_r": {
+   "masterId": "transverse_sinus_r",
+   "name": "Transverse sinus (R)",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "transverse_sinus_r"
+   }
+  },
+  "sigmoid_sinus_r": {
+   "masterId": "sigmoid_sinus_r",
+   "name": "Sigmoid sinus (R)",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "sigmoid_sinus_r"
+   }
+  },
+  "thalamus_l": {
+   "masterId": "thalamus_l",
+   "name": "Thalamus (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "thalamus_l"
+   }
+  },
+  "caudate_nucleus_l": {
+   "masterId": "caudate_nucleus_l",
+   "name": "Caudate nucleus (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "caudate_nucleus_l"
+   }
+  },
+  "lentiform_putamen_pallidum_l": {
+   "masterId": "lentiform_putamen_pallidum_l",
+   "name": "Lentiform nucleus / putamen / globus pallidus (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "lentiform_putamen_pallidum_l"
+   }
+  },
+  "transverse_sinus_l": {
+   "masterId": "transverse_sinus_l",
+   "name": "Transverse sinus (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "transverse_sinus_l"
+   }
+  },
+  "sigmoid_sinus_l": {
+   "masterId": "sigmoid_sinus_l",
+   "name": "Sigmoid sinus (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "sigmoid_sinus_l"
+   }
+  },
+  "vestibulocochlear_n_r": {
+   "masterId": "vestibulocochlear_n_r",
+   "name": "Vestibulocochlear nerve CN VIII (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "vestibulocochlear_n_r"
+   }
+  },
+  "cochlear_n_r": {
+   "masterId": "cochlear_n_r",
+   "name": "Cochlear nerve (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "cochlear_n_r"
+   }
+  },
+  "vestibular_n_r": {
+   "masterId": "vestibular_n_r",
+   "name": "Vestibular nerve (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "vestibular_n_r"
+   }
+  },
+  "cochlear_nuclei_r": {
+   "masterId": "cochlear_nuclei_r",
+   "name": "Cochlear nuclei (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "cochlear_nuclei_r"
+   }
+  },
+  "vestibular_nuclei_r": {
+   "masterId": "vestibular_nuclei_r",
+   "name": "Vestibular nuclei (R)",
+   "category": "brain",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "vestibular_nuclei_r"
+   }
+  },
+  "tympanic_membrane_r": {
+   "masterId": "tympanic_membrane_r",
+   "name": "Tympanic membrane (R)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "tympanic_membrane_r"
+   }
+  },
+  "malleus_r": {
+   "masterId": "malleus_r",
+   "name": "Malleus (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "malleus_r"
+   }
+  },
+  "incus_r": {
+   "masterId": "incus_r",
+   "name": "Incus (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "incus_r"
+   }
+  },
+  "stapes_r": {
+   "masterId": "stapes_r",
+   "name": "Stapes (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "stapes_r"
+   }
+  },
+  "cochlea_r": {
+   "masterId": "cochlea_r",
+   "name": "Cochlea (2.5-turn clean-room) (R)",
+   "category": "fluid_viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "cochlea_r"
+   }
+  },
+  "vestibule_semicircular_canals_r": {
+   "masterId": "vestibule_semicircular_canals_r",
+   "name": "Vestibule & semicircular canals (R)",
+   "category": "fluid_viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "vestibule_semicircular_canals_r"
+   }
+  },
+  "zonular_fibres_r": {
+   "masterId": "zonular_fibres_r",
+   "name": "Zonular fibres of lens (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "zonular_fibres_r"
+   }
+  },
+  "vestibulocochlear_n_l": {
+   "masterId": "vestibulocochlear_n_l",
+   "name": "Vestibulocochlear nerve CN VIII (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "vestibulocochlear_n_l"
+   }
+  },
+  "cochlear_n_l": {
+   "masterId": "cochlear_n_l",
+   "name": "Cochlear nerve (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "cochlear_n_l"
+   }
+  },
+  "vestibular_n_l": {
+   "masterId": "vestibular_n_l",
+   "name": "Vestibular nerve (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "vestibular_n_l"
+   }
+  },
+  "cochlear_nuclei_l": {
+   "masterId": "cochlear_nuclei_l",
+   "name": "Cochlear nuclei (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "cochlear_nuclei_l"
+   }
+  },
+  "vestibular_nuclei_l": {
+   "masterId": "vestibular_nuclei_l",
+   "name": "Vestibular nuclei (L)",
+   "category": "brain",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "vestibular_nuclei_l"
+   }
+  },
+  "tympanic_membrane_l": {
+   "masterId": "tympanic_membrane_l",
+   "name": "Tympanic membrane (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "tympanic_membrane_l"
+   }
+  },
+  "malleus_l": {
+   "masterId": "malleus_l",
+   "name": "Malleus (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "malleus_l"
+   }
+  },
+  "incus_l": {
+   "masterId": "incus_l",
+   "name": "Incus (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "incus_l"
+   }
+  },
+  "stapes_l": {
+   "masterId": "stapes_l",
+   "name": "Stapes (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "stapes_l"
+   }
+  },
+  "cochlea_l": {
+   "masterId": "cochlea_l",
+   "name": "Cochlea (2.5-turn clean-room) (L)",
+   "category": "fluid_viscus",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "cochlea_l"
+   }
+  },
+  "vestibule_semicircular_canals_l": {
+   "masterId": "vestibule_semicircular_canals_l",
+   "name": "Vestibule & semicircular canals (L)",
+   "category": "fluid_viscus",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "vestibule_semicircular_canals_l"
+   }
+  },
+  "zonular_fibres_l": {
+   "masterId": "zonular_fibres_l",
+   "name": "Zonular fibres of lens (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "zonular_fibres_l"
+   }
+  },
+  "falx_cerebelli": {
+   "masterId": "falx_cerebelli",
+   "name": "Falx cerebelli",
+   "category": "meninges",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "head_face": "falx_cerebelli"
    }
   },
   "c4": {
@@ -10948,7 +11707,8 @@
    "zAnatomyObject": null,
    "provenanceClass": "original_authored",
    "podMembers": {
-    "neck_bp": "phrenic_n"
+    "neck_bp": "phrenic_n",
+    "thorax_abd": "phrenic_n"
    }
   },
   "rec_laryngeal_n": {
@@ -11135,7 +11895,8 @@
    "zAnatomyObject": null,
    "provenanceClass": "original_authored",
    "podMembers": {
-    "neck_bp": "phrenic_n_l"
+    "neck_bp": "phrenic_n_l",
+    "thorax_abd": "phrenic_n_l"
    }
   },
   "rec_laryngeal_n_l": {
@@ -11700,6 +12461,83 @@
    "provenanceClass": "original_authored",
    "podMembers": {
     "neck_bp": "thoracic_duct_l"
+   }
+  },
+  "arytenoid_cart_only": {
+   "masterId": "arytenoid_cart_only",
+   "name": "Arytenoid cartilage (R)",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "arytenoid_cart_only"
+   }
+  },
+  "corniculate_cuneiform_cart": {
+   "masterId": "corniculate_cuneiform_cart",
+   "name": "Corniculate & cuneiform cartilages (R)",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "corniculate_cuneiform_cart"
+   }
+  },
+  "arytenoid_cart_only_l": {
+   "masterId": "arytenoid_cart_only_l",
+   "name": "Arytenoid cartilage (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "arytenoid_cart_only_l"
+   }
+  },
+  "corniculate_cuneiform_cart_l": {
+   "masterId": "corniculate_cuneiform_cart_l",
+   "name": "Corniculate & cuneiform cartilages (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "corniculate_cuneiform_cart_l"
+   }
+  },
+  "buccopharyngeal_fascia": {
+   "masterId": "buccopharyngeal_fascia",
+   "name": "Buccopharyngeal fascia",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "buccopharyngeal_fascia"
+   }
+  },
+  "alar_fascia": {
+   "masterId": "alar_fascia",
+   "name": "Alar fascia",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "alar_fascia"
+   }
+  },
+  "right_lymphatic_duct": {
+   "masterId": "right_lymphatic_duct",
+   "name": "Right lymphatic duct",
+   "category": "fluid_viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "neck_bp": "right_lymphatic_duct"
    }
   },
   "xiphoid": {
@@ -12391,32 +13229,6 @@
     "thorax_abd": "iliocostalis_t_l"
    }
   },
-  "iliocostalis_lumborum_r": {
-   "masterId": "iliocostalis_lumborum_r",
-   "name": "Erector spinae (iliocostalis lumborum R)",
-   "category": "muscle",
-   "side": "r",
-   "zAnatomyObject": "Iliocostalis lumborum muscle.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "thorax_abd": "iliocostalis_l",
-    "spine_pain": "iliocostalis_r",
-    "hip": "iliocostalis_lumb"
-   }
-  },
-  "iliocostalis_lumborum_l": {
-   "masterId": "iliocostalis_lumborum_l",
-   "name": "Erector spinae (iliocostalis lumborum L)",
-   "category": "muscle",
-   "side": "l",
-   "zAnatomyObject": "Iliocostalis lumborum muscle.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "thorax_abd": "iliocostalis_l_l",
-    "spine_pain": "iliocostalis_l",
-    "hip": "iliocostalis_lumb_l"
-   }
-  },
   "longissimus_thoracis_r": {
    "masterId": "longissimus_thoracis_r",
    "name": "Erector spinae (longissimus R)",
@@ -12507,32 +13319,6 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "thorax_abd": "multifidus_t_l"
-   }
-  },
-  "multifidus_r": {
-   "masterId": "multifidus_r",
-   "name": "Multifidus lumborum (R)",
-   "category": "muscle",
-   "side": "r",
-   "zAnatomyObject": "Multifidus lumborum muscle.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "thorax_abd": "multifidus_l",
-    "spine_pain": "multifidus_r",
-    "hip": "multifidus_lumb"
-   }
-  },
-  "multifidus_l": {
-   "masterId": "multifidus_l",
-   "name": "Multifidus lumborum (L)",
-   "category": "muscle",
-   "side": "l",
-   "zAnatomyObject": "Multifidus lumborum muscle.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "thorax_abd": "multifidus_l_l",
-    "spine_pain": "multifidus_l",
-    "hip": "multifidus_lumb_l"
    }
   },
   "inner_intercostal": {
@@ -14941,8 +15727,8 @@
   },
   "sctl_l": {
    "masterId": "sctl_l",
-   "name": "Superior costotransverse ligament sheet (L)",
-   "category": "fascia",
+   "name": "Superior costotransverse ligaments (T1\u2013T12, L)",
+   "category": "ligament",
    "side": "l",
    "zAnatomyObject": "Costotransverse ligament.l",
    "provenanceClass": "z_anatomy_direct",
@@ -15118,6 +15904,842 @@
    "provenanceClass": "original_authored",
    "podMembers": {
     "thorax_abd": "colon_lumen"
+   }
+  },
+  "liver_seg_i_caudate": {
+   "masterId": "liver_seg_i_caudate",
+   "name": "Liver segment I (caudate)",
+   "category": "viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "liver_seg_i_caudate"
+   }
+  },
+  "liver_seg_ii": {
+   "masterId": "liver_seg_ii",
+   "name": "Liver segment II (left lateral superior)",
+   "category": "viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "liver_seg_ii"
+   }
+  },
+  "liver_seg_iii": {
+   "masterId": "liver_seg_iii",
+   "name": "Liver segment III (left lateral inferior)",
+   "category": "viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "liver_seg_iii"
+   }
+  },
+  "liver_seg_iv": {
+   "masterId": "liver_seg_iv",
+   "name": "Liver segment IV (left medial)",
+   "category": "viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "liver_seg_iv"
+   }
+  },
+  "liver_seg_v": {
+   "masterId": "liver_seg_v",
+   "name": "Liver segment V (right anterior inferior)",
+   "category": "viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "liver_seg_v"
+   }
+  },
+  "liver_seg_vi": {
+   "masterId": "liver_seg_vi",
+   "name": "Liver segment VI (right posterior inferior)",
+   "category": "viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "liver_seg_vi"
+   }
+  },
+  "liver_seg_vii": {
+   "masterId": "liver_seg_vii",
+   "name": "Liver segment VII (right posterior superior)",
+   "category": "viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "liver_seg_vii"
+   }
+  },
+  "liver_seg_viii": {
+   "masterId": "liver_seg_viii",
+   "name": "Liver segment VIII (right anterior superior)",
+   "category": "viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "liver_seg_viii"
+   }
+  },
+  "iliocostalis_lumb_r": {
+   "masterId": "iliocostalis_lumb_r",
+   "name": "Iliocostalis lumborum (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "iliocostalis_lumb_r"
+   }
+  },
+  "iliocostalis_lumb_l": {
+   "masterId": "iliocostalis_lumb_l",
+   "name": "Iliocostalis lumborum (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "iliocostalis_lumb_l"
+   }
+  },
+  "multifidus_lumb_r": {
+   "masterId": "multifidus_lumb_r",
+   "name": "Multifidus lumborum (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "multifidus_lumb_r"
+   }
+  },
+  "multifidus_lumb_l": {
+   "masterId": "multifidus_lumb_l",
+   "name": "Multifidus lumborum (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "multifidus_lumb_l"
+   }
+  },
+  "myocardium_lv": {
+   "masterId": "myocardium_lv",
+   "name": "Myocardium \u2014 left ventricle",
+   "category": "heart",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "myocardium_lv"
+   }
+  },
+  "myocardium_rv": {
+   "masterId": "myocardium_rv",
+   "name": "Myocardium \u2014 right ventricle",
+   "category": "heart",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "myocardium_rv"
+   }
+  },
+  "myocardium_la": {
+   "masterId": "myocardium_la",
+   "name": "Myocardium \u2014 left atrium",
+   "category": "heart",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "myocardium_la"
+   }
+  },
+  "myocardium_ra": {
+   "masterId": "myocardium_ra",
+   "name": "Myocardium \u2014 right atrium",
+   "category": "heart",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "myocardium_ra"
+   }
+  },
+  "interventricular_septum": {
+   "masterId": "interventricular_septum",
+   "name": "Interventricular septum",
+   "category": "heart",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "interventricular_septum"
+   }
+  },
+  "lca_main": {
+   "masterId": "lca_main",
+   "name": "Left main coronary artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "lca_main"
+   }
+  },
+  "lad_a": {
+   "masterId": "lad_a",
+   "name": "Left anterior descending (LAD) artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "lad_a"
+   }
+  },
+  "lcx_a": {
+   "masterId": "lcx_a",
+   "name": "Left circumflex (LCx) artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "lcx_a"
+   }
+  },
+  "rca": {
+   "masterId": "rca",
+   "name": "Right coronary artery (RCA)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "rca"
+   }
+  },
+  "posterior_descending_a": {
+   "masterId": "posterior_descending_a",
+   "name": "Posterior descending artery (PDA)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "posterior_descending_a"
+   }
+  },
+  "ileocolic_a": {
+   "masterId": "ileocolic_a",
+   "name": "Ileocolic artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "ileocolic_a"
+   }
+  },
+  "appendicular_a": {
+   "masterId": "appendicular_a",
+   "name": "Appendicular artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "appendicular_a"
+   }
+  },
+  "right_colic_a": {
+   "masterId": "right_colic_a",
+   "name": "Right colic artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "right_colic_a"
+   }
+  },
+  "middle_colic_a": {
+   "masterId": "middle_colic_a",
+   "name": "Middle colic artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "middle_colic_a"
+   }
+  },
+  "left_colic_a": {
+   "masterId": "left_colic_a",
+   "name": "Left colic artery",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "left_colic_a"
+   }
+  },
+  "sigmoidal_aa": {
+   "masterId": "sigmoidal_aa",
+   "name": "Sigmoidal arteries",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "sigmoidal_aa"
+   }
+  },
+  "t1_dorsal_ramus": {
+   "masterId": "t1_dorsal_ramus",
+   "name": "T1 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t1_dorsal_ramus"
+   }
+  },
+  "t2_dorsal_ramus": {
+   "masterId": "t2_dorsal_ramus",
+   "name": "T2 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t2_dorsal_ramus"
+   }
+  },
+  "t3_dorsal_ramus": {
+   "masterId": "t3_dorsal_ramus",
+   "name": "T3 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t3_dorsal_ramus"
+   }
+  },
+  "t4_dorsal_ramus": {
+   "masterId": "t4_dorsal_ramus",
+   "name": "T4 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t4_dorsal_ramus"
+   }
+  },
+  "t5_dorsal_ramus": {
+   "masterId": "t5_dorsal_ramus",
+   "name": "T5 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t5_dorsal_ramus"
+   }
+  },
+  "t6_dorsal_ramus": {
+   "masterId": "t6_dorsal_ramus",
+   "name": "T6 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t6_dorsal_ramus"
+   }
+  },
+  "t7_dorsal_ramus": {
+   "masterId": "t7_dorsal_ramus",
+   "name": "T7 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t7_dorsal_ramus"
+   }
+  },
+  "t8_dorsal_ramus": {
+   "masterId": "t8_dorsal_ramus",
+   "name": "T8 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t8_dorsal_ramus"
+   }
+  },
+  "t9_dorsal_ramus": {
+   "masterId": "t9_dorsal_ramus",
+   "name": "T9 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t9_dorsal_ramus"
+   }
+  },
+  "t10_dorsal_ramus": {
+   "masterId": "t10_dorsal_ramus",
+   "name": "T10 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t10_dorsal_ramus"
+   }
+  },
+  "t11_dorsal_ramus": {
+   "masterId": "t11_dorsal_ramus",
+   "name": "T11 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t11_dorsal_ramus"
+   }
+  },
+  "t12_dorsal_ramus": {
+   "masterId": "t12_dorsal_ramus",
+   "name": "T12 dorsal ramus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t12_dorsal_ramus"
+   }
+  },
+  "t1_dorsal_ramus_l": {
+   "masterId": "t1_dorsal_ramus_l",
+   "name": "T1 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t1_dorsal_ramus_l"
+   }
+  },
+  "t2_dorsal_ramus_l": {
+   "masterId": "t2_dorsal_ramus_l",
+   "name": "T2 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t2_dorsal_ramus_l"
+   }
+  },
+  "t3_dorsal_ramus_l": {
+   "masterId": "t3_dorsal_ramus_l",
+   "name": "T3 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t3_dorsal_ramus_l"
+   }
+  },
+  "t4_dorsal_ramus_l": {
+   "masterId": "t4_dorsal_ramus_l",
+   "name": "T4 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t4_dorsal_ramus_l"
+   }
+  },
+  "t5_dorsal_ramus_l": {
+   "masterId": "t5_dorsal_ramus_l",
+   "name": "T5 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t5_dorsal_ramus_l"
+   }
+  },
+  "t6_dorsal_ramus_l": {
+   "masterId": "t6_dorsal_ramus_l",
+   "name": "T6 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t6_dorsal_ramus_l"
+   }
+  },
+  "t7_dorsal_ramus_l": {
+   "masterId": "t7_dorsal_ramus_l",
+   "name": "T7 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t7_dorsal_ramus_l"
+   }
+  },
+  "t8_dorsal_ramus_l": {
+   "masterId": "t8_dorsal_ramus_l",
+   "name": "T8 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t8_dorsal_ramus_l"
+   }
+  },
+  "t9_dorsal_ramus_l": {
+   "masterId": "t9_dorsal_ramus_l",
+   "name": "T9 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t9_dorsal_ramus_l"
+   }
+  },
+  "t10_dorsal_ramus_l": {
+   "masterId": "t10_dorsal_ramus_l",
+   "name": "T10 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t10_dorsal_ramus_l"
+   }
+  },
+  "t11_dorsal_ramus_l": {
+   "masterId": "t11_dorsal_ramus_l",
+   "name": "T11 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t11_dorsal_ramus_l"
+   }
+  },
+  "t12_dorsal_ramus_l": {
+   "masterId": "t12_dorsal_ramus_l",
+   "name": "T12 dorsal ramus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "t12_dorsal_ramus_l"
+   }
+  },
+  "cisterna_chyli": {
+   "masterId": "cisterna_chyli",
+   "name": "Cisterna chyli",
+   "category": "fluid_viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "cisterna_chyli"
+   }
+  },
+  "thoracic_duct": {
+   "masterId": "thoracic_duct",
+   "name": "Thoracic duct (intrathoracic)",
+   "category": "fluid_viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "thoracic_duct"
+   }
+  },
+  "phrenic_a_l": {
+   "masterId": "phrenic_a_l",
+   "name": "Inferior phrenic artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "phrenic_a_l"
+   }
+  },
+  "phrenic_v_l": {
+   "masterId": "phrenic_v_l",
+   "name": "Inferior phrenic vein (L)",
+   "category": "vein",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "phrenic_v_l"
+   }
+  },
+  "thoracic_thecal_sac": {
+   "masterId": "thoracic_thecal_sac",
+   "name": "Thoracic thecal sac (CSF, T2\u2013T11)",
+   "category": "fluid_viscus",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "thoracic_thecal_sac"
+   }
+  },
+  "thoracic_spinal_dura": {
+   "masterId": "thoracic_spinal_dura",
+   "name": "Thoracic spinal dura mater (T2\u2013T11)",
+   "category": "meninges",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "thoracic_spinal_dura"
+   }
+  },
+  "thoracic_epidural_fat": {
+   "masterId": "thoracic_epidural_fat",
+   "name": "Thoracic posterior epidural fat (T2\u2013T11)",
+   "category": "fat",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "thoracic_epidural_fat"
+   }
+  },
+  "celiac_ganglia_r": {
+   "masterId": "celiac_ganglia_r",
+   "name": "Celiac ganglion (R)",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "celiac_ganglia_r"
+   }
+  },
+  "greater_splanchnic_n_r": {
+   "masterId": "greater_splanchnic_n_r",
+   "name": "Greater splanchnic nerve (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "greater_splanchnic_n_r"
+   }
+  },
+  "lesser_splanchnic_n_r": {
+   "masterId": "lesser_splanchnic_n_r",
+   "name": "Lesser splanchnic nerve (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "lesser_splanchnic_n_r"
+   }
+  },
+  "least_splanchnic_n_r": {
+   "masterId": "least_splanchnic_n_r",
+   "name": "Least splanchnic nerve (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "least_splanchnic_n_r"
+   }
+  },
+  "celiac_ganglia_l": {
+   "masterId": "celiac_ganglia_l",
+   "name": "Celiac ganglion (L)",
+   "category": "node",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "celiac_ganglia_l"
+   }
+  },
+  "greater_splanchnic_n_l": {
+   "masterId": "greater_splanchnic_n_l",
+   "name": "Greater splanchnic nerve (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "greater_splanchnic_n_l"
+   }
+  },
+  "lesser_splanchnic_n_l": {
+   "masterId": "lesser_splanchnic_n_l",
+   "name": "Lesser splanchnic nerve (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "lesser_splanchnic_n_l"
+   }
+  },
+  "least_splanchnic_n_l": {
+   "masterId": "least_splanchnic_n_l",
+   "name": "Least splanchnic nerve (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "least_splanchnic_n_l"
+   }
+  },
+  "sma_ganglion": {
+   "masterId": "sma_ganglion",
+   "name": "Superior mesenteric ganglion",
+   "category": "node",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "sma_ganglion"
+   }
+  },
+  "esophagus_thoracic_lumen": {
+   "masterId": "esophagus_thoracic_lumen",
+   "name": "Esophagus lumen (thoracic)",
+   "category": "bowel",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "esophagus_thoracic_lumen"
+   }
+  },
+  "duodenum_lumen": {
+   "masterId": "duodenum_lumen",
+   "name": "Duodenum lumen",
+   "category": "bowel",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "duodenum_lumen"
+   }
+  },
+  "small_bowel_lumen": {
+   "masterId": "small_bowel_lumen",
+   "name": "Small bowel lumen",
+   "category": "bowel",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "small_bowel_lumen"
+   }
+  },
+  "cecum_appendix_lumen": {
+   "masterId": "cecum_appendix_lumen",
+   "name": "Cecum & appendix lumen",
+   "category": "bowel",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "cecum_appendix_lumen"
+   }
+  },
+  "retromammary_fat_r": {
+   "masterId": "retromammary_fat_r",
+   "name": "Retromammary adipose pad (R)",
+   "category": "fat",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "retromammary_fat_r"
+   }
+  },
+  "retroareolar_mammary_bud_r": {
+   "masterId": "retroareolar_mammary_bud_r",
+   "name": "Retroareolar mammary bud (R)",
+   "category": "gland",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "retroareolar_mammary_bud_r"
+   }
+  },
+  "retromammary_fat_l": {
+   "masterId": "retromammary_fat_l",
+   "name": "Retromammary adipose pad (L)",
+   "category": "fat",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "retromammary_fat_l"
+   }
+  },
+  "retroareolar_mammary_bud_l": {
+   "masterId": "retroareolar_mammary_bud_l",
+   "name": "Retroareolar mammary bud (L)",
+   "category": "gland",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "thorax_abd": "retroareolar_mammary_bud_l"
    }
   },
   "disc_l5s1": {
@@ -15435,6 +17057,54 @@
    "provenanceClass": "z_anatomy_direct",
    "podMembers": {
     "spine_pain": "post_root_l"
+   }
+  },
+  "multifidus_r": {
+   "masterId": "multifidus_r",
+   "name": "Multifidus lumborum (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Multifidus lumborum muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "spine_pain": "multifidus_r",
+    "hip": "multifidus_lumb"
+   }
+  },
+  "multifidus_l": {
+   "masterId": "multifidus_l",
+   "name": "Multifidus lumborum (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Multifidus lumborum muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "spine_pain": "multifidus_l",
+    "hip": "multifidus_lumb_l"
+   }
+  },
+  "iliocostalis_lumborum_r": {
+   "masterId": "iliocostalis_lumborum_r",
+   "name": "Erector spinae (iliocostalis R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": "Iliocostalis lumborum muscle.r",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "spine_pain": "iliocostalis_r",
+    "hip": "iliocostalis_lumb"
+   }
+  },
+  "iliocostalis_lumborum_l": {
+   "masterId": "iliocostalis_lumborum_l",
+   "name": "Erector spinae (iliocostalis L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": "Iliocostalis lumborum muscle.l",
+   "provenanceClass": "z_anatomy_direct",
+   "podMembers": {
+    "spine_pain": "iliocostalis_l",
+    "hip": "iliocostalis_lumb_l"
    }
   },
   "gluteus_maximus_r": {
@@ -16583,7 +18253,41 @@
    "zAnatomyObject": null,
    "provenanceClass": "original_authored",
    "podMembers": {
-    "spine_pain": "bladder_lumen"
+    "spine_pain": "bladder_lumen",
+    "hip": "bladder_lumen"
+   }
+  },
+  "epidural_venous_plexus": {
+   "masterId": "epidural_venous_plexus",
+   "name": "Internal vertebral venous plexus (Batson's, L1\u2013S1)",
+   "category": "vein",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "spine_pain": "epidural_venous_plexus"
+   }
+  },
+  "l_facet_cartilage_r": {
+   "masterId": "l_facet_cartilage_r",
+   "name": "Lumbar facet articular cartilage (L1\u2013S1, R)",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "spine_pain": "l_facet_cartilage_r"
+   }
+  },
+  "l_facet_cartilage_l": {
+   "masterId": "l_facet_cartilage_l",
+   "name": "Lumbar facet articular cartilage (L1\u2013S1, L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "spine_pain": "l_facet_cartilage_l"
    }
   },
   "femur": {
@@ -17791,7 +19495,7 @@
   "ductus_deferens_r": {
    "masterId": "ductus_deferens_r",
    "name": "Ductus deferens (R)",
-   "category": "ligament",
+   "category": "viscus",
    "side": "r",
    "zAnatomyObject": "Ductus deferens.r",
    "provenanceClass": "z_anatomy_direct",
@@ -17802,7 +19506,7 @@
   "ductus_deferens_l": {
    "masterId": "ductus_deferens_l",
    "name": "Ductus deferens (L)",
-   "category": "ligament",
+   "category": "viscus",
    "side": "l",
    "zAnatomyObject": "Ductus deferens.l",
    "provenanceClass": "z_anatomy_direct",
@@ -19629,6 +21333,281 @@
    "provenanceClass": "original_authored",
    "podMembers": {
     "hip": "dciv_l"
+   }
+  },
+  "puborectalis": {
+   "masterId": "puborectalis",
+   "name": "Puborectalis muscle",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "puborectalis"
+   }
+  },
+  "puborectalis_l": {
+   "masterId": "puborectalis_l",
+   "name": "Puborectalis muscle (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "puborectalis_l"
+   }
+  },
+  "perineal_membrane": {
+   "masterId": "perineal_membrane",
+   "name": "Perineal membrane",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "perineal_membrane"
+   }
+  },
+  "bulbospongiosus": {
+   "masterId": "bulbospongiosus",
+   "name": "Bulbospongiosus muscle",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "bulbospongiosus"
+   }
+  },
+  "ischiocavernosus_r": {
+   "masterId": "ischiocavernosus_r",
+   "name": "Ischiocavernosus muscle (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "ischiocavernosus_r"
+   }
+  },
+  "ischiocavernosus_l": {
+   "masterId": "ischiocavernosus_l",
+   "name": "Ischiocavernosus muscle (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "ischiocavernosus_l"
+   }
+  },
+  "sup_transverse_perineal_r": {
+   "masterId": "sup_transverse_perineal_r",
+   "name": "Superficial transverse perineal muscle (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "sup_transverse_perineal_r"
+   }
+  },
+  "deep_transverse_perineal_r": {
+   "masterId": "deep_transverse_perineal_r",
+   "name": "Deep transverse perineal muscle (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "deep_transverse_perineal_r"
+   }
+  },
+  "sup_transverse_perineal_l": {
+   "masterId": "sup_transverse_perineal_l",
+   "name": "Superficial transverse perineal muscle (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "sup_transverse_perineal_l"
+   }
+  },
+  "deep_transverse_perineal_l": {
+   "masterId": "deep_transverse_perineal_l",
+   "name": "Deep transverse perineal muscle (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "deep_transverse_perineal_l"
+   }
+  },
+  "external_urethral_sphincter": {
+   "masterId": "external_urethral_sphincter",
+   "name": "External urethral sphincter",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "external_urethral_sphincter"
+   }
+  },
+  "internal_anal_sphincter": {
+   "masterId": "internal_anal_sphincter",
+   "name": "Internal anal sphincter",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "internal_anal_sphincter"
+   }
+  },
+  "alcocks_pudendal_canal_r": {
+   "masterId": "alcocks_pudendal_canal_r",
+   "name": "Alcock's pudendal canal (R)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "alcocks_pudendal_canal_r"
+   }
+  },
+  "alcocks_pudendal_canal_l": {
+   "masterId": "alcocks_pudendal_canal_l",
+   "name": "Alcock's pudendal canal (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "alcocks_pudendal_canal_l"
+   }
+  },
+  "cremaster_m_r": {
+   "masterId": "cremaster_m_r",
+   "name": "Cremaster muscle (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "cremaster_m_r"
+   }
+  },
+  "internal_spermatic_fascia_r": {
+   "masterId": "internal_spermatic_fascia_r",
+   "name": "Internal spermatic fascia (R)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "internal_spermatic_fascia_r"
+   }
+  },
+  "tunica_vaginalis_r": {
+   "masterId": "tunica_vaginalis_r",
+   "name": "Tunica vaginalis (parietal) (R)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "tunica_vaginalis_r"
+   }
+  },
+  "cremaster_m_l": {
+   "masterId": "cremaster_m_l",
+   "name": "Cremaster muscle (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "cremaster_m_l"
+   }
+  },
+  "internal_spermatic_fascia_l": {
+   "masterId": "internal_spermatic_fascia_l",
+   "name": "Internal spermatic fascia (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "internal_spermatic_fascia_l"
+   }
+  },
+  "tunica_vaginalis_l": {
+   "masterId": "tunica_vaginalis_l",
+   "name": "Tunica vaginalis (parietal) (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "tunica_vaginalis_l"
+   }
+  },
+  "sup_hypogastric_plexus": {
+   "masterId": "sup_hypogastric_plexus",
+   "name": "Superior hypogastric plexus",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "sup_hypogastric_plexus"
+   }
+  },
+  "inf_hypogastric_plexus_r": {
+   "masterId": "inf_hypogastric_plexus_r",
+   "name": "Inferior hypogastric plexus (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "inf_hypogastric_plexus_r"
+   }
+  },
+  "inf_hypogastric_plexus_l": {
+   "masterId": "inf_hypogastric_plexus_l",
+   "name": "Inferior hypogastric plexus (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "inf_hypogastric_plexus_l"
+   }
+  },
+  "sigmoid_lumen": {
+   "masterId": "sigmoid_lumen",
+   "name": "Sigmoid colon lumen",
+   "category": "bowel",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "sigmoid_lumen"
+   }
+  },
+  "rectum_lumen": {
+   "masterId": "rectum_lumen",
+   "name": "Rectum lumen",
+   "category": "bowel",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "hip": "rectum_lumen"
    }
   },
   "patella": {
@@ -22480,6 +24459,1018 @@
     "lower_limb": "gastroc_soleus_apo_l"
    }
   },
+  "edl_tendon": {
+   "masterId": "edl_tendon",
+   "name": "Extensor digitorum longus tendons",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "edl_tendon"
+   }
+  },
+  "nail_plate_foot": {
+   "masterId": "nail_plate_foot",
+   "name": "Nail plate (foot)",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "nail_plate_foot"
+   }
+  },
+  "edl_tendon_l": {
+   "masterId": "edl_tendon_l",
+   "name": "Extensor digitorum longus tendons (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "edl_tendon_l"
+   }
+  },
+  "nail_plate_foot_l": {
+   "masterId": "nail_plate_foot_l",
+   "name": "Nail plate (foot) (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "nail_plate_foot_l"
+   }
+  },
+  "medial_cuneiform": {
+   "masterId": "medial_cuneiform",
+   "name": "Medial cuneiform",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "medial_cuneiform"
+   }
+  },
+  "intermediate_cuneiform": {
+   "masterId": "intermediate_cuneiform",
+   "name": "Intermediate cuneiform",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "intermediate_cuneiform"
+   }
+  },
+  "lateral_cuneiform": {
+   "masterId": "lateral_cuneiform",
+   "name": "Lateral cuneiform",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "lateral_cuneiform"
+   }
+  },
+  "prox_phalanx_foot_1": {
+   "masterId": "prox_phalanx_foot_1",
+   "name": "Proximal phalanx 1 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "prox_phalanx_foot_1"
+   }
+  },
+  "dist_phalanx_foot_1": {
+   "masterId": "dist_phalanx_foot_1",
+   "name": "Distal phalanx 1 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dist_phalanx_foot_1"
+   }
+  },
+  "prox_phalanx_foot_2": {
+   "masterId": "prox_phalanx_foot_2",
+   "name": "Proximal phalanx 2 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "prox_phalanx_foot_2"
+   }
+  },
+  "mid_phalanx_foot_2": {
+   "masterId": "mid_phalanx_foot_2",
+   "name": "Middle phalanx 2 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "mid_phalanx_foot_2"
+   }
+  },
+  "dist_phalanx_foot_2": {
+   "masterId": "dist_phalanx_foot_2",
+   "name": "Distal phalanx 2 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dist_phalanx_foot_2"
+   }
+  },
+  "prox_phalanx_foot_3": {
+   "masterId": "prox_phalanx_foot_3",
+   "name": "Proximal phalanx 3 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "prox_phalanx_foot_3"
+   }
+  },
+  "mid_phalanx_foot_3": {
+   "masterId": "mid_phalanx_foot_3",
+   "name": "Middle phalanx 3 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "mid_phalanx_foot_3"
+   }
+  },
+  "dist_phalanx_foot_3": {
+   "masterId": "dist_phalanx_foot_3",
+   "name": "Distal phalanx 3 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dist_phalanx_foot_3"
+   }
+  },
+  "prox_phalanx_foot_4": {
+   "masterId": "prox_phalanx_foot_4",
+   "name": "Proximal phalanx 4 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "prox_phalanx_foot_4"
+   }
+  },
+  "mid_phalanx_foot_4": {
+   "masterId": "mid_phalanx_foot_4",
+   "name": "Middle phalanx 4 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "mid_phalanx_foot_4"
+   }
+  },
+  "dist_phalanx_foot_4": {
+   "masterId": "dist_phalanx_foot_4",
+   "name": "Distal phalanx 4 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dist_phalanx_foot_4"
+   }
+  },
+  "prox_phalanx_foot_5": {
+   "masterId": "prox_phalanx_foot_5",
+   "name": "Proximal phalanx 5 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "prox_phalanx_foot_5"
+   }
+  },
+  "mid_phalanx_foot_5": {
+   "masterId": "mid_phalanx_foot_5",
+   "name": "Middle phalanx 5 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "mid_phalanx_foot_5"
+   }
+  },
+  "dist_phalanx_foot_5": {
+   "masterId": "dist_phalanx_foot_5",
+   "name": "Distal phalanx 5 (foot)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dist_phalanx_foot_5"
+   }
+  },
+  "atfl": {
+   "masterId": "atfl",
+   "name": "Anterior talofibular ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "atfl"
+   }
+  },
+  "cfl": {
+   "masterId": "cfl",
+   "name": "Calcaneofibular ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "cfl"
+   }
+  },
+  "ptfl": {
+   "masterId": "ptfl",
+   "name": "Posterior talofibular ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "ptfl"
+   }
+  },
+  "ant_tibiofibular_lig": {
+   "masterId": "ant_tibiofibular_lig",
+   "name": "Anterior tibiofibular ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "ant_tibiofibular_lig"
+   }
+  },
+  "post_tibiofibular_lig": {
+   "masterId": "post_tibiofibular_lig",
+   "name": "Posterior tibiofibular ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "post_tibiofibular_lig"
+   }
+  },
+  "deltoid_lig": {
+   "masterId": "deltoid_lig",
+   "name": "Deltoid (medial collateral) ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "deltoid_lig"
+   }
+  },
+  "spring_calcaneonavicular_lig": {
+   "masterId": "spring_calcaneonavicular_lig",
+   "name": "Spring (plantar calcaneonavicular) ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "spring_calcaneonavicular_lig"
+   }
+  },
+  "interosseous_talocalcaneal_lig": {
+   "masterId": "interosseous_talocalcaneal_lig",
+   "name": "Interosseous talocalcaneal ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "interosseous_talocalcaneal_lig"
+   }
+  },
+  "arcuate_popliteal_lig": {
+   "masterId": "arcuate_popliteal_lig",
+   "name": "Arcuate popliteal ligament",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "arcuate_popliteal_lig"
+   }
+  },
+  "sup_tibiofibular_capsule": {
+   "masterId": "sup_tibiofibular_capsule",
+   "name": "Superior tibiofibular joint capsule",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "sup_tibiofibular_capsule"
+   }
+  },
+  "coronary_meniscotibial_ligs": {
+   "masterId": "coronary_meniscotibial_ligs",
+   "name": "Coronary (meniscotibial) ligaments",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "coronary_meniscotibial_ligs"
+   }
+  },
+  "semimembranosus_gastroc_bursa": {
+   "masterId": "semimembranosus_gastroc_bursa",
+   "name": "Semimembranosus-gastrocnemius bursa",
+   "category": "bursa",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "semimembranosus_gastroc_bursa"
+   }
+  },
+  "flexor_hallucis_brevis": {
+   "masterId": "flexor_hallucis_brevis",
+   "name": "Flexor hallucis brevis",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "flexor_hallucis_brevis"
+   }
+  },
+  "adductor_hallucis": {
+   "masterId": "adductor_hallucis",
+   "name": "Adductor hallucis",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "adductor_hallucis"
+   }
+  },
+  "fdm_foot": {
+   "masterId": "fdm_foot",
+   "name": "Flexor digiti minimi (foot)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "fdm_foot"
+   }
+  },
+  "lumbricals_foot": {
+   "masterId": "lumbricals_foot",
+   "name": "Lumbrical muscles of foot",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "lumbricals_foot"
+   }
+  },
+  "dorsal_interossei_foot": {
+   "masterId": "dorsal_interossei_foot",
+   "name": "Dorsal interossei of foot",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dorsal_interossei_foot"
+   }
+  },
+  "plantar_interossei_foot": {
+   "masterId": "plantar_interossei_foot",
+   "name": "Plantar interossei of foot",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "plantar_interossei_foot"
+   }
+  },
+  "common_plantar_digital_med_n": {
+   "masterId": "common_plantar_digital_med_n",
+   "name": "Common plantar digital nerves (medial)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "common_plantar_digital_med_n"
+   }
+  },
+  "common_plantar_digital_lat_n": {
+   "masterId": "common_plantar_digital_lat_n",
+   "name": "Common plantar digital nerves (lateral)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "common_plantar_digital_lat_n"
+   }
+  },
+  "dorsal_digital_foot_n": {
+   "masterId": "dorsal_digital_foot_n",
+   "name": "Dorsal digital nerves of foot",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dorsal_digital_foot_n"
+   }
+  },
+  "medial_cuneiform_l": {
+   "masterId": "medial_cuneiform_l",
+   "name": "Medial cuneiform (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "medial_cuneiform_l"
+   }
+  },
+  "intermediate_cuneiform_l": {
+   "masterId": "intermediate_cuneiform_l",
+   "name": "Intermediate cuneiform (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "intermediate_cuneiform_l"
+   }
+  },
+  "lateral_cuneiform_l": {
+   "masterId": "lateral_cuneiform_l",
+   "name": "Lateral cuneiform (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "lateral_cuneiform_l"
+   }
+  },
+  "prox_phalanx_foot_1_l": {
+   "masterId": "prox_phalanx_foot_1_l",
+   "name": "Proximal phalanx 1 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "prox_phalanx_foot_1_l"
+   }
+  },
+  "dist_phalanx_foot_1_l": {
+   "masterId": "dist_phalanx_foot_1_l",
+   "name": "Distal phalanx 1 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dist_phalanx_foot_1_l"
+   }
+  },
+  "prox_phalanx_foot_2_l": {
+   "masterId": "prox_phalanx_foot_2_l",
+   "name": "Proximal phalanx 2 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "prox_phalanx_foot_2_l"
+   }
+  },
+  "mid_phalanx_foot_2_l": {
+   "masterId": "mid_phalanx_foot_2_l",
+   "name": "Middle phalanx 2 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "mid_phalanx_foot_2_l"
+   }
+  },
+  "dist_phalanx_foot_2_l": {
+   "masterId": "dist_phalanx_foot_2_l",
+   "name": "Distal phalanx 2 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dist_phalanx_foot_2_l"
+   }
+  },
+  "prox_phalanx_foot_3_l": {
+   "masterId": "prox_phalanx_foot_3_l",
+   "name": "Proximal phalanx 3 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "prox_phalanx_foot_3_l"
+   }
+  },
+  "mid_phalanx_foot_3_l": {
+   "masterId": "mid_phalanx_foot_3_l",
+   "name": "Middle phalanx 3 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "mid_phalanx_foot_3_l"
+   }
+  },
+  "dist_phalanx_foot_3_l": {
+   "masterId": "dist_phalanx_foot_3_l",
+   "name": "Distal phalanx 3 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dist_phalanx_foot_3_l"
+   }
+  },
+  "prox_phalanx_foot_4_l": {
+   "masterId": "prox_phalanx_foot_4_l",
+   "name": "Proximal phalanx 4 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "prox_phalanx_foot_4_l"
+   }
+  },
+  "mid_phalanx_foot_4_l": {
+   "masterId": "mid_phalanx_foot_4_l",
+   "name": "Middle phalanx 4 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "mid_phalanx_foot_4_l"
+   }
+  },
+  "dist_phalanx_foot_4_l": {
+   "masterId": "dist_phalanx_foot_4_l",
+   "name": "Distal phalanx 4 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dist_phalanx_foot_4_l"
+   }
+  },
+  "prox_phalanx_foot_5_l": {
+   "masterId": "prox_phalanx_foot_5_l",
+   "name": "Proximal phalanx 5 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "prox_phalanx_foot_5_l"
+   }
+  },
+  "mid_phalanx_foot_5_l": {
+   "masterId": "mid_phalanx_foot_5_l",
+   "name": "Middle phalanx 5 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "mid_phalanx_foot_5_l"
+   }
+  },
+  "dist_phalanx_foot_5_l": {
+   "masterId": "dist_phalanx_foot_5_l",
+   "name": "Distal phalanx 5 (foot) (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dist_phalanx_foot_5_l"
+   }
+  },
+  "atfl_l": {
+   "masterId": "atfl_l",
+   "name": "Anterior talofibular ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "atfl_l"
+   }
+  },
+  "cfl_l": {
+   "masterId": "cfl_l",
+   "name": "Calcaneofibular ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "cfl_l"
+   }
+  },
+  "ptfl_l": {
+   "masterId": "ptfl_l",
+   "name": "Posterior talofibular ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "ptfl_l"
+   }
+  },
+  "ant_tibiofibular_lig_l": {
+   "masterId": "ant_tibiofibular_lig_l",
+   "name": "Anterior tibiofibular ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "ant_tibiofibular_lig_l"
+   }
+  },
+  "post_tibiofibular_lig_l": {
+   "masterId": "post_tibiofibular_lig_l",
+   "name": "Posterior tibiofibular ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "post_tibiofibular_lig_l"
+   }
+  },
+  "deltoid_lig_l": {
+   "masterId": "deltoid_lig_l",
+   "name": "Deltoid (medial collateral) ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "deltoid_lig_l"
+   }
+  },
+  "spring_calcaneonavicular_lig_l": {
+   "masterId": "spring_calcaneonavicular_lig_l",
+   "name": "Spring (plantar calcaneonavicular) ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "spring_calcaneonavicular_lig_l"
+   }
+  },
+  "interosseous_talocalcaneal_lig_l": {
+   "masterId": "interosseous_talocalcaneal_lig_l",
+   "name": "Interosseous talocalcaneal ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "interosseous_talocalcaneal_lig_l"
+   }
+  },
+  "arcuate_popliteal_lig_l": {
+   "masterId": "arcuate_popliteal_lig_l",
+   "name": "Arcuate popliteal ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "arcuate_popliteal_lig_l"
+   }
+  },
+  "sup_tibiofibular_capsule_l": {
+   "masterId": "sup_tibiofibular_capsule_l",
+   "name": "Superior tibiofibular joint capsule (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "sup_tibiofibular_capsule_l"
+   }
+  },
+  "coronary_meniscotibial_ligs_l": {
+   "masterId": "coronary_meniscotibial_ligs_l",
+   "name": "Coronary (meniscotibial) ligaments (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "coronary_meniscotibial_ligs_l"
+   }
+  },
+  "semimembranosus_gastroc_bursa_l": {
+   "masterId": "semimembranosus_gastroc_bursa_l",
+   "name": "Semimembranosus-gastrocnemius bursa (L)",
+   "category": "bursa",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "semimembranosus_gastroc_bursa_l"
+   }
+  },
+  "flexor_hallucis_brevis_l": {
+   "masterId": "flexor_hallucis_brevis_l",
+   "name": "Flexor hallucis brevis (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "flexor_hallucis_brevis_l"
+   }
+  },
+  "adductor_hallucis_l": {
+   "masterId": "adductor_hallucis_l",
+   "name": "Adductor hallucis (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "adductor_hallucis_l"
+   }
+  },
+  "fdm_foot_l": {
+   "masterId": "fdm_foot_l",
+   "name": "Flexor digiti minimi (foot) (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "fdm_foot_l"
+   }
+  },
+  "lumbricals_foot_l": {
+   "masterId": "lumbricals_foot_l",
+   "name": "Lumbrical muscles of foot (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "lumbricals_foot_l"
+   }
+  },
+  "dorsal_interossei_foot_l": {
+   "masterId": "dorsal_interossei_foot_l",
+   "name": "Dorsal interossei of foot (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dorsal_interossei_foot_l"
+   }
+  },
+  "plantar_interossei_foot_l": {
+   "masterId": "plantar_interossei_foot_l",
+   "name": "Plantar interossei of foot (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "plantar_interossei_foot_l"
+   }
+  },
+  "common_plantar_digital_med_n_l": {
+   "masterId": "common_plantar_digital_med_n_l",
+   "name": "Common plantar digital nerves (medial) (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "common_plantar_digital_med_n_l"
+   }
+  },
+  "common_plantar_digital_lat_n_l": {
+   "masterId": "common_plantar_digital_lat_n_l",
+   "name": "Common plantar digital nerves (lateral) (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "common_plantar_digital_lat_n_l"
+   }
+  },
+  "dorsal_digital_foot_n_l": {
+   "masterId": "dorsal_digital_foot_n_l",
+   "name": "Dorsal digital nerves of foot (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "dorsal_digital_foot_n_l"
+   }
+  },
+  "quadriceps_tendon": {
+   "masterId": "quadriceps_tendon",
+   "name": "Quadriceps tendon",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "quadriceps_tendon"
+   }
+  },
+  "patellar_tendon": {
+   "masterId": "patellar_tendon",
+   "name": "Patellar tendon",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "patellar_tendon"
+   }
+  },
+  "patellar_cartilage": {
+   "masterId": "patellar_cartilage",
+   "name": "Patellar articular cartilage",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "patellar_cartilage"
+   }
+  },
+  "tibial_plateau_cartilage": {
+   "masterId": "tibial_plateau_cartilage",
+   "name": "Tibial plateau cartilage",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "tibial_plateau_cartilage"
+   }
+  },
+  "tibial_plafond_cartilage": {
+   "masterId": "tibial_plafond_cartilage",
+   "name": "Tibial plafond cartilage",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "tibial_plafond_cartilage"
+   }
+  },
+  "plantar_plates_pulleys": {
+   "masterId": "plantar_plates_pulleys",
+   "name": "Plantar plates and A1 pulleys (MTP 1-5)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "plantar_plates_pulleys"
+   }
+  },
+  "quadriceps_tendon_l": {
+   "masterId": "quadriceps_tendon_l",
+   "name": "Quadriceps tendon (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "quadriceps_tendon_l"
+   }
+  },
+  "patellar_tendon_l": {
+   "masterId": "patellar_tendon_l",
+   "name": "Patellar tendon (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "patellar_tendon_l"
+   }
+  },
+  "patellar_cartilage_l": {
+   "masterId": "patellar_cartilage_l",
+   "name": "Patellar articular cartilage (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "patellar_cartilage_l"
+   }
+  },
+  "tibial_plateau_cartilage_l": {
+   "masterId": "tibial_plateau_cartilage_l",
+   "name": "Tibial plateau cartilage (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "tibial_plateau_cartilage_l"
+   }
+  },
+  "tibial_plafond_cartilage_l": {
+   "masterId": "tibial_plafond_cartilage_l",
+   "name": "Tibial plafond cartilage (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "tibial_plafond_cartilage_l"
+   }
+  },
+  "plantar_plates_pulleys_l": {
+   "masterId": "plantar_plates_pulleys_l",
+   "name": "Plantar plates and A1 pulleys (MTP 1-5) (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "lower_limb": "plantar_plates_pulleys_l"
+   }
+  },
   "radius": {
    "masterId": "radius",
    "name": "Radius (R)",
@@ -23888,28 +26879,6 @@
     "upper_limb": "pin_n_l"
    }
   },
-  "sup_radial_n": {
-   "masterId": "sup_radial_n",
-   "name": "Superficial radial nerve (SRN) (R)",
-   "category": "nerve",
-   "side": "r",
-   "zAnatomyObject": "Superficial branch of radial nerve.r",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "sup_radial_n"
-   }
-  },
-  "sup_radial_n_l": {
-   "masterId": "sup_radial_n_l",
-   "name": "Superficial radial nerve (SRN) (L)",
-   "category": "nerve",
-   "side": "l",
-   "zAnatomyObject": "Superficial branch of radial nerve.l",
-   "provenanceClass": "z_anatomy_direct",
-   "podMembers": {
-    "upper_limb": "sup_radial_n_l"
-   }
-  },
   "labcn": {
    "masterId": "labcn",
    "name": "Lateral antebrachial cutaneous n. (LABCN) (R)",
@@ -24308,7 +27277,7 @@
   },
   "wrist_radiocarpal_ligs": {
    "masterId": "wrist_radiocarpal_ligs",
-   "name": "Radiocarpal & TFCC ligaments (R)",
+   "name": "Residual radiocarpal/ulnocarpal ligaments (R)",
    "category": "ligament",
    "side": "r",
    "zAnatomyObject": null,
@@ -24319,7 +27288,7 @@
   },
   "wrist_radiocarpal_ligs_l": {
    "masterId": "wrist_radiocarpal_ligs_l",
-   "name": "Radiocarpal & TFCC ligaments (L)",
+   "name": "Residual radiocarpal/ulnocarpal ligaments (L)",
    "category": "ligament",
    "side": "l",
    "zAnatomyObject": null,
@@ -24645,6 +27614,1062 @@
    "provenanceClass": "original_authored",
    "podMembers": {
     "upper_limb": "deltoid_intramuscular_septa_l"
+   }
+  },
+  "nail_plate_hand": {
+   "masterId": "nail_plate_hand",
+   "name": "Nail plates of hand (R)",
+   "category": "cartilage",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "nail_plate_hand"
+   }
+  },
+  "nail_plate_hand_l": {
+   "masterId": "nail_plate_hand_l",
+   "name": "Nail plates of hand (L)",
+   "category": "cartilage",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "nail_plate_hand_l"
+   }
+  },
+  "tfcc_disc": {
+   "masterId": "tfcc_disc",
+   "name": "TFCC articular disc (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "tfcc_disc"
+   }
+  },
+  "dorsal_radiocarpal_lig": {
+   "masterId": "dorsal_radiocarpal_lig",
+   "name": "Dorsal radiocarpal ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dorsal_radiocarpal_lig"
+   }
+  },
+  "palmar_radiocarpal_lig": {
+   "masterId": "palmar_radiocarpal_lig",
+   "name": "Palmar radiocarpal ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "palmar_radiocarpal_lig"
+   }
+  },
+  "dorsal_radioulnar_lig": {
+   "masterId": "dorsal_radioulnar_lig",
+   "name": "Dorsal radioulnar ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dorsal_radioulnar_lig"
+   }
+  },
+  "palmar_radioulnar_lig": {
+   "masterId": "palmar_radioulnar_lig",
+   "name": "Palmar radioulnar ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "palmar_radioulnar_lig"
+   }
+  },
+  "scapholunate_lig": {
+   "masterId": "scapholunate_lig",
+   "name": "Scapholunate interosseous ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "scapholunate_lig"
+   }
+  },
+  "lunotriquetral_lig": {
+   "masterId": "lunotriquetral_lig",
+   "name": "Lunotriquetral interosseous ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "lunotriquetral_lig"
+   }
+  },
+  "tfcc_disc_l": {
+   "masterId": "tfcc_disc_l",
+   "name": "TFCC articular disc (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "tfcc_disc_l"
+   }
+  },
+  "dorsal_radiocarpal_lig_l": {
+   "masterId": "dorsal_radiocarpal_lig_l",
+   "name": "Dorsal radiocarpal ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dorsal_radiocarpal_lig_l"
+   }
+  },
+  "palmar_radiocarpal_lig_l": {
+   "masterId": "palmar_radiocarpal_lig_l",
+   "name": "Palmar radiocarpal ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "palmar_radiocarpal_lig_l"
+   }
+  },
+  "dorsal_radioulnar_lig_l": {
+   "masterId": "dorsal_radioulnar_lig_l",
+   "name": "Dorsal radioulnar ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dorsal_radioulnar_lig_l"
+   }
+  },
+  "palmar_radioulnar_lig_l": {
+   "masterId": "palmar_radioulnar_lig_l",
+   "name": "Palmar radioulnar ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "palmar_radioulnar_lig_l"
+   }
+  },
+  "scapholunate_lig_l": {
+   "masterId": "scapholunate_lig_l",
+   "name": "Scapholunate interosseous ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "scapholunate_lig_l"
+   }
+  },
+  "lunotriquetral_lig_l": {
+   "masterId": "lunotriquetral_lig_l",
+   "name": "Lunotriquetral interosseous ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "lunotriquetral_lig_l"
+   }
+  },
+  "prox_phalanx_1": {
+   "masterId": "prox_phalanx_1",
+   "name": "Proximal phalanx 1 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "prox_phalanx_1"
+   }
+  },
+  "prox_phalanx_2": {
+   "masterId": "prox_phalanx_2",
+   "name": "Proximal phalanx 2 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "prox_phalanx_2"
+   }
+  },
+  "prox_phalanx_3": {
+   "masterId": "prox_phalanx_3",
+   "name": "Proximal phalanx 3 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "prox_phalanx_3"
+   }
+  },
+  "prox_phalanx_4": {
+   "masterId": "prox_phalanx_4",
+   "name": "Proximal phalanx 4 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "prox_phalanx_4"
+   }
+  },
+  "prox_phalanx_5": {
+   "masterId": "prox_phalanx_5",
+   "name": "Proximal phalanx 5 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "prox_phalanx_5"
+   }
+  },
+  "mid_phalanx_2": {
+   "masterId": "mid_phalanx_2",
+   "name": "Middle phalanx 2 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "mid_phalanx_2"
+   }
+  },
+  "mid_phalanx_3": {
+   "masterId": "mid_phalanx_3",
+   "name": "Middle phalanx 3 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "mid_phalanx_3"
+   }
+  },
+  "mid_phalanx_4": {
+   "masterId": "mid_phalanx_4",
+   "name": "Middle phalanx 4 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "mid_phalanx_4"
+   }
+  },
+  "mid_phalanx_5": {
+   "masterId": "mid_phalanx_5",
+   "name": "Middle phalanx 5 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "mid_phalanx_5"
+   }
+  },
+  "dist_phalanx_1": {
+   "masterId": "dist_phalanx_1",
+   "name": "Distal phalanx 1 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dist_phalanx_1"
+   }
+  },
+  "dist_phalanx_2": {
+   "masterId": "dist_phalanx_2",
+   "name": "Distal phalanx 2 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dist_phalanx_2"
+   }
+  },
+  "dist_phalanx_3": {
+   "masterId": "dist_phalanx_3",
+   "name": "Distal phalanx 3 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dist_phalanx_3"
+   }
+  },
+  "dist_phalanx_4": {
+   "masterId": "dist_phalanx_4",
+   "name": "Distal phalanx 4 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dist_phalanx_4"
+   }
+  },
+  "dist_phalanx_5": {
+   "masterId": "dist_phalanx_5",
+   "name": "Distal phalanx 5 (R)",
+   "category": "bone",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dist_phalanx_5"
+   }
+  },
+  "prox_phalanx_1_l": {
+   "masterId": "prox_phalanx_1_l",
+   "name": "Proximal phalanx 1 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "prox_phalanx_1_l"
+   }
+  },
+  "prox_phalanx_2_l": {
+   "masterId": "prox_phalanx_2_l",
+   "name": "Proximal phalanx 2 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "prox_phalanx_2_l"
+   }
+  },
+  "prox_phalanx_3_l": {
+   "masterId": "prox_phalanx_3_l",
+   "name": "Proximal phalanx 3 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "prox_phalanx_3_l"
+   }
+  },
+  "prox_phalanx_4_l": {
+   "masterId": "prox_phalanx_4_l",
+   "name": "Proximal phalanx 4 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "prox_phalanx_4_l"
+   }
+  },
+  "prox_phalanx_5_l": {
+   "masterId": "prox_phalanx_5_l",
+   "name": "Proximal phalanx 5 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "prox_phalanx_5_l"
+   }
+  },
+  "mid_phalanx_2_l": {
+   "masterId": "mid_phalanx_2_l",
+   "name": "Middle phalanx 2 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "mid_phalanx_2_l"
+   }
+  },
+  "mid_phalanx_3_l": {
+   "masterId": "mid_phalanx_3_l",
+   "name": "Middle phalanx 3 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "mid_phalanx_3_l"
+   }
+  },
+  "mid_phalanx_4_l": {
+   "masterId": "mid_phalanx_4_l",
+   "name": "Middle phalanx 4 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "mid_phalanx_4_l"
+   }
+  },
+  "mid_phalanx_5_l": {
+   "masterId": "mid_phalanx_5_l",
+   "name": "Middle phalanx 5 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "mid_phalanx_5_l"
+   }
+  },
+  "dist_phalanx_1_l": {
+   "masterId": "dist_phalanx_1_l",
+   "name": "Distal phalanx 1 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dist_phalanx_1_l"
+   }
+  },
+  "dist_phalanx_2_l": {
+   "masterId": "dist_phalanx_2_l",
+   "name": "Distal phalanx 2 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dist_phalanx_2_l"
+   }
+  },
+  "dist_phalanx_3_l": {
+   "masterId": "dist_phalanx_3_l",
+   "name": "Distal phalanx 3 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dist_phalanx_3_l"
+   }
+  },
+  "dist_phalanx_4_l": {
+   "masterId": "dist_phalanx_4_l",
+   "name": "Distal phalanx 4 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dist_phalanx_4_l"
+   }
+  },
+  "dist_phalanx_5_l": {
+   "masterId": "dist_phalanx_5_l",
+   "name": "Distal phalanx 5 (L)",
+   "category": "bone",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dist_phalanx_5_l"
+   }
+  },
+  "superficial_palmar_arch": {
+   "masterId": "superficial_palmar_arch",
+   "name": "Superficial palmar arch (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "superficial_palmar_arch"
+   }
+  },
+  "deep_palmar_arch": {
+   "masterId": "deep_palmar_arch",
+   "name": "Deep palmar arch (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "deep_palmar_arch"
+   }
+  },
+  "common_palmar_digital_aa": {
+   "masterId": "common_palmar_digital_aa",
+   "name": "Common palmar digital arteries (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "common_palmar_digital_aa"
+   }
+  },
+  "proper_palmar_digital_aa": {
+   "masterId": "proper_palmar_digital_aa",
+   "name": "Proper palmar digital arteries (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "proper_palmar_digital_aa"
+   }
+  },
+  "common_palmar_digital_median_n": {
+   "masterId": "common_palmar_digital_median_n",
+   "name": "Common palmar digital branches of median n. (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "common_palmar_digital_median_n"
+   }
+  },
+  "common_palmar_digital_ulnar_n": {
+   "masterId": "common_palmar_digital_ulnar_n",
+   "name": "Common palmar digital branches of ulnar n. (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "common_palmar_digital_ulnar_n"
+   }
+  },
+  "dorsal_branch_ulnar_n": {
+   "masterId": "dorsal_branch_ulnar_n",
+   "name": "Dorsal digital branches of ulnar n. (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dorsal_branch_ulnar_n"
+   }
+  },
+  "dorsal_digital_radial_n": {
+   "masterId": "dorsal_digital_radial_n",
+   "name": "Dorsal digital branches of radial n. (R)",
+   "category": "nerve",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dorsal_digital_radial_n"
+   }
+  },
+  "princeps_pollicis_a": {
+   "masterId": "princeps_pollicis_a",
+   "name": "Princeps pollicis artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "princeps_pollicis_a"
+   }
+  },
+  "rad_indicis_a": {
+   "masterId": "rad_indicis_a",
+   "name": "Radialis indicis artery (R)",
+   "category": "artery",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "rad_indicis_a"
+   }
+  },
+  "superficial_palmar_arch_l": {
+   "masterId": "superficial_palmar_arch_l",
+   "name": "Superficial palmar arch (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "superficial_palmar_arch_l"
+   }
+  },
+  "deep_palmar_arch_l": {
+   "masterId": "deep_palmar_arch_l",
+   "name": "Deep palmar arch (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "deep_palmar_arch_l"
+   }
+  },
+  "common_palmar_digital_aa_l": {
+   "masterId": "common_palmar_digital_aa_l",
+   "name": "Common palmar digital arteries (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "common_palmar_digital_aa_l"
+   }
+  },
+  "proper_palmar_digital_aa_l": {
+   "masterId": "proper_palmar_digital_aa_l",
+   "name": "Proper palmar digital arteries (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "proper_palmar_digital_aa_l"
+   }
+  },
+  "common_palmar_digital_median_n_l": {
+   "masterId": "common_palmar_digital_median_n_l",
+   "name": "Common palmar digital branches of median n. (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "common_palmar_digital_median_n_l"
+   }
+  },
+  "common_palmar_digital_ulnar_n_l": {
+   "masterId": "common_palmar_digital_ulnar_n_l",
+   "name": "Common palmar digital branches of ulnar n. (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "common_palmar_digital_ulnar_n_l"
+   }
+  },
+  "dorsal_branch_ulnar_n_l": {
+   "masterId": "dorsal_branch_ulnar_n_l",
+   "name": "Dorsal digital branches of ulnar n. (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dorsal_branch_ulnar_n_l"
+   }
+  },
+  "dorsal_digital_radial_n_l": {
+   "masterId": "dorsal_digital_radial_n_l",
+   "name": "Dorsal digital branches of radial n. (L)",
+   "category": "nerve",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dorsal_digital_radial_n_l"
+   }
+  },
+  "princeps_pollicis_a_l": {
+   "masterId": "princeps_pollicis_a_l",
+   "name": "Princeps pollicis artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "princeps_pollicis_a_l"
+   }
+  },
+  "rad_indicis_a_l": {
+   "masterId": "rad_indicis_a_l",
+   "name": "Radialis indicis artery (L)",
+   "category": "artery",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "rad_indicis_a_l"
+   }
+  },
+  "adductor_pollicis": {
+   "masterId": "adductor_pollicis",
+   "name": "Adductor pollicis (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "adductor_pollicis"
+   }
+  },
+  "fpb_deep": {
+   "masterId": "fpb_deep",
+   "name": "Flexor pollicis brevis, deep head (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "fpb_deep"
+   }
+  },
+  "opponens_pollicis": {
+   "masterId": "opponens_pollicis",
+   "name": "Opponens pollicis (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "opponens_pollicis"
+   }
+  },
+  "fdm_hand": {
+   "masterId": "fdm_hand",
+   "name": "Flexor digiti minimi of hand (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "fdm_hand"
+   }
+  },
+  "opponens_digiti_minimi": {
+   "masterId": "opponens_digiti_minimi",
+   "name": "Opponens digiti minimi of hand (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "opponens_digiti_minimi"
+   }
+  },
+  "lumbricals_hand": {
+   "masterId": "lumbricals_hand",
+   "name": "Lumbrical muscles of hand (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "lumbricals_hand"
+   }
+  },
+  "dorsal_interossei_hand": {
+   "masterId": "dorsal_interossei_hand",
+   "name": "Dorsal interossei of hand (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dorsal_interossei_hand"
+   }
+  },
+  "palmar_interossei_hand": {
+   "masterId": "palmar_interossei_hand",
+   "name": "Palmar interossei of hand (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "palmar_interossei_hand"
+   }
+  },
+  "adductor_pollicis_l": {
+   "masterId": "adductor_pollicis_l",
+   "name": "Adductor pollicis (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "adductor_pollicis_l"
+   }
+  },
+  "fpb_deep_l": {
+   "masterId": "fpb_deep_l",
+   "name": "Flexor pollicis brevis, deep head (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "fpb_deep_l"
+   }
+  },
+  "opponens_pollicis_l": {
+   "masterId": "opponens_pollicis_l",
+   "name": "Opponens pollicis (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "opponens_pollicis_l"
+   }
+  },
+  "fdm_hand_l": {
+   "masterId": "fdm_hand_l",
+   "name": "Flexor digiti minimi of hand (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "fdm_hand_l"
+   }
+  },
+  "opponens_digiti_minimi_l": {
+   "masterId": "opponens_digiti_minimi_l",
+   "name": "Opponens digiti minimi of hand (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "opponens_digiti_minimi_l"
+   }
+  },
+  "lumbricals_hand_l": {
+   "masterId": "lumbricals_hand_l",
+   "name": "Lumbrical muscles of hand (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "lumbricals_hand_l"
+   }
+  },
+  "dorsal_interossei_hand_l": {
+   "masterId": "dorsal_interossei_hand_l",
+   "name": "Dorsal interossei of hand (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "dorsal_interossei_hand_l"
+   }
+  },
+  "palmar_interossei_hand_l": {
+   "masterId": "palmar_interossei_hand_l",
+   "name": "Palmar interossei of hand (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "palmar_interossei_hand_l"
+   }
+  },
+  "upper_limb__coracohumeral_lig": {
+   "masterId": "upper_limb__coracohumeral_lig",
+   "name": "Coracohumeral ligament (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "coracohumeral_lig"
+   }
+  },
+  "glenohumeral_ligs": {
+   "masterId": "glenohumeral_ligs",
+   "name": "Glenohumeral ligaments SGHL/MGHL/IGHL (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "glenohumeral_ligs"
+   }
+  },
+  "biceps_long_head_sheath": {
+   "masterId": "biceps_long_head_sheath",
+   "name": "Biceps long head tendon sheath (R)",
+   "category": "bursa",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "biceps_long_head_sheath"
+   }
+  },
+  "olecranon_bursa": {
+   "masterId": "olecranon_bursa",
+   "name": "Olecranon bursa (R)",
+   "category": "bursa",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "olecranon_bursa"
+   }
+  },
+  "fds_tendons_2_5": {
+   "masterId": "fds_tendons_2_5",
+   "name": "FDS tendons digits 2-5 (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "fds_tendons_2_5"
+   }
+  },
+  "fdp_tendons_2_5": {
+   "masterId": "fdp_tendons_2_5",
+   "name": "FDP tendons digits 2-5 (R)",
+   "category": "muscle",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "fdp_tendons_2_5"
+   }
+  },
+  "annular_pulleys_a1_a5": {
+   "masterId": "annular_pulleys_a1_a5",
+   "name": "Flexor annular pulleys A1-A5 (R)",
+   "category": "ligament",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "annular_pulleys_a1_a5"
+   }
+  },
+  "extensor_compartments_septa": {
+   "masterId": "extensor_compartments_septa",
+   "name": "Extensor compartment septa (R)",
+   "category": "fascia",
+   "side": "r",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "extensor_compartments_septa"
+   }
+  },
+  "upper_limb__coracohumeral_lig_l": {
+   "masterId": "upper_limb__coracohumeral_lig_l",
+   "name": "Coracohumeral ligament (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "coracohumeral_lig_l"
+   }
+  },
+  "glenohumeral_ligs_l": {
+   "masterId": "glenohumeral_ligs_l",
+   "name": "Glenohumeral ligaments SGHL/MGHL/IGHL (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "glenohumeral_ligs_l"
+   }
+  },
+  "biceps_long_head_sheath_l": {
+   "masterId": "biceps_long_head_sheath_l",
+   "name": "Biceps long head tendon sheath (L)",
+   "category": "bursa",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "biceps_long_head_sheath_l"
+   }
+  },
+  "olecranon_bursa_l": {
+   "masterId": "olecranon_bursa_l",
+   "name": "Olecranon bursa (L)",
+   "category": "bursa",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "olecranon_bursa_l"
+   }
+  },
+  "fds_tendons_2_5_l": {
+   "masterId": "fds_tendons_2_5_l",
+   "name": "FDS tendons digits 2-5 (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "fds_tendons_2_5_l"
+   }
+  },
+  "fdp_tendons_2_5_l": {
+   "masterId": "fdp_tendons_2_5_l",
+   "name": "FDP tendons digits 2-5 (L)",
+   "category": "muscle",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "fdp_tendons_2_5_l"
+   }
+  },
+  "annular_pulleys_a1_a5_l": {
+   "masterId": "annular_pulleys_a1_a5_l",
+   "name": "Flexor annular pulleys A1-A5 (L)",
+   "category": "ligament",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "annular_pulleys_a1_a5_l"
+   }
+  },
+  "extensor_compartments_septa_l": {
+   "masterId": "extensor_compartments_septa_l",
+   "name": "Extensor compartment septa (L)",
+   "category": "fascia",
+   "side": "l",
+   "zAnatomyObject": null,
+   "provenanceClass": "original_authored",
+   "podMembers": {
+    "upper_limb": "extensor_compartments_septa_l"
    }
   }
  },
@@ -25175,7 +29200,76 @@
    "eye_posterior_segment_r": "eye_posterior_segment_r",
    "eye_posterior_segment_l": "eye_posterior_segment_l",
    "ciliary_body_r": "ciliary_body_r",
-   "ciliary_body_l": "ciliary_body_l"
+   "ciliary_body_l": "ciliary_body_l",
+   "epicranial_aponeurosis_l": "epicranial_aponeurosis_l",
+   "frontal_cortex_r": "frontal_cortex_r",
+   "parietal_cortex_r": "parietal_cortex_r",
+   "temporal_cortex_r": "temporal_cortex_r",
+   "occipital_cortex_r": "occipital_cortex_r",
+   "insula_cortex_r": "insula_cortex_r",
+   "cingulate_limbic_cortex_r": "cingulate_limbic_cortex_r",
+   "frontal_cortex_l": "frontal_cortex_l",
+   "parietal_cortex_l": "parietal_cortex_l",
+   "temporal_cortex_l": "temporal_cortex_l",
+   "occipital_cortex_l": "occipital_cortex_l",
+   "insula_cortex_l": "insula_cortex_l",
+   "cingulate_limbic_cortex_l": "cingulate_limbic_cortex_l",
+   "mca_m2_r": "mca_m2_r",
+   "mca_m2_l": "mca_m2_l",
+   "mca_m3_r": "mca_m3_r",
+   "mca_m3_l": "mca_m3_l",
+   "pericallosal_a_r": "pericallosal_a_r",
+   "pericallosal_a_l": "pericallosal_a_l",
+   "callosomarginal_a_r": "callosomarginal_a_r",
+   "callosomarginal_a_l": "callosomarginal_a_l",
+   "sca_cerebellar_a_r": "sca_cerebellar_a_r",
+   "sca_cerebellar_a_l": "sca_cerebellar_a_l",
+   "aica_a_r": "aica_a_r",
+   "aica_a_l": "aica_a_l",
+   "pica_a_r": "pica_a_r",
+   "pica_a_l": "pica_a_l",
+   "lenticulostriate_a_r": "lenticulostriate_a_r",
+   "lenticulostriate_a_l": "lenticulostriate_a_l",
+   "pontine_aa_r": "pontine_aa_r",
+   "pontine_aa_l": "pontine_aa_l",
+   "midbrain": "midbrain",
+   "pons": "pons",
+   "medulla_oblongata": "medulla_oblongata",
+   "thalamus_r": "thalamus_r",
+   "caudate_nucleus_r": "caudate_nucleus_r",
+   "lentiform_putamen_pallidum_r": "lentiform_putamen_pallidum_r",
+   "transverse_sinus_r": "transverse_sinus_r",
+   "sigmoid_sinus_r": "sigmoid_sinus_r",
+   "thalamus_l": "thalamus_l",
+   "caudate_nucleus_l": "caudate_nucleus_l",
+   "lentiform_putamen_pallidum_l": "lentiform_putamen_pallidum_l",
+   "transverse_sinus_l": "transverse_sinus_l",
+   "sigmoid_sinus_l": "sigmoid_sinus_l",
+   "vestibulocochlear_n_r": "vestibulocochlear_n_r",
+   "cochlear_n_r": "cochlear_n_r",
+   "vestibular_n_r": "vestibular_n_r",
+   "cochlear_nuclei_r": "cochlear_nuclei_r",
+   "vestibular_nuclei_r": "vestibular_nuclei_r",
+   "tympanic_membrane_r": "tympanic_membrane_r",
+   "malleus_r": "malleus_r",
+   "incus_r": "incus_r",
+   "stapes_r": "stapes_r",
+   "cochlea_r": "cochlea_r",
+   "vestibule_semicircular_canals_r": "vestibule_semicircular_canals_r",
+   "zonular_fibres_r": "zonular_fibres_r",
+   "vestibulocochlear_n_l": "vestibulocochlear_n_l",
+   "cochlear_n_l": "cochlear_n_l",
+   "vestibular_n_l": "vestibular_n_l",
+   "cochlear_nuclei_l": "cochlear_nuclei_l",
+   "vestibular_nuclei_l": "vestibular_nuclei_l",
+   "tympanic_membrane_l": "tympanic_membrane_l",
+   "malleus_l": "malleus_l",
+   "incus_l": "incus_l",
+   "stapes_l": "stapes_l",
+   "cochlea_l": "cochlea_l",
+   "vestibule_semicircular_canals_l": "vestibule_semicircular_canals_l",
+   "zonular_fibres_l": "zonular_fibres_l",
+   "falx_cerebelli": "falx_cerebelli"
   },
   "neck_bp": {
    "c1": "c1",
@@ -25791,7 +29885,14 @@
    "ansa_cervicalis_l": "ansa_cervicalis_l",
    "scm_sternal_l": "scm_sternal_l",
    "scm_clavicular_l": "scm_clavicular_l",
-   "thoracic_duct_l": "thoracic_duct_l"
+   "thoracic_duct_l": "thoracic_duct_l",
+   "arytenoid_cart_only": "arytenoid_cart_only",
+   "corniculate_cuneiform_cart": "corniculate_cuneiform_cart",
+   "arytenoid_cart_only_l": "arytenoid_cart_only_l",
+   "corniculate_cuneiform_cart_l": "corniculate_cuneiform_cart_l",
+   "buccopharyngeal_fascia": "buccopharyngeal_fascia",
+   "alar_fascia": "alar_fascia",
+   "right_lymphatic_duct": "right_lymphatic_duct"
   },
   "thorax_abd": {
    "sternum_manubrium": "sternum_manubrium",
@@ -25898,8 +29999,6 @@
    "trapezius_asc_l": "trapezius_asc_l",
    "iliocostalis_t": "iliocostalis_t",
    "iliocostalis_t_l": "iliocostalis_t_l",
-   "iliocostalis_l": "iliocostalis_lumborum_r",
-   "iliocostalis_l_l": "iliocostalis_lumborum_l",
    "longissimus_t": "longissimus_thoracis_r",
    "longissimus_t_l": "longissimus_thoracis_l",
    "spinalis_t": "spinalis_t",
@@ -25908,8 +30007,6 @@
    "semispinalis_thoracis_l": "semispinalis_thoracis_l",
    "multifidus_t": "multifidus_t",
    "multifidus_t_l": "multifidus_t_l",
-   "multifidus_l": "multifidus_r",
-   "multifidus_l_l": "multifidus_l",
    "ext_intercostal": "ext_intercostal",
    "ext_intercostal_l": "ext_intercostal_l",
    "int_intercostal": "int_intercostal",
@@ -26188,7 +30285,85 @@
    "subserratus_fascia_l": "subserratus_fascia_l",
    "gallbladder_lumen": "gallbladder_lumen",
    "stomach_lumen": "stomach_lumen",
-   "colon_lumen": "colon_lumen"
+   "colon_lumen": "colon_lumen",
+   "liver_seg_i_caudate": "liver_seg_i_caudate",
+   "liver_seg_ii": "liver_seg_ii",
+   "liver_seg_iii": "liver_seg_iii",
+   "liver_seg_iv": "liver_seg_iv",
+   "liver_seg_v": "liver_seg_v",
+   "liver_seg_vi": "liver_seg_vi",
+   "liver_seg_vii": "liver_seg_vii",
+   "liver_seg_viii": "liver_seg_viii",
+   "iliocostalis_lumb_r": "iliocostalis_lumb_r",
+   "iliocostalis_lumb_l": "iliocostalis_lumb_l",
+   "multifidus_lumb_r": "multifidus_lumb_r",
+   "multifidus_lumb_l": "multifidus_lumb_l",
+   "myocardium_lv": "myocardium_lv",
+   "myocardium_rv": "myocardium_rv",
+   "myocardium_la": "myocardium_la",
+   "myocardium_ra": "myocardium_ra",
+   "interventricular_septum": "interventricular_septum",
+   "lca_main": "lca_main",
+   "lad_a": "lad_a",
+   "lcx_a": "lcx_a",
+   "rca": "rca",
+   "posterior_descending_a": "posterior_descending_a",
+   "ileocolic_a": "ileocolic_a",
+   "appendicular_a": "appendicular_a",
+   "right_colic_a": "right_colic_a",
+   "middle_colic_a": "middle_colic_a",
+   "left_colic_a": "left_colic_a",
+   "sigmoidal_aa": "sigmoidal_aa",
+   "t1_dorsal_ramus": "t1_dorsal_ramus",
+   "t2_dorsal_ramus": "t2_dorsal_ramus",
+   "t3_dorsal_ramus": "t3_dorsal_ramus",
+   "t4_dorsal_ramus": "t4_dorsal_ramus",
+   "t5_dorsal_ramus": "t5_dorsal_ramus",
+   "t6_dorsal_ramus": "t6_dorsal_ramus",
+   "t7_dorsal_ramus": "t7_dorsal_ramus",
+   "t8_dorsal_ramus": "t8_dorsal_ramus",
+   "t9_dorsal_ramus": "t9_dorsal_ramus",
+   "t10_dorsal_ramus": "t10_dorsal_ramus",
+   "t11_dorsal_ramus": "t11_dorsal_ramus",
+   "t12_dorsal_ramus": "t12_dorsal_ramus",
+   "t1_dorsal_ramus_l": "t1_dorsal_ramus_l",
+   "t2_dorsal_ramus_l": "t2_dorsal_ramus_l",
+   "t3_dorsal_ramus_l": "t3_dorsal_ramus_l",
+   "t4_dorsal_ramus_l": "t4_dorsal_ramus_l",
+   "t5_dorsal_ramus_l": "t5_dorsal_ramus_l",
+   "t6_dorsal_ramus_l": "t6_dorsal_ramus_l",
+   "t7_dorsal_ramus_l": "t7_dorsal_ramus_l",
+   "t8_dorsal_ramus_l": "t8_dorsal_ramus_l",
+   "t9_dorsal_ramus_l": "t9_dorsal_ramus_l",
+   "t10_dorsal_ramus_l": "t10_dorsal_ramus_l",
+   "t11_dorsal_ramus_l": "t11_dorsal_ramus_l",
+   "t12_dorsal_ramus_l": "t12_dorsal_ramus_l",
+   "phrenic_n": "phrenic_n",
+   "phrenic_n_l": "phrenic_n_l",
+   "cisterna_chyli": "cisterna_chyli",
+   "thoracic_duct": "thoracic_duct",
+   "phrenic_a_l": "phrenic_a_l",
+   "phrenic_v_l": "phrenic_v_l",
+   "thoracic_thecal_sac": "thoracic_thecal_sac",
+   "thoracic_spinal_dura": "thoracic_spinal_dura",
+   "thoracic_epidural_fat": "thoracic_epidural_fat",
+   "celiac_ganglia_r": "celiac_ganglia_r",
+   "greater_splanchnic_n_r": "greater_splanchnic_n_r",
+   "lesser_splanchnic_n_r": "lesser_splanchnic_n_r",
+   "least_splanchnic_n_r": "least_splanchnic_n_r",
+   "celiac_ganglia_l": "celiac_ganglia_l",
+   "greater_splanchnic_n_l": "greater_splanchnic_n_l",
+   "lesser_splanchnic_n_l": "lesser_splanchnic_n_l",
+   "least_splanchnic_n_l": "least_splanchnic_n_l",
+   "sma_ganglion": "sma_ganglion",
+   "esophagus_thoracic_lumen": "esophagus_thoracic_lumen",
+   "duodenum_lumen": "duodenum_lumen",
+   "small_bowel_lumen": "small_bowel_lumen",
+   "cecum_appendix_lumen": "cecum_appendix_lumen",
+   "retromammary_fat_r": "retromammary_fat_r",
+   "retroareolar_mammary_bud_r": "retroareolar_mammary_bud_r",
+   "retromammary_fat_l": "retromammary_fat_l",
+   "retroareolar_mammary_bud_l": "retroareolar_mammary_bud_l"
   },
   "spine_pain": {
    "t12": "t12",
@@ -26401,7 +30576,10 @@
    "s1_lat_branch_l": "s1_lat_branch_l",
    "s2_lat_branch_l": "s2_lat_branch_l",
    "s3_lat_branch_l": "s3_lat_branch_l",
-   "bladder_lumen": "bladder_lumen"
+   "bladder_lumen": "bladder_lumen",
+   "epidural_venous_plexus": "epidural_venous_plexus",
+   "l_facet_cartilage_r": "l_facet_cartilage_r",
+   "l_facet_cartilage_l": "l_facet_cartilage_l"
   },
   "hip": {
    "hip_bone": "hip_bone",
@@ -26765,7 +30943,33 @@
    "scarpas_fascia": "scarpas_fascia",
    "scarpas_fascia_l": "scarpas_fascia_l",
    "dciv": "dciv",
-   "dciv_l": "dciv_l"
+   "dciv_l": "dciv_l",
+   "puborectalis": "puborectalis",
+   "puborectalis_l": "puborectalis_l",
+   "perineal_membrane": "perineal_membrane",
+   "bulbospongiosus": "bulbospongiosus",
+   "ischiocavernosus_r": "ischiocavernosus_r",
+   "ischiocavernosus_l": "ischiocavernosus_l",
+   "sup_transverse_perineal_r": "sup_transverse_perineal_r",
+   "deep_transverse_perineal_r": "deep_transverse_perineal_r",
+   "sup_transverse_perineal_l": "sup_transverse_perineal_l",
+   "deep_transverse_perineal_l": "deep_transverse_perineal_l",
+   "external_urethral_sphincter": "external_urethral_sphincter",
+   "internal_anal_sphincter": "internal_anal_sphincter",
+   "alcocks_pudendal_canal_r": "alcocks_pudendal_canal_r",
+   "alcocks_pudendal_canal_l": "alcocks_pudendal_canal_l",
+   "cremaster_m_r": "cremaster_m_r",
+   "internal_spermatic_fascia_r": "internal_spermatic_fascia_r",
+   "tunica_vaginalis_r": "tunica_vaginalis_r",
+   "cremaster_m_l": "cremaster_m_l",
+   "internal_spermatic_fascia_l": "internal_spermatic_fascia_l",
+   "tunica_vaginalis_l": "tunica_vaginalis_l",
+   "sup_hypogastric_plexus": "sup_hypogastric_plexus",
+   "inf_hypogastric_plexus_r": "inf_hypogastric_plexus_r",
+   "inf_hypogastric_plexus_l": "inf_hypogastric_plexus_l",
+   "bladder_lumen": "bladder_lumen",
+   "sigmoid_lumen": "sigmoid_lumen",
+   "rectum_lumen": "rectum_lumen"
   },
   "lower_limb": {
    "femur": "femur",
@@ -27078,7 +31282,99 @@
    "rfn_l": "rfn_l",
    "vl_tn_cpn_septum_l": "vl_tn_cpn_septum_l",
    "rectus_femoris_central_apo_l": "rectus_femoris_central_apo_l",
-   "gastroc_soleus_apo_l": "gastroc_soleus_apo_l"
+   "gastroc_soleus_apo_l": "gastroc_soleus_apo_l",
+   "edl_tendon": "edl_tendon",
+   "nail_plate_foot": "nail_plate_foot",
+   "edl_tendon_l": "edl_tendon_l",
+   "nail_plate_foot_l": "nail_plate_foot_l",
+   "medial_cuneiform": "medial_cuneiform",
+   "intermediate_cuneiform": "intermediate_cuneiform",
+   "lateral_cuneiform": "lateral_cuneiform",
+   "prox_phalanx_foot_1": "prox_phalanx_foot_1",
+   "dist_phalanx_foot_1": "dist_phalanx_foot_1",
+   "prox_phalanx_foot_2": "prox_phalanx_foot_2",
+   "mid_phalanx_foot_2": "mid_phalanx_foot_2",
+   "dist_phalanx_foot_2": "dist_phalanx_foot_2",
+   "prox_phalanx_foot_3": "prox_phalanx_foot_3",
+   "mid_phalanx_foot_3": "mid_phalanx_foot_3",
+   "dist_phalanx_foot_3": "dist_phalanx_foot_3",
+   "prox_phalanx_foot_4": "prox_phalanx_foot_4",
+   "mid_phalanx_foot_4": "mid_phalanx_foot_4",
+   "dist_phalanx_foot_4": "dist_phalanx_foot_4",
+   "prox_phalanx_foot_5": "prox_phalanx_foot_5",
+   "mid_phalanx_foot_5": "mid_phalanx_foot_5",
+   "dist_phalanx_foot_5": "dist_phalanx_foot_5",
+   "atfl": "atfl",
+   "cfl": "cfl",
+   "ptfl": "ptfl",
+   "ant_tibiofibular_lig": "ant_tibiofibular_lig",
+   "post_tibiofibular_lig": "post_tibiofibular_lig",
+   "deltoid_lig": "deltoid_lig",
+   "spring_calcaneonavicular_lig": "spring_calcaneonavicular_lig",
+   "interosseous_talocalcaneal_lig": "interosseous_talocalcaneal_lig",
+   "arcuate_popliteal_lig": "arcuate_popliteal_lig",
+   "sup_tibiofibular_capsule": "sup_tibiofibular_capsule",
+   "coronary_meniscotibial_ligs": "coronary_meniscotibial_ligs",
+   "semimembranosus_gastroc_bursa": "semimembranosus_gastroc_bursa",
+   "flexor_hallucis_brevis": "flexor_hallucis_brevis",
+   "adductor_hallucis": "adductor_hallucis",
+   "fdm_foot": "fdm_foot",
+   "lumbricals_foot": "lumbricals_foot",
+   "dorsal_interossei_foot": "dorsal_interossei_foot",
+   "plantar_interossei_foot": "plantar_interossei_foot",
+   "common_plantar_digital_med_n": "common_plantar_digital_med_n",
+   "common_plantar_digital_lat_n": "common_plantar_digital_lat_n",
+   "dorsal_digital_foot_n": "dorsal_digital_foot_n",
+   "medial_cuneiform_l": "medial_cuneiform_l",
+   "intermediate_cuneiform_l": "intermediate_cuneiform_l",
+   "lateral_cuneiform_l": "lateral_cuneiform_l",
+   "prox_phalanx_foot_1_l": "prox_phalanx_foot_1_l",
+   "dist_phalanx_foot_1_l": "dist_phalanx_foot_1_l",
+   "prox_phalanx_foot_2_l": "prox_phalanx_foot_2_l",
+   "mid_phalanx_foot_2_l": "mid_phalanx_foot_2_l",
+   "dist_phalanx_foot_2_l": "dist_phalanx_foot_2_l",
+   "prox_phalanx_foot_3_l": "prox_phalanx_foot_3_l",
+   "mid_phalanx_foot_3_l": "mid_phalanx_foot_3_l",
+   "dist_phalanx_foot_3_l": "dist_phalanx_foot_3_l",
+   "prox_phalanx_foot_4_l": "prox_phalanx_foot_4_l",
+   "mid_phalanx_foot_4_l": "mid_phalanx_foot_4_l",
+   "dist_phalanx_foot_4_l": "dist_phalanx_foot_4_l",
+   "prox_phalanx_foot_5_l": "prox_phalanx_foot_5_l",
+   "mid_phalanx_foot_5_l": "mid_phalanx_foot_5_l",
+   "dist_phalanx_foot_5_l": "dist_phalanx_foot_5_l",
+   "atfl_l": "atfl_l",
+   "cfl_l": "cfl_l",
+   "ptfl_l": "ptfl_l",
+   "ant_tibiofibular_lig_l": "ant_tibiofibular_lig_l",
+   "post_tibiofibular_lig_l": "post_tibiofibular_lig_l",
+   "deltoid_lig_l": "deltoid_lig_l",
+   "spring_calcaneonavicular_lig_l": "spring_calcaneonavicular_lig_l",
+   "interosseous_talocalcaneal_lig_l": "interosseous_talocalcaneal_lig_l",
+   "arcuate_popliteal_lig_l": "arcuate_popliteal_lig_l",
+   "sup_tibiofibular_capsule_l": "sup_tibiofibular_capsule_l",
+   "coronary_meniscotibial_ligs_l": "coronary_meniscotibial_ligs_l",
+   "semimembranosus_gastroc_bursa_l": "semimembranosus_gastroc_bursa_l",
+   "flexor_hallucis_brevis_l": "flexor_hallucis_brevis_l",
+   "adductor_hallucis_l": "adductor_hallucis_l",
+   "fdm_foot_l": "fdm_foot_l",
+   "lumbricals_foot_l": "lumbricals_foot_l",
+   "dorsal_interossei_foot_l": "dorsal_interossei_foot_l",
+   "plantar_interossei_foot_l": "plantar_interossei_foot_l",
+   "common_plantar_digital_med_n_l": "common_plantar_digital_med_n_l",
+   "common_plantar_digital_lat_n_l": "common_plantar_digital_lat_n_l",
+   "dorsal_digital_foot_n_l": "dorsal_digital_foot_n_l",
+   "quadriceps_tendon": "quadriceps_tendon",
+   "patellar_tendon": "patellar_tendon",
+   "patellar_cartilage": "patellar_cartilage",
+   "tibial_plateau_cartilage": "tibial_plateau_cartilage",
+   "tibial_plafond_cartilage": "tibial_plafond_cartilage",
+   "plantar_plates_pulleys": "plantar_plates_pulleys",
+   "quadriceps_tendon_l": "quadriceps_tendon_l",
+   "patellar_tendon_l": "patellar_tendon_l",
+   "patellar_cartilage_l": "patellar_cartilage_l",
+   "tibial_plateau_cartilage_l": "tibial_plateau_cartilage_l",
+   "tibial_plafond_cartilage_l": "tibial_plafond_cartilage_l",
+   "plantar_plates_pulleys_l": "plantar_plates_pulleys_l"
   },
   "upper_limb": {
    "humerus": "humerus",
@@ -27261,8 +31557,6 @@
    "deep_radial_n_l": "deep_radial_n_l",
    "pin_n": "pin_n",
    "pin_n_l": "pin_n_l",
-   "sup_radial_n": "sup_radial_n",
-   "sup_radial_n_l": "sup_radial_n_l",
    "mcn": "mcn",
    "mcn_l": "mcn_l",
    "labcn": "labcn",
@@ -27345,7 +31639,103 @@
    "sbrn": "sbrn",
    "deltoid_intramuscular_septa": "deltoid_intramuscular_septa",
    "sbrn_l": "sbrn_l",
-   "deltoid_intramuscular_septa_l": "deltoid_intramuscular_septa_l"
+   "deltoid_intramuscular_septa_l": "deltoid_intramuscular_septa_l",
+   "nail_plate_hand": "nail_plate_hand",
+   "nail_plate_hand_l": "nail_plate_hand_l",
+   "tfcc_disc": "tfcc_disc",
+   "dorsal_radiocarpal_lig": "dorsal_radiocarpal_lig",
+   "palmar_radiocarpal_lig": "palmar_radiocarpal_lig",
+   "dorsal_radioulnar_lig": "dorsal_radioulnar_lig",
+   "palmar_radioulnar_lig": "palmar_radioulnar_lig",
+   "scapholunate_lig": "scapholunate_lig",
+   "lunotriquetral_lig": "lunotriquetral_lig",
+   "tfcc_disc_l": "tfcc_disc_l",
+   "dorsal_radiocarpal_lig_l": "dorsal_radiocarpal_lig_l",
+   "palmar_radiocarpal_lig_l": "palmar_radiocarpal_lig_l",
+   "dorsal_radioulnar_lig_l": "dorsal_radioulnar_lig_l",
+   "palmar_radioulnar_lig_l": "palmar_radioulnar_lig_l",
+   "scapholunate_lig_l": "scapholunate_lig_l",
+   "lunotriquetral_lig_l": "lunotriquetral_lig_l",
+   "prox_phalanx_1": "prox_phalanx_1",
+   "prox_phalanx_2": "prox_phalanx_2",
+   "prox_phalanx_3": "prox_phalanx_3",
+   "prox_phalanx_4": "prox_phalanx_4",
+   "prox_phalanx_5": "prox_phalanx_5",
+   "mid_phalanx_2": "mid_phalanx_2",
+   "mid_phalanx_3": "mid_phalanx_3",
+   "mid_phalanx_4": "mid_phalanx_4",
+   "mid_phalanx_5": "mid_phalanx_5",
+   "dist_phalanx_1": "dist_phalanx_1",
+   "dist_phalanx_2": "dist_phalanx_2",
+   "dist_phalanx_3": "dist_phalanx_3",
+   "dist_phalanx_4": "dist_phalanx_4",
+   "dist_phalanx_5": "dist_phalanx_5",
+   "prox_phalanx_1_l": "prox_phalanx_1_l",
+   "prox_phalanx_2_l": "prox_phalanx_2_l",
+   "prox_phalanx_3_l": "prox_phalanx_3_l",
+   "prox_phalanx_4_l": "prox_phalanx_4_l",
+   "prox_phalanx_5_l": "prox_phalanx_5_l",
+   "mid_phalanx_2_l": "mid_phalanx_2_l",
+   "mid_phalanx_3_l": "mid_phalanx_3_l",
+   "mid_phalanx_4_l": "mid_phalanx_4_l",
+   "mid_phalanx_5_l": "mid_phalanx_5_l",
+   "dist_phalanx_1_l": "dist_phalanx_1_l",
+   "dist_phalanx_2_l": "dist_phalanx_2_l",
+   "dist_phalanx_3_l": "dist_phalanx_3_l",
+   "dist_phalanx_4_l": "dist_phalanx_4_l",
+   "dist_phalanx_5_l": "dist_phalanx_5_l",
+   "superficial_palmar_arch": "superficial_palmar_arch",
+   "deep_palmar_arch": "deep_palmar_arch",
+   "common_palmar_digital_aa": "common_palmar_digital_aa",
+   "proper_palmar_digital_aa": "proper_palmar_digital_aa",
+   "common_palmar_digital_median_n": "common_palmar_digital_median_n",
+   "common_palmar_digital_ulnar_n": "common_palmar_digital_ulnar_n",
+   "dorsal_branch_ulnar_n": "dorsal_branch_ulnar_n",
+   "dorsal_digital_radial_n": "dorsal_digital_radial_n",
+   "princeps_pollicis_a": "princeps_pollicis_a",
+   "rad_indicis_a": "rad_indicis_a",
+   "superficial_palmar_arch_l": "superficial_palmar_arch_l",
+   "deep_palmar_arch_l": "deep_palmar_arch_l",
+   "common_palmar_digital_aa_l": "common_palmar_digital_aa_l",
+   "proper_palmar_digital_aa_l": "proper_palmar_digital_aa_l",
+   "common_palmar_digital_median_n_l": "common_palmar_digital_median_n_l",
+   "common_palmar_digital_ulnar_n_l": "common_palmar_digital_ulnar_n_l",
+   "dorsal_branch_ulnar_n_l": "dorsal_branch_ulnar_n_l",
+   "dorsal_digital_radial_n_l": "dorsal_digital_radial_n_l",
+   "princeps_pollicis_a_l": "princeps_pollicis_a_l",
+   "rad_indicis_a_l": "rad_indicis_a_l",
+   "adductor_pollicis": "adductor_pollicis",
+   "fpb_deep": "fpb_deep",
+   "opponens_pollicis": "opponens_pollicis",
+   "fdm_hand": "fdm_hand",
+   "opponens_digiti_minimi": "opponens_digiti_minimi",
+   "lumbricals_hand": "lumbricals_hand",
+   "dorsal_interossei_hand": "dorsal_interossei_hand",
+   "palmar_interossei_hand": "palmar_interossei_hand",
+   "adductor_pollicis_l": "adductor_pollicis_l",
+   "fpb_deep_l": "fpb_deep_l",
+   "opponens_pollicis_l": "opponens_pollicis_l",
+   "fdm_hand_l": "fdm_hand_l",
+   "opponens_digiti_minimi_l": "opponens_digiti_minimi_l",
+   "lumbricals_hand_l": "lumbricals_hand_l",
+   "dorsal_interossei_hand_l": "dorsal_interossei_hand_l",
+   "palmar_interossei_hand_l": "palmar_interossei_hand_l",
+   "coracohumeral_lig": "upper_limb__coracohumeral_lig",
+   "glenohumeral_ligs": "glenohumeral_ligs",
+   "biceps_long_head_sheath": "biceps_long_head_sheath",
+   "olecranon_bursa": "olecranon_bursa",
+   "fds_tendons_2_5": "fds_tendons_2_5",
+   "fdp_tendons_2_5": "fdp_tendons_2_5",
+   "annular_pulleys_a1_a5": "annular_pulleys_a1_a5",
+   "extensor_compartments_septa": "extensor_compartments_septa",
+   "coracohumeral_lig_l": "upper_limb__coracohumeral_lig_l",
+   "glenohumeral_ligs_l": "glenohumeral_ligs_l",
+   "biceps_long_head_sheath_l": "biceps_long_head_sheath_l",
+   "olecranon_bursa_l": "olecranon_bursa_l",
+   "fds_tendons_2_5_l": "fds_tendons_2_5_l",
+   "fdp_tendons_2_5_l": "fdp_tendons_2_5_l",
+   "annular_pulleys_a1_a5_l": "annular_pulleys_a1_a5_l",
+   "extensor_compartments_septa_l": "extensor_compartments_septa_l"
   }
  }
 }

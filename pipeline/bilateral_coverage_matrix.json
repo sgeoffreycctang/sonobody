@@ -1,6 +1,6 @@
 {
   "schemaVersion": "5.0.0",
-  "generatedAt": "2026-12-24T16:11:56Z",
+  "generatedAt": "2026-12-25T11:02:57Z",
   "sourceBlendAudit": {
     "totalObjects": 7184,
     "totalCollections": 1944,
@@ -230,10 +230,10 @@
     "v5AfterRecovery": {
       "artery": {
         "total": 161,
-        "v4Matched": 102,
-        "v5Matched": 102,
+        "v4Matched": 112,
+        "v5Matched": 112,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 59
+        "v5Unmatched": 49
       },
       "vein": {
         "total": 72,
@@ -244,10 +244,10 @@
       },
       "nerve": {
         "total": 118,
-        "v4Matched": 85,
-        "v5Matched": 85,
+        "v4Matched": 90,
+        "v5Matched": 90,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 33
+        "v5Unmatched": 28
       },
       "fascia": {
         "total": 38,
@@ -258,14 +258,14 @@
       },
       "total": {
         "total": 389,
-        "v4Matched": 287,
-        "v5Matched": 287,
+        "v4Matched": 302,
+        "v5Matched": 302,
         "v5RecoveredDelta": 0,
-        "v5Unmatched": 102
+        "v5Unmatched": 87
       },
       "v5RemainingUnmatchedReasons": {
-        "outside_pod_roi": 52,
-        "non_target_cns_nucleus": 40,
+        "outside_pod_roi": 45,
+        "non_target_cns_nucleus": 32,
         "grouped_into_parent_structure": 4,
         "recovered_in_v5": 1,
         "deferred_sub_resolution": 5
@@ -1598,10 +1598,14 @@
       "blenderName": "Anterior inferior cerebellar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:aica_a_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -1617,8 +1621,9 @@
         "Systemic arteries",
         "Vertebral artery'"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Anterior intermuscular septum of leg.r",
@@ -2418,10 +2423,14 @@
       "blenderName": "Callosomarginal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:callosomarginal_a_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -2438,8 +2447,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Central retinal artery.r",
@@ -2758,10 +2768,14 @@
       "blenderName": "Common palmar digital arteries.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:common_palmar_digital_aa"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -2776,17 +2790,22 @@
         "Right upper limb",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Common palmar digital branches of median nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:common_palmar_digital_median_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -2803,17 +2822,22 @@
         "Peripheral nervous system",
         "Right upper limb"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Common palmar digital branches of ulnar nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:common_palmar_digital_ulnar_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -2831,8 +2855,9 @@
         "Superficial branch of ulnar nerve",
         "Ulnar nerve"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Common plantar digital arteries.r",
@@ -2864,10 +2889,14 @@
       "blenderName": "Common plantar digital branches of lateral plantar nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "lower_limb"
+      ],
+      "matchedIds": [
+        "lower_limb:common_plantar_digital_lat_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal foot/toe or perineal/gonadal structure outside SonoBody pod ultrasound ROIs.",
       "hasBilateralLPair": true,
@@ -2886,8 +2915,9 @@
         "Right lower limb",
         "Sciatic nerve"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Crural fascia.r",
@@ -3451,10 +3481,14 @@
       "blenderName": "Dorsal digital branches of radial nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:dorsal_digital_radial_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -3472,8 +3506,9 @@
         "Right upper limb",
         "Superficial branch of radial nerve"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Dorsal digital branches of superficial fibular nerve.r",
@@ -3508,10 +3543,14 @@
       "blenderName": "Dorsal digital branches of ulnar nerve.r",
       "type": "CURVE",
       "keywordGroup": "nerve",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:dorsal_branch_ulnar_n"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -3529,8 +3568,9 @@
         "Right upper limb",
         "Ulnar nerve"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Dorsal digital veins of foot.r",
@@ -5480,10 +5520,14 @@
       "blenderName": "Insular branches of middle cerebral artery (M2).r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:mca_m2_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": false,
@@ -5500,8 +5544,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Intercapitular veins of foot.r",
@@ -7230,10 +7275,14 @@
       "blenderName": "Medial pontine branches of basilar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:pontine_aa_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -7249,8 +7298,9 @@
         "Systemic arteries",
         "Vertebral artery'"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Medial sural cutaneous nerve.r",
@@ -7506,10 +7556,14 @@
       "blenderName": "Middle cerebral artery (M3-segment).r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:mca_m3_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": false,
@@ -7526,8 +7580,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Middle collateral artery.r",
@@ -8886,10 +8941,14 @@
       "blenderName": "Pericallosal artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:pericallosal_a_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -8906,8 +8965,9 @@
         "Head",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Piriformis fascia.r",
@@ -9600,10 +9660,14 @@
       "blenderName": "Posterior inferior cerebellar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:pica_a_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -9619,8 +9683,9 @@
         "Systemic arteries",
         "Vertebral artery'"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Posterior intercostal arteries.r",
@@ -10071,10 +10136,14 @@
       "blenderName": "Proper palmar digital arteries.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "outside_pod_roi",
+      "matched": true,
+      "matchedPods": [
+        "upper_limb"
+      ],
+      "matchedIds": [
+        "upper_limb:proper_palmar_digital_aa"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Distal arm/forearm/wrist/hand structure inferior to neck_bp pod ROI (Z < 1180 mm).",
       "hasBilateralLPair": true,
@@ -10089,8 +10158,9 @@
         "Right upper limb",
         "Systemic arteries"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "outside_pod_roi"
     },
     {
       "blenderName": "Proper palmar digital branches of median nerve.r",
@@ -10929,7 +10999,6 @@
         "upper_limb"
       ],
       "matchedIds": [
-        "upper_limb:sup_radial_n",
         "upper_limb:sbrn"
       ],
       "classification": "recovered_in_v5",
@@ -11236,10 +11305,14 @@
       "blenderName": "Superior cerebellar artery.r",
       "type": "CURVE",
       "keywordGroup": "artery",
-      "matched": false,
-      "matchedPods": [],
-      "matchedIds": [],
-      "classification": "non_target_cns_nucleus",
+      "matched": true,
+      "matchedPods": [
+        "head_face"
+      ],
+      "matchedIds": [
+        "head_face:sca_cerebellar_a_r"
+      ],
+      "classification": "recovered_in_v5",
       "targetRef": null,
       "rationale": "Intracranial/CNS nucleus, special sensory nerve, or cerebral/intraorbital vessel behind calvarium (outside extracranial US window).",
       "hasBilateralLPair": true,
@@ -11255,8 +11328,9 @@
         "Systemic arteries",
         "Vertebral artery'"
       ],
-      "v4Matched": false,
-      "v5Matched": false
+      "v4Matched": true,
+      "v5Matched": true,
+      "v5RecoveryPriorClassification": "non_target_cns_nucleus"
     },
     {
       "blenderName": "Superior epigastric artery.r",
@@ -12638,8 +12712,8 @@
     }
   ],
   "v5ModelSummary": {
-    "totalRegionalStructures": 2684,
-    "totalShippedMeshesWithShell": 2695,
+    "totalRegionalStructures": 3049,
+    "totalShippedMeshesWithShell": 3061,
     "ncConflictCount": 0
   }
 }

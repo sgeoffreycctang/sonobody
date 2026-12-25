@@ -638,7 +638,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2690,
+   "tris": 3288,
    "center": [
     -0.0,
     -0.08487,
@@ -1088,7 +1088,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5294,
+   "tris": 3490,
    "center": [
     -0.04941,
     -0.02174,
@@ -1113,7 +1113,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5294,
+   "tris": 3498,
    "center": [
     0.04941,
     -0.02174,
@@ -1138,11 +1138,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5476,
+   "tris": 3052,
    "center": [
     -0.04828,
     -0.01885,
-    0.0268
+    0.02679
    ],
    "min": [
     -0.06181,
@@ -1152,7 +1152,7 @@
    "max": [
     -0.03475,
     0.01389,
-    0.04411
+    0.0441
    ],
    "note": ""
   },
@@ -1163,11 +1163,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5476,
+   "tris": 3078,
    "center": [
     0.04828,
     -0.01885,
-    0.0268
+    0.02679
    ],
    "min": [
     0.03475,
@@ -1177,7 +1177,7 @@
    "max": [
     0.06181,
     0.01389,
-    0.04411
+    0.0441
    ],
    "note": ""
   },
@@ -1238,7 +1238,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3616,
+   "tris": 1746,
    "center": [
     -0.03235,
     0.01169,
@@ -1250,7 +1250,7 @@
     0.01006
    ],
    "max": [
-    -0.02171,
+    -0.02172,
     0.01906,
     0.03243
    ],
@@ -1263,14 +1263,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3616,
+   "tris": 1760,
    "center": [
     0.03235,
     0.01169,
     0.02125
    ],
    "min": [
-    0.02171,
+    0.02172,
     0.00432,
     0.01006
    ],
@@ -1388,7 +1388,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3536,
+   "tris": 1778,
    "center": [
     -0.02837,
     -0.03213,
@@ -1413,7 +1413,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3536,
+   "tris": 1788,
    "center": [
     0.02837,
     -0.03213,
@@ -1988,19 +1988,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4488,
+   "tris": 1898,
    "center": [
-    -0.01349,
-    -0.05281,
+    -0.0135,
+    -0.05282,
     0.05351
    ],
    "min": [
-    -0.02695,
-    -0.0668,
+    -0.02696,
+    -0.06682,
     0.03462
    ],
    "max": [
-    -3e-05,
+    -4e-05,
     -0.03882,
     0.0724
    ],
@@ -2013,19 +2013,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4488,
+   "tris": 1872,
    "center": [
-    0.01349,
-    -0.05281,
+    0.0135,
+    -0.05282,
     0.05351
    ],
    "min": [
-    3e-05,
-    -0.0668,
+    4e-05,
+    -0.06681,
     0.03462
    ],
    "max": [
-    0.02695,
+    0.02696,
     -0.03882,
     0.0724
    ],
@@ -2188,9 +2188,9 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5058,
+   "tris": 4044,
    "center": [
-    -0.03122,
+    -0.03123,
     0.02726,
     0.07118
    ],
@@ -2200,7 +2200,7 @@
     0.0555
    ],
    "max": [
-    -0.00908,
+    -0.00909,
     0.05213,
     0.08686
    ],
@@ -2213,14 +2213,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5058,
+   "tris": 4056,
    "center": [
-    0.03122,
+    0.03123,
     0.02726,
     0.07118
    ],
    "min": [
-    0.00908,
+    0.00909,
     0.00238,
     0.0555
    ],
@@ -2438,7 +2438,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2752,
+   "tris": 2400,
    "center": [
     -0.01336,
     0.00711,
@@ -2813,20 +2813,20 @@
    "category": "fluid_viscus",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2798,
+   "tris": 1998,
    "center": [
-    0.03118,
-    0.02639,
-    0.07524
+    0.0312,
+    0.02638,
+    0.07523
    ],
    "min": [
-    0.02478,
-    0.01999,
-    0.07336
+    0.02479,
+    0.01996,
+    0.07335
    ],
    "max": [
-    0.03758,
-    0.03278,
+    0.0376,
+    0.03281,
     0.07711
    ],
    "note": ""
@@ -3188,16 +3188,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4592,
+   "tris": 1954,
    "center": [
-    -0.02855,
-    0.01862,
-    0.06565
+    -0.02856,
+    0.01861,
+    0.06564
    ],
    "min": [
     -0.04326,
-    0.01054,
-    0.05263
+    0.01052,
+    0.0526
    ],
    "max": [
     -0.01385,
@@ -3213,16 +3213,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4592,
+   "tris": 1944,
    "center": [
-    0.02855,
-    0.01862,
-    0.06565
+    0.02856,
+    0.01861,
+    0.06564
    ],
    "min": [
     0.01385,
-    0.01054,
-    0.05263
+    0.01052,
+    0.0526
    ],
    "max": [
     0.04326,
@@ -3238,19 +3238,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2838,
+   "tris": 1756,
    "center": [
-    -0.02823,
+    -0.02826,
     0.03633,
-    0.05428
+    0.05427
    ],
    "min": [
-    -0.0433,
-    0.0284,
-    0.03125
+    -0.04334,
+    0.02841,
+    0.03124
    ],
    "max": [
-    -0.01316,
+    -0.01317,
     0.04425,
     0.0773
    ],
@@ -3263,19 +3263,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2838,
+   "tris": 1762,
    "center": [
-    0.02823,
+    0.02826,
     0.03633,
-    0.05428
+    0.05427
    ],
    "min": [
-    0.01316,
-    0.0284,
-    0.03125
+    0.01317,
+    0.02841,
+    0.03124
    ],
    "max": [
-    0.0433,
+    0.04334,
     0.04425,
     0.0773
    ],
@@ -3388,11 +3388,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3320,
+   "tris": 1476,
    "center": [
-    -0.02956,
+    -0.02958,
     0.02629,
-    0.07229
+    0.07228
    ],
    "min": [
     -0.04637,
@@ -3400,7 +3400,7 @@
     0.06366
    ],
    "max": [
-    -0.01275,
+    -0.01278,
     0.03838,
     0.08091
    ],
@@ -3413,20 +3413,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3320,
+   "tris": 1468,
    "center": [
-    0.02956,
+    0.02957,
     0.02629,
     0.07229
    ],
    "min": [
-    0.01275,
+    0.01278,
     0.0142,
     0.06366
    ],
    "max": [
-    0.04637,
-    0.03838,
+    0.04636,
+    0.03837,
     0.08091
    ],
    "note": ""
@@ -3588,7 +3588,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5076,
+   "tris": 4146,
    "center": [
     0.0,
     -0.04675,
@@ -3613,14 +3613,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4680,
+   "tris": 3430,
    "center": [
     -0.00502,
     -0.04738,
     0.05508
    ],
    "min": [
-    -0.00887,
+    -0.00888,
     -0.06546,
     0.03128
    ],
@@ -3638,7 +3638,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4680,
+   "tris": 3422,
    "center": [
     0.00502,
     -0.04738,
@@ -3650,7 +3650,7 @@
     0.03128
    ],
    "max": [
-    0.00887,
+    0.00888,
     -0.0293,
     0.07888
    ],
@@ -3663,14 +3663,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3228,
+   "tris": 2008,
    "center": [
     -0.00909,
     -0.05381,
     0.0489
    ],
    "min": [
-    -0.01303,
+    -0.01302,
     -0.06647,
     0.03354
    ],
@@ -3688,7 +3688,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3228,
+   "tris": 2028,
    "center": [
     0.00909,
     -0.05381,
@@ -3700,7 +3700,7 @@
     0.03354
    ],
    "max": [
-    0.01303,
+    0.01302,
     -0.04114,
     0.06425
    ],
@@ -3763,7 +3763,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3788,
+   "tris": 1884,
    "center": [
     -0.0256,
     -0.03465,
@@ -3788,7 +3788,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3788,
+   "tris": 1888,
    "center": [
     0.0256,
     -0.03465,
@@ -4113,20 +4113,20 @@
    "category": "airway",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2544,
+   "tris": 1414,
    "center": [
     0.0,
-    -0.03462,
+    -0.0346,
     0.04204
    ],
    "min": [
-    -0.03281,
+    -0.0328,
     -0.05673,
     0.00858
    ],
    "max": [
-    0.03281,
-    -0.01252,
+    0.0328,
+    -0.01248,
     0.07549
    ],
    "note": ""
@@ -4138,11 +4138,11 @@
    "category": "airway",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2476,
+   "tris": 1232,
    "center": [
     0.0,
     -0.0816,
-    0.01635
+    0.01637
    ],
    "min": [
     -0.01441,
@@ -4152,7 +4152,7 @@
    "max": [
     0.01441,
     -0.05459,
-    0.03315
+    0.03319
    ],
    "note": ""
   },
@@ -4163,20 +4163,20 @@
    "category": "cartilage",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2800,
+   "tris": 734,
    "center": [
-    0.0,
-    -0.06926,
-    0.02326
+    3e-05,
+    -0.06931,
+    0.02325
    ],
    "min": [
     -0.00785,
-    -0.08401,
-    0.01942
+    -0.08403,
+    0.01939
    ],
    "max": [
-    0.00785,
-    -0.05451,
+    0.0079,
+    -0.05458,
     0.0271
    ],
    "note": ""
@@ -4188,7 +4188,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2764,
+   "tris": 2174,
    "center": [
     -0.01714,
     -0.01729,
@@ -4213,7 +4213,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2738,
+   "tris": 2144,
    "center": [
     0.01716,
     -0.01723,
@@ -4238,7 +4238,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4562,
+   "tris": 4746,
    "center": [
     -0.00983,
     -0.04263,
@@ -4263,7 +4263,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4528,
+   "tris": 4712,
    "center": [
     0.00983,
     -0.04263,
@@ -4538,21 +4538,21 @@
    "category": "airway",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2764,
+   "tris": 1778,
    "center": [
     0.0,
-    0.00854,
-    0.07516
+    0.00855,
+    0.0752
    ],
    "min": [
-    -0.01366,
-    -0.01552,
+    -0.01346,
+    -0.01549,
     0.04217
    ],
    "max": [
-    0.01366,
+    0.01346,
     0.03259,
-    0.10816
+    0.10824
    ],
    "note": ""
   },
@@ -4563,21 +4563,21 @@
    "category": "airway",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2800,
+   "tris": 882,
    "center": [
-    9e-05,
-    0.05241,
-    0.08033
+    0.0001,
+    0.05242,
+    0.0804
    ],
    "min": [
     -0.02491,
     0.03699,
-    0.07443
+    0.07447
    ],
    "max": [
-    0.0251,
-    0.06783,
-    0.08622
+    0.02512,
+    0.06785,
+    0.08632
    ],
    "note": "v5.5.3 repaired"
   },
@@ -4663,7 +4663,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2184,
+   "tris": 2520,
    "center": [
     -0.01165,
     0.04704,
@@ -4688,7 +4688,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2184,
+   "tris": 2520,
    "center": [
     0.01165,
     0.04704,
@@ -4763,21 +4763,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4416,
+   "tris": 1518,
    "center": [
     -0.00837,
-    -0.01522,
+    -0.01523,
     0.08546
    ],
    "min": [
     -0.0167,
     -0.02329,
-    0.08167
+    0.08168
    ],
    "max": [
-    -4e-05,
+    -5e-05,
     -0.00716,
-    0.08925
+    0.08924
    ],
    "note": ""
   },
@@ -4788,14 +4788,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4416,
+   "tris": 1456,
    "center": [
     0.00837,
     -0.01522,
     0.08546
    ],
    "min": [
-    4e-05,
+    5e-05,
     -0.02329,
     0.08167
    ],
@@ -4813,7 +4813,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1320,
+   "tris": 1510,
    "center": [
     -0.02053,
     -0.01253,
@@ -4838,7 +4838,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1320,
+   "tris": 1510,
    "center": [
     0.02053,
     -0.01253,
@@ -5038,7 +5038,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2656,
+   "tris": 2400,
    "center": [
     0.00763,
     -0.05953,
@@ -5046,7 +5046,7 @@
    ],
    "min": [
     0.00079,
-    -0.06691,
+    -0.0669,
     0.07535
    ],
    "max": [
@@ -5213,19 +5213,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5282,
+   "tris": 3034,
    "center": [
     -0.03329,
-    -0.07602,
+    -0.07603,
     -0.0397
    ],
    "min": [
     -0.04263,
-    -0.13,
+    -0.13001,
     -0.06731
    ],
    "max": [
-    -0.02395,
+    -0.02394,
     -0.02205,
     -0.01208
    ],
@@ -5238,15 +5238,15 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5282,
+   "tris": 3060,
    "center": [
-    0.03329,
-    -0.07602,
+    0.03328,
+    -0.07603,
     -0.0397
    ],
    "min": [
-    0.02395,
-    -0.13,
+    0.02394,
+    -0.13001,
     -0.06731
    ],
    "max": [
@@ -5738,7 +5738,7 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2766,
+   "tris": 2524,
    "center": [
     -0.03301,
     0.07679,
@@ -5838,21 +5838,21 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2800,
+   "tris": 1058,
    "center": [
     -0.01893,
-    0.05878,
-    -0.01073
+    0.05879,
+    -0.01076
    ],
    "min": [
     -0.03612,
     0.04247,
-    -0.03174
+    -0.0317
    ],
    "max": [
-    -0.00174,
-    0.07508,
-    0.01029
+    -0.00173,
+    0.07512,
+    0.01019
    ],
    "note": ""
   },
@@ -5863,21 +5863,21 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2800,
+   "tris": 1080,
    "center": [
-    0.01891,
-    0.05881,
-    -0.01075
+    0.0189,
+    0.0588,
+    -0.01069
    ],
    "min": [
-    0.0017,
-    0.04252,
-    -0.03176
+    0.00169,
+    0.04249,
+    -0.03173
    ],
    "max": [
     0.03611,
     0.0751,
-    0.01025
+    0.01035
    ],
    "note": ""
   },
@@ -6388,7 +6388,7 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2216,
+   "tris": 1480,
    "center": [
     -0.02656,
     0.00252,
@@ -6413,7 +6413,7 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2208,
+   "tris": 1484,
    "center": [
     0.02656,
     0.00252,
@@ -6538,7 +6538,7 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2352,
+   "tris": 1428,
    "center": [
     -0.01479,
     0.03556,
@@ -6563,21 +6563,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2376,
+   "tris": 1420,
    "center": [
-    0.01479,
-    0.03556,
-    0.03815
+    0.01478,
+    0.0356,
+    0.0381
    ],
    "min": [
-    0.01089,
-    0.03338,
+    0.01087,
+    0.03346,
     0.02212
    ],
    "max": [
     0.0187,
     0.03773,
-    0.05419
+    0.05409
    ],
    "note": ""
   },
@@ -6586,50 +6586,52 @@
    "masterId": "central_retinal_a_r",
    "name": "Central retinal artery (R)",
    "category": "artery",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 64376,
+   "tris": 840,
    "center": [
-    -0.02832,
-    0.02558,
-    0.05087
+    -0.01975,
+    0.03084,
+    0.04355
    ],
    "min": [
-    -0.04307,
-    0.013,
-    0.03393
+    -0.03465,
+    0.01924,
+    0.02193
    ],
    "max": [
-    -0.01357,
-    0.03815,
-    0.06781
+    -0.00484,
+    0.04243,
+    0.06517
    ],
-   "note": ""
+   "note": "Wave D trimmed analytic_tube (64k->~1.2k tris)",
+   "layerRole": "standalone"
   },
   {
    "id": "central_retinal_a_l",
    "masterId": "central_retinal_a_l",
    "name": "Central retinal artery (L)",
    "category": "artery",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 64534,
+   "tris": 840,
    "center": [
-    0.02834,
-    0.02557,
-    0.05087
+    0.01982,
+    0.03081,
+    0.04369
    ],
    "min": [
-    0.0136,
-    0.013,
-    0.03392
+    0.00504,
+    0.01931,
+    0.02213
    ],
    "max": [
-    0.04307,
-    0.03814,
-    0.06781
+    0.03461,
+    0.04231,
+    0.06525
    ],
-   "note": ""
+   "note": "Wave D trimmed analytic_tube (64k->~1.2k tris)",
+   "layerRole": "standalone"
   },
   {
    "id": "lacrimal_a_r",
@@ -6688,7 +6690,7 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2072,
+   "tris": 1480,
    "center": [
     -0.02275,
     -0.02178,
@@ -6696,7 +6698,7 @@
    ],
    "min": [
     -0.03371,
-    -0.02271,
+    -0.02272,
     0.06499
    ],
    "max": [
@@ -7138,14 +7140,14 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2272,
+   "tris": 1472,
    "center": [
-    -0.0235,
+    -0.02349,
     -0.00078,
     0.03913
    ],
    "min": [
-    -0.03191,
+    -0.03189,
     -0.01087,
     0.03246
    ],
@@ -7163,7 +7165,7 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2240,
+   "tris": 1472,
    "center": [
     0.02354,
     -0.00078,
@@ -7338,7 +7340,7 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2480,
+   "tris": 1494,
    "center": [
     -0.00692,
     -0.01327,
@@ -7363,14 +7365,14 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2488,
+   "tris": 1498,
    "center": [
-    0.00691,
+    0.00692,
     -0.01327,
     -0.01955
    ],
    "min": [
-    -0.00038,
+    -0.00037,
     -0.02702,
     -0.0239
    ],
@@ -7788,7 +7790,7 @@
    "category": "vein",
    "primitiveType": "volumetric_solid",
    "vesselKind": "vein",
-   "tris": 2000,
+   "tris": 1472,
    "center": [
     -0.02282,
     -0.02385,
@@ -7813,7 +7815,7 @@
    "category": "vein",
    "primitiveType": "volumetric_solid",
    "vesselKind": "vein",
-   "tris": 2008,
+   "tris": 1466,
    "center": [
     0.02283,
     -0.02385,
@@ -7826,7 +7828,7 @@
    ],
    "max": [
     0.03388,
-    -0.02212,
+    -0.02211,
     0.08842
    ],
    "note": ""
@@ -8363,19 +8365,19 @@
    "category": "vein",
    "primitiveType": "volumetric_solid",
    "vesselKind": "vein",
-   "tris": 2448,
+   "tris": 1488,
    "center": [
-    0.0,
+    -0.0,
     0.00743,
     -0.01748
    ],
    "min": [
-    -0.00103,
+    -0.00104,
     -0.00266,
     -0.03316
    ],
    "max": [
-    0.00103,
+    0.00104,
     0.01753,
     -0.00179
    ],
@@ -8863,21 +8865,21 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2202,
+   "tris": 1308,
    "center": [
-    -0.0244,
-    0.05003,
-    0.04495
+    -0.02384,
+    0.04916,
+    0.04482
    ],
    "min": [
-    -0.03901,
+    -0.03788,
     0.03201,
     0.00193
    ],
    "max": [
     -0.0098,
-    0.06804,
-    0.08796
+    0.06631,
+    0.0877
    ],
    "note": ""
   },
@@ -8888,10 +8890,10 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2146,
+   "tris": 1366,
    "center": [
-    0.02441,
-    0.05002,
+    0.02374,
+    0.04896,
     0.04495
    ],
    "min": [
@@ -8900,8 +8902,8 @@
     0.0019
    ],
    "max": [
-    0.03905,
-    0.06802,
+    0.03771,
+    0.0659,
     0.088
    ],
    "note": ""
@@ -8913,21 +8915,21 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1752,
+   "tris": 1146,
    "center": [
-    -0.02063,
+    -0.02055,
     0.00942,
-    0.04025
+    0.04011
    ],
    "min": [
-    -0.03045,
+    -0.03027,
     -0.01622,
-    0.00196
+    0.00198
    ],
    "max": [
-    -0.01081,
+    -0.01084,
     0.03507,
-    0.07854
+    0.07824
    ],
    "note": ""
   },
@@ -8938,19 +8940,19 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1968,
+   "tris": 1264,
    "center": [
-    0.02199,
-    0.007,
-    0.04051
+    0.02195,
+    0.00819,
+    0.04048
    ],
    "min": [
     0.01083,
-    -0.02109,
-    0.00197
+    -0.01872,
+    0.00191
    ],
    "max": [
-    0.03316,
+    0.03307,
     0.03509,
     0.07904
    ],
@@ -9013,7 +9015,7 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2152,
+   "tris": 1492,
    "center": [
     -0.02959,
     -0.00375,
@@ -9038,9 +9040,9 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2072,
+   "tris": 1488,
    "center": [
-    0.02959,
+    0.0296,
     -0.00375,
     0.01738
    ],
@@ -9050,7 +9052,7 @@
     0.01466
    ],
    "max": [
-    0.0366,
+    0.03661,
     0.01209,
     0.02009
    ],
@@ -9063,21 +9065,21 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 6658,
+   "tris": 1134,
    "center": [
-    -0.01947,
-    -0.04157,
-    0.05181
+    -0.01949,
+    -0.04158,
+    0.05144
    ],
    "min": [
-    -0.0373,
+    -0.03737,
     -0.06413,
     0.0189
    ],
    "max": [
-    -0.00164,
-    -0.01901,
-    0.08472
+    -0.00162,
+    -0.01903,
+    0.08398
    ],
    "note": ""
   },
@@ -9215,14 +9217,14 @@
    "vesselKind": "none",
    "tris": 720,
    "center": [
-    -0.02007,
+    -0.02002,
     -0.05547,
-    0.06964
+    0.06891
    ],
    "min": [
-    -0.02257,
+    -0.02247,
     -0.06106,
-    0.06679
+    0.06533
    ],
    "max": [
     -0.01758,
@@ -9663,23 +9665,24 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4364,
+   "tris": 2720,
    "center": [
-    -0.03488,
-    0.0745,
-    -0.01013
+    -0.03376,
+    0.07672,
+    -0.00809
    ],
    "min": [
-    -0.06853,
-    0.01781,
-    -0.09724
+    -0.06911,
+    0.01672,
+    -0.09892
    ],
    "max": [
-    -0.00123,
-    0.13119,
-    0.07699
+    0.00159,
+    0.13671,
+    0.08274
    ],
-   "note": ""
+   "note": "Wave A rebuilt from 73 recursive delta hemisphere objects",
+   "layerRole": "parent_composite"
   },
   {
    "id": "brain_cerebrum_l",
@@ -9688,23 +9691,24 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4582,
+   "tris": 2684,
    "center": [
-    0.03832,
-    0.08186,
-    -0.01012
+    0.03413,
+    0.07672,
+    -0.00832
    ],
    "min": [
-    0.00476,
-    0.02769,
-    -0.09633
+    -0.00115,
+    0.0169,
+    -0.09939
    ],
    "max": [
-    0.07188,
-    0.13602,
-    0.0761
+    0.0694,
+    0.13655,
+    0.08276
    ],
-   "note": ""
+   "note": "Wave A rebuilt from 73 recursive delta hemisphere objects",
+   "layerRole": "parent_composite"
   },
   {
    "id": "cerebellum_r",
@@ -9713,21 +9717,21 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4566,
+   "tris": 1596,
    "center": [
-    -0.02078,
-    0.02117,
-    -0.04456
+    -0.02069,
+    0.02115,
+    -0.04457
    ],
    "min": [
-    -0.0492,
-    -0.00484,
-    -0.0801
+    -0.04915,
+    -0.0048,
+    -0.08005
    ],
    "max": [
-    0.00764,
-    0.04718,
-    -0.00902
+    0.00777,
+    0.04709,
+    -0.00908
    ],
    "note": ""
   },
@@ -9738,21 +9742,21 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4596,
+   "tris": 1510,
    "center": [
-    0.02079,
-    0.0212,
-    -0.0446
+    0.0208,
+    0.0211,
+    -0.04477
    ],
    "min": [
-    -0.00762,
-    -0.00481,
-    -0.08018
+    -0.00767,
+    -0.00514,
+    -0.08048
    ],
    "max": [
-    0.0492,
-    0.0472,
-    -0.00902
+    0.04928,
+    0.04734,
+    -0.00907
    ],
    "note": ""
   },
@@ -9763,11 +9767,11 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2394,
+   "tris": 1788,
    "center": [
     4e-05,
-    0.01326,
-    -0.01275
+    0.01334,
+    -0.01276
    ],
    "min": [
     -0.02066,
@@ -9776,10 +9780,11 @@
    ],
    "max": [
     0.02075,
-    0.05279,
-    0.01061
+    0.05295,
+    0.0106
    ],
-   "note": ""
+   "note": "",
+   "layerRole": "parent_composite"
   },
   {
    "id": "thalamus_basal_r",
@@ -9788,23 +9793,24 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2810,
+   "tris": 1932,
    "center": [
     -0.01809,
-    0.06001,
-    0.00255
+    0.06008,
+    0.00252
    ],
    "min": [
-    -0.03621,
+    -0.03632,
     0.03659,
     -0.02944
    ],
    "max": [
-    4e-05,
-    0.08342,
-    0.03453
+    0.00015,
+    0.08358,
+    0.03449
    ],
-   "note": ""
+   "note": "",
+   "layerRole": "parent_composite"
   },
   {
    "id": "thalamus_basal_l",
@@ -9813,23 +9819,24 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2782,
+   "tris": 1896,
    "center": [
-    0.01809,
-    0.06001,
+    0.0181,
+    0.06006,
     0.00252
    ],
    "min": [
-    -4e-05,
-    0.03659,
+    -0.00015,
+    0.03654,
     -0.02944
    ],
    "max": [
-    0.03621,
-    0.08342,
+    0.03634,
+    0.08358,
     0.03449
    ],
-   "note": ""
+   "note": "",
+   "layerRole": "parent_composite"
   },
   {
    "id": "lateral_ventricles",
@@ -9838,21 +9845,21 @@
    "category": "fluid_viscus",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2870,
+   "tris": 1550,
    "center": [
     0.0,
     0.06147,
-    -0.01557
+    -0.0155
    ],
    "min": [
     -0.03761,
     0.03787,
-    -0.06854
+    -0.06849
    ],
    "max": [
     0.03761,
     0.08507,
-    0.0374
+    0.03748
    ],
    "note": ""
   },
@@ -9909,52 +9916,54 @@
   {
    "id": "transverse_sigmoid_sinus_r",
    "masterId": "transverse_sigmoid_sinus_r",
-   "name": "Transverse & sigmoid sinus (R)",
+   "name": "Petrosal dural sinuses (R)",
    "category": "vein",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "vein",
-   "tris": 1332,
+   "tris": 1200,
    "center": [
-    -0.0303,
-    0.01682,
-    -0.03629
+    -0.03434,
+    0.01688,
+    -0.01584
    ],
    "min": [
-    -0.06103,
-    0.00148,
-    -0.08061
+    -0.0604,
+    0.00167,
+    -0.03975
    ],
    "max": [
-    0.00043,
-    0.03215,
-    0.00804
+    -0.00828,
+    0.03208,
+    0.00806
    ],
-   "note": ""
+   "note": "Residual petrosal sinuses after transverse/sigmoid split",
+   "layerRole": "parent_residual"
   },
   {
    "id": "transverse_sigmoid_sinus_l",
    "masterId": "transverse_sigmoid_sinus_l",
-   "name": "Transverse & sigmoid sinus (L)",
+   "name": "Petrosal dural sinuses (L)",
    "category": "vein",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "vein",
-   "tris": 1330,
+   "tris": 1200,
    "center": [
-    0.03031,
-    0.01685,
-    -0.03628
+    0.03434,
+    0.01688,
+    -0.01584
    ],
    "min": [
-    -0.00044,
-    0.00154,
-    -0.08061
+    0.00828,
+    0.00167,
+    -0.03975
    ],
    "max": [
-    0.06106,
-    0.03217,
-    0.00804
+    0.0604,
+    0.03208,
+    0.00806
    ],
-   "note": ""
+   "note": "Residual petrosal sinuses after transverse/sigmoid split",
+   "layerRole": "parent_residual"
   },
   {
    "id": "mid_meningeal_a",
@@ -10213,16 +10222,16 @@
    "category": "vein",
    "primitiveType": "volumetric_solid",
    "vesselKind": "vein",
-   "tris": 2192,
+   "tris": 1482,
    "center": [
-    -0.0,
+    0.0,
     0.03908,
-    0.01431
+    0.0143
    ],
    "min": [
     -0.00586,
     0.03638,
-    0.00948
+    0.00947
    ],
    "max": [
     0.00586,
@@ -10463,19 +10472,19 @@
    "category": "cartilage",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2760,
+   "tris": 1464,
    "center": [
     0.0,
-    0.00241,
+    0.0024,
     0.0946
    ],
    "min": [
-    -0.01487,
-    -0.01692,
+    -0.01483,
+    -0.01693,
     0.07343
    ],
    "max": [
-    0.01487,
+    0.01483,
     0.02174,
     0.11577
    ],
@@ -10488,21 +10497,21 @@
    "category": "airway",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2946,
+   "tris": 872,
    "center": [
-    -0.00934,
-    0.02317,
-    0.05112
+    -0.00932,
+    0.02316,
+    0.05111
    ],
    "min": [
-    -0.0143,
-    0.01607,
-    0.03955
+    -0.01432,
+    0.01606,
+    0.0395
    ],
    "max": [
-    -0.00438,
+    -0.00431,
     0.03026,
-    0.06269
+    0.06272
    ],
    "note": ""
   },
@@ -10513,21 +10522,21 @@
    "category": "airway",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2946,
+   "tris": 864,
    "center": [
-    0.00934,
-    0.02317,
-    0.05112
+    0.00932,
+    0.02316,
+    0.05111
    ],
    "min": [
-    0.00438,
-    0.01607,
-    0.03955
+    0.00431,
+    0.01606,
+    0.0395
    ],
    "max": [
-    0.0143,
+    0.01432,
     0.03026,
-    0.06269
+    0.06272
    ],
    "note": ""
   },
@@ -10613,19 +10622,19 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2318,
+   "tris": 1856,
    "center": [
     0.0,
-    0.01331,
+    0.01333,
     -0.0111
    ],
    "min": [
-    -0.01723,
-    -0.02493,
+    -0.01731,
+    -0.0249,
     -0.02779
    ],
    "max": [
-    0.01723,
+    0.01731,
     0.05156,
     0.00559
    ],
@@ -10988,20 +10997,20 @@
    "category": "fat",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3200,
+   "tris": 1712,
    "center": [
-    -1e-05,
-    0.07442,
-    -0.00742
+    -3e-05,
+    0.07447,
+    -0.00747
    ],
    "min": [
     -0.07711,
-    0.007,
-    -0.10488
+    0.00698,
+    -0.10499
    ],
    "max": [
-    0.07709,
-    0.14183,
+    0.07705,
+    0.14196,
     0.09004
    ],
    "note": ""
@@ -11138,7 +11147,7 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1920,
+   "tris": 1500,
    "center": [
     -0.01822,
     -0.04803,
@@ -11163,7 +11172,7 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2304,
+   "tris": 2016,
    "center": [
     -0.05263,
     -0.04703,
@@ -11188,7 +11197,7 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2304,
+   "tris": 2016,
    "center": [
     -0.05293,
     -0.05897,
@@ -11388,7 +11397,7 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1920,
+   "tris": 1498,
    "center": [
     0.01822,
     -0.04803,
@@ -11413,7 +11422,7 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2304,
+   "tris": 2016,
    "center": [
     0.05263,
     -0.04703,
@@ -11438,7 +11447,7 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2304,
+   "tris": 2016,
    "center": [
     0.05293,
     -0.05897,
@@ -11588,7 +11597,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2800,
+   "tris": 1562,
    "center": [
     -0.01367,
     -0.08305,
@@ -11613,7 +11622,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2800,
+   "tris": 1546,
    "center": [
     0.01367,
     -0.08305,
@@ -11638,15 +11647,15 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2988,
+   "tris": 1540,
    "center": [
     -0.01087,
-    -0.08723,
+    -0.08724,
     0.02752
    ],
    "min": [
     -0.01812,
-    -0.107,
+    -0.10702,
     0.01825
    ],
    "max": [
@@ -11663,15 +11672,15 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2988,
+   "tris": 1552,
    "center": [
     0.01087,
-    -0.08723,
+    -0.08724,
     0.02752
    ],
    "min": [
     0.00362,
-    -0.107,
+    -0.10701,
     0.01825
    ],
    "max": [
@@ -11738,7 +11747,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3068,
+   "tris": 1710,
    "center": [
     -0.02022,
     -0.08701,
@@ -11746,7 +11755,7 @@
    ],
    "min": [
     -0.02807,
-    -0.107,
+    -0.10701,
     0.01249
    ],
    "max": [
@@ -11763,7 +11772,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3068,
+   "tris": 1714,
    "center": [
     0.02022,
     -0.08701,
@@ -11771,7 +11780,7 @@
    ],
    "min": [
     0.01237,
-    -0.107,
+    -0.10701,
     0.01249
    ],
    "max": [
@@ -11788,7 +11797,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3832,
+   "tris": 2236,
    "center": [
     -0.00799,
     -0.09892,
@@ -11813,21 +11822,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3728,
+   "tris": 2244,
    "center": [
     0.00799,
-    -0.09892,
-    0.01251
+    -0.09891,
+    0.01248
    ],
    "min": [
     0.00225,
-    -0.10616,
+    -0.10615,
     0.00457
    ],
    "max": [
     0.01373,
     -0.09168,
-    0.02045
+    0.02039
    ],
    "note": "v5.5.3 continuity"
   },
@@ -12619,52 +12628,54 @@
   {
    "id": "mca_r",
    "masterId": "mca_r",
-   "name": "Middle cerebral artery (R)",
+   "name": "Middle cerebral artery M1 (R)",
    "category": "artery",
    "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 736,
+   "tris": 1200,
    "center": [
-    -0.02379,
-    0.04504,
-    0.02167
+    -0.02369,
+    0.04506,
+    0.02168
    ],
    "min": [
-    -0.03846,
-    0.03787,
+    -0.03844,
+    0.03782,
     0.01705
    ],
    "max": [
-    -0.00912,
-    0.0522,
-    0.02629
+    -0.00894,
+    0.0523,
+    0.02631
    ],
-   "note": "Ungrouped from intracranial_arteries (Middle cerebral artery (M1-segment).r)"
+   "note": "Wave A real Z-Anatomy curve: Middle cerebral artery (M1-segment).r",
+   "layerRole": "standalone"
   },
   {
    "id": "mca_l",
    "masterId": "mca_l",
-   "name": "Middle cerebral artery (L)",
+   "name": "Middle cerebral artery M1 (L)",
    "category": "artery",
    "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 736,
+   "tris": 1200,
    "center": [
-    0.02379,
-    0.04504,
-    0.02167
+    0.02369,
+    0.04506,
+    0.02168
    ],
    "min": [
-    0.00912,
-    0.03787,
+    0.00894,
+    0.03782,
     0.01705
    ],
    "max": [
-    0.03846,
-    0.0522,
-    0.02629
+    0.03844,
+    0.0523,
+    0.02631
    ],
-   "note": "Ungrouped from intracranial_arteries (Middle cerebral artery (M1-segment).l)"
+   "note": "Wave A real Z-Anatomy curve: Middle cerebral artery (M1-segment).l",
+   "layerRole": "standalone"
   },
   {
    "id": "aca_r",
@@ -12673,23 +12684,24 @@
    "category": "artery",
    "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 736,
+   "tris": 768,
    "center": [
-    -0.00786,
-    0.04723,
-    0.02892
+    -0.00793,
+    0.04701,
+    0.02903
    ],
    "min": [
-    -0.01272,
-    0.03967,
-    0.02157
+    -0.01283,
+    0.03951,
+    0.02154
    ],
    "max": [
-    -0.003,
-    0.05479,
-    0.03627
+    -0.00302,
+    0.0545,
+    0.03651
    ],
-   "note": "Ungrouped from intracranial_arteries (Anterior cerebral artery.r)"
+   "note": "Wave A real Z-Anatomy curve: Anterior cerebral artery.r",
+   "layerRole": "standalone"
   },
   {
    "id": "aca_l",
@@ -12698,23 +12710,24 @@
    "category": "artery",
    "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 736,
+   "tris": 768,
    "center": [
-    0.00786,
-    0.04723,
-    0.02892
+    0.00793,
+    0.04701,
+    0.02903
    ],
    "min": [
-    0.003,
-    0.03967,
-    0.02157
+    0.00302,
+    0.03951,
+    0.02154
    ],
    "max": [
-    0.01272,
-    0.05479,
-    0.03627
+    0.01283,
+    0.0545,
+    0.03651
    ],
-   "note": "Ungrouped from intracranial_arteries (Anterior cerebral artery.l)"
+   "note": "Wave A real Z-Anatomy curve: Anterior cerebral artery.l",
+   "layerRole": "standalone"
   },
   {
    "id": "pca_r",
@@ -12723,23 +12736,24 @@
    "category": "artery",
    "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 832,
+   "tris": 1062,
    "center": [
-    -0.00804,
-    0.05525,
-    -0.00755
+    -0.02772,
+    0.05007,
+    -0.02712
    ],
    "min": [
-    -0.01703,
-    0.03646,
-    -0.02948
+    -0.05564,
+    0.02682,
+    -0.06803
    ],
    "max": [
-    0.00095,
-    0.07404,
-    0.01438
+    0.0002,
+    0.07332,
+    0.01379
    ],
-   "note": "Ungrouped from intracranial_arteries (Posterior cerebral artery.r)"
+   "note": "Wave A real Z-Anatomy curve: Posterior cerebral artery.r",
+   "layerRole": "standalone"
   },
   {
    "id": "pca_l",
@@ -12748,23 +12762,24 @@
    "category": "artery",
    "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 832,
+   "tris": 986,
    "center": [
-    0.00804,
-    0.05525,
-    -0.00755
+    0.02767,
+    0.0501,
+    -0.02711
    ],
    "min": [
-    -0.00095,
-    0.03646,
-    -0.02948
+    -0.0002,
+    0.02688,
+    -0.06801
    ],
    "max": [
-    0.01703,
-    0.07404,
-    0.01438
+    0.05554,
+    0.07332,
+    0.01379
    ],
-   "note": "Ungrouped from intracranial_arteries (Posterior cerebral artery.l)"
+   "note": "Wave A real Z-Anatomy curve: Posterior cerebral artery.l",
+   "layerRole": "standalone"
   },
   {
    "id": "basilar_a",
@@ -12773,23 +12788,24 @@
    "category": "artery",
    "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 736,
+   "tris": 720,
    "center": [
     0.0,
-    0.02483,
-    0.00322
+    0.02512,
+    0.00302
    ],
    "min": [
-    -0.00147,
-    0.01239,
-    -0.00333
+    -0.0011,
+    0.01307,
+    -0.00329
    ],
    "max": [
-    0.00147,
-    0.03726,
-    0.00977
+    0.0011,
+    0.03717,
+    0.00932
    ],
-   "note": "Ungrouped from intracranial_arteries (Basilar artery)"
+   "note": "Wave A real Z-Anatomy curve: Basilar artery",
+   "layerRole": "standalone"
   },
   {
    "id": "pcoma_r",
@@ -12798,23 +12814,24 @@
    "category": "artery",
    "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 736,
+   "tris": 720,
    "center": [
-    -0.00813,
+    -0.00811,
     0.04027,
-    0.01519
+    0.01517
    ],
    "min": [
-    -0.01173,
-    0.03849,
-    0.00886
+    -0.01171,
+    0.03847,
+    0.00887
    ],
    "max": [
-    -0.00452,
-    0.04205,
-    0.02151
+    -0.00451,
+    0.04207,
+    0.02147
    ],
-   "note": "Ungrouped from intracranial_arteries (Posterior communicating artery.r)"
+   "note": "Wave A real Z-Anatomy curve: Posterior communicating artery.r",
+   "layerRole": "standalone"
   },
   {
    "id": "pcoma_l",
@@ -12823,48 +12840,50 @@
    "category": "artery",
    "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 736,
+   "tris": 720,
    "center": [
-    0.00813,
+    0.00811,
     0.04027,
-    0.01519
+    0.01517
    ],
    "min": [
-    0.00452,
-    0.03849,
-    0.00886
+    0.00451,
+    0.03847,
+    0.00887
    ],
    "max": [
-    0.01173,
-    0.04205,
-    0.02151
+    0.01171,
+    0.04207,
+    0.02147
    ],
-   "note": "Ungrouped from intracranial_arteries (Posterior communicating artery.l)"
+   "note": "Wave A real Z-Anatomy curve: Posterior communicating artery.l",
+   "layerRole": "standalone"
   },
   {
    "id": "acoma",
    "masterId": "acoma",
    "name": "Anterior communicating artery",
    "category": "artery",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 1280,
+   "tris": 720,
    "center": [
-    -5e-05,
-    0.04484,
-    0.02329
+    0.00021,
+    0.04486,
+    0.0232
    ],
    "min": [
-    -0.00339,
-    0.04415,
-    0.0224
+    -0.00329,
+    0.04414,
+    0.02241
    ],
    "max": [
-    0.00329,
-    0.04553,
-    0.02417
+    0.00372,
+    0.04558,
+    0.02399
    ],
-   "note": "Z-Anatomy Anterior communicating artery"
+   "note": "Wave A Z-Anatomy AComA mesh centerline tube",
+   "layerRole": "standalone"
   },
   {
    "id": "ppg",
@@ -13219,6 +13238,1837 @@
     0.07269
    ],
    "note": "Ciliary body ring from Z-Anatomy Ciliary body-curve.r (L mirrored)"
+  },
+  {
+   "id": "epicranial_aponeurosis_l",
+   "masterId": "epicranial_aponeurosis_l",
+   "name": "Epicranial aponeurosis (galea) (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 36767,
+   "center": [
+    0.03345,
+    0.08805,
+    -0.01094
+   ],
+   "min": [
+    1e-05,
+    0.03352,
+    -0.10519
+   ],
+   "max": [
+    0.06689,
+    0.14258,
+    0.08331
+   ],
+   "note": "Wave A Z-Anatomy outer galeal sheet (L)",
+   "sheetThicknessMm": 0.68,
+   "sheetAnisotropy": 0.88,
+   "continuityId": "galea_cont_l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "frontal_cortex_r",
+   "masterId": "frontal_cortex_r",
+   "name": "Frontal Cortex (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1500,
+   "center": [
+    -0.02917,
+    0.08893,
+    0.01496
+   ],
+   "min": [
+    -0.06055,
+    0.04194,
+    -0.05196
+   ],
+   "max": [
+    0.00221,
+    0.13592,
+    0.08188
+   ],
+   "note": "Wave A lobar division from 18 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_r"
+  },
+  {
+   "id": "parietal_cortex_r",
+   "masterId": "parietal_cortex_r",
+   "name": "Parietal Cortex (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1676,
+   "center": [
+    -0.03352,
+    0.09806,
+    -0.04126
+   ],
+   "min": [
+    -0.06837,
+    0.06487,
+    -0.09129
+   ],
+   "max": [
+    0.00134,
+    0.13125,
+    0.00876
+   ],
+   "note": "Wave A lobar division from 9 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_r"
+  },
+  {
+   "id": "temporal_cortex_r",
+   "masterId": "temporal_cortex_r",
+   "name": "Temporal Cortex (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1944,
+   "center": [
+    -0.03568,
+    0.0543,
+    0.00019
+   ],
+   "min": [
+    -0.06943,
+    0.01728,
+    -0.08175
+   ],
+   "max": [
+    -0.00193,
+    0.09132,
+    0.08213
+   ],
+   "note": "Wave A lobar division from 16 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_r"
+  },
+  {
+   "id": "occipital_cortex_r",
+   "masterId": "occipital_cortex_r",
+   "name": "Occipital Cortex (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1382,
+   "center": [
+    -0.02635,
+    0.07601,
+    -0.06654
+   ],
+   "min": [
+    -0.05493,
+    0.02452,
+    -0.09981
+   ],
+   "max": [
+    0.00223,
+    0.1275,
+    -0.03327
+   ],
+   "note": "Wave A lobar division from 12 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_r"
+  },
+  {
+   "id": "insula_cortex_r",
+   "masterId": "insula_cortex_r",
+   "name": "Insula Cortex (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1552,
+   "center": [
+    -0.04832,
+    0.07229,
+    0.01002
+   ],
+   "min": [
+    -0.06818,
+    0.06138,
+    -0.02042
+   ],
+   "max": [
+    -0.02845,
+    0.08321,
+    0.04045
+   ],
+   "note": "Wave A lobar division from 2 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_r"
+  },
+  {
+   "id": "cingulate_limbic_cortex_r",
+   "masterId": "cingulate_limbic_cortex_r",
+   "name": "Cingulate Limbic Cortex (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1408,
+   "center": [
+    -0.02042,
+    0.06762,
+    -0.0093
+   ],
+   "min": [
+    -0.04238,
+    0.0169,
+    -0.05371
+   ],
+   "max": [
+    0.00153,
+    0.11835,
+    0.03511
+   ],
+   "note": "Wave A lobar division from 10 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_r"
+  },
+  {
+   "id": "frontal_cortex_l",
+   "masterId": "frontal_cortex_l",
+   "name": "Frontal Cortex (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1470,
+   "center": [
+    0.03003,
+    0.08878,
+    0.01529
+   ],
+   "min": [
+    -0.00032,
+    0.04176,
+    -0.0515
+   ],
+   "max": [
+    0.06038,
+    0.1358,
+    0.08208
+   ],
+   "note": "Wave A lobar division from 18 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_l"
+  },
+  {
+   "id": "parietal_cortex_l",
+   "masterId": "parietal_cortex_l",
+   "name": "Parietal Cortex (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1628,
+   "center": [
+    0.03427,
+    0.09842,
+    -0.04115
+   ],
+   "min": [
+    -0.00045,
+    0.06536,
+    -0.09129
+   ],
+   "max": [
+    0.06899,
+    0.13148,
+    0.009
+   ],
+   "note": "Wave A lobar division from 9 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_l"
+  },
+  {
+   "id": "temporal_cortex_l",
+   "masterId": "temporal_cortex_l",
+   "name": "Temporal Cortex (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1864,
+   "center": [
+    0.03625,
+    0.05423,
+    0.0003
+   ],
+   "min": [
+    0.00277,
+    0.0174,
+    -0.08144
+   ],
+   "max": [
+    0.06973,
+    0.09105,
+    0.08203
+   ],
+   "note": "Wave A lobar division from 16 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_l"
+  },
+  {
+   "id": "occipital_cortex_l",
+   "masterId": "occipital_cortex_l",
+   "name": "Occipital Cortex (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1914,
+   "center": [
+    0.0276,
+    0.07576,
+    -0.0666
+   ],
+   "min": [
+    -0.00015,
+    0.02437,
+    -0.09959
+   ],
+   "max": [
+    0.05536,
+    0.12716,
+    -0.03361
+   ],
+   "note": "Wave A lobar division from 12 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_l"
+  },
+  {
+   "id": "insula_cortex_l",
+   "masterId": "insula_cortex_l",
+   "name": "Insula Cortex (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1608,
+   "center": [
+    0.04906,
+    0.07237,
+    0.01007
+   ],
+   "min": [
+    0.02933,
+    0.06126,
+    -0.02043
+   ],
+   "max": [
+    0.0688,
+    0.08349,
+    0.04057
+   ],
+   "note": "Wave A lobar division from 2 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_l"
+  },
+  {
+   "id": "cingulate_limbic_cortex_l",
+   "masterId": "cingulate_limbic_cortex_l",
+   "name": "Cingulate Limbic Cortex (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1416,
+   "center": [
+    0.02133,
+    0.06746,
+    -0.00929
+   ],
+   "min": [
+    -0.00037,
+    0.01666,
+    -0.0536
+   ],
+   "max": [
+    0.04302,
+    0.11825,
+    0.03503
+   ],
+   "note": "Wave A lobar division from 10 delta objects",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brain_cerebrum_l"
+  },
+  {
+   "id": "mca_m2_r",
+   "masterId": "mca_m2_r",
+   "name": "Middle cerebral artery M2 insular (R)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1140,
+   "center": [
+    -0.04264,
+    0.05621,
+    0.0179
+   ],
+   "min": [
+    -0.04902,
+    0.05017,
+    0.01481
+   ],
+   "max": [
+    -0.03627,
+    0.06225,
+    0.021
+   ],
+   "note": "Wave A real Z-Anatomy curve: Insular branches of middle cerebral artery (M2).r",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "mca_m2_l",
+   "masterId": "mca_m2_l",
+   "name": "Middle cerebral artery M2 insular (L)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1140,
+   "center": [
+    0.04264,
+    0.05621,
+    0.0179
+   ],
+   "min": [
+    0.03627,
+    0.05017,
+    0.01481
+   ],
+   "max": [
+    0.04902,
+    0.06225,
+    0.021
+   ],
+   "note": "Wave A real Z-Anatomy curve: Insular branches of middle cerebral artery (M2-segment).l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "mca_m3_r",
+   "masterId": "mca_m3_r",
+   "name": "Middle cerebral artery M3 opercular (R)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1488,
+   "center": [
+    -0.05341,
+    0.06482,
+    -0.01893
+   ],
+   "min": [
+    -0.06063,
+    0.05659,
+    -0.05474
+   ],
+   "max": [
+    -0.0462,
+    0.07304,
+    0.01688
+   ],
+   "note": "Wave A real Z-Anatomy curve: Middle cerebral artery (M3-segment).r",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "mca_m3_l",
+   "masterId": "mca_m3_l",
+   "name": "Middle cerebral artery M3 opercular (L)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1488,
+   "center": [
+    0.05341,
+    0.06482,
+    -0.01893
+   ],
+   "min": [
+    0.0462,
+    0.05659,
+    -0.05474
+   ],
+   "max": [
+    0.06063,
+    0.07304,
+    0.01688
+   ],
+   "note": "Wave A real Z-Anatomy curve: Middle cerebral artery (M3 segment).l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "pericallosal_a_r",
+   "masterId": "pericallosal_a_r",
+   "name": "Pericallosal artery (R)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1120,
+   "center": [
+    -0.0147,
+    0.09345,
+    -0.01225
+   ],
+   "min": [
+    -0.03029,
+    0.0513,
+    -0.06507
+   ],
+   "max": [
+    0.0009,
+    0.1356,
+    0.04056
+   ],
+   "note": "Wave A real Z-Anatomy curve: Pericallosal artery.r",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "pericallosal_a_l",
+   "masterId": "pericallosal_a_l",
+   "name": "Pericallosal artery (L)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 976,
+   "center": [
+    0.01471,
+    0.09347,
+    -0.01226
+   ],
+   "min": [
+    -0.00094,
+    0.05135,
+    -0.06508
+   ],
+   "max": [
+    0.03036,
+    0.13559,
+    0.04056
+   ],
+   "note": "Wave A real Z-Anatomy curve: Pericallosal artery.l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "callosomarginal_a_r",
+   "masterId": "callosomarginal_a_r",
+   "name": "Callosomarginal artery (R)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1696,
+   "center": [
+    -0.01073,
+    0.09212,
+    0.04079
+   ],
+   "min": [
+    -0.02145,
+    0.05332,
+    0.01437
+   ],
+   "max": [
+    -1e-05,
+    0.13091,
+    0.06721
+   ],
+   "note": "Wave A real Z-Anatomy curve: Callosomarginal artery.r",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "callosomarginal_a_l",
+   "masterId": "callosomarginal_a_l",
+   "name": "Callosomarginal artery (L)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1696,
+   "center": [
+    0.01073,
+    0.09212,
+    0.04079
+   ],
+   "min": [
+    1e-05,
+    0.05332,
+    0.01437
+   ],
+   "max": [
+    0.02145,
+    0.13091,
+    0.06721
+   ],
+   "note": "Wave A real Z-Anatomy curve: Callosomarginal artery.l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "sca_cerebellar_a_r",
+   "masterId": "sca_cerebellar_a_r",
+   "name": "Superior cerebellar artery (R)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1600,
+   "center": [
+    -0.02207,
+    0.03336,
+    -0.02846
+   ],
+   "min": [
+    -0.045,
+    0.01795,
+    -0.06574
+   ],
+   "max": [
+    0.00087,
+    0.04878,
+    0.00882
+   ],
+   "note": "Wave A real Z-Anatomy curve: Superior cerebellar artery.r",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "sca_cerebellar_a_l",
+   "masterId": "sca_cerebellar_a_l",
+   "name": "Superior cerebellar artery (L)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1600,
+   "center": [
+    0.02207,
+    0.03336,
+    -0.02846
+   ],
+   "min": [
+    -0.00087,
+    0.01795,
+    -0.06574
+   ],
+   "max": [
+    0.045,
+    0.04878,
+    0.00882
+   ],
+   "note": "Wave A real Z-Anatomy curve: Superior cerebellar artery.l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "aica_a_r",
+   "masterId": "aica_a_r",
+   "name": "Anterior inferior cerebellar artery (R)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1392,
+   "center": [
+    -0.01735,
+    0.01509,
+    -0.01286
+   ],
+   "min": [
+    -0.03464,
+    0.01019,
+    -0.02654
+   ],
+   "max": [
+    -5e-05,
+    0.01999,
+    0.00083
+   ],
+   "note": "Wave A real Z-Anatomy curve: Anterior inferior cerebellar artery.r",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "aica_a_l",
+   "masterId": "aica_a_l",
+   "name": "Anterior inferior cerebellar artery (L)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1392,
+   "center": [
+    0.01735,
+    0.01509,
+    -0.01286
+   ],
+   "min": [
+    5e-05,
+    0.01019,
+    -0.02654
+   ],
+   "max": [
+    0.03464,
+    0.01999,
+    0.00083
+   ],
+   "note": "Wave A real Z-Anatomy curve: Anterior inferior cerebellar artery.l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "pica_a_r",
+   "masterId": "pica_a_r",
+   "name": "Posterior inferior cerebellar artery (R)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1664,
+   "center": [
+    -0.02924,
+    0.01119,
+    -0.04409
+   ],
+   "min": [
+    -0.05211,
+    -0.00313,
+    -0.07412
+   ],
+   "max": [
+    -0.00637,
+    0.0255,
+    -0.01405
+   ],
+   "note": "Wave A real Z-Anatomy curve: Posterior inferior cerebellar artery.r",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "pica_a_l",
+   "masterId": "pica_a_l",
+   "name": "Posterior inferior cerebellar artery (L)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1664,
+   "center": [
+    0.02924,
+    0.01119,
+    -0.04409
+   ],
+   "min": [
+    0.00637,
+    -0.00313,
+    -0.07412
+   ],
+   "max": [
+    0.05211,
+    0.0255,
+    -0.01405
+   ],
+   "note": "Wave A real Z-Anatomy curve: Posterior inferior cerebellar artery.l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "lenticulostriate_a_r",
+   "masterId": "lenticulostriate_a_r",
+   "name": "Lenticulostriate arteries (R)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1680,
+   "center": [
+    -0.01899,
+    0.05118,
+    0.02492
+   ],
+   "min": [
+    -0.0284,
+    0.04429,
+    0.02044
+   ],
+   "max": [
+    -0.00957,
+    0.05806,
+    0.0294
+   ],
+   "note": "Wave A real Z-Anatomy curve: Proximal lateral striate branches.r",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "lenticulostriate_a_l",
+   "masterId": "lenticulostriate_a_l",
+   "name": "Lenticulostriate arteries (L)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1680,
+   "center": [
+    0.01899,
+    0.05118,
+    0.02492
+   ],
+   "min": [
+    0.00957,
+    0.04429,
+    0.02044
+   ],
+   "max": [
+    0.0284,
+    0.05806,
+    0.0294
+   ],
+   "note": "Wave A real Z-Anatomy curve: Proximal lateral striate branches.l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "pontine_aa_r",
+   "masterId": "pontine_aa_r",
+   "name": "Pontine branches of basilar artery (R)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1600,
+   "center": [
+    -0.0115,
+    0.02323,
+    -0.00337
+   ],
+   "min": [
+    -0.02337,
+    0.01745,
+    -0.01448
+   ],
+   "max": [
+    0.00037,
+    0.02901,
+    0.00775
+   ],
+   "note": "Wave A real Z-Anatomy curve: Medial pontine branches of basilar artery.r",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "pontine_aa_l",
+   "masterId": "pontine_aa_l",
+   "name": "Pontine branches of basilar artery (L)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1600,
+   "center": [
+    0.0115,
+    0.02323,
+    -0.00337
+   ],
+   "min": [
+    -0.00037,
+    0.01745,
+    -0.01448
+   ],
+   "max": [
+    0.02337,
+    0.02901,
+    0.00775
+   ],
+   "note": "Wave A real Z-Anatomy curve: Medial pontine branches of basilar artery.l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "midbrain",
+   "masterId": "midbrain",
+   "name": "Midbrain",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1114,
+   "center": [
+    0.00035,
+    0.04434,
+    -0.00512
+   ],
+   "min": [
+    -0.02067,
+    0.03589,
+    -0.02131
+   ],
+   "max": [
+    0.02136,
+    0.05278,
+    0.01107
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brainstem"
+  },
+  {
+   "id": "pons",
+   "masterId": "pons",
+   "name": "Pons",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1686,
+   "center": [
+    0.00053,
+    0.02428,
+    -0.00832
+   ],
+   "min": [
+    -0.02053,
+    0.01021,
+    -0.02516
+   ],
+   "max": [
+    0.02158,
+    0.03834,
+    0.00852
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brainstem"
+  },
+  {
+   "id": "medulla_oblongata",
+   "masterId": "medulla_oblongata",
+   "name": "Medulla oblongata",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1218,
+   "center": [
+    0.00033,
+    -0.00589,
+    -0.01964
+   ],
+   "min": [
+    -0.01301,
+    -0.02626,
+    -0.03611
+   ],
+   "max": [
+    0.01367,
+    0.01447,
+    -0.00318
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "brainstem"
+  },
+  {
+   "id": "thalamus_r",
+   "masterId": "thalamus_r",
+   "name": "Thalamus (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 758,
+   "center": [
+    -0.01195,
+    0.0606,
+    -0.00809
+   ],
+   "min": [
+    -0.02329,
+    0.04915,
+    -0.02581
+   ],
+   "max": [
+    -0.00061,
+    0.07205,
+    0.00962
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "thalamus_basal_r"
+  },
+  {
+   "id": "caudate_nucleus_r",
+   "masterId": "caudate_nucleus_r",
+   "name": "Caudate nucleus (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 910,
+   "center": [
+    -0.01796,
+    0.06538,
+    0.00359
+   ],
+   "min": [
+    -0.03338,
+    0.04733,
+    -0.02723
+   ],
+   "max": [
+    -0.00254,
+    0.08342,
+    0.03441
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "thalamus_basal_r"
+  },
+  {
+   "id": "lentiform_putamen_pallidum_r",
+   "masterId": "lentiform_putamen_pallidum_r",
+   "name": "Lentiform nucleus / putamen / globus pallidus (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1770,
+   "center": [
+    -0.02055,
+    0.06698,
+    0.00332
+   ],
+   "min": [
+    -0.03432,
+    0.05057,
+    -0.0229
+   ],
+   "max": [
+    -0.00679,
+    0.08339,
+    0.02954
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "thalamus_basal_r"
+  },
+  {
+   "id": "transverse_sinus_r",
+   "masterId": "transverse_sinus_r",
+   "name": "Transverse sinus (R)",
+   "category": "vein",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "vein",
+   "tris": 1392,
+   "center": [
+    -0.03007,
+    0.02236,
+    -0.05985
+   ],
+   "min": [
+    -0.06056,
+    0.0153,
+    -0.08058
+   ],
+   "max": [
+    0.00041,
+    0.02941,
+    -0.03912
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "transverse_sigmoid_sinus_r"
+  },
+  {
+   "id": "sigmoid_sinus_r",
+   "masterId": "sigmoid_sinus_r",
+   "name": "Sigmoid sinus (R)",
+   "category": "vein",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "vein",
+   "tris": 720,
+   "center": [
+    -0.05289,
+    0.01534,
+    -0.03092
+   ],
+   "min": [
+    -0.06094,
+    0.0017,
+    -0.0407
+   ],
+   "max": [
+    -0.04485,
+    0.02897,
+    -0.02114
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "transverse_sigmoid_sinus_r"
+  },
+  {
+   "id": "thalamus_l",
+   "masterId": "thalamus_l",
+   "name": "Thalamus (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 758,
+   "center": [
+    0.01195,
+    0.0606,
+    -0.00809
+   ],
+   "min": [
+    0.00061,
+    0.04915,
+    -0.02581
+   ],
+   "max": [
+    0.02329,
+    0.07205,
+    0.00962
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "thalamus_basal_l"
+  },
+  {
+   "id": "caudate_nucleus_l",
+   "masterId": "caudate_nucleus_l",
+   "name": "Caudate nucleus (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 914,
+   "center": [
+    0.01796,
+    0.06538,
+    0.00357
+   ],
+   "min": [
+    0.00254,
+    0.04733,
+    -0.02728
+   ],
+   "max": [
+    0.03338,
+    0.08342,
+    0.03441
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "thalamus_basal_l"
+  },
+  {
+   "id": "lentiform_putamen_pallidum_l",
+   "masterId": "lentiform_putamen_pallidum_l",
+   "name": "Lentiform nucleus / putamen / globus pallidus (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1752,
+   "center": [
+    0.02096,
+    0.06701,
+    0.00342
+   ],
+   "min": [
+    0.00725,
+    0.05059,
+    -0.02294
+   ],
+   "max": [
+    0.03467,
+    0.08344,
+    0.02977
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "thalamus_basal_l"
+  },
+  {
+   "id": "transverse_sinus_l",
+   "masterId": "transverse_sinus_l",
+   "name": "Transverse sinus (L)",
+   "category": "vein",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "vein",
+   "tris": 1392,
+   "center": [
+    0.03007,
+    0.02236,
+    -0.05985
+   ],
+   "min": [
+    -0.00041,
+    0.0153,
+    -0.08058
+   ],
+   "max": [
+    0.06056,
+    0.02941,
+    -0.03912
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "transverse_sigmoid_sinus_l"
+  },
+  {
+   "id": "sigmoid_sinus_l",
+   "masterId": "sigmoid_sinus_l",
+   "name": "Sigmoid sinus (L)",
+   "category": "vein",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "vein",
+   "tris": 720,
+   "center": [
+    0.05289,
+    0.01534,
+    -0.03092
+   ],
+   "min": [
+    0.04485,
+    0.0017,
+    -0.0407
+   ],
+   "max": [
+    0.06094,
+    0.02897,
+    -0.02114
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "transverse_sigmoid_sinus_l"
+  },
+  {
+   "id": "vestibulocochlear_n_r",
+   "masterId": "vestibulocochlear_n_r",
+   "name": "Vestibulocochlear nerve CN VIII (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 720,
+   "center": [
+    -0.02136,
+    0.01151,
+    -0.01247
+   ],
+   "min": [
+    -0.02802,
+    0.01018,
+    -0.01582
+   ],
+   "max": [
+    -0.01469,
+    0.01285,
+    -0.00912
+   ],
+   "note": "Clean-room authored from non-NC temporal bone/CPA landmarks",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "cochlear_n_r",
+   "masterId": "cochlear_n_r",
+   "name": "Cochlear nerve (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 720,
+   "center": [
+    -0.02667,
+    0.01175,
+    -0.00799
+   ],
+   "min": [
+    -0.02874,
+    0.01109,
+    -0.01213
+   ],
+   "max": [
+    -0.02459,
+    0.01241,
+    -0.00385
+   ],
+   "note": "Clean-room authored from non-NC temporal bone/CPA landmarks",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "vestibular_n_r",
+   "masterId": "vestibular_n_r",
+   "name": "Vestibular nerve (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 720,
+   "center": [
+    -0.02752,
+    0.01228,
+    -0.0106
+   ],
+   "min": [
+    -0.03022,
+    0.01159,
+    -0.01243
+   ],
+   "max": [
+    -0.02481,
+    0.01298,
+    -0.00878
+   ],
+   "note": "Clean-room authored from non-NC temporal bone/CPA landmarks",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "cochlear_nuclei_r",
+   "masterId": "cochlear_nuclei_r",
+   "name": "Cochlear nuclei (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    -0.0115,
+    0.0108,
+    -0.0175
+   ],
+   "min": [
+    -0.0137,
+    0.0088,
+    -0.0195
+   ],
+   "max": [
+    -0.0093,
+    0.0128,
+    -0.0155
+   ],
+   "note": "Clean-room authored dorsolateral pontomedullary nuclei",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "vestibular_nuclei_r",
+   "masterId": "vestibular_nuclei_r",
+   "name": "Vestibular nuclei (R)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    -0.0095,
+    0.0122,
+    -0.0185
+   ],
+   "min": [
+    -0.0123,
+    0.009,
+    -0.0207
+   ],
+   "max": [
+    -0.0067,
+    0.0154,
+    -0.0163
+   ],
+   "note": "Clean-room authored dorsolateral pontomedullary nuclei",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "tympanic_membrane_r",
+   "masterId": "tympanic_membrane_r",
+   "name": "Tympanic membrane (R)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 288,
+   "center": [
+    -0.0385,
+    0.01,
+    -0.006
+   ],
+   "min": [
+    -0.041,
+    0.0055,
+    -0.00977
+   ],
+   "max": [
+    -0.036,
+    0.0145,
+    -0.00223
+   ],
+   "note": "Clean-room 0.10 mm tympanic membrane anchored to temporal bone",
+   "sheetThicknessMm": 0.1,
+   "sheetAnisotropy": 0.72,
+   "continuityId": "tymp_memb_r",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "malleus_r",
+   "masterId": "malleus_r",
+   "name": "Malleus (R)",
+   "category": "bone",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 776,
+   "center": [
+    -0.03591,
+    0.01299,
+    -0.00601
+   ],
+   "min": [
+    -0.03765,
+    0.01035,
+    -0.00733
+   ],
+   "max": [
+    -0.03417,
+    0.01563,
+    -0.00468
+   ],
+   "note": "Clean-room ossicle anchored to tympanic umbo",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "incus_r",
+   "masterId": "incus_r",
+   "name": "Incus (R)",
+   "category": "bone",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 758,
+   "center": [
+    -0.03346,
+    0.01361,
+    -0.00761
+   ],
+   "min": [
+    -0.03515,
+    0.01117,
+    -0.00893
+   ],
+   "max": [
+    -0.03177,
+    0.01606,
+    -0.00629
+   ],
+   "note": "Clean-room ossicle articulating malleus to stapes",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "stapes_r",
+   "masterId": "stapes_r",
+   "name": "Stapes (R)",
+   "category": "bone",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1232,
+   "center": [
+    -0.03217,
+    0.01142,
+    -0.00798
+   ],
+   "min": [
+    -0.03265,
+    0.01062,
+    -0.00936
+   ],
+   "max": [
+    -0.03169,
+    0.01222,
+    -0.00661
+   ],
+   "note": "Clean-room stirrup ossicle anchored at oval window",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "cochlea_r",
+   "masterId": "cochlea_r",
+   "name": "Cochlea (2.5-turn clean-room) (R)",
+   "category": "fluid_viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 960,
+   "center": [
+    -0.02777,
+    0.01143,
+    -0.00517
+   ],
+   "min": [
+    -0.03104,
+    0.00765,
+    -0.00879
+   ],
+   "max": [
+    -0.02451,
+    0.01521,
+    -0.00156
+   ],
+   "note": "Clean-room 2.5-turn spiral labyrinth anchored to non-NC petrous temporal bone",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "vestibule_semicircular_canals_r",
+   "masterId": "vestibule_semicircular_canals_r",
+   "name": "Vestibule & semicircular canals (R)",
+   "category": "fluid_viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1358,
+   "center": [
+    -0.03049,
+    0.01401,
+    -0.01105
+   ],
+   "min": [
+    -0.03477,
+    0.00925,
+    -0.01554
+   ],
+   "max": [
+    -0.02621,
+    0.01877,
+    -0.00656
+   ],
+   "note": "Clean-room 3-canal vestibular labyrinth anchored to non-NC petrous temporal bone",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "zonular_fibres_r",
+   "masterId": "zonular_fibres_r",
+   "name": "Zonular fibres of lens (R)",
+   "category": "ligament",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 720,
+   "center": [
+    -0.03109,
+    0.02618,
+    0.07166
+   ],
+   "min": [
+    -0.03753,
+    0.01974,
+    0.07109
+   ],
+   "max": [
+    -0.02465,
+    0.03262,
+    0.07223
+   ],
+   "note": "Clean-room suspensory ligament ring linking lens to ciliary body",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "vestibulocochlear_n_l",
+   "masterId": "vestibulocochlear_n_l",
+   "name": "Vestibulocochlear nerve CN VIII (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 720,
+   "center": [
+    0.02136,
+    0.01151,
+    -0.01247
+   ],
+   "min": [
+    0.01469,
+    0.01018,
+    -0.01582
+   ],
+   "max": [
+    0.02802,
+    0.01285,
+    -0.00912
+   ],
+   "note": "Clean-room authored from non-NC temporal bone/CPA landmarks",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "cochlear_n_l",
+   "masterId": "cochlear_n_l",
+   "name": "Cochlear nerve (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 720,
+   "center": [
+    0.02667,
+    0.01175,
+    -0.00799
+   ],
+   "min": [
+    0.02459,
+    0.01109,
+    -0.01213
+   ],
+   "max": [
+    0.02874,
+    0.01241,
+    -0.00385
+   ],
+   "note": "Clean-room authored from non-NC temporal bone/CPA landmarks",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "vestibular_n_l",
+   "masterId": "vestibular_n_l",
+   "name": "Vestibular nerve (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 720,
+   "center": [
+    0.02752,
+    0.01228,
+    -0.0106
+   ],
+   "min": [
+    0.02481,
+    0.01159,
+    -0.01243
+   ],
+   "max": [
+    0.03022,
+    0.01298,
+    -0.00878
+   ],
+   "note": "Clean-room authored from non-NC temporal bone/CPA landmarks",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "cochlear_nuclei_l",
+   "masterId": "cochlear_nuclei_l",
+   "name": "Cochlear nuclei (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    0.0115,
+    0.0108,
+    -0.0175
+   ],
+   "min": [
+    0.0093,
+    0.0088,
+    -0.0195
+   ],
+   "max": [
+    0.0137,
+    0.0128,
+    -0.0155
+   ],
+   "note": "Clean-room authored dorsolateral pontomedullary nuclei",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "vestibular_nuclei_l",
+   "masterId": "vestibular_nuclei_l",
+   "name": "Vestibular nuclei (L)",
+   "category": "brain",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    0.0095,
+    0.0122,
+    -0.0185
+   ],
+   "min": [
+    0.0067,
+    0.009,
+    -0.0207
+   ],
+   "max": [
+    0.0123,
+    0.0154,
+    -0.0163
+   ],
+   "note": "Clean-room authored dorsolateral pontomedullary nuclei",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "tympanic_membrane_l",
+   "masterId": "tympanic_membrane_l",
+   "name": "Tympanic membrane (L)",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 288,
+   "center": [
+    0.0385,
+    0.01,
+    -0.006
+   ],
+   "min": [
+    0.036,
+    0.0055,
+    -0.00977
+   ],
+   "max": [
+    0.041,
+    0.0145,
+    -0.00223
+   ],
+   "note": "Clean-room 0.10 mm tympanic membrane anchored to temporal bone",
+   "sheetThicknessMm": 0.1,
+   "sheetAnisotropy": 0.72,
+   "continuityId": "tymp_memb_l",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "malleus_l",
+   "masterId": "malleus_l",
+   "name": "Malleus (L)",
+   "category": "bone",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 780,
+   "center": [
+    0.03597,
+    0.01299,
+    -0.00601
+   ],
+   "min": [
+    0.03425,
+    0.01034,
+    -0.00733
+   ],
+   "max": [
+    0.03769,
+    0.01563,
+    -0.00468
+   ],
+   "note": "Clean-room ossicle anchored to tympanic umbo",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "incus_l",
+   "masterId": "incus_l",
+   "name": "Incus (L)",
+   "category": "bone",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 760,
+   "center": [
+    0.0336,
+    0.01363,
+    -0.00761
+   ],
+   "min": [
+    0.03191,
+    0.01119,
+    -0.00893
+   ],
+   "max": [
+    0.03529,
+    0.01606,
+    -0.00628
+   ],
+   "note": "Clean-room ossicle articulating malleus to stapes",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "stapes_l",
+   "masterId": "stapes_l",
+   "name": "Stapes (L)",
+   "category": "bone",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1232,
+   "center": [
+    0.0322,
+    0.01142,
+    -0.00798
+   ],
+   "min": [
+    0.03169,
+    0.01062,
+    -0.00936
+   ],
+   "max": [
+    0.03271,
+    0.01222,
+    -0.00661
+   ],
+   "note": "Clean-room stirrup ossicle anchored at oval window",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "cochlea_l",
+   "masterId": "cochlea_l",
+   "name": "Cochlea (2.5-turn clean-room) (L)",
+   "category": "fluid_viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 960,
+   "center": [
+    0.02735,
+    0.01141,
+    -0.00473
+   ],
+   "min": [
+    0.02361,
+    0.00762,
+    -0.00789
+   ],
+   "max": [
+    0.03109,
+    0.01521,
+    -0.00156
+   ],
+   "note": "Clean-room 2.5-turn spiral labyrinth anchored to non-NC petrous temporal bone",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "vestibule_semicircular_canals_l",
+   "masterId": "vestibule_semicircular_canals_l",
+   "name": "Vestibule & semicircular canals (L)",
+   "category": "fluid_viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1340,
+   "center": [
+    0.03051,
+    0.01401,
+    -0.01103
+   ],
+   "min": [
+    0.02619,
+    0.00928,
+    -0.01554
+   ],
+   "max": [
+    0.03483,
+    0.01875,
+    -0.00651
+   ],
+   "note": "Clean-room 3-canal vestibular labyrinth anchored to non-NC petrous temporal bone",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "zonular_fibres_l",
+   "masterId": "zonular_fibres_l",
+   "name": "Zonular fibres of lens (L)",
+   "category": "ligament",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 720,
+   "center": [
+    0.03109,
+    0.02618,
+    0.07166
+   ],
+   "min": [
+    0.02465,
+    0.01974,
+    0.07109
+   ],
+   "max": [
+    0.03753,
+    0.03262,
+    0.07223
+   ],
+   "note": "Clean-room suspensory ligament ring linking lens to ciliary body",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "falx_cerebelli",
+   "masterId": "falx_cerebelli",
+   "name": "Falx cerebelli",
+   "category": "meninges",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 697,
+   "center": [
+    0.0,
+    0.01483,
+    -0.06568
+   ],
+   "min": [
+    0.0,
+    -0.00181,
+    -0.07818
+   ],
+   "max": [
+    0.0,
+    0.03147,
+    -0.05318
+   ],
+   "note": "Clean-room midline cerebellar dural fold",
+   "sheetThicknessMm": 0.45,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "falx_cerebelli_mid",
+   "layerRole": "standalone"
   }
  ],
  "landmarks": {

@@ -203,6 +203,8 @@ const SHORT: Record<string, string> = {
   l1: 'L1', l2: 'L2', l3: 'L3 TP', l4: 'L4', l5: 'L5', sacrum: 'Sacrum', coccyx: 'Coccyx', ilium_r: 'Ilium',
   rhomboid_maj: 'Rhomboid maj.', rhomboid_min: 'Rhomboid min.',
   iliocostalis_t: 'Erector spinae', iliocostalis_l: 'Erector spinae', longissimus_t: 'Erector spinae',
+  iliocostalis_lumb_r: 'Iliocostalis lumb.', iliocostalis_lumb_l: 'Iliocostalis lumb.',
+  multifidus_lumb_r: 'Multifidus lumb.', multifidus_lumb_l: 'Multifidus lumb.',
   ext_intercostal: 'Ext. intercostal', int_intercostal: 'Int. intercostal', inner_intercostal: 'Inner intercostal',
   ext_obl: 'Ext. oblique', int_obl: 'Int. oblique', trans_abd: 'Transv. abd.', rectus_abd: 'Rectus abd.',
   ql: 'Quad. lumborum', quad_lumb: 'Quad. lumborum', psoas_major: 'Psoas major', diaphragm: 'Diaphragm',
@@ -923,6 +925,7 @@ async function loadBodyShell(): Promise<void> {
       shell_trachea: { color: '#8fc2dc', rough: 0.30, overviewOpacity: 0.62 },
       shell_heart: { color: '#b03030', rough: 0.32, overviewOpacity: 0.78 },
       shell_liver: { color: '#8a352b', rough: 0.28, overviewOpacity: 0.76 },
+      shell_kidneys: { color: '#7d3330', rough: 0.30, overviewOpacity: 0.78 },
       shell_spleen: { color: '#6d2c48', rough: 0.30, overviewOpacity: 0.78 },
       shell_stomach: { color: '#d18374', rough: 0.32, overviewOpacity: 0.74 },
       shell_bladder: { color: '#d2ab7e', rough: 0.32, overviewOpacity: 0.76 },
@@ -1424,7 +1427,18 @@ async function boot() {
       );
     },
     setExcludedSids: (sids: string[]) => {
-      sim.setExcludedSids(sids);
+      const expanded = new Set<string>(sids);
+      let added = true;
+      while (added) {
+        added = false;
+        for (const s of structs) {
+          if (s.parentOrganId && expanded.has(s.parentOrganId) && !expanded.has(s.id)) {
+            expanded.add(s.id);
+            added = true;
+          }
+        }
+      }
+      sim.setExcludedSids(Array.from(expanded));
       if (frame && !wholeBodyOverview) syncAnalyticTubeFieldForFrame(frame);
       dirtySim = true;
       dirtyUS = true;

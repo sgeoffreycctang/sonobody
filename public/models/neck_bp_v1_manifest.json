@@ -238,7 +238,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3010,
+   "tris": 3956,
    "center": [
     0.0,
     -0.01125,
@@ -263,7 +263,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2946,
+   "tris": 4012,
    "center": [
     0.0,
     -0.03474,
@@ -588,7 +588,7 @@
    "category": "cartilage",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2800,
+   "tris": 1850,
    "center": [
     0.0,
     0.08574,
@@ -663,7 +663,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2024,
+   "tris": 3146,
    "center": [
     -0.00012,
     -0.03304,
@@ -688,11 +688,11 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3706,
+   "tris": 5542,
    "center": [
     -0.0,
     -0.11076,
-    0.09564
+    0.09565
    ],
    "min": [
     -0.02468,
@@ -702,7 +702,7 @@
    "max": [
     0.02468,
     -0.05106,
-    0.11718
+    0.11721
    ],
    "note": ""
   },
@@ -813,20 +813,20 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 16390,
+   "tris": 20218,
    "center": [
     -0.19667,
-    -0.16419,
-    -0.02238
+    -0.16416,
+    -0.02239
    ],
    "min": [
     -0.24889,
     -0.32302,
-    -0.04864
+    -0.04866
    ],
    "max": [
     -0.14444,
-    -0.00537,
+    -0.00529,
     0.00389
    ],
    "note": ""
@@ -838,20 +838,20 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 16184,
+   "tris": 19962,
    "center": [
     0.19665,
-    -0.16419,
-    -0.02242
+    -0.16416,
+    -0.02244
    ],
    "min": [
     0.14444,
     -0.32302,
-    -0.04869
+    -0.04872
    ],
    "max": [
     0.24886,
-    -0.00537,
+    -0.00529,
     0.00385
    ],
    "note": ""
@@ -1013,9 +1013,9 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5944,
+   "tris": 7212,
    "center": [
-    -0.0706,
+    -0.07051,
     -0.07389,
     0.01285
    ],
@@ -1025,7 +1025,7 @@
     -0.07212
    ],
    "max": [
-    -0.01576,
+    -0.0156,
     -0.01528,
     0.09783
    ],
@@ -1038,19 +1038,19 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5872,
+   "tris": 7184,
    "center": [
-    0.07062,
+    0.07059,
     -0.07389,
     0.01284
    ],
    "min": [
-    0.01581,
+    0.01569,
     -0.1325,
     -0.07216
    ],
    "max": [
-    0.12543,
+    0.12548,
     -0.01528,
     0.09783
    ],
@@ -1063,16 +1063,16 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 6122,
+   "tris": 7708,
    "center": [
     -0.07344,
     -0.10567,
-    0.01245
+    0.01241
    ],
    "min": [
     -0.13143,
     -0.16867,
-    -0.08222
+    -0.0823
    ],
    "max": [
     -0.01545,
@@ -1088,7 +1088,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5646,
+   "tris": 7274,
    "center": [
     0.07345,
     -0.10565,
@@ -1263,9 +1263,9 @@
    "category": "gland",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2020,
+   "tris": 1830,
    "center": [
-    3e-05,
+    2e-05,
     0.04685,
     0.02009
    ],
@@ -1275,7 +1275,7 @@
     0.00124
    ],
    "max": [
-    0.02491,
+    0.0249,
     0.07586,
     0.03893
    ],
@@ -1415,10 +1415,10 @@
    "category": "airway",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2544,
+   "tris": 1372,
    "center": [
     0.0,
-    0.12038,
+    0.1204,
     0.04704
    ],
    "min": [
@@ -1428,7 +1428,7 @@
    ],
    "max": [
     0.03281,
-    0.14248,
+    0.14252,
     0.08049
    ],
    "note": ""
@@ -1440,11 +1440,11 @@
    "category": "airway",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2476,
+   "tris": 1174,
    "center": [
     0.0,
     0.0734,
-    0.02135
+    0.02137
    ],
    "min": [
     -0.01441,
@@ -1454,7 +1454,7 @@
    "max": [
     0.01441,
     0.10041,
-    0.03815
+    0.03819
    ],
    "note": ""
   },
@@ -1465,11 +1465,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3546,
+   "tris": 2038,
    "center": [
     0.0,
-    0.10825,
-    0.05507
+    0.10828,
+    0.05506
    ],
    "min": [
     -0.01698,
@@ -1478,7 +1478,7 @@
    ],
    "max": [
     0.01698,
-    0.12957,
+    0.12963,
     0.08325
    ],
    "note": ""
@@ -1490,10 +1490,10 @@
    "category": "muscle",
    "primitiveType": "layered_organ",
    "vesselKind": "none",
-   "tris": 4460,
+   "tris": 3462,
    "center": [
     0.00418,
-    -0.07461,
+    -0.07462,
     -0.00335
    ],
    "min": [
@@ -1503,7 +1503,7 @@
    ],
    "max": [
     0.01729,
-    0.06557,
+    0.06556,
     0.023
    ],
    "note": "Layered muscular esophagus wall",
@@ -1792,11 +1792,11 @@
    "category": "gland",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2332,
+   "tris": 1850,
    "center": [
-    -0.01482,
+    -0.01481,
     0.10227,
-    0.05616
+    0.05615
    ],
    "min": [
     -0.02518,
@@ -1804,7 +1804,7 @@
     0.0427
    ],
    "max": [
-    -0.00445,
+    -0.00444,
     0.11017,
     0.06961
    ],
@@ -1817,14 +1817,14 @@
    "category": "gland",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2332,
+   "tris": 1850,
    "center": [
-    0.01482,
+    0.01481,
     0.10227,
-    0.05616
+    0.05615
    ],
    "min": [
-    0.00445,
+    0.00444,
     0.09438,
     0.0427
    ],
@@ -2742,7 +2742,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1856,
+   "tris": 1338,
    "center": [
     -0.1814,
     -0.02136,
@@ -2767,7 +2767,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2176,
+   "tris": 1350,
    "center": [
     0.1814,
     -0.02145,
@@ -4042,16 +4042,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2986,
+   "tris": 1794,
    "center": [
     -0.04127,
     0.04221,
-    0.00429
+    0.0043
    ],
    "min": [
     -0.06176,
     0.00145,
-    -0.00498
+    -0.00496
    ],
    "max": [
     -0.02077,
@@ -4067,7 +4067,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2974,
+   "tris": 1846,
    "center": [
     0.04134,
     0.04235,
@@ -4167,21 +4167,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5168,
+   "tris": 2094,
    "center": [
-    0.04771,
-    0.04058,
+    0.04772,
+    0.0405,
     -0.02101
    ],
    "min": [
-    0.02561,
+    0.0256,
     0.01379,
     -0.03476
    ],
    "max": [
-    0.06982,
-    0.06738,
-    -0.00727
+    0.06984,
+    0.06722,
+    -0.00726
    ],
    "note": ""
   },
@@ -4192,21 +4192,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 7044,
+   "tris": 4826,
    "center": [
     -0.03263,
-    0.06858,
-    0.01258
+    0.06845,
+    0.01218
    ],
    "min": [
     -0.0614,
-    -0.02828,
-    -0.04418
+    -0.02807,
+    -0.04416
    ],
    "max": [
     -0.00386,
-    0.16543,
-    0.06934
+    0.16497,
+    0.06851
    ],
    "note": "SCM muscle (pre-processed)"
   },
@@ -4217,21 +4217,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 6964,
+   "tris": 4812,
    "center": [
     0.03263,
-    0.06867,
-    0.0126
+    0.06844,
+    0.01238
    ],
    "min": [
     0.00386,
     -0.02809,
-    -0.04418
+    -0.04415
    ],
    "max": [
     0.0614,
-    0.16543,
-    0.06937
+    0.16497,
+    0.06891
    ],
    "note": "SCM muscle (pre-processed)"
   },
@@ -4417,7 +4417,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2800,
+   "tris": 1386,
    "center": [
     0.01367,
     0.07195,
@@ -4542,14 +4542,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4482,
+   "tris": 1650,
    "center": [
     -0.01349,
     0.10219,
     0.05851
    ],
    "min": [
-    -0.02695,
+    -0.02696,
     0.0882,
     0.03962
    ],
@@ -4567,19 +4567,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4482,
+   "tris": 1630,
    "center": [
-    0.01349,
+    0.0135,
     0.10219,
     0.05851
    ],
    "min": [
-    3e-05,
+    4e-05,
     0.0882,
     0.03962
    ],
    "max": [
-    0.02695,
+    0.02696,
     0.11618,
     0.0774
    ],
@@ -4692,14 +4692,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3104,
+   "tris": 2576,
    "center": [
     -0.00503,
     0.10762,
     0.06008
    ],
    "min": [
-    -0.00887,
+    -0.00888,
     0.08954,
     0.03628
    ],
@@ -4717,7 +4717,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3108,
+   "tris": 2582,
    "center": [
     0.00503,
     0.10762,
@@ -4729,7 +4729,7 @@
     0.03628
    ],
    "max": [
-    0.00887,
+    0.00888,
     0.1257,
     0.08388
    ],
@@ -4742,14 +4742,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2348,
+   "tris": 1544,
    "center": [
     -0.00909,
     0.10119,
     0.0539
    ],
    "min": [
-    -0.01303,
+    -0.01302,
     0.08853,
     0.03854
    ],
@@ -4767,7 +4767,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2348,
+   "tris": 1552,
    "center": [
     0.00909,
     0.10119,
@@ -4779,7 +4779,7 @@
     0.03854
    ],
    "max": [
-    0.01303,
+    0.01302,
     0.11386,
     0.06925
    ],
@@ -4842,19 +4842,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3922,
+   "tris": 2506,
    "center": [
-    -0.00981,
-    0.11235,
+    -0.00983,
+    0.11234,
     0.0229
    ],
    "min": [
-    -0.0192,
-    0.08947,
-    0.00711
+    -0.01922,
+    0.08945,
+    0.00712
    ],
    "max": [
-    -0.00042,
+    -0.00044,
     0.13523,
     0.03869
    ],
@@ -4867,16 +4867,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3922,
+   "tris": 3202,
    "center": [
     0.00981,
-    0.11235,
+    0.11234,
     0.0229
    ],
    "min": [
     0.00042,
-    0.08947,
-    0.00711
+    0.08945,
+    0.00712
    ],
    "max": [
     0.0192,
@@ -4892,21 +4892,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5278,
+   "tris": 2848,
    "center": [
-    -0.01161,
+    -0.0116,
     0.08261,
-    0.00849
+    0.00851
    ],
    "min": [
     -0.02262,
     0.05007,
-    0.0013
+    0.00136
    ],
    "max": [
-    -0.00059,
-    0.11516,
-    0.01568
+    -0.00057,
+    0.11515,
+    0.01566
    ],
    "note": ""
   },
@@ -4917,21 +4917,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5276,
+   "tris": 2876,
    "center": [
-    0.01161,
+    0.0116,
     0.08261,
-    0.00849
+    0.00852
    ],
    "min": [
-    0.00059,
+    0.00057,
     0.05007,
-    0.0013
+    0.00138
    ],
    "max": [
     0.02262,
-    0.11516,
-    0.01568
+    0.11515,
+    0.01566
    ],
    "note": ""
   },
@@ -4942,21 +4942,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3498,
+   "tris": 1968,
    "center": [
     -0.00957,
-    0.09703,
+    0.097,
     0.01248
    ],
    "min": [
     -0.01982,
-    0.05303,
-    0.00482
+    0.05297,
+    0.00481
    ],
    "max": [
     0.00069,
     0.14104,
-    0.02014
+    0.02016
    ],
    "note": ""
   },
@@ -4967,21 +4967,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3550,
+   "tris": 1966,
    "center": [
     0.00957,
-    0.09703,
+    0.09702,
     0.01248
    ],
    "min": [
-    -0.00069,
-    0.05303,
-    0.00482
+    -0.00067,
+    0.05296,
+    0.0048
    ],
    "max": [
     0.01982,
-    0.14104,
-    0.02014
+    0.14108,
+    0.02016
    ],
    "note": ""
   },
@@ -5192,16 +5192,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5284,
+   "tris": 2254,
    "center": [
     -0.01443,
-    0.10404,
-    0.00285
+    0.10405,
+    0.0029
    ],
    "min": [
     -0.02659,
-    0.04901,
-    -0.00597
+    0.04903,
+    -0.00587
    ],
    "max": [
     -0.00227,
@@ -5217,16 +5217,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5284,
+   "tris": 2252,
    "center": [
     0.01443,
-    0.10404,
-    0.00285
+    0.10405,
+    0.00302
    ],
    "min": [
     0.00227,
-    0.04901,
-    -0.00597
+    0.04903,
+    -0.00563
    ],
    "max": [
     0.02659,
@@ -5342,9 +5342,9 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3516,
+   "tris": 1592,
    "center": [
-    -0.00526,
+    -0.00525,
     0.04954,
     -0.06086
    ],
@@ -5354,7 +5354,7 @@
     -0.08276
    ],
    "max": [
-    -0.0013,
+    -0.00128,
     0.10242,
     -0.03895
    ],
@@ -5367,14 +5367,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3516,
+   "tris": 1584,
    "center": [
-    0.00526,
+    0.00525,
     0.04954,
     -0.06086
    ],
    "min": [
-    0.0013,
+    0.00128,
     -0.00335,
     -0.08276
    ],
@@ -5442,21 +5442,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4278,
+   "tris": 3314,
    "center": [
-    -0.0208,
+    -0.02081,
     0.00432,
-    -0.05327
+    -0.05316
    ],
    "min": [
-    -0.04264,
+    -0.04265,
     -0.12452,
-    -0.09936
+    -0.09939
    ],
    "max": [
     0.00104,
     0.13316,
-    -0.00717
+    -0.00694
    ],
    "note": ""
   },
@@ -5467,21 +5467,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4304,
+   "tris": 2692,
    "center": [
-    0.0208,
-    0.00432,
+    0.02081,
+    0.00441,
     -0.05327
    ],
    "min": [
     -0.00104,
-    -0.12452,
-    -0.09936
+    -0.12434,
+    -0.09945
    ],
    "max": [
-    0.04264,
+    0.04265,
     0.13316,
-    -0.00717
+    -0.00708
    ],
    "note": ""
   },
@@ -5492,16 +5492,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5302,
+   "tris": 2544,
    "center": [
     -0.01408,
-    0.07979,
-    -0.03032
+    0.07975,
+    -0.03033
    ],
    "min": [
     -0.02607,
-    0.03074,
-    -0.04164
+    0.03067,
+    -0.04165
    ],
    "max": [
     -0.0021,
@@ -5517,16 +5517,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5302,
+   "tris": 2582,
    "center": [
     0.01408,
-    0.07979,
+    0.07975,
     -0.03032
    ],
    "min": [
     0.0021,
-    0.03074,
-    -0.04164
+    0.03067,
+    -0.04163
    ],
    "max": [
     0.02607,
@@ -5592,7 +5592,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3168,
+   "tris": 1438,
    "center": [
     -0.00367,
     -0.00588,
@@ -5600,12 +5600,12 @@
    ],
    "min": [
     -0.00721,
-    -0.0283,
+    -0.02831,
     -0.09367
    ],
    "max": [
     -0.00013,
-    0.01655,
+    0.01654,
     -0.07562
    ],
    "note": ""
@@ -5617,7 +5617,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3168,
+   "tris": 1430,
    "center": [
     0.00367,
     -0.00588,
@@ -5630,7 +5630,7 @@
    ],
    "max": [
     0.00721,
-    0.01655,
+    0.01654,
     -0.07562
    ],
    "note": ""
@@ -5642,21 +5642,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4420,
+   "tris": 2612,
    "center": [
-    -0.01444,
-    -0.06016,
-    -0.05723
+    -0.01465,
+    -0.06073,
+    -0.05733
    ],
    "min": [
-    -0.02799,
-    -0.23014,
+    -0.02815,
+    -0.2302,
     -0.09053
    ],
    "max": [
-    -0.0009,
-    0.10982,
-    -0.02393
+    -0.00115,
+    0.10874,
+    -0.02413
    ],
    "note": ""
   },
@@ -5667,21 +5667,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4322,
+   "tris": 2624,
    "center": [
-    0.01447,
-    -0.06019,
+    0.01471,
+    -0.06046,
     -0.05724
    ],
    "min": [
-    0.00096,
-    -0.23023,
-    -0.09053
+    0.00132,
+    -0.23028,
+    -0.0904
    ],
    "max": [
-    0.02799,
-    0.10985,
-    -0.02394
+    0.0281,
+    0.10936,
+    -0.02407
    ],
    "note": ""
   },
@@ -5692,20 +5692,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 6124,
+   "tris": 4622,
    "center": [
-    -0.05122,
-    -0.00878,
-    -0.0556
+    -0.0511,
+    -0.00872,
+    -0.05561
    ],
    "min": [
-    -0.10396,
+    -0.10372,
     -0.07149,
-    -0.08879
+    -0.0888
    ],
    "max": [
     0.00152,
-    0.05393,
+    0.05405,
     -0.02241
    ],
    "note": ""
@@ -5717,20 +5717,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 6036,
+   "tris": 4576,
    "center": [
     0.05122,
-    -0.00878,
+    -0.00872,
     -0.05561
    ],
    "min": [
     -0.00152,
     -0.07149,
-    -0.08879
+    -0.0888
    ],
    "max": [
     0.10396,
-    0.05393,
+    0.05405,
     -0.02242
    ],
    "note": ""
@@ -5842,21 +5842,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5224,
+   "tris": 3446,
    "center": [
-    -0.05593,
+    -0.05596,
     0.05301,
-    -0.04743
+    -0.04725
    ],
    "min": [
-    -0.08664,
-    -0.02339,
-    -0.09047
+    -0.0866,
+    -0.0234,
+    -0.09009
    ],
    "max": [
-    -0.02522,
+    -0.02533,
     0.12942,
-    -0.00439
+    -0.00442
    ],
    "note": ""
   },
@@ -5867,21 +5867,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5172,
+   "tris": 3500,
    "center": [
-    0.05593,
+    0.05596,
     0.05301,
-    -0.04743
+    -0.04723
    ],
    "min": [
-    0.02522,
-    -0.02339,
-    -0.09047
+    0.02533,
+    -0.0234,
+    -0.09009
    ],
    "max": [
-    0.08664,
+    0.0866,
     0.12942,
-    -0.00439
+    -0.00438
    ],
    "note": ""
   },
@@ -5942,20 +5942,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5030,
+   "tris": 1984,
    "center": [
-    -0.06808,
-    -0.11283,
+    -0.06806,
+    -0.11284,
     -0.09463
    ],
    "min": [
-    -0.13717,
+    -0.13709,
     -0.2301,
     -0.12524
    ],
    "max": [
-    0.00101,
-    0.00444,
+    0.00097,
+    0.00443,
     -0.06401
    ],
    "note": ""
@@ -5967,20 +5967,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4992,
+   "tris": 2136,
    "center": [
-    0.06809,
-    -0.1129,
+    0.06823,
+    -0.11285,
     -0.09465
    ],
    "min": [
-    -0.00099,
-    -0.23026,
+    -0.00071,
+    -0.2302,
     -0.12524
    ],
    "max": [
     0.13716,
-    0.00446,
+    0.00451,
     -0.06405
    ],
    "note": ""
@@ -5992,7 +5992,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 21578,
+   "tris": 7140,
    "center": [
     -0.08138,
     0.00025,
@@ -6017,21 +6017,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 6320,
+   "tris": 4842,
    "center": [
-    0.08135,
+    0.0813,
     0.00022,
-    -0.06713
+    -0.06718
    ],
    "min": [
-    -0.00485,
+    -0.00481,
     -0.04035,
     -0.10727
    ],
    "max": [
-    0.16755,
+    0.16742,
     0.04079,
-    -0.02698
+    -0.02709
    ],
    "note": ""
   },
@@ -6042,7 +6042,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 11254,
+   "tris": 9510,
    "center": [
     -0.0636,
     0.08518,
@@ -6067,7 +6067,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 11516,
+   "tris": 9494,
    "center": [
     0.06357,
     0.08515,
@@ -6142,21 +6142,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5878,
+   "tris": 2814,
    "center": [
-    -0.09829,
-    -0.10631,
-    0.06014
+    -0.09843,
+    -0.1061,
+    0.06013
    ],
    "min": [
-    -0.1933,
+    -0.19309,
     -0.19742,
-    -0.01108
+    -0.01109
    ],
    "max": [
-    -0.00327,
-    -0.0152,
-    0.13135
+    -0.00377,
+    -0.01478,
+    0.13134
    ],
    "note": ""
   },
@@ -6167,21 +6167,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5744,
+   "tris": 2840,
    "center": [
-    0.09824,
-    -0.10632,
-    0.06014
+    0.09836,
+    -0.10614,
+    0.06013
    ],
    "min": [
-    0.00318,
-    -0.19742,
-    -0.01107
+    0.0035,
+    -0.19717,
+    -0.01108
    ],
    "max": [
-    0.1933,
-    -0.01522,
-    0.13135
+    0.19323,
+    -0.01512,
+    0.13134
    ],
    "note": ""
   },
@@ -6292,20 +6292,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 16824,
+   "tris": 14250,
    "center": [
     -0.1054,
-    -0.10872,
-    -0.01925
+    -0.10871,
+    -0.01923
    ],
    "min": [
     -0.14856,
     -0.23019,
-    -0.10526
+    -0.10522
    ],
    "max": [
     -0.06224,
-    0.01274,
+    0.01277,
     0.06676
    ],
    "note": ""
@@ -6367,20 +6367,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5572,
+   "tris": 4682,
    "center": [
-    0.14754,
+    0.14756,
     -0.06379,
-    -0.0021
+    -0.00218
    ],
    "min": [
     0.08444,
     -0.14154,
-    -0.02957
+    -0.02973
    ],
    "max": [
-    0.21064,
-    0.01396,
+    0.21068,
+    0.01397,
     0.02537
    ],
    "note": ""
@@ -6392,21 +6392,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4658,
+   "tris": 2908,
    "center": [
-    -0.1972,
-    -0.06756,
-    -0.02619
+    -0.19728,
+    -0.06748,
+    -0.02608
    ],
    "min": [
-    -0.23497,
-    -0.14139,
-    -0.05794
+    -0.23502,
+    -0.14135,
+    -0.05783
    ],
    "max": [
-    -0.15944,
-    0.00628,
-    0.00556
+    -0.15953,
+    0.00639,
+    0.00567
    ],
    "note": ""
   },
@@ -6417,21 +6417,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4614,
+   "tris": 2858,
    "center": [
-    0.1972,
-    -0.06755,
-    -0.02619
+    0.19726,
+    -0.06757,
+    -0.02601
    ],
    "min": [
-    0.15944,
-    -0.14139,
-    -0.05793
+    0.15953,
+    -0.14155,
+    -0.05768
    ],
    "max": [
-    0.23497,
-    0.00628,
-    0.00556
+    0.23499,
+    0.0064,
+    0.00567
    ],
    "note": ""
   },
@@ -6442,16 +6442,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5942,
+   "tris": 4060,
    "center": [
-    -0.15868,
-    -0.08104,
-    -0.05806
+    -0.15874,
+    -0.08114,
+    -0.05804
    ],
    "min": [
-    -0.22706,
-    -0.15924,
-    -0.09805
+    -0.22716,
+    -0.15945,
+    -0.09801
    ],
    "max": [
     -0.09031,
@@ -6467,21 +6467,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5960,
+   "tris": 3998,
    "center": [
-    0.15873,
-    -0.08107,
-    -0.05797
+    0.15854,
+    -0.08112,
+    -0.05798
    ],
    "min": [
-    0.09031,
-    -0.15931,
+    0.08992,
+    -0.15962,
     -0.09805
    ],
    "max": [
     0.22715,
-    -0.00283,
-    -0.01789
+    -0.00262,
+    -0.01791
    ],
    "note": ""
   },
@@ -6542,21 +6542,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4466,
+   "tris": 2496,
    "center": [
-    -0.12929,
-    -0.06729,
-    -0.06632
+    -0.12927,
+    -0.06726,
+    -0.0664
    ],
    "min": [
-    -0.19558,
-    -0.12416,
-    -0.11209
+    -0.19556,
+    -0.12445,
+    -0.11213
    ],
    "max": [
     -0.06299,
-    -0.01042,
-    -0.02054
+    -0.01007,
+    -0.02066
    ],
    "note": ""
   },
@@ -6567,21 +6567,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4470,
+   "tris": 2458,
    "center": [
-    0.12929,
-    -0.06737,
-    -0.06626
+    0.12948,
+    -0.0673,
+    -0.06638
    ],
    "min": [
-    0.063,
-    -0.12426,
-    -0.11209
+    0.06335,
+    -0.12412,
+    -0.11214
    ],
    "max": [
-    0.19559,
+    0.1956,
     -0.01048,
-    -0.02042
+    -0.02062
    ],
    "note": ""
   },
@@ -6692,21 +6692,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4614,
+   "tris": 3822,
    "center": [
-    -0.11765,
-    -0.07509,
-    -0.04886
+    -0.1177,
+    -0.07495,
+    -0.04885
    ],
    "min": [
-    -0.17016,
-    -0.13246,
-    -0.10133
+    -0.17011,
+    -0.13219,
+    -0.10129
    ],
    "max": [
-    -0.06515,
-    -0.01772,
-    0.00361
+    -0.06529,
+    -0.01771,
+    0.0036
    ],
    "note": ""
   },
@@ -6717,21 +6717,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4624,
+   "tris": 3712,
    "center": [
-    0.11765,
-    -0.07511,
-    -0.04886
+    0.11772,
+    -0.07492,
+    -0.04891
    ],
    "min": [
-    0.06513,
-    -0.13246,
-    -0.10133
+    0.06528,
+    -0.13213,
+    -0.10141
    ],
    "max": [
     0.17016,
-    -0.01776,
-    0.00361
+    -0.0177,
+    0.00359
    ],
    "note": ""
   },
@@ -6742,7 +6742,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2700,
+   "tris": 2932,
    "center": [
     -0.16526,
     -0.09784,
@@ -6767,7 +6767,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2816,
+   "tris": 3018,
    "center": [
     0.16522,
     -0.09784,
@@ -6792,20 +6792,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4224,
+   "tris": 3370,
    "center": [
-    -0.17425,
-    -0.12157,
+    -0.17418,
+    -0.12156,
     -0.00431
    ],
    "min": [
     -0.21036,
-    -0.2301,
+    -0.23011,
     -0.02157
    ],
    "max": [
-    -0.13814,
-    -0.01304,
+    -0.13799,
+    -0.01302,
     0.01296
    ],
    "note": ""
@@ -6842,21 +6842,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4700,
+   "tris": 3376,
    "center": [
-    -0.18799,
-    -0.11602,
-    -0.01138
+    -0.18806,
+    -0.11591,
+    -0.01098
    ],
    "min": [
     -0.2337,
     -0.23015,
-    -0.03629
+    -0.03562
    ],
    "max": [
-    -0.14227,
-    -0.00189,
-    0.01353
+    -0.14241,
+    -0.00166,
+    0.01366
    ],
    "note": ""
   },
@@ -6867,21 +6867,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4642,
+   "tris": 3748,
    "center": [
     0.18797,
-    -0.11603,
-    -0.01129
+    -0.11594,
+    -0.0113
    ],
    "min": [
     0.14227,
     -0.23006,
-    -0.03612
+    -0.03625
    ],
    "max": [
     0.23366,
-    -0.002,
-    0.01353
+    -0.00182,
+    0.01366
    ],
    "note": ""
   },
@@ -6892,11 +6892,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4994,
+   "tris": 3756,
    "center": [
-    -0.17134,
-    -0.1374,
-    -0.05709
+    -0.17137,
+    -0.13742,
+    -0.05705
    ],
    "min": [
     -0.21084,
@@ -6904,9 +6904,9 @@
     -0.08081
    ],
    "max": [
-    -0.13185,
-    -0.04467,
-    -0.03336
+    -0.13191,
+    -0.04472,
+    -0.03329
    ],
    "note": ""
   },
@@ -6917,21 +6917,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5078,
+   "tris": 3860,
    "center": [
-    0.17129,
-    -0.13739,
-    -0.05709
+    0.17139,
+    -0.13749,
+    -0.05704
    ],
    "min": [
-    0.13185,
-    -0.23008,
+    0.13184,
+    -0.23026,
     -0.08081
    ],
    "max": [
-    0.21073,
-    -0.04469,
-    -0.03336
+    0.21094,
+    -0.04473,
+    -0.03327
    ],
    "note": ""
   },
@@ -7042,20 +7042,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 8166,
+   "tris": 6314,
    "center": [
     -0.0914,
-    -0.14915,
-    -0.06425
+    -0.14906,
+    -0.06429
    ],
    "min": [
     -0.18463,
-    -0.23036,
-    -0.11526
+    -0.23027,
+    -0.11534
    ],
    "max": [
     0.00183,
-    -0.06794,
+    -0.06785,
     -0.01324
    ],
    "note": ""
@@ -7067,21 +7067,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 7564,
+   "tris": 5602,
    "center": [
-    0.09146,
-    -0.1492,
-    -0.0643
+    0.09153,
+    -0.1493,
+    -0.06421
    ],
    "min": [
-    -0.0019,
-    -0.23028,
-    -0.11527
+    -0.00176,
+    -0.23048,
+    -0.1151
    ],
    "max": [
     0.18481,
     -0.06812,
-    -0.01333
+    -0.01332
    ],
    "note": ""
   },
@@ -7092,21 +7092,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 84084,
+   "tris": 17578,
    "center": [
-    -0.08502,
-    -0.15448,
-    0.0048
+    -0.08499,
+    -0.15475,
+    0.00485
    ],
    "min": [
-    -0.14095,
+    -0.14083,
     -0.34059,
-    -0.09262
+    -0.09247
    ],
    "max": [
-    -0.0291,
-    0.03163,
-    0.10222
+    -0.02914,
+    0.03109,
+    0.10217
    ],
    "note": ""
   },
@@ -7117,21 +7117,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 84084,
+   "tris": 17448,
    "center": [
-    0.08502,
-    -0.15448,
+    0.08525,
+    -0.15469,
     0.0048
    ],
    "min": [
-    0.0291,
+    0.02958,
     -0.34059,
-    -0.09262
+    -0.09258
    ],
    "max": [
-    0.14095,
-    0.03163,
-    0.10222
+    0.14092,
+    0.03122,
+    0.10217
    ],
    "note": ""
   },
@@ -7192,21 +7192,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4338,
+   "tris": 3240,
    "center": [
-    -0.02993,
-    0.05551,
-    -0.0561
+    -0.02989,
+    0.05542,
+    -0.05609
    ],
    "min": [
     -0.06052,
-    -0.05223,
+    -0.05241,
     -0.09834
    ],
    "max": [
-    0.00066,
+    0.00074,
     0.16325,
-    -0.01386
+    -0.01385
    ],
    "note": ""
   },
@@ -7217,21 +7217,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4266,
+   "tris": 2322,
    "center": [
-    0.02995,
-    0.0555,
-    -0.0561
+    0.02996,
+    0.05536,
+    -0.05616
    ],
    "min": [
     -0.00063,
-    -0.05224,
+    -0.05233,
     -0.09834
    ],
    "max": [
-    0.06052,
-    0.16325,
-    -0.01386
+    0.06055,
+    0.16306,
+    -0.01398
    ],
    "note": ""
   },
@@ -7392,7 +7392,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3152,
+   "tris": 1840,
    "center": [
     -0.01791,
     0.12777,
@@ -7417,7 +7417,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3152,
+   "tris": 1832,
    "center": [
     0.01791,
     0.12777,
@@ -7592,7 +7592,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3674,
+   "tris": 1568,
    "center": [
     -0.03157,
     0.00018,
@@ -7617,7 +7617,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3656,
+   "tris": 1532,
    "center": [
     0.03157,
     0.00018,
@@ -7642,19 +7642,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2516,
+   "tris": 1810,
    "center": [
-    -0.04328,
-    -0.06074,
+    -0.04317,
+    -0.06046,
     -0.09302
    ],
    "min": [
-    -0.08751,
-    -0.15076,
+    -0.08737,
+    -0.15021,
     -0.10843
    ],
    "max": [
-    0.00096,
+    0.00102,
     0.02929,
     -0.07761
    ],
@@ -7667,19 +7667,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2500,
+   "tris": 1774,
    "center": [
-    0.04328,
-    -0.06074,
+    0.04317,
+    -0.06046,
     -0.09302
    ],
    "min": [
-    -0.00096,
-    -0.15076,
+    -0.00102,
+    -0.15021,
     -0.10843
    ],
    "max": [
-    0.08751,
+    0.08737,
     0.02929,
     -0.07761
    ],
@@ -7717,15 +7717,15 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5322,
+   "tris": 2740,
    "center": [
     0.12015,
-    -0.1457,
+    -0.14571,
     0.05475
    ],
    "min": [
     0.05405,
-    -0.23009,
+    -0.2301,
     -0.0118
    ],
    "max": [
@@ -7742,15 +7742,15 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2710,
+   "tris": 1758,
    "center": [
     -0.04546,
-    -0.12743,
+    -0.12745,
     0.08478
    ],
    "min": [
     -0.0882,
-    -0.20194,
+    -0.20198,
     0.05955
    ],
    "max": [
@@ -7767,15 +7767,15 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2702,
+   "tris": 2110,
    "center": [
     0.04546,
-    -0.12743,
+    -0.12745,
     0.08478
    ],
    "min": [
     0.00273,
-    -0.20194,
+    -0.20198,
     0.05955
    ],
    "max": [
@@ -7842,7 +7842,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 8648,
+   "tris": 11154,
    "center": [
     0.0,
     0.1274,
@@ -7867,16 +7867,16 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 8390,
+   "tris": 16362,
    "center": [
     -0.0,
     0.19296,
-    -0.04049
+    -0.04053
    ],
    "min": [
     -0.0597,
     0.1407,
-    -0.09847
+    -0.09855
    ],
    "max": [
     0.0597,
@@ -7892,7 +7892,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5144,
+   "tris": 6846,
    "center": [
     -0.04103,
     0.17593,
@@ -7917,7 +7917,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 5170,
+   "tris": 6874,
    "center": [
     0.04103,
     0.17593,
@@ -8192,11 +8192,11 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1532,
+   "tris": 942,
    "center": [
-    -0.02701,
+    -0.027,
     0.12654,
-    0.03205
+    0.03105
    ],
    "min": [
     -0.04115,
@@ -8204,9 +8204,9 @@
     0.00776
    ],
    "max": [
-    -0.01287,
-    0.14144,
-    0.05634
+    -0.01285,
+    0.14146,
+    0.05433
    ],
    "note": ""
   },
@@ -8217,21 +8217,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1550,
+   "tris": 932,
    "center": [
-    0.02701,
-    0.12653,
-    0.03205
+    0.027,
+    0.12656,
+    0.03105
    ],
    "min": [
-    0.01287,
+    0.01285,
     0.11163,
     0.00776
    ],
    "max": [
     0.04115,
-    0.14144,
-    0.05634
+    0.14148,
+    0.05433
    ],
    "note": ""
   },
@@ -8242,11 +8242,11 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1684,
+   "tris": 1162,
    "center": [
-    -0.02063,
+    -0.0206,
     0.08976,
-    -0.01051
+    -0.01046
    ],
    "min": [
     -0.04215,
@@ -8254,9 +8254,9 @@
     -0.02567
    ],
    "max": [
-    0.00089,
+    0.00095,
     0.16926,
-    0.00464
+    0.00475
    ],
    "note": ""
   },
@@ -8267,21 +8267,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1672,
+   "tris": 1134,
    "center": [
     0.02063,
-    0.08974,
-    -0.01051
+    0.08969,
+    -0.01048
    ],
    "min": [
     -0.00089,
     0.01027,
-    -0.02567
+    -0.02571
    ],
    "max": [
     0.04215,
-    0.16922,
-    0.00464
+    0.16912,
+    0.00475
    ],
    "note": ""
   },
@@ -8292,7 +8292,7 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2480,
+   "tris": 1348,
    "center": [
     -0.00692,
     0.14173,
@@ -8317,11 +8317,11 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2488,
+   "tris": 1340,
    "center": [
-    0.00691,
+    0.00692,
     0.14173,
-    -0.01455
+    -0.01456
    ],
    "min": [
     -0.00038,
@@ -8331,7 +8331,7 @@
    "max": [
     0.01421,
     0.15548,
-    -0.01021
+    -0.01022
    ],
    "note": ""
   },
@@ -8367,16 +8367,16 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2402,
+   "tris": 1348,
    "center": [
     0.04132,
     0.01646,
-    0.00534
+    0.00536
    ],
    "min": [
     0.04001,
     0.01038,
-    0.00348
+    0.00353
    ],
    "max": [
     0.04264,
@@ -8492,20 +8492,20 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1706,
+   "tris": 1194,
    "center": [
-    -0.08087,
-    -0.063,
+    -0.08076,
+    -0.06304,
     -0.04623
    ],
    "min": [
-    -0.10658,
+    -0.10636,
     -0.15222,
-    -0.09648
+    -0.09649
    ],
    "max": [
     -0.05517,
-    0.02621,
+    0.02614,
     0.00403
    ],
    "note": ""
@@ -8517,21 +8517,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1718,
+   "tris": 1244,
    "center": [
-    0.0808,
+    0.08065,
     -0.06299,
-    -0.04623
+    -0.04624
    ],
    "min": [
     0.05517,
     -0.15219,
-    -0.09648
+    -0.09649
    ],
    "max": [
-    0.10643,
+    0.10613,
     0.02621,
-    0.00403
+    0.00402
    ],
    "note": ""
   },
@@ -8592,14 +8592,14 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2416,
+   "tris": 1350,
    "center": [
-    -0.04791,
+    -0.0479,
     0.01158,
     -0.00073
    ],
    "min": [
-    -0.05016,
+    -0.05014,
     0.00979,
     -0.00576
    ],
@@ -8617,10 +8617,10 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2416,
+   "tris": 1348,
    "center": [
     0.04791,
-    0.01158,
+    0.01157,
     -0.00073
    ],
    "min": [
@@ -8629,8 +8629,8 @@
     -0.00576
    ],
    "max": [
-    0.05016,
-    0.01336,
+    0.05015,
+    0.01335,
     0.00431
    ],
    "note": ""
@@ -8642,10 +8642,10 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1574,
+   "tris": 908,
    "center": [
     -0.04089,
-    0.04994,
+    0.04993,
     -0.02396
    ],
    "min": [
@@ -8654,8 +8654,8 @@
     -0.04282
    ],
    "max": [
-    -0.03239,
-    0.09008,
+    -0.0324,
+    0.09006,
     -0.0051
    ],
    "note": ""
@@ -8667,20 +8667,20 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1592,
+   "tris": 896,
    "center": [
     0.04089,
-    0.04994,
+    0.04993,
     -0.02396
    ],
    "min": [
-    0.03239,
+    0.0324,
     0.00979,
     -0.04282
    ],
    "max": [
     0.04938,
-    0.09008,
+    0.09006,
     -0.0051
    ],
    "note": ""
@@ -8792,21 +8792,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1630,
+   "tris": 1084,
    "center": [
-    -0.05513,
-    -0.02597,
-    0.01949
+    -0.05512,
+    -0.02601,
+    0.01947
    ],
    "min": [
-    -0.09461,
+    -0.09458,
     -0.0633,
     -0.03294
    ],
    "max": [
     -0.01566,
-    0.01136,
-    0.07192
+    0.01128,
+    0.07188
    ],
    "note": ""
   },
@@ -8817,21 +8817,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1680,
+   "tris": 1146,
    "center": [
-    0.05325,
-    -0.02802,
+    0.0532,
+    -0.02803,
     0.01838
    ],
    "min": [
-    0.01214,
+    0.01202,
     -0.06735,
-    -0.03287
+    -0.03284
    ],
    "max": [
-    0.09436,
-    0.01132,
-    0.06963
+    0.09437,
+    0.0113,
+    0.0696
    ],
    "note": ""
   },
@@ -9042,21 +9042,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1594,
+   "tris": 1206,
    "center": [
     -0.11929,
-    -0.1195,
-    0.0359
+    -0.11914,
+    0.03576
    ],
    "min": [
     -0.13055,
-    -0.22516,
-    -0.00024
+    -0.22444,
+    -0.00034
    ],
    "max": [
     -0.10802,
     -0.01384,
-    0.07203
+    0.07185
    ],
    "note": ""
   },
@@ -9067,21 +9067,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1588,
+   "tris": 1208,
    "center": [
-    0.11929,
-    -0.1195,
-    0.0359
+    0.11927,
+    -0.11914,
+    0.03576
    ],
    "min": [
     0.10802,
-    -0.22516,
-    -0.00024
+    -0.22444,
+    -0.00034
    ],
    "max": [
-    0.13055,
+    0.13052,
     -0.01384,
-    0.07203
+    0.07185
    ],
    "note": ""
   },
@@ -9142,21 +9142,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2398,
+   "tris": 1348,
    "center": [
-    -0.1327,
+    -0.13269,
     -0.0513,
     -0.00779
    ],
    "min": [
-    -0.13584,
+    -0.13583,
     -0.05838,
     -0.01076
    ],
    "max": [
     -0.12956,
-    -0.04423,
-    -0.00483
+    -0.04422,
+    -0.00482
    ],
    "note": ""
   },
@@ -9167,7 +9167,7 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 2398,
+   "tris": 1350,
    "center": [
     0.1327,
     -0.0513,
@@ -9181,7 +9181,7 @@
    "max": [
     0.13584,
     -0.04423,
-    -0.00483
+    -0.00482
    ],
    "note": ""
   },
@@ -10317,21 +10317,21 @@
    "category": "meninges",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2070,
+   "tris": 1470,
    "center": [
-    -0.00016,
+    -0.00017,
     -0.04817,
-    -0.04186
+    -0.04179
    ],
    "min": [
-    -0.01832,
+    -0.01828,
     -0.23164,
-    -0.07329
+    -0.0731
    ],
    "max": [
-    0.01801,
+    0.01795,
     0.1353,
-    -0.01044
+    -0.01047
    ],
    "note": ""
   },
@@ -12017,15 +12017,15 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1616,
+   "tris": 1362,
    "center": [
     0.01509,
-    0.13125,
+    0.13154,
     0.02353
    ],
    "min": [
     0.00214,
-    0.09946,
+    0.10004,
     -0.0126
    ],
    "max": [
@@ -12092,20 +12092,20 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1598,
+   "tris": 1170,
    "center": [
-    -0.19652,
-    -0.07352,
+    -0.19647,
+    -0.07354,
     -0.05849
    ],
    "min": [
-    -0.22978,
+    -0.22968,
     -0.1016,
     -0.08572
    ],
    "max": [
-    -0.16326,
-    -0.04544,
+    -0.16327,
+    -0.04549,
     -0.03126
    ],
    "note": ""
@@ -12117,15 +12117,15 @@
    "category": "nerve",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1596,
+   "tris": 1182,
    "center": [
-    0.19653,
-    -0.07351,
+    0.19652,
+    -0.0735,
     -0.05848
    ],
    "min": [
     0.16326,
-    -0.10158,
+    -0.10155,
     -0.0857
    ],
    "max": [
@@ -12242,19 +12242,19 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1590,
+   "tris": 1350,
    "center": [
     0.0,
     -0.04971,
     -0.01596
    ],
    "min": [
-    -0.01954,
+    -0.01956,
     -0.23002,
     -0.04009
    ],
    "max": [
-    0.01954,
+    0.01957,
     0.1306,
     0.00817
    ],
@@ -12292,7 +12292,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2272,
+   "tris": 1326,
    "center": [
     0.0,
     -0.09471,
@@ -12908,7 +12908,8 @@
     0.07217,
     0.0159
    ],
-   "note": ""
+   "note": "",
+   "layerRole": "parent_composite"
   },
   {
    "id": "arytenoid_cart_l",
@@ -12933,7 +12934,8 @@
     0.07219,
     0.0159
    ],
-   "note": ""
+   "note": "",
+   "layerRole": "parent_composite"
   },
   {
    "id": "thyrohyoid_lig",
@@ -12967,15 +12969,15 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4960,
+   "tris": 2108,
    "center": [
-    -0.00799,
+    -0.00797,
     0.05608,
     0.01751
    ],
    "min": [
-    -0.01373,
-    0.04884,
+    -0.0137,
+    0.04885,
     0.00958
    ],
    "max": [
@@ -12992,15 +12994,15 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4944,
+   "tris": 2110,
    "center": [
     0.00799,
-    0.05608,
+    0.05609,
     0.01751
    ],
    "min": [
     0.00225,
-    0.04884,
+    0.04885,
     0.00958
    ],
    "max": [
@@ -13067,21 +13069,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2584,
+   "tris": 1324,
    "center": [
     -0.0,
-    0.07899,
-    0.01684
+    0.07894,
+    0.01678
    ],
    "min": [
-    -0.00904,
-    0.0632,
-    0.00926
+    -0.00906,
+    0.06307,
+    0.00913
    ],
    "max": [
-    0.00904,
-    0.09479,
-    0.02442
+    0.00906,
+    0.0948,
+    0.02443
    ],
    "note": ""
   },
@@ -13092,21 +13094,21 @@
    "category": "brain",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3200,
+   "tris": 1480,
    "center": [
-    0.00036,
-    -0.09699,
-    -0.04263
+    0.00039,
+    -0.09695,
+    -0.04268
    ],
    "min": [
     -0.00752,
-    -0.33072,
-    -0.07312
+    -0.33069,
+    -0.07323
    ],
    "max": [
-    0.00825,
-    0.13675,
-    -0.01215
+    0.00831,
+    0.13679,
+    -0.01212
    ],
    "note": ""
   },
@@ -13571,21 +13573,21 @@
    "category": "nerve",
    "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 2520,
+   "tris": 736,
    "center": [
-    -0.03547,
-    0.04397,
-    0.00794
+    -0.03568,
+    -0.04569,
+    0.02055
    ],
    "min": [
-    -0.04803,
-    0.00742,
+    -0.04846,
+    -0.1717,
     0.00107
    ],
    "max": [
-    -0.02291,
-    0.08053,
-    0.0148
+    -0.0229,
+    0.08032,
+    0.04003
    ],
    "note": ""
   },
@@ -14021,21 +14023,21 @@
    "category": "nerve",
    "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 2520,
+   "tris": 736,
    "center": [
-    0.03547,
-    0.04397,
-    0.00794
+    0.05107,
+    -0.05167,
+    0.02581
    ],
    "min": [
-    0.02291,
-    0.00742,
+    0.0229,
+    -0.18366,
     0.00107
    ],
    "max": [
-    0.04803,
-    0.08053,
-    0.0148
+    0.07924,
+    0.08032,
+    0.05055
    ],
    "note": ""
   },
@@ -14331,11 +14333,11 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 12248,
+   "tris": 15123,
    "center": [
     -0.08455,
     -0.09375,
-    0.07462
+    0.07467
    ],
    "min": [
     -0.16911,
@@ -14345,7 +14347,7 @@
    "max": [
     0.0,
     0.00456,
-    0.13185
+    0.13195
    ],
    "note": "",
    "sheetThicknessMm": 0.45,
@@ -14359,11 +14361,11 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 12120,
+   "tris": 17594,
    "center": [
     0.08489,
     -0.09375,
-    0.07462
+    0.07467
    ],
    "min": [
     -0.0,
@@ -14373,7 +14375,7 @@
    "max": [
     0.16979,
     0.00456,
-    0.13185
+    0.13195
    ],
    "note": "",
    "sheetThicknessMm": 0.45,
@@ -14499,11 +14501,11 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 6531,
+   "tris": 14598,
    "center": [
     -0.20246,
     -0.18717,
-    -0.03389
+    -0.0338
    ],
    "min": [
     -0.24649,
@@ -14513,7 +14515,7 @@
    "max": [
     -0.15844,
     -0.08855,
-    0.01479
+    0.01498
    ],
    "note": "",
    "sheetThicknessMm": 0.5,
@@ -14527,11 +14529,11 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 6582,
+   "tris": 14752,
    "center": [
     0.20246,
     -0.18717,
-    -0.03453
+    -0.03441
    ],
    "min": [
     0.15844,
@@ -14541,7 +14543,7 @@
    "max": [
     0.24649,
     -0.08855,
-    0.01482
+    0.01506
    ],
    "note": "",
    "sheetThicknessMm": 0.5,
@@ -15087,21 +15089,21 @@
    "category": "capsule",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3200,
+   "tris": 1348,
    "center": [
     -0.0203,
     0.07172,
     -0.02085
    ],
    "min": [
-    -0.02624,
-    0.03819,
-    -0.03125
+    -0.02627,
+    0.03816,
+    -0.03127
    ],
    "max": [
-    -0.01435,
-    0.10524,
-    -0.01046
+    -0.01433,
+    0.10527,
+    -0.01044
    ],
    "note": "Thin-walled zygapophyseal joint capsule shells (C3\u2013C7)"
   },
@@ -15112,21 +15114,21 @@
    "category": "capsule",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3200,
+   "tris": 1356,
    "center": [
     0.0203,
     0.07172,
     -0.02086
    ],
    "min": [
-    0.01435,
-    0.03819,
-    -0.03125
+    0.01433,
+    0.03816,
+    -0.03127
    ],
    "max": [
-    0.02624,
-    0.10524,
-    -0.01047
+    0.02627,
+    0.10527,
+    -0.01045
    ],
    "note": "Thin-walled zygapophyseal joint capsule shells (C3\u2013C7)"
   },
@@ -15291,7 +15293,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3804,
+   "tris": 2606,
    "center": [
     -0.03437,
     0.07033,
@@ -15299,7 +15301,7 @@
    ],
    "min": [
     -0.06218,
-    -0.01898,
+    -0.01897,
     -0.02704
    ],
    "max": [
@@ -15458,6 +15460,198 @@
     0.01493
    ],
    "note": "Left cervical thoracic duct arch draining to jugulosubclavian venous angle"
+  },
+  {
+   "id": "arytenoid_cart_only",
+   "masterId": "arytenoid_cart_only",
+   "name": "Arytenoid cartilage (R)",
+   "category": "cartilage",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1848,
+   "center": [
+    -0.00526,
+    0.06713,
+    0.01226
+   ],
+   "min": [
+    -0.00799,
+    0.06308,
+    0.00863
+   ],
+   "max": [
+    -0.00254,
+    0.07117,
+    0.0159
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "arytenoid_cart"
+  },
+  {
+   "id": "corniculate_cuneiform_cart",
+   "masterId": "corniculate_cuneiform_cart",
+   "name": "Corniculate & cuneiform cartilages (R)",
+   "category": "cartilage",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 456,
+   "center": [
+    -0.00463,
+    0.07288,
+    0.00993
+   ],
+   "min": [
+    -0.0064,
+    0.07062,
+    0.00831
+   ],
+   "max": [
+    -0.00287,
+    0.07514,
+    0.01155
+   ],
+   "note": "Corniculate from Z-Anatomy + clean-room cuneiform cartilage nodule",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "arytenoid_cart"
+  },
+  {
+   "id": "arytenoid_cart_only_l",
+   "masterId": "arytenoid_cart_only_l",
+   "name": "Arytenoid cartilage (L)",
+   "category": "cartilage",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1850,
+   "center": [
+    0.00526,
+    0.06713,
+    0.01227
+   ],
+   "min": [
+    0.00254,
+    0.0631,
+    0.00864
+   ],
+   "max": [
+    0.00799,
+    0.07117,
+    0.0159
+   ],
+   "note": "",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "arytenoid_cart_l"
+  },
+  {
+   "id": "corniculate_cuneiform_cart_l",
+   "masterId": "corniculate_cuneiform_cart_l",
+   "name": "Corniculate & cuneiform cartilages (L)",
+   "category": "cartilage",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 456,
+   "center": [
+    0.00463,
+    0.07288,
+    0.00993
+   ],
+   "min": [
+    0.00287,
+    0.07062,
+    0.00831
+   ],
+   "max": [
+    0.0064,
+    0.07514,
+    0.01155
+   ],
+   "note": "Corniculate from Z-Anatomy + clean-room cuneiform cartilage nodule",
+   "layerRole": "child_subdivision",
+   "parentOrganId": "arytenoid_cart_l"
+  },
+  {
+   "id": "buccopharyngeal_fascia",
+   "masterId": "buccopharyngeal_fascia",
+   "name": "Buccopharyngeal fascia",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 6978,
+   "center": [
+    0.0,
+    0.055,
+    -0.02696
+   ],
+   "min": [
+    -0.024,
+    -0.025,
+    -0.0307
+   ],
+   "max": [
+    0.024,
+    0.135,
+    -0.02321
+   ],
+   "note": "Clean-room 0.30 mm deep cervical fascial plane between prevertebral fascia and pharynx/esophagus",
+   "sheetThicknessMm": 0.3,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "buccopharyngeal_fascia_mid",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "alar_fascia",
+   "masterId": "alar_fascia",
+   "name": "Alar fascia",
+   "category": "fascia",
+   "primitiveType": "acoustic_sheet",
+   "vesselKind": "none",
+   "tris": 6416,
+   "center": [
+    0.0,
+    0.045,
+    -0.02916
+   ],
+   "min": [
+    -0.022,
+    -0.035,
+    -0.0329
+   ],
+   "max": [
+    0.022,
+    0.125,
+    -0.02541
+   ],
+   "note": "Clean-room 0.30 mm deep cervical fascial plane between prevertebral fascia and pharynx/esophagus",
+   "sheetThicknessMm": 0.3,
+   "sheetAnisotropy": 0.85,
+   "continuityId": "alar_fascia_mid",
+   "layerRole": "standalone"
+  },
+  {
+   "id": "right_lymphatic_duct",
+   "masterId": "right_lymphatic_duct",
+   "name": "Right lymphatic duct",
+   "category": "fluid_viscus",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 720,
+   "center": [
+    -0.0323,
+    0.00978,
+    0.02105
+   ],
+   "min": [
+    -0.03792,
+    0.00245,
+    0.01833
+   ],
+   "max": [
+    -0.02668,
+    0.01712,
+    0.02378
+   ],
+   "note": "Clean-room duct terminating at right jugulosubclavian angle",
+   "layerRole": "standalone"
   }
  ],
  "landmarks": {

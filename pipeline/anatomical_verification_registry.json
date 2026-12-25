@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "1.0.0",
-  "description": "Authoritative SonoBody Stage 1 anatomical precision, spatial-ordering, calibre, mesh-quality, licensing, and bundle-budget verification registry.",
+  "schemaVersion": "2.0.0",
+  "description": "Authoritative SonoBody v6.0.0 head-to-toe anatomical precision, spatial-ordering, calibre, mesh-quality, licensing, TA2 provenance, and bundle-budget verification registry.",
   "sliceFovToleranceMm": 1.4,
   "requiredPresetCount": 38,
   "requiredDiagnosticViewCount": 15,
@@ -28,12 +28,14 @@
     ],
     "articularNervePattern": "(?:_art(?:_\\d+)?$|^slgn(?:_l)?$|^smgn(?:_l)?$|^imgn(?:_l)?$|^ipgn(?:_l)?$|^rfn(?:_l)?$|^fn_art_|^obn_art|_medial_branch|_lat_branch|dorsal_ram)",
     "maxBoneVerts": 65535,
-    "roiMarginMm": 25.0,
+    "roiMarginMm": 14.0,
     "roiBoneEdgeP95Mm": 1.8,
     "roiBoneEdgeMaxMm": 3.0,
     "roiAcousticSheetEdgeP95Mm": 2.0,
     "roiPleuraLungEdgeP95Mm": 2.5,
     "roiMuscleEdgeP95Mm": 4.0,
+    "globalBoneEdgeP95Mm": 4.8,
+    "globalAcousticSheetEdgeP95Mm": 6.5,
     "maxPackedTotalRawMb": 80.0,
     "maxPackedTotalGzMb": 58.0
   },
@@ -396,6 +398,120 @@
         "lingual_a_l"
       ],
       "sternothyroidMinTris": 1200
+    },
+    "v6_head_to_toe_completeness": {
+      "baselineSex": "adult_male",
+      "minTa2CoveragePct": 85.0,
+      "bodyShellCount": 12,
+      "bodyShellRequired": [
+        "shell_kidneys"
+      ],
+      "bpC5MinIndex1Based": 170,
+      "requiredByPod": {
+        "head_face": [
+          "epicranial_aponeurosis", "epicranial_aponeurosis_l",
+          "frontal_cortex_r", "frontal_cortex_l",
+          "parietal_cortex_r", "parietal_cortex_l",
+          "temporal_cortex_r", "temporal_cortex_l",
+          "occipital_cortex_r", "occipital_cortex_l",
+          "insula_cortex_r", "insula_cortex_l",
+          "cingulate_limbic_cortex_r", "cingulate_limbic_cortex_l",
+          "midbrain", "pons", "medulla_oblongata",
+          "thalamus_r", "thalamus_l",
+          "caudate_nucleus_r", "caudate_nucleus_l",
+          "lentiform_putamen_pallidum_r", "lentiform_putamen_pallidum_l",
+          "transverse_sinus_r", "transverse_sinus_l",
+          "sigmoid_sinus_r", "sigmoid_sinus_l",
+          "vestibulocochlear_n_r", "vestibulocochlear_n_l",
+          "cochlear_n_r", "cochlear_n_l",
+          "vestibular_n_r", "vestibular_n_l",
+          "cochlear_nuclei_r", "cochlear_nuclei_l",
+          "vestibular_nuclei_r", "vestibular_nuclei_l",
+          "tympanic_membrane_r", "tympanic_membrane_l",
+          "malleus_r", "malleus_l", "incus_r", "incus_l", "stapes_r", "stapes_l",
+          "cochlea_r", "cochlea_l",
+          "vestibule_semicircular_canals_r", "vestibule_semicircular_canals_l",
+          "zonular_fibres_r", "zonular_fibres_l",
+          "falx_cerebelli"
+        ],
+        "neck_bp": [
+          "arytenoid_cart_only", "arytenoid_cart_only_l",
+          "corniculate_cuneiform_cart", "corniculate_cuneiform_cart_l",
+          "alar_fascia", "buccopharyngeal_fascia", "right_lymphatic_duct"
+        ],
+        "thorax_abd": [
+          "liver_seg_i_caudate", "liver_seg_ii", "liver_seg_iii", "liver_seg_iv",
+          "liver_seg_v", "liver_seg_vi", "liver_seg_vii", "liver_seg_viii",
+          "iliocostalis_lumb_r", "iliocostalis_lumb_l",
+          "multifidus_lumb_r", "multifidus_lumb_l",
+          "myocardium_lv", "myocardium_rv", "myocardium_la", "myocardium_ra",
+          "interventricular_septum", "rca", "lca_main", "lad_a", "lcx_a",
+          "thoracic_duct", "cisterna_chyli",
+          "t1_dorsal_ramus", "t2_dorsal_ramus", "t3_dorsal_ramus", "t4_dorsal_ramus",
+          "t5_dorsal_ramus", "t6_dorsal_ramus", "t7_dorsal_ramus", "t8_dorsal_ramus",
+          "t9_dorsal_ramus", "t10_dorsal_ramus", "t11_dorsal_ramus", "t12_dorsal_ramus",
+          "t1_dorsal_ramus_l", "t2_dorsal_ramus_l", "t3_dorsal_ramus_l", "t4_dorsal_ramus_l",
+          "t5_dorsal_ramus_l", "t6_dorsal_ramus_l", "t7_dorsal_ramus_l", "t8_dorsal_ramus_l",
+          "t9_dorsal_ramus_l", "t10_dorsal_ramus_l", "t11_dorsal_ramus_l", "t12_dorsal_ramus_l"
+        ],
+        "spine_pain": [
+          "epidural_venous_plexus", "l_facet_cartilage_r", "l_facet_cartilage_l"
+        ],
+        "upper_limb": [
+          "sbrn", "sbrn_l", "nail_plate_hand", "nail_plate_hand_l",
+          "tfcc_disc", "tfcc_disc_l", "scapholunate_lig", "scapholunate_lig_l",
+          "lunotriquetral_lig", "lunotriquetral_lig_l",
+          "coracohumeral_lig", "coracohumeral_lig_l",
+          "fds_tendons_2_5", "fds_tendons_2_5_l",
+          "fdp_tendons_2_5", "fdp_tendons_2_5_l",
+          "annular_pulleys_a1_a5", "annular_pulleys_a1_a5_l"
+        ],
+        "hip": [
+          "ductus_deferens_r", "ductus_deferens_l",
+          "puborectalis", "puborectalis_l", "perineal_membrane",
+          "bulbospongiosus", "ischiocavernosus_r", "ischiocavernosus_l",
+          "external_urethral_sphincter", "internal_anal_sphincter",
+          "alcocks_pudendal_canal_r", "alcocks_pudendal_canal_l",
+          "cremaster_m_r", "cremaster_m_l",
+          "internal_spermatic_fascia_r", "internal_spermatic_fascia_l",
+          "tunica_vaginalis_r", "tunica_vaginalis_l",
+          "bladder_lumen"
+        ],
+        "lower_limb": [
+          "edl_tendon", "edl_tendon_l", "nail_plate_foot", "nail_plate_foot_l",
+          "atfl", "atfl_l", "cfl", "cfl_l", "ptfl", "ptfl_l",
+          "deltoid_lig", "deltoid_lig_l",
+          "spring_calcaneonavicular_lig", "spring_calcaneonavicular_lig_l",
+          "quadriceps_tendon", "quadriceps_tendon_l",
+          "patellar_tendon", "patellar_tendon_l",
+          "patellar_cartilage", "patellar_cartilage_l",
+          "tibial_plateau_cartilage", "tibial_plateau_cartilage_l",
+          "tibial_plafond_cartilage", "tibial_plafond_cartilage_l",
+          "plantar_plates_pulleys", "plantar_plates_pulleys_l"
+        ]
+      },
+      "absentByPod": {
+        "upper_limb": ["sup_radial_n", "sup_radial_n_l"]
+      },
+      "expectedCategories": {
+        "hip": {
+          "ductus_deferens_r": "viscus",
+          "ductus_deferens_l": "viscus"
+        }
+      },
+      "expectedParentOrgan": {
+        "thorax_abd": {
+          "liver_seg_i_caudate": "liver",
+          "liver_seg_ii": "liver",
+          "liver_seg_iii": "liver",
+          "liver_seg_iv": "liver",
+          "liver_seg_v": "liver",
+          "liver_seg_vi": "liver",
+          "liver_seg_vii": "liver",
+          "liver_seg_viii": "liver"
+        }
+      },
+      "femaleOrganExcludeRegex": "(?:^|_)(?:uterus|ovary|ovarian|vagina|fallopian|cervix|clitoris|labia|vulva)(?:_|$)"
     }
   }
 }

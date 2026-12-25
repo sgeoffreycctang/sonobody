@@ -283,6 +283,12 @@ def _sep_quantized_pairs(V: np.ndarray, F: np.ndarray, step: float) -> np.ndarra
     return V
 
 
+def _gltfpack_quantize_f32(V_arr: np.ndarray, all_lo: np.ndarray, step: float) -> np.ndarray:
+    lo_f = np.asarray(all_lo, dtype=np.float32)
+    step_f = np.float32(step)
+    return np.floor((np.asarray(V_arr, dtype=np.float32) - lo_f) / step_f + np.float32(0.5)).astype(np.int64)
+
+
 def _fix_quantized_collinear(
     V: np.ndarray,
     F: np.ndarray,
@@ -319,7 +325,7 @@ def _fix_quantized_collinear(
         return int(cr[0] * cr[0] + cr[1] * cr[1] + cr[2] * cr[2])
 
     for _ in range(max_iters):
-        Vq = np.rint((V - all_lo) / step).astype(np.int64)
+        Vq = _gltfpack_quantize_f32(V, all_lo, step)
         qa = Vq[F[:, 0]]
         qb = Vq[F[:, 1]]
         qc = Vq[F[:, 2]]
@@ -424,7 +430,11 @@ def _fix_quantized_collinear(
                             cand_p = old_pos + d_vec * (mag * step)
                             if roi_hi is not None:
                                 cand_p = np.clip(cand_p, all_lo, roi_hi)
-                            cand_q = np.rint((cand_p - all_lo) / step).astype(np.int64)
+                            cand_q = _gltfpack_quantize_f32(cand_p, all_lo, step)
+                            cand_p = (np.asarray(all_lo, dtype=np.float32) + cand_q.astype(np.float32) * np.float32(step)).astype(np.float64)
+                            if roi_hi is not None:
+                                cand_p = np.clip(cand_p, all_lo, roi_hi)
+                            cand_q = _gltfpack_quantize_f32(cand_p, all_lo, step)
                             cand_key = (int(cand_q[0]), int(cand_q[1]), int(cand_q[2]))
                             if cand_key == old_key:
                                 continue
@@ -497,10 +507,12 @@ def quantization_safe_polish_scene(collected: list, vp: int = 16) -> list:
     """
     if not collected:
         return collected
-    all_lo = np.min([item[3].min(0) for item in collected], axis=0)
-    all_hi = np.max([item[3].max(0) for item in collected], axis=0)
-    extent = max(float((all_hi - all_lo).max()), 1e-6)
-    step = extent / float((1 << vp) - 1)
+    lo_f = np.min([item[3].astype(np.float32).min(0) for item in collected], axis=0)
+    hi_f = np.max([item[3].astype(np.float32).max(0) for item in collected], axis=0)
+    all_lo = lo_f.astype(np.float64)
+    all_hi = hi_f.astype(np.float64)
+    extent_f = np.float32(max(float((hi_f - lo_f).max()), 1e-6))
+    step = float(np.float32(extent_f / np.float32((1 << vp) - 1)))
     min_sep = 2.25 * step
 
     for idx_item, (s, sid, cat, Vt, F2, attrs2) in enumerate(collected):
@@ -509,7 +521,7 @@ def quantization_safe_polish_scene(collected: list, vp: int = 16) -> list:
             F_sk = np.asarray(F2, np.int64)
             m_sk = trimesh.Trimesh(V_sk, F_sk, process=False, validate=False)
             keep_f = m_sk.nondegenerate_faces(height=1e-10)
-            Vq_sk = np.round((V_sk - all_lo) / step)
+            Vq_sk = _gltfpack_quantize_f32(V_sk, all_lo, step)
             qcr = np.cross(Vq_sk[F_sk[:, 1]] - Vq_sk[F_sk[:, 0]], Vq_sk[F_sk[:, 2]] - Vq_sk[F_sk[:, 0]])
             keep_f = keep_f & (np.sum(qcr * qcr, axis=1) >= 0.25)
             if not np.all(keep_f) and keep_f.sum() >= 500:
@@ -529,7 +541,7 @@ def quantization_safe_polish_scene(collected: list, vp: int = 16) -> list:
             if float(dists[:, 1].min()) < min_sep:
                 needs_work = True
         if not needs_work:
-            Vq = np.round((V - all_lo) / step)
+            Vq = _gltfpack_quantize_f32(V, all_lo, step)
             qcross = np.cross(Vq[F[:, 1]] - Vq[F[:, 0]], Vq[F[:, 2]] - Vq[F[:, 0]])
             if np.any(np.sum(qcross * qcross, axis=1) < 0.25):
                 needs_work = True
@@ -541,7 +553,7 @@ def quantization_safe_polish_scene(collected: list, vp: int = 16) -> list:
             # Bounded micro-nudge verification loop matching gltfpack -vp quantization grid
             for _q_iter in range(8):
                 V = _fix_quantized_collinear(V, F, all_lo, step, all_hi=all_hi, max_iters=8)
-                Vq_chk = np.rint((V - all_lo) / step).astype(np.int64)
+                Vq_chk = _gltfpack_quantize_f32(V, all_lo, step)
                 qcr_chk = np.cross(Vq_chk[F[:, 1]] - Vq_chk[F[:, 0]], Vq_chk[F[:, 2]] - Vq_chk[F[:, 0]])
                 has_bad_tri = bool(np.any(np.sum(qcr_chk * qcr_chk, axis=1) < 1))
                 _, inv_chk = np.unique(Vq_chk, axis=0, return_inverse=True)
