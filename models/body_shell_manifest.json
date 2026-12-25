@@ -235,6 +235,27 @@
     0.70913,
     0.14565
    ]
+  },
+  {
+   "id": "shell_kidneys",
+   "name": "Kidneys (clean-room NLM VH reference)",
+   "category": "viscus",
+   "tris": 3056,
+   "center": [
+    8e-05,
+    0.10372,
+    -0.01537
+   ],
+   "min": [
+    -0.09043,
+    0.0425,
+    -0.03891
+   ],
+   "max": [
+    0.0906,
+    0.16495,
+    0.00816
+   ]
   }
  ],
  "landmarks": {

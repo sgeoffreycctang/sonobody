@@ -13,7 +13,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3900,
+   "tris": 4412,
    "center": [
     -0.00014,
     0.22693,
@@ -38,7 +38,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 13840,
+   "tris": 14080,
    "center": [
     1e-05,
     0.14923,
@@ -88,7 +88,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 6200,
+   "tris": 7622,
    "center": [
     -0.08277,
     0.25715,
@@ -113,7 +113,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 6200,
+   "tris": 7622,
    "center": [
     0.08277,
     0.25715,
@@ -138,7 +138,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 8178,
+   "tris": 13660,
    "center": [
     -0.11709,
     0.18605,
@@ -163,7 +163,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 8198,
+   "tris": 13668,
    "center": [
     0.11708,
     0.18605,
@@ -213,10 +213,10 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4240,
+   "tris": 4680,
    "center": [
     -0.05833,
-    0.23761,
+    0.23764,
     -0.00929
    ],
    "min": [
@@ -226,7 +226,7 @@
    ],
    "max": [
     -0.01722,
-    0.28016,
+    0.28021,
     0.04672
    ],
    "note": ""
@@ -263,10 +263,10 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 12070,
+   "tris": 12326,
    "center": [
     -0.07047,
-    0.18611,
+    0.18612,
     -0.0121
    ],
    "min": [
@@ -276,7 +276,7 @@
    ],
    "max": [
     -0.01551,
-    0.2447,
+    0.24472,
     0.07283
    ],
    "note": ""
@@ -288,7 +288,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 11782,
+   "tris": 11986,
    "center": [
     -0.07342,
     0.15437,
@@ -338,7 +338,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 8706,
+   "tris": 9138,
    "center": [
     -0.07906,
     0.09363,
@@ -438,16 +438,16 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4006,
+   "tris": 4206,
    "center": [
     -0.06979,
     -0.02494,
-    -0.05765
+    -0.05767
    ],
    "min": [
     -0.11974,
     -0.09098,
-    -0.09826
+    -0.09829
    ],
    "max": [
     -0.01984,
@@ -513,7 +513,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4230,
+   "tris": 4666,
    "center": [
     0.05833,
     0.23762,
@@ -538,7 +538,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 10702,
+   "tris": 10910,
    "center": [
     0.06478,
     0.2136,
@@ -563,7 +563,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 15014,
+   "tris": 15318,
    "center": [
     0.07058,
     0.18615,
@@ -588,7 +588,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 12226,
+   "tris": 12418,
    "center": [
     0.07345,
     0.15436,
@@ -613,7 +613,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 10912,
+   "tris": 11108,
    "center": [
     0.07727,
     0.12516,
@@ -638,7 +638,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 8680,
+   "tris": 9110,
    "center": [
     0.07907,
     0.09361,
@@ -713,7 +713,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 6076,
+   "tris": 6384,
    "center": [
     0.07501,
     0.00089,
@@ -1313,7 +1313,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 10536,
+   "tris": 10620,
    "center": [
     0.0,
     0.22523,
@@ -1338,7 +1338,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 11626,
+   "tris": 11734,
    "center": [
     0.0,
     0.19728,
@@ -1363,7 +1363,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 10890,
+   "tris": 10990,
    "center": [
     1e-05,
     0.16424,
@@ -1438,7 +1438,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 9200,
+   "tris": 9232,
    "center": [
     0.0,
     0.07846,
@@ -1463,7 +1463,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 10952,
+   "tris": 11052,
    "center": [
     6e-05,
     0.04748,
@@ -1488,7 +1488,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 13314,
+   "tris": 13534,
    "center": [
     -0.0,
     0.01937,
@@ -1538,7 +1538,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 19992,
+   "tris": 20450,
    "center": [
     0.0,
     -0.04602,
@@ -1563,7 +1563,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 21032,
+   "tris": 21462,
    "center": [
     3e-05,
     -0.07507,
@@ -1588,7 +1588,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 23152,
+   "tris": 23848,
    "center": [
     -2e-05,
     -0.1067,
@@ -1613,7 +1613,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 15368,
+   "tris": 15486,
    "center": [
     -1e-05,
     -0.13493,
@@ -2013,7 +2013,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 7580,
+   "tris": 15532,
    "center": [
     -0.08515,
     -0.20655,
@@ -2038,7 +2038,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 7460,
+   "tris": 15194,
    "center": [
     0.08515,
     -0.20655,
@@ -2046,7 +2046,7 @@
    ],
    "min": [
     0.03537,
-    -0.27521,
+    -0.27522,
     -0.10692
    ],
    "max": [
@@ -2113,21 +2113,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 11624,
+   "tris": 7344,
    "center": [
-    -0.09829,
-    0.15368,
-    0.03534
+    -0.09818,
+    0.15369,
+    0.03538
    ],
    "min": [
-    -0.1933,
+    -0.19317,
     0.06258,
     -0.03602
    ],
    "max": [
-    -0.00327,
-    0.24478,
-    0.10669
+    -0.00319,
+    0.24479,
+    0.10677
    ],
    "note": ""
   },
@@ -2138,21 +2138,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 12402,
+   "tris": 7528,
    "center": [
-    0.09824,
-    0.15368,
-    0.03529
+    0.09818,
+    0.15379,
+    0.03525
    ],
    "min": [
-    0.00318,
+    0.00319,
     0.06258,
-    -0.03602
+    -0.03609
    ],
    "max": [
-    0.1933,
-    0.24478,
-    0.10659
+    0.19317,
+    0.24499,
+    0.1066
    ],
    "note": ""
   },
@@ -2213,20 +2213,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 10976,
+   "tris": 8160,
    "center": [
-    -0.1054,
-    0.13525,
-    -0.04424
+    -0.10553,
+    0.13512,
+    -0.04421
    ],
    "min": [
     -0.14856,
-    -0.00225,
-    -0.13016
+    -0.00202,
+    -0.13011
    ],
    "max": [
-    -0.06224,
-    0.27275,
+    -0.0625,
+    0.27226,
     0.04169
    ],
    "note": ""
@@ -2238,19 +2238,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 13508,
+   "tris": 8160,
    "center": [
-    0.10548,
-    0.13527,
-    -0.04436
+    0.10545,
+    0.13576,
+    -0.04414
    ],
    "min": [
-    0.06224,
-    -0.00217,
-    -0.13042
+    0.06254,
+    -0.00118,
+    -0.12998
    ],
    "max": [
-    0.14871,
+    0.14835,
     0.27271,
     0.04169
    ],
@@ -2263,21 +2263,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 13146,
+   "tris": 7680,
    "center": [
-    -0.09105,
-    -0.01318,
-    -0.08925
+    -0.09119,
+    -0.01358,
+    -0.08912
    ],
    "min": [
-    -0.18457,
-    -0.21833,
-    -0.14017
+    -0.18394,
+    -0.21831,
+    -0.13964
    ],
    "max": [
-    0.00248,
-    0.19197,
-    -0.03833
+    0.00156,
+    0.19115,
+    -0.03859
    ],
    "note": ""
   },
@@ -2288,10 +2288,10 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 12976,
+   "tris": 7834,
    "center": [
     0.09155,
-    -0.01317,
+    -0.01321,
     -0.08939
    ],
    "min": [
@@ -2301,7 +2301,7 @@
    ],
    "max": [
     0.18486,
-    0.19202,
+    0.19194,
     -0.03834
    ],
    "note": ""
@@ -2607,56 +2607,6 @@
    "note": ""
   },
   {
-   "id": "iliocostalis_l",
-   "masterId": "iliocostalis_l",
-   "name": "Erector spinae (iliocostalis lumborum R)",
-   "category": "muscle",
-   "primitiveType": "volumetric_solid",
-   "vesselKind": "none",
-   "tris": 4314,
-   "center": [
-    -0.05735,
-    -0.07126,
-    -0.09131
-   ],
-   "min": [
-    -0.10471,
-    -0.2664,
-    -0.1149
-   ],
-   "max": [
-    -0.00998,
-    0.12387,
-    -0.06772
-   ],
-   "note": ""
-  },
-  {
-   "id": "iliocostalis_l_l",
-   "masterId": "iliocostalis_l_l",
-   "name": "Erector spinae (iliocostalis lumborum L)",
-   "category": "muscle",
-   "primitiveType": "volumetric_solid",
-   "vesselKind": "none",
-   "tris": 4640,
-   "center": [
-    0.05757,
-    -0.07119,
-    -0.09129
-   ],
-   "min": [
-    0.01061,
-    -0.26639,
-    -0.11493
-   ],
-   "max": [
-    0.10453,
-    0.12402,
-    -0.06765
-   ],
-   "note": ""
-  },
-  {
    "id": "longissimus_t",
    "masterId": "longissimus_t",
    "name": "Erector spinae (longissimus R)",
@@ -2763,7 +2713,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3798,
+   "tris": 3826,
    "center": [
     -0.0163,
     0.13973,
@@ -2853,56 +2803,6 @@
     0.02683,
     0.28,
     -0.07024
-   ],
-   "note": ""
-  },
-  {
-   "id": "multifidus_l",
-   "masterId": "multifidus_l",
-   "name": "Multifidus lumborum (R)",
-   "category": "muscle",
-   "primitiveType": "volumetric_solid",
-   "vesselKind": "none",
-   "tris": 6866,
-   "center": [
-    -0.02474,
-    -0.07625,
-    -0.06802
-   ],
-   "min": [
-    -0.04609,
-    -0.157,
-    -0.08786
-   ],
-   "max": [
-    -0.00338,
-    0.0045,
-    -0.04818
-   ],
-   "note": ""
-  },
-  {
-   "id": "multifidus_l_l",
-   "masterId": "multifidus_l_l",
-   "name": "Multifidus lumborum (L)",
-   "category": "muscle",
-   "primitiveType": "volumetric_solid",
-   "vesselKind": "none",
-   "tris": 4154,
-   "center": [
-    0.02474,
-    -0.07625,
-    -0.06801
-   ],
-   "min": [
-    0.00338,
-    -0.157,
-    -0.08786
-   ],
-   "max": [
-    0.04609,
-    0.0045,
-    -0.04816
    ],
    "note": ""
   },
@@ -3038,7 +2938,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 12268,
+   "tris": 12496,
    "center": [
     0.08893,
     0.11718,
@@ -3063,21 +2963,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 15958,
+   "tris": 9120,
    "center": [
-    -0.07387,
-    -0.07603,
-    0.01611
+    -0.07409,
+    -0.07512,
+    0.01615
    ],
    "min": [
     -0.14611,
-    -0.2806,
-    -0.07424
+    -0.2788,
+    -0.07411
    ],
    "max": [
-    -0.00164,
+    -0.00208,
     0.12855,
-    0.10647
+    0.10641
    ],
    "note": ""
   },
@@ -3088,21 +2988,21 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 16396,
+   "tris": 9474,
    "center": [
-    0.07383,
+    0.07371,
     -0.07596,
-    0.01599
+    0.01597
    ],
    "min": [
-    0.0015,
+    0.00142,
     -0.28063,
     -0.07437
    ],
    "max": [
-    0.14617,
+    0.146,
     0.12872,
-    0.10635
+    0.1063
    ],
    "note": ""
   },
@@ -3113,20 +3013,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 15480,
+   "tris": 9120,
    "center": [
-    -0.06556,
-    -0.0965,
-    0.01325
+    -0.06471,
+    -0.09628,
+    0.01438
    ],
    "min": [
-    -0.12904,
-    -0.27995,
-    -0.0763
+    -0.12734,
+    -0.27922,
+    -0.07405
    ],
    "max": [
     -0.00209,
-    0.08695,
+    0.08665,
     0.1028
    ],
    "note": ""
@@ -3138,19 +3038,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 15808,
+   "tris": 9120,
    "center": [
-    0.0654,
-    -0.09652,
-    0.01334
+    0.06562,
+    -0.09613,
+    0.01418
    ],
    "min": [
-    0.00161,
-    -0.28008,
-    -0.07615
+    0.00217,
+    -0.27931,
+    -0.07446
    ],
    "max": [
-    0.1292,
+    0.12906,
     0.08704,
     0.10283
    ],
@@ -3163,7 +3063,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 11558,
+   "tris": 11766,
    "center": [
     -0.09146,
     -0.0784,
@@ -3363,20 +3263,20 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 31832,
+   "tris": 18902,
    "center": [
-    -0.00074,
-    0.00352,
+    -0.00076,
+    0.00361,
     -0.00301
    ],
    "min": [
-    -0.1263,
+    -0.12658,
     -0.10511,
     -0.08665
    ],
    "max": [
-    0.12482,
-    0.11215,
+    0.12506,
+    0.11233,
     0.08064
    ],
    "note": ""
@@ -3388,14 +3288,14 @@
    "category": "lung",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 29050,
+   "tris": 16320,
    "center": [
-    -0.06277,
+    -0.06274,
     0.21065,
     -0.01306
    ],
    "min": [
-    -0.11905,
+    -0.11898,
     0.14118,
     -0.09093
    ],
@@ -3413,21 +3313,21 @@
    "category": "lung",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 21862,
+   "tris": 11662,
    "center": [
-    -0.0646,
-    0.11757,
+    -0.06456,
+    0.11752,
     0.00829
    ],
    "min": [
-    -0.12419,
+    -0.12423,
     0.06595,
     -0.06617
    ],
    "max": [
-    -0.00501,
-    0.1692,
-    0.08275
+    -0.0049,
+    0.16908,
+    0.08274
    ],
    "note": ""
   },
@@ -3438,21 +3338,21 @@
    "category": "lung",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 35908,
+   "tris": 18240,
    "center": [
-    -0.06656,
-    0.11035,
-    -0.01621
+    -0.06657,
+    0.11057,
+    -0.01712
    ],
    "min": [
     -0.13171,
-    0.02038,
+    0.02082,
     -0.10425
    ],
    "max": [
-    -0.00141,
+    -0.00143,
     0.20033,
-    0.07184
+    0.07002
    ],
    "note": ""
   },
@@ -3463,20 +3363,20 @@
    "category": "lung",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 48982,
+   "tris": 23040,
    "center": [
-    0.06687,
-    0.17507,
-    -0.00383
+    0.06723,
+    0.17519,
+    -0.00364
    ],
    "min": [
-    0.00894,
-    0.06986,
-    -0.09003
+    0.00966,
+    0.07032,
+    -0.08965
    ],
    "max": [
     0.12481,
-    0.28027,
+    0.28007,
     0.08238
    ],
    "note": ""
@@ -3488,15 +3388,15 @@
    "category": "lung",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 34202,
+   "tris": 18240,
    "center": [
     0.07479,
-    0.11389,
+    0.11403,
     -0.01212
    ],
    "min": [
     0.01758,
-    0.01749,
+    0.01776,
     -0.10365
    ],
    "max": [
@@ -8154,9 +8054,9 @@
    "category": "pleura",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 68210,
+   "tris": 38400,
    "center": [
-    -0.0763,
+    -0.07645,
     0.151,
     -0.01017
    ],
@@ -8166,7 +8066,7 @@
     -0.10643
    ],
    "max": [
-    -0.01851,
+    -0.01882,
     0.28306,
     0.0861
    ],
@@ -8179,21 +8079,21 @@
    "category": "pleura",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 86826,
+   "tris": 40012,
    "center": [
     0.07514,
     0.14988,
-    -0.0107
+    -0.01127
    ],
    "min": [
-    0.01777,
+    0.01803,
     0.01722,
     -0.1051
    ],
    "max": [
-    0.13252,
+    0.13224,
     0.28255,
-    0.0837
+    0.08256
    ],
    "note": ""
   },
@@ -8854,7 +8754,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 4241,
+   "tris": 4344,
    "center": [
     0.00099,
     -0.11073,
@@ -8882,11 +8782,11 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 19434,
+   "tris": 11749,
    "center": [
     -0.08332,
     0.16305,
-    0.04992
+    0.0499
    ],
    "min": [
     -0.16664,
@@ -8896,7 +8796,7 @@
    "max": [
     0.0,
     0.25795,
-    0.10683
+    0.10681
    ],
    "note": "",
    "sheetThicknessMm": 0.45,
@@ -8910,11 +8810,11 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 21402,
+   "tris": 12219,
    "center": [
     0.08077,
     0.16137,
-    0.0518
+    0.05176
    ],
    "min": [
     0.0,
@@ -8924,7 +8824,7 @@
    "max": [
     0.16153,
     0.25459,
-    0.10694
+    0.10684
    ],
    "note": "",
    "sheetThicknessMm": 0.45,
@@ -8938,7 +8838,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 12833,
+   "tris": 8930,
    "center": [
     -0.11807,
     0.17181,
@@ -8966,7 +8866,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 12673,
+   "tris": 8930,
    "center": [
     0.11887,
     0.16949,
@@ -8994,7 +8894,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 8261,
+   "tris": 8425,
    "center": [
     -0.07315,
     0.06511,
@@ -9022,7 +8922,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 6656,
+   "tris": 6807,
    "center": [
     0.07337,
     0.06744,
@@ -9078,7 +8978,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 4225,
+   "tris": 5180,
    "center": [
     0.06123,
     0.1337,
@@ -9106,20 +9006,20 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 65041,
+   "tris": 31020,
    "center": [
-    -0.00054,
-    0.00927,
+    -0.00053,
+    0.00926,
     -0.0015
    ],
    "min": [
-    -0.11802,
-    -0.08713,
+    -0.118,
+    -0.08709,
     -0.08003
    ],
    "max": [
     0.11694,
-    0.10566,
+    0.10561,
     0.07703
    ],
    "note": "",
@@ -9246,7 +9146,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 11754,
+   "tris": 11998,
    "center": [
     -0.03565,
     -0.11087,
@@ -9274,7 +9174,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 11590,
+   "tris": 11852,
    "center": [
     0.03565,
     -0.10695,
@@ -9302,7 +9202,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 52713,
+   "tris": 29139,
    "center": [
     0.00185,
     -0.11314,
@@ -9358,7 +9258,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 13668,
+   "tris": 10340,
    "center": [
     -0.04295,
     -0.02739,
@@ -9414,9 +9314,9 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 24067,
+   "tris": 13160,
    "center": [
-    0.04371,
+    0.04368,
     -0.02495,
     0.08094
    ],
@@ -9426,7 +9326,7 @@
     0.06015
    ],
    "max": [
-    0.07956,
+    0.0795,
     0.09136,
     0.10173
    ],
@@ -9442,21 +9342,21 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 109238,
+   "tris": 43556,
    "center": [
-    -0.00034,
+    0.00022,
     -0.10301,
-    0.00395
+    0.00383
    ],
    "min": [
-    -0.10849,
+    -0.10737,
     -0.25838,
     -0.0692
    ],
    "max": [
     0.10781,
     0.05235,
-    0.0771
+    0.07686
    ],
    "note": "",
    "sheetThicknessMm": 0.28,
@@ -9470,20 +9370,20 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 39427,
+   "tris": 23969,
    "center": [
-    0.02021,
-    0.14292,
+    0.02015,
+    0.14285,
     0.00261
    ],
    "min": [
     -0.03885,
-    0.09589,
+    0.09595,
     -0.05568
    ],
    "max": [
-    0.07928,
-    0.18995,
+    0.07915,
+    0.18974,
     0.06089
    ],
    "note": "",
@@ -9578,8 +9478,8 @@
   {
    "id": "sctl_l",
    "masterId": "sctl_l",
-   "name": "Superior costotransverse ligament sheet (L)",
-   "category": "fascia",
+   "name": "Superior costotransverse ligaments (T1\u2013T12, L)",
+   "category": "ligament",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
    "tris": 3925,
@@ -9598,7 +9498,7 @@
     0.29439,
     -0.04674
    ],
-   "note": "",
+   "note": "Multi-level T1-T12 superior costotransverse ligament bands (acoustic_sheet)",
    "sheetThicknessMm": 0.55,
    "sheetAnisotropy": 0.88,
    "continuityId": "sctl_cont_l"
@@ -9692,7 +9592,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 13451,
+   "tris": 8929,
    "center": [
     -0.07821,
     -0.1175,
@@ -9720,7 +9620,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 4169,
+   "tris": 5714,
    "center": [
     0.0647,
     -0.08653,
@@ -9748,7 +9648,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 13576,
+   "tris": 8930,
    "center": [
     0.07842,
     -0.1175,
@@ -9804,7 +9704,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 7813,
+   "tris": 8167,
    "center": [
     -0.11302,
     0.15048,
@@ -9888,7 +9788,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 8135,
+   "tris": 8482,
    "center": [
     0.11302,
     0.15051,
@@ -10017,6 +9917,2018 @@
    "note": "Nested continuous colonic lumen inside hollow Z-Anatomy ascending/transverse/descending/sigmoid colon",
    "layerRole": "lumen",
    "parentOrganId": "transverse_colon"
+  },
+  {
+   "id": "liver_seg_i_caudate",
+   "masterId": "liver_seg_i_caudate",
+   "name": "Liver segment I (caudate)",
+   "category": "viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1586,
+   "center": [
+    -0.01162,
+    0.05234,
+    0.00387
+   ],
+   "min": [
+    -0.03374,
+    0.0138,
+    -0.01332
+   ],
+   "max": [
+    0.0105,
+    0.09088,
+    0.02107
+   ],
+   "note": "Couinaud liver segment from Z-Anatomy (Posterior segment of liver (I)); parent organ: liver",
+   "parentOrganId": "liver"
+  },
+  {
+   "id": "liver_seg_ii",
+   "masterId": "liver_seg_ii",
+   "name": "Liver segment II (left lateral superior)",
+   "category": "viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2110,
+   "center": [
+    0.04624,
+    0.06806,
+    0.02667
+   ],
+   "min": [
+    0.00142,
+    0.04002,
+    -0.025
+   ],
+   "max": [
+    0.09106,
+    0.0961,
+    0.07833
+   ],
+   "note": "Couinaud liver segment from Z-Anatomy (Left posterior lateral segment of liver (II)); parent organ: liver",
+   "parentOrganId": "liver"
+  },
+  {
+   "id": "liver_seg_iii",
+   "masterId": "liver_seg_iii",
+   "name": "Liver segment III (left lateral inferior)",
+   "category": "viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1874,
+   "center": [
+    0.03545,
+    0.04033,
+    0.04129
+   ],
+   "min": [
+    -0.00226,
+    0.00488,
+    0.00378
+   ],
+   "max": [
+    0.07316,
+    0.07577,
+    0.07879
+   ],
+   "note": "Couinaud liver segment from Z-Anatomy (Left anterior lateral segment of liver (III)); parent organ: liver",
+   "parentOrganId": "liver"
+  },
+  {
+   "id": "liver_seg_iv",
+   "masterId": "liver_seg_iv",
+   "name": "Liver segment IV (left medial)",
+   "category": "viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2480,
+   "center": [
+    -0.01781,
+    0.03983,
+    0.04188
+   ],
+   "min": [
+    -0.04655,
+    -0.02327,
+    0.0044
+   ],
+   "max": [
+    0.01093,
+    0.10292,
+    0.07937
+   ],
+   "note": "Couinaud liver segment from Z-Anatomy (Left medial segment of liver (IV)); parent organ: liver",
+   "parentOrganId": "liver"
+  },
+  {
+   "id": "liver_seg_v",
+   "masterId": "liver_seg_v",
+   "name": "Liver segment V (right anterior inferior)",
+   "category": "viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1998,
+   "center": [
+    -0.06578,
+    -0.00144,
+    0.03241
+   ],
+   "min": [
+    -0.10362,
+    -0.03832,
+    -0.00959
+   ],
+   "max": [
+    -0.02795,
+    0.03544,
+    0.0744
+   ],
+   "note": "Couinaud liver segment from Z-Anatomy (Anterior medial segment of liver (V)); parent organ: liver",
+   "parentOrganId": "liver"
+  },
+  {
+   "id": "liver_seg_vi",
+   "masterId": "liver_seg_vi",
+   "name": "Liver segment VI (right posterior inferior)",
+   "category": "viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2124,
+   "center": [
+    -0.06865,
+    -0.0146,
+    -0.01303
+   ],
+   "min": [
+    -0.11383,
+    -0.05822,
+    -0.07204
+   ],
+   "max": [
+    -0.02347,
+    0.02901,
+    0.04597
+   ],
+   "note": "Couinaud liver segment from Z-Anatomy (Anterior lateral segment of liver (VI)); parent organ: liver",
+   "parentOrganId": "liver"
+  },
+  {
+   "id": "liver_seg_vii",
+   "masterId": "liver_seg_vii",
+   "name": "Liver segment VII (right posterior superior)",
+   "category": "viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2388,
+   "center": [
+    -0.06774,
+    0.05313,
+    -0.02036
+   ],
+   "min": [
+    -0.11434,
+    0.00813,
+    -0.07357
+   ],
+   "max": [
+    -0.02114,
+    0.09813,
+    0.03286
+   ],
+   "note": "Couinaud liver segment from Z-Anatomy (Posterior lateral segment of liver (VII)); parent organ: liver",
+   "parentOrganId": "liver"
+  },
+  {
+   "id": "liver_seg_viii",
+   "masterId": "liver_seg_viii",
+   "name": "Liver segment VIII (right anterior superior)",
+   "category": "viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1884,
+   "center": [
+    -0.06348,
+    0.06727,
+    0.01516
+   ],
+   "min": [
+    -0.10822,
+    0.02744,
+    -0.0454
+   ],
+   "max": [
+    -0.01874,
+    0.1071,
+    0.07571
+   ],
+   "note": "Couinaud liver segment from Z-Anatomy (Posterior medial segment of liver (VIII)); parent organ: liver",
+   "parentOrganId": "liver"
+  },
+  {
+   "id": "iliocostalis_lumb_r",
+   "masterId": "iliocostalis_lumb_r",
+   "name": "Iliocostalis lumborum (R)",
+   "category": "muscle",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4368,
+   "center": [
+    -0.05735,
+    -0.07126,
+    -0.09131
+   ],
+   "min": [
+    -0.10471,
+    -0.2664,
+    -0.1149
+   ],
+   "max": [
+    -0.00998,
+    0.12387,
+    -0.06772
+   ],
+   "note": ""
+  },
+  {
+   "id": "iliocostalis_lumb_l",
+   "masterId": "iliocostalis_lumb_l",
+   "name": "Iliocostalis lumborum (L)",
+   "category": "muscle",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4640,
+   "center": [
+    0.05757,
+    -0.07119,
+    -0.09129
+   ],
+   "min": [
+    0.01061,
+    -0.26639,
+    -0.11493
+   ],
+   "max": [
+    0.10453,
+    0.12402,
+    -0.06765
+   ],
+   "note": ""
+  },
+  {
+   "id": "multifidus_lumb_r",
+   "masterId": "multifidus_lumb_r",
+   "name": "Multifidus lumborum (R)",
+   "category": "muscle",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 6866,
+   "center": [
+    -0.02474,
+    -0.07625,
+    -0.06802
+   ],
+   "min": [
+    -0.04609,
+    -0.157,
+    -0.08786
+   ],
+   "max": [
+    -0.00338,
+    0.0045,
+    -0.04818
+   ],
+   "note": ""
+  },
+  {
+   "id": "multifidus_lumb_l",
+   "masterId": "multifidus_lumb_l",
+   "name": "Multifidus lumborum (L)",
+   "category": "muscle",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 4208,
+   "center": [
+    0.02474,
+    -0.07625,
+    -0.06801
+   ],
+   "min": [
+    0.00338,
+    -0.157,
+    -0.08786
+   ],
+   "max": [
+    0.04609,
+    0.0045,
+    -0.04816
+   ],
+   "note": ""
+  },
+  {
+   "id": "myocardium_lv",
+   "masterId": "myocardium_lv",
+   "name": "Myocardium \u2014 left ventricle",
+   "category": "heart",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2928,
+   "center": [
+    0.03909,
+    0.13499,
+    0.00484
+   ],
+   "min": [
+    0.00406,
+    0.09648,
+    -0.03314
+   ],
+   "max": [
+    0.07411,
+    0.17351,
+    0.04281
+   ],
+   "note": "Split cardiac chamber wall from Z-Anatomy (Left ventricle); parent: myocardium",
+   "parentOrganId": "myocardium"
+  },
+  {
+   "id": "myocardium_rv",
+   "masterId": "myocardium_rv",
+   "name": "Myocardium \u2014 right ventricle",
+   "category": "heart",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 3326,
+   "center": [
+    0.0188,
+    0.13495,
+    0.03058
+   ],
+   "min": [
+    -0.02067,
+    0.08859,
+    -0.00054
+   ],
+   "max": [
+    0.05828,
+    0.18131,
+    0.0617
+   ],
+   "note": "Split cardiac chamber wall from Z-Anatomy (Right ventricle); parent: myocardium",
+   "parentOrganId": "myocardium"
+  },
+  {
+   "id": "myocardium_la",
+   "masterId": "myocardium_la",
+   "name": "Myocardium \u2014 left atrium",
+   "category": "heart",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1802,
+   "center": [
+    0.02087,
+    0.15141,
+    -0.00841
+   ],
+   "min": [
+    -0.02407,
+    0.11483,
+    -0.0519
+   ],
+   "max": [
+    0.0658,
+    0.188,
+    0.03508
+   ],
+   "note": "Split cardiac chamber wall from Z-Anatomy (Left atrium); parent: myocardium",
+   "parentOrganId": "myocardium"
+  },
+  {
+   "id": "myocardium_ra",
+   "masterId": "myocardium_ra",
+   "name": "Myocardium \u2014 right atrium",
+   "category": "heart",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 2442,
+   "center": [
+    -0.01469,
+    0.14542,
+    0.00889
+   ],
+   "min": [
+    -0.03704,
+    0.09631,
+    -0.02813
+   ],
+   "max": [
+    0.00766,
+    0.19454,
+    0.0459
+   ],
+   "note": "Split cardiac chamber wall from Z-Anatomy (Right atrium); parent: myocardium",
+   "parentOrganId": "myocardium"
+  },
+  {
+   "id": "interventricular_septum",
+   "masterId": "interventricular_septum",
+   "name": "Interventricular septum",
+   "category": "heart",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    0.02265,
+    0.12895,
+    0.01462
+   ],
+   "min": [
+    0.01082,
+    0.1042,
+    -0.00165
+   ],
+   "max": [
+    0.03448,
+    0.15371,
+    0.03089
+   ],
+   "note": "Clean-room curved muscular interventricular septum seated between heart_lv and heart_rv",
+   "parentOrganId": "myocardium"
+  },
+  {
+   "id": "lca_main",
+   "masterId": "lca_main",
+   "name": "Left main coronary artery",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 900,
+   "center": [
+    0.0291,
+    0.17731,
+    0.00292
+   ],
+   "min": [
+    0.02131,
+    0.17238,
+    -0.00054
+   ],
+   "max": [
+    0.0369,
+    0.18224,
+    0.00638
+   ],
+   "note": "Split from coronary_arteries via Z-Anatomy curves (Left coronary artery)",
+   "parentOrganId": "coronary_arteries"
+  },
+  {
+   "id": "lad_a",
+   "masterId": "lad_a",
+   "name": "Left anterior descending (LAD) artery",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1440,
+   "center": [
+    0.05468,
+    0.13419,
+    0.03114
+   ],
+   "min": [
+    0.03482,
+    0.09317,
+    0.00287
+   ],
+   "max": [
+    0.07454,
+    0.17522,
+    0.05942
+   ],
+   "note": "Split from coronary_arteries via Z-Anatomy curves (Anterior interventricular artery)",
+   "parentOrganId": "coronary_arteries"
+  },
+  {
+   "id": "lcx_a",
+   "masterId": "lcx_a",
+   "name": "Left circumflex (LCx) artery",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1220,
+   "center": [
+    0.05746,
+    0.13912,
+    -0.00332
+   ],
+   "min": [
+    0.03457,
+    0.10314,
+    -0.03124
+   ],
+   "max": [
+    0.08035,
+    0.1751,
+    0.0246
+   ],
+   "note": "Split from coronary_arteries via Z-Anatomy curves (Circumflex artery of heart)",
+   "parentOrganId": "coronary_arteries"
+  },
+  {
+   "id": "rca",
+   "masterId": "rca",
+   "name": "Right coronary artery (RCA)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1540,
+   "center": [
+    0.01395,
+    0.13712,
+    0.017
+   ],
+   "min": [
+    -0.02227,
+    0.0907,
+    -0.02475
+   ],
+   "max": [
+    0.05017,
+    0.18354,
+    0.05874
+   ],
+   "note": "Split from coronary_arteries via Z-Anatomy curves (Right coronary artery)",
+   "parentOrganId": "coronary_arteries"
+  },
+  {
+   "id": "posterior_descending_a",
+   "masterId": "posterior_descending_a",
+   "name": "Posterior descending artery (PDA)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 960,
+   "center": [
+    0.04917,
+    0.09881,
+    -0.00332
+   ],
+   "min": [
+    0.02089,
+    0.08999,
+    -0.02506
+   ],
+   "max": [
+    0.07745,
+    0.10764,
+    0.01842
+   ],
+   "note": "Split from coronary_arteries via Z-Anatomy curves (Right inferolateral branch of right coronary artery)",
+   "parentOrganId": "coronary_arteries"
+  },
+  {
+   "id": "ileocolic_a",
+   "masterId": "ileocolic_a",
+   "name": "Ileocolic artery",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1400,
+   "center": [
+    -0.03981,
+    -0.11142,
+    0.01076
+   ],
+   "min": [
+    -0.07359,
+    -0.13866,
+    -0.00435
+   ],
+   "max": [
+    -0.00604,
+    -0.08418,
+    0.02588
+   ],
+   "note": "Split from colic_mesenteric_a via Z-Anatomy curves (Colic branch of ileocolic artery, Ileal branch of ileocolic artery, Ileocolic artery)",
+   "parentOrganId": "colic_mesenteric_a"
+  },
+  {
+   "id": "appendicular_a",
+   "masterId": "appendicular_a",
+   "name": "Appendicular artery",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 960,
+   "center": [
+    -0.04938,
+    -0.16984,
+    -0.00245
+   ],
+   "min": [
+    -0.05563,
+    -0.20206,
+    -0.01091
+   ],
+   "max": [
+    -0.04313,
+    -0.13761,
+    0.00602
+   ],
+   "note": "Split from colic_mesenteric_a via Z-Anatomy curves (Appendicular artery)",
+   "parentOrganId": "colic_mesenteric_a"
+  },
+  {
+   "id": "right_colic_a",
+   "masterId": "right_colic_a",
+   "name": "Right colic artery",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1160,
+   "center": [
+    -0.03783,
+    -0.0746,
+    0.01627
+   ],
+   "min": [
+    -0.06855,
+    -0.08946,
+    0.00087
+   ],
+   "max": [
+    -0.00711,
+    -0.05973,
+    0.03167
+   ],
+   "note": "Split from colic_mesenteric_a via Z-Anatomy curves (Right colic artery)",
+   "parentOrganId": "colic_mesenteric_a"
+  },
+  {
+   "id": "middle_colic_a",
+   "masterId": "middle_colic_a",
+   "name": "Middle colic artery",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1160,
+   "center": [
+    -0.03634,
+    -0.05233,
+    0.01582
+   ],
+   "min": [
+    -0.06672,
+    -0.06741,
+    0.00286
+   ],
+   "max": [
+    -0.00597,
+    -0.03725,
+    0.02878
+   ],
+   "note": "Split from colic_mesenteric_a via Z-Anatomy curves (Middle colic artery)",
+   "parentOrganId": "colic_mesenteric_a"
+  },
+  {
+   "id": "left_colic_a",
+   "masterId": "left_colic_a",
+   "name": "Left colic artery",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1420,
+   "center": [
+    0.03931,
+    -0.08929,
+    0.00566
+   ],
+   "min": [
+    0.0131,
+    -0.1329,
+    -0.0072
+   ],
+   "max": [
+    0.06552,
+    -0.04568,
+    0.01853
+   ],
+   "note": "Split from colic_mesenteric_a via Z-Anatomy curves (Ascending branch of left colic artery, Descending branch of left colic artery, Left colic artery)",
+   "parentOrganId": "colic_mesenteric_a"
+  },
+  {
+   "id": "sigmoidal_aa",
+   "masterId": "sigmoidal_aa",
+   "name": "Sigmoidal arteries",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 1420,
+   "center": [
+    0.03498,
+    -0.15475,
+    0.0056
+   ],
+   "min": [
+    0.00487,
+    -0.19788,
+    -0.0051
+   ],
+   "max": [
+    0.06509,
+    -0.11162,
+    0.0163
+   ],
+   "note": "Split from colic_mesenteric_a via Z-Anatomy curves (Sigmoid arteries)",
+   "parentOrganId": "colic_mesenteric_a"
+  },
+  {
+   "id": "t1_dorsal_ramus",
+   "masterId": "t1_dorsal_ramus",
+   "name": "T1 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02701,
+    0.28823,
+    -0.06342
+   ],
+   "min": [
+    -0.03957,
+    0.27772,
+    -0.06964
+   ],
+   "max": [
+    -0.01445,
+    0.29874,
+    -0.0572
+   ],
+   "note": "Individual T1 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t2_dorsal_ramus",
+   "masterId": "t2_dorsal_ramus",
+   "name": "T2 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02707,
+    0.27458,
+    -0.07428
+   ],
+   "min": [
+    -0.03961,
+    0.26408,
+    -0.08054
+   ],
+   "max": [
+    -0.01454,
+    0.28507,
+    -0.06802
+   ],
+   "note": "Individual T2 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t3_dorsal_ramus",
+   "masterId": "t3_dorsal_ramus",
+   "name": "T3 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02702,
+    0.25028,
+    -0.08763
+   ],
+   "min": [
+    -0.03958,
+    0.23977,
+    -0.09387
+   ],
+   "max": [
+    -0.01447,
+    0.26079,
+    -0.0814
+   ],
+   "note": "Individual T3 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t4_dorsal_ramus",
+   "masterId": "t4_dorsal_ramus",
+   "name": "T4 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02703,
+    0.22933,
+    -0.0955
+   ],
+   "min": [
+    -0.03958,
+    0.21882,
+    -0.10173
+   ],
+   "max": [
+    -0.01448,
+    0.23983,
+    -0.08926
+   ],
+   "note": "Individual T4 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t5_dorsal_ramus",
+   "masterId": "t5_dorsal_ramus",
+   "name": "T5 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02711,
+    0.20219,
+    -0.10328
+   ],
+   "min": [
+    -0.03963,
+    0.1917,
+    -0.10956
+   ],
+   "max": [
+    -0.0146,
+    0.21267,
+    -0.09699
+   ],
+   "note": "Individual T5 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t6_dorsal_ramus",
+   "masterId": "t6_dorsal_ramus",
+   "name": "T6 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02714,
+    0.17349,
+    -0.10879
+   ],
+   "min": [
+    -0.03964,
+    0.16302,
+    -0.1151
+   ],
+   "max": [
+    -0.01464,
+    0.18397,
+    -0.10249
+   ],
+   "note": "Individual T6 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t7_dorsal_ramus",
+   "masterId": "t7_dorsal_ramus",
+   "name": "T7 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02683,
+    0.14068,
+    -0.10571
+   ],
+   "min": [
+    -0.03945,
+    0.13012,
+    -0.11182
+   ],
+   "max": [
+    -0.01422,
+    0.15124,
+    -0.09961
+   ],
+   "note": "Individual T7 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t8_dorsal_ramus",
+   "masterId": "t8_dorsal_ramus",
+   "name": "T8 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02675,
+    0.10725,
+    -0.10412
+   ],
+   "min": [
+    -0.0395,
+    0.09665,
+    -0.10997
+   ],
+   "max": [
+    -0.014,
+    0.11785,
+    -0.09827
+   ],
+   "note": "Individual T8 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t9_dorsal_ramus",
+   "masterId": "t9_dorsal_ramus",
+   "name": "T9 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02676,
+    0.08025,
+    -0.10019
+   ],
+   "min": [
+    -0.03952,
+    0.06967,
+    -0.10605
+   ],
+   "max": [
+    -0.01401,
+    0.09083,
+    -0.09433
+   ],
+   "note": "Individual T9 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t10_dorsal_ramus",
+   "masterId": "t10_dorsal_ramus",
+   "name": "T10 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02678,
+    0.04986,
+    -0.09317
+   ],
+   "min": [
+    -0.03953,
+    0.03928,
+    -0.09906
+   ],
+   "max": [
+    -0.01403,
+    0.06043,
+    -0.08727
+   ],
+   "note": "Individual T10 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t11_dorsal_ramus",
+   "masterId": "t11_dorsal_ramus",
+   "name": "T11 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02677,
+    0.02235,
+    -0.08136
+   ],
+   "min": [
+    -0.03952,
+    0.01177,
+    -0.08724
+   ],
+   "max": [
+    -0.01402,
+    0.03292,
+    -0.07549
+   ],
+   "note": "Individual T11 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t12_dorsal_ramus",
+   "masterId": "t12_dorsal_ramus",
+   "name": "T12 dorsal ramus (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    -0.02678,
+    -0.0092,
+    -0.0658
+   ],
+   "min": [
+    -0.03953,
+    -0.01977,
+    -0.0717
+   ],
+   "max": [
+    -0.01403,
+    0.00138,
+    -0.0599
+   ],
+   "note": "Individual T12 dorsal ramus split from thoracic_dorsal_rami",
+   "parentOrganId": "thoracic_dorsal_rami"
+  },
+  {
+   "id": "t1_dorsal_ramus_l",
+   "masterId": "t1_dorsal_ramus_l",
+   "name": "T1 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.027,
+    0.28823,
+    -0.06351
+   ],
+   "min": [
+    0.01444,
+    0.27772,
+    -0.06972
+   ],
+   "max": [
+    0.03956,
+    0.29874,
+    -0.05729
+   ],
+   "note": "Individual T1 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t2_dorsal_ramus_l",
+   "masterId": "t2_dorsal_ramus_l",
+   "name": "T2 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.02708,
+    0.27473,
+    -0.07448
+   ],
+   "min": [
+    0.01455,
+    0.26424,
+    -0.08075
+   ],
+   "max": [
+    0.03961,
+    0.28523,
+    -0.06821
+   ],
+   "note": "Individual T2 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t3_dorsal_ramus_l",
+   "masterId": "t3_dorsal_ramus_l",
+   "name": "T3 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.02702,
+    0.25049,
+    -0.08749
+   ],
+   "min": [
+    0.01446,
+    0.23999,
+    -0.09371
+   ],
+   "max": [
+    0.03957,
+    0.261,
+    -0.08126
+   ],
+   "note": "Individual T3 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t4_dorsal_ramus_l",
+   "masterId": "t4_dorsal_ramus_l",
+   "name": "T4 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.02705,
+    0.22925,
+    -0.09565
+   ],
+   "min": [
+    0.01451,
+    0.21875,
+    -0.10189
+   ],
+   "max": [
+    0.03959,
+    0.23975,
+    -0.0894
+   ],
+   "note": "Individual T4 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t5_dorsal_ramus_l",
+   "masterId": "t5_dorsal_ramus_l",
+   "name": "T5 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.0271,
+    0.20184,
+    -0.10323
+   ],
+   "min": [
+    0.01458,
+    0.19135,
+    -0.10952
+   ],
+   "max": [
+    0.03962,
+    0.21232,
+    -0.09695
+   ],
+   "note": "Individual T5 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t6_dorsal_ramus_l",
+   "masterId": "t6_dorsal_ramus_l",
+   "name": "T6 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.02715,
+    0.17337,
+    -0.10875
+   ],
+   "min": [
+    0.01465,
+    0.1629,
+    -0.11505
+   ],
+   "max": [
+    0.03965,
+    0.18384,
+    -0.10244
+   ],
+   "note": "Individual T6 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t7_dorsal_ramus_l",
+   "masterId": "t7_dorsal_ramus_l",
+   "name": "T7 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.02678,
+    0.14332,
+    -0.10531
+   ],
+   "min": [
+    0.01403,
+    0.13275,
+    -0.11122
+   ],
+   "max": [
+    0.03953,
+    0.1539,
+    -0.09941
+   ],
+   "note": "Individual T7 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t8_dorsal_ramus_l",
+   "masterId": "t8_dorsal_ramus_l",
+   "name": "T8 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.02675,
+    0.10752,
+    -0.10408
+   ],
+   "min": [
+    0.014,
+    0.09693,
+    -0.10993
+   ],
+   "max": [
+    0.0395,
+    0.11812,
+    -0.09823
+   ],
+   "note": "Individual T8 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t9_dorsal_ramus_l",
+   "masterId": "t9_dorsal_ramus_l",
+   "name": "T9 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.02676,
+    0.0792,
+    -0.09967
+   ],
+   "min": [
+    0.01401,
+    0.06862,
+    -0.10553
+   ],
+   "max": [
+    0.03952,
+    0.08978,
+    -0.09381
+   ],
+   "note": "Individual T9 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t10_dorsal_ramus_l",
+   "masterId": "t10_dorsal_ramus_l",
+   "name": "T10 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.02677,
+    0.05048,
+    -0.09118
+   ],
+   "min": [
+    0.01401,
+    0.0399,
+    -0.09705
+   ],
+   "max": [
+    0.03952,
+    0.06106,
+    -0.08532
+   ],
+   "note": "Individual T10 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t11_dorsal_ramus_l",
+   "masterId": "t11_dorsal_ramus_l",
+   "name": "T11 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.02677,
+    0.02214,
+    -0.07674
+   ],
+   "min": [
+    0.01402,
+    0.01156,
+    -0.08262
+   ],
+   "max": [
+    0.03952,
+    0.03272,
+    -0.07086
+   ],
+   "note": "Individual T11 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "t12_dorsal_ramus_l",
+   "masterId": "t12_dorsal_ramus_l",
+   "name": "T12 dorsal ramus (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.02678,
+    -0.00913,
+    -0.07238
+   ],
+   "min": [
+    0.01404,
+    -0.01971,
+    -0.07828
+   ],
+   "max": [
+    0.03953,
+    0.00144,
+    -0.06647
+   ],
+   "note": "Individual T12 dorsal ramus split from thoracic_dorsal_rami_l",
+   "parentOrganId": "thoracic_dorsal_rami_l"
+  },
+  {
+   "id": "phrenic_n",
+   "masterId": "phrenic_n",
+   "name": "Phrenic nerve (intrathoracic, R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 736,
+   "center": [
+    -0.03827,
+    0.17839,
+    0.00131
+   ],
+   "min": [
+    -0.04845,
+    0.08829,
+    -0.01243
+   ],
+   "max": [
+    -0.02809,
+    0.26849,
+    0.01505
+   ],
+   "note": "Clean-room intrathoracic phrenic nerve descending along SVC/pericardium to diaphragm; continuous with neck_bp:phrenic_n",
+   "continuityId": "phrenic_n"
+  },
+  {
+   "id": "phrenic_n_l",
+   "masterId": "phrenic_n_l",
+   "name": "Phrenic nerve (intrathoracic, L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 736,
+   "center": [
+    0.05822,
+    0.17239,
+    0.00655
+   ],
+   "min": [
+    0.03712,
+    0.07631,
+    -0.01242
+   ],
+   "max": [
+    0.07932,
+    0.26848,
+    0.02553
+   ],
+   "note": "Clean-room intrathoracic phrenic nerve descending along SVC/pericardium to diaphragm; continuous with neck_bp:phrenic_n_l",
+   "continuityId": "phrenic_n_l"
+  },
+  {
+   "id": "cisterna_chyli",
+   "masterId": "cisterna_chyli",
+   "name": "Cisterna chyli",
+   "category": "fluid_viscus",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 868,
+   "center": [
+    -0.0015,
+    -0.03543,
+    -0.03223
+   ],
+   "min": [
+    -0.00689,
+    -0.05664,
+    -0.04141
+   ],
+   "max": [
+    0.00389,
+    -0.01421,
+    -0.02304
+   ],
+   "note": "Clean-room retrocrural cisterna chyli (L1-L2, right-posterior to abdominal aorta)",
+   "continuityId": "thoracic_duct"
+  },
+  {
+   "id": "thoracic_duct",
+   "masterId": "thoracic_duct",
+   "name": "Thoracic duct (intrathoracic)",
+   "category": "fluid_viscus",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 1080,
+   "center": [
+    0.00405,
+    0.11117,
+    -0.04475
+   ],
+   "min": [
+    -0.00235,
+    -0.01533,
+    -0.05405
+   ],
+   "max": [
+    0.01044,
+    0.23767,
+    -0.03545
+   ],
+   "note": "Clean-room intrathoracic thoracic duct from cisterna chyli to neck_bp:thoracic_duct_l seam",
+   "continuityId": "thoracic_duct"
+  },
+  {
+   "id": "phrenic_a_l",
+   "masterId": "phrenic_a_l",
+   "name": "Inferior phrenic artery (L)",
+   "category": "artery",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "artery",
+   "tris": 840,
+   "center": [
+    0.03743,
+    0.04383,
+    -0.006
+   ],
+   "min": [
+    0.00978,
+    0.00523,
+    -0.01505
+   ],
+   "max": [
+    0.06508,
+    0.08243,
+    0.00306
+   ],
+   "note": "Clean-room left inferior phrenic artery pairing phrenic_a (R)"
+  },
+  {
+   "id": "phrenic_v_l",
+   "masterId": "phrenic_v_l",
+   "name": "Inferior phrenic vein (L)",
+   "category": "vein",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "vein",
+   "tris": 840,
+   "center": [
+    0.02886,
+    0.05445,
+    -0.00178
+   ],
+   "min": [
+    -0.00949,
+    0.02694,
+    -0.01128
+   ],
+   "max": [
+    0.06722,
+    0.08196,
+    0.00772
+   ],
+   "note": "Clean-room left inferior phrenic vein pairing phrenic_v_r (R)"
+  },
+  {
+   "id": "thoracic_thecal_sac",
+   "masterId": "thoracic_thecal_sac",
+   "name": "Thoracic thecal sac (CSF, T2\u2013T11)",
+   "category": "fluid_viscus",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1080,
+   "center": [
+    0.0,
+    0.14058,
+    -0.07869
+   ],
+   "min": [
+    -0.0062,
+    0.01003,
+    -0.09782
+   ],
+   "max": [
+    0.0062,
+    0.27114,
+    -0.05956
+   ],
+   "note": "Clean-room thoracic CSF/thecal sac centered on T2-T11 vertebral canal",
+   "continuityId": "thecal_sac"
+  },
+  {
+   "id": "thoracic_spinal_dura",
+   "masterId": "thoracic_spinal_dura",
+   "name": "Thoracic spinal dura mater (T2\u2013T11)",
+   "category": "meninges",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1760,
+   "center": [
+    0.0,
+    0.14056,
+    -0.0787
+   ],
+   "min": [
+    -0.0072,
+    0.00972,
+    -0.09881
+   ],
+   "max": [
+    0.0072,
+    0.27139,
+    -0.05859
+   ],
+   "note": "Clean-room watertight closed dural sleeve enclosing thoracic_thecal_sac (T2-T11)",
+   "continuityId": "spinal_dura"
+  },
+  {
+   "id": "thoracic_epidural_fat",
+   "masterId": "thoracic_epidural_fat",
+   "name": "Thoracic posterior epidural fat (T2\u2013T11)",
+   "category": "fat",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 840,
+   "center": [
+    0.0,
+    0.14085,
+    -0.08663
+   ],
+   "min": [
+    -0.0048,
+    0.01134,
+    -0.10219
+   ],
+   "max": [
+    0.0048,
+    0.27037,
+    -0.07107
+   ],
+   "note": "Clean-room posterior thoracic epidural adipose pad between dura and ligamentum flavum"
+  },
+  {
+   "id": "celiac_ganglia_r",
+   "masterId": "celiac_ganglia_r",
+   "name": "Celiac ganglion (R)",
+   "category": "node",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    -0.0036,
+    -0.00044,
+    0.00303
+   ],
+   "min": [
+    -0.0078,
+    -0.00724,
+    3e-05
+   ],
+   "max": [
+    0.0006,
+    0.00636,
+    0.00603
+   ],
+   "note": "Clean-room semilunar celiac ganglion flanking celiac trunk origin (R)"
+  },
+  {
+   "id": "greater_splanchnic_n_r",
+   "masterId": "greater_splanchnic_n_r",
+   "name": "Greater splanchnic nerve (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 820,
+   "center": [
+    -0.0096,
+    0.09839,
+    -0.03258
+   ],
+   "min": [
+    -0.01675,
+    -0.00126,
+    -0.06905
+   ],
+   "max": [
+    -0.00245,
+    0.19804,
+    0.0039
+   ],
+   "note": "Clean-room T5-T9 greater splanchnic nerve terminating at celiac ganglion"
+  },
+  {
+   "id": "lesser_splanchnic_n_r",
+   "masterId": "lesser_splanchnic_n_r",
+   "name": "Lesser splanchnic nerve (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 820,
+   "center": [
+    -0.0126,
+    0.03267,
+    -0.02849
+   ],
+   "min": [
+    -0.01945,
+    -0.00704,
+    -0.05872
+   ],
+   "max": [
+    -0.00575,
+    0.07239,
+    0.00174
+   ],
+   "note": "Clean-room T10-T11 lesser splanchnic nerve to aorticorenal/celiac plexus"
+  },
+  {
+   "id": "least_splanchnic_n_r",
+   "masterId": "least_splanchnic_n_r",
+   "name": "Least splanchnic nerve (R)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 820,
+   "center": [
+    -0.02323,
+    -0.00951,
+    -0.02947
+   ],
+   "min": [
+    -0.02775,
+    -0.03446,
+    -0.04857
+   ],
+   "max": [
+    -0.0187,
+    0.01544,
+    -0.01037
+   ],
+   "note": "Clean-room T12 least splanchnic nerve to renal/aorticorenal plexus"
+  },
+  {
+   "id": "celiac_ganglia_l",
+   "masterId": "celiac_ganglia_l",
+   "name": "Celiac ganglion (L)",
+   "category": "node",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    0.0214,
+    -0.00044,
+    0.00303
+   ],
+   "min": [
+    0.0172,
+    -0.00724,
+    3e-05
+   ],
+   "max": [
+    0.0256,
+    0.00636,
+    0.00603
+   ],
+   "note": "Clean-room semilunar celiac ganglion flanking celiac trunk origin (L)"
+  },
+  {
+   "id": "greater_splanchnic_n_l",
+   "masterId": "greater_splanchnic_n_l",
+   "name": "Greater splanchnic nerve (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 820,
+   "center": [
+    0.01718,
+    0.09841,
+    -0.03259
+   ],
+   "min": [
+    0.01175,
+    -0.00123,
+    -0.06905
+   ],
+   "max": [
+    0.02261,
+    0.19804,
+    0.00387
+   ],
+   "note": "Clean-room T5-T9 greater splanchnic nerve terminating at celiac ganglion"
+  },
+  {
+   "id": "lesser_splanchnic_n_l",
+   "masterId": "lesser_splanchnic_n_l",
+   "name": "Lesser splanchnic nerve (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 820,
+   "center": [
+    0.02118,
+    0.03269,
+    -0.0285
+   ],
+   "min": [
+    0.01705,
+    -0.00701,
+    -0.05872
+   ],
+   "max": [
+    0.02531,
+    0.07239,
+    0.00171
+   ],
+   "note": "Clean-room T10-T11 lesser splanchnic nerve to aorticorenal/celiac plexus"
+  },
+  {
+   "id": "least_splanchnic_n_l",
+   "masterId": "least_splanchnic_n_l",
+   "name": "Least splanchnic nerve (L)",
+   "category": "nerve",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "none",
+   "tris": 820,
+   "center": [
+    0.02323,
+    -0.00951,
+    -0.02947
+   ],
+   "min": [
+    0.0187,
+    -0.03446,
+    -0.04857
+   ],
+   "max": [
+    0.02775,
+    0.01544,
+    -0.01037
+   ],
+   "note": "Clean-room T12 least splanchnic nerve to renal/aorticorenal plexus"
+  },
+  {
+   "id": "sma_ganglion",
+   "masterId": "sma_ganglion",
+   "name": "Superior mesenteric ganglion",
+   "category": "node",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    0.0043,
+    -0.024,
+    0.01534
+   ],
+   "min": [
+    -0.0012,
+    -0.0282,
+    0.01214
+   ],
+   "max": [
+    0.0098,
+    -0.0198,
+    0.01854
+   ],
+   "note": "Clean-room superior mesenteric prevertebral ganglion at root of SMA"
+  },
+  {
+   "id": "esophagus_thoracic_lumen",
+   "masterId": "esophagus_thoracic_lumen",
+   "name": "Esophagus lumen (thoracic)",
+   "category": "bowel",
+   "primitiveType": "layered_organ",
+   "vesselKind": "none",
+   "tris": 936,
+   "center": [
+    0.00372,
+    0.16214,
+    -0.02873
+   ],
+   "min": [
+    -0.00588,
+    0.0469,
+    -0.05272
+   ],
+   "max": [
+    0.01332,
+    0.27738,
+    -0.00473
+   ],
+   "note": "Guaranteed-inside EDT nested inner lumen inside esophagus (target wall ~2.2 mm)",
+   "layerRole": "lumen",
+   "parentOrganId": "esophagus"
+  },
+  {
+   "id": "duodenum_lumen",
+   "masterId": "duodenum_lumen",
+   "name": "Duodenum lumen",
+   "category": "bowel",
+   "primitiveType": "layered_organ",
+   "vesselKind": "none",
+   "tris": 1006,
+   "center": [
+    -0.01784,
+    -0.0663,
+    0.00716
+   ],
+   "min": [
+    -0.06494,
+    -0.10441,
+    -0.01437
+   ],
+   "max": [
+    0.02925,
+    -0.0282,
+    0.02869
+   ],
+   "note": "Guaranteed-inside EDT nested inner lumen inside duodenum (target wall ~2.8 mm)",
+   "layerRole": "lumen",
+   "parentOrganId": "duodenum"
+  },
+  {
+   "id": "small_bowel_lumen",
+   "masterId": "small_bowel_lumen",
+   "name": "Small bowel lumen",
+   "category": "bowel",
+   "primitiveType": "layered_organ",
+   "vesselKind": "none",
+   "tris": 8654,
+   "center": [
+    0.00896,
+    -0.16556,
+    0.02998
+   ],
+   "min": [
+    -0.07908,
+    -0.26723,
+    0.00114
+   ],
+   "max": [
+    0.09701,
+    -0.06388,
+    0.05882
+   ],
+   "note": "Guaranteed-inside EDT nested inner lumen inside small_bowel (target wall ~2.6 mm)",
+   "layerRole": "lumen",
+   "parentOrganId": "small_bowel"
+  },
+  {
+   "id": "cecum_appendix_lumen",
+   "masterId": "cecum_appendix_lumen",
+   "name": "Cecum & appendix lumen",
+   "category": "bowel",
+   "primitiveType": "layered_organ",
+   "vesselKind": "none",
+   "tris": 512,
+   "center": [
+    -0.05434,
+    -0.2012,
+    -0.01714
+   ],
+   "min": [
+    -0.08811,
+    -0.20941,
+    -0.03575
+   ],
+   "max": [
+    -0.02057,
+    -0.193,
+    0.00146
+   ],
+   "note": "Guaranteed-inside EDT nested inner lumen inside cecum_appendix (target wall ~1.4 mm)",
+   "layerRole": "lumen",
+   "parentOrganId": "cecum_appendix"
+  },
+  {
+   "id": "retromammary_fat_r",
+   "masterId": "retromammary_fat_r",
+   "name": "Retromammary adipose pad (R)",
+   "category": "fat",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    -0.116,
+    0.126,
+    0.08435
+   ],
+   "min": [
+    -0.13,
+    0.113,
+    0.08295
+   ],
+   "max": [
+    -0.102,
+    0.139,
+    0.08575
+   ],
+   "note": "Clean-room male retromammary fat superficial to pec_fascia (gap=15.7mm)"
+  },
+  {
+   "id": "retroareolar_mammary_bud_r",
+   "masterId": "retroareolar_mammary_bud_r",
+   "name": "Retroareolar mammary bud (R)",
+   "category": "gland",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    -0.116,
+    0.126,
+    0.08775
+   ],
+   "min": [
+    -0.1255,
+    0.117,
+    0.08595
+   ],
+   "max": [
+    -0.1065,
+    0.135,
+    0.08955
+   ],
+   "note": "Clean-room male retroareolar fibroglandular bud superficial to pec_fascia/retromammary_fat, deep to skin"
+  },
+  {
+   "id": "retromammary_fat_l",
+   "masterId": "retromammary_fat_l",
+   "name": "Retromammary adipose pad (L)",
+   "category": "fat",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    0.116,
+    0.102,
+    0.0801
+   ],
+   "min": [
+    0.102,
+    0.089,
+    0.0787
+   ],
+   "max": [
+    0.13,
+    0.115,
+    0.0815
+   ],
+   "note": "Clean-room male retromammary fat superficial to pec_fascia (gap=15.7mm)"
+  },
+  {
+   "id": "retroareolar_mammary_bud_l",
+   "masterId": "retroareolar_mammary_bud_l",
+   "name": "Retroareolar mammary bud (L)",
+   "category": "gland",
+   "primitiveType": "volumetric_solid",
+   "vesselKind": "none",
+   "tris": 1280,
+   "center": [
+    0.116,
+    0.102,
+    0.0835
+   ],
+   "min": [
+    0.1065,
+    0.093,
+    0.0817
+   ],
+   "max": [
+    0.1255,
+    0.111,
+    0.0853
+   ],
+   "note": "Clean-room male retroareolar fibroglandular bud superficial to pec_fascia/retromammary_fat, deep to skin"
   }
  ],
  "landmarks": {
