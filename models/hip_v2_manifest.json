@@ -13,11 +13,11 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 30166,
+   "tris": 79336,
    "center": [
     -0.06893,
     0.03964,
-    -0.01336
+    -0.01333
    ],
    "min": [
     -0.13492,
@@ -27,7 +27,7 @@
    "max": [
     -0.00294,
     0.14694,
-    0.05819
+    0.05823
    ],
    "note": ""
   },
@@ -38,11 +38,11 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 30200,
+   "tris": 79432,
    "center": [
     0.06893,
     0.03964,
-    -0.01336
+    -0.01333
    ],
    "min": [
     0.00294,
@@ -52,7 +52,7 @@
    "max": [
     0.13492,
     0.14694,
-    0.05819
+    0.05823
    ],
    "note": ""
   },
@@ -63,9 +63,9 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 23868,
+   "tris": 31492,
    "center": [
-    -0.10423,
+    -0.10422,
     -0.09305,
     -0.00821
    ],
@@ -75,7 +75,7 @@
     -0.03723
    ],
    "max": [
-    -0.05977,
+    -0.05976,
     0.01934,
     0.02081
    ],
@@ -88,14 +88,14 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 23904,
+   "tris": 31574,
    "center": [
-    0.10423,
+    0.10422,
     -0.09305,
     -0.00821
    ],
    "min": [
-    0.05977,
+    0.05976,
     -0.20543,
     -0.03723
    ],
@@ -113,7 +113,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 22252,
+   "tris": 42816,
    "center": [
     -4e-05,
     0.0583,
@@ -138,7 +138,7 @@
    "category": "bone",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4664,
+   "tris": 6112,
    "center": [
     1e-05,
     -0.01915,
@@ -332,56 +332,6 @@
    "note": ""
   },
   {
-   "id": "triradiate",
-   "masterId": "triradiate",
-   "name": "Triradiate cartilage",
-   "category": "cartilage",
-   "primitiveType": "volumetric_solid",
-   "vesselKind": "none",
-   "tris": 4492,
-   "center": [
-    -0.06854,
-    0.00167,
-    -0.00821
-   ],
-   "min": [
-    -0.08712,
-    -0.01614,
-    -0.04179
-   ],
-   "max": [
-    -0.04995,
-    0.01947,
-    0.02537
-   ],
-   "note": "v5.5.3 repaired"
-  },
-  {
-   "id": "triradiate_l",
-   "masterId": "triradiate_l",
-   "name": "Triradiate cartilage (L)",
-   "category": "cartilage",
-   "primitiveType": "volumetric_solid",
-   "vesselKind": "none",
-   "tris": 4498,
-   "center": [
-    0.06845,
-    0.00176,
-    -0.0082
-   ],
-   "min": [
-    0.05004,
-    -0.01607,
-    -0.0418
-   ],
-   "max": [
-    0.08687,
-    0.01958,
-    0.02539
-   ],
-   "note": "v5.5.3 repaired"
-  },
-  {
    "id": "capsule",
    "masterId": "capsule",
    "name": "Hip joint capsule",
@@ -438,11 +388,11 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 464,
+   "tris": 1856,
    "center": [
     -0.10637,
-    -0.00336,
-    0.01251
+    0.00264,
+    0.01488
    ],
    "min": [
     -0.11896,
@@ -451,8 +401,8 @@
    ],
    "max": [
     -0.09379,
-    0.02237,
-    0.01904
+    0.03437,
+    0.02379
    ],
    "note": ""
   },
@@ -463,11 +413,11 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 464,
+   "tris": 1856,
    "center": [
     0.10637,
-    -0.00336,
-    0.01251
+    0.00264,
+    0.01488
    ],
    "min": [
     0.09379,
@@ -476,8 +426,8 @@
    ],
    "max": [
     0.11896,
-    0.02237,
-    0.01904
+    0.03437,
+    0.02379
    ],
    "note": ""
   },
@@ -488,7 +438,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 608,
+   "tris": 2432,
    "center": [
     -0.09641,
     -0.01681,
@@ -513,7 +463,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 608,
+   "tris": 2432,
    "center": [
     0.09641,
     -0.01681,
@@ -538,7 +488,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 392,
+   "tris": 1568,
    "center": [
     -0.07637,
     -0.03617,
@@ -563,7 +513,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 392,
+   "tris": 1568,
    "center": [
     0.07637,
     -0.03617,
@@ -663,7 +613,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 568,
+   "tris": 2272,
    "center": [
     -0.06328,
     -0.01585,
@@ -688,7 +638,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 568,
+   "tris": 2272,
    "center": [
     0.06328,
     -0.01585,
@@ -713,9 +663,9 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 508,
+   "tris": 2032,
    "center": [
-    -0.06064,
+    -0.06062,
     -0.00949,
     0.00126
    ],
@@ -725,7 +675,7 @@
     -0.01097
    ],
    "max": [
-    -0.05487,
+    -0.05483,
     0.00227,
     0.01349
    ],
@@ -738,14 +688,14 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 508,
+   "tris": 2032,
    "center": [
-    0.06064,
+    0.06062,
     -0.00949,
     0.00126
    ],
    "min": [
-    0.05487,
+    0.05483,
     -0.02125,
     -0.01097
    ],
@@ -1013,7 +963,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 504,
+   "tris": 2016,
    "center": [
     -0.05504,
     0.07965,
@@ -1038,7 +988,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 504,
+   "tris": 2016,
    "center": [
     0.05504,
     0.07965,
@@ -1113,7 +1063,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 448,
+   "tris": 1792,
    "center": [
     -0.0612,
     0.14269,
@@ -1138,7 +1088,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 448,
+   "tris": 1792,
    "center": [
     0.0612,
     0.14269,
@@ -1763,7 +1713,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4014,
+   "tris": 6380,
    "center": [
     -0.05978,
     0.08786,
@@ -1788,7 +1738,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4064,
+   "tris": 6454,
    "center": [
     0.05971,
     0.08799,
@@ -1813,7 +1763,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4354,
+   "tris": 14088,
    "center": [
     -0.09066,
     0.02297,
@@ -1838,7 +1788,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4354,
+   "tris": 14088,
    "center": [
     0.09066,
     0.02297,
@@ -1859,7 +1809,7 @@
   {
    "id": "ql",
    "masterId": "ql",
-   "name": "Quadratus lumborum",
+   "name": "Quad. lumborum",
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
@@ -1884,7 +1834,7 @@
   {
    "id": "ql_l",
    "masterId": "ql_l",
-   "name": "Quadratus lumborum (L)",
+   "name": "Quad. lumborum (L)",
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
@@ -1913,9 +1863,9 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3158,
+   "tris": 5616,
    "center": [
-    -0.04057,
+    -0.04055,
     0.12529,
     0.08277
    ],
@@ -1925,7 +1875,7 @@
     0.04695
    ],
    "max": [
-    -0.00305,
+    -0.00301,
     0.2651,
     0.11858
    ],
@@ -1938,14 +1888,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3132,
+   "tris": 5640,
    "center": [
-    0.04057,
+    0.04056,
     0.12535,
     0.08277
    ],
    "min": [
-    0.00305,
+    0.00303,
     -0.0144,
     0.04695
    ],
@@ -1963,11 +1913,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1112,
+   "tris": 5734,
    "center": [
     -0.0171,
     0.02122,
-    0.06337
+    0.06338
    ],
    "min": [
     -0.03105,
@@ -1988,11 +1938,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1112,
+   "tris": 5734,
    "center": [
     0.0171,
     0.02122,
-    0.06337
+    0.06338
    ],
    "min": [
     0.00316,
@@ -2013,7 +1963,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4072,
+   "tris": 8088,
    "center": [
     -0.08038,
     -0.06102,
@@ -2038,7 +1988,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4080,
+   "tris": 8122,
    "center": [
     0.08038,
     -0.06103,
@@ -2063,11 +2013,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3592,
+   "tris": 9468,
    "center": [
     -0.13251,
     0.01884,
-    0.03247
+    0.03248
    ],
    "min": [
     -0.15217,
@@ -2088,11 +2038,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3644,
+   "tris": 9560,
    "center": [
     0.13251,
     0.01884,
-    0.03247
+    0.03248
    ],
    "min": [
     0.11286,
@@ -2113,7 +2063,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4826,
+   "tris": 9516,
    "center": [
     -0.11579,
     -0.07719,
@@ -2138,7 +2088,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4774,
+   "tris": 9394,
    "center": [
     0.11579,
     -0.07706,
@@ -2163,7 +2113,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4256,
+   "tris": 4416,
    "center": [
     -0.12942,
     -0.1146,
@@ -2188,7 +2138,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4234,
+   "tris": 4404,
    "center": [
     0.12943,
     -0.1146,
@@ -2313,11 +2263,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3816,
+   "tris": 7456,
    "center": [
     -0.05718,
-    -0.06607,
-    0.02768
+    -0.05807,
+    0.02747
    ],
    "min": [
     -0.09857,
@@ -2326,8 +2276,8 @@
    ],
    "max": [
     -0.01579,
-    -0.00045,
-    0.05798
+    0.01555,
+    0.05756
    ],
    "note": ""
   },
@@ -2338,11 +2288,11 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3800,
+   "tris": 7444,
    "center": [
     0.05718,
-    -0.06607,
-    0.02768
+    -0.05807,
+    0.02747
    ],
    "min": [
     0.01579,
@@ -2351,8 +2301,8 @@
    ],
    "max": [
     0.09857,
-    -0.00045,
-    0.05798
+    0.01555,
+    0.05756
    ],
    "note": ""
   },
@@ -2363,7 +2313,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4874,
+   "tris": 6006,
    "center": [
     -0.05333,
     -0.11422,
@@ -2388,7 +2338,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4920,
+   "tris": 6050,
    "center": [
     0.05333,
     -0.11421,
@@ -2413,7 +2363,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2716,
+   "tris": 3336,
    "center": [
     -0.05901,
     -0.11134,
@@ -2438,7 +2388,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2714,
+   "tris": 3328,
    "center": [
     0.05901,
     -0.11133,
@@ -2463,9 +2413,9 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4264,
+   "tris": 6112,
    "center": [
-    -0.06152,
+    -0.06147,
     -0.12494,
     -0.0075
    ],
@@ -2475,7 +2425,7 @@
     -0.03375
    ],
    "max": [
-    -0.01275,
+    -0.01265,
     -0.04472,
     0.01875
    ],
@@ -2488,14 +2438,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4248,
+   "tris": 6074,
    "center": [
-    0.06157,
+    0.06152,
     -0.12495,
     -0.00748
    ],
    "min": [
-    0.01275,
+    0.01265,
     -0.20524,
     -0.0337
    ],
@@ -2513,7 +2463,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1598,
+   "tris": 1726,
    "center": [
     -0.05868,
     -0.0877,
@@ -2538,7 +2488,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1590,
+   "tris": 1720,
    "center": [
     0.05868,
     -0.0877,
@@ -2563,7 +2513,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4102,
+   "tris": 7992,
    "center": [
     -0.02102,
     -0.11654,
@@ -2588,7 +2538,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4096,
+   "tris": 7966,
    "center": [
     0.02103,
     -0.11654,
@@ -2613,7 +2563,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2404,
+   "tris": 4184,
    "center": [
     -0.0738,
     -0.03417,
@@ -2638,7 +2588,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2394,
+   "tris": 4130,
    "center": [
     0.0738,
     -0.03417,
@@ -2663,7 +2613,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2522,
+   "tris": 4820,
    "center": [
     -0.06974,
     -0.01663,
@@ -2688,7 +2638,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2530,
+   "tris": 4868,
    "center": [
     0.06974,
     -0.01662,
@@ -2713,7 +2663,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4758,
+   "tris": 5026,
    "center": [
     -0.07417,
     -0.02053,
@@ -2738,7 +2688,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4768,
+   "tris": 5034,
    "center": [
     0.07417,
     -0.02053,
@@ -2763,7 +2713,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3722,
+   "tris": 5012,
    "center": [
     -0.10549,
     0.04907,
@@ -2788,7 +2738,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3668,
+   "tris": 5112,
    "center": [
     0.10549,
     0.04842,
@@ -2813,7 +2763,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4066,
+   "tris": 7816,
    "center": [
     -0.10897,
     0.03595,
@@ -2838,7 +2788,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4060,
+   "tris": 7824,
    "center": [
     0.10897,
     0.03595,
@@ -2863,7 +2813,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3124,
+   "tris": 3158,
    "center": [
     -0.07873,
     0.0227,
@@ -2888,7 +2838,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3104,
+   "tris": 3138,
    "center": [
     0.07873,
     0.0227,
@@ -2963,16 +2913,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 976,
+   "tris": 3904,
    "center": [
     -0.09046,
     -0.02356,
-    -0.03427
+    -0.03432
    ],
    "min": [
     -0.12687,
     -0.03516,
-    -0.06142
+    -0.06153
    ],
    "max": [
     -0.05406,
@@ -2988,16 +2938,16 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 976,
+   "tris": 3904,
    "center": [
     0.09046,
     -0.02356,
-    -0.03427
+    -0.03432
    ],
    "min": [
     0.05406,
     -0.03516,
-    -0.06142
+    -0.06153
    ],
    "max": [
     0.12687,
@@ -3213,7 +3163,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1026,
+   "tris": 4802,
    "center": [
     -0.0246,
     -0.00789,
@@ -3238,7 +3188,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1026,
+   "tris": 4802,
    "center": [
     0.0246,
     -0.00789,
@@ -3263,7 +3213,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1962,
+   "tris": 3246,
    "center": [
     -0.02297,
     -0.01918,
@@ -3288,7 +3238,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1962,
+   "tris": 3248,
    "center": [
     0.02297,
     -0.01918,
@@ -3313,9 +3263,9 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2330,
+   "tris": 5974,
    "center": [
-    -0.01655,
+    -0.01653,
     -0.02633,
     -0.02664
    ],
@@ -3325,7 +3275,7 @@
     -0.07341
    ],
    "max": [
-    0.0001,
+    0.00013,
     -0.00217,
     0.02014
    ],
@@ -3338,14 +3288,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 2330,
+   "tris": 5982,
    "center": [
-    0.01655,
+    0.01653,
     -0.02633,
     -0.02664
    ],
    "min": [
-    -0.0001,
+    -0.00013,
     -0.05048,
     -0.07341
    ],
@@ -3363,15 +3313,15 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1440,
+   "tris": 4402,
    "center": [
     -0.01517,
-    -0.03981,
+    -0.03982,
     -0.01954
    ],
    "min": [
     -0.03035,
-    -0.05493,
+    -0.05495,
     -0.06167
    ],
    "max": [
@@ -3388,15 +3338,15 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1440,
+   "tris": 4400,
    "center": [
     0.01517,
-    -0.03981,
+    -0.03982,
     -0.01954
    ],
    "min": [
     -2e-05,
-    -0.05493,
+    -0.05495,
     -0.06167
    ],
    "max": [
@@ -3413,7 +3363,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3888,
+   "tris": 10370,
    "center": [
     -0.07062,
     0.13098,
@@ -3438,7 +3388,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4048,
+   "tris": 10684,
    "center": [
     0.07062,
     0.13072,
@@ -3463,7 +3413,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4540,
+   "tris": 11470,
    "center": [
     -0.0657,
     0.1279,
@@ -3488,14 +3438,14 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 3784,
+   "tris": 13568,
    "center": [
-    0.06569,
+    0.06566,
     0.12778,
     0.03626
    ],
    "min": [
-    0.0042,
+    0.00414,
     -0.01137,
     -0.05015
    ],
@@ -3513,9 +3463,9 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4478,
+   "tris": 12268,
    "center": [
-    -0.06558,
+    -0.06556,
     0.12051,
     0.02171
    ],
@@ -3525,7 +3475,7 @@
     -0.0573
    ],
    "max": [
-    -0.00359,
+    -0.00355,
     0.26509,
     0.10072
    ],
@@ -3538,7 +3488,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4348,
+   "tris": 11990,
    "center": [
     0.06576,
     0.12054,
@@ -3663,19 +3613,19 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1038,
+   "tris": 1026,
    "center": [
-    -0.03671,
+    -0.01986,
     -0.05244,
-    0.01374
+    0.02937
    ],
    "min": [
-    -0.05625,
+    -0.03232,
     -0.13212,
-    -0.03185
+    -0.00058
    ],
    "max": [
-    -0.01716,
+    -0.0074,
     0.02723,
     0.05933
    ],
@@ -3688,19 +3638,19 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1066,
+   "tris": 1058,
    "center": [
-    0.03664,
+    0.01987,
     -0.05247,
-    0.0138
+    0.02938
    ],
    "min": [
-    0.01716,
+    0.0074,
     -0.13212,
-    -0.03174
+    -0.00058
    ],
    "max": [
-    0.05612,
+    0.03233,
     0.02717,
     0.05934
    ],
@@ -3863,7 +3813,7 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 604,
+   "tris": 2416,
    "center": [
     0.01534,
     0.14065,
@@ -3986,23 +3936,23 @@
    "masterId": "fa",
    "name": "Femoral artery",
    "category": "artery",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 1684,
+   "tris": 2016,
    "center": [
-    -0.06138,
-    -0.08595,
-    0.04047
+    -0.06397,
+    -0.08671,
+    0.04033
    ],
    "min": [
     -0.0774,
-    -0.205,
-    0.02775
+    -0.20589,
+    0.02791
    ],
    "max": [
-    -0.04535,
-    0.03311,
-    0.05319
+    -0.05055,
+    0.03247,
+    0.05275
    ],
    "note": ""
   },
@@ -4011,23 +3961,23 @@
    "masterId": "fa_l",
    "name": "Femoral artery (L)",
    "category": "artery",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 1702,
+   "tris": 2016,
    "center": [
-    0.06138,
-    -0.08595,
-    0.04049
+    0.06402,
+    -0.08673,
+    0.04035
    ],
    "min": [
-    0.04535,
-    -0.205,
-    0.0278
+    0.05055,
+    -0.20593,
+    0.02791
    ],
    "max": [
-    0.0774,
-    0.03311,
-    0.05319
+    0.07749,
+    0.03247,
+    0.05278
    ],
    "note": ""
   },
@@ -4086,23 +4036,23 @@
    "masterId": "lcfa",
    "name": "Lateral circumflex femoral artery",
    "category": "artery",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 1372,
+   "tris": 960,
    "center": [
-    -0.10726,
-    -0.02687,
-    -0.00194
+    -0.10715,
+    -0.02686,
+    -0.00193
    ],
    "min": [
-    -0.14289,
-    -0.05076,
-    -0.03437
+    -0.14264,
+    -0.05075,
+    -0.03429
    ],
    "max": [
-    -0.07163,
-    -0.00299,
-    0.03049
+    -0.07165,
+    -0.00297,
+    0.03043
    ],
    "note": ""
   },
@@ -4111,23 +4061,23 @@
    "masterId": "lcfa_l",
    "name": "Lateral circumflex femoral artery (L)",
    "category": "artery",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 1390,
+   "tris": 960,
    "center": [
-    0.10726,
-    -0.02687,
-    -0.00194
+    0.10715,
+    -0.02686,
+    -0.00193
    ],
    "min": [
-    0.07163,
-    -0.05076,
-    -0.03437
+    0.07165,
+    -0.05075,
+    -0.03429
    ],
    "max": [
-    0.14289,
-    -0.00299,
-    0.03049
+    0.14264,
+    -0.00297,
+    0.03043
    ],
    "note": ""
   },
@@ -4538,7 +4488,7 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 620,
+   "tris": 2480,
    "center": [
     -0.04632,
     -0.035,
@@ -4552,7 +4502,7 @@
    "max": [
     -0.03026,
     -0.02789,
-    0.05445
+    0.05446
    ],
    "note": ""
   },
@@ -4563,11 +4513,11 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 610,
+   "tris": 2440,
    "center": [
     0.04632,
     -0.035,
-    0.04978
+    0.04979
    ],
    "min": [
     0.03026,
@@ -4577,7 +4527,7 @@
    "max": [
     0.06238,
     -0.02789,
-    0.05445
+    0.05447
    ],
    "note": ""
   },
@@ -4913,7 +4863,7 @@
    "category": "vein",
    "primitiveType": "volumetric_solid",
    "vesselKind": "vein",
-   "tris": 604,
+   "tris": 2416,
    "center": [
     -0.01213,
     0.13943,
@@ -5061,23 +5011,23 @@
    "masterId": "fv",
    "name": "Femoral vein",
    "category": "vein",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "vein",
-   "tris": 1636,
+   "tris": 2016,
    "center": [
-    -0.05255,
-    -0.09232,
-    0.03874
+    -0.05629,
+    -0.0929,
+    0.03895
    ],
    "min": [
-    -0.06952,
-    -0.205,
-    0.02376
+    -0.06994,
+    -0.20602,
+    0.02485
    ],
    "max": [
-    -0.03558,
-    0.02035,
-    0.05372
+    -0.04263,
+    0.02022,
+    0.05304
    ],
    "note": ""
   },
@@ -5086,23 +5036,23 @@
    "masterId": "fv_l",
    "name": "Femoral vein (L)",
    "category": "vein",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "vein",
-   "tris": 1646,
+   "tris": 2016,
    "center": [
-    0.05254,
-    -0.09232,
-    0.03876
+    0.05637,
+    -0.09294,
+    0.03882
    ],
    "min": [
-    0.03558,
-    -0.205,
-    0.0238
+    0.04263,
+    -0.20609,
+    0.02455
    ],
    "max": [
-    0.0695,
-    0.02035,
-    0.05372
+    0.0701,
+    0.02022,
+    0.05309
    ],
    "note": ""
   },
@@ -5163,20 +5113,20 @@
    "category": "vein",
    "primitiveType": "volumetric_solid",
    "vesselKind": "vein",
-   "tris": 1494,
+   "tris": 1554,
    "center": [
-    -0.03701,
-    -0.10741,
+    -0.03859,
+    -0.10724,
     0.04328
    ],
    "min": [
-    -0.04419,
+    -0.04734,
     -0.20501,
     0.02702
    ],
    "max": [
     -0.02984,
-    -0.00981,
+    -0.00948,
     0.05954
    ],
    "note": ""
@@ -5188,10 +5138,10 @@
    "category": "vein",
    "primitiveType": "volumetric_solid",
    "vesselKind": "vein",
-   "tris": 1402,
+   "tris": 1462,
    "center": [
-    0.03696,
-    -0.10738,
+    0.03855,
+    -0.10726,
     0.04332
    ],
    "min": [
@@ -5200,8 +5150,8 @@
     0.02702
    ],
    "max": [
-    0.04408,
-    -0.00977,
+    0.04727,
+    -0.00952,
     0.05962
    ],
    "note": ""
@@ -5711,23 +5661,23 @@
    "masterId": "fn",
    "name": "Femoral nerve",
    "category": "nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1552,
+   "tris": 4276,
    "center": [
-    -0.05037,
-    0.01509,
-    0.00926
+    -0.04993,
+    0.01545,
+    0.00944
    ],
    "min": [
-    -0.08859,
-    -0.20514,
-    -0.02721
+    -0.08852,
+    -0.20505,
+    -0.02731
    ],
    "max": [
-    -0.01216,
-    0.23532,
-    0.04572
+    -0.01134,
+    0.23595,
+    0.04619
    ],
    "note": "Flat-oval nerve trunk lateral to femoral artery inside the fascia iliaca / iliopsoas groove."
   },
@@ -5736,23 +5686,23 @@
    "masterId": "fn_l",
    "name": "Femoral nerve (L)",
    "category": "nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1562,
+   "tris": 4276,
    "center": [
-    0.05,
-    0.01525,
-    0.00935
+    0.04993,
+    0.01545,
+    0.00944
    ],
    "min": [
-    0.01138,
-    -0.20519,
-    -0.02717
+    0.01134,
+    -0.20505,
+    -0.02731
    ],
    "max": [
-    0.08862,
-    0.23569,
-    0.04587
+    0.08852,
+    0.23595,
+    0.04619
    ],
    "note": "Flat-oval nerve trunk lateral to femoral artery inside the fascia iliaca / iliopsoas groove."
   },
@@ -5811,23 +5761,23 @@
    "masterId": "saphenous",
    "name": "Saphenous nerve",
    "category": "nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 914,
+   "tris": 1008,
    "center": [
-    -0.05758,
-    -0.1041,
-    0.03923
+    -0.05766,
+    -0.10412,
+    0.03932
    ],
    "min": [
-    -0.06333,
-    -0.20505,
-    0.02882
+    -0.06453,
+    -0.20531,
+    0.02814
    ],
    "max": [
-    -0.05182,
-    -0.00315,
-    0.04963
+    -0.0508,
+    -0.00292,
+    0.05049
    ],
    "note": "Saphenous nerve (R) descending into proximal adductor canal seam-aligned with lower_limb."
   },
@@ -5836,23 +5786,23 @@
    "masterId": "saphenous_l",
    "name": "Saphenous nerve (L)",
    "category": "nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 924,
+   "tris": 1008,
    "center": [
     0.05761,
-    -0.10411,
-    0.03919
+    -0.10415,
+    0.03921
    ],
    "min": [
-    0.05182,
-    -0.20505,
-    0.02878
+    0.05181,
+    -0.20512,
+    0.02885
    ],
    "max": [
-    0.0634,
+    0.06342,
     -0.00317,
-    0.0496
+    0.04957
    ],
    "note": "Saphenous nerve (L) descending into proximal adductor canal seam-aligned with lower_limb."
   },
@@ -5861,23 +5811,23 @@
    "masterId": "lfcn",
    "name": "Lateral femoral cutaneous nerve",
    "category": "nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1656,
+   "tris": 3768,
    "center": [
-    -0.102,
-    0.00475,
-    0.00307
+    -0.10189,
+    0.00521,
+    0.00298
    ],
    "min": [
-    -0.1535,
-    -0.20512,
-    -0.05472
+    -0.15401,
+    -0.2053,
+    -0.05502
    ],
    "max": [
-    -0.05049,
-    0.21463,
-    0.06086
+    -0.04977,
+    0.21572,
+    0.06099
    ],
    "note": ""
   },
@@ -5886,23 +5836,23 @@
    "masterId": "lfcn_l",
    "name": "Lateral femoral cutaneous nerve (L)",
    "category": "nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1658,
+   "tris": 3768,
    "center": [
-    0.10202,
-    0.00479,
-    0.00303
+    0.102,
+    0.00474,
+    0.00274
    ],
    "min": [
     0.05049,
-    -0.20511,
-    -0.05484
+    -0.20517,
+    -0.0548
    ],
    "max": [
-    0.15354,
-    0.21469,
-    0.0609
+    0.15351,
+    0.21465,
+    0.06029
    ],
    "note": ""
   },
@@ -7463,21 +7413,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1468,
+   "tris": 1464,
    "center": [
-    -0.03107,
+    -0.02727,
     0.04991,
-    0.01833
+    0.02122
    ],
    "min": [
-    -0.06817,
+    -0.06056,
     -0.13641,
-    -0.01698
+    -0.01256
    ],
    "max": [
     0.00602,
     0.23623,
-    0.05363
+    0.055
    ],
    "note": ""
   },
@@ -7488,21 +7438,21 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 420,
+   "tris": 1674,
    "center": [
-    0.04042,
+    0.0351,
     0.04876,
-    0.01778
+    0.02157
    ],
    "min": [
-    0.01175,
+    0.00931,
     -0.12256,
-    -0.01726
+    -0.01186
    ],
    "max": [
-    0.06909,
+    0.06088,
     0.22007,
-    0.05282
+    0.055
    ],
    "note": ""
   },
@@ -7513,21 +7463,21 @@
    "category": "vein",
    "primitiveType": "volumetric_solid",
    "vesselKind": "vein",
-   "tris": 510,
+   "tris": 2034,
    "center": [
-    -0.03978,
+    -0.03632,
     0.0469,
-    0.01836
+    0.02222
    ],
    "min": [
-    -0.07008,
+    -0.06321,
     -0.13708,
-    -0.01759
+    -0.01206
    ],
    "max": [
-    -0.00949,
+    -0.00942,
     0.23088,
-    0.05431
+    0.0565
    ],
    "note": ""
   },
@@ -7538,21 +7488,21 @@
    "category": "vein",
    "primitiveType": "volumetric_solid",
    "vesselKind": "vein",
-   "tris": 434,
+   "tris": 1730,
    "center": [
-    0.0408,
+    0.03634,
     0.05131,
-    0.01748
+    0.02196
    ],
    "min": [
-    0.0105,
+    0.01,
     -0.13755,
-    -0.01818
+    -0.01258
    ],
    "max": [
-    0.0711,
+    0.06268,
     0.24018,
-    0.05313
+    0.0565
    ],
    "note": ""
   },
@@ -7588,19 +7538,19 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 404,
+   "tris": 1616,
    "center": [
     0.0,
     -0.05401,
     -0.05455
    ],
    "min": [
-    -0.01209,
+    -0.0121,
     -0.06481,
     -0.06596
    ],
    "max": [
-    0.01209,
+    0.0121,
     -0.04321,
     -0.04314
    ],
@@ -7638,7 +7588,7 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 304,
+   "tris": 1216,
    "center": [
     0.0,
     -0.00967,
@@ -7836,23 +7786,23 @@
    "masterId": "fn_art_1",
    "name": "Femoral nerve articular branch (lateral)",
    "category": "articular_nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1400,
+   "tris": 784,
    "center": [
-    -0.0824,
-    0.02404,
-    0.02674
+    -0.08272,
+    0.02422,
+    0.02671
    ],
    "min": [
-    -0.09686,
-    0.01077,
-    0.02171
+    -0.09662,
+    0.01144,
+    0.02194
    ],
    "max": [
-    -0.06793,
-    0.03732,
-    0.03177
+    -0.06881,
+    0.03699,
+    0.03148
    ],
    "note": "High articular branch: deep through iliopsoas to the anterior capsule between AIIS and IPE (PENG target)."
   },
@@ -7861,23 +7811,23 @@
    "masterId": "fn_art_2",
    "name": "Femoral nerve articular branch (medial)",
    "category": "articular_nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1400,
+   "tris": 784,
    "center": [
-    -0.08058,
-    0.02328,
-    0.0271
+    -0.08083,
+    0.02304,
+    0.02695
    ],
    "min": [
-    -0.09341,
-    0.00926,
-    0.02249
+    -0.09322,
+    0.00914,
+    0.02268
    ],
    "max": [
-    -0.06774,
-    0.03729,
-    0.03172
+    -0.06845,
+    0.03694,
+    0.03121
    ],
    "note": "High articular branch: deep through iliopsoas to the anterior capsule between AIIS and IPE (PENG target)."
   },
@@ -7886,23 +7836,23 @@
    "masterId": "aon",
    "name": "Accessory obturator nerve (variant, ~10-30%)",
    "category": "articular_nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1398,
+   "tris": 784,
    "center": [
-    -0.06038,
-    0.03289,
-    0.01913
+    -0.05934,
+    0.03201,
+    0.01928
    ],
    "min": [
-    -0.07513,
-    -0.00412,
-    0.00422
+    -0.07245,
+    -0.00395,
+    0.00517
    ],
    "max": [
-    -0.04562,
-    0.06989,
-    0.03404
+    -0.04623,
+    0.06798,
+    0.0334
    ],
    "note": "Descends along the medial psoas border, crosses the superior pubic ramus medial to the IPE deep to pectineus."
   },
@@ -7911,23 +7861,23 @@
    "masterId": "obn_art",
    "name": "Obturator nerve articular branch",
    "category": "articular_nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1400,
+   "tris": 784,
    "center": [
-    -0.05906,
-    -0.01207,
-    0.02179
+    -0.05894,
+    -0.00561,
+    0.02211
    ],
    "min": [
-    -0.07825,
-    -0.02351,
-    0.01167
+    -0.07754,
+    -0.02313,
+    0.01245
    ],
    "max": [
-    -0.03987,
-    -0.00063,
-    0.0319
+    -0.04033,
+    0.01192,
+    0.03176
    ],
    "note": "From the obturator nerve at the obturator canal to the inferomedial capsule."
   },
@@ -7986,23 +7936,23 @@
    "masterId": "dcia",
    "name": "Deep circumflex iliac artery",
    "category": "artery",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 1310,
+   "tris": 896,
    "center": [
-    -0.08383,
-    0.06014,
-    0.04022
+    -0.08395,
+    0.05983,
+    0.04057
    ],
    "min": [
-    -0.11403,
-    0.02755,
-    0.02762
+    -0.11284,
+    0.02833,
+    0.02814
    ],
    "max": [
-    -0.05362,
-    0.09272,
-    0.05283
+    -0.05507,
+    0.09132,
+    0.053
    ],
    "note": "Superficial to fascia iliaca, cranial to the inguinal ligament, towards the ASIS (S-FICB landmark)."
   },
@@ -8013,16 +7963,16 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 948,
+   "tris": 1008,
    "center": [
     -0.08002,
-    0.03055,
-    0.05591
+    0.02987,
+    0.0549
    ],
    "min": [
     -0.10972,
-    0.00351,
-    0.04869
+    0.00216,
+    0.04668
    ],
    "max": [
     -0.05032,
@@ -8038,21 +7988,21 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1416,
+   "tris": 1296,
    "center": [
-    -0.07818,
-    -0.00412,
-    0.0103
+    -0.07825,
+    -0.00406,
+    0.00927
    ],
    "min": [
-    -0.09478,
-    -0.07924,
-    -0.01744
+    -0.0948,
+    -0.07518,
+    -0.01671
    ],
    "max": [
-    -0.06158,
-    0.071,
-    0.03803
+    -0.0617,
+    0.06706,
+    0.03525
    ],
    "note": "Intramuscular tendon on the posterolateral psoas; lies on bone in the groove lateral to the IPE (PENG landmark)."
   },
@@ -8061,23 +8011,23 @@
    "masterId": "fn_art_1_l",
    "name": "Femoral nerve articular branch (lateral, L)",
    "category": "articular_nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1400,
+   "tris": 784,
    "center": [
-    0.08165,
-    0.02418,
-    0.02675
+    0.08199,
+    0.02445,
+    0.02673
    ],
    "min": [
-    0.06642,
-    0.01073,
-    0.02171
+    0.06739,
+    0.01144,
+    0.02195
    ],
    "max": [
-    0.09687,
-    0.03762,
-    0.03179
+    0.09658,
+    0.03747,
+    0.03151
    ],
    "note": "High articular branch: deep through iliopsoas to the anterior capsule between AIIS and IPE (PENG target)."
   },
@@ -8086,23 +8036,23 @@
    "masterId": "fn_art_2_l",
    "name": "Femoral nerve articular branch (medial, L)",
    "category": "articular_nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1400,
+   "tris": 784,
    "center": [
-    0.08077,
-    0.02325,
-    0.02706
+    0.08098,
+    0.023,
+    0.02699
    ],
    "min": [
-    0.06813,
-    0.00926,
-    0.02247
+    0.06868,
+    0.00914,
+    0.02265
    ],
    "max": [
-    0.09342,
-    0.03725,
-    0.03166
+    0.09328,
+    0.03685,
+    0.03134
    ],
    "note": "High articular branch: deep through iliopsoas to the anterior capsule between AIIS and IPE (PENG target)."
   },
@@ -8111,23 +8061,23 @@
    "masterId": "aon_l",
    "name": "Accessory obturator nerve (L)",
    "category": "articular_nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1398,
+   "tris": 784,
    "center": [
-    0.06034,
-    0.03289,
-    0.0191
+    0.05936,
+    0.03183,
+    0.01943
    ],
    "min": [
-    0.04556,
-    -0.00412,
-    0.00416
+    0.0463,
+    -0.00392,
+    0.00541
    ],
    "max": [
-    0.07512,
-    0.06989,
-    0.03404
+    0.07242,
+    0.06757,
+    0.03345
    ],
    "note": "Descends along the medial psoas border, crosses the superior pubic ramus medial to the IPE deep to pectineus."
   },
@@ -8136,23 +8086,23 @@
    "masterId": "obn_art_l",
    "name": "Obturator nerve articular branch (L)",
    "category": "articular_nerve",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "none",
-   "tris": 1400,
+   "tris": 784,
    "center": [
-    0.05908,
-    -0.01204,
-    0.0218
+    0.05901,
+    -0.0099,
+    0.02215
    ],
    "min": [
-    0.03991,
-    -0.02348,
-    0.01169
+    0.04055,
+    -0.0231,
+    0.01251
    ],
    "max": [
-    0.07825,
-    -0.0006,
-    0.03191
+    0.07748,
+    0.0033,
+    0.03179
    ],
    "note": "From the obturator nerve at the obturator canal to the inferomedial capsule."
   },
@@ -8211,23 +8161,23 @@
    "masterId": "dcia_l",
    "name": "Deep circumflex iliac artery (L)",
    "category": "artery",
-   "primitiveType": "volumetric_solid",
+   "primitiveType": "analytic_tube",
    "vesselKind": "artery",
-   "tris": 1096,
+   "tris": 896,
    "center": [
-    0.08433,
-    0.06008,
-    0.04027
+    0.08424,
+    0.05994,
+    0.04065
    ],
    "min": [
-    0.05365,
-    0.02759,
-    0.02763
+    0.05481,
+    0.02858,
+    0.02811
    ],
    "max": [
-    0.11501,
-    0.09257,
-    0.05291
+    0.11368,
+    0.09131,
+    0.05319
    ],
    "note": "Superficial to fascia iliaca, cranial to the inguinal ligament, towards the ASIS (S-FICB landmark)."
   },
@@ -8238,16 +8188,16 @@
    "category": "artery",
    "primitiveType": "volumetric_solid",
    "vesselKind": "artery",
-   "tris": 1134,
+   "tris": 1194,
    "center": [
     0.08004,
-    0.03053,
-    0.05587
+    0.03015,
+    0.05531
    ],
    "min": [
     0.05033,
-    0.00347,
-    0.04861
+    0.00272,
+    0.0475
    ],
    "max": [
     0.10974,
@@ -8263,21 +8213,21 @@
    "category": "ligament",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 1448,
+   "tris": 1296,
    "center": [
-    0.07809,
-    -0.00422,
-    0.01034
+    0.07846,
+    -0.00479,
+    0.00938
    ],
    "min": [
-    0.06136,
-    -0.07917,
-    -0.01743
+    0.06188,
+    -0.07581,
+    -0.01619
    ],
    "max": [
-    0.09483,
-    0.07073,
-    0.03812
+    0.09503,
+    0.06622,
+    0.03496
    ],
    "note": "Intramuscular tendon on the posterolateral psoas; lies on bone in the groove lateral to the IPE (PENG landmark)."
   },
@@ -8388,7 +8338,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4832,
+   "tris": 4902,
    "center": [
     -0.02143,
     0.15086,
@@ -8413,7 +8363,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4796,
+   "tris": 4896,
    "center": [
     0.02143,
     0.15086,
@@ -8438,7 +8388,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4840,
+   "tris": 5032,
    "center": [
     -0.04615,
     0.14187,
@@ -8463,7 +8413,7 @@
    "category": "muscle",
    "primitiveType": "volumetric_solid",
    "vesselKind": "none",
-   "tris": 4842,
+   "tris": 5034,
    "center": [
     0.04615,
     0.14187,
@@ -8488,25 +8438,25 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 6408,
+   "tris": 19064,
    "center": [
-    -0.06805,
-    0.08544,
-    0.00801
+    -0.06581,
+    0.0675,
+    0.01794
    ],
    "min": [
-    -0.1166,
-    -0.08311,
-    -0.03484
+    -0.11795,
+    -0.06353,
+    -0.01571
    ],
    "max": [
-    -0.01949,
-    0.25398,
-    0.05085
+    -0.01368,
+    0.19853,
+    0.0516
    ],
    "note": "0.65 mm watertight sheet covering iliopsoas & tenting anteriorly over the femoral nerve.",
-   "sheetThicknessMm": 0.46,
-   "sheetAnisotropy": 0.86,
+   "sheetThicknessMm": 0.44,
+   "sheetAnisotropy": 0.88,
    "continuityId": "fascia_iliaca_cont_r"
   },
   {
@@ -8516,25 +8466,25 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 4398,
+   "tris": 19140,
    "center": [
-    0.06805,
-    0.08544,
-    0.00801
+    0.06581,
+    0.0675,
+    0.01794
    ],
    "min": [
-    0.01949,
-    -0.0831,
-    -0.03484
+    0.01368,
+    -0.06353,
+    -0.01572
    ],
    "max": [
-    0.1166,
-    0.25398,
-    0.05085
+    0.11795,
+    0.19853,
+    0.0516
    ],
    "note": "0.65 mm watertight sheet covering iliopsoas & tenting anteriorly over the femoral nerve.",
-   "sheetThicknessMm": 0.46,
-   "sheetAnisotropy": 0.86,
+   "sheetThicknessMm": 0.44,
+   "sheetAnisotropy": 0.88,
    "continuityId": "fascia_iliaca_cont_l"
   },
   {
@@ -8544,25 +8494,25 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 2416,
+   "tris": 3948,
    "center": [
-    -0.05949,
-    0.00448,
-    0.04305
+    -0.06582,
+    0.003,
+    0.03237
    ],
    "min": [
-    -0.07407,
-    -0.00902,
-    0.03314
+    -0.07054,
+    -0.03522,
+    0.01166
    ],
    "max": [
-    -0.04491,
-    0.01798,
-    0.05297
+    -0.0611,
+    0.04122,
+    0.05309
    ],
    "note": "",
    "sheetThicknessMm": 0.62,
-   "sheetAnisotropy": 0.87,
+   "sheetAnisotropy": 0.9,
    "continuityId": "iliopect_arch_cont_r"
   },
   {
@@ -8572,25 +8522,25 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 416,
+   "tris": 3941,
    "center": [
-    0.05959,
-    0.00423,
-    0.04287
+    0.06591,
+    0.003,
+    0.03237
    ],
    "min": [
-    0.0452,
-    -0.00924,
-    0.033
+    0.0612,
+    -0.03522,
+    0.01165
    ],
    "max": [
-    0.07397,
-    0.0177,
-    0.05274
+    0.07062,
+    0.04122,
+    0.05309
    ],
    "note": "",
    "sheetThicknessMm": 0.62,
-   "sheetAnisotropy": 0.87,
+   "sheetAnisotropy": 0.9,
    "continuityId": "iliopect_arch_cont_l"
   },
   {
@@ -8600,7 +8550,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 11996,
+   "tris": 47960,
    "center": [
     -0.07955,
     -0.14952,
@@ -8628,7 +8578,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 11996,
+   "tris": 47885,
    "center": [
     0.07955,
     -0.14952,
@@ -8656,7 +8606,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 19916,
+   "tris": 23115,
    "center": [
     -0.12657,
     -0.16996,
@@ -8684,7 +8634,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 19916,
+   "tris": 23165,
    "center": [
     0.12657,
     -0.16996,
@@ -8712,7 +8662,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 1652,
+   "tris": 1725,
    "center": [
     -0.07879,
     0.02274,
@@ -8740,7 +8690,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 1652,
+   "tris": 1725,
    "center": [
     0.07879,
     0.02274,
@@ -8768,7 +8718,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 12000,
+   "tris": 29224,
    "center": [
     -0.0,
     0.17528,
@@ -8796,7 +8746,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 11106,
+   "tris": 25401,
    "center": [
     -0.08538,
     0.25568,
@@ -8824,7 +8774,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 12000,
+   "tris": 28702,
    "center": [
     0.08536,
     0.25032,
@@ -8908,7 +8858,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 5596,
+   "tris": 8502,
    "center": [
     -0.0633,
     -0.17102,
@@ -8936,7 +8886,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 5600,
+   "tris": 8506,
    "center": [
     0.0633,
     -0.17102,
@@ -8964,7 +8914,7 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 1314,
+   "tris": 12466,
    "center": [
     -0.0,
     -0.01834,
@@ -8992,25 +8942,25 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 4399,
+   "tris": 32031,
    "center": [
-    0.0008,
-    0.03288,
-    -0.00165
+    0.0,
+    0.04512,
+    0.04282
    ],
    "min": [
-    -0.09064,
-    -0.00597,
-    -0.05852
+    -0.11279,
+    -0.00743,
+    0.02962
    ],
    "max": [
-    0.09224,
-    0.07172,
-    0.05521
+    0.11279,
+    0.09767,
+    0.05603
    ],
    "note": "0.65 mm watertight pelvic parietal peritoneum draping superior bladder and rectovesical pouch.",
    "sheetThicknessMm": 0.28,
-   "sheetAnisotropy": 0.78,
+   "sheetAnisotropy": 0.84,
    "continuityId": "peritoneum_pelvic_cont_r"
   },
   {
@@ -9074,25 +9024,25 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 7904,
+   "tris": 31780,
    "center": [
-    -0.07568,
-    0.11428,
-    0.09243
+    -0.076,
+    0.1115,
+    0.07276
    ],
    "min": [
-    -0.13755,
-    -0.02146,
-    0.06531
+    -0.13685,
+    -0.02029,
+    0.02645
    ],
    "max": [
-    -0.01381,
-    0.25001,
-    0.11956
+    -0.01515,
+    0.24329,
+    0.11907
    ],
    "note": "Membranous superficial abdominal/inguinal fascia deep to skin",
    "sheetThicknessMm": 0.36,
-   "sheetAnisotropy": 0.8,
+   "sheetAnisotropy": 0.86,
    "continuityId": "scarpas_fascia_cont_r"
   },
   {
@@ -9102,26 +9052,76 @@
    "category": "fascia",
    "primitiveType": "acoustic_sheet",
    "vesselKind": "none",
-   "tris": 7904,
+   "tris": 31861,
    "center": [
-    0.07576,
-    0.11431,
-    0.09287
+    0.076,
+    0.1115,
+    0.07293
    ],
    "min": [
-    0.01398,
-    -0.02146,
-    0.06615
+    0.01515,
+    -0.02029,
+    0.02699
    ],
    "max": [
-    0.13755,
-    0.25008,
-    0.1196
+    0.13685,
+    0.24329,
+    0.11887
    ],
    "note": "Membranous superficial abdominal/inguinal fascia deep to skin",
    "sheetThicknessMm": 0.36,
-   "sheetAnisotropy": 0.8,
+   "sheetAnisotropy": 0.86,
    "continuityId": "scarpas_fascia_cont_l"
+  },
+  {
+   "id": "dciv",
+   "masterId": "dciv",
+   "name": "Deep circumflex iliac vein",
+   "category": "vein",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "vein",
+   "tris": 896,
+   "center": [
+    -0.08392,
+    0.06125,
+    0.04076
+   ],
+   "min": [
+    -0.11292,
+    0.03011,
+    0.02559
+   ],
+   "max": [
+    -0.05493,
+    0.09239,
+    0.05593
+   ],
+   "note": "Paired deep circumflex iliac vein running immediately adjacent to DCIA (S-FICB landmark)."
+  },
+  {
+   "id": "dciv_l",
+   "masterId": "dciv_l",
+   "name": "Deep circumflex iliac vein (L)",
+   "category": "vein",
+   "primitiveType": "analytic_tube",
+   "vesselKind": "vein",
+   "tris": 896,
+   "center": [
+    0.08423,
+    0.06151,
+    0.04081
+   ],
+   "min": [
+    0.0547,
+    0.03043,
+    0.02566
+   ],
+   "max": [
+    0.11375,
+    0.09259,
+    0.05597
+   ],
+   "note": "Paired deep circumflex iliac vein running immediately adjacent to DCIA (S-FICB landmark)."
   }
  ],
  "landmarks": {
