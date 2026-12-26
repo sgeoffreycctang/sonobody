@@ -1,13 +1,13 @@
 {
   "schemaVersion": "4.0.0",
   "version": "6.2.0",
-  "manifestRevision": "a88bfcf081d1",
-  "gitCommit": "5c4754493faa95109a48a1464b55a272e120e0d5",
+  "manifestRevision": "97368ed62917",
+  "gitCommit": "0cd90c33a22ed78eab3eeefe06d45102eb7e5ad5",
   "gitDirty": false,
-  "generatedAt": "2026-12-26T10:21:50Z",
+  "generatedAt": "2026-12-26T11:25:17Z",
   "distBuilt": true,
-  "totalBytes": 126724046,
-  "precacheBytes": 73133622,
+  "totalBytes": 126739369,
+  "precacheBytes": 73148945,
   "files": [
     {
       "path": "public/sonobody_phone_probe.html",
@@ -23,8 +23,8 @@
       "category": "core",
       "precache": true,
       "optional": false,
-      "sha256": "45fd92fcbfc94c9ef889be60447233c442b247d1b994122cfd0ac574faf5e3fa",
-      "size": 11768,
+      "sha256": "46d8805752cc8ac3262740a18ce133afaab7a447cb035706b359100fc9412f45",
+      "size": 12419,
       "url": "./index.html"
     },
     {
@@ -37,22 +37,22 @@
       "url": "./models/neurovascular_curves_v5.json"
     },
     {
-      "path": "dist/assets/index-DjDT70D2.js",
+      "path": "dist/assets/index-D7N_JtmC.js",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "40992b3e696af626cbef87830bb72eaa73e44a2ad8b01b56f9e0caf87914b076",
-      "size": 1760772,
-      "url": "./assets/index-DjDT70D2.js"
+      "sha256": "cb7565029509ccad76c9ecdd253a3424bc8ab95aed3b34fdc149b87d4337f447",
+      "size": 1772857,
+      "url": "./assets/index-D7N_JtmC.js"
     },
     {
-      "path": "dist/assets/index-VnCbr9tv.css",
+      "path": "dist/assets/index-aIYzKlUY.css",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "0cdcb99a197d9124da776e43087eb9b136bc64bfb46b87e9561409e0652ae1bd",
-      "size": 26065,
-      "url": "./assets/index-VnCbr9tv.css"
+      "sha256": "b9fcfdb8ddd6b109868bc091aa3ddbfb4b6ec4a6cdfa2b7b4dd89a1b1a904157",
+      "size": 28652,
+      "url": "./assets/index-aIYzKlUY.css"
     },
     {
       "path": "dist/assets/vision_bundle-CnWbrpHF.js",
