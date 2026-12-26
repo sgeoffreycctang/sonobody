@@ -62,6 +62,12 @@ import {
 } from './rendering/overlayRenderer';
 import { ExamModeController, type ExamEvaluationReport } from './rendering/labelRenderer';
 import {
+  StructureHighlightController,
+  hitTestRenderedLabelBox,
+  resolveHighlightedStructureIds,
+  type RenderedLabelBox,
+} from './rendering/structureHighlight';
+import {
   FiniteFootprintContactSolver,
   createMeshSkinSampler,
   type SkinSurfaceSampler,
@@ -767,9 +773,31 @@ let refOverlay: RefOverlayController | null = null;
 function rebuildStructIdxMap() {
   structIdxMap = new Map(structs.map((s, i) => [s.id, i + 1]));
 }
-type Lab = { text: string; ax: number; ay: number; color: string; pri: number; visibilityClass?: string; sid?: string; category?: string; area?: number; isRequired?: boolean };
+type Lab = { text: string; ax: number; ay: number; color: string; pri: number; visibilityClass?: string; sid?: string; category?: string; area?: number; isRequired?: boolean; fullName?: string; landmarkWorld?: [number, number, number] };
 let labels: Lab[] = [];
 const prevLabelState = new Map<string, { ax: number; ay: number; dirIdx: number; dist: number }>();
+const structureHighlighter = new StructureHighlightController();
+let selectedStructureId: string | null = null;
+let selectedLabelText: string | null = null;
+let selectedLandmarkWorld: [number, number, number] | null = null;
+let selectedMatchedMeshes: THREE.Mesh[] = [];
+let selectedTemporarilyRevealed = false;
+let applyingHighlight = false;
+let hoveredLabelId: string | null = null;
+let hoveredLabelText: string | null = null;
+let renderedLabelBoxes: RenderedLabelBox[] = [];
+const _beaconVec = new THREE.Vector3();
+const _beaconBox = new THREE.Box3();
+const _beaconCenter = new THREE.Vector3();
+const _beaconNdc = new THREE.Vector3();
+const _catColorMap: Record<string, string> = {
+  nerve: '#ffd84a', articular_nerve: '#4ce69e', artery: '#ff6a5c', vein: '#7aa2ff',
+  muscle: '#ffb1a1', fascia: '#bfe7ff', bone: '#fff2d6', ligament: '#f1e6cc',
+  capsule: '#f1e6cc', labrum: '#d3eef7', pleura: '#7ee8ff', lung: '#5bc8f5',
+  airway: '#b8e2f2', gland: '#ffa89e', cartilage: '#d9eef7', bursa: '#9fd7ee',
+  viscus: '#e59a8e', bowel: '#dfaa94', heart: '#ef767a', blood: '#d94854', brain: '#ebc1ba',
+  eye: '#9de0fa', meninges: '#d8edf9', fluid_viscus: '#7fd4f7', fat: '#f2dfa6',
+};
 
 const RANK: Record<string, number> = {
   skin: -1, fat: 0, bursa: 0.5, muscle: 1, lung: 2, node: 2, cartilage: 4,
@@ -1128,6 +1156,8 @@ function evictPodsFromCandidates(candidates: readonly BodyRegionId[]): void {
     if (podPromises.has(evictId) || inFlightActivePodFetch.has(evictId)) continue;
     const pod = pods.get(evictId);
     if (!pod) continue;
+    structureHighlighter.clearForMeshes(pod.structures.map((s) => s.mesh));
+    selectedMatchedMeshes = selectedMatchedMeshes.filter((m) => !pod.structures.some((s) => s.mesh === m));
     scene.remove(pod.root);
     pod.root.traverse((obj) => {
       const m = obj as THREE.Mesh;
@@ -1434,6 +1464,9 @@ async function boot() {
     getQualityTier: () => qualityTier,
     setVisualStyle: (s: VisualStyle) => applyVisualStyleMode(s),
     getVisualStyle: () => visualStyle,
+    selectStructure: (id: string | null) => selectStructureForIdentification(id),
+    getSelectedStructureId: () => selectedStructureId,
+    getRenderedLabelBoxes: () => renderedLabelBoxes.map((b) => ({ ...b })),
     setIndentationMm: (mm: number) => applyIndentationMm(mm),
     getIndentationMm: () => extraIndentMm,
     setPhysiology: (opts: { paused?: boolean; slowMo?: boolean; reset?: boolean; respiration?: boolean; cardiac?: boolean; vein?: boolean }) => {
@@ -1818,6 +1851,11 @@ function applyQualityTier(tier: QualityTier) {
 
 function applyVisualStyleMode(style: VisualStyle) {
   visualStyle = style;
+  if (structureHighlighter.getActiveCount() > 0) {
+    structureHighlighter.clearAll();
+    selectedMatchedMeshes = [];
+    selectedTemporarilyRevealed = false;
+  }
   anatomicalRenderer.setStyle(style);
   applyLayers();
   document.querySelectorAll('#visualStyle button').forEach((b) => {
@@ -1980,6 +2018,8 @@ function applyCleanImage(on: boolean) {
   if (chk) chk.checked = on;
   if (on) {
     labels = [];
+    renderedLabelBoxes = [];
+    selectStructureForIdentification(null);
   } else if (frame && shouldReadLabels()) {
     computeLabels(true);
   }
@@ -1998,8 +2038,10 @@ function setExamModeActive(on: boolean, reveal = false) {
       if (frame && shouldReadLabels()) computeLabels(true);
     } else {
       lastExamReport = null;
+      selectStructureForIdentification(null);
       if (frame && shouldReadLabels()) computeLabels(true);
       labels = [];
+      renderedLabelBoxes = [];
     }
   } else {
     examController.stopExam();
@@ -2140,6 +2182,7 @@ function publishSimulationSnapshot(): SimulationFrame | null {
     trackingState: trState,
     frame: { o: frame.origin.toArray(), l: frame.lat.toArray(), d: frame.depth.toArray(), e: frame.elev.toArray() },
     labels,
+    selectedStructureId,
     classifiedStructures,
     activeStructuresInSlice: Array.from(activeSet).sort(),
     profilerSummary: (() => {
@@ -2171,8 +2214,185 @@ function applySkinDisplay() {
   (skin.material as THREE.MeshPhysicalMaterial).opacity = ghost ? 0.13 : 0.22;
 }
 
+function getActiveVisiblePodsForHighlight(): LoadedPod[] {
+  const out: LoadedPod[] = [];
+  const seen = new Set<BodyRegionId>();
+  for (const pid of activePodIds) {
+    const p = pods.get(pid);
+    if (p && p.root.visible) {
+      out.push(p);
+      seen.add(pid);
+    }
+  }
+  const activePod = pods.get(activeRegion);
+  if (activePod && activePod.root.visible && !seen.has(activeRegion)) {
+    out.push(activePod);
+  }
+  return out;
+}
+
+function updateStructIdCardUI(temporarilyRevealed: boolean) {
+  const ovl = document.getElementById('structIdOverlay3d') as HTMLElement | null;
+  const titleEl = document.getElementById('structIdTitle3d') as HTMLElement | null;
+  const subEl = document.getElementById('structIdSub3d') as HTMLElement | null;
+  const dotEl = document.getElementById('structIdDot3d') as HTMLElement | null;
+  if (!ovl || !titleEl || !subEl || !dotEl) return;
+
+  const canShow = !!selectedStructureId && !cleanImage && examController.isRevealed() && !wholeBodyOverview;
+  if (!canShow || !selectedStructureId) {
+    ovl.hidden = true;
+    const beacon = document.getElementById('structIdBeacon3d') as HTMLElement | null;
+    if (beacon) beacon.hidden = true;
+    return;
+  }
+
+  const lab = labels.find((l) => l.sid === selectedStructureId && (!selectedLabelText || l.text === selectedLabelText))
+    ?? labels.find((l) => l.sid === selectedStructureId);
+  const meta = structs[(structIdxMap.get(selectedStructureId) ?? 0) - 1];
+  const fullName = lab?.fullName ?? meta?.name ?? selectedLabelText ?? selectedStructureId;
+  const cat = lab?.category ?? meta?.category ?? 'structure';
+  const color = lab?.color ?? _catColorMap[cat] ?? '#38e2ff';
+  const parts: string[] = [cat.replace(/_/g, ' ')];
+  if (lab) {
+    parts.push(`${(lab.ay * 1000).toFixed(1)} mm`);
+  }
+  if (temporarilyRevealed) {
+    parts.push('Revealed in 3D');
+  }
+  ovl.style.setProperty('--beacon-color', color);
+  dotEl.style.background = color;
+  titleEl.textContent = fullName;
+  subEl.textContent = parts.join(' · ');
+  ovl.hidden = false;
+}
+
+function updateStructIdBeacon3D() {
+  const beacon = document.getElementById('structIdBeacon3d') as HTMLElement | null;
+  const ovl = document.getElementById('structIdOverlay3d') as HTMLElement | null;
+  if (!beacon || !ovl || ovl.hidden || !selectedStructureId || wholeBodyOverview) {
+    if (beacon) beacon.hidden = true;
+    return;
+  }
+
+  let hasPoint = false;
+  if (selectedLandmarkWorld) {
+    _beaconVec.set(selectedLandmarkWorld[0], selectedLandmarkWorld[1], selectedLandmarkWorld[2]);
+    hasPoint = true;
+  } else if (frame) {
+    const lab = labels.find((l) => l.sid === selectedStructureId && (!selectedLabelText || l.text === selectedLabelText))
+      ?? labels.find((l) => l.sid === selectedStructureId);
+    if (lab) {
+      _beaconVec.copy(frame.origin).addScaledVector(frame.lat, lab.ax).addScaledVector(frame.depth, lab.ay);
+      hasPoint = true;
+    } else {
+      const cls = classifiedStructures.find((c) => c.id === selectedStructureId);
+      if (cls) {
+        _beaconVec.copy(frame.origin).addScaledVector(frame.lat, cls.anchorUv[0]).addScaledVector(frame.depth, cls.anchorUv[1]);
+        hasPoint = true;
+      }
+    }
+  }
+  if (!hasPoint && selectedMatchedMeshes.length) {
+    _beaconBox.makeEmpty();
+    for (const m of selectedMatchedMeshes) {
+      if (m.visible) _beaconBox.expandByObject(m);
+    }
+    if (!_beaconBox.isEmpty()) {
+      _beaconBox.getCenter(_beaconCenter);
+      _beaconVec.copy(_beaconCenter);
+      hasPoint = true;
+    }
+  }
+  if (!hasPoint) {
+    beacon.hidden = true;
+    return;
+  }
+
+  _beaconNdc.copy(_beaconVec).project(camera);
+  if (_beaconNdc.z < -1 || _beaconNdc.z > 1) {
+    beacon.hidden = true;
+    return;
+  }
+  const r3 = cachedR3;
+  const sx = (_beaconNdc.x * 0.5 + 0.5) * r3.w;
+  const sy = (-_beaconNdc.y * 0.5 + 0.5) * r3.h;
+  if (sx < -12 || sx > r3.w + 12 || sy < -12 || sy > r3.h + 12) {
+    beacon.hidden = true;
+    return;
+  }
+  beacon.style.left = `${sx.toFixed(1)}px`;
+  beacon.style.top = `${sy.toFixed(1)}px`;
+  beacon.hidden = false;
+}
+
+function syncSelectedStructure3D() {
+  if (applyingHighlight) return;
+  applyingHighlight = true;
+  try {
+    if (!selectedStructureId || cleanImage || (examController.isActive() && !examController.isRevealed()) || wholeBodyOverview) {
+      structureHighlighter.clearAll();
+      selectedMatchedMeshes = [];
+      selectedTemporarilyRevealed = false;
+      updateStructIdCardUI(false);
+      dirty3D = true;
+      return;
+    }
+    const visiblePods = getActiveVisiblePodsForHighlight();
+    const res = structureHighlighter.applyToPods(selectedStructureId, visiblePods, cutOn);
+    selectedMatchedMeshes = res.matchedMeshes;
+    selectedTemporarilyRevealed = res.temporarilyRevealed;
+    updateStructIdCardUI(res.temporarilyRevealed);
+    updateStructIdBeacon3D();
+    dirty3D = true;
+    markShadowDirty();
+  } finally {
+    applyingHighlight = false;
+  }
+}
+
+function selectStructureForIdentification(
+  id: string | null,
+  opts?: { labelText?: string | null; landmarkWorld?: [number, number, number] | null },
+) {
+  const nextId = id || null;
+  const nextLabel = nextId ? (opts?.labelText ?? null) : null;
+  const nextLm = nextId ? (opts?.landmarkWorld ?? null) : null;
+  const changed =
+    selectedStructureId !== nextId ||
+    selectedLabelText !== nextLabel ||
+    (!!selectedLandmarkWorld !== !!nextLm);
+  selectedStructureId = nextId;
+  selectedLabelText = nextLabel;
+  selectedLandmarkWorld = nextLm;
+  // Clear prior highlight before applyLayers() so layer visibility baseline stays authoritative.
+  structureHighlighter.clearAll();
+  selectedMatchedMeshes = [];
+  selectedTemporarilyRevealed = false;
+  if (anatomy) {
+    applyLayers();
+    if (!selectedStructureId) updateStructIdCardUI(false);
+  } else {
+    syncSelectedStructure3D();
+  }
+  if (changed) {
+    const tip = document.getElementById('usHoverTip');
+    if (tip) tip.hidden = true;
+    if (window.__SP_STATE) window.__SP_STATE.selectedStructureId = selectedStructureId;
+    // Pure 2D HUD redraw + 3D material highlight only — NEVER marks dirtySim (0.0 B-mode leak).
+    if (frame && sim) drawHUD();
+    dirty3D = true;
+  }
+}
+
 function applyLayers() {
   if (!anatomy) return;
+  // Restore shared materials before updating visibility so cleared wasVisible cannot revert user toggles.
+  const prevSelected = selectedStructureId;
+  if (!applyingHighlight && structureHighlighter.getActiveCount() > 0) {
+    structureHighlighter.clearAll();
+    selectedMatchedMeshes = [];
+    selectedTemporarilyRevealed = false;
+  }
   const vis = new Map<string, boolean>(), visId = new Map<string, boolean>();
   for (const l of LAYERS) { for (const c of l.cats) vis.set(c, l.on); for (const i of l.ids ?? []) visId.set(i, l.on); }
   const hide = new Set(DISSECT_HIDE[dissect] ?? []);
@@ -2188,6 +2408,9 @@ function applyLayers() {
     s.mesh.visible = v;
   }
   applySkinDisplay();
+  if (!applyingHighlight && prevSelected) {
+    syncSelectedStructure3D();
+  }
   markShadowDirty();
 }
 
@@ -2443,6 +2666,7 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
     }
 
     activeRegion = regionId;
+    selectStructureForIdentification(null);
     activeVariantId = 'canonical';
     applyVariantToPod(pod, 'canonical');
     bpContinuousSweep = false;
@@ -2497,6 +2721,7 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
 
 function enterWholeBodyOverview() {
   wholeBodyOverview = true;
+  selectStructureForIdentification(null);
   updateRegionTabsUI();
   for (const p of pods.values()) {
     syncPodLaterality(p, activeSide);
@@ -2871,6 +3096,63 @@ function buildUI() {
     }
   });
 
+  const structCard = document.getElementById('structIdCard3d');
+  if (structCard) {
+    for (const evt of ['pointerdown', 'pointerup', 'touchstart', 'wheel']) {
+      structCard.addEventListener(evt, (e) => e.stopPropagation(), { passive: evt === 'wheel' });
+    }
+  }
+  const structClearBtn = document.getElementById('structIdClearBtn');
+  if (structClearBtn) {
+    structClearBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+    structClearBtn.addEventListener('pointerup', (e) => e.stopPropagation());
+    structClearBtn.onclick = (e) => {
+      e.stopPropagation();
+      selectStructureForIdentification(null);
+    };
+  }
+
+  // Click / tap on rendered #hud label pills to highlight that structure in 3D + 2D
+  let labelTapDown: { id: number; x: number; y: number; type: string } | null = null;
+  $('viewUS').addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if ((e.target as HTMLElement).closest('.panel-tools, .sweep-bar')) return;
+    if ($('viewUS').classList.contains('ref-placing')) return;
+    if (examController.isActive() && !examController.isRevealed()) return;
+    if (display.mode === MODES.SPLIT) {
+      const r = $('viewUS').getBoundingClientRect();
+      const splitX = r.left + display.split * r.width;
+      if (Math.abs(e.clientX - splitX) < 18) return;
+    }
+    labelTapDown = { id: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType };
+  });
+  $('viewUS').addEventListener('pointerup', (e) => {
+    if (!labelTapDown || labelTapDown.id !== e.pointerId) return;
+    const dist = Math.hypot(e.clientX - labelTapDown.x, e.clientY - labelTapDown.y);
+    const pType = labelTapDown.type;
+    labelTapDown = null;
+    if (dist >= 8) return;
+    if (cleanImage || wholeBodyOverview || (examController.isActive() && !examController.isRevealed())) return;
+    if ((e.target as HTMLElement).closest('.panel-tools, .sweep-bar')) return;
+    const ru = rectOf($('viewUS'));
+    const px = e.clientX - ru.left;
+    const py = e.clientY - ru.top;
+    const hitBox = hitTestRenderedLabelBox(renderedLabelBoxes, px, py, pType === 'touch' ? 6 : 3);
+    if (hitBox) {
+      if (selectedStructureId === hitBox.id && selectedLabelText === hitBox.text) {
+        selectStructureForIdentification(null);
+      } else {
+        selectStructureForIdentification(hitBox.id, {
+          labelText: hitBox.text,
+          landmarkWorld: hitBox.landmarkWorld ?? null,
+        });
+      }
+    } else if (selectedStructureId) {
+      selectStructureForIdentification(null);
+    }
+  });
+  $('viewUS').addEventListener('pointercancel', () => { labelTapDown = null; });
+
   rebuildLayerControls();
 
   const cutEl = $('cut') as HTMLInputElement;
@@ -2881,6 +3163,7 @@ function buildUI() {
     cutEl.closest('.tool-pill')?.classList.toggle('on', cutOn);
     anatomicalRenderer.setCutOn(cutOn);
     if (anatomy) setPodCutSide(anatomy.structures, cutOn);
+    structureHighlighter.syncCutSide(cutOn);
     markShadowDirty();
   };
   const showPlaneEl = $('showPlane') as HTMLInputElement;
@@ -2923,6 +3206,10 @@ function buildUI() {
       if (db) db.hidden = true;
       const rf = clone.querySelector('#restoreOverlaysFab') as HTMLElement | null;
       if (rf) rf.hidden = true;
+      const sio = clone.querySelector('#structIdOverlay3d') as HTMLElement | null;
+      if (sio) sio.hidden = true;
+      const sib = clone.querySelector('#structIdBeacon3d') as HTMLElement | null;
+      if (sib) sib.hidden = true;
       const tob = clone.querySelector('#toggleOverlaysBtn');
       tob?.classList.remove('on');
       tob?.setAttribute('aria-pressed', 'false');
@@ -3014,6 +3301,7 @@ function initProbeDrag() {
   let dragAction: null | 'move' | 'rot' | 'rock' = null;
   let startXY: [number, number] = [0, 0];
   let startPose = { rotate: 0, tilt: 0, rock: 0, press: 10 };
+  let orbitTapDown: { id: number; x: number; y: number; t: number } | null = null;
 
   const setRay = (clientX: number, clientY: number) => {
     const r = view3d.getBoundingClientRect();
@@ -3032,7 +3320,7 @@ function initProbeDrag() {
   };
 
   view3d.addEventListener('pointerdown', (e) => {
-    if ((e.target as HTMLElement).closest('.panel-tools, .layers, .probe-hint')) return;
+    if ((e.target as HTMLElement).closest('.panel-tools, .layers, .probe-hint, .struct-id-card')) return;
     setRay(e.clientX, e.clientY);
     const probeHits = probeHolder.visible ? rc.intersectObject(probeHolder, true) : [];
     const onProbe = probeHits.length > 0;
@@ -3042,10 +3330,16 @@ function initProbeDrag() {
     } else if ((e.button === 2 || e.button === 1) && (onProbe || probeMode === 'probe')) {
       action = 'rot';
     }
-    if (!action) return;
+    if (!action) {
+      if (e.button === 0 && probeMode === 'orbit') {
+        orbitTapDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+      }
+      return;
+    }
 
     e.stopPropagation();
     e.preventDefault();
+    orbitTapDown = null;
     dragAction = action;
     draggingProbe = true;
     sweepPlaying = false; updateSweepBtn();
@@ -3086,7 +3380,7 @@ function initProbeDrag() {
       }
       return;
     }
-    if ((e.target as HTMLElement).closest('.panel-tools, .layers')) {
+    if ((e.target as HTMLElement).closest('.panel-tools, .layers, .struct-id-card')) {
       if (hoveringProbe) { hoveringProbe = false; view3d.classList.remove('probe-hover'); setProbeGlow(false); }
       return;
     }
@@ -3111,7 +3405,42 @@ function initProbeDrag() {
   });
 
   const endDrag = (e: PointerEvent) => {
-    if (!dragAction) return;
+    if (!dragAction) {
+      if (orbitTapDown && orbitTapDown.id === e.pointerId) {
+        const travel = Math.hypot(e.clientX - orbitTapDown.x, e.clientY - orbitTapDown.y);
+        const elapsed = performance.now() - orbitTapDown.t;
+        orbitTapDown = null;
+        if (
+          travel < 4 &&
+          elapsed < 300 &&
+          !wholeBodyOverview &&
+          !cleanImage &&
+          examController.isRevealed() &&
+          !(e.target as HTMLElement).closest('.panel-tools, .layers, .probe-hint, .struct-id-card')
+        ) {
+          setRay(e.clientX, e.clientY);
+          const pickTargets: THREE.Mesh[] = [];
+          for (const p of getActiveVisiblePodsForHighlight()) {
+            for (const s of p.structures) {
+              if (s.mesh.visible && s.meta.category !== 'skin') pickTargets.push(s.mesh);
+            }
+          }
+          const hits = pickTargets.length ? rc.intersectObjects(pickTargets, false) : [];
+          const wantClip = !!frame && cutOn && !wholeBodyOverview;
+          const validHit = hits.find((h) => !wantClip || clipPlane.distanceToPoint(h.point) >= 0);
+          if (validHit) {
+            const hitSid = validHit.object.userData?.sid as string | undefined;
+            if (hitSid) {
+              if (selectedStructureId === hitSid) selectStructureForIdentification(null);
+              else selectStructureForIdentification(hitSid);
+            }
+          } else if (selectedStructureId) {
+            selectStructureForIdentification(null);
+          }
+        }
+      }
+      return;
+    }
     dragAction = null;
     draggingProbe = false;
     controls.enabled = true;
@@ -3123,11 +3452,11 @@ function initProbeDrag() {
     dirty3D = true;
   };
   view3d.addEventListener('pointerup', endDrag);
-  view3d.addEventListener('pointercancel', endDrag);
+  view3d.addEventListener('pointercancel', (e) => { orbitTapDown = null; endDrag(e); });
 
   view3d.addEventListener('wheel', (e) => {
     if (!(hoveringProbe || probeMode === 'probe')) return;
-    if ((e.target as HTMLElement).closest('.layers, .panel-tools')) return;
+    if ((e.target as HTMLElement).closest('.layers, .panel-tools, .struct-id-card')) return;
     e.preventDefault(); e.stopPropagation();
     sweepPlaying = false; updateSweepBtn();
     const step = Math.sign(e.deltaY);
@@ -3144,6 +3473,10 @@ function initProbeDrag() {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const ae = document.activeElement as HTMLElement | null;
     if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
+    if (e.key === 'Escape' && selectedStructureId) {
+      selectStructureForIdentification(null);
+      return;
+    }
     const k = e.key.toLowerCase();
     if (k === 'p') { setProbeMode(probeMode === 'orbit' ? 'probe' : 'orbit'); return; }
     let used = true;
@@ -3217,7 +3550,15 @@ function initUSInspector() {
   const viewUS = $('viewUS');
   const tip = document.getElementById('usHoverTip') as HTMLElement | null;
   if (!tip) return;
-  const hide = () => { tip.hidden = true; };
+  const hide = () => {
+    tip.hidden = true;
+    viewUS.style.cursor = '';
+    if (hoveredLabelId !== null || hoveredLabelText !== null) {
+      hoveredLabelId = null;
+      hoveredLabelText = null;
+      if (frame && sim) drawHUD();
+    }
+  };
   viewUS.addEventListener('pointerleave', hide);
   viewUS.addEventListener('pointercancel', hide);
   viewUS.addEventListener('pointermove', (e) => {
@@ -3235,6 +3576,36 @@ function initUSInspector() {
       return;
     }
     const ru = rectOf(viewUS);
+    const px = e.clientX - ru.left;
+    const py = e.clientY - ru.top;
+    const hitLabel = hitTestRenderedLabelBox(renderedLabelBoxes, px, py, 2);
+    if (hitLabel) {
+      viewUS.style.cursor = 'pointer';
+      if (hoveredLabelId !== hitLabel.id || hoveredLabelText !== hitLabel.text) {
+        hoveredLabelId = hitLabel.id;
+        hoveredLabelText = hitLabel.text;
+        drawHUD();
+      }
+      tip.textContent = `${hitLabel.name} `;
+      const metaEl = document.createElement('small');
+      const depthStr = Number.isFinite(hitLabel.ay) ? ` · ${(hitLabel.ay * 1000).toFixed(1)} mm` : '';
+      const isActive = selectedStructureId === hitLabel.id && selectedLabelText === hitLabel.text;
+      metaEl.textContent = `· ${hitLabel.category.replace(/_/g, ' ')}${depthStr} · ${isActive ? 'Click to clear' : 'Click to highlight'}`;
+      tip.appendChild(metaEl);
+      tip.hidden = false;
+      const tw = tip.offsetWidth || 180;
+      const left = Math.max(8, Math.min(ru.w - tw - 10, px + 14));
+      const top = Math.max(54, Math.min(ru.h - 70, py - 28));
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+      return;
+    }
+    viewUS.style.cursor = '';
+    if (hoveredLabelId !== null || hoveredLabelText !== null) {
+      hoveredLabelId = null;
+      hoveredLabelText = null;
+      drawHUD();
+    }
     const rect = display.planeRect();
     const layout = {
       w: ru.w,
@@ -3243,12 +3614,10 @@ function initUSInspector() {
       vTop: rect.vTop,
       padTop: display.padTop,
     };
-    const px = e.clientX - ru.left;
-    const py = e.clientY - ru.top;
     const uv = pxToPlaneCss(px, py, layout);
     const info = lookupSliceHitAtPlane(uv.uM, uv.vM);
     if (!info) {
-      hide();
+      tip.hidden = true;
       return;
     }
     tip.textContent = `${info.shortLabel} `;
@@ -3382,6 +3751,7 @@ async function applyPreset(p: Preset): Promise<void> {
     return;
   }
   preset = p;
+  selectStructureForIdentification(null);
   diagnosticOverrideActive = false;
   activeDiagnosticView = null;
   sim?.setExcludedSids([]);
@@ -3476,6 +3846,7 @@ async function applyDiagnosticView(id: string): Promise<{ id: string; region: Bo
     if (myGen !== diagnosticViewGen) return { id: v.id, region: v.region };
   }
   diagnosticOverrideActive = true;
+  selectStructureForIdentification(null);
   activeDiagnosticView = v;
   document.querySelectorAll('#presets .chip').forEach((c) => c.classList.toggle('on', (c as HTMLElement).dataset.diagId === v.id));
   sim?.setExcludedSids([]);
@@ -4163,6 +4534,7 @@ function computeLabels(readGpu = true) {
       category: meta.category,
       area: a.n,
       isRequired,
+      fullName: meta.name,
     });
   }
   const seenSoftText = new Set<string>();
@@ -4191,17 +4563,23 @@ function computeLabels(readGpu = true) {
       ['Femoral head', new THREE.Vector3(-0.075, 0.012, 0.020)],
       ['Femoral neck', new THREE.Vector3(-0.094, -0.024, 0.012)],
     ];
+    const FEMUR_LMS = new Set(['Greater troch.', 'Femoral head', 'Femoral neck']);
     const seenLm = new Set<string>();
     for (const [short, Ploc] of LMS) {
       if (seenLm.has(short)) continue;
       if (!wideScan && !preset.boneLabels.includes(short)) continue;
       if (!Ploc) continue;
-      const Pw = podLocalToWorld(Ploc, 'hip', activeSide);
-      const d = Pw.sub(frame.origin);
+      const PwWorld = podLocalToWorld(Ploc, 'hip', activeSide);
+      const savedWorld: [number, number, number] = [PwWorld.x, PwWorld.y, PwWorld.z];
+      const d = PwWorld.sub(frame.origin);
       if (Math.abs(d.dot(frame.elev)) > 0.018) continue;
       const q = nearest(bonePts, d.dot(frame.lat), d.dot(frame.depth));
       if (q && q[2] < 0.018) {
         seenLm.add(short);
+        const isFemur = FEMUR_LMS.has(short);
+        const baseBoneId = isFemur ? 'femur' : 'hip_bone';
+        const boneSid = (activeSide === 'left' && idx.has(`${baseBoneId}_l`)) ? `${baseBoneId}_l` : baseBoneId;
+        const boneMeta = structs[(idx.get(boneSid) ?? 0) - 1];
         out.push({
           text: short,
           ax: q[0],
@@ -4209,6 +4587,10 @@ function computeLabels(readGpu = true) {
           color: '#fff2d6',
           pri: preset.boneLabels.includes(short) ? 14 : 11,
           visibilityClass: 'central_plane_visible',
+          sid: boneSid,
+          category: 'bone',
+          fullName: `${short} (${boneMeta?.name ?? (isFemur ? 'Femur' : 'Hip bone')})`,
+          landmarkWorld: savedWorld,
         });
       }
     }
@@ -4282,6 +4664,7 @@ function oriLabels(lat: THREE.Vector3): [string, string] {
 }
 
 function drawHUD() {
+  renderedLabelBoxes = [];
   const hud = $<HTMLCanvasElement>('hud');
   const g = hud.getContext('2d')!;
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -4388,16 +4771,64 @@ function drawHUD() {
     );
   }
 
+  if (selectedStructureId && !cleanImage && examController.isRevealed() && hasLabelBuf && structs.length) {
+    const activePod = pods.get(activeRegion);
+    const matchedIds = resolveHighlightedStructureIds(selectedStructureId, structs, Boolean(activePod?.mirroredX));
+    const targetIndices: number[] = [];
+    for (const mid of matchedIds) {
+      const idx1 = structIdxMap.get(mid);
+      if (idx1) targetIndices.push(idx1);
+    }
+    if (targetIndices.length) {
+      const selContours = extractStructureContours(centralIdsBuf, LABEL_W, LABEL_H, structs, targetIndices);
+      const cellW = Math.max(1.5, ((r.uMax - r.uMin) * display.pxPerM) / LABEL_W);
+      const cellH = Math.max(1.5, (p.depth * display.pxPerM) / LABEL_H);
+      const selMeta = structs[(structIdxMap.get(selectedStructureId) ?? 0) - 1];
+      const selColor = _catColorMap[selMeta?.category ?? ''] ?? '#38e2ff';
+      g.save();
+      for (const c of selContours.values()) {
+        g.fillStyle = selColor;
+        g.globalAlpha = 0.22;
+        const iPts = c.interiorPixels;
+        for (let k = 0; k < iPts.length; k += 2) {
+          const [u, v] = planeFromBeam(p, (iPts[k] + 0.5) / LABEL_W, ((iPts[k + 1] + 0.5) / LABEL_H) * p.depth);
+          const pos = display.planeToCss(u, v, W);
+          g.fillRect(pos.x - cellW * 0.5, pos.y - cellH * 0.5, cellW + 0.4, cellH + 0.4);
+        }
+        g.globalAlpha = 0.96;
+        const bPts = c.boundaryPixels;
+        const dotW = Math.max(2.0, cellW * 0.95);
+        const dotH = Math.max(2.0, cellH * 0.95);
+        for (let k = 0; k < bPts.length; k += 2) {
+          const [u, v] = planeFromBeam(p, (bPts[k] + 0.5) / LABEL_W, ((bPts[k + 1] + 0.5) / LABEL_H) * p.depth);
+          const pos = display.planeToCss(u, v, W);
+          g.fillRect(pos.x - dotW * 0.5, pos.y - dotH * 0.5, dotW, dotH);
+        }
+      }
+      g.restore();
+    }
+  }
+
   if (showLabels && !cleanImage && examController.isRevealed() && labels.length) {
     drawLabels(g, W, H, hudScale);
+  }
+  if (selectedStructureId) {
+    updateStructIdCardUI(selectedTemporarilyRevealed);
   }
 }
 
 function drawLabels(g: CanvasRenderingContext2D, W: number, H: number, hudScale = 1.0) {
   const compact = labels.length > 12;
   const fPx = Math.round((compact ? 11 : 12) * hudScale);
-  g.font = `600 ${fPx}px Inter, system-ui, sans-serif`;
+  const baseLabelFont = `600 ${fPx}px Inter, system-ui, sans-serif`;
+  const boldLabelFont = `700 ${fPx}px Inter, system-ui, sans-serif`;
+  g.font = baseLabelFont;
+  const activePod = pods.get(activeRegion);
+  const matchedSelectedSet = selectedStructureId
+    ? resolveHighlightedStructureIds(selectedStructureId, structs, Boolean(activePod?.mirroredX))
+    : null;
   const boxes: { x: number; y: number; w: number; h: number }[] = [];
+  const nextHitBoxes: RenderedLabelBox[] = [];
   const anchors = labels.map((l) => display.planeToCss(l.ax, l.ay, W));
   const mL = 4 * hudScale, mT = 58 * hudScale, mR = 30 * hudScale, mB = 48 * hudScale;
   const gX = 3 * hudScale, gY = 2 * hudScale;
@@ -4472,17 +4903,79 @@ function drawLabels(g: CanvasRenderingContext2D, W: number, H: number, hudScale 
     }
     if (!placed) return;
     boxes.push(placed);
-    if (!isDirect) {
-      const ex = Math.max(placed.x, Math.min(a.x, placed.x + placed.w)), ey = Math.max(placed.y, Math.min(a.y, placed.y + placed.h));
-      g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = hudScale > 1 ? 1.5 : 1;
-      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(ex, ey); g.stroke();
-      g.fillStyle = l.color; g.beginPath(); g.arc(a.x, a.y, (compact ? 2.1 : 2.4) * hudScale, 0, Math.PI * 2); g.fill();
+    if (l.sid) {
+      nextHitBoxes.push({
+        id: l.sid,
+        text: l.text,
+        name: l.fullName ?? l.text,
+        category: l.category ?? 'structure',
+        color: l.color,
+        x: placed.x,
+        y: placed.y,
+        w: placed.w,
+        h: placed.h,
+        ax: l.ax,
+        ay: l.ay,
+        anchorCssX: a.x,
+        anchorCssY: a.y,
+        landmarkWorld: l.landmarkWorld,
+      });
     }
-    g.fillStyle = isDirect ? 'rgba(10,13,17,0.62)' : 'rgba(10,13,17,0.74)';
+    const isBoneLandmark = l.sid === 'hip_bone' || l.sid === 'hip_bone_l' || l.sid === 'femur' || l.sid === 'femur_l';
+    const isSelected = Boolean(
+      selectedStructureId &&
+      l.sid &&
+      (l.sid === selectedStructureId || matchedSelectedSet?.has(l.sid)) &&
+      (!selectedLabelText || !isBoneLandmark || l.text === selectedLabelText),
+    );
+    const isHovered = Boolean(
+      !isSelected &&
+      hoveredLabelId &&
+      l.sid === hoveredLabelId &&
+      (!hoveredLabelText || l.text === hoveredLabelText),
+    );
+
+    g.save();
+    if (selectedStructureId && !isSelected) {
+      g.globalAlpha = 0.68;
+    }
+    if (!isDirect || isSelected) {
+      const ex = Math.max(placed.x, Math.min(a.x, placed.x + placed.w)), ey = Math.max(placed.y, Math.min(a.y, placed.y + placed.h));
+      if (!isDirect) {
+        g.strokeStyle = isSelected ? l.color : 'rgba(255,255,255,0.75)';
+        g.lineWidth = isSelected ? 2 * hudScale : (hudScale > 1 ? 1.5 : 1);
+        g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(ex, ey); g.stroke();
+      }
+      g.fillStyle = l.color;
+      g.beginPath(); g.arc(a.x, a.y, (compact ? 2.1 : 2.4) * hudScale, 0, Math.PI * 2); g.fill();
+      if (isSelected) {
+        g.strokeStyle = l.color;
+        g.lineWidth = 1.6 * hudScale;
+        g.beginPath(); g.arc(a.x, a.y, 5.5 * hudScale, 0, Math.PI * 2); g.stroke();
+      }
+    }
+    g.fillStyle = isSelected
+      ? 'rgba(12, 22, 36, 0.95)'
+      : (isDirect ? 'rgba(10,13,17,0.62)' : 'rgba(10,13,17,0.74)');
+    if (isSelected) {
+      g.shadowColor = l.color;
+      g.shadowBlur = 8 * hudScale;
+    }
     g.beginPath(); g.roundRect(placed.x, placed.y, placed.w, placed.h, 4 * hudScale); g.fill();
-    g.fillStyle = l.color; g.textBaseline = 'middle';
+    if (isSelected || isHovered) {
+      g.shadowBlur = 0;
+      g.strokeStyle = isSelected ? l.color : 'rgba(255,255,255,0.68)';
+      g.lineWidth = (isSelected ? 1.8 : 1.2) * hudScale;
+      g.stroke();
+    }
+    g.shadowBlur = 0;
+    g.font = isSelected ? boldLabelFont : baseLabelFont;
+    g.fillStyle = isSelected ? '#ffffff' : l.color;
+    g.textBaseline = 'middle';
     g.fillText(l.text, placed.x + padX * 0.5, placed.y + th / 2 + 0.5);
+    g.restore();
   });
+  renderedLabelBoxes = nextHitBoxes;
 }
 
 /* ------------------------------------------------------------------ loop */
@@ -4580,6 +5073,7 @@ function loop() {
   renderer.setScissor(r3.x, r3.y, r3.w, r3.h);
   renderer.setScissorTest(true);
   renderer.render(scene, camera);
+  if (selectedStructureId) updateStructIdBeacon3D();
   // US (cached offscreen rtCache when only 3D camera orbits)
   const ru = cachedRU;
   const needUSRedraw = dirtyUS;

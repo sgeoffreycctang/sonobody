@@ -37,6 +37,17 @@
         <button id="resetCam" title="Reset camera">⟲ View</button>
       </div>
       <div id="probeHint" class="probe-hint">Drag probe on body · Right-drag or wheel on probe to rotate · [P] Move Probe mode</div>
+      <div id="structIdOverlay3d" class="struct-id-overlay" hidden>
+        <div id="structIdBeacon3d" class="struct-id-beacon" aria-hidden="true"></div>
+        <div id="structIdCard3d" class="struct-id-card" role="status" aria-live="polite">
+          <span id="structIdDot3d" class="struct-id-dot"></span>
+          <div class="struct-id-meta">
+            <b id="structIdTitle3d"></b>
+            <small id="structIdSub3d"></small>
+          </div>
+          <button id="structIdClearBtn" type="button" class="struct-id-clear" title="Clear structure highlight (Esc)" aria-label="Clear structure highlight">✕</button>
+        </div>
+      </div>
       <div id="layers" class="layers"></div>
     </section>
     <section id="viewUS" class="panel">
