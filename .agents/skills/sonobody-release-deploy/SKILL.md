@@ -35,9 +35,9 @@ npm run build:standalone
 ```
 
 Verify key artifact budgets:
-- `public/sonobody_phone_probe.html` (~`368 KB`, Protocol v2 + onboarding bundled)
-- `public/asset_manifest.json` (`distBuilt: true`, `gitDirty: false`, all required core/model/mediapipe hashes present)
-- `dist/sonobody.html` (`< 42.0 MB` SI budget; `v5.4.0` baseline `31.18 MB` SI / `29.731 MiB`)
+- `public/sonobody_phone_probe.html` (~`374.6 KB` / `365.8 KiB`, Protocol v2 + onboarding bundled)
+- `public/asset_manifest.json` (`31` files, `22` precached, `distBuilt: true`, `gitDirty: false`, all required core/model/mediapipe hashes present)
+- `dist/sonobody.html` (`< 85.0 MB` SI budget; `v6.2.0` baseline `63.61 MB` SI / `60.662 MiB`)
 
 ## 3. Reversible Tag on `main`
 

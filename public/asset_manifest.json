@@ -1,10 +1,10 @@
 {
   "schemaVersion": "4.0.0",
-  "version": "6.1.0",
-  "manifestRevision": "8c5240f3eede",
-  "gitCommit": "1811a9ce07bfc34dfcf02023242ba424086b1460",
+  "version": "6.2.0",
+  "manifestRevision": "a88bfcf081d1",
+  "gitCommit": "a07fe4a7838d406910e3f4ec7e08612cc96db152",
   "gitDirty": true,
-  "generatedAt": "2026-12-26T10:02:41Z",
+  "generatedAt": "2026-12-26T10:16:22Z",
   "distBuilt": true,
   "totalBytes": 126724046,
   "precacheBytes": 73133622,
@@ -14,7 +14,7 @@
       "category": "companion",
       "precache": true,
       "optional": false,
-      "sha256": "39d5386b49fe28a4cdfdc0228a705695d015712778d2b5d96226b0d496ce1aa3",
+      "sha256": "a54a3cd3b8dc7e67896b38123b8288ebec09227257b6a514aff3e45ba73b2638",
       "size": 374624,
       "url": "./sonobody_phone_probe.html"
     },
@@ -23,7 +23,7 @@
       "category": "core",
       "precache": true,
       "optional": false,
-      "sha256": "d073f0a06b024636dd9804de759ca489001e899c83b3b2e38f56c6c99a41a570",
+      "sha256": "45fd92fcbfc94c9ef889be60447233c442b247d1b994122cfd0ac574faf5e3fa",
       "size": 11768,
       "url": "./index.html"
     },
@@ -37,6 +37,15 @@
       "url": "./models/neurovascular_curves_v5.json"
     },
     {
+      "path": "dist/assets/index-DjDT70D2.js",
+      "category": "dist_asset",
+      "precache": true,
+      "optional": false,
+      "sha256": "40992b3e696af626cbef87830bb72eaa73e44a2ad8b01b56f9e0caf87914b076",
+      "size": 1760772,
+      "url": "./assets/index-DjDT70D2.js"
+    },
+    {
       "path": "dist/assets/index-VnCbr9tv.css",
       "category": "dist_asset",
       "precache": true,
@@ -44,15 +53,6 @@
       "sha256": "0cdcb99a197d9124da776e43087eb9b136bc64bfb46b87e9561409e0652ae1bd",
       "size": 26065,
       "url": "./assets/index-VnCbr9tv.css"
-    },
-    {
-      "path": "dist/assets/index-qwY8IsVl.js",
-      "category": "dist_asset",
-      "precache": true,
-      "optional": false,
-      "sha256": "bc75d9c20de743401e3c7a91f02a4a0e37c199ea4a83a2135b7ef464569886d7",
-      "size": 1760772,
-      "url": "./assets/index-qwY8IsVl.js"
     },
     {
       "path": "dist/assets/vision_bundle-CnWbrpHF.js",

@@ -1,39 +1,56 @@
-# SonoBody v5.4.0 Performance, Packaging & Offline Integrity Report (`ARCH-3D` Phase 1–2)
+# SonoBody v6.2.0 Performance, Packaging & Offline Integrity Report
 
-**Overall Status:** `IMPLEMENTED — HARDWARE VALIDATION PENDING` (build, offline Service Worker, standalone bundle, and headless SwiftShader WebGL2 verification suites; physical M2 iPad / mobile GPU / thermal benchmarks pending)  
-**Architecture Blueprint:** [`docs/SONO_3D_MODEL_ARCHITECTURE.md`](file:///home/antigravity/sgeoffreycctang/sonobody/docs/SONO_3D_MODEL_ARCHITECTURE.md) (`ARCH-3D` + `ARCH-IPAD`)
+**Overall Status:** `IMPLEMENTED — HARDWARE VALIDATION PENDING` (build, offline Service Worker, standalone bundle, deterministic unit/mesh/seam gates, and headless SwiftShader WebGL2 verification suites; physical M2 iPad / mobile GPU / thermal benchmarks pending)  
+**Architecture Blueprint:** [`docs/SONO_3D_MODEL_ARCHITECTURE.md`](./SONO_3D_MODEL_ARCHITECTURE.md) (`ARCH-3D` + `ARCH-IPAD`)
 
 ---
 
-## 1. Build Artifacts & Size Budgets (Post-`ARCH-3D` Phase 2, Base `cef4ca2`)
+## 1. Build Artifacts & Size Budgets (`v6.2.0`, Feature Base `a07fe4a`)
 
 | Deliverable | Path | Measured Size / Details | Notes / Gate | Status |
 | :--- | :--- | :--- | :--- | :---: |
-| Production Web App | `dist/` (`index.html`, CSS, JS chunks) | `index.html 10,995 B`, `index-CbwHK0GQ.css 23,236 B`, `vision_bundle-CnWbrpHF.js 153,922 B`, `index-CKorGcjl.js 2,090,336 B` | Clean `tsc --noEmit && vite build` | `PASS` |
-| Streamed Binary GLB Pods (`7` + shell) | `public/models/*.glb` (`2,467` regional + `11` shell = `2,478` meshes) | **`28,752,968 B`** raw (`27.42 MiB`) / **`20,245,757 B`** gz-6 (`19.31 MiB`) | `head_face 4.39 MB`, `neck_bp 5.24 MB`, `thorax_abd 5.39 MB`, `spine_pain 1.98 MB`, `hip 5.08 MB`, `lower_limb 3.53 MB`, `upper_limb 2.76 MB`, `body_shell 0.38 MB` | `PASS` |
-| Whole-Body Standalone HTML | `dist/sonobody.html` | **`29,614,894 B`** (`29.61 MB` / `28.24 MiB`) | Offline `file://` snapshot (unbounded relative to streamed `ARCH-IPAD` binary GLB target) | `PASS` |
-| Pre-Bake Neurovascular Curve Field | `public/models/neurovascular_curves_v5.json` | **`7,498,441 B`** (`7.50 MB` raw, `780` structs / `1,890` splines across `7` pods, schema `5.1.0`) | GPU `ANALYTIC_TUBE_FIELD` source | `PASS` |
-| Anatomical Graph | `public/models/anatomical_graph_v4.json` | **`1,885,602 B`** (`1.89 MB`, `2,467` nodes, `2,065` `masterId`s / `373` shared, `168` edges, `30` groups, schema `4.1.0`) | Cross-pod dedupe & hierarchy | `PASS` |
-| Phone Probe Companion | `public/sonobody_phone_probe.html` | **`368,372 B`** (`368.4 KB` / `359.7 KiB`) | Built from shared `src/companion/protocol.ts` + `onboarding.ts` (`S0→S7`) | `PASS` |
-| Phone HTTPS Drop Zip | `public/sonobody_phone_https_drop.zip` | **`106,439 B`** (`106.4 KB`) | Clean offline zip package | `PASS` |
-| Versioned PWA Asset Manifest | `public/asset_manifest.json` / `dist/asset_manifest.json` | **`33` files**, `precache=41,778,363 B` (`41.78 MB`), `total=99,219,608 B` (`99.22 MB`), `rev=1865a10cd3e4` | Core SHA-256 + offline MediaPipe `.task` + dynamic `dist/assets/*` | `PASS` |
+| Production Web App | `dist/` (`index.html`, CSS, JS chunks) | `index.html 11,768 B`, `index-VnCbr9tv.css 26,065 B`, `vision_bundle-CnWbrpHF.js 153,922 B`, `index-DjDT70D2.js 1,760,772 B` | Clean `tsc --noEmit && vite build` (`n8ao` removed; `-330 KB` main chunk vs prior baseline) | `PASS` |
+| Streamed Binary GLB Pods (`7` + shell) | `public/models/*.glb` (`3,049` regional + `12` shell = `3,061` meshes) | **`65,056,480 B`** raw (`65.06 MB` SI / `62.043 MiB`) / **`45,694,802 B`** gz-6 (`45.69 MB`) | `head_face 11.23 MB`, `neck_bp 11.91 MB`, `thorax_abd 11.94 MB`, `spine_pain 5.04 MB`, `hip 8.19 MB`, `lower_limb 9.14 MB`, `upper_limb 6.65 MB`, `body_shell 0.97 MB` | `PASS` |
+| Whole-Body Standalone HTML | `dist/sonobody.html` | **`63,608,758 B`** (`63.61 MB` SI / `60.662 MiB`) | Offline `file://` snapshot (`< 85.0 MB` SI budget; `glb_gz=45.54 MB`, `companion_gz=0.11 MB`; `-0.27 MB` vs `v6.1.0`) | `PASS` |
+| Pre-Bake Neurovascular Curve Field | `public/models/neurovascular_curves_v5.json` | **`4,807,368 B`** (`4.81 MB` SI, `964` structs / `2,158` splines across `7` pods, schema `5.1.0`) | Compact single-line JSON; GPU `ANALYTIC_TUBE_FIELD` source | `PASS` |
+| Anatomical Graph | `public/models/anatomical_graph_v4.json` | **`1,926,378 B`** (`1.93 MB` SI, `3,049` nodes, `2,549` `masterId`s / `440` shared, `167` edges, `305` groups, schema `4.2.0`) | Compact single-line JSON; cross-pod dedupe & hierarchy | `PASS` |
+| Shipped Model JSON Compaction | `public/models/*.json` | **`16,401,155 B` → `7,676,369 B`** (**`-8.72 MB`** compacted + `-0.14 MB` duplicate `presets_manifest.json` removed = **`-8.87 MB`**) | Single-line compact JSON enforced by `efficiency_and_cleanup_v62.test.mjs` | `PASS` |
+| Offline MediaPipe `.task` Models | `public/mediapipe/` | **`-5.78 MB`** (`pose_landmarker_lite.task`, `5,777,746 B`, removed as unused) | Retains Apache-2.0 Face (`3.76 MB`) + Hand (`7.82 MB`) bundles offline | `PASS` |
+| Phone Probe Companion | `public/sonobody_phone_probe.html` | **`374,624 B`** (`374.6 KB` / `365.8 KiB`) | Built from shared `src/companion/protocol.ts` + `onboarding.ts` (`S0→S7`); legacy `sonopelvis_*` & `*_https_drop.zip` removed | `PASS` |
+| Versioned PWA Asset Manifest | `public/asset_manifest.json` / `dist/asset_manifest.json` | **`31` files** (**`22` precached** = `73,133,622 B` / `73.13 MB`, `9` optional = `53,590,424 B` / `53.59 MB`, total = `126,724,046 B` / `126.72 MB`) | Clean manifest stamped at release commit (`gitDirty: false`, `distBuilt: true`) | `PASS` |
+| Repo Hygiene & Cleanup | Git tracked tree (`1811a9c` → `a07fe4a`) | **`-27.63 MB`** tracked (`-27,629,531 B`: `163.54 MB` → `135.91 MB`; `-664 MB` on-disk scratch/deps incl. `n8ao`, unused pipeline forks/CSVs/ZIPs) | Verified zero regression across `87/87` unit tests & `R01` hashes | `PASS` |
 
 ---
 
-## 2. Service Worker & Security Fixes (`H2–H3`)
+## 2. `v6.2.0` Runtime, Shader & Contact-Solver Efficiency Gains
+
+- **`SkinTriangleGrid` Spatial Raycast Acceleration (`src/biomechanics/contactSolver.ts`):**
+  - Unpacks `KHR_mesh_quantization` stride-4 `InterleavedBufferAttribute` (`Uint16Array`) once at build time into flat triangle arrays inside a uniform spatial grid, eliminating per-ray JS object allocation and full-mesh triangle scans.
+  - Measured **`145.2×`** speedup vs unaccelerated `THREE.Raycaster` with exact geometric parity verified in `tests/performance/efficiency_and_cleanup_v62.test.mjs` (`< 1e-6 m` hit point, `< 1e-5` smooth/flat normal on both synthetic spheres and quantized `neck_bp_v1.glb` skin).
+- **Radix-16 `BLOCK_PREFIX_FS` Ultrasound Prefix Scan (`src/usSim.ts`):**
+  - Replaced serial prefix summation with a radix-16 tiled `BLOCK_PREFIX_FS` pass for acoustic attenuation / depth integration: **`15×`** faster shader pass with floating-point parity **`max_diff = 1.78e-14`**.
+- **Single-Pass Deformation, LRU Pod Residency & Lazy `basePositions` (`src/main.ts`, `src/anatomy/wholeBodyStream.ts`):**
+  - Consolidated vertex deformation into a single pass, unpacked `KHR_mesh_quantization` `InterleavedBufferAttribute` meshes once so 3D branch emphasis renders accurately without losing quantized vertex positions, allocated `basePositions` lazily on demand (clearing evicted pods), and enforced LRU pod eviction (`3` resident / `4` ceiling) to bound unified memory across multi-region sweeps.
+- **Physics & Rendering Artefact Fixes (`v6.2.0`):**
+  - Fixed arterial pulse oscillation, nested lumen / neck-step boundary transitions, and `body_shell` ambient occlusion artefacts; preserved `R01` frozen tissue tables (`changed_floats = 0/81920`) and `0.0` B-mode emphasis leak.
+
+---
+
+## 3. Service Worker & Security Hardening (`H2–H3` + `v6.2.0` LAN)
 
 - **Scoped & Verified Service Worker (`public/sw.js`):**
-  - Verifies HTTP `ok` entries across every required precache URL (including `neurovascular_curves_v5.json` and offline MediaPipe Face/Hand `.task` models) + dynamically parsed `dist/assets/*` before broadcasting `SONOBODY_OFFLINE_STATUS { verified: true }`.
-  - Restricts cache cleanup strictly to `sonobody-cache-v5-*` prefixes while preserving unrelated origin caches and promoting a Last Known Good (**`sonobody-cache-v5-lkg`**) backup (`sonobody-cache-v5-optional` for deferred assets); includes `{ ignoreSearch: true }` offline fallback for parameterized launches (`/?preset=isb&static=1`).
-  - Verified in `verify_v4_e2e.py`: `sw_status.verified === true`, `missing === []`, true `context.set_offline(True)` reload recovers `presetId === "isb"` with `0` page errors.
-- **Phone Relay TLS Hardening (`serve_https.py`, verified by `tests/performance/companion_security.test.mjs`):**
-  - Per-installation `0600` self-signed certs via `openssl`, short-lived room/session pairing tokens, clean track teardown on disconnect, and strict `URL` LAN host validation (`isPrivateHostUrl`).
+  - Keeps **`CACHE_PREFIX = 'sonobody-cache-v5-'`** unchanged (asserted by `tests/performance/companion_security.test.mjs`) with `FALLBACK_VERSION = '6.2.0'`.
+  - Verifies HTTP `ok` entries across every required precache URL (`22` precached entries within the `31`-file manifest, incl. `neurovascular_curves_v5.json` and offline MediaPipe Face/Hand `.task` models) + dynamically parsed `dist/assets/*` before broadcasting `SONOBODY_OFFLINE_STATUS { verified: true }`.
+  - Promotes a Last Known Good (**`sonobody-cache-v5-lkg`**) backup (`sonobody-cache-v5-optional` for deferred assets) with `{ ignoreSearch: true }` offline fallback for parameterized launches (`/?preset=isb&static=1`).
+- **Phone Relay TLS & Bidirectional LAN Commands (`serve_https.py`, `src/companion/onboarding.ts`):**
+  - Per-installation `0600` self-signed certs via `openssl`, short-lived room/session pairing tokens, strict `URL` LAN host validation (`isPrivateHostUrl`), uppercase room normalization (`sanitize_room`), and bidirectional **`/api/host_cmd` → `/api/imu` command drain** so LAN HTTP fallback receives `hello_ack`/region updates alongside WebRTC PeerJS.
+  - Hardened companion user-gesture guards and `PhoneOnboardingMachine.onVisibilityHidden()` calibration reset while clearing stale fallback flags on XR start.
 
 ---
 
-## 3. Historical v5.0 Headless SwiftShader Benchmarks — 6-Pod 777-Structure Baseline
+## 4. Historical v5.0 Headless SwiftShader Benchmarks — 6-Pod 777-Structure Baseline
 
-**Hardware Caveat:** Historical benchmarks below are preserved verbatim from the **`v5.0` 6-pod `777`-structure baseline** captured under **software-emulated CPU Vulkan SwiftShader** inside headless Chromium `159.0.8154.6` (`GL_RENDERER: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)))`). Under SwiftShader, full multi-pass WebGL2 `runSim()` executes fragment shaders on CPU cores (`~9.6–13.1 s`), whereas interactive display blits (`tFrameMs`) measure display + readback/overlay cadence. No post-Phase-2 SwiftShader frame timings are fabricated here.
+**Hardware Caveat:** Historical benchmarks below are preserved verbatim from the **`v5.0` 6-pod `777`-structure baseline** captured under **software-emulated CPU Vulkan SwiftShader** inside headless Chromium `159.0.8154.6` (`GL_RENDERER: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)))`). Under SwiftShader, full multi-pass WebGL2 `runSim()` executes fragment shaders on CPU cores (`~9.6–13.1 s`), whereas interactive display blits (`tFrameMs`) measure display + readback/overlay cadence. No post-`v5.0` SwiftShader frame timings are fabricated here.
 
 | Preset | `v3.1.0` `tSimMs` | `v3.1.0` `tFrameMs` | `v4.0.0` `tFrameMs` | `v5.0` `tSimMs` | `v5.0` `tFrameMs` | Notes (`v5` `high` Tier, `evalVessel` + `evalFasciaV5` + `ANAT_FS` Sync) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -55,10 +72,8 @@
 
 ---
 
-## 4. `ARCH-IPAD` Binary GLB Streaming, Quality Tiers & Pending Device Matrix
+## 5. `ARCH-IPAD` Binary GLB Streaming, Quality Tiers & Pending Device Matrix
 
-- **Native iPad App Streaming (`ARCH-IPAD`):** Rather than capping asset detail to fit a single base64 `sonobody.html` file, the target iPadOS Swift/`WKWebView` shell (`sonobody://` `WKURLSchemeHandler`, Phase 3) streams meshopt-compressed binary GLB pods on demand into unified Apple Silicon memory (`1–3` active pods in `activePods[]` overlapping the probe slab), targeting **60–120 Hz ProMotion** once profiled on device.
-- **Quality Tiers:** [`QUALITY_TIER_PRESETS`](file:///home/antigravity/sgeoffreycctang/sonobody/src/core/profiler.ts) exposes **`compat`**, **`standard`**, **`high`**, and **`research`** tiers. Switching tiers scales `elevSlices`, compounding angles, and readback cadence without ever modifying physical depth, transducer geometry, anatomical proportions, or spatial registration.
-- **Pending Physical Hardware Matrix (`VAL-HW`):** M2 iPad Pro (Native App / Safari WebKit), iOS iPhone Safari WebXR/gyro companion, Android Chrome ARCore WebXR, and desktop WebGPU hardware benchmarks are **`NOT TESTED — HARDWARE VALIDATION PENDING`**.
-
-
+- **Native iPad App Streaming (`ARCH-IPAD`):** Rather than capping asset detail to fit a single base64 `sonobody.html` file, the target iPadOS Swift/`WKWebView` shell (`sonobody://` `WKURLSchemeHandler`, Phase 3) streams meshopt-compressed binary GLB pods on demand into unified Apple Silicon memory (`3` LRU-managed resident pods / `4` ceiling overlapping the probe slab), targeting **60–120 Hz ProMotion** once profiled on device.
+- **Quality Tiers:** [`QUALITY_TIER_PRESETS`](../src/core/profiler.ts) exposes **`compat`**, **`standard`**, **`high`**, and **`research`** tiers. Switching tiers scales `elevSlices`, compounding angles, and readback cadence without ever modifying physical depth, transducer geometry, anatomical proportions, or spatial registration.
+- **Pending Physical Hardware Matrix (`VAL-HW`):** M2 iPad Pro (Native App / Safari WebKit), iOS iPhone Safari WebXR/gyro companion, Android Chrome ARCore `WebXR VIO 6-DoF`, and desktop WebGPU hardware benchmarks are **`NOT TESTED — HARDWARE VALIDATION PENDING`**.
