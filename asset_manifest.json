@@ -1,21 +1,21 @@
 {
   "schemaVersion": "4.0.0",
-  "version": "6.0.0",
-  "manifestRevision": "1d9075dd0736",
-  "gitCommit": "b57178ae2927faadaca666cdc052c7a12b40b29d",
+  "version": "6.1.0",
+  "manifestRevision": "45c120df7e32",
+  "gitCommit": "1400384d2c0bac2113e25d67f74ab89a460458a4",
   "gitDirty": false,
-  "generatedAt": "2026-12-25T13:14:24Z",
+  "generatedAt": "2026-12-26T02:09:40Z",
   "distBuilt": true,
-  "totalBytes": 141757755,
-  "precacheBytes": 84315963,
+  "totalBytes": 141777486,
+  "precacheBytes": 84335694,
   "files": [
     {
       "path": "public/sonobody_phone_probe.html",
       "category": "companion",
       "precache": true,
       "optional": false,
-      "sha256": "f7e3103353382e5a809012c10a6697265a108bc3b6a85daa509702548dca7788",
-      "size": 368372,
+      "sha256": "cc0bea4ef9a81578bf0512b78b7e85336b5b7814a8874cf36057748032a95003",
+      "size": 371342,
       "url": "./sonobody_phone_probe.html"
     },
     {
@@ -23,7 +23,7 @@
       "category": "core",
       "precache": true,
       "optional": false,
-      "sha256": "9190ba49cb5778a15d8eb71d2ee6825581bf784cd607a8de46fff2d52e2fb680",
+      "sha256": "5d7a121118b7eab086acc208a400b6a3966f4e010e7988919c88c526faa07618",
       "size": 11768,
       "url": "./index.html"
     },
@@ -46,13 +46,13 @@
       "url": "./assets/index-CAPAbd4R.css"
     },
     {
-      "path": "dist/assets/index-zjJ1ZsIy.js",
+      "path": "dist/assets/index-CXejQfp2.js",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "8f4ed1e535694c2d18ea51bd453eace18dc4d32918e843d6f10859a760982633",
-      "size": 2151183,
-      "url": "./assets/index-zjJ1ZsIy.js"
+      "sha256": "a68cea401e567b16581f202eaf7851d4e17048fdd9cfe6172101e154a551dcaf",
+      "size": 2167944,
+      "url": "./assets/index-CXejQfp2.js"
     },
     {
       "path": "dist/assets/vision_bundle-CnWbrpHF.js",
