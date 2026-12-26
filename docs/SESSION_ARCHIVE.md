@@ -3,6 +3,9 @@
 > `PROJECT_LOG.md` keeps the **10 most recent** session entries (`< 250` lines / `~12 KB` startup budget).
 > When rolling over older sessions from `PROJECT_LOG.md` §7, append them verbatim below in reverse chronological order (newest archived session at top).
 
+### 2026-12-22 — Session 004: VM QA Bootstrap, `ARCH-3D` Phase 1–2 Pilot, `DOC-SYNC` & 10/10 Playwright QA
+- **Scope & Verification:** Bootstrapped `.venv-sp`, Blender `4.0.2`, Drive `Startup.blend` + `TA2.csv`; shipped `ARCH-3D` Phase 1 (`4,096`-ID `R01`, `hostBridge.ts`, `sheetLabel`, GPU tubes) + Phase 2 pilot (`neck_bp + upper_limb`, `0.0` FL drop, `0.1573 mm` max HD); `10/10` Playwright stages PASS (`0` NC leaks).
+
 ### 2026-12-22 — Session 003: `Startup.blend` Staged to Drive, `ARCH-3D` Approved, `ARCH-IPAD` & Phase 1–2 Briefs
 - **Decisions Locked:** (1) User approved **`ARCH-3D`** 4-primitive + Multi-Pod `4,096`-ID `LabelMap` architecture; (2) Staged pre-2027 `CC BY-SA 4.0` Z-Anatomy `Startup.blend` (`306,838,281 B`, SHA-256 `9f08a17...`) + template ZIP + `TA2.csv` + `PROVENANCE_MANIFEST.json` to Google Drive; (3) Prioritized **full-fidelity streamed binary 3D pods** and a **Native iPad App (`ARCH-IPAD`)** north-star over single-file base64 `sonobody.html` caps.
 - **Google Drive Staging:** Created folder `SonoBody_3D_Sources` (`1Bvx0AEU4Kz2RBHAfy7ebUmsaHgRIYPN2`), uploaded `Startup.blend` (`1VeZLtpcwWt_4TULe1Fl8He70G3QENyTP`), `Z-Anatomy_bb293be_pre2027_CC-BY-SA-4.0.zip` (`1fEByfelIrEJIswwe8s-IHBQ0o2BN5WLK`), `TA2.csv` (`1BwKGNgEg_mLwQKvsq9VIo3q8gMnt44L5`), and `PROVENANCE_MANIFEST.json` (`1apy2vOu573rkk29_zs8Q0AsrOXaZiacA`); attached folder & `Startup.blend` to project resources.

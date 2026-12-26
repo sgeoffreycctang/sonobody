@@ -135,7 +135,7 @@ def check_portrait_viewport(
     )
 
     ver_text = (page.text_content("#verBadge") or "").strip()
-    assert ver_text == "v6.0.0", f"[{tag}] Expected #verBadge == 'v6.0.0', got {ver_text!r}"
+    assert ver_text == "v6.1.0", f"[{tag}] Expected #verBadge == 'v6.1.0', got {ver_text!r}"
 
     info = page.evaluate(
         """() => {
@@ -397,7 +397,7 @@ def main() -> int:
             d_page.wait_for_timeout(300)
 
             d_ver = (d_page.text_content("#verBadge") or "").strip()
-            assert d_ver == "v6.0.0", f"Desktop #verBadge mismatch: {d_ver!r}"
+            assert d_ver == "v6.1.0", f"Desktop #verBadge mismatch: {d_ver!r}"
 
             d_open = d_page.evaluate(
                 """() => {
@@ -456,7 +456,7 @@ def main() -> int:
         assert not console_errors, f"Console errors: {console_errors}"
         summary = {
             "status": "PASS",
-            "versionBadge": "v6.0.0",
+            "versionBadge": "v6.1.0",
             "mobile_390x844": mobile_390,
             "desktop_site_980x2040": desktop_site_980,
             "desktop_1440x860": {
