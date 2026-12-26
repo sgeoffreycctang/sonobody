@@ -9,7 +9,7 @@ import {
   getBranchEmphasisMm,
   type Structure,
 } from './anatomy';
-import { getModelsBaseOverride, resolveModelsUrl } from './anatomy/anatomyLoader';
+import { getModelsBaseOverride, loadRegionalGlbScene, resolveModelsUrl } from './anatomy/anatomyLoader';
 import {
   AnalyticTubeFieldPacker,
   loadNeurovascularCurves,
@@ -18,8 +18,10 @@ import {
 } from './anatomy/localAcousticField';
 import { tissueFor, type StructureMeta } from './tissues';
 import {
+  MODEL,
   buildImmutableTissueTable,
   decodeHalfFloatId,
+  getRespiratoryExcursionWeight,
   type ImmutableTissueTable,
 } from './anatomy/tissueProperties';
 import {
@@ -31,7 +33,7 @@ import { LabelMap, type PlaneFrame } from './labelmap';
 import { USSim, PROBES, LABEL_W, LABEL_H, NL, NS, type AcousticsMode, type ProbeSpec } from './usSim';
 import { USDisplay, MODES, HEAD_FACE_V3_LABEL_OVERRIDES, type DebugModeName } from './display';
 import { PRESETS, ProbePose, buildProbe, placeProbe, smoothSkinNormal, type Preset } from './probe';
-import { isControllerMode, bootControllerUI, HostPhoneTracker } from './phoneProbe';
+import { isControllerMode, HostPhoneTracker } from './phoneProbe';
 import {
   REGION_DEFS,
   REGION_VALIDATION_DISCLOSURES,
@@ -50,14 +52,13 @@ import { DIAGNOSTIC_VIEWS, getDiagnosticView, type DiagnosticViewSpec } from './
 import { createRefOverlayController, type RefOverlayController } from './education/refOverlay';
 import { RuntimeProfiler } from './core/profiler';
 import { AnatomicalRenderer } from './rendering/anatomicalRenderer';
-import { UltrasoundRenderer } from './rendering/ultrasoundRenderer';
 import {
-  classifySliceStructures,
   extractStructureContours,
   hitTestSliceStructure,
   renderOverlayContours,
   type ClassifiedSliceStructure,
   type ContourRenderMode,
+  type StructureContour,
 } from './rendering/overlayRenderer';
 import { ExamModeController, type ExamEvaluationReport } from './rendering/labelRenderer';
 import {
@@ -510,6 +511,10 @@ async function loadDataSource(
 /* ------------------------------------------------------------- renderer */
 const canvas = $<HTMLCanvasElement>('gl');
 const IS_TOUCH_TABLET = (navigator.maxTouchPoints || 0) > 1 || /iPad|iPhone|Android/i.test(navigator.userAgent);
+const INIT_QP = new URLSearchParams(location.search);
+const INITIAL_QUALITY_TIER: QualityTier = (
+  IS_TOUCH_TABLET && !INIT_QP.has('tier') && !INIT_QP.has('quality') && !INIT_QP.has('static')
+) ? 'standard' : 'high';
 const DPR = Math.min(window.devicePixelRatio || 1, IS_TOUCH_TABLET ? 1.5 : 2);
 let renderer!: THREE.WebGLRenderer;
 const scene = new THREE.Scene();
@@ -521,9 +526,10 @@ function markShadowDirty() {
 }
 
 function initRenderer() {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: DPR < 1.5, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  const preserveDrawingBuffer = !IS_TOUCH_TABLET || INIT_QP.has('static') || INIT_QP.has('capture');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: DPR < 1.5, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer });
   renderer.setPixelRatio(DPR);
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -666,7 +672,7 @@ const labelWidthCache = new Map<string, number>();
 // SonoBody v4.0 Core State, Profiler, Biomechanics, Overlays & Sweeps
 const stateStore = new SimulationStateStore();
 const simClock = new SimulationClock();
-let qualityTier: QualityTier = 'high';
+let qualityTier: QualityTier = INITIAL_QUALITY_TIER;
 let visualStyle: VisualStyle = 'atlas';
 let activeVariantId: AnatomicalVariantId = 'canonical';
 let bpContinuousSweep = false;
@@ -682,8 +688,29 @@ let elecNoiseEnabled = true;
 let physSlowMo = false;
 const physToggles: PhysiologicalMotionToggles = { ...DEFAULT_PHYSIOLOGICAL_TOGGLES };
 
+let pendingForceSim = false;
+let controlsSettling = false;
+let diagnosticViewGen = 0;
+let sliceHasPleura = false;
+let sliceMaxRespWeight = 0;
+let sliceHasArtery = false;
+let sliceHasHeart = false;
+let cachedProfilerSnap: ReturnType<RuntimeProfiler['snapshot']> | null = null;
+let cachedProfilerSnapAtMs = -Infinity;
+const worldFeaturesCache = new Map<string, { rigidBones: RigidBoneCollider[]; vessels: CompliantVesselFeature[] }>();
+const groupedIdsBuf = new Uint16Array(LABEL_W * LABEL_H);
+let parentIdLut = new Uint16Array(1);
+let parentIdLutTupleKey = '';
+let cachedContours = new Map<string, StructureContour>();
+let cachedContoursReady = false;
+let shellSkinMat: THREE.MeshStandardMaterial | null = null;
+const shellLandmarkMats = new Map<string, THREE.MeshStandardMaterial>();
+let probeSphereDirty = true;
+const _probeWorldSphere = new THREE.Sphere();
+const _probeWorldBox = new THREE.Box3();
+
 const profiler = new RuntimeProfiler({
-  initialTier: 'high',
+  initialTier: INITIAL_QUALITY_TIER,
   autoAdapt: false,
   onContextLost: () => {
     dirty3D = false;
@@ -692,12 +719,12 @@ const profiler = new RuntimeProfiler({
   },
   onContextRestored: () => {
     markShadowDirty();
+    pendingForceSim = true;
     dirtySim = true;
     dirtyUS = true;
   },
 });
 const anatomicalRenderer = new AnatomicalRenderer('atlas');
-let ultrasoundRenderer: UltrasoundRenderer | null = null;
 const contactSolver = new FiniteFootprintContactSolver();
 let activeSkinSampler: SkinSurfaceSampler | null = null;
 const deformField = new DeformationField();
@@ -730,7 +757,10 @@ let lastViewportMobile = isMobileViewport();
 let classifiedStructures: ClassifiedSliceStructure[] = [];
 let lastAppliedDeformRev = -1;
 const bpTraj = getBrachialPlexusTrajectory();
-const wholeBodyStream = new WholeBodyStreamManager<LoadedPod>({ initialRegion: 'neck_bp' });
+const wholeBodyStream = new WholeBodyStreamManager<LoadedPod>({
+  initialRegion: 'neck_bp',
+  maxResidentPods: (IS_TOUCH_TABLET || window.innerWidth <= 980) ? 3 : 4,
+});
 let diagnosticOverrideActive = false;
 let activeDiagnosticView: DiagnosticViewSpec | null = null;
 let refOverlay: RefOverlayController | null = null;
@@ -798,6 +828,14 @@ function bindActivePodWindow(windowIds: BodyRegionId[], force = false): boolean 
   structs = merged.structs;
   structIdxMap = merged.structIdxMap;
   hasLabelBuf = false;
+  cachedContoursReady = false;
+  cachedContours.clear();
+  parentIdLutTupleKey = '';
+  sliceHasPleura = false;
+  sliceMaxRespWeight = 0;
+  sliceHasArtery = false;
+  sliceHasHeart = false;
+  worldFeaturesCache.clear();
   label.setEntries(merged.solidEntries);
   label.setSheetEntries(merged.sheetEntries);
   label.setVisibility((m) => m.userData.sid !== 'skin' && m.userData.category !== 'pleura');
@@ -805,8 +843,18 @@ function bindActivePodWindow(windowIds: BodyRegionId[], force = false): boolean 
   boneLabel.setEntries(merged.boneEntries);
   boneLabel.syncTransforms();
   sim.updatePod(merged.tissueTex, label, boneLabel);
+  let hasThoracicAir = false;
+  for (let i = 0; i < merged.structs.length; i++) {
+    const mdl = tissueFor(merged.structs[i]).model;
+    if (mdl === MODEL.LUNG || mdl === MODEL.AIRWAY) {
+      hasThoracicAir = true;
+      break;
+    }
+  }
+  (sim as unknown as { setHasThoracicAir?: (hasAir: boolean) => void }).setHasThoracicAir?.(hasThoracicAir);
   activePodIds = loadedIds;
   activeTupleKey = tupleKey;
+  featuresForWorldSide(loadedPods[0], activeSide);
   return true;
 }
 
@@ -824,11 +872,24 @@ function syncAnalyticTubeFieldForFrame(curFrame: PlaneFrame) {
   }
   const excludedSids = new Set<string>(['skin', ...sim.getExcludedSids()]);
   const priorityById = new Map<string, number>();
+  const respWeightById = new Map<string, number>();
   for (const c of curves) {
     const sid = structIdxMap.get(c.id) ?? (c.masterId ? structIdxMap.get(c.masterId) : undefined);
     const meta = sid ? structs[sid - 1] : undefined;
     if (meta) priorityById.set(c.id, rankForStructure(meta));
+    const rw = getRespiratoryExcursionWeight(c.id, meta?.category ?? c.category);
+    if (rw > 0) respWeightById.set(c.id, rw);
   }
+  const curVariant = activeVariantId;
+  const variantOffsetFn = curVariant === 'canonical'
+    ? undefined
+    : (structureId: string): readonly [number, number, number] => {
+        const sid = structIdxMap.get(structureId);
+        const meta = sid ? structs[sid - 1] : undefined;
+        const c = meta?.center;
+        const pt: [number, number, number] = c && c.length >= 3 ? [c[0], c[1], c[2]] : [0, 0, 0];
+        return computeVariantDisplacementM(curVariant, activeRegion, structureId, pt);
+      };
   const cDefOn = Number(sim.common.uDeformOn.value) > 0.5;
   const cDefIndent = Number(sim.common.uDeformIndent.value) || 0;
   const deform = cDefOn && cDefIndent > 1e-6
@@ -840,15 +901,18 @@ function syncAnalyticTubeFieldForFrame(curFrame: PlaneFrame) {
         radiusM: Number(sim.common.uDeformRadius.value) || 0.024,
       }
     : undefined;
-  const packed = tubeFieldPacker.pack(curves, curFrame, structIdxMap, {
+  const packOpts = {
     side: activeSide,
     bilateralNative: Boolean(ds.bilateralNative),
     elevSlabM: 0.008,
     excludedSids,
     priorityById,
+    respWeightById,
+    variantOffsetFn,
     deform,
     respExcursionM: sim.getRespiratoryExcursionM(),
-  });
+  };
+  const packed = tubeFieldPacker.pack(curves, curFrame, structIdxMap, packOpts);
   sim.setAnalyticTubes(packed.segCount, packed.segData, packed.tileData);
 }
 
@@ -875,6 +939,7 @@ function syncActivePodWindowForFrame(curFrame: PlaneFrame) {
       if (reDesired.includes(rid)) {
         const reLoaded = reDesired.filter((r) => pods.has(r));
         if (reLoaded.length > 0 && bindActivePodWindow(reLoaded, false)) {
+          syncAnalyticTubeFieldForFrame(frame);
           dirtySim = true;
           dirtyUS = true;
         }
@@ -915,40 +980,82 @@ function syncPodLaterality(pod: LoadedPod, _side: BodyLaterality) {
 async function loadBodyShell(): Promise<void> {
   try {
     const { manifest, glb } = await loadDataSource('shell', 'models/body_shell_manifest.json', 'models/body_shell.glb');
-    const res = await loadAnatomy(glb, manifest.structures, []);
-    shellGroup = res.root;
+    const root = await loadRegionalGlbScene(glb);
+    shellGroup = root;
     shellMeshes = {};
-    for (const m of res.materials.values()) m.dispose();
-    const shellPalette: Record<string, { color: string; rough: number; frontSide?: boolean; overviewOpacity?: number }> = {
-      shell_skeleton: { color: '#e6dac4', rough: 0.65 },
-      shell_lungs: { color: '#7fcbe9', rough: 0.35, overviewOpacity: 0.48 },
-      shell_trachea: { color: '#8fc2dc', rough: 0.30, overviewOpacity: 0.62 },
-      shell_heart: { color: '#b03030', rough: 0.32, overviewOpacity: 0.78 },
-      shell_liver: { color: '#8a352b', rough: 0.28, overviewOpacity: 0.76 },
-      shell_kidneys: { color: '#7d3330', rough: 0.30, overviewOpacity: 0.78 },
-      shell_spleen: { color: '#6d2c48', rough: 0.30, overviewOpacity: 0.78 },
-      shell_stomach: { color: '#d18374', rough: 0.32, overviewOpacity: 0.74 },
-      shell_bladder: { color: '#d2ab7e', rough: 0.32, overviewOpacity: 0.76 },
-      shell_eyes: { color: '#edf4fa', rough: 0.16, overviewOpacity: 0.92 },
-      shell_tongue: { color: '#cf6c6b', rough: 0.38, overviewOpacity: 0.88 },
-      shell_skin: { color: '#dfb89e', rough: 0.72, frontSide: true, overviewOpacity: 0.16 },
+    const shellColors: Record<string, string> = {
+      shell_skeleton: '#e6dac4',
+      shell_lungs: '#7fcbe9',
+      shell_trachea: '#8fc2dc',
+      shell_heart: '#b03030',
+      shell_liver: '#8a352b',
+      shell_kidneys: '#7d3330',
+      shell_spleen: '#6d2c48',
+      shell_stomach: '#d18374',
+      shell_bladder: '#d2ab7e',
+      shell_eyes: '#edf4fa',
+      shell_tongue: '#cf6c6b',
+      shell_skin: '#dfb89e',
     };
-    for (const s of res.structures) {
-      s.mesh.castShadow = false;
-      s.mesh.receiveShadow = false;
-      s.mesh.renderOrder = s.meta.id === 'shell_skin' ? 2 : 1;
-      const spec = shellPalette[s.meta.id] ?? { color: '#c4cdd6', rough: 0.5, overviewOpacity: 0.6 };
-      const mat = new THREE.MeshStandardMaterial({
-        color: spec.color,
-        roughness: spec.rough,
-        transparent: true,
-        depthWrite: false,
-        side: spec.frontSide ? THREE.FrontSide : THREE.DoubleSide,
-      });
-      mat.userData.overviewOpacity = spec.overviewOpacity ?? 0.6;
-      s.mesh.material = mat;
-      shellMeshes[s.meta.id] = s.mesh;
+    const knownIds = new Set(manifest.structures.map((s) => s.id));
+    if (shellSkinMat) {
+      shellSkinMat.dispose();
     }
+    for (const m of shellLandmarkMats.values()) {
+      m.dispose();
+    }
+    shellLandmarkMats.clear();
+    shellSkinMat = new THREE.MeshStandardMaterial({
+      color: '#dfb89e',
+      roughness: 0.72,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+      side: THREE.FrontSide,
+    });
+    const disposedGltfMats = new Set<THREE.Material>();
+    root.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const oldMats = Array.isArray(mesh.material) ? mesh.material : (mesh.material ? [mesh.material] : []);
+      for (const om of oldMats) {
+        if (!disposedGltfMats.has(om)) {
+          disposedGltfMats.add(om);
+          om.dispose();
+        }
+      }
+      const sid =
+        (mesh.userData?.id as string | undefined) ||
+        mesh.name ||
+        (mesh.parent?.userData?.id as string | undefined) ||
+        mesh.parent?.name ||
+        '';
+      if (!sid || !knownIds.has(sid)) return;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      if (sid === 'shell_skin') {
+        mesh.renderOrder = 2;
+        mesh.material = shellSkinMat!;
+      } else {
+        mesh.renderOrder = 1;
+        const colorHex = shellColors[sid] ?? '#cfd6dc';
+        let mat = shellLandmarkMats.get(colorHex);
+        if (!mat) {
+          mat = new THREE.MeshStandardMaterial({
+            color: colorHex,
+            vertexColors: false,
+            roughness: 0.42,
+            transparent: true,
+            opacity: 0.16,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          });
+          shellLandmarkMats.set(colorHex, mat);
+        }
+        mesh.material = mat;
+      }
+      shellMeshes[sid] = mesh;
+    });
     scene.add(shellGroup);
     updateShellAppearance();
   } catch (err) {
@@ -958,22 +1065,25 @@ async function loadBodyShell(): Promise<void> {
 
 function updateShellAppearance() {
   if (!shellGroup) return;
+  if (shellSkinMat) {
+    shellSkinMat.opacity = wholeBodyOverview ? 0.16 : 0.0;
+  }
+  const landmarkOpacity = wholeBodyOverview ? 0.78 : 0.16;
+  for (const mat of shellLandmarkMats.values()) {
+    mat.opacity = landmarkOpacity;
+  }
   for (const [sid, mesh] of Object.entries(shellMeshes)) {
-    const mat = mesh.material as THREE.MeshStandardMaterial;
-    if (sid === 'shell_skeleton') {
-      mesh.visible = true;
-      mat.opacity = wholeBodyOverview ? 0.84 : 0.16;
-    } else {
-      mesh.visible = wholeBodyOverview;
-      mat.opacity = wholeBodyOverview ? Number(mat.userData.overviewOpacity ?? 0.6) : 0.0;
-    }
+    mesh.visible = sid === 'shell_skeleton' ? true : wholeBodyOverview;
   }
 }
 
 function featuresForWorldSide(
   pod: LoadedPod,
-  _side: BodyLaterality,
+  side: BodyLaterality,
 ): { rigidBones: RigidBoneCollider[]; vessels: CompliantVesselFeature[] } {
+  const key = `${activeTupleKey || pod.region}|${side}`;
+  const cached = worldFeaturesCache.get(key);
+  if (cached) return cached;
   const toW = (c: readonly [number, number, number]): [number, number, number] => {
     const v = anatomyLocalToWorld(new THREE.Vector3(c[0], c[1], c[2]), pod.region);
     return [v.x, v.y, v.z];
@@ -987,7 +1097,52 @@ function featuresForWorldSide(
     centerM: toW(v.centerM),
     axisDir: v.axisDir ? [v.axisDir[0], v.axisDir[1], v.axisDir[2]] : undefined,
   }));
-  return { rigidBones, vessels };
+  const built = { rigidBones, vessels };
+  worldFeaturesCache.set(key, built);
+  return built;
+}
+
+function evictPodsFromCandidates(candidates: readonly BodyRegionId[]): void {
+  if (wholeBodyOverview || !candidates.length) return;
+  const disposedGeos = new Set<THREE.BufferGeometry>();
+  const disposedMats = new Set<THREE.Material>();
+  const disposeMesh = (mesh: THREE.Mesh | null | undefined) => {
+    if (!mesh) return;
+    if (mesh.geometry && !disposedGeos.has(mesh.geometry)) {
+      disposedGeos.add(mesh.geometry);
+      mesh.geometry.dispose();
+    }
+    if (mesh.material) {
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const mt of mats) {
+        if (mt && !disposedMats.has(mt)) {
+          disposedMats.add(mt);
+          mt.dispose();
+        }
+      }
+    }
+  };
+  for (const evictId of candidates) {
+    if (evictId === activeRegion) continue;
+    if (activePodIds.includes(evictId)) continue;
+    if (podPromises.has(evictId) || inFlightActivePodFetch.has(evictId)) continue;
+    const pod = pods.get(evictId);
+    if (!pod) continue;
+    scene.remove(pod.root);
+    pod.root.traverse((obj) => {
+      const m = obj as THREE.Mesh;
+      if (m.geometry || m.material) disposeMesh(m);
+    });
+    if (pod.skin) disposeMesh(pod.skin);
+    const maybeTex = pod.tissueTex as unknown as { dispose?: () => void };
+    if (typeof maybeTex?.dispose === 'function') maybeTex.dispose();
+    pod.basePositions.clear();
+    pods.delete(evictId);
+    for (const wk of Array.from(worldFeaturesCache.keys())) {
+      if (wk.includes(evictId)) worldFeaturesCache.delete(wk);
+    }
+    wholeBodyStream.markEvicted(evictId);
+  }
 }
 
 function syncSkinSamplerFromActiveSkin() {
@@ -1020,10 +1175,6 @@ async function ensurePodLoaded(regionId: BodyRegionId): Promise<LoadedPod> {
     const tissueTable = buildImmutableTissueTable(manifest.structures);
     const tissueTex = tissueTable.data;
     const basePositions = new Map<string, Float32Array>();
-    for (const s of loaded.structures) {
-      const pos = s.mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
-      if (pos) basePositions.set(s.meta.id, new Float32Array(pos.array as Float32Array));
-    }
     const { rigidBones, vessels } = buildBiomechanicsFeaturesFromStructures(manifest.structures);
 
     const pod: LoadedPod = {
@@ -1052,14 +1203,14 @@ async function ensurePodLoaded(regionId: BodyRegionId): Promise<LoadedPod> {
 /* ------------------------------------------------------------------ boot */
 async function boot() {
   if (isControllerMode()) {
-    bootControllerUI();
+    window.location.replace('./sonobody_phone_probe.html' + window.location.search + window.location.hash);
     return;
   }
   const qp = new URLSearchParams(location.search);
   const qPresetId = qp.get('preset');
   const qRegion = qp.get('region');
   const qSide = qp.get('side');
-  const qTier = qp.get('tier');
+  const qTier = qp.get('tier') ?? qp.get('quality');
   const qCompound = qp.get('compound');
   const qSeed = qp.get('seed');
   const qStatic = qp.get('static');
@@ -1104,7 +1255,6 @@ async function boot() {
   sim = new USSim(pod.tissueTex, label, boneLabel);
   bindActivePodWindow([activeRegion], true);
   display = new USDisplay(sim);
-  ultrasoundRenderer = new UltrasoundRenderer(sim, display);
 
   buildUI();
   initProbeDrag();
@@ -1115,7 +1265,7 @@ async function boot() {
   if (qTier && validTiers.includes(qTier as QualityTier)) {
     applyQualityTier(qTier as QualityTier);
   } else {
-    applyQualityTier('high');
+    applyQualityTier(INITIAL_QUALITY_TIER);
   }
   if (qCompound === 'off' || qCompound === 'medium' || qCompound === 'high') {
     sim.compoundMode = qCompound;
@@ -1232,7 +1382,7 @@ async function boot() {
   }
   $('loading').style.display = 'none';
   window.addEventListener('resize', () => {
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
     if (isMobileViewport() !== lastViewportMobile) {
       syncDrawerUI();
     } else {
@@ -1240,8 +1390,8 @@ async function boot() {
       dirty3D = dirtyUS = true;
     }
   });
-  controls.addEventListener('start', () => { orbitActive = true; });
-  controls.addEventListener('end', () => { orbitActive = false; });
+  controls.addEventListener('start', () => { orbitActive = true; controlsSettling = true; });
+  controls.addEventListener('end', () => { orbitActive = false; controlsSettling = true; });
   controls.addEventListener('change', () => { dirty3D = true; });
   markShadowDirty();
 
@@ -1280,7 +1430,6 @@ async function boot() {
     pose, sim, display, presets: PRESETS, phoneTracker,
     store: stateStore, clock: simClock, profiler,
     anatomicalRenderer, contactSolver, deformField, examController,
-    get ultrasoundRenderer() { return ultrasoundRenderer; },
     setQualityTier: (t: QualityTier) => applyQualityTier(t),
     getQualityTier: () => qualityTier,
     setVisualStyle: (s: VisualStyle) => applyVisualStyleMode(s),
@@ -1579,7 +1728,7 @@ function updateOfflineBadgeUI(status: { verified: boolean; missing: string[]; ve
   if (window.__SB_BUNDLE) {
     badge.textContent = '📦 Offline Bundle';
     badge.classList.add('ok');
-    badge.title = 'Self-contained offline HTML with all 6 anatomical pods embedded.';
+    badge.title = 'Self-contained offline HTML with all 7 anatomical pods embedded.';
     return;
   }
   if (status.verified && status.missing.length === 0) {
@@ -1677,28 +1826,119 @@ function applyVisualStyleMode(style: VisualStyle) {
   dirty3D = true;
 }
 
+const VARIANT_ELIGIBLE_BASE_IDS = new Set([
+  'bp_c5',
+  'median_n',
+  'ulnar_n',
+  'tibial_n',
+  'common_fibular_n',
+]);
+
 function applyVariantToPod(pod: LoadedPod, variantId: AnatomicalVariantId) {
   let changed = false;
+  const tmpPt = new THREE.Vector3();
+  const qInv = new THREE.Quaternion();
   for (const s of pod.structures) {
-    const baseArr = pod.basePositions.get(s.meta.id);
-    if (!baseArr) continue;
-    const posAttr = s.mesh.geometry.attributes.position as THREE.BufferAttribute;
-    const dst = posAttr.array as Float32Array;
+    const posAttr = s.mesh.geometry.attributes.position as
+      | THREE.BufferAttribute
+      | THREE.InterleavedBufferAttribute
+      | undefined;
+    if (!posAttr) continue;
+    const existingBase = pod.basePositions.get(s.meta.id);
     if (variantId === 'canonical') {
-      dst.set(baseArr);
+      if (!existingBase) continue;
+      const dst = posAttr.array as Float32Array;
+      dst.set(existingBase);
+      pod.basePositions.delete(s.meta.id);
+      posAttr.needsUpdate = true;
+      s.mesh.geometry.computeBoundingSphere();
+      s.mesh.geometry.computeBoundingBox();
       changed = true;
-    } else {
-      for (let i = 0; i < baseArr.length; i += 3) {
-        const d = computeVariantDisplacementM(variantId, pod.region, s.meta.id, [baseArr[i], baseArr[i + 1], baseArr[i + 2]]);
-        dst[i] = baseArr[i] + d[0];
-        dst[i + 1] = baseArr[i + 1] + d[1];
-        dst[i + 2] = baseArr[i + 2] + d[2];
+      continue;
+    }
+    const baseId = s.meta.id.endsWith('_l') ? s.meta.id.slice(0, -2) : s.meta.id;
+    if (!existingBase && !VARIANT_ELIGIBLE_BASE_IDS.has(baseId)) continue;
+
+    const count = posAttr.count;
+    let baseArr = existingBase ?? null;
+    if (!baseArr) {
+      // Unpack once so KHR_mesh_quantization InterleavedBufferAttribute meshes evaluate cleanly.
+      const unpacked = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        unpacked[i * 3] = posAttr.getX(i);
+        unpacked[i * 3 + 1] = posAttr.getY(i);
+        unpacked[i * 3 + 2] = posAttr.getZ(i);
       }
+      baseArr = unpacked;
+    }
+
+    const sx = s.mesh.scale.x || 1;
+    const sy = s.mesh.scale.y || 1;
+    const sz = s.mesh.scale.z || 1;
+    const px = s.mesh.position.x;
+    const py = s.mesh.position.y;
+    const pz = s.mesh.position.z;
+    const hasRot =
+      Math.abs(s.mesh.quaternion.x) > 1e-6 ||
+      Math.abs(s.mesh.quaternion.y) > 1e-6 ||
+      Math.abs(s.mesh.quaternion.z) > 1e-6;
+    if (hasRot) qInv.copy(s.mesh.quaternion).invert();
+
+    let floatAttr: THREE.BufferAttribute | null = existingBase ? (posAttr as THREE.BufferAttribute) : null;
+    let dst: Float32Array | null = floatAttr ? (floatAttr.array as Float32Array) : null;
+    let meshChanged = false;
+    let anyDisp = false;
+
+    for (let i = 0; i < count; i++) {
+      const i3 = i * 3;
+      const bx = baseArr[i3];
+      const by = baseArr[i3 + 1];
+      const bz = baseArr[i3 + 2];
+      let lx = px + bx * sx;
+      let ly = py + by * sy;
+      let lz = pz + bz * sz;
+      if (hasRot) {
+        tmpPt.set(bx * sx, by * sy, bz * sz).applyQuaternion(s.mesh.quaternion);
+        lx = px + tmpPt.x;
+        ly = py + tmpPt.y;
+        lz = pz + tmpPt.z;
+      }
+      const d = computeVariantDisplacementM(variantId, pod.region, s.meta.id, [lx, ly, lz]);
+      if (d[0] !== 0 || d[1] !== 0 || d[2] !== 0) {
+        if (!floatAttr || !dst) {
+          floatAttr = new THREE.BufferAttribute(new Float32Array(baseArr), 3);
+          s.mesh.geometry.setAttribute('position', floatAttr);
+          dst = floatAttr.array as Float32Array;
+          pod.basePositions.set(s.meta.id, baseArr);
+        }
+        if (hasRot) {
+          tmpPt.set(d[0], d[1], d[2]).applyQuaternion(qInv);
+          dst[i3] = bx + tmpPt.x / sx;
+          dst[i3 + 1] = by + tmpPt.y / sy;
+          dst[i3 + 2] = bz + tmpPt.z / sz;
+        } else {
+          dst[i3] = bx + d[0] / sx;
+          dst[i3 + 1] = by + d[1] / sy;
+          dst[i3 + 2] = bz + d[2] / sz;
+        }
+        meshChanged = true;
+        anyDisp = true;
+      } else if (dst) {
+        dst[i3] = bx;
+        dst[i3 + 1] = by;
+        dst[i3 + 2] = bz;
+        meshChanged = true;
+      }
+    }
+    if (existingBase && !anyDisp) {
+      pod.basePositions.delete(s.meta.id);
+    }
+    if (meshChanged && floatAttr) {
+      floatAttr.needsUpdate = true;
+      s.mesh.geometry.computeBoundingSphere();
+      s.mesh.geometry.computeBoundingBox();
       changed = true;
     }
-    posAttr.needsUpdate = true;
-    s.mesh.geometry.computeBoundingSphere();
-    s.mesh.geometry.computeBoundingBox();
   }
   if (changed) {
     label?.syncTransforms();
@@ -1902,7 +2142,14 @@ function publishSimulationSnapshot(): SimulationFrame | null {
     labels,
     classifiedStructures,
     activeStructuresInSlice: Array.from(activeSet).sort(),
-    profilerSummary: profiler.snapshot(),
+    profilerSummary: (() => {
+      const nowMs = performance.now();
+      if (!cachedProfilerSnap || nowMs - cachedProfilerSnapAtMs >= 250) {
+        cachedProfilerSnap = profiler.snapshot();
+        cachedProfilerSnapAtMs = nowMs;
+      }
+      return cachedProfilerSnap;
+    })(),
     offlineStatus: lastOfflineStatus,
   };
   return snap;
@@ -2140,9 +2387,9 @@ function updatePosBanner(p: Preset) {
 
   if (wholeBodyOverview) {
     banner.className = 'pos-banner';
-    titleEl.textContent = 'Whole-Body Sonoanatomy — 34 Core Blocks Live (6 Pods)';
-    tagEl.textContent = '34 Core Blocks Live';
-    bodyEl.textContent = 'Full 6-pod anatomical atlas spanning Head & Craniofacial, Neck & BP, Thorax & Abdomen, Lumbar Spine & Pain, Hip & Pelvis, and Lower Limb.';
+    titleEl.textContent = 'Whole-Body Sonoanatomy — 38 Core Blocks Live (7 Pods)';
+    tagEl.textContent = '38 Core Blocks Live';
+    bodyEl.textContent = 'Full 7-pod anatomical atlas spanning Head & Craniofacial, Neck & BP, Thorax & Abdomen, Lumbar Spine & Pain, Hip & Pelvis, Lower Limb, and Upper Limb.';
     calEl.textContent = 'Click any region pod tab above (or preset chip) to enter high-resolution 3D & B-mode scanning.';
     return;
   }
@@ -2232,6 +2479,7 @@ async function activateRegion(regionId: BodyRegionId, presetToApply?: Preset): P
     // Acoustic LabelMap visibility stays strictly independent of 3D anatomical layer toggles
     activePodWindowGen++;
     bindActivePodWindow([regionId], true);
+    evictPodsFromCandidates(wholeBodyStream.getEvictionCandidates(activePodIds));
     stateStore.bumpAnatomyRevision();
 
     updateRegionTabsUI();
@@ -2660,6 +2908,7 @@ function buildUI() {
   if (window.__SB_BUNDLE || window.__SP_GLB_GZ_B64 || window.__SP_GLB_B64) {
     dlBtn.onclick = () => {
       const clone = document.documentElement.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll('#refOverlayGrp, [class*="ref-ovl-"]').forEach((el) => el.remove());
       for (const id of ['regionTabs', 'presets', 'viewMode', 'visualStyle', 'qualityTier', 'modes', 'probeKind', 'oriBtns', 'sliders', 'layers', 'phoneDrawer']) {
         const el = clone.querySelector('#' + id);
         if (el) el.innerHTML = '';
@@ -2715,6 +2964,7 @@ function applySweep(t: number) {
     pose.setExplicitWorldFrame(aW, lW, bW, sample.pressMm, skin);
     const stUpd = wholeBodyStream.updateProbePosition(aW.x, aW.y, aW.z);
     for (const qReg of stUpd.prefetchQueue.slice(0, 1)) void ensurePodLoaded(qReg);
+    evictPodsFromCandidates(stUpd.evictionCandidates);
     const nextDepthCm = Number((sample.depthM * 100).toFixed(2));
     if (Math.abs(ui.depthCm - nextDepthCm) > 0.05) {
       ui.depthCm = nextDepthCm;
@@ -2842,7 +3092,17 @@ function initProbeDrag() {
     }
     if (orbitActive || e.buttons !== 0) return;
     setRay(e.clientX, e.clientY);
-    const over = probeHolder.visible && rc.intersectObject(probeHolder, true).length > 0;
+    let over = false;
+    if (probeHolder.visible) {
+      if (probeSphereDirty) {
+        _probeWorldBox.setFromObject(probeHolder);
+        _probeWorldBox.getBoundingSphere(_probeWorldSphere);
+        probeSphereDirty = false;
+      }
+      if (rc.ray.intersectsSphere(_probeWorldSphere)) {
+        over = rc.intersectObject(probeHolder, true).length > 0;
+      }
+    }
     if (over !== hoveringProbe) {
       hoveringProbe = over;
       view3d.classList.toggle('probe-hover', over);
@@ -2881,8 +3141,9 @@ function initProbeDrag() {
   });
 
   window.addEventListener('keydown', (e) => {
-    const ae = document.activeElement as HTMLInputElement | null;
-    if (ae && ae.tagName === 'INPUT' && ae.type === 'range') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const ae = document.activeElement as HTMLElement | null;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
     const k = e.key.toLowerCase();
     if (k === 'p') { setProbeMode(probeMode === 'orbit' ? 'probe' : 'orbit'); return; }
     let used = true;
@@ -2912,7 +3173,10 @@ function initSplitDrag() {
     dirtyUS = true;
   };
   viewUS.addEventListener('pointerdown', (e) => {
-    if (display.mode !== MODES.SPLIT || (e.target as HTMLElement).closest('.panel-tools, .sweep-bar')) return;
+    if (display.mode !== MODES.SPLIT || examController.isActive() || (e.target as HTMLElement).closest('.panel-tools, .sweep-bar')) return;
+    const r = viewUS.getBoundingClientRect();
+    const splitX = r.left + display.split * r.width;
+    if (Math.abs(e.clientX - splitX) >= 18) return;
     down = true;
     try { viewUS.setPointerCapture(e.pointerId); } catch {}
     upd(e.clientX);
@@ -3099,6 +3363,7 @@ function setProbe() {
     probeGroup = buildProbe(spec);
     probeHolder.add(probeGroup);
     builtProbeKind = ui.kind;
+    probeSphereDirty = true;
   }
   setProbeGlow(hoveringProbe || draggingProbe);
   const r = display.planeRect();
@@ -3205,8 +3470,10 @@ async function applyPreset(p: Preset): Promise<void> {
 async function applyDiagnosticView(id: string): Promise<{ id: string; region: BodyRegionId }> {
   const v = getDiagnosticView(id);
   if (!v) throw new Error(`Unknown diagnostic view: ${id}`);
+  const myGen = ++diagnosticViewGen;
   if (v.region !== activeRegion || wholeBodyOverview) {
     await activateRegion(v.region);
+    if (myGen !== diagnosticViewGen) return { id: v.id, region: v.region };
   }
   diagnosticOverrideActive = true;
   activeDiagnosticView = v;
@@ -3240,9 +3507,14 @@ async function applyDiagnosticView(id: string): Promise<{ id: string; region: Bo
   });
   syncSliders();
   setProbe();
-  const aW = anatomyLocalToWorld(new THREE.Vector3(...v.anchorLocalM), v.region);
-  pose.setExplicitWorldFrame(aW, new THREE.Vector3(...v.lat), new THREE.Vector3(...v.beam), v.pressMm, skin);
-  wholeBodyStream.updateProbePosition(aW.x, aW.y, aW.z);
+  const isMidline = Math.abs(v.anchorLocalM[0]) < 0.002 && Math.abs(v.beam[0]) < 0.02;
+  const mirrorX = activeSide === 'left' && !isMidline ? -1 : 1;
+  const aW = anatomyLocalToWorld(new THREE.Vector3(v.anchorLocalM[0] * mirrorX, v.anchorLocalM[1], v.anchorLocalM[2]), v.region);
+  const latW = new THREE.Vector3(v.lat[0] * mirrorX, v.lat[1], v.lat[2]);
+  const beamW = new THREE.Vector3(v.beam[0] * mirrorX, v.beam[1], v.beam[2]);
+  pose.setExplicitWorldFrame(aW, latW, beamW, v.pressMm, skin);
+  const stUpd = wholeBodyStream.updateProbePosition(aW.x, aW.y, aW.z);
+  evictPodsFromCandidates(stUpd.evictionCandidates);
   $('capTitle').textContent = v.title;
   $('caption').textContent = v.description;
   camAuto = !v.camera;
@@ -3251,8 +3523,8 @@ async function applyDiagnosticView(id: string): Promise<{ id: string; region: Bo
   dirtyUS = true;
   runSim(true);
   if (v.camera) {
-    camera.position.set(...v.camera.pos);
-    controls.target.set(...v.camera.target);
+    camera.position.set(v.camera.pos[0] * mirrorX, v.camera.pos[1], v.camera.pos[2]);
+    controls.target.set(v.camera.target[0] * mirrorX, v.camera.target[1], v.camera.target[2]);
     controls.update();
     dirty3D = true;
   }
@@ -3262,7 +3534,8 @@ async function applyDiagnosticView(id: string): Promise<{ id: string; region: Bo
 /* ---------------------------------------------------------------- layout */
 function rectOf(el: HTMLElement) {
   const r = el.getBoundingClientRect();
-  return { x: r.left, y: window.innerHeight - r.bottom, w: r.width, h: r.height, top: r.top, left: r.left };
+  const ch = canvas.clientHeight || window.innerHeight;
+  return { x: r.left, y: ch - r.bottom, w: r.width, h: r.height, top: r.top, left: r.left };
 }
 let cachedR3 = { x: 0, y: 0, w: 640, h: 740, top: 52, left: 0 };
 let cachedRU = { x: 640, y: 0, w: 640, h: 740, top: 52, left: 640 };
@@ -3346,8 +3619,8 @@ function updateContactPillUI() {
   );
 }
 
-function runSim(sliceChanged = true) {
-  if (frozen) {
+function runSim(sliceChanged = true, forceEvenIfFrozen = false) {
+  if (frozen && !forceEvenIfFrozen) {
     dirtySim = false;
     dirtyAnim = false;
     dirtyUS = true;
@@ -3359,6 +3632,7 @@ function runSim(sliceChanged = true) {
     frame = pose.frame(skin, sim.planeExtents());
     applySkinDisplay();
     placeProbe(probeHolder, frame);
+    probeSphereDirty = true;
     if (camAuto) { autoCamera(frame); camAuto = false; }
     syncNeedle();
     probeHolder.updateMatrixWorld(true);
@@ -3447,7 +3721,7 @@ function runSim(sliceChanged = true) {
     respirationCycle: phys.respirationCycle,
     cardiacCycle: phys.cardiacCycle,
     veinCompress: phys.venousCollapse01,
-    arteryPulse: phys.arterialPulse01,
+    arteryPulse: phys.arterialRadialStrain,
     respExcursionM: visc.dyM,
   });
   if (frame && sliceChanged && !wholeBodyOverview) {
@@ -3458,6 +3732,7 @@ function runSim(sliceChanged = true) {
         void ensurePodLoaded(qReg);
       }
     }
+    evictPodsFromCandidates(stUpd.evictionCandidates);
   } else if (frame && tubeDeformChanged && !wholeBodyOverview) {
     syncAnalyticTubeFieldForFrame(frame);
   }
@@ -3546,6 +3821,37 @@ function runSim(sliceChanged = true) {
   }
 }
 
+function ensureParentIdLut(): Uint16Array {
+  const key = `${activeTupleKey}:${structs.length}`;
+  if (parentIdLutTupleKey === key && parentIdLut.length === structs.length + 1) {
+    return parentIdLut;
+  }
+  const lut = new Uint16Array(structs.length + 1);
+  for (let i = 0; i < structs.length; i++) {
+    const id = i + 1;
+    lut[id] = id;
+    const s = structs[i];
+    if (!s.id.includes('_lumen')) continue;
+    let pIdx: number | undefined;
+    if (s.parentOrganId) pIdx = structIdxMap.get(s.parentOrganId);
+    if (!pIdx) {
+      const stripped = s.id.replace(/_lumen(_l)?$/, '$1');
+      pIdx = structIdxMap.get(stripped)
+        ?? structIdxMap.get(`urinary_${stripped}`)
+        ?? structIdxMap.get(s.id.replace(/_thoracic_lumen(_l)?$/, '$1'));
+    }
+    if (pIdx && pIdx > 0 && pIdx <= structs.length) {
+      lut[id] = pIdx;
+    }
+  }
+  parentIdLut = lut;
+  parentIdLutTupleKey = key;
+  return lut;
+}
+
+const firstOccRowCol = new Int32Array(LABEL_W);
+const firstOccIdCol = new Int32Array(LABEL_W);
+
 function computeLabels(readGpu = true) {
   if (readGpu || !hasLabelBuf) {
     const rb0 = performance.now();
@@ -3555,6 +3861,7 @@ function computeLabels(readGpu = true) {
   }
   const p = sim.probe;
   const idx = structIdxMap;
+  const pLut = ensureParentIdLut();
   const activeLabelList = diagnosticOverrideActive && activeDiagnosticView ? activeDiagnosticView.labels : preset.labels;
   const activeReqList = diagnosticOverrideActive && activeDiagnosticView ? activeDiagnosticView.labels : (preset.requiredTargets ?? []);
   const wantSet = new Set(activeLabelList);
@@ -3582,44 +3889,107 @@ function computeLabels(readGpu = true) {
   const pleuraLK = idx.get('parietal_pleura_l') ?? idx.get('pleura_l') ?? -9;
   const pleuraLId = idx.has('parietal_pleura_l') ? 'parietal_pleura_l' : (idx.has('pleura_l') ? 'pleura_l' : 'parietal_pleura');
   type Acc = { su: number; sv: number; n: number; pts: number[] };
+  type ClsAcc = { centralCount: number; obscuredPxCount: number; su: number; sv: number };
   const acc = new Map<string, Acc>();
+  const clsAccMap = new Map<number, ClsAcc>();
+  const buildContoursNow = showContours && !cleanImage;
+  const cBMap = buildContoursNow ? new Map<number, number[]>() : null;
+  const cIMap = buildContoursNow ? new Map<number, number[]>() : null;
   const bonePts: number[] = [];
   seenBone.fill(0);
   firstBoneRow.fill(-1);
   boneRun.fill(0);
   seenLung.fill(0);
+  firstOccRowCol.fill(LABEL_H + 1);
+  firstOccIdCol.fill(0);
   centralIdsBuf.fill(0);
+  groupedIdsBuf.fill(0);
+  sliceHasPleura = false;
+  sliceMaxRespWeight = 0;
+  sliceHasArtery = false;
+  sliceHasHeart = false;
   const add = (key: string, u: number, v: number) => {
     let a = acc.get(key); if (!a) { a = { su: 0, sv: 0, n: 0, pts: [] }; acc.set(key, a); }
     a.su += u; a.sv += v; a.n++; a.pts.push(u, v);
   };
+  const emitContourCell = (ci: number, cj: number) => {
+    if (!cIMap || !cBMap) return;
+    const ck = cj * LABEL_W + ci;
+    const gid = groupedIdsBuf[ck];
+    if (gid <= 0 || gid > structs.length) return;
+    let iArr = cIMap.get(gid);
+    if (!iArr) { iArr = []; cIMap.set(gid, iArr); }
+    iArr.push(ci, cj);
+    const left = ci > 0 ? groupedIdsBuf[ck - 1] : 0;
+    const right = ci + 1 < LABEL_W ? groupedIdsBuf[ck + 1] : 0;
+    const down = cj > 0 ? groupedIdsBuf[ck - LABEL_W] : 0;
+    const up = cj + 1 < LABEL_H ? groupedIdsBuf[ck + LABEL_W] : 0;
+    if (left !== gid || right !== gid || down !== gid || up !== gid) {
+      let bArr = cBMap.get(gid);
+      if (!bArr) { bArr = []; cBMap.set(gid, bArr); }
+      bArr.push(ci, cj);
+    }
+  };
+  // Single fused LABEL_W x LABEL_H pass: IDs, lumen grouping, label anchors,
+  // slice classification stats, physiological activity flags, and row-lagged contours.
   for (let j = 0; j < LABEL_H; j++) {
     const r = (j + 0.5) / LABEL_H * p.depth;
     for (let i = 0; i < LABEL_W; i++) {
-      const o = (j * LABEL_W + i) * 4;
+      const k = j * LABEL_W + i;
+      const o = k * 4;
       const id = infoBuf[o] + (infoBuf[o + 1] << 8);
-      centralIdsBuf[j * LABEL_W + i] = id;
-      if (!id || j === 0) continue;
+      centralIdsBuf[k] = id;
+      const gid = id < pLut.length ? pLut[id] : id;
+      groupedIdsBuf[k] = gid;
+      if (j > 0 && buildContoursNow) emitContourCell(i, j - 1);
+      if (!id || id > structs.length) continue;
       const s = structs[id - 1];
-      if (!s || s.category === 'skin') continue;
+      if (!s) continue;
+      const cat = s.category;
       const [u, v] = planeFromBeam(p, (i + 0.5) / LABEL_W, r);
-      if (s.category === 'bone') {
+
+      // Update classifySliceStructures occluder & stats (matches overlayRenderer.ts)
+      if (firstOccIdCol[i] === 0 && (cat === 'bone' || cat === 'lung' || cat === 'airway')) {
+        firstOccRowCol[i] = j;
+        firstOccIdCol[i] = id;
+      }
+      if (cat !== 'skin') {
+        let ca = clsAccMap.get(id);
+        if (!ca) {
+          ca = { centralCount: 0, obscuredPxCount: 0, su: 0, sv: 0 };
+          clsAccMap.set(id, ca);
+        }
+        ca.centralCount++;
+        ca.su += u;
+        ca.sv += v;
+        const isSelfOcc = firstOccIdCol[i] === id || cat === 'pleura';
+        if (!isSelfOcc && j > firstOccRowCol[i] + 1) {
+          ca.obscuredPxCount++;
+        }
+      }
+
+      if (j === 0 || cat === 'skin') continue;
+
+      // Track physiological motion activity in the active slice
+      if (cat === 'pleura' || cat === 'lung') sliceHasPleura = true;
+      else if (cat === 'artery') sliceHasArtery = true;
+      else if (cat === 'heart') sliceHasHeart = true;
+      const rw = getRespiratoryExcursionWeight(s.id, cat);
+      if (rw > sliceMaxRespWeight) sliceMaxRespWeight = rw;
+
+      if (cat === 'bone') {
         if (firstBoneRow[i] < 0) {
           boneRun[i] = Math.min(255, boneRun[i] + 1);
           if (boneRun[i] >= 2) firstBoneRow[i] = j - 1;
         }
       } else {
         if (firstBoneRow[i] < 0) boneRun[i] = 0;
-        const periostealExempt = (s.category === 'articular_nerve' || reqSet.has(s.id)) && j < firstBoneRow[i] + 5;
+        const periostealExempt = (cat === 'articular_nerve' || reqSet.has(s.id)) && j < firstBoneRow[i] + 5;
         if (firstBoneRow[i] >= 0 && j >= firstBoneRow[i] + 2 && !periostealExempt) {
-          // Exact beam-ray bone-shadow occlusion in both linear & convex polar coordinates.
-          // Non-bone soft tissues >= 2 samples deeper than a confirmed (>= 2-sample) bone cortex
-          // hit on this ray are suppressed; periosteal articular nerves / required targets within
-          // 5 rows and unshadowed acoustic windows (e.g. thecal_sac / spinal_dura) remain visible.
           continue;
         }
       }
-      if (s.category === 'lung' && firstBoneRow[i] < 0 && !seenLung[i]) {
+      if (cat === 'lung' && firstBoneRow[i] < 0 && !seenLung[i]) {
         const isLeftLung = s.id.endsWith('_l') || s.id.includes('_l_');
         const plK = isLeftLung && pleuraLK > 0 ? pleuraLK : pleuraK;
         const plId = isLeftLung && pleuraLK > 0 ? pleuraLId : 'parietal_pleura';
@@ -3637,26 +4007,108 @@ function computeLabels(readGpu = true) {
       add(s.id, u, v);
     }
   }
-  const pfRect = display.planeRect();
-  classifiedStructures = frame
-    ? classifySliceStructures({
-        width: LABEL_W,
-        height: LABEL_H,
-        structures: structs,
-        centralIds: centralIdsBuf,
-        planeFrame: {
-          origin: [frame.origin.x, frame.origin.y, frame.origin.z],
-          lat: [frame.lat.x, frame.lat.y, frame.lat.z],
-          depth: [frame.depth.x, frame.depth.y, frame.depth.z],
-          elev: [frame.elev.x, frame.elev.y, frame.elev.z],
-          uMin: pfRect.uMin,
-          uMax: pfRect.uMax,
-          vMin: pfRect.vTop,
-          vMax: pfRect.vBot,
-        },
-        cellToPlaneUv: (i, j) => planeFromBeam(p, (i + 0.5) / LABEL_W, ((j + 0.5) / LABEL_H) * p.depth),
-      })
-    : [];
+  if (buildContoursNow && cIMap && cBMap) {
+    for (let i = 0; i < LABEL_W; i++) emitContourCell(i, LABEL_H - 1);
+    const nextContours = new Map<string, StructureContour>();
+    for (const [gid, iArr] of cIMap) {
+      const sid = structs[gid - 1].id;
+      const bArr = cBMap.get(gid) ?? [];
+      nextContours.set(sid, {
+        index: gid,
+        id: sid,
+        boundaryPixels: new Uint16Array(bArr),
+        interiorPixels: new Uint16Array(iArr),
+      });
+    }
+    cachedContours = nextContours;
+    cachedContoursReady = true;
+  } else {
+    cachedContours.clear();
+    cachedContoursReady = false;
+  }
+
+  // Finalize classifiedStructures (equivalent to classifySliceStructures with zero extra pixel scan)
+  if (frame) {
+    const pfRect = display.planeRect();
+    const uMin = pfRect.uMin, uMax = pfRect.uMax, vMin = pfRect.vTop, vMax = pfRect.vBot;
+    const fOrig = frame.origin, fLat = frame.lat, fDepth = frame.depth, fElev = frame.elev;
+    const minCentral = 2;
+    const nearbyElevWindow = 0.018;
+    const clsOut: ClassifiedSliceStructure[] = [];
+    const seenIndices = new Set<number>();
+    for (const [id, ca] of clsAccMap) {
+      const meta = structs[id - 1];
+      if (!meta || meta.category === 'skin') continue;
+      seenIndices.add(id);
+      const shadowedFrac = ca.centralCount > 0 ? ca.obscuredPxCount / ca.centralCount : 0;
+      let elevDistM = 0;
+      if (meta.center?.length >= 3) {
+        elevDistM = Math.abs(
+          (meta.center[0] - fOrig.x) * fElev.x
+          + (meta.center[1] - fOrig.y) * fElev.y
+          + (meta.center[2] - fOrig.z) * fElev.z,
+        );
+      }
+      const isSurfaceOccluder = meta.category === 'bone' || meta.category === 'lung' || meta.category === 'airway' || meta.category === 'pleura';
+      const isShadowed = (!isSurfaceOccluder && shadowedFrac >= 0.65) || (isSurfaceOccluder && shadowedFrac >= 0.85);
+      let visibilityClass: ClassifiedSliceStructure['visibilityClass'];
+      if (isShadowed && ca.centralCount > 0) {
+        visibilityClass = 'acoustically_obscured';
+      } else if (ca.centralCount >= minCentral) {
+        visibilityClass = 'central_plane_visible';
+      } else {
+        continue;
+      }
+      clsOut.push({
+        index: id,
+        id: meta.id,
+        name: meta.name,
+        category: meta.category,
+        visibilityClass,
+        centralPixelCount: ca.centralCount,
+        elevOnlyPixelCount: 0,
+        meanShadowAmp: 1.0,
+        shadowedFraction: shadowedFrac,
+        anchorUv: [ca.su / Math.max(1, ca.centralCount), ca.sv / Math.max(1, ca.centralCount)],
+        elevDistanceM: elevDistM,
+      });
+    }
+    const padLat = 0.012, padDepth = 0.010;
+    for (let idx0 = 0; idx0 < structs.length; idx0++) {
+      const id = idx0 + 1;
+      if (seenIndices.has(id)) continue;
+      const meta = structs[idx0];
+      if (!meta || meta.category === 'skin' || !meta.center || meta.center.length < 3) continue;
+      const rx = meta.center[0] - fOrig.x, ry = meta.center[1] - fOrig.y, rz = meta.center[2] - fOrig.z;
+      const u = rx * fLat.x + ry * fLat.y + rz * fLat.z;
+      const v = rx * fDepth.x + ry * fDepth.y + rz * fDepth.z;
+      const eDist = Math.abs(rx * fElev.x + ry * fElev.y + rz * fElev.z);
+      let halfElev = 0;
+      if (meta.min?.length >= 3 && meta.max?.length >= 3) {
+        halfElev = Math.abs(fElev.x) * (meta.max[0] - meta.min[0]) * 0.5
+          + Math.abs(fElev.y) * (meta.max[1] - meta.min[1]) * 0.5
+          + Math.abs(fElev.z) * (meta.max[2] - meta.min[2]) * 0.5;
+      }
+      const clearanceM = Math.max(0, eDist - halfElev);
+      if (clearanceM > nearbyElevWindow || u < uMin - padLat || u > uMax + padLat || v < vMin - padDepth || v > vMax + padDepth) continue;
+      clsOut.push({
+        index: id,
+        id: meta.id,
+        name: meta.name,
+        category: meta.category,
+        visibilityClass: 'nearby_context',
+        centralPixelCount: 0,
+        elevOnlyPixelCount: 0,
+        meanShadowAmp: 1.0,
+        shadowedFraction: 0,
+        anchorUv: [Math.min(uMax, Math.max(uMin, u)), Math.min(vMax, Math.max(vMin, v))],
+        elevDistanceM: clearanceM,
+      });
+    }
+    classifiedStructures = clsOut;
+  } else {
+    classifiedStructures = [];
+  }
   const classById = new Map(classifiedStructures.map((c) => [c.id, c.visibilityClass]));
 
   const nearest = (pts: number[], cu: number, cv: number) => {
@@ -3911,7 +4363,9 @@ function drawHUD() {
   g.textAlign = 'right'; g.fillText(rightLab, tr.x, oriY); g.textAlign = 'left';
 
   if (showContours && !cleanImage && examController.isRevealed() && hasLabelBuf && classifiedStructures.length) {
-    const contours = extractStructureContours(centralIdsBuf, LABEL_W, LABEL_H, structs);
+    const contours = cachedContoursReady
+      ? cachedContours
+      : extractStructureContours(groupedIdsBuf, LABEL_W, LABEL_H, structs);
     const cellW = Math.max(1.5, ((r.uMax - r.uMin) * display.pxPerM) / LABEL_W);
     const cellH = Math.max(1.5, (p.depth * display.pxPerM) / LABEL_H);
     renderOverlayContours(
@@ -4062,6 +4516,12 @@ function loop() {
     if (sweepT >= 1) { sweepPlaying = false; updateSweepBtn(); syncNeedle(); dirtySim = true; }
   }
   const simMs = (window as any).__SP_T_SIM ?? 0;
+  const sliceNeedsPhys = !hasLabelBuf
+    ? (activeRegion === 'thorax_abd' || activeRegion === 'neck_bp' || physToggles.cardiacPulseEnabled)
+    : (
+        (physToggles.respirationEnabled && (sliceHasPleura || sliceMaxRespWeight > 0))
+        || (physToggles.cardiacPulseEnabled && (sliceHasArtery || sliceHasHeart))
+      );
   if (
     !frozen &&
     !simClock.isPaused() &&
@@ -4069,7 +4529,7 @@ function loop() {
     !orbitActive &&
     !draggingProbe &&
     !(phoneTracker?.isTracking() ?? false) &&
-    (physToggles.respirationEnabled || physToggles.cardiacPulseEnabled) &&
+    sliceNeedsPhys &&
     simMs > 0 &&
     simMs < 40 &&
     now - lastLungAnimMs > Math.max(260, simMs * 6)
@@ -4077,11 +4537,16 @@ function loop() {
     lastLungAnimMs = now;
     dirtyAnim = true;
   }
-  controls.update();
+  if (orbitActive || controlsSettling) {
+    const moved = controls.update();
+    if (!orbitActive && !moved) controlsSettling = false;
+  }
   let simCpuMs: number | undefined;
   const t0 = performance.now();
-  if (dirtySim) {
-    runSim(true);
+  if (dirtySim || pendingForceSim) {
+    const forceSim = pendingForceSim;
+    pendingForceSim = false;
+    runSim(true, forceSim);
     simCpuMs = performance.now() - t0;
     (window as any).__SP_T_SIM = simCpuMs;
   } else if (dirtyAnim && frame) {
@@ -4096,7 +4561,7 @@ function loop() {
     return;
   }
   const t1 = performance.now();
-  const full = { w: window.innerWidth, h: window.innerHeight };
+  const full = { w: canvas.clientWidth || window.innerWidth, h: canvas.clientHeight || window.innerHeight };
   renderer.setRenderTarget(null);
   renderer.setScissorTest(false);
   renderer.setViewport(0, 0, full.w, full.h);

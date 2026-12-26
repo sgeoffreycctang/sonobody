@@ -411,7 +411,7 @@ def calibrate_pod(pod):
 
 
 def verify_and_write_presets_manifest() -> int:
-    from config import POD_PRESETS_MANIFEST_PATH, POD_SPECS, pod_manifest_path, pod_raw_glb_path
+    from config import POD_SPECS, pod_manifest_path, pod_raw_glb_path
 
     if not os.path.exists(str(PRESETS_MANIFEST_PATH)):
         print('Missing src/education/presets_manifest.json', file=sys.stderr)
@@ -562,7 +562,7 @@ def verify_and_write_presets_manifest() -> int:
                 if miss:
                     errors.append(f'{r}:{pid} (left) missing required targets: {miss}')
 
-        # Add genuinely hit new structures into conditionalTargets & labels in public/models/presets_manifest.json
+        # Add genuinely hit new structures into conditionalTargets & labels in src/education/presets_manifest.json
         for cand in CANDIDATE_ENRICH.get(pid, []):
             if cand in hits_right and cand in cats:
                 if cand not in p['conditionalTargets'] and cand not in p['requiredTargets']:
@@ -574,8 +574,8 @@ def verify_and_write_presets_manifest() -> int:
         extra_hits = [c for c in CANDIDATE_ENRICH.get(pid, []) if c in hits_right]
         print(f'  [{r:10s}] {pid:10s} ({p["probe"]:6s}) hitsR={len(hits_right):2d} {status} new_hits={extra_hits}')
 
-    POD_PRESETS_MANIFEST_PATH.write_text(json.dumps(out_pm, indent=2))
-    print(f'[calibrate_presets] Wrote {POD_PRESETS_MANIFEST_PATH} ({len(out_pm["presets"])} presets)')
+    PRESETS_MANIFEST_PATH.write_text(json.dumps(out_pm, indent=2) + '\n', encoding='utf-8')
+    print(f'[calibrate_presets] Wrote {PRESETS_MANIFEST_PATH} ({len(out_pm["presets"])} presets)')
     if errors:
         for e in errors:
             print('  ERROR:', e, file=sys.stderr)

@@ -334,8 +334,51 @@ let scratchSeen = new Uint8Array(0);
 let scratchPtsCap = 4096;
 let scratchPtsX = new Int32Array(scratchPtsCap);
 let scratchPtsY = new Int32Array(scratchPtsCap);
+let scratchMarkQCap = 4096;
+let scratchMarkQ = new Int32Array(scratchMarkQCap);
 
-function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] {
+function markUnclosedBorderSeen(
+  bin: Uint8Array,
+  seen: Uint8Array,
+  w: number,
+  h: number,
+  startX: number,
+  startY: number,
+  maxVisit: number,
+): void {
+  const cap = Math.min(maxVisit, w * h);
+  if (cap > scratchMarkQCap) {
+    scratchMarkQCap = cap;
+    scratchMarkQ = new Int32Array(scratchMarkQCap);
+  }
+  let head = 0;
+  let tail = 0;
+  scratchMarkQ[tail++] = startY * w + startX;
+  while (head < tail && tail < cap) {
+    const p = scratchMarkQ[head++];
+    const px = p % w;
+    const py = (p - px) / w;
+    for (let k = 0; k < 8; k++) {
+      const nx = px + DX[k];
+      const ny = py + DY[k];
+      if (nx <= 0 || nx >= w - 1 || ny <= 0 || ny >= h - 1) continue;
+      const np = ny * w + nx;
+      if (seen[np] || bin[np] !== 1) continue;
+      // Only mark border pixels adjacent to white background to avoid swallowing inner features
+      if (bin[np - 1] === 0 || bin[np + 1] === 0 || bin[np - w] === 0 || bin[np + w] === 0) {
+        seen[np] = 1;
+        if (tail < cap) scratchMarkQ[tail++] = np;
+      }
+    }
+  }
+}
+
+function forEachOuterContourFlat(
+  bin: Uint8Array,
+  w: number,
+  h: number,
+  onContour: (xs: Int32Array, ys: Int32Array, count: number) => void,
+): void {
   const total = w * h;
   if (total > scratchSeenCap) {
     scratchSeenCap = total;
@@ -343,7 +386,6 @@ function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] 
   }
   const seen = scratchSeen;
   seen.fill(0, 0, total);
-  const contours: Point2D[][] = [];
   const maxSteps = Math.max(400, (w + h) * 3);
   if (maxSteps + 2 > scratchPtsCap) {
     scratchPtsCap = maxSteps + 2;
@@ -360,6 +402,7 @@ function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] 
       let cx = x, cy = y, b = 0; // W is known white
       let firstMove = -1;
       let ptCount = 1;
+      let closed = false;
       scratchPtsX[0] = cx;
       scratchPtsY[0] = cy;
       let minX = cx, maxX = cx, minY = cy, maxY = cy;
@@ -379,10 +422,14 @@ function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] 
             break;
           }
         }
-        if (foundDir < 0) break; // Isolated single pixel
+        if (foundDir < 0) {
+          closed = true; // Isolated single pixel
+          break;
+        }
         if (step === 0) firstMove = foundDir;
         else if (cx === x && cy === y && foundDir === firstMove) {
           ptCount--; // Remove duplicate start vertex from second pass
+          closed = true;
           break;
         }
 
@@ -401,8 +448,15 @@ function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] 
         b = (foundDir & 1) ? ((foundDir + 5) & 7) : ((foundDir + 6) & 7);
       }
 
+      if (!closed) {
+        // Giant unclosed silhouette hit maxSteps — mark remaining connected border pixels in seen so we don't re-walk it
+        markUnclosedBorderSeen(bin, seen, w, h, cx, cy, maxSteps * 4);
+        continue;
+      }
+
       const bw = maxX - minX, bh = maxY - minY;
       if (ptCount < 24 || bw < 5 || bh < 5) continue;
+      if (bw * bh < 36) continue;
       if (bw > w * 0.96 && bh > h * 0.96) continue;
       if (Math.max(bw, bh) > Math.min(bw, bh) * 10.5) continue;
 
@@ -413,51 +467,69 @@ function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] 
         area2 += scratchPtsX[i] * scratchPtsY[ni] - scratchPtsX[ni] * scratchPtsY[i];
       }
       if (area2 > 60) {
-        const pts = new Array<Point2D>(ptCount);
-        for (let i = 0; i < ptCount; i++) {
-          pts[i] = { x: scratchPtsX[i], y: scratchPtsY[i] };
-        }
-        contours.push(pts);
+        onContour(scratchPtsX, scratchPtsY, ptCount);
       }
     }
   }
-  return contours;
 }
 
-function pointLineDist(p: Point2D, a: Point2D, b: Point2D): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
+function pointLineDistFlat(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number {
+  const dx = bx - ax;
+  const dy = by - ay;
   const len = Math.hypot(dx, dy);
-  if (len < 1e-6) return Math.hypot(p.x - a.x, p.y - a.y);
-  return Math.abs(dy * (p.x - a.x) - dx * (p.y - a.y)) / len;
+  if (len < 1e-6) return Math.hypot(px - ax, py - ay);
+  return Math.abs(dy * (px - ax) - dx * (py - ay)) / len;
 }
 
-function rdpOpen(pts: Point2D[], start: number, end: number, eps: number, out: number[]): void {
+function rdpOpenFlat(
+  xs: Int32Array,
+  ys: Int32Array,
+  n: number,
+  offset: number,
+  start: number,
+  end: number,
+  eps: number,
+  out: number[],
+): void {
   if (end - start <= 1) return;
   let maxD = -1;
   let idx = -1;
-  const a = pts[start], b = pts[end];
+  const iA = (offset + start) % n;
+  const iB = (offset + end) % n;
+  const ax = xs[iA], ay = ys[iA];
+  const bx = xs[iB], by = ys[iB];
   for (let i = start + 1; i < end; i++) {
-    const d = pointLineDist(pts[i], a, b);
+    const ri = (offset + i) % n;
+    const d = pointLineDistFlat(xs[ri], ys[ri], ax, ay, bx, by);
     if (d > maxD) {
       maxD = d;
       idx = i;
     }
   }
   if (maxD > eps && idx >= 0) {
-    rdpOpen(pts, start, idx, eps, out);
+    rdpOpenFlat(xs, ys, n, offset, start, idx, eps, out);
     out.push(idx);
-    rdpOpen(pts, idx, end, eps, out);
+    rdpOpenFlat(xs, ys, n, offset, idx, end, eps, out);
   }
 }
 
-/** Orthogonal least-squares 2D line fit + pairwise intersection for subpixel quad corners. */
-function fitLineAndIntersect(
-  pts: Point2D[],
-  indices: [number, number, number, number]
+/** Orthogonal least-squares 2D line fit + pairwise intersection for subpixel quad corners (zero per-point allocation). */
+function fitLineAndIntersectFlat(
+  xs: Int32Array,
+  ys: Int32Array,
+  n: number,
+  indices: [number, number, number, number],
 ): [Point2D, Point2D, Point2D, Point2D] | null {
-  const n = pts.length;
-  const lines: { nx: number; ny: number; d: number }[] = [];
+  const lnx = [0, 0, 0, 0];
+  const lny = [0, 0, 0, 0];
+  const ld = [0, 0, 0, 0];
 
   for (let e = 0; e < 4; e++) {
     const i0 = indices[e];
@@ -467,109 +539,115 @@ function fitLineAndIntersect(
     const trim = Math.max(1, Math.floor(segLen * 0.14));
     let sx = 0, sy = 0, count = 0;
     for (let k = trim; k <= segLen - trim; k++) {
-      const p = pts[(i0 + k) % n];
-      sx += p.x;
-      sy += p.y;
+      const idx = (i0 + k) % n;
+      sx += xs[idx];
+      sy += ys[idx];
       count++;
     }
     if (count < 3) {
-      const a = pts[i0], b = pts[i1];
-      const dx = b.x - a.x, dy = b.y - a.y;
+      const ax = xs[i0], ay = ys[i0];
+      const dx = xs[i1] - ax, dy = ys[i1] - ay;
       const len = Math.hypot(dx, dy);
       if (len < 1e-3) return null;
       const nx = -dy / len, ny = dx / len;
-      lines.push({ nx, ny, d: nx * a.x + ny * a.y });
+      lnx[e] = nx;
+      lny[e] = ny;
+      ld[e] = nx * ax + ny * ay;
       continue;
     }
     const mx = sx / count, my = sy / count;
     let sxx = 0, sxy = 0, syy = 0;
     for (let k = trim; k <= segLen - trim; k++) {
-      const p = pts[(i0 + k) % n];
-      const ux = p.x - mx, uy = p.y - my;
+      const idx = (i0 + k) % n;
+      const ux = xs[idx] - mx, uy = ys[idx] - my;
       sxx += ux * ux;
       sxy += ux * uy;
       syy += uy * uy;
     }
-    // Smallest eigenvector of 2x2 covariance gives line normal
     const diff = sxx - syy;
     const theta = 0.5 * Math.atan2(2 * sxy, diff);
-    // Tangent along (cos theta, sin theta), normal (-sin theta, cos theta); verify eigenvalue
     const tx = Math.cos(theta), ty = Math.sin(theta);
     const v1 = sxx * tx * tx + 2 * sxy * tx * ty + syy * ty * ty;
     const v2 = sxx * ty * ty - 2 * sxy * tx * ty + syy * tx * tx;
     const nx = v1 >= v2 ? -ty : tx;
     const ny = v1 >= v2 ? tx : ty;
-    lines.push({ nx, ny, d: nx * mx + ny * my });
+    lnx[e] = nx;
+    lny[e] = ny;
+    ld[e] = nx * mx + ny * my;
   }
 
-  const corners: Point2D[] = [];
+  const corners = new Array<Point2D>(4);
   for (let i = 0; i < 4; i++) {
-    const l1 = lines[(i + 3) % 4];
-    const l2 = lines[i];
-    const det = l1.nx * l2.ny - l2.nx * l1.ny;
+    const pIdx = (i + 3) % 4;
+    const det = lnx[pIdx] * lny[i] - lnx[i] * lny[pIdx];
     if (Math.abs(det) < 1e-4) return null;
-    const ix = (l1.d * l2.ny - l2.d * l1.ny) / det;
-    const iy = (l1.nx * l2.d - l2.nx * l1.d) / det;
-    const raw = pts[indices[i]];
-    if (Math.hypot(ix - raw.x, iy - raw.y) > 12) {
-      corners.push(raw);
+    const ix = (ld[pIdx] * lny[i] - ld[i] * lny[pIdx]) / det;
+    const iy = (lnx[pIdx] * ld[i] - lnx[i] * ld[pIdx]) / det;
+    const rawX = xs[indices[i]];
+    const rawY = ys[indices[i]];
+    if (Math.hypot(ix - rawX, iy - rawY) > 12) {
+      corners[i] = { x: rawX, y: rawY };
     } else {
-      corners.push({ x: ix, y: iy });
+      corners[i] = { x: ix, y: iy };
     }
   }
   return corners as [Point2D, Point2D, Point2D, Point2D];
 }
 
-function contourToQuad(pts: Point2D[]): [Point2D, Point2D, Point2D, Point2D] | null {
-  const n = pts.length;
+function contourToQuadFlat(
+  xs: Int32Array,
+  ys: Int32Array,
+  n: number,
+): [Point2D, Point2D, Point2D, Point2D] | null {
   let cx = 0, cy = 0, perim = 0;
   for (let i = 0; i < n; i++) {
-    cx += pts[i].x;
-    cy += pts[i].y;
-    const nxt = pts[(i + 1) % n];
-    perim += Math.hypot(nxt.x - pts[i].x, nxt.y - pts[i].y);
+    const x0 = xs[i], y0 = ys[i];
+    cx += x0;
+    cy += y0;
+    const ni = i + 1 < n ? i + 1 : 0;
+    perim += Math.hypot(xs[ni] - x0, ys[ni] - y0);
   }
+  if (perim < 20) return null;
   cx /= n; cy /= n;
 
   let iA = 0, maxD = -1;
   for (let i = 0; i < n; i++) {
-    const d = (pts[i].x - cx) ** 2 + (pts[i].y - cy) ** 2;
+    const d = (xs[i] - cx) ** 2 + (ys[i] - cy) ** 2;
     if (d > maxD) { maxD = d; iA = i; }
   }
+  const ax = xs[iA], ay = ys[iA];
   let iB = iA;
   maxD = -1;
   for (let i = 0; i < n; i++) {
-    const d = (pts[i].x - pts[iA].x) ** 2 + (pts[i].y - pts[iA].y) ** 2;
+    const d = (xs[i] - ax) ** 2 + (ys[i] - ay) ** 2;
     if (d > maxD) { maxD = d; iB = i; }
   }
   if (iA === iB) return null;
 
-  // Build ordered rotated array starting at iA, with iB at index splitIdx
-  const rotated: Point2D[] = new Array(n + 1);
-  for (let k = 0; k <= n; k++) rotated[k] = pts[(iA + k) % n];
   const splitIdx = (iB - iA + n) % n;
-
-  let chosen: number[] | null = null;
+  const idxs: number[] = [];
+  let chosen = false;
   for (const mul of [0.032, 0.045, 0.024, 0.060, 0.078, 0.095]) {
     const eps = perim * mul;
-    const idxs: number[] = [0];
-    rdpOpen(rotated, 0, splitIdx, eps, idxs);
+    idxs.length = 0;
+    idxs.push(0);
+    rdpOpenFlat(xs, ys, n, iA, 0, splitIdx, eps, idxs);
     idxs.push(splitIdx);
-    rdpOpen(rotated, splitIdx, n, eps, idxs);
+    rdpOpenFlat(xs, ys, n, iA, splitIdx, n, eps, idxs);
     if (idxs.length === 4) {
-      chosen = idxs;
+      chosen = true;
       break;
     }
   }
   if (!chosen) return null;
 
   const origIdxs: [number, number, number, number] = [
-    (iA + chosen[0]) % n,
-    (iA + chosen[1]) % n,
-    (iA + chosen[2]) % n,
-    (iA + chosen[3]) % n,
+    (iA + idxs[0]) % n,
+    (iA + idxs[1]) % n,
+    (iA + idxs[2]) % n,
+    (iA + idxs[3]) % n,
   ];
-  const quad = fitLineAndIntersect(pts, origIdxs);
+  const quad = fitLineAndIntersectFlat(xs, ys, n, origIdxs);
   if (!quad) return null;
 
   // Validate convexity, clockwise winding, and side lengths (including steep 55-80 deg oblique lateral quads)
@@ -1058,17 +1136,16 @@ export function detectMarkers(
   for (let pi = 0; pi < passLimit; pi++) {
     const [rad, cBias] = passes[pi];
     thresholdFromIntegral(scratchLuma, w, h, scratchSat, scratchBin, rad, cBias);
-    const contours = traceOuterContours(scratchBin, w, h);
-    for (const pts of contours) {
-      const quad = contourToQuad(pts);
-      if (!quad) continue;
+    forEachOuterContourFlat(scratchBin, w, h, (xs, ys, ptCount) => {
+      const quad = contourToQuadFlat(xs, ys, ptCount);
+      if (!quad) return;
       const det = decodeMarkerQuad(scratchLuma, w, h, quad, allowMirrored);
-      if (!det) continue;
+      if (!det) return;
       const prev = byId.get(det.id);
       if (!prev || det.hamming < prev.hamming || (det.hamming === prev.hamming && det.area > prev.area)) {
         byId.set(det.id, det);
       }
-    }
+    });
     if (byId.size >= 2) break;
   }
 
@@ -1443,7 +1520,7 @@ export function estimatePhonePose(
 
   const rotRel = chosen.rotRel;
   const pos = chosen.branch.t;
-  if (!(pos[2] > 0.04 && pos[2] < 6.0)) return null;
+  if (!(pos[2] > 0.04 && pos[2] < 6.0 && chosen.facing > 0.05)) return null;
 
   const RAD2DEG = 180 / Math.PI;
   const sinX = Math.max(-0.999, Math.min(0.999, -rotRel[5]));

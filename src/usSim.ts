@@ -237,26 +237,33 @@ float modelRespWeight(float md){
 }
 float deformShiftAt(vec3 pw){
   if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return 0.0;
-  vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
+  vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
   vec3 rel = pw - uDeformOrigin;
-  float depthAlong = dot(rel, dDir);
-  vec3 latVec = rel - depthAlong * dDir;
-  float rLat = length(latVec);
-  float latEnv = exp(-0.5 * pow(rLat / max(uDeformRadius, 0.005), 2.0));
-  float depthEnv = exp(-max(depthAlong, 0.0) / max(uDepth * 0.65, 0.025)) * smoothstep(-0.002, 0.003, depthAlong);
-  return uDeformIndent * latEnv * depthEnv;
-}
-vec2 inverseDeformPlaneUv(vec2 uv){
-  if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return uv;
-  vec3 pw = uO + uv.x * uL + uv.y * uD;
-  float sh = deformShiftAt(pw);
-  vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
-  return uv + vec2(dot(dDir, uL), dot(dDir, uD)) * sh;
+  float sAlong = dot(rel, dAxis);
+  vec3 rPerp = rel - sAlong * dAxis;
+  float rP = max(uDeformRadius, 0.015);
+  float lD = max(rP * 1.4, 7.2 * uDeformIndent);
+  float q2 = dot(rPerp, rPerp) / (rP * rP) + (sAlong * sAlong) / (lD * lD);
+  if (q2 >= 1.0) return 0.0;
+  float q = sqrt(q2);
+  float omq = 1.0 - q;
+  float w = omq * omq * omq * omq * (4.0 * q + 1.0) * exp(-0.5 * q2);
+  return uDeformIndent * w;
 }
 vec3 inverseDeformWorld(vec3 pw){
   if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return pw;
-  vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
-  return pw + dDir * deformShiftAt(pw);
+  vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
+  vec3 rel = pw - uDeformOrigin;
+  float sAlong = dot(rel, dAxis);
+  vec3 rPerp = rel - sAlong * dAxis;
+  float rP = max(uDeformRadius, 0.015);
+  float lD = max(rP * 1.4, 7.2 * uDeformIndent);
+  float q2 = dot(rPerp, rPerp) / (rP * rP) + (sAlong * sAlong) / (lD * lD);
+  if (q2 >= 1.0) return pw;
+  float q = sqrt(q2);
+  float omq = 1.0 - q;
+  float w = omq * omq * omq * omq * (4.0 * q + 1.0) * exp(-0.5 * q2);
+  return pw - w * (uDeformIndent * dAxis + (0.16 * uDeformIndent / rP) * rPerp);
 }
 float couplingWeightAt(float s){
   float cL = clamp(uCouplingLeft, 0.0, 1.0);
@@ -517,13 +524,11 @@ Hit evalAnalyticTubeAt(vec2 uv, Hit baseHit){
     float rMaj = max(2e-5, mix(r0.w, r1.w, t));
     float rMin = max(2e-5, rMaj * clamp(mix(r2.w, r3.y, t), 0.1, 1.0));
     float vk = r3.z;
-    if (uDeformOn > 0.5){
-      if (abs(vk - 1.0) < 0.5){
-        float sc = max(0.7, 1.0 + uArteryPulse);
-        rMaj *= sc; rMin *= sc;
-      } else if (abs(vk - 2.0) < 0.5){
-        rMin *= max(0.10, 1.0 - clamp(uVeinCompress, 0.0, 0.90));
-      }
+    if (abs(vk - 1.0) < 0.5 && abs(uArteryPulse) > 1e-4){
+      float sc = max(0.7, 1.0 + uArteryPulse);
+      rMaj *= sc; rMin *= sc;
+    } else if (uDeformOn > 0.5 && abs(vk - 2.0) < 0.5){
+      rMin *= max(0.10, 1.0 - clamp(uVeinCompress, 0.0, 0.90));
     }
     float lx = dot(dVec, n1);
     float ly = dot(dVec, n2);
@@ -589,25 +594,6 @@ void main(){
   vec2 uv = vec2(mix(uLM.x, uLM.y, vUv.x), mix(uLM.z, uLM.w, vUv.y));
   Hit h = resolve(uv);
   float md = trow(h.id, 0).y;
-  if (uDeformOn > 0.5 && uDeformIndent > 1e-6 && md != 5.0){
-    vec2 uvQ = inverseDeformPlaneUv(uv);
-    Hit hDef = resolve(uvQ);
-    float mdDef = trow(hDef.id, 0).y;
-    if (mdDef != 5.0){
-      h = hDef;
-      md = mdDef;
-      uv = uvQ;
-    } else {
-      vec2 uvHalf = mix(uv, uvQ, 0.45);
-      Hit hHalf = resolve(uvHalf);
-      float mdHalf = trow(hHalf.id, 0).y;
-      if (mdHalf != 5.0){
-        h = hHalf;
-        md = mdHalf;
-        uv = uvHalf;
-      }
-    }
-  }
   if (uDeformOn > 0.5 && uVeinCompress > 0.01 && md == 4.0 && abs(trow(h.id, 4).y - 2.0) < 0.5){
     vec2 dOff = vec2(0.0, 0.0038 * clamp(uVeinCompress, 0.0, 0.95));
     Hit hUp = resolve(uv - dOff);
@@ -620,7 +606,7 @@ void main(){
       md = trow(h.id, 0).y;
     }
   }
-  if (uDeformOn > 0.5 && abs(uArteryPulse) > 0.004){
+  if (abs(uArteryPulse) > 0.004){
     float drPulse = 0.00055 * clamp(abs(uArteryPulse) / 0.06, 0.0, 1.5);
     if (uArteryPulse > 0.004 && md != 4.0 && md != 5.0){
       vec2 offs[4] = vec2[4](vec2(drPulse, 0.0), vec2(-drPulse, 0.0), vec2(0.0, drPulse), vec2(0.0, -drPulse));
@@ -816,9 +802,18 @@ bool sameVesselClass(float idA, float idB){
   bool thickB = (abs(vkB - 1.0) < 0.5) || (trow(idB, 1).z >= 1.20);
   return abs(vkA - vkB) < 0.5 && thickA == thickB;
 }
+bool sameFluidWallClass(float idA, float idB){
+  if (!hasId(idA) || !hasId(idB)) return false;
+  float mdA = trow(idA, 0).y;
+  float mdB = trow(idB, 0).y;
+  if (abs(mdA - 19.0) > 0.5 || abs(mdB - 19.0) > 0.5) return false;
+  vec4 r1A = trow(idA, 1);
+  vec4 r1B = trow(idB, 1);
+  return r1A.z >= 1.20 && r1B.z >= 1.20 && abs(r1A.y - r1B.y) < 0.05;
+}
 bool isBoundaryAt(vec2 uvS, float idC){
   float idN = texture(tSlice0, clamp(uvS, 0.0, 1.0)).x;
-  return !sameId(idN, idC) && !sameVesselClass(idC, idN);
+  return !sameId(idN, idC) && !sameVesselClass(idC, idN) && !sameFluidWallClass(idC, idN);
 }
 void main(){
   vec2 span = max(uLM.yw - uLM.xz, vec2(1e-5));
@@ -1539,14 +1534,14 @@ void evalPancreas(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
   cohW = mix(0.64, 0.86, max(capRim, ductWall));
 }
 
-void evalFluidViscus(vec3 local, vec3 beam, vec4 ctx,
+void evalFluidViscus(vec3 local, vec3 beam, vec4 ctx, bool isPureNestedLumen,
                      inout float echo, inout float atten, out float m, out float lamAmp, out vec2 lamN, out float cohW){
   float dEdge = ctx.x;
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosWall = abs(dot(nEdge3, beam));
   float wallSpec = pow(cosWall, 2.2);
-  float wallBand = exp(-pow(max(dEdge - 0.14, 0.0) / 0.24, 2.0));
+  float wallBand = isPureNestedLumen ? 0.0 : exp(-pow(max(dEdge - 0.14, 0.0) / 0.24, 2.0));
 
   // Clean anechoic fluid lumen with negligible internal noise + crisp specular thin-wall echo
   float fluidM = 0.45 + 0.25 * vnoise3s(local * 1.6);
@@ -1787,7 +1782,9 @@ void main(){
   } else if (model == 18.0){
     evalPancreas(local, warp3(local), beam, ctx, echo, atten, m, lamAmp, lamN, cohW);
   } else if (model == 19.0){
-    evalFluidViscus(local, beam, ctx, echo, atten, m, lamAmp, lamN, cohW);
+    // Matches bladder_lumen & gallbladder_lumen (bgain=1.18, z=1.49) without affecting other fluid viscera
+    bool isPureNestedLumen = (t1.z < 1.20 && t1.y < 1.495);
+    evalFluidViscus(local, beam, ctx, isPureNestedLumen, echo, atten, m, lamAmp, lamN, cohW);
   } else if (model == 20.0){
     evalBowelGas(local, warp3(local), beam, ctx, echo, atten, m, lamAmp, lamN, cohW);
   } else if (model == 21.0){
@@ -2344,21 +2341,39 @@ void main(){
   oc = vec4(sumAtt, sumIf, sumFluidCm, sumGasCm);
 }`;
 
-const BLOCK_PREFIX_FS = /* glsl */ `
+const BLOCK_GROUP_FS = /* glsl */ `
 precision highp float; precision highp sampler2D;
 uniform sampler2D tBlock;
 in vec2 vUv; out vec4 oc;
 void main(){
-  int line = int(gl_FragCoord.x), blk = int(gl_FragCoord.y);
-  float sumAtt = 0.0, sumIf = 0.0, sumFluidCm = 0.0, sumGasCm = 0.0;
-  for (int b = 0; b < blk; b++){
-    vec4 v = texelFetch(tBlock, ivec2(line, b), 0);
-    sumAtt += v.x;
-    sumIf += v.y;
-    sumFluidCm += v.z;
-    sumGasCm += v.w;
+  int line = int(gl_FragCoord.x), grp = int(gl_FragCoord.y);
+  int base = grp * 16;
+  vec4 sum = vec4(0.0);
+  for (int k = 0; k < 16; k++){
+    sum += texelFetch(tBlock, ivec2(line, base + k), 0);
   }
-  oc = vec4(min(sumAtt, 200.0), min(sumIf, 120.0), min(sumFluidCm, 20.0), min(sumGasCm, 20.0));
+  oc = min(sum, vec4(200.0, 120.0, 20.0, 20.0));
+}`;
+
+const BLOCK_PREFIX_FS = /* glsl */ `
+precision highp float; precision highp sampler2D;
+uniform sampler2D tBlock, tBlockGroup;
+in vec2 vUv; out vec4 oc;
+void main(){
+  int line = int(gl_FragCoord.x), blk = int(gl_FragCoord.y);
+  int grp = blk / 16;
+  int base = grp * 16;
+  vec4 acc = vec4(0.0);
+  for (int g = 0; g < 8; g++){
+    if (g >= grp) break;
+    acc += texelFetch(tBlockGroup, ivec2(line, g), 0);
+  }
+  for (int k = 0; k < 16; k++){
+    int b = base + k;
+    if (b >= blk) break;
+    acc += texelFetch(tBlock, ivec2(line, b), 0);
+  }
+  oc = min(acc, vec4(200.0, 120.0, 20.0, 20.0));
 }`;
 
 const TRANSMIT_FS = COMMON + HASH_GLSL + /* glsl */ `
@@ -2714,6 +2729,7 @@ export class USSim {
   readonly rtScat: THREE.WebGLRenderTarget;
   readonly rtLabel: THREE.WebGLRenderTarget;
   readonly rtBlock: THREE.WebGLRenderTarget;
+  readonly rtBlockGroup: THREE.WebGLRenderTarget;
   readonly rtBlockPrefix: THREE.WebGLRenderTarget;
   readonly rtTrans: THREE.WebGLRenderTarget;
   readonly rtShadow: THREE.WebGLRenderTarget;
@@ -2732,10 +2748,15 @@ export class USSim {
   private tubeTileBuf = new Float32Array(TUBE_TILE_GRID * TUBE_TILE_TEXELS_X * TUBE_TILE_GRID * 4);
   readonly tubeSegTex: THREE.DataTexture;
   readonly tubeTileTex: THREE.DataTexture;
+  private tubeSegSubDirty = false;
+  private tubeTileSubDirty = false;
+  private pendingTubeSegCols = 0;
+  private pendingTubeTileRows = 0;
+  private prevUploadedTileRows = 0;
   private readonly emptySheetTex: THREE.DataTexture;
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private pSlice; private pSmoothH; private pSmoothV; private pContext; private pTissueField;
-  private pPleura; private pScat; private pLabel; private pBlock; private pBlockPrefix;
+  private pPleura; private pScat; private pLabel; private pBlock; private pBlockGroup; private pBlockPrefix;
   private pTrans; private pShadow; private pLat; private pAx; private pCompAccum; private pSri;
   readonly common: Record<string, THREE.IUniform>;
   readonly tissueTex: THREE.DataTexture;
@@ -2743,8 +2764,13 @@ export class USSim {
   acousticsMode: AcousticsMode;
   private visualSyncVersion = 0;
   private lastSlicePhysSig = '';
+  private lastDeformSig = '';
   private lastLabelRespExcM = 0;
   private excludedDirty = false;
+  private excludedVersion = 0;
+  private hasThoracicAir = true;
+  private pleuraCleared = false;
+  private _prevClear = new THREE.Color();
   private _fMinus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
   private _fPlus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
 
@@ -2769,6 +2795,7 @@ export class USSim {
     this.rtScat = new THREE.WebGLRenderTarget(NL, NS, { ...hf, count: 2 });
     this.rtLabel = new THREE.WebGLRenderTarget(LABEL_W, LABEL_H, u8);
     this.rtBlock = new THREE.WebGLRenderTarget(NL, NB, hf);
+    this.rtBlockGroup = new THREE.WebGLRenderTarget(NL, NB / 16, hf);
     this.rtBlockPrefix = new THREE.WebGLRenderTarget(NL, NB, hf);
     this.rtTrans = new THREE.WebGLRenderTarget(NL, NS, hf);
     this.rtShadow = new THREE.WebGLRenderTarget(NL, NS, hf);
@@ -2907,7 +2934,11 @@ export class USSim {
       tScat0: { value: this.rtScat.textures[0] },
       tScat1: { value: this.rtScat.textures[1] },
     });
-    this.pBlockPrefix = quadPass(BLOCK_PREFIX_FS, { tBlock: { value: this.rtBlock.texture } });
+    this.pBlockGroup = quadPass(BLOCK_GROUP_FS, { tBlock: { value: this.rtBlock.texture } });
+    this.pBlockPrefix = quadPass(BLOCK_PREFIX_FS, {
+      tBlock: { value: this.rtBlock.texture },
+      tBlockGroup: { value: this.rtBlockGroup.texture },
+    });
     this.pTrans = quadPass(TRANSMIT_FS, {
       ...this.common,
       tScat0: { value: this.rtScat.textures[0] },
@@ -3011,9 +3042,18 @@ export class USSim {
       tissueField: TISSUE_FIELD_FS,
       scatter: SCATTER_FS,
       block: BLOCK_FS,
+      blockGroup: BLOCK_GROUP_FS,
       blockPrefix: BLOCK_PREFIX_FS,
       transmit: TRANSMIT_FS,
     };
+  }
+
+  public setHasThoracicAir(hasAir: boolean): void {
+    const next = Boolean(hasAir);
+    if (this.hasThoracicAir && !next) {
+      this.pleuraCleared = false;
+    }
+    this.hasThoracicAir = next;
   }
 
   setDeformation(opts: {
@@ -3080,6 +3120,7 @@ export class USSim {
     (this.label as any).setExcludedSids?.(sids);
     (this.boneLabel as any).setExcludedSids?.(sids);
     this.excludedDirty = true;
+    this.excludedVersion++;
     this.lastSlicePhysSig = '';
     this.visualSyncVersion++;
   }
@@ -3092,19 +3133,136 @@ export class USSim {
   setAnalyticTubes(segCount: number, segData?: Float32Array, tileData?: Float32Array) {
     const count = Math.max(0, Math.min(TUBE_MAX_SEGMENTS, Math.floor(segCount)));
     if (count > 0 && segData && tileData) {
-      this.tubeSegBuf.set(segData.subarray(0, this.tubeSegBuf.length));
-      this.tubeTileBuf.set(tileData.subarray(0, this.tubeTileBuf.length));
-      this.tubeSegTex.needsUpdate = true;
-      this.tubeTileTex.needsUpdate = true;
+      // tubeSegTex is 512x4 RGBA32F (4 rows x segIdx columns); copy only active segment columns per row
+      const W = TUBE_MAX_SEGMENTS;
+      const segFloats = count * 4;
+      for (let row = 0; row < 4; row++) {
+        const start = row * W * 4;
+        if (start + segFloats <= segData.length) {
+          this.tubeSegBuf.set(segData.subarray(start, start + segFloats), start);
+        }
+      }
+      const rowFloats = TUBE_TILE_GRID * TUBE_TILE_TEXELS_X * 4;
+      let maxRow = -1;
+      for (let ty = 0; ty < TUBE_TILE_GRID; ty++) {
+        const base = ty * rowFloats;
+        for (let i = 0; i < rowFloats; i++) {
+          if (tileData[base + i] !== 0) {
+            maxRow = ty;
+            break;
+          }
+        }
+      }
+      const activeTileRows = maxRow >= 0 ? maxRow + 1 : 0;
+      const copyTileRows = Math.min(
+        TUBE_TILE_GRID,
+        Math.max(activeTileRows, this.pendingTubeTileRows, this.prevUploadedTileRows),
+      );
+      if (copyTileRows > 0) {
+        const len = Math.min(copyTileRows * rowFloats, tileData.length, this.tubeTileBuf.length);
+        this.tubeTileBuf.set(tileData.subarray(0, len), 0);
+      }
+      this.pendingTubeSegCols = count;
+      this.pendingTubeTileRows = Math.max(activeTileRows, 0);
+      this.tubeSegSubDirty = true;
+      this.tubeTileSubDirty = true;
     } else if (Number(this.common.uTubeSegCount.value) > 0 && count === 0) {
       this.tubeSegBuf.fill(0);
       this.tubeTileBuf.fill(0);
+      this.pendingTubeSegCols = 0;
+      this.pendingTubeTileRows = 0;
+      this.prevUploadedTileRows = 0;
+      this.tubeSegSubDirty = false;
+      this.tubeTileSubDirty = false;
       this.tubeSegTex.needsUpdate = true;
       this.tubeTileTex.needsUpdate = true;
     }
     this.common.uTubeSegCount.value = count;
     this.lastSlicePhysSig = '';
     this.visualSyncVersion++;
+  }
+
+  private uploadPendingTubeTextures(renderer: THREE.WebGLRenderer) {
+    if (!this.tubeSegSubDirty && !this.tubeTileSubDirty) return;
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const canSub = typeof gl?.texSubImage2D === 'function' && typeof gl?.UNPACK_ROW_LENGTH === 'number';
+    const props = (renderer as any).properties;
+    if (this.tubeSegSubDirty) {
+      const segTex = props?.get?.(this.tubeSegTex)?.__webglTexture as WebGLTexture | undefined;
+      const uploadCols = Math.min(TUBE_MAX_SEGMENTS, Math.max(0, this.pendingTubeSegCols));
+      if (canSub && segTex && uploadCols > 0) {
+        const prevTex = gl.getParameter(gl.TEXTURE_BINDING_2D);
+        const prevRowLen = gl.getParameter(gl.UNPACK_ROW_LENGTH);
+        const prevSkipPix = gl.getParameter(gl.UNPACK_SKIP_PIXELS);
+        const prevSkipRows = gl.getParameter(gl.UNPACK_SKIP_ROWS);
+        const prevAlign = gl.getParameter(gl.UNPACK_ALIGNMENT);
+        const prevFlipY = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
+        const prevPremul = gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL);
+        gl.bindTexture(gl.TEXTURE_2D, segTex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+        gl.pixelStorei(gl.UNPACK_ROW_LENGTH, TUBE_MAX_SEGMENTS);
+        gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, uploadCols, 4, gl.RGBA, gl.FLOAT, this.tubeSegBuf);
+        gl.pixelStorei(gl.UNPACK_ROW_LENGTH, prevRowLen);
+        gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, prevSkipPix);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, prevSkipRows);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, prevAlign);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, prevFlipY);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, prevPremul);
+        gl.bindTexture(gl.TEXTURE_2D, prevTex);
+      } else {
+        this.tubeSegTex.needsUpdate = true;
+      }
+      this.tubeSegSubDirty = false;
+    }
+    if (this.tubeTileSubDirty) {
+      const tileTex = props?.get?.(this.tubeTileTex)?.__webglTexture as WebGLTexture | undefined;
+      const uploadRows = Math.min(
+        TUBE_TILE_GRID,
+        Math.max(0, Math.max(this.pendingTubeTileRows, this.prevUploadedTileRows)),
+      );
+      if (canSub && tileTex && uploadRows > 0) {
+        const prevTex = gl.getParameter(gl.TEXTURE_BINDING_2D);
+        const prevRowLen = gl.getParameter(gl.UNPACK_ROW_LENGTH);
+        const prevSkipPix = gl.getParameter(gl.UNPACK_SKIP_PIXELS);
+        const prevSkipRows = gl.getParameter(gl.UNPACK_SKIP_ROWS);
+        const prevAlign = gl.getParameter(gl.UNPACK_ALIGNMENT);
+        const prevFlipY = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
+        const prevPremul = gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL);
+        gl.bindTexture(gl.TEXTURE_2D, tileTex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+        gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+        gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+        gl.texSubImage2D(
+          gl.TEXTURE_2D,
+          0,
+          0,
+          0,
+          TUBE_TILE_GRID * TUBE_TILE_TEXELS_X,
+          uploadRows,
+          gl.RGBA,
+          gl.FLOAT,
+          this.tubeTileBuf,
+        );
+        gl.pixelStorei(gl.UNPACK_ROW_LENGTH, prevRowLen);
+        gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, prevSkipPix);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, prevSkipRows);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, prevAlign);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, prevFlipY);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, prevPremul);
+        gl.bindTexture(gl.TEXTURE_2D, prevTex);
+      } else {
+        this.tubeTileTex.needsUpdate = true;
+      }
+      this.prevUploadedTileRows = this.pendingTubeTileRows;
+      this.tubeTileSubDirty = false;
+    }
   }
 
   updatePod(tissueTable: Float32Array, label: LabelMap, boneLabel: LabelMap) {
@@ -3129,6 +3287,8 @@ export class USSim {
     (this.boneLabel as any).setRespiratoryExcursionM?.(curRespExc);
     this.lastLabelRespExcM = curRespExc;
     this.lastSlicePhysSig = '';
+    this.lastDeformSig = '';
+    this.pleuraCleared = false;
     this.visualSyncVersion++;
   }
 
@@ -3190,10 +3350,11 @@ export class USSim {
       renderer.render(pass.scene, this.cam);
     };
 
+    this.uploadPendingTubeTextures(renderer);
+
     const curRespExc = Number(c.uRespExcursionM.value) || 0;
     const labelApi = this.label as unknown as {
       setRespiratoryExcursionM?: (m: number) => void;
-      getExcludedSids?: () => string[];
       hasActiveSheets?: () => boolean;
     };
     const hasSheets = labelApi.hasActiveSheets?.() ? 1 : 0;
@@ -3201,13 +3362,17 @@ export class USSim {
     const boneLabelApi = this.boneLabel as unknown as {
       setRespiratoryExcursionM?: (m: number) => void;
     };
-    const exclSig = typeof labelApi.getExcludedSids === 'function'
-      ? labelApi.getExcludedSids().join(',')
-      : '';
-    const physSig = `${Number(c.uDeformOn.value)}|${Number(c.uDeformIndent.value).toFixed(4)}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${curRespExc.toFixed(5)}|${exclSig}|${this.acousticsMode}|s${hasSheets}|t${Number(c.uTubeSegCount.value)}`;
+    const dOrig = c.uDeformOrigin.value as THREE.Vector3;
+    const dDir = c.uDeformDir.value as THREE.Vector3;
+    const injC = c.uInjC.value as THREE.Vector2;
+    const injR = c.uInjR.value as THREE.Vector2;
+    const deformSig = `${Number(c.uDeformOn.value)}|${Number(c.uDeformIndent.value).toFixed(4)}|${Number(c.uDeformRadius.value).toFixed(4)}|${dOrig.x.toFixed(4)},${dOrig.y.toFixed(4)},${dOrig.z.toFixed(4)}|${dDir.x.toFixed(3)},${dDir.y.toFixed(3)},${dDir.z.toFixed(3)}`;
+    const injSig = `${Number(c.uInjOn.value)}|${injC.x.toFixed(4)},${injC.y.toFixed(4)}|${injR.x.toFixed(4)},${injR.y.toFixed(4)}`;
+    const physSig = `${deformSig}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${curRespExc.toFixed(5)}|e${this.excludedVersion}|${injSig}|el${this.elevSlices}|${this.acousticsMode}|s${hasSheets}|t${Number(c.uTubeSegCount.value)}`;
     const physSliceDirty = physSig !== this.lastSlicePhysSig;
     const respExcChanged = Math.abs(curRespExc - this.lastLabelRespExcM) > 1e-5;
-    const needLabelRender = sliceChanged || respExcChanged || this.excludedDirty;
+    const deformChanged = deformSig !== this.lastDeformSig;
+    const needLabelRender = sliceChanged || respExcChanged || deformChanged || this.excludedDirty;
 
     if (sliceChanged || physSliceDirty || needLabelRender) {
       if (needLabelRender) {
@@ -3218,16 +3383,20 @@ export class USSim {
           this.fillOffsetFrame(this._fMinus, f, -dE);
           this.label.render(renderer, this._fMinus);
           this.boneLabel.render(renderer, this._fMinus);
+          c.uO.value.copy(this._fMinus.origin);
           runPass(this.pSlice, this.rtElevA);
 
           this.fillOffsetFrame(this._fPlus, f, dE);
           this.label.render(renderer, this._fPlus);
           this.boneLabel.render(renderer, this._fPlus);
+          c.uO.value.copy(this._fPlus.origin);
           runPass(this.pSlice, this.rtElevB);
+          c.uO.value.copy(f.origin);
         }
         this.label.render(renderer, f);
         this.boneLabel.render(renderer, f);
         this.lastLabelRespExcM = curRespExc;
+        this.lastDeformSig = deformSig;
         this.excludedDirty = false;
       }
       runPass(this.pSlice, this.rtSlice);
@@ -3247,9 +3416,22 @@ export class USSim {
     for (let i = 0; i < N; i++) {
       const { steerRad, weight } = sched[i];
       c.uSteer.value = steerRad;
-      runPass(this.pPleura, this.rtPleura);
+      if (this.hasThoracicAir) {
+        runPass(this.pPleura, this.rtPleura);
+        this.pleuraCleared = false;
+      } else if (!this.pleuraCleared) {
+        const prevClear = renderer.getClearColor(this._prevClear);
+        const prevAlpha = renderer.getClearAlpha();
+        renderer.setScissorTest(false);
+        renderer.setRenderTarget(this.rtPleura);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear(true, false, false);
+        renderer.setClearColor(prevClear, prevAlpha);
+        this.pleuraCleared = true;
+      }
       runPass(this.pScat, this.rtScat);
       runPass(this.pBlock, this.rtBlock);
+      runPass(this.pBlockGroup, this.rtBlockGroup);
       runPass(this.pBlockPrefix, this.rtBlockPrefix);
       runPass(this.pTrans, this.rtTrans);
       runPass(this.pShadow, this.rtShadow);
@@ -3270,7 +3452,7 @@ export class USSim {
     }
 
     runPass(this.pSri, this.rtEnv);
-    if (sliceChanged || physSliceDirty) runPass(this.pLabel, this.rtLabel);
+    if (sliceChanged || physSliceDirty || needLabelRender) runPass(this.pLabel, this.rtLabel);
     renderer.setRenderTarget(prev);
   }
 
@@ -3278,13 +3460,13 @@ export class USSim {
     const rts = [
       this.rtElevA, this.rtElevB, this.rtSlice, this.rtSmoothTmp, this.rtSmooth,
       this.rtContext, this.rtPlaneField, this.rtPleura, this.rtScat, this.rtLabel,
-      this.rtBlock, this.rtBlockPrefix, this.rtTrans, this.rtShadow, this.rtLat,
+      this.rtBlock, this.rtBlockGroup, this.rtBlockPrefix, this.rtTrans, this.rtShadow, this.rtLat,
       this.rtEnvTmp, this.rtCompA, this.rtCompB, this.rtEnvRaw, this.rtEnv,
     ];
     for (const rt of rts) rt.dispose();
     const passes = [
       this.pSlice, this.pSmoothH, this.pSmoothV, this.pContext, this.pTissueField,
-      this.pPleura, this.pScat, this.pLabel, this.pBlock, this.pBlockPrefix,
+      this.pPleura, this.pScat, this.pLabel, this.pBlock, this.pBlockGroup, this.pBlockPrefix,
       this.pTrans, this.pShadow, this.pLat, this.pAx, this.pCompAccum, this.pSri,
     ];
     for (const pass of passes) {

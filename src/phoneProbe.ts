@@ -5,7 +5,6 @@ import {
   estimatePhonePose,
   MARKER_LIGHT_HEX,
   OneEuroFilter,
-  renderDualMarkerCardSVG,
   type DetectedMarker,
   type OpticalPose,
 } from './aruco';
@@ -65,8 +64,6 @@ import {
   computePostureInvariantXrToModel,
   computeRegionalXrCore,
 } from './tracking/xrTracker';
-import serveHttpsPy from '../serve_https.py?raw';
-import phoneCompanionHtml from '../public/sonobody_phone_probe.html?raw';
 
 export {
   computeDecoupledImuBeamAzimuthRad,
@@ -75,6 +72,37 @@ export {
 };
 
 const DEFAULT_HOSTED_COMPANION_URL = 'https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html';
+
+async function gunzipBase64Text(b64: string): Promise<string> {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('DecompressionStream is unavailable in this browser.');
+  }
+  const ds = new DecompressionStream('gzip');
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  return await new Response(stream).text();
+}
+
+async function loadCompanionHtmlText(): Promise<string> {
+  if (location.protocol === 'file:') {
+    const gzB64 = (window as any).__SB_BUNDLE?.companionHtmlGzB64;
+    if (!gzB64 || typeof gzB64 !== 'string') {
+      throw new Error('Embedded companion bundle is missing in this standalone file.');
+    }
+    return await gunzipBase64Text(gzB64);
+  }
+  const res = await fetch('./sonobody_phone_probe.html', { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Failed to fetch sonobody_phone_probe.html (${res.status}).`);
+  return await res.text();
+}
+
+async function loadServeHttpsPyText(): Promise<string> {
+  const res = await fetch('./serve_https.py', { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Failed to fetch serve_https.py (${res.status}).`);
+  return await res.text();
+}
 
 export type GripMode = 'body' | 'standing' | 'flat';
 export type ScanMode = 'body' | 'desk';
@@ -227,9 +255,9 @@ export function isControllerMode(): boolean {
 function getRoomCode(): string {
   const qs = new URLSearchParams(location.search);
   const qRoom = qs.get('room');
-  if (qRoom && /^[A-Za-z0-9_-]{2,24}$/.test(qRoom)) return qRoom;
+  if (qRoom && /^[A-Za-z0-9_-]{2,24}$/.test(qRoom)) return qRoom.toUpperCase();
   const hMatch = location.hash.match(/room=([A-Za-z0-9_-]{2,24})/);
-  if (hMatch) return hMatch[1];
+  if (hMatch) return hMatch[1].toUpperCase();
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let s = '';
   for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
@@ -256,535 +284,18 @@ async function loadPeerJS(): Promise<any> {
   return window.Peer || Peer;
 }
 
-/* ================================================================== MOBILE CONTROLLER UI */
+/* ================================================================== LEGACY CONTROLLER REDIRECT */
 
+/** Redirect legacy ?controller=1 / #controller URLs to the standalone companion app (export kept for src/main.ts). */
 export function bootControllerUI(): void {
   const room = getRoomCode();
-  const hostPeerId = getQueryParam('peer');
-  document.body.className = 'controller-mode';
-  document.title = `SonoBody USG Probe · ${room}`;
-
-  document.body.innerHTML = `
-    <div id="ctrlShell" class="ctrl-shell body-grip">
-      <header class="ctrl-collar">
-        <div class="ctrl-collar-row">
-          <span class="ctrl-probe-title">🩺 SonoBody Probe</span>
-          <div class="ctrl-collar-pills">
-            <button id="ctrlAwakeBtn" type="button" class="ctrl-awake-pill">☀ Awake</button>
-            <span id="ctrlLinkBadge" class="ctrl-pill">Link: Checking…</span>
-            <button id="ctrlTopLockBtn" type="button" class="ctrl-top-lock" title="Lock touch">🔒</button>
-          </div>
-        </div>
-      </header>
-
-      <div class="ctrl-body-wrap">
-        <aside class="ctrl-lateral" aria-label="Lateral probe orientation marker ridge">
-          <span class="ctrl-marker-led"></span>
-          <span class="ctrl-marker-txt">● MARKER · LATERAL</span>
-          <span class="ctrl-marker-bump"></span>
-        </aside>
-
-        <div class="ctrl-main">
-          <section class="ctrl-deck">
-            <div class="ctrl-mid-strip">
-              <span class="ctrl-room">ROOM <b>${room}</b></span>
-              <span id="ctrlImuReadout" class="ctrl-angles">IMU Ready</span>
-            </div>
-            <div class="ctrl-thumb-row">
-              <button id="ctrlTareBtn" type="button" class="ctrl-big tare">
-                <b>🎯 TARE</b>
-                <small>Zero neutral</small>
-              </button>
-              <button id="ctrlClutchBtn" type="button" class="ctrl-big clutch">
-                <b>✋ CLUTCH</b>
-                <small>Hold to move</small>
-              </button>
-              <button id="ctrlLockBtn" type="button" class="ctrl-big lock-key">
-                <b>🔒 LOCK</b>
-                <small>Touch shield</small>
-              </button>
-            </div>
-            <div class="ctrl-btn-row">
-              <button id="ctrlGyroBtn" type="button" class="ctrl-btn acc">🧭 Gyro</button>
-              <button id="ctrlGripBtn" type="button" class="ctrl-btn">🩺 Body</button>
-              <button id="ctrlFreezeBtn" type="button" class="ctrl-btn">❄ Freeze</button>
-            </div>
-          </section>
-          <div class="ctrl-orient-strip">
-            <span class="med-lbl">◀ MEDIAL</span>
-            <span class="lat-lbl">NOTCH = LATERAL ● ▶</span>
-          </div>
-          <section class="ctrl-markers" aria-label="Optical tracking targets">
-            <div class="ctrl-beacon-card">
-              ${renderDualMarkerCardSVG()}
-            </div>
-          </section>
-        </div>
-
-        <aside class="ctrl-grip-ribs" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i>
-        </aside>
-      </div>
-
-      <footer id="ctrlBodyBanner" class="ctrl-footprint">
-        <div class="ctrl-fp-title">▼ ACOUSTIC FOOTPRINT · PRESS EDGE ONTO ACTIVE ANATOMY ▼</div>
-      </footer>
-    </div>
-
-    <div id="ctrlLockShield" class="ctrl-lock-shield" hidden>
-      <button id="ctrlUnlockHoldBtn" type="button" class="ctrl-unlock-pill">
-        <div id="ctrlUnlockFill" class="ctrl-unlock-fill"></div>
-        <span id="ctrlUnlockLabel">🔒 TOUCH LOCKED · Hold 1.2s to Unlock</span>
-      </button>
-      <div class="ctrl-lock-note">Top Keypad Locked · Bottom Optical Markers Clear</div>
-    </div>
-
-    <video id="ctrlNoSleepVid" playsinline muted loop style="position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;left:-10px;top:-10px"></video>
-  `;
-
-  const shellEl = document.getElementById('ctrlShell') as HTMLElement;
-  const bodyBanner = document.getElementById('ctrlBodyBanner') as HTMLElement;
-  const awakeBtn = document.getElementById('ctrlAwakeBtn') as HTMLButtonElement;
-  const topLockBtn = document.getElementById('ctrlTopLockBtn') as HTMLButtonElement;
-  const lockBtn = document.getElementById('ctrlLockBtn') as HTMLButtonElement;
-  const lockShield = document.getElementById('ctrlLockShield') as HTMLElement;
-  const unlockHoldBtn = document.getElementById('ctrlUnlockHoldBtn') as HTMLButtonElement;
-  const unlockFill = document.getElementById('ctrlUnlockFill') as HTMLElement;
-  const unlockLabel = document.getElementById('ctrlUnlockLabel') as HTMLElement;
-  const noSleepVid = document.getElementById('ctrlNoSleepVid') as HTMLVideoElement;
-  const gyroBtn = document.getElementById('ctrlGyroBtn') as HTMLButtonElement;
-  const gripBtn = document.getElementById('ctrlGripBtn') as HTMLButtonElement;
-  const freezeBtn = document.getElementById('ctrlFreezeBtn') as HTMLButtonElement;
-  const tareBtn = document.getElementById('ctrlTareBtn') as HTMLButtonElement;
-  const clutchBtn = document.getElementById('ctrlClutchBtn') as HTMLButtonElement;
-  const linkBadge = document.getElementById('ctrlLinkBadge') as HTMLElement;
-  const imuReadout = document.getElementById('ctrlImuReadout') as HTMLElement;
-
-  let grip: GripMode = 'body';
-  let clutch = false;
-  let freeze = false;
-  let touchLocked = false;
-  let wakeLocked = false;
-  let noSleepActive = false;
-  let tareSeq = 0;
-  let seq = 0;
-  let lastPostMs = 0;
-  let serverRelayAvailable = false;
-  let gyroActive = false;
-  let sensorSource = 'idle';
-  let rtcConn: any = null;
-  let peerInstance: any = null;
-  let connectingRtc = false;
-  const quat = new THREE.Quaternion(0, 0, 0, 1);
-
-  /* Wake-Lock + NoSleep silent stream */
-  let wakeSentinel: any = null;
-  let noSleepStarted = false;
-  const nsCanvas = document.createElement('canvas');
-  nsCanvas.width = 2;
-  nsCanvas.height = 2;
-  const nsCtx = nsCanvas.getContext('2d');
-
-  const updateAwakeUI = () => {
-    const on = wakeLocked || noSleepActive;
-    awakeBtn.classList.toggle('on', on);
-    awakeBtn.textContent = on ? '☀ Awake ✓' : '☀ Awake';
-  };
-
-  const requestWake = async () => {
-    if ('wakeLock' in navigator && (navigator as any).wakeLock?.request) {
-      try {
-        if (!wakeSentinel || wakeSentinel.released) {
-          wakeSentinel = await (navigator as any).wakeLock.request('screen');
-          wakeLocked = true;
-          wakeSentinel.addEventListener?.('release', () => {
-            wakeLocked = false;
-            updateAwakeUI();
-          });
-        } else {
-          wakeLocked = true;
-        }
-      } catch {}
-    }
-    updateAwakeUI();
-  };
-
-  const ensureNoSleep = () => {
-    if (!noSleepStarted && (nsCanvas as any).captureStream) {
-      try {
-        if (nsCtx) { nsCtx.fillStyle = '#fff'; nsCtx.fillRect(0, 0, 2, 2); }
-        noSleepVid.srcObject = (nsCanvas as any).captureStream(1);
-        noSleepStarted = true;
-      } catch {}
-    }
-    if (noSleepStarted && noSleepVid.paused) {
-      noSleepVid.play().then(() => { noSleepActive = true; updateAwakeUI(); }).catch(() => {});
-    }
-  };
-
-  const keepAwake = () => { void requestWake(); ensureNoSleep(); };
-  void requestWake();
-  document.addEventListener('pointerdown', keepAwake, { passive: true });
-  document.addEventListener('touchstart', keepAwake, { passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
-  setInterval(() => {
-    if (document.visibilityState === 'visible') {
-      if (!wakeSentinel || wakeSentinel.released) void requestWake();
-      if (noSleepStarted && noSleepVid.paused) ensureNoSleep();
-    }
-  }, 4000);
-  awakeBtn.onclick = () => {
-    keepAwake();
-    document.documentElement.requestFullscreen?.().catch(() => {});
-  };
-
-  /* Accidental-Touch Lock Shield (1.2s hold to unlock) */
-  const HOLD_MS = 1200;
-  let holdStart = 0;
-  let holdRaf = 0;
-
-  const cancelHold = () => {
-    if (holdRaf) { cancelAnimationFrame(holdRaf); holdRaf = 0; }
-    holdStart = 0;
-    unlockFill.style.width = '0%';
-    if (touchLocked) unlockLabel.textContent = '🔒 TOUCH LOCKED · Hold 1.2s to Unlock';
-  };
-
-  const setLocked = (locked: boolean) => {
-    touchLocked = locked;
-    shellEl.classList.toggle('is-locked', touchLocked);
-    lockShield.hidden = !touchLocked;
-    if (touchLocked) {
-      setClutchState(false);
-      unlockFill.style.width = '0%';
-      unlockLabel.textContent = '🔒 TOUCH LOCKED · Hold 1.2s to Unlock';
-    } else {
-      cancelHold();
-    }
-  };
-
-  const stepHold = () => {
-    if (!holdStart || !touchLocked) return;
-    const elapsed = performance.now() - holdStart;
-    unlockFill.style.width = `${Math.min(100, (elapsed / HOLD_MS) * 100).toFixed(1)}%`;
-    if (elapsed >= HOLD_MS) {
-      holdStart = 0;
-      holdRaf = 0;
-      setLocked(false);
-      return;
-    }
-    holdRaf = requestAnimationFrame(stepHold);
-  };
-
-  for (const evName of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'click']) {
-    lockShield.addEventListener(evName, (e) => {
-      if (e.target === unlockHoldBtn || unlockHoldBtn.contains(e.target as Node)) return;
-      e.preventDefault();
-      e.stopPropagation();
-    }, { passive: false });
-  }
-
-  unlockHoldBtn.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    try { unlockHoldBtn.setPointerCapture?.(e.pointerId); } catch {}
-    holdStart = performance.now();
-    unlockLabel.textContent = '🔓 Unlocking… Keep Holding';
-    if (holdRaf) cancelAnimationFrame(holdRaf);
-    holdRaf = requestAnimationFrame(stepHold);
-  });
-  unlockHoldBtn.addEventListener('pointerup', (e) => { e.preventDefault(); e.stopPropagation(); cancelHold(); });
-  unlockHoldBtn.addEventListener('pointercancel', cancelHold);
-  lockBtn.onclick = () => setLocked(true);
-  topLockBtn.onclick = () => setLocked(true);
-
-  const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('sonopelvis-probe-' + room) : null;
-
-  const updateLinkBadge = () => {
-    const parts: string[] = [];
-    if (serverRelayAvailable) parts.push('LAN ✓');
-    if (rtcConn?.open) parts.push('WebRTC ✓');
-    if (!parts.length && bc) parts.push('Local ✓');
-    linkBadge.textContent = parts.length ? `● ${parts.join('+')}` : 'Offline';
-    linkBadge.classList.toggle('ok', serverRelayAvailable || !!rtcConn?.open);
-  };
-
-  const isPrivateHost = /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|.*\.local)$/i.test(location.hostname);
-  if (location.protocol === 'https:' && isPrivateHost) {
-    fetch('/api/info', { cache: 'no-store' })
-      .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null))
-      .then((info) => {
-        if (info?.ok) {
-          serverRelayAvailable = true;
-          updateLinkBadge();
-        }
-      })
-      .catch(() => {});
-  }
-  updateLinkBadge();
-
-  const connectHostWebRtc = () => {
-    if (!hostPeerId || connectingRtc) return;
-    connectingRtc = true;
-    linkBadge.textContent = 'Linking…';
-    loadPeerJS()
-      .then((PeerCtor) => {
-        if (peerInstance) { try { peerInstance.destroy(); } catch {} }
-        const peer = new PeerCtor();
-        peerInstance = peer;
-        peer.on('open', () => {
-          const conn = peer.connect(hostPeerId, { serialization: 'json', reliable: false });
-          conn.on('open', () => {
-            connectingRtc = false;
-            rtcConn = conn;
-            updateLinkBadge();
-            emitPacket(true);
-          });
-          conn.on('close', () => { connectingRtc = false; rtcConn = null; updateLinkBadge(); });
-          conn.on('error', () => { connectingRtc = false; });
-        });
-        peer.on('error', () => { connectingRtc = false; updateLinkBadge(); });
-      })
-      .catch(() => { connectingRtc = false; updateLinkBadge(); });
-  };
-  if (hostPeerId) connectHostWebRtc();
-
-  setInterval(() => {
-    if (rtcConn?.open) {
-      try { rtcConn.send({ type: 'ping', t: Date.now() }); } catch {}
-    } else if (hostPeerId && !connectingRtc) {
-      connectHostWebRtc();
-    }
-  }, 3000);
-
-  let posting = false;
-  const emitPacket = (force = false) => {
-    const now = performance.now();
-    if (!force && now - lastPostMs < 16) return;
-    lastPostMs = now;
-    seq++;
-    const pkt: ImuPacket = {
-      q: [quat.x, quat.y, quat.z, quat.w],
-      grip,
-      clutch,
-      tareSeq,
-      freeze,
-      sensor: sensorSource,
-      seq,
-      t: Date.now(),
-    };
-    if (bc) {
-      try { bc.postMessage(pkt); } catch {}
-    }
-    if (rtcConn?.open) {
-      try { rtcConn.send(pkt); } catch {}
-    }
-    if (serverRelayAvailable && (!posting || force)) {
-      posting = true;
-      fetch(`/api/imu?room=${encodeURIComponent(room)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(pkt),
-        keepalive: true,
-      })
-        .catch(() => {})
-        .finally(() => { posting = false; });
-    }
-  };
-
-  let relSensor: any = null;
-  let relSensorGotReading = false;
-  let doeAttached = false;
-
-  let imuRefAngles: { rot: number; tilt: number } | null = null;
-  const computeAnglesFromQuat = (q: THREE.Quaternion) => {
-    const vNegX = new THREE.Vector3(-1, 0, 0).applyQuaternion(q);
-    const vScreen = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
-    const vBeam = new THREE.Vector3(0, -1, 0).applyQuaternion(q);
-    const r2d = 180 / Math.PI;
-    const sgn = (vScreen.z - vBeam.z) >= 0 ? 1 : -1;
-    const signedDenom = sgn * Math.hypot(vScreen.z, vBeam.z);
-    return {
-      rot: -Math.atan2(vNegX.z, signedDenom) * r2d,
-      tilt: Math.atan2(vBeam.z, vScreen.z) * r2d,
-    };
-  };
-
-  const updateReadoutFromQuat = (q: THREE.Quaternion) => {
-    const cur = computeAnglesFromQuat(q);
-    if (!imuRefAngles) imuRefAngles = { ...cur };
-    const relRot = wrapDeg180(cur.rot - imuRefAngles.rot);
-    const relTilt = wrapDeg180(cur.tilt - imuRefAngles.tilt);
-    imuReadout.textContent = `ROT ${relRot.toFixed(0)}° · TILT ${relTilt.toFixed(0)}°`;
-  };
-
-  const applyEulerOrientation = (alpha: number, beta: number, gamma: number) => {
-    w3cEulerToQuaternion(alpha, beta, gamma, quat);
-    gyroActive = true;
-    updateReadoutFromQuat(quat);
-    emitPacket(false);
-  };
-
-  const onDeviceOrientation = (ev: DeviceOrientationEvent) => {
-    if (relSensorGotReading) return;
-    if (ev.alpha === null && ev.beta === null && ev.gamma === null) return;
-    sensorSource = 'deviceorientation';
-    applyEulerOrientation(ev.alpha ?? 0, ev.beta ?? 90, ev.gamma ?? 0);
-  };
-
-  const attachDeviceOrientationFallback = () => {
-    if (doeAttached || relSensorGotReading) return;
-    doeAttached = true;
-    window.addEventListener('deviceorientation', onDeviceOrientation);
-  };
-
-  const startPrimaryOrientationSensor = () => {
-    if (relSensor) {
-      if (!relSensorGotReading) attachDeviceOrientationFallback();
-      return;
-    }
-    const ROS = (window as any).RelativeOrientationSensor;
-    if (typeof ROS === 'function') {
-      try {
-        relSensor = new ROS({ frequency: 60, referenceFrame: 'screen' });
-        relSensor.addEventListener('reading', () => {
-          const q = relSensor?.quaternion;
-          if (!q || q.length < 4) return;
-          quat.set(q[0], q[1], q[2], q[3]).normalize();
-          relSensorGotReading = true;
-          gyroActive = true;
-          sensorSource = 'rel-sensor';
-          if (doeAttached) {
-            window.removeEventListener('deviceorientation', onDeviceOrientation);
-            doeAttached = false;
-          }
-          gyroBtn.textContent = '✅ 60Hz IMU';
-          gyroBtn.classList.add('active');
-          updateReadoutFromQuat(quat);
-          emitPacket(false);
-        });
-        relSensor.addEventListener('error', () => {
-          relSensor = null;
-          attachDeviceOrientationFallback();
-        });
-        relSensor.start();
-        setTimeout(() => {
-          if (!relSensorGotReading) attachDeviceOrientationFallback();
-        }, 450);
-        return;
-      } catch {
-        relSensor = null;
-      }
-    }
-    attachDeviceOrientationFallback();
-  };
-
-  const startGyro = async () => {
-    if (touchLocked) return;
-    keepAwake();
-    try {
-      const DOE = DeviceOrientationEvent as any;
-      if (typeof DOE?.requestPermission === 'function') {
-        const res = await DOE.requestPermission();
-        if (res !== 'granted') {
-          imuReadout.textContent = 'Gyro permission denied';
-          return;
-        }
-      }
-      gyroBtn.textContent = '✅ Gyro';
-      gyroBtn.classList.add('active');
-      startPrimaryOrientationSensor();
-      emitPacket(true);
-    } catch (err: any) {
-      imuReadout.textContent = err?.message || 'Gyro unavailable (needs HTTPS)';
-    }
-  };
-
-  gyroBtn.onclick = () => { void startGyro(); };
-  if (typeof (DeviceOrientationEvent as any)?.requestPermission !== 'function') {
-    startPrimaryOrientationSensor();
-  }
-
-  const applyGripUI = (g: GripMode) => {
-    grip = g;
-    gripBtn.textContent = g === 'body' ? '🩺 Body' : g === 'standing' ? '🧍 Stand' : '📱 Flat';
-    shellEl.classList.toggle('body-grip', g === 'body');
-    bodyBanner.hidden = false;
-  };
-
-  gripBtn.onclick = () => {
-    if (touchLocked) return;
-    const next: GripMode = grip === 'body' ? 'standing' : grip === 'standing' ? 'flat' : 'body';
-    applyGripUI(next);
-    emitPacket(true);
-  };
-
-  freezeBtn.onclick = () => {
-    if (touchLocked) return;
-    freeze = !freeze;
-    freezeBtn.classList.toggle('active', freeze);
-    freezeBtn.textContent = freeze ? '❄ Frozen' : '❄ Freeze';
-    emitPacket(true);
-  };
-
-  tareBtn.onclick = () => {
-    if (touchLocked) return;
-    tareSeq++;
-    tareBtn.classList.add('flash');
-    setTimeout(() => tareBtn.classList.remove('flash'), 180);
-    emitPacket(true);
-  };
-
-  const setClutchState = (held: boolean) => {
-    if (clutch === held) return;
-    clutch = held;
-    clutchBtn.classList.toggle('held', clutch);
-    emitPacket(true);
-  };
-
-  clutchBtn.addEventListener('pointerdown', (e) => {
-    if (touchLocked) return;
-    e.preventDefault();
-    clutchBtn.setPointerCapture?.(e.pointerId);
-    setClutchState(true);
-  });
-  clutchBtn.addEventListener('pointerup', (e) => { e.preventDefault(); setClutchState(false); });
-  clutchBtn.addEventListener('pointercancel', () => setClutchState(false));
-  clutchBtn.addEventListener('lostpointercapture', () => setClutchState(false));
-
-  setInterval(() => { if (gyroActive || serverRelayAvailable || rtcConn?.open) emitPacket(true); }, 500);
-
-  window.__SP_CTRL = {
-    setOrientation: (a, b, g) => applyEulerOrientation(a, b, g),
-    setClutch: (held) => { if (!touchLocked) setClutchState(held); },
-    triggerTare: () => { tareBtn.click(); },
-    setGrip: (g) => {
-      if (touchLocked) return;
-      applyGripUI(g);
-      emitPacket(true);
-    },
-    setFreeze: (f) => {
-      if (touchLocked) return;
-      freeze = f;
-      freezeBtn.classList.toggle('active', freeze);
-      freezeBtn.textContent = freeze ? '❄ Frozen' : '❄ Freeze';
-      emitPacket(true);
-    },
-    setLocked: (locked) => setLocked(locked),
-    getSensorSource: () => sensorSource,
-    getState: () => ({
-      room,
-      grip,
-      clutch,
-      tareSeq,
-      freeze,
-      locked: touchLocked,
-      wakeLocked: wakeLocked || noSleepActive,
-      sensorSource,
-      seq,
-      q: [quat.x, quat.y, quat.z, quat.w],
-    }),
-  };
+  const peer = getQueryParam('peer');
+  const token = getQueryParam('token');
+  const params = new URLSearchParams({ room });
+  if (peer) params.set('peer', peer);
+  if (token) params.set('token', token);
+  const dirBase = location.href.split('?')[0].split('#')[0].replace(/\/[^/]*$/, '/');
+  location.replace(`${dirBase}sonobody_phone_probe.html?${params.toString()}`);
 }
 
 /* ================================================================== HOST TRACKER + FUSION */
@@ -934,8 +445,11 @@ export class HostPhoneTracker {
   private arucoMissStreak = 0;
   private lastTeleUpdateMs = 0;
   private lastTeleText = '';
+  private webcamGen = 0;
   private _qRaw = new THREE.Quaternion();
   private _qRel = new THREE.Quaternion();
+  private _m4Tmp = new THREE.Matrix4();
+  private _qDesk = new THREE.Quaternion();
   private _eRel = new THREE.Euler();
   private _vNegX = new THREE.Vector3();
   private _vScreen = new THREE.Vector3();
@@ -1272,7 +786,7 @@ export class HostPhoneTracker {
     this.captureCanvas = document.createElement('canvas');
     this.captureCanvas.width = POSE_W;
     this.captureCanvas.height = POSE_H;
-    this.capCtx = this.captureCanvas.getContext('2d', { willReadFrequently: true })!;
+    this.capCtx = this.captureCanvas.getContext('2d')!;
 
     this.fullFrameCanvas = document.createElement('canvas');
     this.fullFrameCanvas.width = CAP_W;
@@ -1302,8 +816,10 @@ export class HostPhoneTracker {
     this.setupLocalChannels();
     this.refreshQR();
     this.linkWatchdogTimer = window.setInterval(() => {
-      if (!this.phoneLinked) return;
+      if (!this.phoneLinked && !this.tracking) return;
       const nowMs = performance.now();
+      this.fusionEstimator.step(nowMs);
+      if (!this.phoneLinked) return;
       const staleMs = nowMs - Math.max(this.lastOnboardingMs, this.lastImuMs);
       if (staleMs > 2300) {
         this.renderOnboardingCard();
@@ -1840,6 +1356,11 @@ export class HostPhoneTracker {
     if (raw.type === 'onboarding_state') {
       const parsed = parseOnboardingPacket(raw);
       if (parsed.ok && parsed.state) {
+        if (typeof raw.sessionId === 'string' && raw.sessionId && raw.sessionId !== this.activeSessionId) {
+          this.activeSessionId = raw.sessionId;
+          this.fusionEstimator.setActiveSessionId(raw.sessionId);
+          this.packetDedup.reset();
+        }
         this.lastOnboardingState = parsed.state;
         this.lastOnboardingMs = performance.now();
         this.phoneLinked = true;
@@ -2050,7 +1571,7 @@ export class HostPhoneTracker {
     const rm = encodeURIComponent(this.room);
     const pr = this.cloudPeerId ? `&peer=${encodeURIComponent(this.cloudPeerId)}` : '';
     if (this.lanBaseUrl) {
-      return `${this.lanBaseUrl}/?controller=1&room=${rm}${pr}`;
+      return `${this.lanBaseUrl}/sonobody_phone_probe.html?room=${rm}${pr}`;
     }
     const hosted = this.companionUrl.trim();
     if (hosted && /^https?:\/\//i.test(hosted)) {
@@ -2061,10 +1582,8 @@ export class HostPhoneTracker {
     if (this.cloudPeerId) {
       return `SONOPELVIS://PAIR?room=${rm}&peer=${encodeURIComponent(this.cloudPeerId)}`;
     }
-    const base = `${location.href.split('?')[0].split('#')[0]}`;
-    return location.protocol === 'file:'
-      ? `${base}#controller&room=${rm}`
-      : `${base}?controller=1&room=${rm}`;
+    const dirBase = location.href.split('?')[0].split('#')[0].replace(/\/[^/]*$/, '/');
+    return `${dirBase}sonobody_phone_probe.html?room=${rm}`;
   }
 
   private buildSingleFileZip(filename: string, content: string): Uint8Array {
@@ -2116,43 +1635,45 @@ export class HostPhoneTracker {
     return out;
   }
 
-  private downloadPhoneCompanionHtml(): void {
-    const blob = new Blob([phoneCompanionHtml], { type: 'text/html;charset=utf-8' });
+  private triggerBlobDownload(blob: Blob, filename: string): void {
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = blobUrl;
-    a.download = 'sonobody_phone_probe.html';
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
   }
 
-  private downloadPhoneHttpsZip(): void {
-    const zipBytes = this.buildSingleFileZip('index.html', phoneCompanionHtml);
-    const copy = new Uint8Array(zipBytes.byteLength);
-    copy.set(zipBytes);
-    const blob = new Blob([copy.buffer], { type: 'application/zip' });
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = 'sonobody_phone_https_drop.zip';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+  private async downloadPhoneCompanionHtml(): Promise<void> {
+    try {
+      const html = await loadCompanionHtmlText();
+      this.triggerBlobDownload(new Blob([html], { type: 'text/html;charset=utf-8' }), 'sonobody_phone_probe.html');
+    } catch (e: any) {
+      this.serverHintEl.textContent = e?.message || 'Unable to download companion HTML.';
+    }
   }
 
-  private downloadWifiServerScript(): void {
-    const blob = new Blob([serveHttpsPy], { type: 'text/x-python;charset=utf-8' });
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = 'serve_https.py';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+  private async downloadPhoneHttpsZip(): Promise<void> {
+    try {
+      const html = await loadCompanionHtmlText();
+      const zipBytes = this.buildSingleFileZip('index.html', html);
+      const copy = new Uint8Array(zipBytes.byteLength);
+      copy.set(zipBytes);
+      this.triggerBlobDownload(new Blob([copy.buffer], { type: 'application/zip' }), 'sonobody_phone_https_drop.zip');
+    } catch (e: any) {
+      this.serverHintEl.textContent = e?.message || 'Unable to build companion HTTPS zip.';
+    }
+  }
+
+  private async downloadWifiServerScript(): Promise<void> {
+    try {
+      const py = await loadServeHttpsPyText();
+      this.triggerBlobDownload(new Blob([py], { type: 'text/x-python;charset=utf-8' }), 'serve_https.py');
+    } catch (e: any) {
+      this.serverHintEl.textContent = e?.message || 'Unable to fetch serve_https.py.';
+    }
   }
 
   private refreshQR(): void {
@@ -2164,10 +1685,10 @@ export class HostPhoneTracker {
     );
 
     const localPreviewUrl = (() => {
-      const base = `${location.href.split('?')[0].split('#')[0]}`;
+      const dirBase = location.href.split('?')[0].split('#')[0].replace(/\/[^/]*$/, '/');
       const rm = encodeURIComponent(this.room);
       const pr = this.cloudPeerId ? `&peer=${encodeURIComponent(this.cloudPeerId)}` : '';
-      return location.protocol === 'file:' ? `${base}#controller&room=${rm}${pr}` : `${base}?controller=1&room=${rm}${pr}`;
+      return `${dirBase}sonobody_phone_probe.html?room=${rm}${pr}`;
     })();
     this.openCtrlLink.href = this.lanBaseUrl ? url : localPreviewUrl;
 
@@ -2189,11 +1710,11 @@ export class HostPhoneTracker {
       const startBtn = this.qrContainer.querySelector('#ppStartPairBtn') as HTMLButtonElement | null;
       if (startBtn) startBtn.onclick = () => { void this.enableCloudWebRTC(); };
       const dlDropBtn = this.qrContainer.querySelector('#ppDlDropBtn') as HTMLButtonElement | null;
-      if (dlDropBtn) dlDropBtn.onclick = () => this.downloadPhoneHttpsZip();
+      if (dlDropBtn) dlDropBtn.onclick = () => { void this.downloadPhoneHttpsZip(); };
       const dlPhoneBtn = this.qrContainer.querySelector('#ppDlPhoneBtn') as HTMLButtonElement | null;
-      if (dlPhoneBtn) dlPhoneBtn.onclick = () => this.downloadPhoneCompanionHtml();
+      if (dlPhoneBtn) dlPhoneBtn.onclick = () => { void this.downloadPhoneCompanionHtml(); };
       const dlSrvBtn = this.qrContainer.querySelector('#ppDlServerBtn') as HTMLButtonElement | null;
-      if (dlSrvBtn) dlSrvBtn.onclick = () => this.downloadWifiServerScript();
+      if (dlSrvBtn) dlSrvBtn.onclick = () => { void this.downloadWifiServerScript(); };
 
       this.qrUrlEl.textContent = `ROOM ${this.room} · Click above to generate QR`;
       this.qrUrlEl.title = 'Click Start Phone Pairing QR to link with sonobody_phone_probe.html';
@@ -2202,9 +1723,7 @@ export class HostPhoneTracker {
       this.qrContainer.classList.remove('is-setup');
       this.qrContainer.title = 'Click to enlarge QR code for instant phone scanning';
       this.qrContainer.innerHTML = renderQRCodeSVG(url, 184);
-      const label = url.startsWith('SONOPELVIS://')
-        ? `ROOM ${this.room} · 🔍 Click QR to enlarge`
-        : `ROOM ${this.room} · 🔍 Click QR to enlarge`;
+      const label = `ROOM ${this.room} · 🔍 Click QR to enlarge`;
       this.qrUrlEl.textContent = label;
       this.qrUrlEl.title = url;
       this.btnCloud.hidden = !!this.cloudPeerId;
@@ -2380,6 +1899,22 @@ export class HostPhoneTracker {
       if (c && c.open) {
         try { c.send(msg); } catch {}
       }
+    }
+    if (
+      this.lanBaseUrl &&
+      msg &&
+      (msg.type === 'hello_ack' ||
+        msg.type === 'cal_guide' ||
+        msg.type === 'host_cal_guide' ||
+        msg.type === 'recalibrate_required' ||
+        msg.type === 'host_heartbeat')
+    ) {
+      const url = `${this.lanBaseUrl}/api/host_cmd?room=${encodeURIComponent(this.room)}`;
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...msg, room: this.room }),
+      }).catch(() => {});
     }
   }
 
@@ -2632,7 +2167,7 @@ export class HostPhoneTracker {
       source: pkt.xr ? 'phone_webxr' : 'phone_imu',
       sessionId: typeof pkt.sessionId === 'string' && pkt.sessionId ? pkt.sessionId : (this.activeSessionId ?? `legacy_${this.room}`),
       sequence: typeof pkt.seq === 'number' ? pkt.seq : 0,
-      captureTimestampMs: typeof pkt.captureTimestampMs === 'number' ? pkt.captureTimestampMs : (typeof pkt.t === 'number' ? pkt.t : now),
+      captureTimestampMs: typeof pkt.captureTimestampMs === 'number' && Number.isFinite(pkt.captureTimestampMs) ? pkt.captureTimestampMs : now,
       receiveTimestampMs: now,
       frameId: 'PHYSICAL_SUBJECT',
       positionM: pkt.xr ? [pkt.xr.tip[0], pkt.xr.tip[1], pkt.xr.tip[2]] : undefined,
@@ -2818,6 +2353,7 @@ export class HostPhoneTracker {
       this.telemetryEl.textContent = 'Webcam API requires HTTPS or localhost';
       return;
     }
+    const gen = ++this.webcamGen;
     try {
       if (this.scanMode === 'body') {
         this.telemetryEl.textContent = 'Loading Body Pose AI…';
@@ -2827,10 +2363,15 @@ export class HostPhoneTracker {
         video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, facingMode: 'user' },
         audio: false,
       });
+      if (gen !== this.webcamGen) {
+        for (const tr of stream.getTracks()) tr.stop();
+        return;
+      }
       this.demoMode = false;
       this.btnDemo.classList.remove('on');
       await this.startWithStream(stream);
     } catch (err: any) {
+      if (gen !== this.webcamGen) return;
       this.telemetryEl.textContent = err?.message || 'Camera permission denied';
     }
   }
@@ -2983,6 +2524,7 @@ export class HostPhoneTracker {
   }
 
   stopTracking(resetButtons = true): void {
+    this.webcamGen++;
     const wasTracking = this.tracking;
     this.tracking = false;
     cancelAnimationFrame(this.rafId);
@@ -3014,7 +2556,7 @@ export class HostPhoneTracker {
       this.btnDemo.classList.remove('on');
       this.setTelemetry(
         this.scanMode === 'body'
-          ? 'Camera stopped · Aim webcam at your Right Hip'
+          ? 'Camera stopped · Aim webcam at active scan region'
           : 'Camera stopped',
         true
       );
@@ -3087,7 +2629,7 @@ export class HostPhoneTracker {
     }));
   }
 
-  private detectMarkersRoiFirst(src: CanvasImageSource, srcW: number, srcH: number): DetectedMarker[] {
+  private detectMarkersRoiFirst(src: CanvasImageSource, srcW: number, srcH: number, xrLive = false): DetectedMarker[] {
     const isLiveVideo = typeof HTMLVideoElement !== 'undefined' && src instanceof HTMLVideoElement;
     const isBodyMode = this.scanMode === 'body';
     const allowMirrored = this.bodyMapper.getFlipLR();
@@ -3103,10 +2645,6 @@ export class HostPhoneTracker {
         if (srcW > ROI_SZ || srcH > ROI_SZ) {
           const cropW = Math.min(ROI_SZ, srcW);
           const cropH = Math.min(ROI_SZ, srcH);
-          if (this.roiCanvas.width !== cropW || this.roiCanvas.height !== cropH) {
-            this.roiCanvas.width = cropW;
-            this.roiCanvas.height = cropH;
-          }
           const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(this.lastMarkerCenterNative.x - cropW * 0.5)));
           const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(this.lastMarkerCenterNative.y - cropH * 0.5)));
           this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
@@ -3130,6 +2668,11 @@ export class HostPhoneTracker {
         }
       }
 
+      if (xrLive) {
+        this.roiUsedLastFrame = false;
+        return [];
+      }
+
       // Unlocked body scan: alternate 320x320 2-pass hand crop (every 65ms) and 640x360 2-pass full-frame (every 240ms)
       const hint = this.bodyMapper.getProbeSearchCenterPx();
       if (hint && (nowMs - this.lastRoiArucoSearchMs) >= 65 && (srcW > 320 || srcH > 320)) {
@@ -3137,10 +2680,6 @@ export class HostPhoneTracker {
         const handCrop = 320;
         const cropW = Math.min(handCrop, srcW);
         const cropH = Math.min(handCrop, srcH);
-        if (this.roiCanvas.width !== cropW || this.roiCanvas.height !== cropH) {
-          this.roiCanvas.width = cropW;
-          this.roiCanvas.height = cropH;
-        }
         const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(hint.x - cropW * 0.5)));
         const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(hint.y - cropH * 0.5)));
         this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
@@ -3186,10 +2725,6 @@ export class HostPhoneTracker {
         };
         const cropW = Math.min(ROI_SZ, srcW);
         const cropH = Math.min(ROI_SZ, srcH);
-        if (this.roiCanvas.width !== cropW || this.roiCanvas.height !== cropH) {
-          this.roiCanvas.width = cropW;
-          this.roiCanvas.height = cropH;
-        }
         const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(refCenter.x - cropW * 0.5)));
         const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(refCenter.y - cropH * 0.5)));
         this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
@@ -3232,10 +2767,6 @@ export class HostPhoneTracker {
     if (searchCenter && (srcW > ROI_SZ || srcH > ROI_SZ)) {
       const cropW = Math.min(ROI_SZ, srcW);
       const cropH = Math.min(ROI_SZ, srcH);
-      if (this.roiCanvas.width !== cropW || this.roiCanvas.height !== cropH) {
-        this.roiCanvas.width = cropW;
-        this.roiCanvas.height = cropH;
-      }
       const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(searchCenter.x - cropW * 0.5)));
       const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(searchCenter.y - cropH * 0.5)));
       this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
@@ -3253,6 +2784,19 @@ export class HostPhoneTracker {
         return mapped;
       }
     }
+
+    // Skip unlocked full-frame ArUco search while live WebXR 6-DoF is driving pose
+    if (xrLive && !searchCenter) {
+      this.roiUsedLastFrame = false;
+      return [];
+    }
+
+    // Throttle unlocked live Desk Mode full-frame misses to 140 ms
+    if (isLiveVideo && !isBodyMode && !searchCenter && (nowMs - this.lastFullArucoSearchMs) < 140) {
+      this.roiUsedLastFrame = false;
+      return [];
+    }
+    this.lastFullArucoSearchMs = nowMs;
 
     // 2b. Fallback: aspect-preserving decimated full-frame search (640x360 at 720p, 640x480 at 4:3)
     this.roiUsedLastFrame = false;
@@ -3287,10 +2831,6 @@ export class HostPhoneTracker {
       if (refCenter) {
         const cropW = Math.min(ROI_SZ, srcW);
         const cropH = Math.min(ROI_SZ, srcH);
-        if (this.roiCanvas.width !== cropW || this.roiCanvas.height !== cropH) {
-          this.roiCanvas.width = cropW;
-          this.roiCanvas.height = cropH;
-        }
         const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(refCenter.x - cropW * 0.5)));
         const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(refCenter.y - cropH * 0.5)));
         this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
@@ -3838,7 +3378,8 @@ export class HostPhoneTracker {
       this.hasGoalSurface = false;
     }
 
-    const markers = this.detectMarkersRoiFirst(src, srcW, srcH);
+    const xrLiveEarly = this.xrActive && (performance.now() - this.xrLastPktMs < 1500);
+    const markers = this.detectMarkersRoiFirst(src, srcW, srcH, xrLiveEarly);
     this.markersDetected = markers;
     const pnpMarkers = this.unmirrorMarkersForPnp(markers, srcW);
 
@@ -4157,6 +3698,14 @@ export class HostPhoneTracker {
       this.cameraIntrinsics
     );
     if (optPose) {
+      const r = optPose.rotRel;
+      const m4 = this._m4Tmp.set(
+        r[0], r[1], r[2], 0,
+        r[3], r[4], r[5], 0,
+        r[6], r[7], r[8], 0,
+        0, 0, 0, 1,
+      );
+      const qDesk = this._qDesk.setFromRotationMatrix(m4).normalize();
       this.fusionEstimator.ingest({
         schemaVersion: SCHEMA_VERSION,
         source: 'webcam_aruco',
@@ -4166,6 +3715,7 @@ export class HostPhoneTracker {
         receiveTimestampMs: performance.now(),
         frameId: 'WEBCAM_CAM',
         positionM: [optPose.pos[0], optPose.pos[1], optPose.pos[2]],
+        orientation: [qDesk.x, qDesk.y, qDesk.z, qDesk.w],
         axesObserved: { position: true, orientation: true, depth: false },
         quality: markers.length >= 2 ? 0.92 : 0.72,
         status: 'ok',

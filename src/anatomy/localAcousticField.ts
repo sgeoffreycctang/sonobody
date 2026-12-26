@@ -795,6 +795,10 @@ export interface PackedTubeFieldResult {
   /** `32 x 16` RGBA32F spatial tile index over `uLM` (2048 floats), 2 texels per tile x 4 channels x 2 packed `segIdx+1` slots per float (16 per tile). */
   tileData: Float32Array;
   activeStructureIds: Set<string>;
+  /** Number of active rows in `tubeSegTex` (`4` when `segCount > 0` in the `512x4` layout, else `0`). */
+  activeSegRows?: number;
+  /** Number of active rows (`0..16`) from row 0 covering non-empty tiles in `tubeTileTex`. */
+  activeTileRows?: number;
 }
 
 export interface PackTubeFieldOptions {
@@ -807,6 +811,7 @@ export interface PackTubeFieldOptions {
   deform?: TubeDeformState;
   respExcursionM?: number;
   respWeightById?: ReadonlyMap<string, number>;
+  variantOffsetFn?: (structureId: string) => readonly [number, number, number];
 }
 
 /** Losslessly pack two segment indices (`segIdx+1` in `0..512`, `0`=empty) into one exact IEEE-754 float32 (10-bit each, max 1,048,575 < 2^24). */
@@ -1002,17 +1007,66 @@ export class AnalyticTubeFieldPacker {
       if (!runtimeId || runtimeId <= 0 || runtimeId > 4095) continue;
       if (curve.pointsM.length < 2) continue;
 
-      const worldPts = curve.pointsM.map((pt) =>
-        toQueryPointM(pt, curve.region, curve.coordinateSpace, side, false, bilateralNative),
-      );
+      const respW = opts.respWeightById?.get(curve.id)
+        ?? (curve.masterId ? opts.respWeightById?.get(curve.masterId) : undefined)
+        ?? 0;
+      const vOff = opts.variantOffsetFn?.(curve.id)
+        ?? (curve.masterId ? opts.variantOffsetFn?.(curve.masterId) : undefined);
+      const vx = vOff ? vOff[0] : 0;
+      const vy = vOff ? vOff[1] : 0;
+      const vz = vOff ? vOff[2] : 0;
+      const respShiftY = (Math.abs(respExcursionM) > 1e-6 && respW > 0)
+        ? (respExcursionM < 0 ? respExcursionM : -respExcursionM) * respW
+        : 0;
+
+      // Fast world-space AABB cull before allocating worldPts array
+      if (
+        curve.minM && curve.maxM &&
+        Number.isFinite(curve.minM[0]) && Number.isFinite(curve.minM[1]) && Number.isFinite(curve.minM[2]) &&
+        Number.isFinite(curve.maxM[0]) && Number.isFinite(curve.maxM[1]) && Number.isFinite(curve.maxM[2])
+      ) {
+        const radiiSrc = curve.rMajorMm ?? curve.radiiMm;
+        let maxRM = 0.00025;
+        for (let ri = 0; ri < radiiSrc.length; ri++) {
+          const rM = Math.max(2e-5, (radiiSrc[ri] ?? 0.25) * 0.001);
+          if (rM > maxRM) maxRM = rM;
+        }
+        const deformPad = (deform?.enabled && deform.indentM > 1e-6) ? (deform.indentM * 1.16 + 0.002) : 0;
+        const pad = maxRM + deformPad;
+        const wMin = toQueryPointM(curve.minM, curve.region, curve.coordinateSpace, side, false, bilateralNative);
+        const wMax = toQueryPointM(curve.maxM, curve.region, curve.coordinateSpace, side, false, bilateralNative);
+        const x0 = Math.min(wMin[0], wMax[0]) + vx;
+        const x1 = Math.max(wMin[0], wMax[0]) + vx;
+        const y0 = Math.min(wMin[1], wMax[1]) + vy + respShiftY;
+        const y1 = Math.max(wMin[1], wMax[1]) + vy + respShiftY;
+        const z0 = Math.min(wMin[2], wMax[2]) + vz;
+        const z1 = Math.max(wMin[2], wMax[2]) + vz;
+        const cx = 0.5 * (x0 + x1) - origin[0];
+        const cy = 0.5 * (y0 + y1) - origin[1];
+        const cz = 0.5 * (z0 + z1) - origin[2];
+        const hx = 0.5 * (x1 - x0);
+        const hy = 0.5 * (y1 - y0);
+        const hz = 0.5 * (z1 - z0);
+        const eC = cx * elev[0] + cy * elev[1] + cz * elev[2];
+        const eR = Math.abs(elev[0]) * hx + Math.abs(elev[1]) * hy + Math.abs(elev[2]) * hz + pad;
+        if (eC - eR > elevSlabM || eC + eR < -elevSlabM) continue;
+        const uC = cx * lat[0] + cy * lat[1] + cz * lat[2];
+        const uR = Math.abs(lat[0]) * hx + Math.abs(lat[1]) * hy + Math.abs(lat[2]) * hz + pad;
+        if (uC + uR < frame.uMin || uC - uR > frame.uMax) continue;
+        const vC = cx * depth[0] + cy * depth[1] + cz * depth[2];
+        const vR = Math.abs(depth[0]) * hx + Math.abs(depth[1]) * hy + Math.abs(depth[2]) * hz + pad;
+        if (vC + vR < frame.vMin || vC - vR > frame.vMax) continue;
+      }
+
+      const worldPts = curve.pointsM.map((pt) => {
+        const w = toQueryPointM(pt, curve.region, curve.coordinateSpace, side, false, bilateralNative);
+        return vOff ? [w[0] + vx, w[1] + vy, w[2] + vz] as Vec3Tuple : w;
+      });
       const vkCode = resolveTubeVesselKindCode(curve);
       const encId = encodeHalfFloatId(runtimeId);
       const prio = opts.priorityById?.get(curve.id)
         ?? (curve.masterId ? opts.priorityById?.get(curve.masterId) : undefined)
         ?? (curve.category === 'artery' || curve.category === 'vein' ? 7 : 6);
-      const respW = opts.respWeightById?.get(curve.id)
-        ?? (curve.masterId ? opts.respWeightById?.get(curve.masterId) : undefined)
-        ?? 0;
 
       for (let i = 0; i < worldPts.length - 1; i++) {
         if (segCount >= TUBE_MAX_SEGMENTS) break;
@@ -1077,9 +1131,12 @@ export class AnalyticTubeFieldPacker {
       if (segCount >= TUBE_MAX_SEGMENTS) break;
     }
 
+    let maxTileRow = -1;
     for (let tIdx = 0; tIdx < this.tileLists.length; tIdx++) {
       const list = this.tileLists[tIdx];
       if (list.length === 0) continue;
+      const row = Math.floor(tIdx / TUBE_TILE_GRID);
+      if (row > maxTileRow) maxTileRow = row;
       const o = tIdx * TUBE_TILE_TEXELS_X * 4;
       this.tileData[o] = encodeTubeTilePair(list[0] ?? 0, list[1] ?? 0);
       this.tileData[o + 1] = encodeTubeTilePair(list[2] ?? 0, list[3] ?? 0);
@@ -1098,6 +1155,8 @@ export class AnalyticTubeFieldPacker {
       segData: this.segData,
       tileData: this.tileData,
       activeStructureIds,
+      activeSegRows: segCount > 0 ? 4 : 0,
+      activeTileRows: maxTileRow >= 0 ? maxTileRow + 1 : 0,
     };
   }
 }

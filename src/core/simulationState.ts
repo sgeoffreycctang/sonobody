@@ -91,7 +91,44 @@ export class SimulationStateStore {
   }
 
   publish(input: StateCommitInput): SimulationFrame {
-    const snap: SimulationFrame = Object.freeze({
+    let snap: SimulationFrame;
+    if (this.listeners.size === 0) {
+      snap = {
+        schemaVersion: SCHEMA_VERSION,
+        frameId: this.nextFrameId++,
+        timestampMs: input.timestampMs,
+        anatomyRevision: input.anatomyRevision,
+        regionId: input.regionId,
+        side: input.side,
+        presetId: input.presetId,
+        tissueTableRevision: input.tissueTableRevision,
+        tissueTableHash: input.tissueTableHash,
+        calibrationRevision: input.calibrationRevision,
+        pose: {
+          ...input.pose,
+          positionM: [...input.pose.positionM] as [number, number, number],
+          orientation: [...input.pose.orientation] as [number, number, number, number],
+          contactPointM: [...input.pose.contactPointM] as [number, number, number],
+          beamDirection: [...input.pose.beamDirection] as [number, number, number],
+          lateralDirection: [...input.pose.lateralDirection] as [number, number, number],
+          elevationDirection: [...input.pose.elevationDirection] as [number, number, number],
+        },
+        contact: { ...input.contact },
+        trackingState: input.trackingState,
+        deformationRevision: input.deformationRevision,
+        transducerProfile: {
+          ...input.transducerProfile,
+          steeringAnglesDeg: [...input.transducerProfile.steeringAnglesDeg],
+        },
+        physiologicalPhase: { ...input.physiologicalPhase },
+        visualStyle: input.visualStyle,
+        qualityTier: input.qualityTier,
+        randomSeed: input.randomSeed,
+      };
+      this.currentSnapshot = snap;
+      return snap;
+    }
+    snap = Object.freeze({
       schemaVersion: SCHEMA_VERSION,
       frameId: this.nextFrameId++,
       timestampMs: input.timestampMs,

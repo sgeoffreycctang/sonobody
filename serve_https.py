@@ -66,7 +66,7 @@ def default_cert_dir() -> Path:
 
 
 def sanitize_room(raw: Optional[str]) -> str:
-    cleaned = ROOM_RE.sub("", (raw or "").strip())[:24]
+    cleaned = ROOM_RE.sub("", (raw or "").strip()).upper()[:24]
     return cleaned or "DEFAULT"
 
 
@@ -250,6 +250,10 @@ class RoomRelay:
         self.latest: Dict[str, tuple[int, str, float]] = {}
         self.room_tokens: Dict[str, Dict[str, float]] = {}
         self.token_protected_rooms: set[str] = set()
+        self.host_cmds: Dict[str, List[tuple[int, dict, float]]] = {}
+        self.host_last_seen: Dict[str, float] = {}
+        self.host_cmd_ttl_sec = 30.0
+        self.host_presence_ttl_sec = 10.0
         self.seq = 0
         self.default_ttl_sec = max(60.0, float(default_ttl_sec))
 
@@ -268,6 +272,42 @@ class RoomRelay:
         expired = [t for t, exp in toks.items() if exp <= now_mono]
         for t in expired:
             del toks[t]
+
+    def _prune_host_cmds_locked(self, room: str, now_mono: float) -> None:
+        cmds = self.host_cmds.get(room)
+        if not cmds:
+            return
+        cutoff = now_mono - self.host_cmd_ttl_sec
+        kept = [item for item in cmds if item[2] >= cutoff]
+        if kept:
+            self.host_cmds[room] = kept[-32:]
+        else:
+            self.host_cmds.pop(room, None)
+
+    def _prune_stale_rooms_locked(self, now_mono: float, keep_room: str) -> None:
+        if len(self.latest) <= 128 and len(self.conds) <= 128 and len(self.host_last_seen) <= 128:
+            return
+        cutoff = now_mono - 3600.0
+        all_rooms = (
+            set(self.latest.keys())
+            | set(self.conds.keys())
+            | set(self.room_tokens.keys())
+            | set(self.token_protected_rooms)
+            | set(self.host_cmds.keys())
+            | set(self.host_last_seen.keys())
+        )
+        for k in all_rooms:
+            if k == keep_room:
+                continue
+            last_imu = self.latest[k][2] if k in self.latest else -1e9
+            last_host = self.host_last_seen.get(k, -1e9)
+            if max(last_imu, last_host) < cutoff:
+                self.latest.pop(k, None)
+                self.conds.pop(k, None)
+                self.room_tokens.pop(k, None)
+                self.token_protected_rooms.discard(k)
+                self.host_cmds.pop(k, None)
+                self.host_last_seen.pop(k, None)
 
     def issue_token(self, room: str, ttl_sec: Optional[float] = None) -> tuple[str, float]:
         clean_room = sanitize_room(room)
@@ -311,6 +351,39 @@ class RoomRelay:
                 return False, "Missing session token for room"
             return True, "ok"
 
+    def record_host_presence(self, room: str) -> None:
+        clean_room = sanitize_room(room)
+        now_mono = time.monotonic()
+        with self.lock:
+            self.host_last_seen[clean_room] = now_mono
+
+    def enqueue_host_cmd(self, room: str, cmd: dict) -> int:
+        clean_room = sanitize_room(room)
+        now_mono = time.monotonic()
+        with self.lock:
+            self.seq += 1
+            s = self.seq
+            self.host_last_seen[clean_room] = now_mono
+            self._prune_host_cmds_locked(clean_room, now_mono)
+            queue = self.host_cmds.setdefault(clean_room, [])
+            if cmd.get("type") == "host_heartbeat":
+                queue[:] = [item for item in queue if item[1].get("type") != "host_heartbeat"]
+            queue.append((s, cmd, now_mono))
+            if len(queue) > 32:
+                del queue[:-32]
+            self._prune_stale_rooms_locked(now_mono, clean_room)
+            return s
+
+    def drain_host_cmds(self, room: str) -> tuple[bool, List[dict]]:
+        clean_room = sanitize_room(room)
+        now_mono = time.monotonic()
+        with self.lock:
+            self._prune_host_cmds_locked(clean_room, now_mono)
+            raw_queue = self.host_cmds.pop(clean_room, [])
+            last_host = self.host_last_seen.get(clean_room)
+            host_present = last_host is not None and (now_mono - last_host) <= self.host_presence_ttl_sec
+            return host_present, [item[1] for item in raw_queue]
+
     def publish(self, room: str, payload: str) -> int:
         clean_room = sanitize_room(room)
         c = self._cond_for(clean_room)
@@ -319,11 +392,7 @@ class RoomRelay:
             self.seq += 1
             s = self.seq
             self.latest[clean_room] = (s, payload, now_mono)
-            if len(self.latest) > 128:
-                cutoff = now_mono - 3600.0
-                stale = [k for k, (_, _, ts) in self.latest.items() if ts < cutoff and k != clean_room]
-                for k in stale:
-                    self.latest.pop(k, None)
+            self._prune_stale_rooms_locked(now_mono, clean_room)
             c.notify_all()
             return s
 
@@ -435,6 +504,41 @@ def make_handler(
                 self._send_json({"ok": True, "room": room, "token": token, "expiresInSec": int(ttl)})
                 return
 
+            if parsed.path == "/api/host_cmd":
+                room = sanitize_room((qs.get("room") or ["DEFAULT"])[0])
+                try:
+                    length = int(self.headers.get("Content-Length") or "0")
+                except ValueError:
+                    length = 0
+                if length <= 0 or length > 16384:
+                    self._send_json({"error": "Invalid body"}, 400)
+                    return
+                raw = self.rfile.read(length).decode("utf-8", errors="replace")
+                try:
+                    body_obj = json.loads(raw)
+                except json.JSONDecodeError:
+                    self._send_json({"error": "Invalid JSON"}, 400)
+                    return
+                if not isinstance(body_obj, dict):
+                    self._send_json({"error": "JSON object required"}, 400)
+                    return
+                pkt_room = body_obj.get("room")
+                if isinstance(pkt_room, str) and pkt_room.strip() and sanitize_room(pkt_room) != room:
+                    self._send_json({"error": "Room mismatch"}, 403)
+                    return
+                token = self._extract_token(qs, body_obj)
+                ok, reason = relay.validate_token(room, token, require_token=require_token)
+                if not ok:
+                    self._send_json({"error": reason}, 403)
+                    return
+                cmd_type = body_obj.get("type")
+                if cmd_type not in ("hello_ack", "cal_guide", "host_cal_guide", "recalibrate_required", "host_heartbeat"):
+                    self._send_json({"error": "Unsupported host command type"}, 400)
+                    return
+                seq = relay.enqueue_host_cmd(room, body_obj)
+                self._send_json({"ok": True, "seq": seq, "room": room})
+                return
+
             if parsed.path != "/api/imu":
                 self._send_json({"error": "Not found"}, 404)
                 return
@@ -468,7 +572,8 @@ def make_handler(
                 return
 
             seq = relay.publish(room, raw)
-            self._send_json({"ok": True, "seq": seq, "room": room})
+            host_present, cmds = relay.drain_host_cmds(room)
+            self._send_json({"ok": True, "seq": seq, "room": room, "hostPresent": host_present, "cmds": cmds})
 
         def _serve_static(self, raw_path: str, head_only: bool) -> None:
             rel = urllib.parse.unquote(raw_path.lstrip("/"))
@@ -496,15 +601,15 @@ def make_handler(
             self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             if not head_only:
-                data = target.read_bytes()
                 try:
-                    self.wfile.write(data)
+                    with target.open("rb") as f:
+                        shutil.copyfileobj(f, self.wfile, length=65536)
                 except (BrokenPipeError, ConnectionResetError, OSError):
                     pass
 
         def do_HEAD(self) -> None:  # noqa: N802
             parsed = urllib.parse.urlparse(self.path)
-            if parsed.path in ("/api/info", "/api/imu", "/api/stream", "/api/session"):
+            if parsed.path in ("/api/info", "/api/imu", "/api/host_cmd", "/api/stream", "/api/session"):
                 self.send_response(200)
                 self.send_header("Content-Length", "0")
                 self.end_headers()
@@ -557,6 +662,7 @@ def make_handler(
                 if not ok:
                     self._send_json({"error": reason}, 403)
                     return
+                relay.record_host_presence(room)
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                 self.send_header("Cache-Control", "no-cache")
@@ -566,7 +672,14 @@ def make_handler(
                 last_seq = 0
                 try:
                     while True:
+                        ok, _ = relay.validate_token(room, token, require_token=require_token)
+                        if not ok:
+                            return
+                        relay.record_host_presence(room)
                         seq, payload = relay.wait_next(room, last_seq, timeout=12.0)
+                        ok, _ = relay.validate_token(room, token, require_token=require_token)
+                        if not ok:
+                            return
                         if payload is not None:
                             last_seq = seq
                             msg = f"data: {payload}\n\n".encode("utf-8")
@@ -659,7 +772,7 @@ def main() -> None:
     print(f"[SonoBody HTTPS] Serving {web_root / entry_file}")
     print(f"[SonoBody HTTPS] 1. Open on computer: {host_url}")
     for u in lan_urls:
-        print(f"[SonoBody HTTPS] 2. Phone Wi-Fi URL:  {u}/?controller=1")
+        print(f"[SonoBody HTTPS] 2. Phone Wi-Fi URL:  {u}/sonobody_phone_probe.html")
     print("[SonoBody HTTPS] 3. Click 'Phone Probe' on computer and scan the Wi-Fi QR code with your phone.")
     print("[SonoBody HTTPS] Ctrl+C to stop.")
     if not args.no_browser and sys.stdout.isatty():

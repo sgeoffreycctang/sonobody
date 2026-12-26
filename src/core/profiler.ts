@@ -144,6 +144,11 @@ export class RollingLatencyBuffer {
   private readonly samples: number[] = [];
   private cursor = 0;
   private last = 0;
+  private runningSum = 0;
+  private dirty = false;
+  private pushSinceSort = 0;
+  private sortedCache: number[] = [];
+  private cachedSummary: LatencySummary | null = null;
 
   constructor(capacity = 120) {
     this.capacity = Math.max(8, Math.floor(capacity));
@@ -154,24 +159,73 @@ export class RollingLatencyBuffer {
     this.last = valueMs;
     if (this.samples.length < this.capacity) {
       this.samples.push(valueMs);
+      this.runningSum += valueMs;
     } else {
+      this.runningSum += valueMs - this.samples[this.cursor];
       this.samples[this.cursor] = valueMs;
       this.cursor = (this.cursor + 1) % this.capacity;
     }
+    this.dirty = true;
+    this.pushSinceSort += 1;
   }
 
   clear(): void {
     this.samples.length = 0;
+    this.sortedCache.length = 0;
     this.cursor = 0;
     this.last = 0;
+    this.runningSum = 0;
+    this.dirty = false;
+    this.pushSinceSort = 0;
+    this.cachedSummary = null;
+  }
+
+  private ensureSorted(): void {
+    const n = this.samples.length;
+    if (n === 0) {
+      this.sortedCache.length = 0;
+      this.cachedSummary = { count: 0, lastMs: 0, meanMs: 0, p50Ms: 0, p95Ms: 0, maxMs: 0 };
+      this.dirty = false;
+      this.pushSinceSort = 0;
+      return;
+    }
+    if (!this.dirty && this.cachedSummary !== null) return;
+    this.sortedCache.length = n;
+    for (let i = 0; i < n; i++) this.sortedCache[i] = this.samples[i];
+    this.sortedCache.sort((a, b) => a - b);
+    const p50Idx = Math.min(n - 1, Math.max(0, Math.ceil(0.5 * n) - 1));
+    const p95Idx = Math.min(n - 1, Math.max(0, Math.ceil(0.95 * n) - 1));
+    this.cachedSummary = {
+      count: n,
+      lastMs: this.last,
+      meanMs: Math.max(0, this.runningSum) / n,
+      p50Ms: this.sortedCache[p50Idx],
+      p95Ms: this.sortedCache[p95Idx],
+      maxMs: this.sortedCache[n - 1],
+    };
+    this.dirty = false;
+    this.pushSinceSort = 0;
   }
 
   percentile(q: number): number {
     if (this.samples.length === 0) return 0;
-    const sorted = [...this.samples].sort((a, b) => a - b);
+    this.ensureSorted();
     const clampedQ = Math.min(1, Math.max(0, q));
-    const idx = Math.min(sorted.length - 1, Math.max(0, Math.ceil(clampedQ * sorted.length) - 1));
-    return sorted[idx];
+    const idx = Math.min(this.sortedCache.length - 1, Math.max(0, Math.ceil(clampedQ * this.sortedCache.length) - 1));
+    return this.sortedCache[idx];
+  }
+
+  /** Lazy percentile read that recomputes at most once every `maxStalePushes` writes. */
+  percentileCached(q: number, maxStalePushes = 15): number {
+    if (this.samples.length === 0) return 0;
+    if (this.dirty && (this.pushSinceSort >= maxStalePushes || this.sortedCache.length === 0)) {
+      this.ensureSorted();
+    }
+    const m = this.sortedCache.length;
+    if (m === 0) return this.last;
+    const clampedQ = Math.min(1, Math.max(0, q));
+    const idx = Math.min(m - 1, Math.max(0, Math.ceil(clampedQ * m) - 1));
+    return this.sortedCache[idx];
   }
 
   summary(): LatencySummary {
@@ -179,18 +233,10 @@ export class RollingLatencyBuffer {
     if (n === 0) {
       return { count: 0, lastMs: 0, meanMs: 0, p50Ms: 0, p95Ms: 0, maxMs: 0 };
     }
-    const sorted = [...this.samples].sort((a, b) => a - b);
-    let sum = 0;
-    for (let i = 0; i < n; i++) sum += sorted[i];
-    const p50Idx = Math.min(n - 1, Math.max(0, Math.ceil(0.5 * n) - 1));
-    const p95Idx = Math.min(n - 1, Math.max(0, Math.ceil(0.95 * n) - 1));
+    this.ensureSorted();
     return {
-      count: n,
+      ...this.cachedSummary!,
       lastMs: this.last,
-      meanMs: sum / n,
-      p50Ms: sorted[p50Idx],
-      p95Ms: sorted[p95Idx],
-      maxMs: sorted[n - 1],
     };
   }
 }
@@ -573,7 +619,7 @@ export class RuntimeProfiler {
     const preset = this.getPreset();
     const now = nowWallMs();
     const cooldownMs = 2000;
-    const combinedP95 = this.simCpuStats.percentile(0.95) + this.frameCpuStats.percentile(0.95);
+    const combinedP95 = this.simCpuStats.percentileCached(0.95, 15) + this.frameCpuStats.percentileCached(0.95, 15);
     const metricMs = combinedP95 > 0 ? combinedP95 : latestWorkMs;
 
     if (metricMs > preset.targetFrameBudgetMs * 1.35 && latestWorkMs > preset.targetFrameBudgetMs) {

@@ -67,12 +67,14 @@ export interface StateTransitionEvent {
 interface SeqWindowState {
   highestSeq: number;
   seen: Set<number>;
+  lastActiveMs: number;
 }
 
 interface ClockEntry {
   offsetMs: number;
   driftMsPerSec: number;
   refRemoteMs: number;
+  lastUsedMs: number;
 }
 
 interface MutableSourceMetric {
@@ -203,11 +205,41 @@ export class MultimodalPoseEstimator {
     return this.activeSessionId;
   }
 
+  private pruneStaleSessions(nowMs: number, maxAgeMs = 10 * 60 * 1000): void {
+    const pruneMap = <T extends { lastActiveMs?: number; lastUsedMs?: number }>(
+      map: Map<string, T>,
+      activePrefix: string | null,
+    ) => {
+      if (map.size <= 16) return;
+      for (const [key, entry] of map) {
+        if (activePrefix && key.startsWith(activePrefix)) continue;
+        const ts = entry.lastActiveMs ?? entry.lastUsedMs ?? 0;
+        if (nowMs - ts > maxAgeMs) {
+          map.delete(key);
+        }
+      }
+      if (map.size > 64) {
+        const sorted = Array.from(map.entries())
+          .filter(([k]) => !activePrefix || !k.startsWith(activePrefix))
+          .sort((a, b) => (a[1].lastActiveMs ?? a[1].lastUsedMs ?? 0) - (b[1].lastActiveMs ?? b[1].lastUsedMs ?? 0));
+        const dropCount = map.size - 64;
+        for (let i = 0; i < dropCount && i < sorted.length; i++) {
+          map.delete(sorted[i][0]);
+        }
+      }
+    };
+    const activePrefix = this.activeSessionId ? `${this.activeSessionId}::` : null;
+    pruneMap(this.seqWindows, activePrefix);
+    pruneMap(this.clockEntries, activePrefix);
+  }
+
   setRegionAndSide(region: BodyRegionId, side: BodyLaterality): void {
-    if (this.activeRegion !== region || this.activeSide !== side) {
+    const regionChanged = this.activeRegion !== region;
+    const sideChanged = this.activeSide !== side;
+    if (regionChanged || sideChanged) {
       this.activeRegion = region;
       this.activeSide = side;
-      this.reset(this.activeRegion !== region ? 'region' : 'side');
+      this.reset(regionChanged ? 'region' : 'side');
     }
   }
 
@@ -222,15 +254,22 @@ export class MultimodalPoseEstimator {
     const safeOffset = Number.isFinite(offsetMs) ? offsetMs : 0;
     const safeDrift = Number.isFinite(driftMsPerSec) ? driftMsPerSec : 0;
     const safeRef = Number.isFinite(refRemoteMs) ? refRemoteMs : 0;
-    this.clockEntries.set(key, { offsetMs: safeOffset, driftMsPerSec: safeDrift, refRemoteMs: safeRef });
+    const nowMs = Math.max(this.lastTimestampMs, safeRef);
+    this.clockEntries.set(key, { offsetMs: safeOffset, driftMsPerSec: safeDrift, refRemoteMs: safeRef, lastUsedMs: nowMs });
+    this.pruneStaleSessions(nowMs);
   }
 
   getClockOffset(source: TrackingSourceId, sessionId?: string): ClockEntry | null {
     if (sessionId) {
       const exact = this.clockEntries.get(`${sessionId}::${source}`);
-      if (exact) return exact;
+      if (exact) {
+        exact.lastUsedMs = Math.max(exact.lastUsedMs, this.lastTimestampMs);
+        return exact;
+      }
     }
-    return this.clockEntries.get(source) ?? null;
+    const fallback = this.clockEntries.get(source) ?? null;
+    if (fallback) fallback.lastUsedMs = Math.max(fallback.lastUsedMs, this.lastTimestampMs);
+    return fallback;
   }
 
   beginCalibration(timestampMs = this.lastTimestampMs): void {
@@ -368,12 +407,15 @@ export class MultimodalPoseEstimator {
   private checkSequenceWindow(sessionId: string, source: TrackingSourceId, seq: number): 'ok' | 'duplicate' | 'out_of_window' {
     if (!sessionId || !Number.isFinite(seq)) return 'out_of_window';
     const key = `${sessionId}::${source}`;
+    const nowMs = this.lastTimestampMs;
     let w = this.seqWindows.get(key);
     if (!w) {
-      w = { highestSeq: seq, seen: new Set([seq]) };
+      w = { highestSeq: seq, seen: new Set([seq]), lastActiveMs: nowMs };
       this.seqWindows.set(key, w);
+      this.pruneStaleSessions(nowMs);
       return 'ok';
     }
+    w.lastActiveMs = nowMs;
     if (w.seen.has(seq)) return 'duplicate';
     if (seq < w.highestSeq - this.outOfOrderWindowSeq) return 'out_of_window';
     w.seen.add(seq);
@@ -815,6 +857,7 @@ export class MultimodalPoseEstimator {
       const kRot = Math.max(0.25, Math.min(0.95, this.rotVar / Math.max(1e-9, this.rotVar + rRotAvg)));
 
       const prevPos = this.pos.clone();
+      const qDt = Math.max(0.001, Math.min(0.25, dtSec));
       if (m.axesObserved.position && m.positionM) {
         const candPos = predPos.clone().lerp(measPos, kPos);
         const delta = candPos.clone().sub(prevPos);
@@ -827,12 +870,12 @@ export class MultimodalPoseEstimator {
           const instVel = delta.clone().divideScalar(dtSec);
           this.vel.lerp(instVel, 0.45);
         }
-        this.posVar = Math.max(1e-6, (1 - kPos) * this.posVar + 1e-6);
+        this.posVar = Math.max(1e-6, (1 - kPos) * this.posVar + 0.002 * qDt);
       }
 
       if (m.axesObserved.orientation && m.orientation) {
         this.quat.copy(slerpShortest(predQuat, measQuat, kRot));
-        this.rotVar = Math.max(1e-6, (1 - kRot) * this.rotVar + 1e-6);
+        this.rotVar = Math.max(1e-6, (1 - kRot) * this.rotVar + 0.008 * qDt);
       }
 
       this.inDropoutEpisode = false;

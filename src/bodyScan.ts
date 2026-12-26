@@ -14,10 +14,7 @@ import {
   type FaceHeadPose,
   type HeadEllipsoid,
 } from './tracking/headProjection';
-import {
-  BodyRegistrationManager,
-  REGION_ANATOMICAL_CORE_X_RIGHT,
-} from './tracking/bodyRegistration';
+import { REGION_ANATOMICAL_CORE_X_RIGHT } from './tracking/bodyRegistration';
 import {
   assessMarkerEdgeQuality,
   ImuArucoCarryOver,
@@ -173,13 +170,75 @@ const MODEL_GT_2D = { x: -0.0680, y: -0.0080 };
 const MODEL_AP_DIST_M = Math.hypot(MODEL_PUBIS_2D.x - MODEL_ASIS_2D.x, MODEL_PUBIS_2D.y - MODEL_ASIS_2D.y);
 const MODEL_AP_ANGLE_RAD = Math.atan2(-(MODEL_PUBIS_2D.y - MODEL_ASIS_2D.y), MODEL_PUBIS_2D.x - MODEL_ASIS_2D.x);
 
+export interface TwoPointLapProjectionInput {
+  side: BodyLaterality;
+  p1: PointXY;
+  mx1: number;
+  my1: number;
+  uMedPx: PointXY;
+  uCranPx: PointXY;
+  pxPerMeter: number;
+}
+
+export interface TwoPointLapProjectedLandmarks {
+  hipCenterPx: PointXY;
+  leftHipPx: PointXY;
+  sternalNotchPx: PointXY;
+  acromionPx: PointXY;
+  c6NeckPx: PointXY;
+  axillaPx: PointXY;
+  calibratedHeadPx: PointXY;
+  calibratedHeadCenterPx: PointXY;
+  lEarPxEst: PointXY;
+  rEarPxEst: PointXY;
+  calibratedKneePx: PointXY;
+}
+
+/**
+ * Project canonical 2-click lap-calibration landmarks into image pixels.
+ * Active-side landmarks mirror canonical right-side X once via `sideSign`, while
+ * fixed-laterality anatomical landmarks (`hipCenterPx`/`rEarPxEst` right, `leftHipPx`/`lEarPxEst` left)
+ * keep absolute world X without multiplying by `sideSign`.
+ */
+export function projectTwoPointLapLandmarks(
+  params: TwoPointLapProjectionInput,
+): TwoPointLapProjectedLandmarks {
+  const { side, p1, mx1, my1, uMedPx, uCranPx, pxPerMeter } = params;
+  const sideSign = side === 'left' ? -1 : 1;
+
+  const absToPx = (wxAbs: number, wy: number): PointXY => {
+    const dRightToLeft = wxAbs - mx1;
+    const dCranial = wy - my1;
+    return {
+      x: p1.x + uMedPx.x * dRightToLeft * pxPerMeter + uCranPx.x * dCranial * pxPerMeter,
+      y: p1.y + uMedPx.y * dRightToLeft * pxPerMeter + uCranPx.y * dCranial * pxPerMeter,
+    };
+  };
+  const worldToPx = (wxRight: number, wy: number): PointXY => absToPx(sideSign * wxRight, wy);
+
+  return {
+    hipCenterPx: absToPx(-0.0748, -0.1181),
+    leftHipPx: absToPx(0.0748, -0.1181),
+    sternalNotchPx: absToPx(0.0, 0.404),
+    acromionPx: worldToPx(-0.172, 0.422),
+    c6NeckPx: worldToPx(-0.040, 0.464),
+    axillaPx: worldToPx(-0.175, 0.340),
+    calibratedHeadPx: absToPx(0.0, 0.625),
+    calibratedHeadCenterPx: absToPx(0.0, 0.580),
+    lEarPxEst: absToPx(0.078, 0.562),
+    rEarPxEst: absToPx(-0.078, 0.562),
+    calibratedKneePx: worldToPx(-0.086, -0.556),
+  };
+}
+
 /* ------------------------------------------------------------------ Off-Main-Thread Pose Worker Client */
 
 function detectSoftwareWebGL(): boolean {
+  let gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
   try {
     const c = document.createElement('canvas');
     c.width = 8; c.height = 8;
-    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | WebGL2RenderingContext | null;
     if (!gl) return true;
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     if (dbg) {
@@ -189,6 +248,8 @@ function detectSoftwareWebGL(): boolean {
     return false;
   } catch {
     return true;
+  } finally {
+    try { gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
   }
 }
 
@@ -228,7 +289,6 @@ export class PoseWorkerClient {
 
     this.initPromise = (async () => {
       let useLocalFull = false;
-      let useLocalLite = false;
       let useLocalFace = false;
       let useLocalHand = false;
       if (location.protocol.startsWith('http')) {
@@ -236,12 +296,6 @@ export class PoseWorkerClient {
           const rFull = await fetch('./mediapipe/pose_landmarker_full.task', { method: 'HEAD', cache: 'no-store' });
           useLocalFull = rFull.ok;
         } catch {}
-        if (!useLocalFull) {
-          try {
-            const rLite = await fetch('./mediapipe/pose_landmarker_lite.task', { method: 'HEAD', cache: 'no-store' });
-            useLocalLite = rLite.ok;
-          } catch {}
-        }
         try {
           const rFace = await fetch('./mediapipe/face_landmarker.task', { method: 'HEAD', cache: 'no-store' });
           useLocalFace = rFace.ok;
@@ -252,29 +306,16 @@ export class PoseWorkerClient {
         } catch {}
       }
 
-      const wasmBase = (useLocalFull || useLocalLite || useLocalFace || useLocalHand)
-        ? new URL('./mediapipe', location.href).href.replace(/\/$/, '')
-        : 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm';
+      const wasmBase = new URL('./mediapipe', location.href).href.replace(/\/$/, '');
 
       const modelUrls: string[] = [];
       if (useLocalFull) modelUrls.push(new URL('./mediapipe/pose_landmarker_full.task', location.href).href);
-      if (useLocalLite) modelUrls.push(new URL('./mediapipe/pose_landmarker_lite.task', location.href).href);
-      modelUrls.push(
-        'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
-        'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
-      );
 
       const faceModelUrls: string[] = [];
       if (useLocalFace) faceModelUrls.push(new URL('./mediapipe/face_landmarker.task', location.href).href);
-      faceModelUrls.push(
-        'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
-      );
 
       const handModelUrls: string[] = [];
       if (useLocalHand) handModelUrls.push(new URL('./mediapipe/hand_landmarker.task', location.href).href);
-      handModelUrls.push(
-        'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
-      );
 
       const ua = navigator.userAgent || '';
       const isSafariWebKit =
@@ -394,9 +435,10 @@ export class PoseWorkerClient {
 
   canAcceptFrame(wallMs = performance.now()): boolean {
     if (!this.ready || (!this.worker && !this.directLandmarker)) return false;
+    if (this.lastSubmitMs > 0 && wallMs - this.lastSubmitMs < 42) return false;
     if (this.awaitingFreshAfterClear) return true;
     if (this.busy) return false;
-    return this.lastSubmitMs === 0 || wallMs - this.lastSubmitMs >= 42;
+    return true;
   }
 
   /** Non-blocking frame submission (capped at ~22 Hz with zero backpressure queue buildup). */
@@ -433,6 +475,9 @@ export class PoseWorkerClient {
 
     if (this.busy) {
       if (this.awaitingFreshAfterClear) {
+        const wallMs = performance.now();
+        if (this.lastSubmitMs > 0 && wallMs - this.lastSubmitMs < 42) return;
+        this.lastSubmitMs = wallMs;
         const seq = ++this.seq;
         createImageBitmap(canvas)
           .then((bitmap) => {
@@ -511,6 +556,7 @@ export class PoseWorkerClient {
       this.pendingAfterClear = null;
     }
     if (this.worker) {
+      try { this.worker.postMessage({ type: 'dispose' }); } catch {}
       try { this.worker.terminate(); } catch {}
       this.worker = null;
     }
@@ -1229,8 +1275,6 @@ export class BodyHipMapper {
     visionBudgetDegraded?: boolean;
     tsSec?: number;
   } | null = null;
-  private headRegMgr = new BodyRegistrationManager();
-
   setPhoneImuHint(
     hint: {
       live: boolean;
@@ -1604,28 +1648,27 @@ export class BodyHipMapper {
       uMedPx = chooseA ? uMedA : uMedB;
       uCranPx = chooseA ? uCranA : uCranB;
 
-      const worldToPx = (wxRight: number, wy: number): PointXY => {
-        const dRightToLeft = sideSign * wxRight - mx1;
-        const dCranial = wy - my1;
-        return {
-          x: p1.x + uMedPx.x * dRightToLeft * pxPerMeter + uCranPx.x * dCranial * pxPerMeter,
-          y: p1.y + uMedPx.y * dRightToLeft * pxPerMeter + uCranPx.y * dCranial * pxPerMeter,
-        };
-      };
-
-      // Map all canonical external anchors strictly from the active region's calibrated correspondence!
-      hipCenterPx = worldToPx(-0.0748, -0.1181);
-      leftHipPx = worldToPx(0.0748, -0.1181);
-      sternalNotchPx = worldToPx(0.0, 0.404);
-      acromionPx = worldToPx(sideSign * -0.172, 0.422);
-      c6NeckPx = worldToPx(sideSign * -0.040, 0.464);
-      axillaPx = worldToPx(sideSign * -0.175, 0.340);
-      calibratedHeadPx = worldToPx(0.0, 0.625);
-      calibratedHeadCenterPx = worldToPx(0.0, 0.580);
-      headCenterPxEst = calibratedHeadCenterPx;
-      lEarPxEst = worldToPx(0.078, 0.562);
-      rEarPxEst = worldToPx(-0.078, 0.562);
-      calibratedKneePx = worldToPx(sideSign * -0.086, -0.556);
+      const proj = projectTwoPointLapLandmarks({
+        side: this.activeSide,
+        p1,
+        mx1,
+        my1,
+        uMedPx,
+        uCranPx,
+        pxPerMeter,
+      });
+      hipCenterPx = proj.hipCenterPx;
+      leftHipPx = proj.leftHipPx;
+      sternalNotchPx = proj.sternalNotchPx;
+      acromionPx = proj.acromionPx;
+      c6NeckPx = proj.c6NeckPx;
+      axillaPx = proj.axillaPx;
+      calibratedHeadPx = proj.calibratedHeadPx;
+      calibratedHeadCenterPx = proj.calibratedHeadCenterPx;
+      headCenterPxEst = proj.calibratedHeadCenterPx;
+      lEarPxEst = proj.lEarPxEst;
+      rEarPxEst = proj.rEarPxEst;
+      calibratedKneePx = proj.calibratedKneePx;
 
       phiRad = isPosterior ? Math.PI : 0;
       headYawRad = 0;
@@ -2085,34 +2128,6 @@ export class BodyHipMapper {
             });
             headYawRad = yawEst.source !== 'none' ? yawEst.yawRad : 0;
             headCenterPxEst = yawEst.headCenterPx ?? head;
-            const activeTragPx = this.activeSide === 'left'
-              ? (faceTragionLPx ?? fLEarPt)
-              : (faceTragionRPx ?? fREarPt);
-            if (this.activeRegion === 'head_face' && faceNasionPx && faceMentonPx && activeTragPx && headCenterPxEst) {
-              const toLocalM = (pt: PointXY, zFallback: number): [number, number, number] => {
-                const dx = pt.x - headCenterPxEst!.x;
-                const dy = pt.y - headCenterPxEst!.y;
-                const xCam = (dx * uMedPx.x + dy * uMedPx.y) / pxPerMeter;
-                const yRel = (dx * uCranPx.x + dy * uCranPx.y) / pxPerMeter;
-                return [xCam, 0.565 + yRel, zFallback];
-              };
-              const sideX = this.activeSide === 'left' ? 0.078 : -0.078;
-              const tragZ = (auxFace?.tragionR && auxFace?.tragionL) ? 0.002 * Math.cos(headYawRad) : 0.002;
-              this.headRegMgr.registerRegion(
-                {
-                  regionId: 'head_face',
-                  side: this.activeSide,
-                  postureKey: this.aspectOverride === 'POSTERIOR' ? 'POSTERIOR' : 'ANTERIOR',
-                  landmarkIds: ['nasion_glabella_skin', 'tragus_skin', 'menton_chin_skin'],
-                },
-                [
-                  toLocalM(faceNasionPx, 0.095 * Math.cos(headYawRad)),
-                  [toLocalM(activeTragPx, tragZ)[0] || sideX, toLocalM(activeTragPx, tragZ)[1], tragZ],
-                  toLocalM(faceMentonPx, 0.082 * Math.cos(headYawRad)),
-                ],
-                { useUmeyama: false, fromFrame: 'PHYSICAL_SUBJECT', timestampMs: nowSec * 1000 },
-              );
-            }
             const neck = lerpPt(sternum, head, 0.34);
 
             // Match elbow/wrist chains to sorted right/left shoulders by proximity so arms never cross-swap

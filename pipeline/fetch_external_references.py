@@ -441,9 +441,9 @@ def reconcile_v5() -> None:
     provenance = json.loads((REPO_ROOT / 'pipeline' / 'provenance.json').read_text(encoding='utf-8'))
     body_shell_manifest = json.loads((REPO_ROOT / 'public' / 'models' / 'body_shell_manifest.json').read_text(encoding='utf-8'))
     rr_path = REPO_ROOT / 'pipeline' / 'rights_register.json'
-    bm_path = REPO_ROOT / 'pipeline' / 'bilateral_coverage_matrix.json'
+    bm_path = CACHE_DIR / 'bilateral_coverage_matrix.json'
     rr = json.loads(rr_path.read_text(encoding='utf-8'))
-    bm = json.loads(bm_path.read_text(encoding='utf-8'))
+    bm = json.loads(bm_path.read_text(encoding='utf-8')) if bm_path.is_file() else None
 
     now_utc = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     prov_structs = provenance['structures']
@@ -609,7 +609,12 @@ def reconcile_v5() -> None:
     rr['assets'] = v5_assets
     rr_path.write_text(json.dumps(rr, indent=2) + '\n', encoding='utf-8')
 
-    # 2. Reconcile bilateral_coverage_matrix.json against live v5 provenance sources
+    # 2. Reconcile optional .cache/bilateral_coverage_matrix.json against live v5 provenance sources
+    print(f"RECONCILED v5.1: {len(v5_assets)} shipped meshes ({len(prov_structs)} pod + {len(shell_structs)} shell), 0 NC conflicts")
+    if bm is None:
+        print(f"SKIPPED optional matrix reconciliation (not present): {bm_path}")
+        return
+
     p_by_src: dict[str, list[dict[str, str]]] = {}
     for st in prov_structs:
         z = st.get('zAnatomyObject')
@@ -680,10 +685,10 @@ def reconcile_v5() -> None:
         'totalShippedMeshesWithShell': len(v5_assets),
         'ncConflictCount': 0,
     }
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
     bm_path.write_text(json.dumps(bm, indent=2) + '\n', encoding='utf-8')
 
     tot = bm['rKeywordAuditSummary']['v5AfterRecovery']['total']
-    print(f"RECONCILED v5.1: {len(v5_assets)} shipped meshes ({len(prov_structs)} pod + {len(shell_structs)} shell), 0 NC conflicts")
     print(f"RECONCILED .r keywords: v4={tot['v4Matched']}/{tot['total']} -> v5={tot['v5Matched']}/{tot['total']} (+{tot['v5RecoveredDelta']} recovered, {tot['v5Unmatched']} remaining unmatched: {v5_unmatched_reasons})")
 
 

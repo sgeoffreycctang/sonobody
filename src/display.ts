@@ -45,23 +45,41 @@ out vec4 fragColor;
 
 float deformShiftAt(vec3 pw){
   if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return 0.0;
-  vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
+  vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
   vec3 rel = pw - uDeformOrigin;
-  float depthAlong = dot(rel, dDir);
-  vec3 latVec = rel - depthAlong * dDir;
-  float rLat = length(latVec);
-  float latEnv = exp(-0.5 * pow(rLat / max(uDeformRadius, 0.005), 2.0));
-  float depthEnv = exp(-max(depthAlong, 0.0) / max(uDepth * 0.65, 0.025)) * smoothstep(-0.002, 0.003, depthAlong);
-  return uDeformIndent * latEnv * depthEnv;
+  float sAlong = dot(rel, dAxis);
+  vec3 rPerp = rel - sAlong * dAxis;
+  float rP = max(uDeformRadius, 0.015);
+  float lD = max(rP * 1.4, 7.2 * uDeformIndent);
+  float q2 = dot(rPerp, rPerp) / (rP * rP) + (sAlong * sAlong) / (lD * lD);
+  if (q2 >= 1.0) return 0.0;
+  float q = sqrt(q2);
+  float omq = 1.0 - q;
+  float w = omq * omq * omq * omq * (4.0 * q + 1.0) * exp(-0.5 * q2);
+  return uDeformIndent * w;
 }
 vec3 inverseDeformWorld(vec3 pw){
   if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return pw;
-  vec3 dDir = normalize(uDeformDir + vec3(0.0, 0.0, 1e-6));
-  return pw + dDir * deformShiftAt(pw);
+  vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
+  vec3 rel = pw - uDeformOrigin;
+  float sAlong = dot(rel, dAxis);
+  vec3 rPerp = rel - sAlong * dAxis;
+  float rP = max(uDeformRadius, 0.015);
+  float lD = max(rP * 1.4, 7.2 * uDeformIndent);
+  float q2 = dot(rPerp, rPerp) / (rP * rP) + (sAlong * sAlong) / (lD * lD);
+  if (q2 >= 1.0) return pw;
+  float q = sqrt(q2);
+  float omq = 1.0 - q;
+  float w = omq * omq * omq * omq * (4.0 * q + 1.0) * exp(-0.5 * q2);
+  return pw - w * (uDeformIndent * dAxis + (0.16 * uDeformIndent / rP) * rPerp);
 }
 float modelRespWeight(float md){
-  if (abs(md - 15.0) < 0.5 || abs(md - 16.0) < 0.5 || abs(md - 10.0) < 0.5) return 1.0;
-  if (abs(md - 17.0) < 0.5 || abs(md - 18.0) < 0.5 || abs(md - 19.0) < 0.5 || abs(md - 20.0) < 0.5) return 0.72;
+  if (abs(md - 10.0) < 0.5) return 1.0;
+  if (abs(md - 15.0) < 0.5) return 0.95;
+  if (abs(md - 16.0) < 0.5) return 0.92;
+  if (abs(md - 17.0) < 0.5) return 0.76;
+  if (abs(md - 18.0) < 0.5) return 0.55;
+  if (abs(md - 21.0) < 0.5) return 0.35;
   return 0.0;
 }
 
@@ -105,7 +123,10 @@ void main(){
 
   // Exact biomechanical coordinate sync matching USSim FS / TISSUE_FIELD_FS / SCATTER_FS
   vec3 pw = (abs(model - 5.0) > 0.5) ? inverseDeformWorld(uO + uv.x * uL + uv.y * uD) : (uO + uv.x * uL + uv.y * uD);
-  pw.y -= uRespExcursionM * modelRespWeight(model);
+  if (abs(uRespExcursionM) > 1e-6){
+    float respShiftY = (uRespExcursionM < 0.0 ? uRespExcursionM : -uRespExcursionM) * modelRespWeight(model);
+    pw.y -= respShiftY;
+  }
   vec3 pmm = pw * 1000.0;
   vec4 t0 = trow(id, 0), t1 = trow(id, 1), t2 = trow(id, 2), t3 = trow(id, 3);
   vec3 base = t2.rgb;

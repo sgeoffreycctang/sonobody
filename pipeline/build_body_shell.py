@@ -491,8 +491,8 @@ def run_process():
         'landmarks': landmarks,
         'regions': regions,
     }
-    with open(os.path.join(OUT_DIR, 'body_shell_manifest.json'), 'w') as fp:
-        json.dump(out_man, fp, indent=1)
+    with open(os.path.join(OUT_DIR, 'body_shell_manifest.json'), 'w', encoding='utf-8') as fp:
+        json.dump(out_man, fp, separators=(',', ':'), ensure_ascii=False)
     print(f'SHELL PROCESS DONE -> {raw_glb} ({os.path.getsize(raw_glb) / 1e6:.2f} MB)')
 
 

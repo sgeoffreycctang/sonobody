@@ -61,6 +61,7 @@ export interface PlanarPnPBranch {
   T_camera_marker: RigidTransform3D;
   reprojectionRmsPx: number;
   tzPositive: boolean;
+  facingOk: boolean;
   temporalScore: number;
   imuPriorScore: number;
   totalCost: number;
@@ -98,21 +99,6 @@ export interface MultiMarkerAccessorySvgOptions {
   title?: string;
   lightHex?: string;
 }
-
-const LOCAL_PATTERNS: Record<MarkerIdLike, readonly number[]> = {
-  0: [
-    1, 0, 1, 1,
-    0, 1, 1, 0,
-    0, 0, 0, 1,
-    1, 0, 1, 0,
-  ],
-  1: [
-    0, 0, 1, 0,
-    1, 1, 0, 0,
-    0, 1, 1, 1,
-    1, 0, 0, 1,
-  ],
-};
 
 /* ------------------------------------------------------------------ Distortion & Linear Algebra */
 
@@ -535,6 +521,7 @@ function buildBranchSummary(
     },
     reprojectionRmsPx: rmsPx,
     tzPositive,
+    facingOk,
     temporalScore,
     imuPriorScore,
     totalCost,
@@ -684,6 +671,7 @@ export function estimateMarkerPoseWithAmbiguity(
   const branchB = buildBranchSummary('B', refB.R, refB.t, refB.rmsPx, options.previousPose, options.imuPrior, wTemp, wImu);
 
   const selected = branchA.totalCost <= branchB.totalCost ? branchA : branchB;
+  if (!selected.tzPositive || !selected.facingOk) return null;
   const other = selected === branchA ? branchB : branchA;
   const ambiguityRatio = other.reprojectionRmsPx / Math.max(1e-6, selected.reprojectionRmsPx);
 
@@ -1010,84 +998,5 @@ export function estimateObliqueMarkerTip3D(
 
 /* ------------------------------------------------------------------ Printable Rigid Multi-Marker Accessory SVG */
 
-/**
- * Generate a printable, dimension-locked rigid multi-marker accessory SVG in real millimetres
- * with an explicit 100.0 mm verification scale bar and contact-edge datum reference.
- */
-export function generateMultiMarkerAccessorySVG(options: MultiMarkerAccessorySvgOptions = {}): string {
-  const markerSizeMm = options.markerSizeMm ?? 35;
-  const markerSpacingMm = options.markerSpacingMm ?? 60;
-  const tipOffsetMm = options.tipOffsetMm ?? 22;
-  const quietZoneMm = options.quietZoneMm ?? 8;
-  const markerIds: readonly MarkerIdLike[] = options.markerIds?.length ? options.markerIds : [0, 1];
-  const lightHex = options.lightHex ?? '#d4dae0';
-  const title = options.title ?? 'SonoBody v4.0 Rigid Multi-Marker Probe Accessory';
-
-  const count = markerIds.length;
-  const stackSpanMm = (count - 1) * markerSpacingMm + markerSizeMm;
-  const cardWidthMm = Math.max(120, markerSizeMm + quietZoneMm * 2 + 24);
-  const topMarginMm = 18;
-  const datumHeightMm = 14;
-  const totalHeightMm = topMarginMm + quietZoneMm + stackSpanMm + tipOffsetMm + datumHeightMm + 28;
-  const cardCenterX = cardWidthMm * 0.5;
-  const topMarkerCenterY = topMarginMm + quietZoneMm + markerSizeMm * 0.5;
-  const bottomMarkerCenterY = topMarkerCenterY + (count - 1) * markerSpacingMm;
-  const contactDatumY = bottomMarkerCenterY + markerSizeMm * 0.5 + tipOffsetMm;
-
-  const parts: string[] = [];
-  parts.push(`<rect x="0" y="0" width="${cardWidthMm}" height="${totalHeightMm}" fill="#ffffff" stroke="#1e293b" stroke-width="0.4"/>`);
-  parts.push(`<text x="${cardCenterX}" y="9" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="3.6" font-weight="700" fill="#0f172a">${title}</text>`);
-  parts.push(`<text x="${cardCenterX}" y="13.5" text-anchor="middle" font-family="monospace" font-size="2.7" fill="#334155">size=${markerSizeMm.toFixed(1)}mm | spacing=${markerSpacingMm.toFixed(1)}mm | datum_offset=${tipOffsetMm.toFixed(1)}mm</text>`);
-
-  // Rigid backing plate around markers
-  const plateW = markerSizeMm + quietZoneMm * 2;
-  const plateX = cardCenterX - plateW * 0.5;
-  const plateY = topMarginMm;
-  const plateH = quietZoneMm * 2 + stackSpanMm;
-  parts.push(`<rect x="${plateX}" y="${plateY}" width="${plateW}" height="${plateH}" rx="2" fill="${lightHex}" stroke="#0f172a" stroke-width="0.5"/>`);
-
-  const cellMm = markerSizeMm / 6;
-  markerIds.forEach((id, idx) => {
-    const cy = topMarkerCenterY + idx * markerSpacingMm;
-    const x0 = cardCenterX - markerSizeMm * 0.5;
-    const y0 = cy - markerSizeMm * 0.5;
-    parts.push(`<rect x="${x0.toFixed(3)}" y="${y0.toFixed(3)}" width="${markerSizeMm.toFixed(3)}" height="${markerSizeMm.toFixed(3)}" fill="#000000"/>`);
-    const pat = LOCAL_PATTERNS[id];
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
-        if (pat[r * 4 + c] === 0) {
-          parts.push(
-            `<rect x="${(x0 + (c + 1) * cellMm).toFixed(3)}" y="${(y0 + (r + 1) * cellMm).toFixed(3)}" width="${cellMm.toFixed(3)}" height="${cellMm.toFixed(3)}" fill="${lightHex}"/>`,
-          );
-        }
-      }
-    }
-    parts.push(`<text x="${(x0 - 2.5).toFixed(2)}" y="${(cy + 1).toFixed(2)}" text-anchor="end" font-family="monospace" font-size="2.6" fill="#0f172a">ID${id}</text>`);
-  });
-
-  // Dimension callout for spacing
-  if (count >= 2) {
-    const dimX = plateX + plateW + 5;
-    parts.push(`<line x1="${dimX}" y1="${topMarkerCenterY}" x2="${dimX}" y2="${bottomMarkerCenterY}" stroke="#0284c7" stroke-width="0.4"/>`);
-    parts.push(`<line x1="${dimX - 2}" y1="${topMarkerCenterY}" x2="${dimX + 2}" y2="${topMarkerCenterY}" stroke="#0284c7" stroke-width="0.4"/>`);
-    parts.push(`<line x1="${dimX - 2}" y1="${bottomMarkerCenterY}" x2="${dimX + 2}" y2="${bottomMarkerCenterY}" stroke="#0284c7" stroke-width="0.4"/>`);
-    parts.push(`<text x="${dimX + 1.5}" y="${((topMarkerCenterY + bottomMarkerCenterY) * 0.5).toFixed(2)}" font-family="monospace" font-size="2.5" fill="#0284c7">${markerSpacingMm.toFixed(1)}mm</text>`);
-  }
-
-  // Contact-edge datum reference line
-  parts.push(`<line x1="8" y1="${contactDatumY.toFixed(2)}" x2="${(cardWidthMm - 8).toFixed(2)}" y2="${contactDatumY.toFixed(2)}" stroke="#dc2626" stroke-width="0.6" stroke-dasharray="2.5,1.5"/>`);
-  parts.push(`<circle cx="${cardCenterX.toFixed(2)}" cy="${contactDatumY.toFixed(2)}" r="1.8" fill="none" stroke="#dc2626" stroke-width="0.5"/>`);
-  parts.push(`<text x="${cardCenterX.toFixed(2)}" y="${(contactDatumY + 4.2).toFixed(2)}" text-anchor="middle" font-family="monospace" font-size="2.7" font-weight="700" fill="#dc2626">CONTACT-EDGE DATUM (PROBE FACE Z=0, +${tipOffsetMm.toFixed(1)} mm)</text>`);
-
-  // Explicit 100.0 mm verification scale bar
-  const barY = totalHeightMm - 14;
-  const barX0 = cardCenterX - 50; // exact 100 mm centered
-  parts.push(`<line x1="${barX0.toFixed(2)}" y1="${barY.toFixed(2)}" x2="${(barX0 + 100).toFixed(2)}" y2="${barY.toFixed(2)}" stroke="#0f172a" stroke-width="0.7"/>`);
-  for (let mm = 0; mm <= 100; mm += 10) {
-    const tickH = mm % 50 === 0 ? 3.5 : 2.0;
-    parts.push(`<line x1="${(barX0 + mm).toFixed(2)}" y1="${(barY - tickH).toFixed(2)}" x2="${(barX0 + mm).toFixed(2)}" y2="${(barY + 0.5).toFixed(2)}" stroke="#0f172a" stroke-width="0.45"/>`);
-  }
-  parts.push(`<text x="${cardCenterX.toFixed(2)}" y="${(barY + 4.8).toFixed(2)}" text-anchor="middle" font-family="monospace" font-size="2.8" font-weight="700" fill="#0f172a">100.0 mm VERIFICATION SCALE BAR (PRINT AT 100% SCALE)</text>`);
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${cardWidthMm}mm" height="${totalHeightMm}mm" viewBox="0 0 ${cardWidthMm} ${totalHeightMm}" shape-rendering="crispEdges">${parts.join('')}</svg>`;
-}
+// @ts-expect-error TS5097: Node --experimental-strip-types requires explicit .ts extension while tsconfig lacks allowImportingTsExtensions
+export { generateMultiMarkerAccessorySVG } from '../aruco.ts';

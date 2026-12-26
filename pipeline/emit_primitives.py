@@ -494,7 +494,7 @@ def _write_pod_outputs(
         'schemaVersion': 'arch3d-phase2',
         'structures': manifest_structs,
         'landmarks': pins,
-    }, indent=1))
+    }, separators=(',', ':'), ensure_ascii=False), encoding='utf-8')
 
     (CACHE_DIR / f'{pod}_authored_curves.json').write_text(json.dumps({'curves': curves_store}, indent=1))
     (CACHE_DIR / f'{pod}_elliptical_curves.json').write_text(json.dumps({'curves': curves_store}, indent=1))

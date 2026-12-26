@@ -1159,10 +1159,58 @@ HTML_TEMPLATE = """<!doctype html>
     });
     if (room) ob.onRoomSelected(room, Date.now());
 
+    var lanPosting = false;
+    var wakeUserRequested = false;
+    var wakeIntervalId = null;
+    var pingIntervalId = null;
+    var keepaliveIntervalId = null;
+    var watchdogIntervalId = null;
+    var obHeartbeatIntervalId = null;
+    var qrGen = 0;
+
+    function postBcToHost(obj) {
+      if (bcPrimaryHostSeen && bc) {
+        try { bc.postMessage(obj); } catch (e) {}
+      } else if (bcCompatHostSeen && bcCompat) {
+        try { bcCompat.postMessage(obj); } catch (e) {}
+      } else {
+        if (bc) { try { bc.postMessage(obj); } catch (e) {} }
+        if (bcCompat) { try { bcCompat.postMessage(obj); } catch (e) {} }
+      }
+    }
+
+    function postLanRelayPacket(pkt, force) {
+      if (!serverRelayAvailable || !room || streamingStopped) return;
+      if (!force && lanPosting) return;
+      if (!force) lanPosting = true;
+      var postUrl = "/api/imu?room=" + encodeURIComponent(room) + (sessionToken ? ("&token=" + encodeURIComponent(sessionToken)) : "");
+      var hdrs = { "Content-Type": "application/json" };
+      if (sessionToken) hdrs["X-SonoBody-Token"] = sessionToken;
+      fetch(postUrl, {
+        method: "POST",
+        headers: hdrs,
+        body: JSON.stringify(pkt),
+        keepalive: true
+      }).then(function (r) {
+        return r && r.ok ? r.json() : null;
+      }).then(function (resp) {
+        if (resp && Array.isArray(resp.cmds)) {
+          for (var i = 0; i < resp.cmds.length; i++) {
+            handleIncomingHostMessage(resp.cmds[i], "lan_http");
+          }
+        }
+      }).catch(function () {}).finally(function () {
+        if (!force) lanPosting = false;
+      });
+    }
+
     function sendRawToHost(obj) {
-      if (bc) { try { bc.postMessage(obj); } catch (e) {} }
-      if (bcCompat && (!bcPrimaryHostSeen || bcCompatHostSeen)) { try { bcCompat.postMessage(obj); } catch (e) {} }
-      if (rtcConn && rtcConn.open) { try { rtcConn.send(obj); } catch (e) {} }
+      postBcToHost(obj);
+      if (rtcConn && rtcConn.open) {
+        try { rtcConn.send(obj); } catch (e) {}
+      } else if (serverRelayAvailable) {
+        postLanRelayPacket(obj, true);
+      }
     }
 
     function emitOnboardingState(force) {
@@ -1539,19 +1587,22 @@ HTML_TEMPLATE = """<!doctype html>
     }
 
     function keepScreenAwakeGesture() {
+      wakeUserRequested = true;
       requestWakeLock();
       ensureNoSleepStream();
     }
 
-    requestWakeLock();
     document.addEventListener("pointerdown", keepScreenAwakeGesture, { passive: true });
     document.addEventListener("touchstart", keepScreenAwakeGesture, { passive: true });
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible") keepScreenAwakeGesture();
+      if (document.visibilityState === "visible" && wakeUserRequested) keepScreenAwakeGesture();
     });
-    window.addEventListener("focus", keepScreenAwakeGesture);
-    setInterval(function () {
-      if (document.visibilityState === "visible") {
+    window.addEventListener("focus", function () {
+      if (wakeUserRequested) keepScreenAwakeGesture();
+    });
+    wakeIntervalId = setInterval(function () {
+      if (streamingStopped) return;
+      if (wakeUserRequested && document.visibilityState === "visible") {
         if (!wakeSentinel || wakeSentinel.released) requestWakeLock();
         if (noSleepStreamStarted && noSleepVideo && noSleepVideo.paused) ensureNoSleepStream();
         if (noSleepCtx) {
@@ -1678,9 +1729,12 @@ HTML_TEMPLATE = """<!doctype html>
 
     function sendHelloPacket() {
       var pkt = buildHelloPacket();
-      if (bc) { try { bc.postMessage(pkt); } catch (e) {} }
-      if (bcCompat && (!bcPrimaryHostSeen || bcCompatHostSeen)) { try { bcCompat.postMessage(pkt); } catch (e) {} }
-      if (rtcConn && rtcConn.open) { try { rtcConn.send(pkt); } catch (e) {} }
+      postBcToHost(pkt);
+      if (rtcConn && rtcConn.open) {
+        try { rtcConn.send(pkt); } catch (e) {}
+      } else if (serverRelayAvailable) {
+        postLanRelayPacket(pkt, true);
+      }
     }
 
     function handleIncomingHostMessage(msg, transport) {
@@ -1735,6 +1789,7 @@ HTML_TEMPLATE = """<!doctype html>
         var tSent = typeof msg.pingSentMs === "number"
           ? msg.pingSentMs
           : (typeof msg.t === "number" ? msg.t : pingSentAt[msg.pingId]);
+        if (msg.pingId !== undefined) delete pingSentAt[msg.pingId];
         var tServer = typeof msg.pongHostEpochMs === "number"
           ? msg.pongHostEpochMs
           : (typeof msg.clockEpochMs === "number" ? msg.clockEpochMs : undefined);
@@ -1776,6 +1831,8 @@ HTML_TEMPLATE = """<!doctype html>
           try { rtcConn.send(pongPkt); } catch (e) {}
         } else if (bc && transport === "bc") {
           try { bc.postMessage(pongPkt); } catch (e) {}
+        } else if (bcCompat && transport === "bc_compat") {
+          try { bcCompat.postMessage(pongPkt); } catch (e) {}
         }
       } else if (msg.type === "disconnect" || msg.type === "session_closed") {
         disconnectSession("host_closed");
@@ -1875,6 +1932,11 @@ HTML_TEMPLATE = """<!doctype html>
     function disconnectSession(reason) {
       userIntendedLink = false;
       connectingRtc = false;
+      if (wakeIntervalId) { clearInterval(wakeIntervalId); wakeIntervalId = null; }
+      if (pingIntervalId) { clearInterval(pingIntervalId); pingIntervalId = null; }
+      if (keepaliveIntervalId) { clearInterval(keepaliveIntervalId); keepaliveIntervalId = null; }
+      if (watchdogIntervalId) { clearInterval(watchdogIntervalId); watchdogIntervalId = null; }
+      if (obHeartbeatIntervalId) { clearInterval(obHeartbeatIntervalId); obHeartbeatIntervalId = null; }
       if (rtcConn) {
         try {
           if (rtcConn.open) rtcConn.send({ v: PROTOCOL_VERSION, type: "freeze", room: room, sessionId: sessionId, seq: ++seq, captureTimestampMs: performance.now(), frozen: true, reason: reason || "disconnect" });
@@ -1970,13 +2032,14 @@ HTML_TEMPLATE = """<!doctype html>
       });
     }
 
-    setInterval(function () {
+    pingIntervalId = setInterval(function () {
       if (streamingStopped) return;
       if (rtcConn && rtcConn.open) {
         pingSeq++;
         var tEpoch = Date.now();
         var tPerf = performance.now();
         pingSentAt[pingSeq] = tEpoch;
+        if (pingSeq > 64) delete pingSentAt[pingSeq - 64];
         var pingPkt = {
           v: PROTOCOL_VERSION,
           type: "ping",
@@ -2030,6 +2093,7 @@ HTML_TEMPLATE = """<!doctype html>
     }
 
     function stopQrScanner() {
+      qrGen++;
       if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
       qrBusy = false;
       if (qrStream) {
@@ -2116,6 +2180,7 @@ HTML_TEMPLATE = """<!doctype html>
 
     async function startQrScanner() {
       if (touchLocked) return;
+      var myGen = ++qrGen;
       qrModal.hidden = false;
       if (!window.isSecureContext) {
         qrStatus.textContent = "Browser blocks live camera on local files. Tap 📸 Snap QR Photo below (or open via HTTPS):";
@@ -2127,16 +2192,26 @@ HTML_TEMPLATE = """<!doctype html>
         return;
       }
       try {
-        qrStream = await navigator.mediaDevices.getUserMedia({
+        var stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         });
+        if (myGen !== qrGen) {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          return;
+        }
+        qrStream = stream;
         qrVideo.srcObject = qrStream;
         await qrVideo.play();
+        if (myGen !== qrGen) {
+          stopQrScanner();
+          return;
+        }
         qrStatus.textContent = "Center the computer's QR code inside the green reticle…";
         var tickCount = 0;
+        if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
         qrTimer = setInterval(async function () {
-          if (qrBusy || qrVideo.readyState < 2 || !qrVideo.videoWidth) return;
+          if (myGen !== qrGen || qrBusy || qrVideo.readyState < 2 || !qrVideo.videoWidth) return;
           qrBusy = true;
           tickCount++;
           try {
@@ -2167,6 +2242,7 @@ HTML_TEMPLATE = """<!doctype html>
           }
         }, 95);
       } catch (err) {
+        if (myGen !== qrGen) return;
         qrStatus.textContent = "Live camera blocked — tap 📸 Snap QR Photo below or enter the 4-letter Room Code.";
       }
     }
@@ -2219,20 +2295,10 @@ HTML_TEMPLATE = """<!doctype html>
       if (extraTap) {
         pkt.tap = extraTap;
       }
-      if (bc) { try { bc.postMessage(pkt); } catch (e) {} }
-      if (bcCompat && (!bcPrimaryHostSeen || bcCompatHostSeen)) { try { bcCompat.postMessage(pkt); } catch (e) {} }
+      postBcToHost(pkt);
       if (rtcConn && rtcConn.open) { try { rtcConn.send(pkt); } catch (e) {} }
-      if (serverRelayAvailable && (!posting || force) && room) {
-        posting = true;
-        var postUrl = "/api/imu?room=" + encodeURIComponent(room) + (sessionToken ? ("&token=" + encodeURIComponent(sessionToken)) : "");
-        var hdrs = { "Content-Type": "application/json" };
-        if (sessionToken) hdrs["X-SonoBody-Token"] = sessionToken;
-        fetch(postUrl, {
-          method: "POST",
-          headers: hdrs,
-          body: JSON.stringify(pkt),
-          keepalive: true
-        }).catch(function () {}).finally(function () { posting = false; });
+      if (serverRelayAvailable && room) {
+        postLanRelayPacket(pkt, !!force);
       }
     }
 
@@ -2431,10 +2497,6 @@ HTML_TEMPLATE = """<!doctype html>
     }
 
     gyroBtn.onclick = function () { void activateMotionPermissionAndStart(false); };
-
-    if (window.isSecureContext && typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function") {
-      startPrimaryOrientationSensor();
-    }
 
     /* ---------------- Priority 4: S25 Chrome WebXR ARCore 6-DoF Mode ---------------- */
     var xrGlCanvas = null;
@@ -2705,6 +2767,13 @@ HTML_TEMPLATE = """<!doctype html>
         showToast("WebXR immersive-ar not supported in this browser", 2600);
         return false;
       }
+      var waistBitmap = null;
+      var closeWaistBitmap = function () {
+        if (waistBitmap && typeof waistBitmap.close === "function") {
+          try { waistBitmap.close(); } catch (e) {}
+        }
+        waistBitmap = null;
+      };
       try {
         var supported = await navigator.xr.isSessionSupported("immersive-ar");
         if (!supported) {
@@ -2714,7 +2783,6 @@ HTML_TEMPLATE = """<!doctype html>
           return false;
         }
         var waistCanvas = buildWaistbandTagCanvas(512);
-        var waistBitmap = null;
         if (typeof createImageBitmap === "function") {
           try { waistBitmap = await createImageBitmap(waistCanvas); } catch (e) {}
         }
@@ -2764,6 +2832,7 @@ HTML_TEMPLATE = """<!doctype html>
         ob.onXrStarted({ depthSource: "unavailable" });
         renderOnboardingWizard(true);
         session.addEventListener("end", function () {
+          closeWaistBitmap();
           xrState.session = null;
           xrState.refSpace = null;
           xrState.lastTrackedCamPos = null;
@@ -2777,6 +2846,7 @@ HTML_TEMPLATE = """<!doctype html>
         session.requestAnimationFrame(onXrFrame);
         return true;
       } catch (err) {
+        closeWaistBitmap();
         arHudPanel.hidden = false;
         arStatusText.textContent = "WebXR error: " + (err && err.message ? err.message : String(err));
         return false;
@@ -2869,7 +2939,7 @@ HTML_TEMPLATE = """<!doctype html>
     function captureNeutralTare(ignoreTouchLock) {
       if (touchLocked && !ignoreTouchLock) return false;
       if (ob.state.step === "S4_TARE" && !ob.canFinishTare()) {
-        var pct = Math.min(100, Math.round((ob.state.tareStillMs || 0) / 10));
+        var pct = Math.min(100, Math.round((ob.state.tareStillMs || 0) / 15));
         showToast("Hold phone steady for 1 s before Tare (" + pct + "%)", 2000);
         renderOnboardingWizard(true);
         return false;
@@ -2902,7 +2972,7 @@ HTML_TEMPLATE = """<!doctype html>
     clutchBtn.addEventListener("pointercancel", function () { setClutchState(false); });
     clutchBtn.addEventListener("lostpointercapture", function () { setClutchState(false); });
 
-    setInterval(function () {
+    keepaliveIntervalId = setInterval(function () {
       if (streamingStopped) return;
       var hasActiveLink = (rtcConn && rtcConn.open) || serverRelayAvailable || bcPrimaryHostSeen || bcCompatHostSeen;
       if (hasActiveLink || (userIntendedLink && (gyroActive || padActive || xrState.active))) {
@@ -2960,12 +3030,12 @@ HTML_TEMPLATE = """<!doctype html>
         var st = ob.state.step;
         if (st === "S0_CHECK") {
           var plat = (window.SBProtocol && typeof window.SBProtocol.detectPlatformFromUA === "function")
-            ? window.SBProtocol.detectPlatformFromUA(navigator.userAgent || "")
+            ? window.SBProtocol.detectPlatformFromUA(navigator.userAgent || "", navigator.maxTouchPoints || 0)
             : ob.state.platform;
           ob.evaluateChecks({
             secureContext: !!window.isSecureContext,
             platform: plat,
-            xrSupported: !!(deviceCapabilities && deviceCapabilities.xr),
+            xrSupported: !!(deviceCapabilities && deviceCapabilities.hasWebXr),
             hasMotionApi: !!(window.DeviceOrientationEvent || window.DeviceMotionEvent || window.RelativeOrientationSensor),
             nowMs: Date.now()
           });
@@ -3005,6 +3075,24 @@ HTML_TEMPLATE = """<!doctype html>
           } else if (obRoomInp) {
             obRoomInp.focus();
           }
+        } else if (st === "S2_LINKED") {
+          userIntendedLink = false;
+          connectingRtc = false;
+          if (rtcConn) { try { rtcConn.close(); } catch (e) {} rtcConn = null; }
+          if (peerClient) { try { peerClient.destroy(); } catch (e) {} peerClient = null; }
+          if (bc) { try { bc.close(); } catch (e) {} bc = null; }
+          if (bcCompat) { try { bcCompat.close(); } catch (e) {} bcCompat = null; }
+          bcPrimaryHostSeen = false;
+          bcCompatHostSeen = false;
+          room = "";
+          hostPeerId = "";
+          ob.state.hasRoom = false;
+          ob.state.linked = false;
+          ob.state.hostAcked = false;
+          ob.state.step = "S1_LINK";
+          updateLinkBadge();
+          if (obRoomInp) { obRoomInp.value = ""; obRoomInp.focus(); }
+          renderOnboardingWizard(true);
         } else if (st === "S5_XR") {
           pendingShowcaseConfirmReason = ob.state.platform === "ios"
             ? "no_webxr_ios"
@@ -3051,14 +3139,14 @@ HTML_TEMPLATE = """<!doctype html>
       }
     });
 
-    setInterval(function () {
+    watchdogIntervalId = setInterval(function () {
       if (streamingStopped) return;
       if (ob.tickWatchdogs(Date.now())) {
         renderOnboardingWizard(true);
       }
     }, 250);
 
-    setInterval(function () {
+    obHeartbeatIntervalId = setInterval(function () {
       if (streamingStopped) return;
       var hasActiveLink = (rtcConn && rtcConn.open) || serverRelayAvailable || bcPrimaryHostSeen || bcCompatHostSeen;
       if (hasActiveLink || userIntendedLink) {
@@ -3230,21 +3318,11 @@ html_out = (
     .replace("__PEERJS_MIN__", peerjs_js)
 )
 
-for base_name in ("sonobody", "sonopelvis"):
-    pub_out = ROOT / "public" / f"{base_name}_phone_probe.html"
-    pub_out.write_text(html_out, encoding="utf-8")
-    print(f"wrote {pub_out} ({pub_out.stat().st_size / 1024:.1f} KB)")
-
-    pub_zip = ROOT / "public" / f"{base_name}_phone_https_drop.zip"
-    with zipfile.ZipFile(pub_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("index.html", html_out.encode("utf-8"))
-    print(f"wrote {pub_zip} ({pub_zip.stat().st_size / 1024:.1f} KB)")
+pub_out = ROOT / "public" / "sonobody_phone_probe.html"
+pub_out.write_text(html_out, encoding="utf-8")
+print(f"wrote {pub_out} ({pub_out.stat().st_size / 1024:.1f} KB)")
 
 if len(sys.argv) > 1:
     extra = Path(sys.argv[1])
     extra.write_text(html_out, encoding="utf-8")
     print(f"wrote {extra} ({extra.stat().st_size / 1024:.1f} KB)")
-    extra_zip = extra.with_name("sonobody_phone_https_drop.zip")
-    with zipfile.ZipFile(extra_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("index.html", html_out.encode("utf-8"))
-    print(f"wrote {extra_zip} ({extra_zip.stat().st_size / 1024:.1f} KB)")

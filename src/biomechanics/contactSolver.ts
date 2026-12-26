@@ -188,26 +188,422 @@ export function createCurvedSkinSampler(
   };
 }
 
-/** Create a Three.js mesh raycaster skin sampler with smooth barycentric normals. */
+const _skinGridCache = new WeakMap<THREE.BufferGeometry, SkinTriangleGrid>();
+
+const GRID_MAX_DIM = 64;
+
+function posAttrVersion(pos: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | undefined): number {
+  if (!pos) return 0;
+  return 'isInterleavedBufferAttribute' in pos && pos.isInterleavedBufferAttribute
+    ? pos.data.version
+    : (pos as THREE.BufferAttribute).version;
+}
+
+/**
+ * Compact 2D `(X, Y)` CSR spatial triangle index over a `THREE.BufferGeometry`'s
+ * local-space triangles. Accelerates `contactSolver.step()` ray-triangle queries
+ * >10x while maintaining exact Möller–Trumbore hit/normal parity with `THREE.Raycaster`.
+ */
+export class SkinTriangleGrid {
+  readonly nx: number;
+  readonly ny: number;
+  readonly minX: number;
+  readonly minY: number;
+  readonly maxX: number;
+  readonly maxY: number;
+  readonly invCellX: number;
+  readonly invCellY: number;
+  readonly posVersion: number;
+  readonly triCount: number;
+  readonly cellOffsets: Uint32Array;
+  readonly triIndices: Uint32Array;
+  private readonly visitedStamp: Uint32Array;
+  private stamp = 1;
+  private readonly posArray: Float32Array;
+  private readonly normArray: Float32Array | null;
+  private readonly indexArray: ArrayLike<number> | null;
+
+  constructor(geom: THREE.BufferGeometry, maxDim = GRID_MAX_DIM) {
+    const pos = geom.attributes?.position;
+    const norm = geom.attributes?.normal;
+    const idx = geom.index;
+    this.posVersion = posAttrVersion(pos);
+    this.indexArray = idx ? idx.array : null;
+
+    const totalVerts = pos ? pos.count : 0;
+    const triCount = idx ? Math.floor(idx.count / 3) : Math.floor(totalVerts / 3);
+    this.triCount = triCount;
+
+    // Unpack via getX/getY/getZ so stride-4 InterleavedBufferAttribute and normalized
+    // integer attributes from gltfpack KHR_mesh_quantization read accurately.
+    const pArr = new Float32Array(totalVerts * 3);
+    if (pos) {
+      for (let i = 0; i < totalVerts; i++) {
+        pArr[i * 3] = pos.getX(i);
+        pArr[i * 3 + 1] = pos.getY(i);
+        pArr[i * 3 + 2] = pos.getZ(i);
+      }
+    }
+    let nArr: Float32Array | null = null;
+    if (norm && norm.count >= totalVerts) {
+      nArr = new Float32Array(totalVerts * 3);
+      for (let i = 0; i < totalVerts; i++) {
+        nArr[i * 3] = norm.getX(i);
+        nArr[i * 3 + 1] = norm.getY(i);
+        nArr[i * 3 + 2] = norm.getZ(i);
+      }
+    }
+    this.posArray = pArr;
+    this.normArray = nArr;
+
+    let minX = Infinity, minY = Infinity;
+    let maxX = -Infinity, maxY = -Infinity;
+    for (let i = 0; i < totalVerts; i++) {
+      const x = pArr[i * 3];
+      const y = pArr[i * 3 + 1];
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+
+    if (triCount === 0 || !Number.isFinite(minX)) {
+      this.nx = 1;
+      this.ny = 1;
+      this.minX = 0;
+      this.minY = 0;
+      this.maxX = 1;
+      this.maxY = 1;
+      this.invCellX = 1;
+      this.invCellY = 1;
+      this.cellOffsets = new Uint32Array(2);
+      this.triIndices = new Uint32Array(0);
+      this.visitedStamp = new Uint32Array(0);
+      return;
+    }
+
+    const pad = 1e-5;
+    minX -= pad; maxX += pad;
+    minY -= pad; maxY += pad;
+    const spanX = Math.max(1e-5, maxX - minX);
+    const spanY = Math.max(1e-5, maxY - minY);
+    const targetCells = Math.max(4, Math.min(maxDim * maxDim, Math.ceil(triCount / 8)));
+    const aspect = spanX / spanY;
+    const ny = Math.max(1, Math.min(maxDim, Math.round(Math.sqrt(targetCells / Math.max(0.1, aspect)))));
+    const nx = Math.max(1, Math.min(maxDim, Math.round(targetCells / ny)));
+
+    this.nx = nx;
+    this.ny = ny;
+    this.minX = minX;
+    this.minY = minY;
+    this.maxX = maxX;
+    this.maxY = maxY;
+    this.invCellX = nx / spanX;
+    this.invCellY = ny / spanY;
+
+    const numCells = nx * ny;
+    const counts = new Uint32Array(numCells);
+    const iArr = this.indexArray;
+    const clampX = (c: number) => (c < 0 ? 0 : c >= nx ? nx - 1 : c);
+    const clampY = (c: number) => (c < 0 ? 0 : c >= ny ? ny - 1 : c);
+
+    // Pass 1: count triangle-cell overlaps
+    for (let t = 0; t < triCount; t++) {
+      const a = iArr ? iArr[t * 3] : t * 3;
+      const b = iArr ? iArr[t * 3 + 1] : t * 3 + 1;
+      const c = iArr ? iArr[t * 3 + 2] : t * 3 + 2;
+      const ax = pArr[a * 3], ay = pArr[a * 3 + 1];
+      const bx = pArr[b * 3], by = pArr[b * 3 + 1];
+      const cx = pArr[c * 3], cy = pArr[c * 3 + 1];
+      if (
+        !Number.isFinite(ax) || !Number.isFinite(ay)
+        || !Number.isFinite(bx) || !Number.isFinite(by)
+        || !Number.isFinite(cx) || !Number.isFinite(cy)
+      ) continue;
+      const loX = clampX(Math.floor((Math.min(ax, bx, cx) - minX) * this.invCellX));
+      const hiX = clampX(Math.floor((Math.max(ax, bx, cx) - minX) * this.invCellX));
+      const loY = clampY(Math.floor((Math.min(ay, by, cy) - minY) * this.invCellY));
+      const hiY = clampY(Math.floor((Math.max(ay, by, cy) - minY) * this.invCellY));
+      for (let iy = loY; iy <= hiY; iy++) {
+        const rowOff = iy * nx;
+        for (let ix = loX; ix <= hiX; ix++) {
+          counts[rowOff + ix]++;
+        }
+      }
+    }
+
+    const cellOffsets = new Uint32Array(numCells + 1);
+    for (let k = 0; k < numCells; k++) cellOffsets[k + 1] = cellOffsets[k] + counts[k];
+    const triIndices = new Uint32Array(cellOffsets[numCells]);
+    const writeCursor = new Uint32Array(cellOffsets.subarray(0, numCells));
+
+    // Pass 2: fill CSR list
+    for (let t = 0; t < triCount; t++) {
+      const a = iArr ? iArr[t * 3] : t * 3;
+      const b = iArr ? iArr[t * 3 + 1] : t * 3 + 1;
+      const c = iArr ? iArr[t * 3 + 2] : t * 3 + 2;
+      const ax = pArr[a * 3], ay = pArr[a * 3 + 1];
+      const bx = pArr[b * 3], by = pArr[b * 3 + 1];
+      const cx = pArr[c * 3], cy = pArr[c * 3 + 1];
+      if (
+        !Number.isFinite(ax) || !Number.isFinite(ay)
+        || !Number.isFinite(bx) || !Number.isFinite(by)
+        || !Number.isFinite(cx) || !Number.isFinite(cy)
+      ) continue;
+      const loX = clampX(Math.floor((Math.min(ax, bx, cx) - minX) * this.invCellX));
+      const hiX = clampX(Math.floor((Math.max(ax, bx, cx) - minX) * this.invCellX));
+      const loY = clampY(Math.floor((Math.min(ay, by, cy) - minY) * this.invCellY));
+      const hiY = clampY(Math.floor((Math.max(ay, by, cy) - minY) * this.invCellY));
+      for (let iy = loY; iy <= hiY; iy++) {
+        const rowOff = iy * nx;
+        for (let ix = loX; ix <= hiX; ix++) {
+          triIndices[writeCursor[rowOff + ix]++] = t;
+        }
+      }
+    }
+
+    this.cellOffsets = cellOffsets;
+    this.triIndices = triIndices;
+    this.visitedStamp = new Uint32Array(triCount);
+  }
+
+  static forGeometry(geom: THREE.BufferGeometry): SkinTriangleGrid {
+    const pos = geom.attributes?.position;
+    const curVer = posAttrVersion(pos);
+    const cached = _skinGridCache.get(geom);
+    if (cached && cached.posVersion === curVer) {
+      return cached;
+    }
+    const built = new SkinTriangleGrid(geom);
+    _skinGridCache.set(geom, built);
+    return built;
+  }
+
+  /**
+   * Intersect a local-space ray `originL + t * dirL` (with `t` in `[near, far]`)
+   * selecting the hit closest to `targetT` (exact match to `THREE.Raycaster` hit/normal).
+   * NOTE: pass `dirL = M_inv_3x3 * dirW` (unnormalized) so `t` equals world-space distance.
+   */
+  raycastClosestTo(
+    ox: number, oy: number, oz: number,
+    dx: number, dy: number, dz: number,
+    near: number,
+    far: number,
+    targetT: number,
+    side: THREE.Side,
+    outHit: {
+      t: number;
+      nx: number; ny: number; nz: number;
+      hasSmoothNormal: boolean;
+    },
+  ): boolean {
+    if (this.triCount === 0) return false;
+
+    // Clip ray segment [near, far] to 2D grid bounds (minX..maxX, minY..maxY)
+    let tEnter = near;
+    let tExit = far;
+    if (Math.abs(dx) < 1e-12) {
+      if (ox < this.minX || ox > this.maxX) return false;
+    } else {
+      const inv = 1 / dx;
+      let t0 = (this.minX - ox) * inv;
+      let t1 = (this.maxX - ox) * inv;
+      if (t0 > t1) { const tmp = t0; t0 = t1; t1 = tmp; }
+      if (t0 > tEnter) tEnter = t0;
+      if (t1 < tExit) tExit = t1;
+      if (tEnter > tExit) return false;
+    }
+    if (Math.abs(dy) < 1e-12) {
+      if (oy < this.minY || oy > this.maxY) return false;
+    } else {
+      const inv = 1 / dy;
+      let t0 = (this.minY - oy) * inv;
+      let t1 = (this.maxY - oy) * inv;
+      if (t0 > t1) { const tmp = t0; t0 = t1; t1 = tmp; }
+      if (t0 > tEnter) tEnter = t0;
+      if (t1 < tExit) tExit = t1;
+      if (tEnter > tExit) return false;
+    }
+
+    const sx = ox + dx * tEnter;
+    const sy = oy + dy * tEnter;
+    const nx = this.nx;
+    const ny = this.ny;
+    let ix = Math.floor((sx - this.minX) * this.invCellX);
+    let iy = Math.floor((sy - this.minY) * this.invCellY);
+    if (ix < 0) ix = 0; else if (ix >= nx) ix = nx - 1;
+    if (iy < 0) iy = 0; else if (iy >= ny) iy = ny - 1;
+
+    const ex = ox + dx * tExit;
+    const ey = oy + dy * tExit;
+    let endIx = Math.floor((ex - this.minX) * this.invCellX);
+    let endIy = Math.floor((ey - this.minY) * this.invCellY);
+    if (endIx < 0) endIx = 0; else if (endIx >= nx) endIx = nx - 1;
+    if (endIy < 0) endIy = 0; else if (endIy >= ny) endIy = ny - 1;
+
+    const stepX = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
+    const stepY = dy > 0 ? 1 : (dy < 0 ? -1 : 0);
+    const cellW = 1 / this.invCellX;
+    const cellH = 1 / this.invCellY;
+
+    let tMaxX = Infinity;
+    let tDeltaX = Infinity;
+    if (stepX !== 0) {
+      const nextEdgeX = this.minX + (stepX > 0 ? ix + 1 : ix) * cellW;
+      tMaxX = (nextEdgeX - ox) / dx;
+      tDeltaX = Math.abs(cellW / dx);
+    }
+    let tMaxY = Infinity;
+    let tDeltaY = Infinity;
+    if (stepY !== 0) {
+      const nextEdgeY = this.minY + (stepY > 0 ? iy + 1 : iy) * cellH;
+      tMaxY = (nextEdgeY - oy) / dy;
+      tDeltaY = Math.abs(cellH / dy);
+    }
+
+    const stamp = ++this.stamp;
+    if (stamp === 0xffffffff) {
+      this.visitedStamp.fill(0);
+      this.stamp = 1;
+    }
+    const curStamp = this.stamp;
+    const pArr = this.posArray;
+    const nArr = this.normArray;
+    const iArr = this.indexArray;
+    const visited = this.visitedStamp;
+    const offsets = this.cellOffsets;
+    const tris = this.triIndices;
+
+    let found = false;
+    let bestT = 0;
+    let bestDelta = Infinity;
+    let bestA = 0, bestB = 0, bestC = 0;
+    let bestU = 0, bestV = 0;
+    let bestFaceNx = 0, bestFaceNy = 0, bestFaceNz = 0;
+
+    // 2D Amanatides & Woo DDA over clipped segment
+    const maxSteps = nx + ny + 4;
+    for (let step = 0; step < maxSteps; step++) {
+      const cellId = iy * nx + ix;
+      const start = offsets[cellId];
+      const end = offsets[cellId + 1];
+      for (let p = start; p < end; p++) {
+        const tri = tris[p];
+        if (visited[tri] === curStamp) continue;
+        visited[tri] = curStamp;
+
+        const a = iArr ? iArr[tri * 3] : tri * 3;
+        const b = iArr ? iArr[tri * 3 + 1] : tri * 3 + 1;
+        const c = iArr ? iArr[tri * 3 + 2] : tri * 3 + 2;
+
+        const ax = pArr[a * 3], ay = pArr[a * 3 + 1], az = pArr[a * 3 + 2];
+        const e1x = pArr[b * 3] - ax, e1y = pArr[b * 3 + 1] - ay, e1z = pArr[b * 3 + 2] - az;
+        const e2x = pArr[c * 3] - ax, e2y = pArr[c * 3 + 1] - ay, e2z = pArr[c * 3 + 2] - az;
+
+        // Möller–Trumbore: h = dir x e2; det = e1 . h = -dir . (e1 x e2)
+        const hx = dy * e2z - dz * e2y;
+        const hy = dz * e2x - dx * e2z;
+        const hz = dx * e2y - dy * e2x;
+        const det = e1x * hx + e1y * hy + e1z * hz;
+
+        if (side === THREE.FrontSide) {
+          if (det <= 1e-12) continue;
+        } else if (side === THREE.BackSide) {
+          if (det >= -1e-12) continue;
+        } else if (det > -1e-12 && det < 1e-12) {
+          continue;
+        }
+
+        const invDet = 1 / det;
+        const sxT = ox - ax, syT = oy - ay, szT = oz - az;
+        const u = (sxT * hx + syT * hy + szT * hz) * invDet;
+        if (u < 0 || u > 1) continue;
+
+        const qx = syT * e1z - szT * e1y;
+        const qy = szT * e1x - sxT * e1z;
+        const qz = sxT * e1y - syT * e1x;
+        const v = (dx * qx + dy * qy + dz * qz) * invDet;
+        if (v < 0 || u + v > 1) continue;
+
+        const t = (e2x * qx + e2y * qy + e2z * qz) * invDet;
+        if (t < near || t > far) continue;
+
+        const delta = Math.abs(t - targetT);
+        if (delta < bestDelta) {
+          bestDelta = delta;
+          bestT = t;
+          bestA = a; bestB = b; bestC = c;
+          bestU = u; bestV = v;
+          bestFaceNx = e1y * e2z - e1z * e2y;
+          bestFaceNy = e1z * e2x - e1x * e2z;
+          bestFaceNz = e1x * e2y - e1y * e2x;
+          found = true;
+        }
+      }
+
+      if (ix === endIx && iy === endIy) break;
+      if (tMaxX < tMaxY) {
+        if (tMaxX > tExit) break;
+        ix += stepX;
+        tMaxX += tDeltaX;
+        if (ix < 0 || ix >= nx) break;
+      } else {
+        if (tMaxY > tExit) break;
+        iy += stepY;
+        tMaxY += tDeltaY;
+        if (iy < 0 || iy >= ny) break;
+      }
+    }
+
+    if (!found) return false;
+    outHit.t = bestT;
+    if (nArr) {
+      const w = 1 - bestU - bestV;
+      outHit.nx = nArr[bestA * 3] * w + nArr[bestB * 3] * bestU + nArr[bestC * 3] * bestV;
+      outHit.ny = nArr[bestA * 3 + 1] * w + nArr[bestB * 3 + 1] * bestU + nArr[bestC * 3 + 1] * bestV;
+      outHit.nz = nArr[bestA * 3 + 2] * w + nArr[bestB * 3 + 2] * bestU + nArr[bestC * 3 + 2] * bestV;
+      outHit.hasSmoothNormal = true;
+    } else {
+      outHit.nx = bestFaceNx;
+      outHit.ny = bestFaceNy;
+      outHit.nz = bestFaceNz;
+      outHit.hasSmoothNormal = false;
+    }
+    return true;
+  }
+}
+
+/** Create a fast SkinTriangleGrid-backed skin sampler with exact smooth barycentric normals. */
 export function createMeshSkinSampler(
   skinObject: THREE.Object3D,
   fallbackNormal: Vec3Tuple = [0, 0, 1],
 ): SkinSurfaceSampler {
-  const rc = new THREE.Raycaster();
+  const meshes: THREE.Mesh[] = [];
+  if ((skinObject as THREE.Mesh).isMesh) {
+    meshes.push(skinObject as THREE.Mesh);
+  } else {
+    skinObject.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) meshes.push(obj as THREE.Mesh);
+    });
+  }
+
   const origin = new THREE.Vector3();
   const dir = new THREE.Vector3();
-  const invMat = new THREE.Matrix4();
-  const normMat = new THREE.Matrix3();
-  const va = new THREE.Vector3();
-  const vb = new THREE.Vector3();
-  const vc = new THREE.Vector3();
-  const na = new THREE.Vector3();
-  const nb = new THREE.Vector3();
-  const nc = new THREE.Vector3();
-  const lp = new THREE.Vector3();
-  const bary = new THREE.Vector3();
+  const originL = new THREE.Vector3();
   const outN = new THREE.Vector3();
+  const hitBuf = { t: 0, nx: 0, ny: 0, nz: 0, hasSmoothNormal: false };
   const rayBack = 0.08;
+  const rayFar = 0.25;
+  const normFallback = normalize3(fallbackNormal);
+
+  // Per-mesh cached inverse/normal matrices keyed by matrixWorld elements
+  const cachedMats = meshes.map(() => ({
+    elems: new Float32Array(16),
+    inv: new THREE.Matrix4(),
+    norm: new THREE.Matrix3(),
+    valid: false,
+  }));
 
   return (samplePt, beamDir) => {
     const b = normalize3(beamDir, [0, 0, -1]);
@@ -217,66 +613,79 @@ export function createMeshSkinSampler(
       samplePt[1] - b[1] * rayBack,
       samplePt[2] - b[2] * rayBack,
     );
-    rc.set(origin, dir);
-    rc.near = 0;
-    rc.far = 0.25;
-    const hits = rc.intersectObject(skinObject, true);
-    if (!hits.length) {
+
+    let bestT = 0;
+    let bestDelta = Infinity;
+    let bestNx = 0, bestNy = 0, bestNz = 0;
+    let found = false;
+
+    for (let mi = 0; mi < meshes.length; mi++) {
+      const mesh = meshes[mi];
+      if (!mesh.visible) continue;
+      const geom = mesh.geometry;
+      if (!geom?.attributes?.position) continue;
+      const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      const side: THREE.Side = mat?.side ?? THREE.FrontSide;
+
+      const mc = cachedMats[mi];
+      const mwElems = mesh.matrixWorld.elements;
+      let changed = !mc.valid;
+      if (!changed) {
+        for (let k = 0; k < 16; k++) {
+          if (mc.elems[k] !== mwElems[k]) { changed = true; break; }
+        }
+      }
+      if (changed) {
+        for (let k = 0; k < 16; k++) mc.elems[k] = mwElems[k];
+        mc.inv.copy(mesh.matrixWorld).invert();
+        mc.norm.getNormalMatrix(mesh.matrixWorld);
+        mc.valid = true;
+      }
+
+      originL.copy(origin).applyMatrix4(mc.inv);
+      // Exact M_inv_3x3 * dirW (unnormalized) so hit t equals world-space ray distance
+      const ie = mc.inv.elements;
+      const dlx = ie[0] * dir.x + ie[4] * dir.y + ie[8] * dir.z;
+      const dly = ie[1] * dir.x + ie[5] * dir.y + ie[9] * dir.z;
+      const dlz = ie[2] * dir.x + ie[6] * dir.y + ie[10] * dir.z;
+
+      const grid = SkinTriangleGrid.forGeometry(geom);
+      if (grid.raycastClosestTo(originL.x, originL.y, originL.z, dlx, dly, dlz, 0, rayFar, rayBack, side, hitBuf)) {
+        const d = Math.abs(hitBuf.t - rayBack);
+        if (d < bestDelta) {
+          bestDelta = d;
+          bestT = hitBuf.t;
+          outN.set(hitBuf.nx, hitBuf.ny, hitBuf.nz).applyMatrix3(mc.norm).normalize();
+          bestNx = outN.x; bestNy = outN.y; bestNz = outN.z;
+          found = true;
+        }
+      }
+    }
+
+    if (!found) {
       return {
         hit: false,
         pointM: [...samplePt],
-        outwardNormal: normalize3(fallbackNormal),
+        outwardNormal: normFallback,
         signedDistanceM: -0.05,
       };
     }
 
-    let best = hits[0];
-    let bestDelta = Math.abs(hits[0].distance - rayBack);
-    for (let i = 1; i < hits.length; i++) {
-      const d = Math.abs(hits[i].distance - rayBack);
-      if (d < bestDelta) {
-        best = hits[i];
-        bestDelta = d;
-      }
-    }
-
-    const mesh = best.object as THREE.Mesh;
-    const geom = mesh.geometry;
-    const pos = geom?.attributes?.position;
-    const norm = geom?.attributes?.normal;
-    if (best.face && pos && norm) {
-      va.fromBufferAttribute(pos, best.face.a);
-      vb.fromBufferAttribute(pos, best.face.b);
-      vc.fromBufferAttribute(pos, best.face.c);
-      invMat.copy(mesh.matrixWorld).invert();
-      lp.copy(best.point).applyMatrix4(invMat);
-      THREE.Triangle.getBarycoord(lp, va, vb, vc, bary);
-      na.fromBufferAttribute(norm, best.face.a);
-      nb.fromBufferAttribute(norm, best.face.b);
-      nc.fromBufferAttribute(norm, best.face.c);
-      outN.set(0, 0, 0)
-        .addScaledVector(na, bary.x)
-        .addScaledVector(nb, bary.y)
-        .addScaledVector(nc, bary.z);
-      normMat.getNormalMatrix(mesh.matrixWorld);
-      outN.applyMatrix3(normMat).normalize();
-    } else if (best.face) {
-      normMat.getNormalMatrix(mesh.matrixWorld);
-      outN.copy(best.face.normal).applyMatrix3(normMat).normalize();
-    } else {
-      outN.set(-b[0], -b[1], -b[2]);
-    }
+    outN.set(bestNx, bestNy, bestNz);
     if (outN.lengthSq() < 1e-6) outN.set(-b[0], -b[1], -b[2]);
     if (outN.dot(dir) > 0) outN.negate();
 
+    const hx = origin.x + b[0] * bestT;
+    const hy = origin.y + b[1] * bestT;
+    const hz = origin.z + b[2] * bestT;
     const nTuple: Vec3Tuple = [outN.x, outN.y, outN.z];
-    const signedDist = (best.point.x - samplePt[0]) * nTuple[0]
-      + (best.point.y - samplePt[1]) * nTuple[1]
-      + (best.point.z - samplePt[2]) * nTuple[2];
+    const signedDist = (hx - samplePt[0]) * nTuple[0]
+      + (hy - samplePt[1]) * nTuple[1]
+      + (hz - samplePt[2]) * nTuple[2];
 
     return {
       hit: true,
-      pointM: [best.point.x, best.point.y, best.point.z],
+      pointM: [hx, hy, hz],
       outwardNormal: nTuple,
       signedDistanceM: signedDist,
     };

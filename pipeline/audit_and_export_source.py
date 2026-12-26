@@ -8,7 +8,7 @@ Run via Blender:
 Outputs:
   - .cache/source_audit_all_objects.json : Full inventory of all Blender objects & collections
   - .cache/source_curves_mm.json         : Pre-bake curve splines in master world mm + raw radii
-  - pipeline/source_audit_full.csv       : Detailed .r keyword + matched-curve floor audit CSV
+  - .cache/source_audit_full.csv       : Detailed .r keyword + matched-curve floor audit CSV
 """
 
 import ast
@@ -65,15 +65,8 @@ def parse_dict_constants(py_path: Path, names=("MIN_R", "DEFAULT_MIN_R")):
 
 
 def load_region_floor_tables():
-    hip_c = parse_dict_constants(PIPELINE_DIR / "extract_z.py")
-    nbp_c = parse_dict_constants(PIPELINE_DIR / "extract_neck_bp.py")
-    tables = {
-        "hip": (hip_c.get("MIN_R", {}), hip_c.get("DEFAULT_MIN_R", {})),
-        "neck_bp": (nbp_c.get("MIN_R", {}), nbp_c.get("DEFAULT_MIN_R", {})),
-    }
+    tables = {}
     for pod, mod in REGION_CATALOGS:
-        if pod in tables:
-            continue
         tables[pod] = (
             dict(getattr(mod, "MIN_R", {})),
             dict(getattr(mod, "DEFAULT_MIN_R", {"nerve": 0.0014, "artery": 0.0012, "vein": 0.0012})),
@@ -358,7 +351,7 @@ def main():
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     # Write CSV
-    csv_path = PIPELINE_DIR / "source_audit_full.csv"
+    csv_path = cache_dir / "source_audit_full.csv"
     fieldnames = [
         "blender_name", "type", "side", "keyword_group", "direct_catalog_match",
         "matched_pods", "matched_ids", "matched_categories",

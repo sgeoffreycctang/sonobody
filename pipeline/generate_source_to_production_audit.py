@@ -14,8 +14,8 @@ authored production structure across all 7 regional pods + body_shell, documenti
   - clinicalReviewStatus
 
 Outputs:
-  - pipeline/source_to_production_audit.json
-  - pipeline/source_to_production_audit.csv
+  - .cache/source_to_production_audit.json
+  - .cache/source_to_production_audit.csv
   - docs/SOURCE_TO_PRODUCTION_AUDIT.md
 """
 from __future__ import annotations
@@ -429,8 +429,10 @@ def main() -> None:
         },
     }
 
-    out_json = PIPE_DIR / 'source_to_production_audit.json'
-    out_csv = PIPE_DIR / 'source_to_production_audit.csv'
+    cache_dir = ROOT / '.cache'
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    out_json = cache_dir / 'source_to_production_audit.json'
+    out_csv = cache_dir / 'source_to_production_audit.csv'
     out_md = ROOT / 'docs' / 'SOURCE_TO_PRODUCTION_AUDIT.md'
 
     out_json.write_text(json.dumps({'summary': summary, 'productionStructures': prod_rows, 'bodyShellStructures': bs_structs, 'rows': full_audit_rows}, indent=1))
@@ -475,8 +477,8 @@ def main() -> None:
         '',
         '## Machine-Readable Complete Inventories',
         '',
-        '- Full 7,184-object + authored JSON audit: [`pipeline/source_to_production_audit.json`](../pipeline/source_to_production_audit.json)',
-        f'- Spreadsheet CSV audit (`{len(full_audit_rows):,}` rows): [`pipeline/source_to_production_audit.csv`](../pipeline/source_to_production_audit.csv)',
+        '- Full 7,184-object + authored JSON audit (generated into gitignored `.cache/`): `.cache/source_to_production_audit.json`',
+        f'- Spreadsheet CSV audit (`{len(full_audit_rows):,}` rows, generated into gitignored `.cache/`): `.cache/source_to_production_audit.csv`',
         '',
         '## Highlighted v6.0.0 Cranial, Thoracic, Abdominal, Pelvic & Limb Structures',
         '',

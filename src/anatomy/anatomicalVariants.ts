@@ -81,34 +81,38 @@ export function computeVariantDisplacementM(
 ): Vec3Tuple {
   if (variantId === 'canonical') return [0, 0, 0];
 
-  if (variantId === 'c5_anterior_scalene_piercing' && region === 'neck_bp' && structureId === 'bp_c5') {
+  const isLeft = structureId.endsWith('_l');
+  const baseId = isLeft ? structureId.slice(0, -2) : structureId;
+  const xSign = isLeft ? -1 : 1;
+
+  if (variantId === 'c5_anterior_scalene_piercing' && region === 'neck_bp' && baseId === 'bp_c5') {
     // At interscalene level (Three.js y in [0.040..0.075], centered around C6 y=0.050),
-    // shift C5 anteriorly (+Z_three) and slightly medially (+X_three) into/through scalenus_ant belly
+    // shift C5 anteriorly (+Z_three) and slightly medially (+X_three right / -X_three left) into/through scalenus_ant belly
     const y = pointLocalM[1];
     const w = Math.max(0, Math.min(1, 1 - Math.abs(y - 0.055) / 0.024));
     const smoothW = w * w * (3 - 2 * w);
-    return [0.0038 * smoothW, 0, 0.0062 * smoothW];
+    return [xSign * 0.0038 * smoothW, 0, 0.0062 * smoothW];
   }
 
   if (variantId === 'high_median_ulnar_bifurcation' && region === 'neck_bp') {
-    if (structureId === 'median_n') {
+    if (baseId === 'median_n') {
       const y = pointLocalM[1];
       const w = Math.max(0, Math.min(1, 1 - Math.abs(y + 0.045) / 0.035));
-      return [0.0025 * w, 0.0040 * w, 0.0020 * w];
+      return [xSign * 0.0025 * w, 0.0040 * w, 0.0020 * w];
     }
-    if (structureId === 'ulnar_n') {
+    if (baseId === 'ulnar_n') {
       const y = pointLocalM[1];
       const w = Math.max(0, Math.min(1, 1 - Math.abs(y + 0.045) / 0.035));
-      return [0.0032 * w, 0.0035 * w, -0.0025 * w];
+      return [xSign * 0.0032 * w, 0.0035 * w, -0.0025 * w];
     }
   }
 
   if (variantId === 'high_sciatic_bifurcation' && region === 'lower_limb') {
-    // Separate tibial (+X medial) and common fibular (-X lateral) higher in mid/distal thigh (Three.js y > 0.14)
+    // Separate tibial (medial) and common fibular (lateral) higher in mid/distal thigh (Three.js y > 0.14)
     const y = pointLocalM[1];
     const w = Math.max(0, Math.min(1, (y - 0.12) / 0.16));
-    if (structureId === 'tibial_n') return [0.0045 * w, 0, 0];
-    if (structureId === 'common_fibular_n') return [-0.0055 * w, 0, -0.0020 * w];
+    if (baseId === 'tibial_n') return [xSign * 0.0045 * w, 0, 0];
+    if (baseId === 'common_fibular_n') return [xSign * -0.0055 * w, 0, -0.0020 * w];
   }
 
   return [0, 0, 0];

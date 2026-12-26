@@ -358,6 +358,13 @@ export class WholeBodyStreamManager<TPod = unknown> {
     entry.error = undefined;
   }
 
+  /** Mark a previously resident pod as evicted from GPU/JS memory. */
+  markEvicted(region: BodyRegionId): void {
+    if (this.activeRegion === region || this.pinnedRegions.has(region)) return;
+    this.inFlightPrefetches.delete(region);
+    this.markPodUnloaded(region);
+  }
+
   markPodError(region: BodyRegionId, error: string) {
     const entry = this.residency.get(region);
     if (!entry) return;

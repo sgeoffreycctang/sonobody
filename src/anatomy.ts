@@ -5,6 +5,7 @@ import type { VisualStyle } from './core/contracts';
 import type { Vec3Tuple } from './core/coordinateFrames';
 import type { StructureMeta } from './tissues';
 import { resolveModelsUrl } from './anatomy/anatomyLoader';
+import { getRespiratoryExcursionWeight } from './anatomy/tissueProperties';
 
 /**
  * 3D anatomical surface materials supporting 3 distinct visual styles
@@ -344,6 +345,7 @@ export interface DeformUniformInput {
   uVeinCompress?: number;
   uArteryPulse?: number;
   uRespPhase?: number;
+  uRespExcursionM?: number;
 }
 
 export const DEFAULT_BRANCH_EMPHASIS_MM = 0.35;
@@ -467,7 +469,12 @@ export function createAnatomyMaterial(cat: string, clip: THREE.Plane[] = [], str
   return makeMaterial(lookKey, clip, cat);
 }
 
-function makeMaterial(lookKey: string, clip: THREE.Plane[], originalCategory: string = lookKey): THREE.MeshPhysicalMaterial {
+function makeMaterial(
+  lookKey: string,
+  clip: THREE.Plane[],
+  originalCategory: string = lookKey,
+  respWeight = 0,
+): THREE.MeshPhysicalMaterial {
   const cat = originalCategory;
   const baseLook = LOOKS[lookKey] ?? LOOKS[cat] ?? LOOKS.muscle;
   const styleLook = resolveStyleLook(lookKey, 'atlas');
@@ -489,8 +496,8 @@ function makeMaterial(lookKey: string, clip: THREE.Plane[], originalCategory: st
     clippingPlanes: clip,
     clipShadows: true,
     polygonOffset: !isOpaque,
-    polygonOffsetFactor: (cat === 'fascia' || cat === 'meninges') ? -4 : -2,
-    polygonOffsetUnits: (cat === 'fascia' || cat === 'meninges') ? -1600 : -8,
+    polygonOffsetFactor: (cat === 'fascia' || cat === 'meninges') ? -1 : -2,
+    polygonOffsetUnits: (cat === 'fascia' || cat === 'meninges') ? -4 : -8,
   });
 
   const isBranch = isBranchEmphasisCategory(cat);
@@ -508,6 +515,8 @@ function makeMaterial(lookKey: string, clip: THREE.Plane[], originalCategory: st
     uVeinCompress: { value: 0 },
     uArteryPulse: { value: 0 },
     uRespPhase: { value: 0 },
+    uRespExcursionM: { value: 0 },
+    uRespMask: { value: respWeight },
     uRigidMask: { value: cat === 'bone' ? 1 : 0 },
     uBranchEmphasisMm: { value: currentBranchEmphasisMm },
     uBranchMask: { value: isBranch ? 1 : 0 },
@@ -535,32 +544,98 @@ function makeMaterial(lookKey: string, clip: THREE.Plane[], originalCategory: st
       .replace('#include <common>', `#include <common>
         attribute vec2 uv1; attribute vec4 color;
         uniform float uDeformOn, uDeformIndent, uDeformRadius, uRigidMask;
+        uniform float uRespPhase, uRespExcursionM, uRespMask;
         uniform float uBranchEmphasisMm, uBranchMask;
         uniform vec3 uDeformOrigin, uDeformDir;
         varying vec3 vFibW; varying vec4 vMask; varying vec3 vPosW;`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        if (uDeformOn > 0.5 && uRigidMask < 0.5 && uDeformIndent > 1e-6) {
+          vec3 dAxisN = normalize(uDeformDir + vec3(1e-7));
+          vec3 wpN = (modelMatrix * vec4(position, 1.0)).xyz;
+          if (uRespMask > 0.0) {
+            float respShiftYN = (abs(uRespExcursionM) > 1e-7)
+              ? ((uRespExcursionM < 0.0 ? uRespExcursionM : -uRespExcursionM) * uRespMask)
+              : (-0.014 * clamp(uRespPhase, 0.0, 1.0) * uRespMask);
+            wpN.y += respShiftYN;
+          }
+          vec3 relN = wpN - uDeformOrigin;
+          float sAlongN = dot(relN, dAxisN);
+          vec3 rPerpN = relN - sAlongN * dAxisN;
+          float rPN = max(uDeformRadius, 0.015);
+          float lDN = max(rPN * 1.4, 7.2 * uDeformIndent);
+          float q2N = dot(rPerpN, rPerpN) / (rPN * rPN) + (sAlongN * sAlongN) / (lDN * lDN);
+          if (q2N < 1.0) {
+            float qN = sqrt(q2N);
+            float omqN = 1.0 - qN;
+            float omq3N = omqN * omqN * omqN;
+            // Exact analytic gradient of Wendland C2 * Gaussian kernel (no singularity at q=0)
+            float dwScale = -omq3N * (20.0 + omqN * (4.0 * qN + 1.0)) * exp(-0.5 * q2N);
+            vec3 gradW = dwScale * (rPerpN / (rPN * rPN) + (sAlongN / (lDN * lDN)) * dAxisN);
+            vec3 c0N = modelMatrix[0].xyz;
+            vec3 c1N = modelMatrix[1].xyz;
+            vec3 c2N = modelMatrix[2].xyz;
+            float l0N = max(length(c0N), 1e-12);
+            float l1N = max(length(c1N), 1e-12);
+            float l2N = max(length(c2N), 1e-12);
+            vec3 u0N = c0N / l0N;
+            vec3 u1N = c1N / l1N;
+            vec3 u2N = c2N / l2N;
+            float lMinN = min(min(l0N, l1N), l2N);
+            vec3 nWorldRaw = u0N * (objectNormal.x * (lMinN / l0N))
+                           + u1N * (objectNormal.y * (lMinN / l1N))
+                           + u2N * (objectNormal.z * (lMinN / l2N));
+            float nWorldLen = length(nWorldRaw);
+            vec3 nWorld = nWorldLen > 1e-12 ? (nWorldRaw / nWorldLen) : vec3(0.0, 0.0, 1.0);
+            float denomN = max(1.0 + uDeformIndent * dot(dAxisN, gradW), 0.25);
+            vec3 nPertRaw = nWorld - gradW * (uDeformIndent * dot(dAxisN, nWorld) / denomN);
+            float nPertLen = length(nPertRaw);
+            vec3 nPert = nPertLen > 1e-12 ? (nPertRaw / nPertLen) : nWorld;
+            float lMaxN = max(max(l0N, l1N), l2N);
+            vec3 nObjRaw = vec3(
+              dot(nPert, u0N) * (l0N / lMaxN),
+              dot(nPert, u1N) * (l1N / lMaxN),
+              dot(nPert, u2N) * (l2N / lMaxN)
+            );
+            float nObjLen = length(nObjRaw);
+            if (nObjLen > 1e-12) {
+              objectNormal = nObjRaw / nObjLen;
+            }
+          }
+        }`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vFibW = normalize(mat3(modelMatrix) * vec3(uv.x, uv.y, uv1.x) + 1e-6);
         vMask = color;
+        vec3 c0 = modelMatrix[0].xyz;
+        vec3 c1 = modelMatrix[1].xyz;
+        vec3 c2 = modelMatrix[2].xyz;
+        float l0 = max(length(c0), 1e-12);
+        float l1 = max(length(c1), 1e-12);
+        float l2 = max(length(c2), 1e-12);
+        vec3 u0 = c0 / l0;
+        vec3 u1 = c1 / l1;
+        vec3 u2 = c2 / l2;
         vec3 wp0 = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        bool wpModified = false;
+        vec3 dispW = vec3(0.0);
         if (uBranchMask > 0.5 && uBranchEmphasisMm > 1e-5) {
-          float nLen = length(objectNormal);
-          if (nLen > 1e-6) {
-            vec3 c0 = modelMatrix[0].xyz;
-            vec3 c1 = modelMatrix[1].xyz;
-            vec3 c2 = modelMatrix[2].xyz;
-            mat3 rotOnly = mat3(
-              length(c0) > 1e-8 ? normalize(c0) : vec3(1.0, 0.0, 0.0),
-              length(c1) > 1e-8 ? normalize(c1) : vec3(0.0, 1.0, 0.0),
-              length(c2) > 1e-8 ? normalize(c2) : vec3(0.0, 0.0, 1.0)
-            );
-            vec3 nWorld = rotOnly * (objectNormal / nLen);
-            float nWLen = length(nWorld);
-            if (nWLen > 1e-6) {
-              wp0 += (nWorld / nWLen) * (uBranchEmphasisMm * 0.001);
-              wpModified = true;
+          if (length(objectNormal) > 1e-6) {
+            float lMinB = min(min(l0, l1), l2);
+            vec3 nWorldB = u0 * (objectNormal.x * (lMinB / l0))
+                         + u1 * (objectNormal.y * (lMinB / l1))
+                         + u2 * (objectNormal.z * (lMinB / l2));
+            float nWLenB = length(nWorldB);
+            if (nWLenB > 1e-8) {
+              vec3 dEmp = (nWorldB / nWLenB) * (uBranchEmphasisMm * 0.001);
+              dispW += dEmp;
+              wp0 += dEmp;
             }
           }
+        }
+        if (uRespMask > 0.0) {
+          float respShiftY = (abs(uRespExcursionM) > 1e-7)
+            ? ((uRespExcursionM < 0.0 ? uRespExcursionM : -uRespExcursionM) * uRespMask)
+            : (-0.014 * clamp(uRespPhase, 0.0, 1.0) * uRespMask);
+          dispW.y += respShiftY;
+          wp0.y += respShiftY;
         }
         if (uDeformOn > 0.5 && uRigidMask < 0.5 && uDeformIndent > 1e-6) {
           vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
@@ -574,13 +649,13 @@ function makeMaterial(lookKey: string, clip: THREE.Plane[], originalCategory: st
             float q = sqrt(q2);
             float omq = 1.0 - q;
             float w = omq * omq * omq * omq * (4.0 * q + 1.0) * exp(-0.5 * q2);
-            vec3 dispW = w * (uDeformIndent * dAxis + (0.16 * uDeformIndent / rP) * rPerp);
-            wp0 += dispW;
-            wpModified = true;
+            vec3 dInd = w * (uDeformIndent * dAxis + (0.16 * uDeformIndent / rP) * rPerp);
+            dispW += dInd;
+            wp0 += dInd;
           }
         }
-        if (wpModified) {
-          transformed = (inverse(modelMatrix) * vec4(wp0, 1.0)).xyz;
+        if (dot(dispW, dispW) > 1e-20) {
+          transformed += vec3(dot(dispW, u0) / l0, dot(dispW, u1) / l1, dot(dispW, u2) / l2);
         }
         vPosW = wp0;`);
     sh.fragmentShader = sh.fragmentShader
@@ -708,6 +783,33 @@ function makeMaterial(lookKey: string, clip: THREE.Plane[], originalCategory: st
   return mat;
 }
 
+function resolveRenderOrder(
+  id: string,
+  cat: string,
+  lookKey: string,
+  primitiveType: string | undefined,
+  baseOpacity: number,
+): number {
+  if (baseOpacity >= 1) return 0;
+  if (cat === 'skin') return 5;
+  if (
+    cat === 'fascia' ||
+    cat === 'meninges' ||
+    cat === 'pleura' ||
+    lookKey === 'pericardium' ||
+    primitiveType === 'acoustic_sheet'
+  ) return 4;
+  if (
+    id.endsWith('_lumen') ||
+    cat === 'bursa' ||
+    lookKey === 'brain_csf' ||
+    lookKey === 'anterior_chamber' ||
+    id.startsWith('renal_pelvis') ||
+    (cat === 'fluid_viscus' && !id.startsWith('urinary_bladder') && !id.startsWith('gallbladder'))
+  ) return 2;
+  return 3;
+}
+
 export async function loadAnatomy(source: string | ArrayBuffer, structs: StructureMeta[], clip: THREE.Plane[]) {
   if (!autoDomBound && typeof document !== 'undefined') {
     autoDomBound = true;
@@ -731,8 +833,10 @@ export async function loadAnatomy(source: string | ArrayBuffer, structs: Structu
     if (!hit) return;
     const cat = hit.s.category;
     const lookKey = resolveLookKey(cat, hit.s.id);
-    const matKey = lookKey === cat ? cat : `${cat}:${lookKey}`;
-    if (!mats.has(matKey)) mats.set(matKey, makeMaterial(lookKey, clip, cat));
+    const respWeight = getRespiratoryExcursionWeight(hit.s.id, cat);
+    const baseMatKey = lookKey === cat ? cat : `${cat}:${lookKey}`;
+    const matKey = respWeight > 0 ? `${baseMatKey}:r${Math.round(respWeight * 100)}` : baseMatKey;
+    if (!mats.has(matKey)) mats.set(matKey, makeMaterial(lookKey, clip, cat, respWeight));
     m.material = mats.get(matKey)!;
     const baseOpacity = LOOKS[lookKey]?.opacity ?? LOOKS[cat]?.opacity ?? 1;
     m.castShadow = !['fascia', 'pleura', 'meninges', 'skin', 'bursa', 'nerve', 'articular_nerve', 'fluid_viscus', 'eye'].includes(cat) && baseOpacity >= 0.95;
@@ -758,7 +862,7 @@ export async function loadAnatomy(source: string | ArrayBuffer, structs: Structu
     pick('continuityId');
     pick('layerRole');
     pick('parentOrganId');
-    m.renderOrder = baseOpacity < 1 ? 2 : 0;
+    m.renderOrder = resolveRenderOrder(hit.s.id, cat, lookKey, mergedMeta.primitiveType, baseOpacity);
     list.push({ meta: mergedMeta, mesh: m, index: hit.i + 1 });
   });
   return { root: gltf.scene as THREE.Group, structures: list, materials: mats };
@@ -843,6 +947,7 @@ export function applyVisualStyle(
         if (u.uVeinCompress && deformUniforms.uVeinCompress !== undefined) u.uVeinCompress.value = deformUniforms.uVeinCompress;
         if (u.uArteryPulse && deformUniforms.uArteryPulse !== undefined) u.uArteryPulse.value = deformUniforms.uArteryPulse;
         if (u.uRespPhase && deformUniforms.uRespPhase !== undefined) u.uRespPhase.value = deformUniforms.uRespPhase;
+        if (u.uRespExcursionM && deformUniforms.uRespExcursionM !== undefined) u.uRespExcursionM.value = deformUniforms.uRespExcursionM;
         if (u.uDeformOrigin && deformUniforms.uDeformOrigin) u.uDeformOrigin.value.set(...deformUniforms.uDeformOrigin);
         if (u.uDeformDir && deformUniforms.uDeformDir) u.uDeformDir.value.set(...deformUniforms.uDeformDir);
       }

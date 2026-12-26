@@ -329,7 +329,12 @@ export class PhoneOnboardingMachine {
     this.xrSessionLive = true;
     this.state.showcaseMode = false;
     this.state.degraded = this.state.degraded.filter(
-      (d) => d !== 'no_webxr_ios' && d !== 'no_webxr_unsupported' && d !== 'showcase_imu_webcam',
+      (d) =>
+        d !== 'no_webxr_ios' &&
+        d !== 'no_webxr_unsupported' &&
+        d !== 'no_webxr_browser' &&
+        d !== 'manual_showcase' &&
+        d !== 'showcase_imu_webcam',
     );
     this.state.trackingState = 'tracking';
     this.state.depth = {
@@ -474,6 +479,8 @@ export class PhoneOnboardingMachine {
     this.xrEmulatedSinceMs = null;
     if (this.state.xrActive) {
       this.state.xrActive = false;
+      this.state.calValid = false;
+      this.state.calStep = 0;
       this.state.trackingState = 'lost';
       this.setError('XR_TRACKING_LOST', 'App backgrounded — resume 6-DoF AR or Showcase mode');
       if (STEP_RANK[this.state.step] > STEP_RANK.S5_XR) {

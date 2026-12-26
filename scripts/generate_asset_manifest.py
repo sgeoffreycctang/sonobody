@@ -141,13 +141,13 @@ def build_manifest(
                 continue
             if p.suffix == ".glb":
                 add_entry(p, f"./models/{p.name}", "model", precache=True)
-            elif p.name.endswith("_manifest.json"):
+            elif p.name.endswith("_manifest.json") and p.name != "presets_manifest.json":
                 add_entry(p, f"./models/{p.name}", "manifest", precache=True)
 
     # 4. Anatomical graph v4 (if generated in public/, public/models/, src/education/, or dist/)
     graph_candidates = [
         (public_dir / "anatomical_graph_v4.json", "./anatomical_graph_v4.json", True),
-        (models_dir / "anatomical_graph_v4.json", "./models/anatomical_graph_v4.json", True),
+        (models_dir / "anatomical_graph_v4.json", "./models/anatomical_graph_v4.json", False),
         (root / "src" / "education" / "anatomical_graph_v4.json", None, False),
         (dist_dir / "anatomical_graph_v4.json", "./anatomical_graph_v4.json", True),
     ]

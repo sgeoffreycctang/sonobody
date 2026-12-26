@@ -1444,10 +1444,10 @@ def main() -> None:
         'edges': graph_edges,
         'groupHierarchy': group_hierarchy_edges,
     }
-    GRAPH_V4_PATH.write_text(json.dumps(graph_doc, indent=1))
+    GRAPH_V4_PATH.write_text(json.dumps(graph_doc, separators=(',', ':'), ensure_ascii=False), encoding='utf-8')
 
     curves_doc = build_neurovascular_curves_v5(master_by_pod_sid, z_obj_by_pod)
-    NEUROVASCULAR_CURVES_PATH.write_text(json.dumps(curves_doc, indent=1))
+    NEUROVASCULAR_CURVES_PATH.write_text(json.dumps(curves_doc, separators=(',', ':'), ensure_ascii=False), encoding='utf-8')
     total_curve_structs = sum(len(p['structures']) for p in curves_doc['pods'].values())
 
     bp_edges = [e for e in graph_edges if e['region'] == 'neck_bp' and e['plexusTrack'] == 'brachial_plexus']

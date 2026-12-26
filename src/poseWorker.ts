@@ -262,31 +262,41 @@ function estimateUpperTorsoX(img: ImageData, hintX: number | null): number {
   return Math.max(0.24, Math.min(0.76, blended));
 }
 
+let seededPromise: Promise<PoseLandmarker | null> | null = null;
+
 async function ensureSeededLandmarker(modelBuf?: ArrayBuffer | null): Promise<PoseLandmarker | null> {
   if (lmkrSeeded) return lmkrSeeded;
+  if (seededPromise) return seededPromise;
   if (!visionFileset || !activeModelUrl) return null;
-  const makeBase = (delegate: 'CPU' | 'GPU') =>
-    modelBuf
-      ? { modelAssetBuffer: new Uint8Array(modelBuf.slice(0)), delegate }
-      : { modelAssetPath: activeModelUrl, delegate };
+  seededPromise = (async () => {
+    const makeBase = (delegate: 'CPU' | 'GPU', sliceBuf: boolean) =>
+      modelBuf
+        ? { modelAssetBuffer: new Uint8Array(sliceBuf ? modelBuf.slice(0) : modelBuf), delegate }
+        : { modelAssetPath: activeModelUrl, delegate };
+    try {
+      lmkrSeeded = await PoseLandmarker.createFromOptions(visionFileset, {
+        baseOptions: makeBase(activeDelegate, activeDelegate === 'GPU' && !!modelBuf),
+        runningMode: 'IMAGE',
+        numPoses: 1,
+        minPoseDetectionConfidence: 0.18,
+        minPosePresenceConfidence: 0.18,
+      });
+    } catch {
+      lmkrSeeded = await PoseLandmarker.createFromOptions(visionFileset, {
+        baseOptions: makeBase('CPU', false),
+        runningMode: 'IMAGE',
+        numPoses: 1,
+        minPoseDetectionConfidence: 0.18,
+        minPosePresenceConfidence: 0.18,
+      });
+    }
+    return lmkrSeeded;
+  })();
   try {
-    lmkrSeeded = await PoseLandmarker.createFromOptions(visionFileset, {
-      baseOptions: makeBase(activeDelegate),
-      runningMode: 'IMAGE',
-      numPoses: 1,
-      minPoseDetectionConfidence: 0.18,
-      minPosePresenceConfidence: 0.18,
-    });
-  } catch {
-    lmkrSeeded = await PoseLandmarker.createFromOptions(visionFileset, {
-      baseOptions: makeBase('CPU'),
-      runningMode: 'IMAGE',
-      numPoses: 1,
-      minPoseDetectionConfidence: 0.18,
-      minPosePresenceConfidence: 0.18,
-    });
+    return await seededPromise;
+  } finally {
+    seededPromise = null;
   }
-  return lmkrSeeded;
 }
 
 function pelvicWristConfidence(lm: Lm2D[]): number {
@@ -480,9 +490,9 @@ async function initFaceAndHandLandmarkers(
         const resp = await fetch(url);
         if (!resp.ok) continue;
         const buf = await resp.arrayBuffer();
-        const tryMakeFace = async (delegate: 'CPU' | 'GPU') =>
+        const tryMakeFace = async (delegate: 'CPU' | 'GPU', sliceBuf: boolean) =>
           FaceLandmarker.createFromOptions(visionFileset, {
-            baseOptions: { modelAssetBuffer: new Uint8Array(buf.slice(0)), delegate },
+            baseOptions: { modelAssetBuffer: new Uint8Array(sliceBuf ? buf.slice(0) : buf), delegate },
             runningMode: 'VIDEO',
             numFaces: 1,
             outputFacialTransformationMatrixes: true,
@@ -491,10 +501,10 @@ async function initFaceAndHandLandmarkers(
             minTrackingConfidence: 0.35,
           });
         if (preferCpu) {
-          faceLmkr = await tryMakeFace('CPU');
+          faceLmkr = await tryMakeFace('CPU', false);
         } else {
-          try { faceLmkr = await tryMakeFace('GPU'); }
-          catch { faceLmkr = await tryMakeFace('CPU'); }
+          try { faceLmkr = await tryMakeFace('GPU', true); }
+          catch { faceLmkr = await tryMakeFace('CPU', false); }
         }
         break;
       } catch {}
@@ -506,9 +516,9 @@ async function initFaceAndHandLandmarkers(
         const resp = await fetch(url);
         if (!resp.ok) continue;
         const buf = await resp.arrayBuffer();
-        const tryMakeHand = async (delegate: 'CPU' | 'GPU') =>
+        const tryMakeHand = async (delegate: 'CPU' | 'GPU', sliceBuf: boolean) =>
           HandLandmarker.createFromOptions(visionFileset, {
-            baseOptions: { modelAssetBuffer: new Uint8Array(buf.slice(0)), delegate },
+            baseOptions: { modelAssetBuffer: new Uint8Array(sliceBuf ? buf.slice(0) : buf), delegate },
             runningMode: 'VIDEO',
             numHands: 2,
             minHandDetectionConfidence: 0.35,
@@ -516,10 +526,10 @@ async function initFaceAndHandLandmarkers(
             minTrackingConfidence: 0.35,
           });
         if (preferCpu) {
-          handLmkr = await tryMakeHand('CPU');
+          handLmkr = await tryMakeHand('CPU', false);
         } else {
-          try { handLmkr = await tryMakeHand('GPU'); }
-          catch { handLmkr = await tryMakeHand('CPU'); }
+          try { handLmkr = await tryMakeHand('GPU', true); }
+          catch { handLmkr = await tryMakeHand('CPU', false); }
         }
         break;
       } catch {}
@@ -528,77 +538,75 @@ async function initFaceAndHandLandmarkers(
 }
 
 function runAuxFaceAndHand(
-  rawImg: ImageData,
+  inputCanvas: OffscreenCanvas,
   intTs: number,
   poseInferMs: number,
 ): { face: WorkerFaceAux | null; hands: WorkerHandAux[] | null; avgInferMs: number; visionBudgetDegraded: boolean; faceReady: boolean; handReady: boolean } {
   let face: WorkerFaceAux | null = null;
   let hands: WorkerHandAux[] | null = null;
-  if (faceLmkr || handLmkr) {
-    if (!visionBudget.degraded) {
-      const tAux0 = performance.now();
-      if (faceLmkr) {
-        try {
-          const fres = faceLmkr.detectForVideo(rawImg, intTs);
-          const flm = fres.faceLandmarks?.[0] as Lm2D[] | undefined;
-          if (flm && flm.length > 454) {
-            const matRaw = fres.facialTransformationMatrixes?.[0]?.data;
-            const matrix = matRaw && matRaw.length >= 16 ? Array.from(matRaw, Number) : null;
-            face = {
-              matrix,
-              nasion: flm[168] ?? null,
-              menton: flm[152] ?? null,
-              tragionR: flm[234] ?? null,
-              tragionL: flm[454] ?? null,
-              noseTip: flm[1] ?? null,
-              confidence: matrix ? 0.92 : 0.80,
-            };
-          }
-        } catch {
-          try { faceLmkr.close(); } catch {}
-          faceLmkr = null;
+  if ((faceLmkr || handLmkr) && !visionBudget.degraded) {
+    const tAux0 = performance.now();
+    if (faceLmkr) {
+      try {
+        const fres = faceLmkr.detectForVideo(inputCanvas, intTs);
+        const flm = fres.faceLandmarks?.[0] as Lm2D[] | undefined;
+        if (flm && flm.length > 454) {
+          const matRaw = fres.facialTransformationMatrixes?.[0]?.data;
+          const matrix = matRaw && matRaw.length >= 16 ? Array.from(matRaw, Number) : null;
+          face = {
+            matrix,
+            nasion: flm[168] ?? null,
+            menton: flm[152] ?? null,
+            tragionR: flm[234] ?? null,
+            tragionL: flm[454] ?? null,
+            noseTip: flm[1] ?? null,
+            confidence: matrix ? 0.92 : 0.80,
+          };
         }
+      } catch {
+        try { faceLmkr.close(); } catch {}
+        faceLmkr = null;
       }
-      if (handLmkr) {
-        try {
-          const hres = handLmkr.detectForVideo(rawImg, intTs);
-          const lms = hres.landmarks;
-          if (lms && lms.length > 0) {
-            hands = [];
-            for (let i = 0; i < lms.length; i++) {
-              const h = lms[i] as Lm2D[];
-              if (!h || h.length < 9) continue;
-              const cat = (hres.handedness?.[i]?.[0] ?? (hres as any).handednesses?.[i]?.[0]) as any;
-              const label = String(cat?.categoryName ?? cat?.displayName ?? 'Unknown');
-              const handedness: 'Left' | 'Right' | 'Unknown' =
-                label === 'Left' ? 'Left' : label === 'Right' ? 'Right' : 'Unknown';
-              const score = typeof cat?.score === 'number' ? cat.score : 0.85;
-              hands.push({
-                wrist: h[0],
-                thumbTip: h[4],
-                indexTip: h[8],
-                handedness,
-                confidence: score,
-              });
-            }
-            if (hands.length === 0) hands = null;
+    }
+    if (handLmkr) {
+      try {
+        const hres = handLmkr.detectForVideo(inputCanvas, intTs);
+        const lms = hres.landmarks;
+        if (lms && lms.length > 0) {
+          hands = [];
+          for (let i = 0; i < lms.length; i++) {
+            const h = lms[i] as Lm2D[];
+            if (!h || h.length < 9) continue;
+            const cat = (hres.handedness?.[i]?.[0] ?? (hres as any).handednesses?.[i]?.[0]) as any;
+            const label = String(cat?.categoryName ?? cat?.displayName ?? 'Unknown');
+            const handedness: 'Left' | 'Right' | 'Unknown' =
+              label === 'Left' ? 'Left' : label === 'Right' ? 'Right' : 'Unknown';
+            const score = typeof cat?.score === 'number' ? cat.score : 0.85;
+            hands.push({
+              wrist: h[0],
+              thumbTip: h[4],
+              indexTip: h[8],
+              handedness,
+              confidence: score,
+            });
           }
-        } catch {
-          try { handLmkr.close(); } catch {}
-          handLmkr = null;
+          if (hands.length === 0) hands = null;
         }
+      } catch {
+        try { handLmkr.close(); } catch {}
+        handLmkr = null;
       }
-      const totalInferMs = poseInferMs + (performance.now() - tAux0);
-      if (warmupRemaining > 0) {
-        warmupRemaining--;
-      } else {
-        visionBudget = updateVisionBudget(visionBudget, totalInferMs);
-      }
-    } else if (warmupRemaining > 0) {
+    }
+    const totalInferMs = poseInferMs + (performance.now() - tAux0);
+    if (warmupRemaining > 0) {
       warmupRemaining--;
     } else {
-      visionBudget = updateVisionBudget(visionBudget, poseInferMs);
+      visionBudget = updateVisionBudget(visionBudget, totalInferMs);
     }
+  } else if (warmupRemaining > 0) {
+    warmupRemaining--;
+  } else {
+    visionBudget = updateVisionBudget(visionBudget, poseInferMs);
   }
   return {
     face,
@@ -610,10 +618,26 @@ function runAuxFaceAndHand(
   };
 }
 
+function disposeAllLandmarkers(): void {
+  if (lmkrVideo) { try { lmkrVideo.close(); } catch {} lmkrVideo = null; }
+  if (lmkrSeeded) { try { lmkrSeeded.close(); } catch {} lmkrSeeded = null; }
+  if (faceLmkr) { try { faceLmkr.close(); } catch {} faceLmkr = null; }
+  if (handLmkr) { try { handLmkr.close(); } catch {} handLmkr = null; }
+  seededPromise = null;
+  savedModelBuf = null;
+  visionFileset = null;
+  lastSeededCache = null;
+}
+
 if (typeof self !== 'undefined') {
   self.onmessage = async (ev: MessageEvent) => {
     const msg = ev.data;
     if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === 'dispose') {
+      disposeAllLandmarkers();
+      return;
+    }
 
     if (msg.type === 'reset') {
       lastSeededAttemptMs = -9999;
@@ -635,16 +659,15 @@ if (typeof self !== 'undefined') {
         visionFileset = await FilesetResolver.forVisionTasks(wasmBase);
         let loaded = false;
         let lastErr: any = null;
-        let loadedBuf: ArrayBuffer | null = null;
 
         for (const mUrl of modelUrls) {
           try {
             const resp = await fetch(mUrl);
             if (!resp.ok) continue;
             const buf = await resp.arrayBuffer();
-            const tryMake = async (delegate: 'CPU' | 'GPU') => {
+            const tryMake = async (delegate: 'CPU' | 'GPU', sliceBuf: boolean) => {
               const inst = await PoseLandmarker.createFromOptions(visionFileset, {
-                baseOptions: { modelAssetBuffer: new Uint8Array(buf.slice(0)), delegate },
+                baseOptions: { modelAssetBuffer: new Uint8Array(sliceBuf ? buf.slice(0) : buf), delegate },
                 runningMode: 'VIDEO',
                 numPoses: 1,
                 minPoseDetectionConfidence: 0.25,
@@ -653,17 +676,16 @@ if (typeof self !== 'undefined') {
               });
               activeModelUrl = mUrl;
               activeDelegate = delegate;
-              loadedBuf = buf;
-              savedModelBuf = buf;
+              savedModelBuf = delegate === 'CPU' ? null : buf;
               return inst;
             };
             if (preferCpu) {
-              lmkrVideo = await tryMake('CPU');
+              lmkrVideo = await tryMake('CPU', false);
             } else {
               try {
-                lmkrVideo = await tryMake('GPU');
+                lmkrVideo = await tryMake('GPU', true);
               } catch {
-                lmkrVideo = await tryMake('CPU');
+                lmkrVideo = await tryMake('CPU', false);
               }
             }
             loaded = true;
@@ -716,25 +738,26 @@ if (typeof self !== 'undefined') {
         try { bitmap.close(); } catch {}
       }
 
-      if (!lmkrVideo || !rawCtx) {
+      if (!lmkrVideo || !rawCtx || !rawCanvas) {
         (self as any).postMessage(buildPoseWorkerResponse(seq, captureTimestampMs, null, null, false));
         return;
       }
 
       try {
-        const rawImg = rawCtx.getImageData(0, 0, workW, workH);
         const intTs = Math.max(lastVideoTs + 1, Math.round(captureTimestampMs));
         lastVideoTs = intTs;
 
         const tPose0 = performance.now();
         let res: any;
         try {
-          res = lmkrVideo.detectForVideo(rawImg, intTs);
+          res = lmkrVideo.detectForVideo(rawCanvas, intTs);
         } catch (detErr) {
           if (activeDelegate === 'GPU' && visionFileset && savedModelBuf) {
             try { lmkrVideo.close(); } catch {}
+            const cpuBuf = savedModelBuf;
+            savedModelBuf = null;
             lmkrVideo = await PoseLandmarker.createFromOptions(visionFileset, {
-              baseOptions: { modelAssetBuffer: new Uint8Array(savedModelBuf.slice(0)), delegate: 'CPU' },
+              baseOptions: { modelAssetBuffer: new Uint8Array(cpuBuf), delegate: 'CPU' },
               runningMode: 'VIDEO',
               numPoses: 1,
               minPoseDetectionConfidence: 0.25,
@@ -749,14 +772,14 @@ if (typeof self !== 'undefined') {
               faceReady: !!faceLmkr,
               handReady: !!handLmkr,
             });
-            res = lmkrVideo.detectForVideo(rawImg, intTs);
+            res = lmkrVideo.detectForVideo(rawCanvas, intTs);
           } else {
             throw detErr;
           }
         }
         const poseInferMs = performance.now() - tPose0;
         const candLm = res.landmarks?.[0] as Lm2D[] | undefined;
-        const aux = runAuxFaceAndHand(rawImg, intTs, poseInferMs);
+        const aux = runAuxFaceAndHand(rawCanvas, intTs, poseInferMs);
 
         if (candLm && isBiomUpright(candLm)) {
           lastSeededCache = null;
@@ -789,6 +812,7 @@ if (typeof self !== 'undefined') {
           return;
         }
         lastSeededAttemptMs = intTs;
+        const rawImg = rawCtx.getImageData(0, 0, workW, workH);
         const rec = await detectHeadlessTorso(rawImg, hintTorsoX);
         if (rec) {
           lastSeededCache = { lm: rec.lm, worldLm: rec.worldLm, tsMs: intTs };

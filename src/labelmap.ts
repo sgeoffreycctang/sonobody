@@ -98,7 +98,7 @@ in vec3 vFib; in float vTen;
 layout(location = 0) out vec4 o0;
 layout(location = 1) out vec4 o1;
 void main(){
-  float zDist = gl_FragCoord.z * 0.45;  // distance (m) from ultrasound slice plane along +-E
+  float zDist = gl_FragCoord.z * 1.20;  // distance (m) from ultrasound slice plane along +-E
   o0 = vec4(uId, 1.0 + zDist * 16.0, vTen, uRank);
   float l = length(vFib);
   o1 = vec4(l > 1e-5 ? vFib / l : vec3(0.0, 1.0, 0.0), 1.0);
@@ -110,7 +110,7 @@ uniform float uId, uRank;
 in vec3 vFib; in float vTen;
 layout(location = 0) out vec4 o0;
 void main(){
-  float zDist = gl_FragCoord.z * 0.45;
+  float zDist = gl_FragCoord.z * 1.20;
   o0 = vec4(uId, 1.0 + zDist * 16.0, vTen, uRank);
 }`;
 
@@ -264,7 +264,7 @@ export class LabelMap {
   readonly rtSheetA: THREE.WebGLRenderTarget;
   readonly rtSheetB: THREE.WebGLRenderTarget;
   private singleScene = new THREE.Scene();
-  private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 0.5);
+  private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1.20);
   private sheetCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 0.010);
   private items: LabelItem[] = [];
   private sheetItems: SheetItem[] = [];
@@ -399,7 +399,9 @@ export class LabelMap {
   isMeshEnabled(mesh: THREE.Mesh): boolean {
     const sid = (mesh.userData?.sid as string) || mesh.name || '';
     if (sid && this.excludedSids.has(sid)) return false;
-    if (this.enabled.size === 0) return this.items.some((it) => it.src === mesh);
+    if (!this.filterActive) {
+      return this.items.some((it) => it.src === mesh) || this.sheetItems.some((st) => st.src === mesh);
+    }
     return this.enabled.has(mesh);
   }
 
@@ -407,6 +409,7 @@ export class LabelMap {
     this.singleScene.children.length = 0;
     this.items = [];
     this.enabled.clear();
+    this.filterActive = false;
     if (!this.stencilBackMat) {
       this.stencilBackMat = new THREE.RawShaderMaterial({
         glslVersion: THREE.GLSL3, vertexShader: VS_STENCIL, fragmentShader: FS_STENCIL,
@@ -557,7 +560,9 @@ export class LabelMap {
   }
 
   private enabled = new Set<THREE.Mesh>();
+  private filterActive = false;
   setVisibility(fn: (src: THREE.Mesh) => boolean) {
+    this.filterActive = true;
     this.enabled.clear();
     for (const it of this.items) if (fn(it.src)) this.enabled.add(it.src);
     for (const st of this.sheetItems) if (fn(st.src)) this.enabled.add(st.src);
@@ -583,7 +588,7 @@ export class LabelMap {
     renderer.autoClear = false;
     renderer.setScissorTest(false);
     renderer.setClearColor(0x000000, 0);
-    const useAll = this.enabled.size === 0;
+    const useAll = !this.filterActive;
     const deformPad = this.deformUniforms.uDeformOn.value > 0.5 ? this.deformUniforms.uDeformIndent.value + 0.002 : 0;
 
     // Lossless +-8 mm plane-slab + oriented slice-box culling eliminates off-plane draw calls
@@ -630,7 +635,7 @@ export class LabelMap {
       if (pass === 0) { this.cam.left = -f.uMax; this.cam.right = -f.uMin; }
       else { this.cam.left = f.uMin; this.cam.right = f.uMax; }
       this.cam.bottom = f.vMin; this.cam.top = f.vMax;
-      this.cam.near = 0.0; this.cam.far = 0.45;
+      this.cam.near = 0.0; this.cam.far = 1.20;
       this.cam.updateProjectionMatrix();
       renderer.setRenderTarget(pass === 0 ? this.rtA : this.rtB);
       colorState.setMask(true);
@@ -665,6 +670,7 @@ export class LabelMap {
       const sp1 = this._sheetPass1;
       sp0.length = 0;
       sp1.length = 0;
+      const sheetSlab = 0.002 + deformPad;
       for (const st of this.sheetItems) {
         if (!useAll && !this.enabled.has(st.src)) continue;
         if (this.excludedSids.size > 0 && st.sid && this.excludedSids.has(st.sid)) continue;
@@ -680,7 +686,7 @@ export class LabelMap {
         const vC = c.dot(f.depth), vR = dx * he.x + dy * he.y + dz * he.z + deformPad;
         if (vC + vR < f.vMin - 0.002 || vC - vR > f.vMax + 0.002) continue;
         const eC = c.dot(f.elev), eR = ex * he.x + ey * he.y + ez * he.z + deformPad;
-        if (eC - eR > 0.010 || eC + eR < -0.010) continue;
+        if (eC - eR > sheetSlab || eC + eR < -sheetSlab) continue;
         if (eC + eR >= -0.001) sp0.push(st);
         if (eC - eR <= 0.001) sp1.push(st);
       }

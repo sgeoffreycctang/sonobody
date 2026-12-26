@@ -6,7 +6,7 @@ Usage:
 
 Runs `vite build` (unless --skip-vite), then inlines JS bundles, CSS, and
 gzip-compressed base64 GLB + compacted JSON manifests for all whole-body pods
-while verifying the output stays strictly under the 26 MB standalone budget and
+while verifying the output stays strictly under the 85 MB standalone budget and
 no un-inlined local assets remain.
 """
 
@@ -104,7 +104,14 @@ def build_standalone_html(
         gz_total += len(gz)
         glbs_gz_b64[key] = base64.b64encode(gz).decode("ascii")
 
-    bundle = {"manifests": manifests, "glbsGzB64": glbs_gz_b64}
+    bundle: dict[str, object] = {"manifests": manifests, "glbsGzB64": glbs_gz_b64}
+    companion_path = models_dir.parent / "sonobody_phone_probe.html"
+    companion_gz_bytes = 0
+    if companion_path.is_file():
+        comp_bytes = companion_path.read_bytes()
+        comp_gz = gzip.compress(comp_bytes, compresslevel=9, mtime=0)
+        companion_gz_bytes = len(comp_gz)
+        bundle["companionHtmlGzB64"] = base64.b64encode(comp_gz).decode("ascii")
     safe_bundle = json.dumps(bundle, separators=(",", ":")).replace("</script", "<\\/script")
     data = f"<script>window.__SB_BUNDLE={safe_bundle};</script>"
     if "</head>\n<body>" in html:
@@ -131,9 +138,10 @@ def build_standalone_html(
     size_bytes = out_path.stat().st_size
     size_mb = size_bytes / 1e6
     assert size_mb < max_mb, f"Standalone HTML {size_mb:.2f} MB exceeds {max_mb:.2f} MB budget"
+    comp_note = f", companion_gz={companion_gz_bytes / 1e6:.2f} MB" if companion_gz_bytes else ""
     print(
         f"wrote {out_path} {size_mb:.2f} MB "
-        f"(raw_glb={raw_glb_total / 1e6:.2f} MB, glb_gz={gz_total / 1e6:.2f} MB, budget<{max_mb:.1f} MB)"
+        f"(raw_glb={raw_glb_total / 1e6:.2f} MB, glb_gz={gz_total / 1e6:.2f} MB{comp_note}, budget<{max_mb:.1f} MB)"
     )
     return out_path
 
