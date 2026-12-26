@@ -50,10 +50,30 @@ export interface VisionBudgetState {
   consecOverBudget: number;
   avgInferMs: number;
   degraded: boolean;
+  frameCount?: number;
+  consecUnderRecovery?: number;
 }
 
 export function createVisionBudgetState(): VisionBudgetState {
-  return { samples: [], consecOverBudget: 0, avgInferMs: 0, degraded: false };
+  return {
+    samples: [],
+    consecOverBudget: 0,
+    avgInferMs: 0,
+    degraded: false,
+    consecUnderRecovery: 0,
+  };
+}
+
+export function computeWorkerCanvasDims(
+  srcW: number,
+  srcH: number,
+  targetW = 384,
+): { width: number; height: number } {
+  const width = Number.isFinite(targetW) && targetW > 0 ? Math.round(targetW) : 384;
+  const safeSrcW = Number.isFinite(srcW) && srcW > 0 ? srcW : width;
+  const safeSrcH = Number.isFinite(srcH) && srcH > 0 ? srcH : Math.round(width * 0.75);
+  const height = Math.max(180, Math.min(width, Math.round((width * safeSrcH) / Math.max(1, safeSrcW))));
+  return { width, height };
 }
 
 export function updateVisionBudget(
@@ -66,9 +86,42 @@ export function updateVisionBudget(
   const samples = state.samples.slice(-(consecutiveThreshold - 1));
   samples.push(sample);
   const avgInferMs = samples.reduce((s, v) => s + v, 0) / samples.length;
+  const nextFrameCount = state.frameCount !== undefined ? state.frameCount + 1 : undefined;
+
+  if (state.degraded) {
+    const recoveryThresholdMs = budgetMs * 0.72;
+    const prevUnder = state.consecUnderRecovery ?? 0;
+    const consecUnderRecovery = sample <= recoveryThresholdMs ? prevUnder + 1 : 0;
+    if (consecUnderRecovery >= 8) {
+      return {
+        samples,
+        consecOverBudget: 0,
+        avgInferMs,
+        degraded: false,
+        consecUnderRecovery: 0,
+        ...(nextFrameCount !== undefined ? { frameCount: nextFrameCount } : {}),
+      };
+    }
+    return {
+      samples,
+      consecOverBudget: 0,
+      avgInferMs,
+      degraded: true,
+      consecUnderRecovery,
+      ...(nextFrameCount !== undefined ? { frameCount: nextFrameCount } : {}),
+    };
+  }
+
   const consecOverBudget = avgInferMs > budgetMs ? state.consecOverBudget + 1 : 0;
-  const degraded = state.degraded || consecOverBudget >= consecutiveThreshold;
-  return { samples, consecOverBudget, avgInferMs, degraded };
+  const degraded = consecOverBudget >= consecutiveThreshold;
+  return {
+    samples,
+    consecOverBudget,
+    avgInferMs,
+    degraded,
+    consecUnderRecovery: 0,
+    ...(nextFrameCount !== undefined ? { frameCount: nextFrameCount } : {}),
+  };
 }
 
 export interface PoseWorkerResponse {
@@ -91,6 +144,11 @@ export interface PoseWorkerResponse {
 
 const WORK_W = 384;
 const WORK_H = 288;
+const WORKER_WARMUP_FRAMES = 8;
+
+let workW = WORK_W;
+let workH = WORK_H;
+let warmupRemaining = WORKER_WARMUP_FRAMES;
 
 let lmkrVideo: PoseLandmarker | null = null;
 let lmkrSeeded: PoseLandmarker | null = null;
@@ -105,10 +163,10 @@ let lastSeededAttemptMs = -9999;
 let lastSeededCache: { lm: Lm2D[]; worldLm: Lm2D[]; tsMs: number } | null = null;
 let visionBudget: VisionBudgetState = createVisionBudgetState();
 
-const rawCanvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(WORK_W, WORK_H) : null;
+const rawCanvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(workW, workH) : null;
 const rawCtx = rawCanvas ? rawCanvas.getContext('2d', { willReadFrequently: true })! : null;
 
-const seedCanvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(WORK_W, WORK_H) : null;
+const seedCanvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(workW, workH) : null;
 const seedCtx = seedCanvas ? seedCanvas.getContext('2d', { willReadFrequently: true })! : null;
 
 /** Strict biomechanical check: supports close-up frontal desk head-and-shoulders framing as well as 90 deg lateral and 180 deg posterior turns. */
@@ -254,17 +312,17 @@ async function detectHeadlessTorso(
   const sc = 0.66;
   const oxNorm = (1 - sc) * 0.5;
   const oyNorm = 0.27;
-  const ox = oxNorm * WORK_W;
-  const oy = oyNorm * WORK_H;
+  const ox = oxNorm * workW;
+  const oy = oyNorm * workH;
   const hxPrimary = estimateUpperTorsoX(rawImg, hintTorsoX);
 
   const runWithHeadX = (hxNorm: number): { lm: Lm2D[]; worldLm: Lm2D[]; wristVis: number; score: number } | null => {
     seedCtx.fillStyle = '#d6d2cc';
-    seedCtx.fillRect(0, 0, WORK_W, WORK_H);
-    seedCtx.drawImage(rawCanvas, ox, oy, WORK_W * sc, WORK_H * sc);
+    seedCtx.fillRect(0, 0, workW, workH);
+    seedCtx.drawImage(rawCanvas, ox, oy, workW * sc, workH * sc);
 
     // Draw clean upright head + neck anchor in top letterbox above neckline so BlazePose Stage-1 orients ROI upright (0 deg)
-    const hx = ox + WORK_W * sc * hxNorm;
+    const hx = ox + workW * sc * hxNorm;
     const hy = oy - 22;
     seedCtx.fillStyle = '#cfa082';
     seedCtx.fillRect(hx - 10, hy + 12, 20, 18);
@@ -287,7 +345,7 @@ async function detectHeadlessTorso(
     seedCtx.fillStyle = '#8f5348';
     seedCtx.fillRect(hx - 5, hy + 8.5, 10, 2);
 
-    const seedImg = seedCtx.getImageData(0, 0, WORK_W, WORK_H);
+    const seedImg = seedCtx.getImageData(0, 0, workW, workH);
     const res = seeded.detect(seedImg);
     const rawLm = res.landmarks?.[0] as Lm2D[] | undefined;
     if (!rawLm || rawLm.length < 25) return null;
@@ -476,61 +534,71 @@ function runAuxFaceAndHand(
 ): { face: WorkerFaceAux | null; hands: WorkerHandAux[] | null; avgInferMs: number; visionBudgetDegraded: boolean; faceReady: boolean; handReady: boolean } {
   let face: WorkerFaceAux | null = null;
   let hands: WorkerHandAux[] | null = null;
-  if (!visionBudget.degraded && (faceLmkr || handLmkr)) {
-    const tAux0 = performance.now();
-    if (faceLmkr) {
-      try {
-        const fres = faceLmkr.detectForVideo(rawImg, intTs);
-        const flm = fres.faceLandmarks?.[0] as Lm2D[] | undefined;
-        if (flm && flm.length > 454) {
-          const matRaw = fres.facialTransformationMatrixes?.[0]?.data;
-          const matrix = matRaw && matRaw.length >= 16 ? Array.from(matRaw, Number) : null;
-          face = {
-            matrix,
-            nasion: flm[168] ?? null,
-            menton: flm[152] ?? null,
-            tragionR: flm[234] ?? null,
-            tragionL: flm[454] ?? null,
-            noseTip: flm[1] ?? null,
-            confidence: matrix ? 0.92 : 0.80,
-          };
-        }
-      } catch {
-        try { faceLmkr.close(); } catch {}
-        faceLmkr = null;
-      }
-    }
-    if (handLmkr) {
-      try {
-        const hres = handLmkr.detectForVideo(rawImg, intTs);
-        const lms = hres.landmarks;
-        if (lms && lms.length > 0) {
-          hands = [];
-          for (let i = 0; i < lms.length; i++) {
-            const h = lms[i] as Lm2D[];
-            if (!h || h.length < 9) continue;
-            const cat = (hres.handedness?.[i]?.[0] ?? (hres as any).handednesses?.[i]?.[0]) as any;
-            const label = String(cat?.categoryName ?? cat?.displayName ?? 'Unknown');
-            const handedness: 'Left' | 'Right' | 'Unknown' =
-              label === 'Left' ? 'Left' : label === 'Right' ? 'Right' : 'Unknown';
-            const score = typeof cat?.score === 'number' ? cat.score : 0.85;
-            hands.push({
-              wrist: h[0],
-              thumbTip: h[4],
-              indexTip: h[8],
-              handedness,
-              confidence: score,
-            });
+  if (faceLmkr || handLmkr) {
+    if (!visionBudget.degraded) {
+      const tAux0 = performance.now();
+      if (faceLmkr) {
+        try {
+          const fres = faceLmkr.detectForVideo(rawImg, intTs);
+          const flm = fres.faceLandmarks?.[0] as Lm2D[] | undefined;
+          if (flm && flm.length > 454) {
+            const matRaw = fres.facialTransformationMatrixes?.[0]?.data;
+            const matrix = matRaw && matRaw.length >= 16 ? Array.from(matRaw, Number) : null;
+            face = {
+              matrix,
+              nasion: flm[168] ?? null,
+              menton: flm[152] ?? null,
+              tragionR: flm[234] ?? null,
+              tragionL: flm[454] ?? null,
+              noseTip: flm[1] ?? null,
+              confidence: matrix ? 0.92 : 0.80,
+            };
           }
-          if (hands.length === 0) hands = null;
+        } catch {
+          try { faceLmkr.close(); } catch {}
+          faceLmkr = null;
         }
-      } catch {
-        try { handLmkr.close(); } catch {}
-        handLmkr = null;
       }
+      if (handLmkr) {
+        try {
+          const hres = handLmkr.detectForVideo(rawImg, intTs);
+          const lms = hres.landmarks;
+          if (lms && lms.length > 0) {
+            hands = [];
+            for (let i = 0; i < lms.length; i++) {
+              const h = lms[i] as Lm2D[];
+              if (!h || h.length < 9) continue;
+              const cat = (hres.handedness?.[i]?.[0] ?? (hres as any).handednesses?.[i]?.[0]) as any;
+              const label = String(cat?.categoryName ?? cat?.displayName ?? 'Unknown');
+              const handedness: 'Left' | 'Right' | 'Unknown' =
+                label === 'Left' ? 'Left' : label === 'Right' ? 'Right' : 'Unknown';
+              const score = typeof cat?.score === 'number' ? cat.score : 0.85;
+              hands.push({
+                wrist: h[0],
+                thumbTip: h[4],
+                indexTip: h[8],
+                handedness,
+                confidence: score,
+              });
+            }
+            if (hands.length === 0) hands = null;
+          }
+        } catch {
+          try { handLmkr.close(); } catch {}
+          handLmkr = null;
+        }
+      }
+      const totalInferMs = poseInferMs + (performance.now() - tAux0);
+      if (warmupRemaining > 0) {
+        warmupRemaining--;
+      } else {
+        visionBudget = updateVisionBudget(visionBudget, totalInferMs);
+      }
+    } else if (warmupRemaining > 0) {
+      warmupRemaining--;
+    } else {
+      visionBudget = updateVisionBudget(visionBudget, poseInferMs);
     }
-    const totalInferMs = poseInferMs + (performance.now() - tAux0);
-    visionBudget = updateVisionBudget(visionBudget, totalInferMs);
   }
   return {
     face,
@@ -550,6 +618,7 @@ if (typeof self !== 'undefined') {
     if (msg.type === 'reset') {
       lastSeededAttemptMs = -9999;
       lastSeededCache = null;
+      warmupRemaining = WORKER_WARMUP_FRAMES;
       visionBudget = createVisionBudgetState();
       return;
     }
@@ -628,8 +697,21 @@ if (typeof self !== 'undefined') {
       };
       const captureTimestampMs =
         typeof rawCaptureMs === 'number' && Number.isFinite(rawCaptureMs) ? rawCaptureMs : tsMs;
+      const srcW = (bitmap as any).width || workW;
+      const srcH = (bitmap as any).height || workH;
+      const targetDims = computeWorkerCanvasDims(srcW, srcH, WORK_W);
+      if (rawCanvas && (targetDims.width !== workW || targetDims.height !== workH)) {
+        workW = targetDims.width;
+        workH = targetDims.height;
+        rawCanvas.width = workW;
+        rawCanvas.height = workH;
+        if (seedCanvas) {
+          seedCanvas.width = workW;
+          seedCanvas.height = workH;
+        }
+      }
       try {
-        rawCtx?.drawImage(bitmap, 0, 0, WORK_W, WORK_H);
+        rawCtx?.drawImage(bitmap, 0, 0, workW, workH);
       } finally {
         try { bitmap.close(); } catch {}
       }
@@ -640,7 +722,7 @@ if (typeof self !== 'undefined') {
       }
 
       try {
-        const rawImg = rawCtx.getImageData(0, 0, WORK_W, WORK_H);
+        const rawImg = rawCtx.getImageData(0, 0, workW, workH);
         const intTs = Math.max(lastVideoTs + 1, Math.round(captureTimestampMs));
         lastVideoTs = intTs;
 

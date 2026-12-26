@@ -846,6 +846,168 @@ export class MarkerTracker {
   }
 }
 
+export interface ObliqueMarkerTip3DResult {
+  tipCamM: Vec3Tuple;
+  tipPx: Point2DLike;
+  frameId: 'WEBCAM_CAM';
+  branchSelected: 'A' | 'B';
+  branches: [PlanarPnPBranch, PlanarPnPBranch];
+  obliqueIncidenceDeg: number;
+  ambiguityRatio: number;
+  reprojectionRmsPx: number;
+  usedImuDisambiguation: boolean;
+  confidence: number;
+  /** 6-element diagonal covariance [varX, varY, varZ (m^2), varRx, varRy, varRz (rad^2)]. */
+  covariance: [number, number, number, number, number, number];
+  estimate: MarkerPoseEstimateResult;
+}
+
+function normalizeImuQuatInput(imuQuat?: QuatTuple | THREE.Quaternion | null): QuatTuple | null {
+  if (!imuQuat) return null;
+  let x: number, y: number, z: number, w: number;
+  if (Array.isArray(imuQuat)) {
+    [x, y, z, w] = imuQuat;
+  } else {
+    x = imuQuat.x;
+    y = imuQuat.y;
+    z = imuQuat.z;
+    w = imuQuat.w;
+  }
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z) || !Number.isFinite(w)) {
+    return null;
+  }
+  const n = Math.hypot(x, y, z, w);
+  if (n < 1e-8) return null;
+  return [x / n, y / n, z / n, w / n];
+}
+
+function computeBranchIncidenceDeg(branch: PlanarPnPBranch): number {
+  const R = branch.rotCamToMarker;
+  const r3: Vec3Tuple = [R[2], R[5], R[8]];
+  const v = norm3(branch.posCamM);
+  const cosInc = Math.max(-1, Math.min(1, -(r3[0] * v[0] + r3[1] * v[1] + r3[2] * v[2])));
+  return (Math.acos(cosInc) * 180) / Math.PI;
+}
+
+/**
+ * Estimate 3D contact tip position in `WEBCAM_CAM` and projected image pixel coordinates from
+ * oblique (`45°-82°`) or frontal planar ArUco markers using IPPE-style dual-branch PnP.
+ * Disambiguates the reflected-normal branch against `imuQuat` when oblique and inflates
+ * position/depth/rotation covariance smoothly at grazing incidence.
+ */
+export function estimateObliqueMarkerTip3D(
+  markers: readonly MarkerDetectionInput[],
+  intrinsics: CameraIntrinsics,
+  markerCalibration: MarkerPhysicalCalibration,
+  imuQuat?: QuatTuple | THREE.Quaternion | null,
+): ObliqueMarkerTip3DResult | null {
+  if (!markers.length) return null;
+  const imuQ = normalizeImuQuatInput(imuQuat);
+
+  const estimate = estimateMarkerPoseWithAmbiguity(markers, {
+    intrinsics,
+    physicalCalibration: markerCalibration,
+    imuPrior: imuQ ? { qCamToMarkerPrior: imuQ, sigmaDeg: 10 } : null,
+    weightImu: imuQ ? 1.5 : 0,
+  });
+  if (!estimate) return null;
+
+  let selected = estimate.selected;
+  let usedImuDisambiguation = false;
+
+  const [bA, bB] = estimate.branches;
+  const incA = computeBranchIncidenceDeg(bA);
+  const incB = computeBranchIncidenceDeg(bB);
+  const maxIncDeg = Math.max(incA, incB);
+
+  // Under oblique incidence (45-82 deg), planar PnP dual branches often have nearly equal
+  // reprojection error; prefer the valid branch whose normal/orientation aligns best with IMU.
+  if (imuQ && bA.totalCost < 1e5 && bB.totalCost < 1e5 && maxIncDeg >= 45 && maxIncDeg <= 85) {
+    if (Math.abs(bA.reprojectionRmsPx - bB.reprojectionRmsPx) < 2.5) {
+      const angA = quatAngleDeg(bA.qCamToMarker, imuQ);
+      const angB = quatAngleDeg(bB.qCamToMarker, imuQ);
+      selected = angA <= angB ? bA : bB;
+      usedImuDisambiguation = true;
+    }
+  } else if (imuQ) {
+    usedImuDisambiguation = true;
+  }
+
+  const sizeM = markerCalibration.markerSizeM;
+  const spacingM = markerCalibration.markerSpacingM;
+  const halfS = sizeM * 0.5;
+  const halfB = spacingM * 0.5;
+
+  // Bottom-edge contact datum matching the dual-marker card layout (0.18 * markerSizeM below bottom edge).
+  let tipLocalM: Vec3Tuple;
+  if (markerCalibration.layoutKind === 'single_marker') {
+    tipLocalM = [0, -halfS - 0.18 * sizeM, 0];
+  } else if (markerCalibration.markerCentersM?.[1]) {
+    const c1 = markerCalibration.markerCentersM[1];
+    tipLocalM = [c1[0], c1[1] - halfS - 0.18 * sizeM, c1[2] ?? 0];
+  } else {
+    tipLocalM = [0, -halfB - halfS - 0.18 * sizeM, 0];
+  }
+
+  const R = selected.rotCamToMarker;
+  const t = selected.posCamM;
+  const tipCamM: Vec3Tuple = [
+    R[0] * tipLocalM[0] + R[1] * tipLocalM[1] + R[2] * tipLocalM[2] + t[0],
+    R[3] * tipLocalM[0] + R[4] * tipLocalM[1] + R[5] * tipLocalM[2] + t[1],
+    R[6] * tipLocalM[0] + R[7] * tipLocalM[1] + R[8] * tipLocalM[2] + t[2],
+  ];
+  const tipPx = projectWithIntrinsics(tipCamM, intrinsics);
+  if (!tipPx || !Number.isFinite(tipPx.x) || !Number.isFinite(tipPx.y)) return null;
+
+  const obliqueIncidenceDeg = computeBranchIncidenceDeg(selected);
+  const clampedIncDeg = Math.max(0, Math.min(85, obliqueIncidenceDeg));
+  const cosInc = Math.max(0.08, Math.cos((clampedIncDeg * Math.PI) / 180));
+  const grazingRatio = clampedIncDeg > 45 ? Math.min(1.08, (clampedIncDeg - 45) / 37) : 0;
+
+  const posScale =
+    ((1 + grazingRatio * 2.5 + selected.reprojectionRmsPx * 0.5) *
+      (estimate.quality.partialOcclusion ? 1.5 : 1.0)) /
+    Math.max(0.25, Math.sqrt(cosInc));
+  const xyVar = Math.pow(0.004 * posScale, 2);
+  const zVar = Math.pow(0.010 * posScale * (1 + grazingRatio), 2);
+  const rotVar = Math.pow(0.03 * posScale, 2);
+
+  const other = selected === bA ? bB : bA;
+  const ambiguityRatio = other.reprojectionRmsPx / Math.max(1e-6, selected.reprojectionRmsPx);
+  const incPenalty = clampedIncDeg <= 45 ? 0 : Math.min(0.68, ((clampedIncDeg - 45) / 40) * 0.62);
+  const rmsPenalty = Math.min(0.25, selected.reprojectionRmsPx * 0.06);
+  const confidence = Math.max(0.10, Math.min(1.0, 1.0 - incPenalty - rmsPenalty));
+
+  const adjustedEstimate: MarkerPoseEstimateResult =
+    selected === estimate.selected
+      ? estimate
+      : {
+          ...estimate,
+          selected,
+          ambiguityRatio,
+          quality: {
+            ...estimate.quality,
+            obliqueIncidenceDeg,
+            reprojectionRmsPx: selected.reprojectionRmsPx,
+          },
+        };
+
+  return {
+    tipCamM,
+    tipPx,
+    frameId: 'WEBCAM_CAM',
+    branchSelected: selected.branchId,
+    branches: estimate.branches,
+    obliqueIncidenceDeg,
+    ambiguityRatio,
+    reprojectionRmsPx: selected.reprojectionRmsPx,
+    usedImuDisambiguation,
+    confidence,
+    covariance: [xyVar, xyVar, zVar, rotVar, rotVar, rotVar],
+    estimate: adjustedEstimate,
+  };
+}
+
 /* ------------------------------------------------------------------ Printable Rigid Multi-Marker Accessory SVG */
 
 /**

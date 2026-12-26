@@ -9,10 +9,15 @@ import {
   extractHeadPoseFromFaceMatrix,
   fitHeadEllipsoidFromObject,
   projectHeadFaceToEllipsoid,
+  unwrapRegionalLateralProjection,
+  wrapAnglePi,
   type FaceHeadPose,
   type HeadEllipsoid,
 } from './tracking/headProjection';
-import { BodyRegistrationManager } from './tracking/bodyRegistration';
+import {
+  BodyRegistrationManager,
+  REGION_ANATOMICAL_CORE_X_RIGHT,
+} from './tracking/bodyRegistration';
 import {
   assessMarkerEdgeQuality,
   ImuArucoCarryOver,
@@ -544,6 +549,183 @@ function lerpPt(a: PointXY, b: PointXY, t: number): PointXY {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
+export interface HandWorkspaceGateParams {
+  region: BodyRegionId;
+  side: BodyLaterality;
+  ptPx: PointXY;
+  pxPerMeter: number;
+  uCranPx: PointXY;
+  uMedPx: PointXY;
+  headAnchorPx?: PointXY | null;
+  sternalNotchPx?: PointXY | null;
+  shoulderCenterPx?: PointXY | null;
+  activeShoulderPx?: PointXY | null;
+  activeElbowPx?: PointXY | null;
+  activeWristPx?: PointXY | null;
+  hipCenterPx: PointXY;
+  leftHipPx: PointXY;
+  activeKneePx?: PointXY | null;
+  activeAnklePx?: PointXY | null;
+}
+
+export interface HandWorkspaceGateResult {
+  accepted: boolean;
+  distM: number;
+}
+
+function pointToSegmentDistPx(p: PointXY, a: PointXY, b: PointXY): number {
+  const vx = b.x - a.x;
+  const vy = b.y - a.y;
+  const lenSq = vx * vx + vy * vy;
+  if (lenSq < 1e-6) return Math.hypot(p.x - a.x, p.y - a.y);
+  const t = clamp(((p.x - a.x) * vx + (p.y - a.y) * vy) / lenSq, 0, 1);
+  return Math.hypot(p.x - (a.x + t * vx), p.y - (a.y + t * vy));
+}
+
+function minPolylineDistM(ptPx: PointXY, pts: readonly PointXY[], scale: number): number {
+  if (pts.length === 0) return Infinity;
+  if (pts.length === 1) return Math.hypot(ptPx.x - pts[0].x, ptPx.y - pts[0].y) / scale;
+  let bestPx = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const d = pointToSegmentDistPx(ptPx, pts[i], pts[i + 1]);
+    if (d < bestPx) bestPx = d;
+  }
+  return bestPx / scale;
+}
+
+/**
+ * Pure 7-region anatomical workspace gate for scanning-hand candidates (BlazePose & 21-point HandLandmarker).
+ * Replaces the legacy 2-branch hip-anchored gate so thorax/spine/limb/lateral-hip scans accept valid hands
+ * while still rejecting background/face false positives on lower-body scans.
+ */
+export function isHandCandidateInRegionWorkspace(
+  params: HandWorkspaceGateParams,
+): HandWorkspaceGateResult {
+  const {
+    region,
+    side,
+    ptPx,
+    pxPerMeter,
+    uCranPx,
+    uMedPx,
+    headAnchorPx,
+    sternalNotchPx,
+    shoulderCenterPx,
+    activeShoulderPx,
+    activeElbowPx,
+    activeWristPx,
+    hipCenterPx,
+    leftHipPx,
+    activeKneePx,
+    activeAnklePx,
+  } = params;
+
+  if (!Number.isFinite(ptPx.x) || !Number.isFinite(ptPx.y) || !Number.isFinite(pxPerMeter)) {
+    return { accepted: false, distM: Infinity };
+  }
+
+  const scale = Math.max(40, pxPerMeter);
+  const uMedTowardMid = side === 'left' ? { x: -uMedPx.x, y: -uMedPx.y } : uMedPx;
+  const pelvisMid = lerpPt(hipCenterPx, leftHipPx, 0.5);
+  const shCenter =
+    shoulderCenterPx ??
+    sternalNotchPx ?? {
+      x: pelvisMid.x + uCranPx.x * 0.46 * scale,
+      y: pelvisMid.y + uCranPx.y * 0.46 * scale,
+    };
+  const activeHip = side === 'left' ? leftHipPx : hipCenterPx;
+  const activeShoulder = activeShoulderPx ?? sternalNotchPx ?? shCenter;
+
+  if (region === 'head_face' || region === 'neck_bp') {
+    const shRef = sternalNotchPx ?? shCenter;
+    const latAnchor =
+      region === 'head_face'
+        ? (headAnchorPx ?? shCenter)
+        : (activeShoulderPx && sternalNotchPx ? lerpPt(sternalNotchPx, activeShoulderPx, 0.52) : shCenter);
+    const yFromShoulderM = ((ptPx.x - shRef.x) * uCranPx.x + (ptPx.y - shRef.y) * uCranPx.y) / scale;
+    const dx = ptPx.x - latAnchor.x;
+    const dy = ptPx.y - latAnchor.y;
+    const latRelM = Math.abs((dx * uMedPx.x + dy * uMedPx.y) / scale);
+    const yAnchorM = (dx * uCranPx.x + dy * uCranPx.y) / scale;
+    if (latRelM > 0.46 || yFromShoulderM < -0.24 || yFromShoulderM > 0.44) {
+      return { accepted: false, distM: Infinity };
+    }
+    return { accepted: true, distM: Math.hypot(latRelM, yAnchorM) };
+  }
+
+  if (region === 'thorax_abd') {
+    const midTorso = lerpPt(shCenter, pelvisMid, 0.5);
+    const dx = ptPx.x - midTorso.x;
+    const dy = ptPx.y - midTorso.y;
+    const yRelM = (dx * uCranPx.x + dy * uCranPx.y) / scale;
+    const xRelM = (dx * uMedPx.x + dy * uMedPx.y) / scale;
+    if (yRelM < -0.34 || yRelM > 0.38 || Math.abs(xRelM) > 0.48) {
+      return { accepted: false, distM: Infinity };
+    }
+    return { accepted: true, distM: Math.hypot(xRelM, yRelM) };
+  }
+
+  if (region === 'spine_pain') {
+    const midLumbar = lerpPt(pelvisMid, shCenter, 0.25);
+    const dx = ptPx.x - midLumbar.x;
+    const dy = ptPx.y - midLumbar.y;
+    const yRelM = (dx * uCranPx.x + dy * uCranPx.y) / scale;
+    const xRelM = (dx * uMedPx.x + dy * uMedPx.y) / scale;
+    if (yRelM < -0.30 || yRelM > 0.42 || Math.abs(xRelM) > 0.46) {
+      return { accepted: false, distM: Infinity };
+    }
+    return { accepted: true, distM: Math.hypot(xRelM, yRelM) };
+  }
+
+  if (region === 'lower_limb') {
+    const chain: PointXY[] = [activeHip];
+    if (activeKneePx) chain.push(activeKneePx);
+    if (activeAnklePx) chain.push(activeAnklePx);
+    if (chain.length >= 2) {
+      const distM = minPolylineDistM(ptPx, chain, scale);
+      return distM <= 0.38 ? { accepted: true, distM } : { accepted: false, distM: Infinity };
+    }
+    // Fallback vertical span along cranial axis (+Y up => [-0.95m distal ankle, +0.15m above hip];
+    // in standard image coords with +Y down this corresponds to [activeHip.y - 0.15*scale, activeHip.y + 0.95*scale]).
+    const dx = ptPx.x - activeHip.x;
+    const dy = ptPx.y - activeHip.y;
+    const yRelM = (dx * uCranPx.x + dy * uCranPx.y) / scale;
+    const latRelM = Math.abs((dx * uMedPx.x + dy * uMedPx.y) / scale);
+    if (yRelM < -0.95 || yRelM > 0.15 || latRelM > 0.38) {
+      return { accepted: false, distM: Infinity };
+    }
+    return { accepted: true, distM: latRelM };
+  }
+
+  if (region === 'upper_limb') {
+    const chain: PointXY[] = [activeShoulder];
+    if (activeElbowPx) chain.push(activeElbowPx);
+    if (activeWristPx) chain.push(activeWristPx);
+    if (chain.length >= 2) {
+      const distM = minPolylineDistM(ptPx, chain, scale);
+      return distM <= 0.38 ? { accepted: true, distM } : { accepted: false, distM: Infinity };
+    }
+    const dx = ptPx.x - activeShoulder.x;
+    const dy = ptPx.y - activeShoulder.y;
+    const yRelM = (dx * uCranPx.x + dy * uCranPx.y) / scale;
+    const latRelM = Math.abs((dx * uMedPx.x + dy * uMedPx.y) / scale);
+    if (yRelM < -0.65 || yRelM > 0.22 || latRelM > 0.45) {
+      return { accepted: false, distM: Infinity };
+    }
+    return { accepted: true, distM: Math.hypot(latRelM, yRelM) };
+  }
+
+  // hip
+  const dx = ptPx.x - activeHip.x;
+  const dy = ptPx.y - activeHip.y;
+  const yRelM = (dx * uCranPx.x + dy * uCranPx.y) / scale;
+  const sHorizM = (dx * uMedTowardMid.x + dy * uMedTowardMid.y) / scale;
+  if (yRelM < -0.40 || yRelM > 0.28 || sHorizM < -0.48 || sHorizM > 0.38) {
+    return { accepted: false, distM: Infinity };
+  }
+  return { accepted: true, distM: Math.hypot(sHorizM, yRelM) };
+}
+
 export const REGION_LATERAL_CENTER_X: Record<BodyRegionId, number> = {
   head_face: 0.0,
   neck_bp: -0.085,
@@ -1017,6 +1199,8 @@ export class BodyHipMapper {
 
   private cachedHeadSkin: THREE.Object3D | null = null;
   private cachedHeadEllipsoid: HeadEllipsoid | null = null;
+  private cachedSkinObj: THREE.Object3D | null = null;
+  private cachedSkinBox: THREE.Box3 | null = null;
 
   private fScale = new OneEuroFilter(0.75, 0.012);
   private fCosPhi = new OneEuroFilter(0.90, 0.018);
@@ -1219,6 +1403,8 @@ export class BodyHipMapper {
     this.fREar.reset();
     this.cachedHeadSkin = null;
     this.cachedHeadEllipsoid = null;
+    this.cachedSkinObj = null;
+    this.cachedSkinBox = null;
     this.fSternum.reset();
     this.fRSh.reset();
     this.fLSh.reset();
@@ -2100,15 +2286,15 @@ export class BodyHipMapper {
     if (markers.length) {
       const m0 = markers.find((m) => m.id === 0);
       const m1 = markers.find((m) => m.id === 1);
-      const suppressHeadEdgeExtrapolation =
-        this.activeRegion === 'head_face' && (mkQual.state === 'edge_on' || (mkQual.state === 'single' && !m1));
-      if (m1 && !suppressHeadEdgeExtrapolation) {
+      const suppressEdgeExtrapolation =
+        mkQual.state === 'edge_on' || (mkQual.state === 'single' && !m1);
+      if (m1 && mkQual.state !== 'edge_on') {
         const downX = ((m1.corners[3].x - m1.corners[0].x) + (m1.corners[2].x - m1.corners[1].x)) * 0.5;
         const downY = ((m1.corners[3].y - m1.corners[0].y) + (m1.corners[2].y - m1.corners[1].y)) * 0.5;
         const botMidX = (m1.corners[3].x + m1.corners[2].x) * 0.5;
         const botMidY = (m1.corners[3].y + m1.corners[2].y) * 0.5;
         arucoTip = { x: botMidX + downX * 0.18, y: botMidY + downY * 0.18 };
-      } else if (m0 && !suppressHeadEdgeExtrapolation) {
+      } else if (m0 && !suppressEdgeExtrapolation) {
         const downX = ((m0.corners[3].x - m0.corners[0].x) + (m0.corners[2].x - m0.corners[1].x)) * 0.5;
         const downY = ((m0.corners[3].y - m0.corners[0].y) + (m0.corners[2].y - m0.corners[1].y)) * 0.5;
         const botMidX = (m0.corners[3].x + m0.corners[2].x) * 0.5;
@@ -2124,9 +2310,32 @@ export class BodyHipMapper {
     let handConfidence = 0;
     let usedHandLandmarker = false;
 
-    const activeHipAnchorPx = this.activeSide === 'left' ? leftHipPx : hipCenterPx;
     const uMedTowardMid = this.activeSide === 'left' ? { x: -uMedPx.x, y: -uMedPx.y } : uMedPx;
-    const upperTargetAnchorPx = lerpPt(sternalNotchPx, acromionPx, 0.52);
+    const rawAnkleLm = lm && lm.length >= 29
+      ? lm[this.activeSide === 'left' ? POSE_IDX.L_ANKLE : POSE_IDX.R_ANKLE]
+      : undefined;
+    const activeAnklePx = rawAnkleLm && (rawAnkleLm.visibility ?? 0) >= 0.16
+      ? { x: rawAnkleLm.x * width, y: rawAnkleLm.y * height }
+      : null;
+    const handGateBase = {
+      region: this.activeRegion,
+      side: this.activeSide,
+      pxPerMeter,
+      uCranPx,
+      uMedPx,
+      headAnchorPx: headCenterPxEst ?? skeleton?.headCenter ?? skeleton?.head ?? calibratedHeadCenterPx ?? calibratedHeadPx ?? null,
+      sternalNotchPx,
+      shoulderCenterPx: skeleton ? lerpPt(skeleton.rShoulder, skeleton.lShoulder, 0.5) : sternalNotchPx,
+      activeShoulderPx: this.activeSide === 'left'
+        ? (skeleton?.lAcromion ?? skeleton?.lShoulder ?? acromionPx)
+        : (skeleton?.rAcromion ?? skeleton?.rShoulder ?? acromionPx),
+      activeElbowPx: this.activeSide === 'left' ? (skeleton?.lElbow ?? null) : (skeleton?.rElbow ?? null),
+      activeWristPx: this.activeSide === 'left' ? (skeleton?.lWrist ?? null) : (skeleton?.rWrist ?? null),
+      hipCenterPx,
+      leftHipPx,
+      activeKneePx: (this.activeSide === 'left' ? skeleton?.lKnee : skeleton?.rKnee) ?? calibratedKneePx ?? null,
+      activeAnklePx,
+    };
 
     if (lm && lm.length >= 23) {
       const candidates: { side: 'R' | 'L'; iw: number; ip: number; ii: number; it: number }[] = [
@@ -2161,24 +2370,9 @@ export class BodyHipMapper {
                 }
               : { x: gx + (gx - wx) * 0.22, y: gy + (gy - wy) * 0.22 };
 
-        let dM: number;
-        if (this.activeRegion === 'neck_bp' || this.activeRegion === 'head_face') {
-          const dxPx = tipCand.x - upperTargetAnchorPx.x;
-          const dyPx = tipCand.y - upperTargetAnchorPx.y;
-          const yRelM = (dxPx * uCranPx.x + dyPx * uCranPx.y) / pxPerMeter;
-          const latRelM = (dxPx * (-uMedTowardMid.x) + dyPx * (-uMedTowardMid.y)) / pxPerMeter;
-          const maxCranM = this.activeRegion === 'head_face' ? 0.45 : 0.38;
-          if (yRelM > maxCranM || yRelM < -0.32 || latRelM > 0.34 || latRelM < -0.28) continue;
-          dM = Math.hypot(latRelM, yRelM);
-        } else {
-          const dxPx = tipCand.x - activeHipAnchorPx.x;
-          const dyPx = tipCand.y - activeHipAnchorPx.y;
-          const yRelM = (dxPx * uCranPx.x + dyPx * uCranPx.y) / pxPerMeter;
-          const sHorizM = (dxPx * uMedTowardMid.x + dyPx * uMedTowardMid.y) / pxPerMeter;
-          // Exclude hands raised above mid-abdomen while welcoming bilateral groin scanning
-          if (yRelM > 0.22 || yRelM < -0.36 || sHorizM > 0.35 || sHorizM < -0.32) continue;
-          dM = Math.hypot(sHorizM, yRelM);
-        }
+        const gate = isHandCandidateInRegionWorkspace({ ...handGateBase, ptPx: tipCand });
+        if (!gate.accepted) continue;
+        const dM = gate.distM;
 
         const stickiness = this.activeHandSide === c.side ? -0.035 : 0;
         const score = dM + stickiness;
@@ -2218,23 +2412,9 @@ export class BodyHipMapper {
         const thmPx = { x: h.thumbTip.x * width, y: h.thumbTip.y * height };
         const wristPx = { x: h.wrist.x * width, y: h.wrist.y * height };
         const pinchPt = lerpPt(idxPx, thmPx, 0.35);
-        let dM: number;
-        if (this.activeRegion === 'neck_bp' || this.activeRegion === 'head_face') {
-          const dxPx = pinchPt.x - upperTargetAnchorPx.x;
-          const dyPx = pinchPt.y - upperTargetAnchorPx.y;
-          const yRelM = (dxPx * uCranPx.x + dyPx * uCranPx.y) / pxPerMeter;
-          const latRelM = (dxPx * (-uMedTowardMid.x) + dyPx * (-uMedTowardMid.y)) / pxPerMeter;
-          const maxCranM = this.activeRegion === 'head_face' ? 0.45 : 0.38;
-          if (yRelM > maxCranM || yRelM < -0.32 || latRelM > 0.34 || latRelM < -0.28) continue;
-          dM = Math.hypot(latRelM, yRelM);
-        } else {
-          const dxPx = pinchPt.x - activeHipAnchorPx.x;
-          const dyPx = pinchPt.y - activeHipAnchorPx.y;
-          const yRelM = (dxPx * uCranPx.x + dyPx * uCranPx.y) / pxPerMeter;
-          const sHorizM = (dxPx * uMedTowardMid.x + dyPx * uMedTowardMid.y) / pxPerMeter;
-          if (yRelM > 0.22 || yRelM < -0.36 || sHorizM > 0.35 || sHorizM < -0.32) continue;
-          dM = Math.hypot(sHorizM, yRelM);
-        }
+        const gate = isHandCandidateInRegionWorkspace({ ...handGateBase, ptPx: pinchPt });
+        if (!gate.accepted) continue;
+        const dM = gate.distM;
         const side: 'R' | 'L' = h.handedness === 'Left' ? 'L' : 'R';
         if (dM < bestAuxScore) {
           bestAuxScore = dM;
@@ -2289,6 +2469,7 @@ export class BodyHipMapper {
         qNow: this.phoneImuHint.quat,
         handAnchorPx: bestHandGrasp,
         nowMs,
+        selfieMirror: this.flipLR,
       });
       if (carried) {
         rawProbeTip = carried;
@@ -2311,10 +2492,11 @@ export class BodyHipMapper {
     }
 
     let probeTipPx: PointXY | null = null;
+    const holdGraceSec = (imuLive || (this.phoneImuHint?.live && Math.abs(nowMs - this.phoneImuHint.tsMs) < 2500)) ? 2.2 : 0.75;
     if (rawProbeTip) {
       probeTipPx = this.fProbe2D.filter(rawProbeTip, nowSec);
       this.lastValidProbePx = { pt: probeTipPx, ts: nowSec, handPts: handLandmarksPx };
-    } else if (this.lastValidProbePx && nowSec - this.lastValidProbePx.ts <= 0.75) {
+    } else if (this.lastValidProbePx && nowSec - this.lastValidProbePx.ts <= holdGraceSec) {
       // Smooth hold across brief finger/phone self-occlusion so probe never blinks off
       probeTipPx = this.lastValidProbePx.pt;
       handLandmarksPx = this.lastValidProbePx.handPts;
@@ -2396,8 +2578,7 @@ export class BodyHipMapper {
 
     const s = est.side === 'left' ? -1 : 1;
     const phiRad = THREE.MathUtils.degToRad(est.phiViewDeg);
-    const cosP = Math.cos(phiRad);
-    const sinP = Math.sin(phiRad);
+    const imuLive = !!(this.phoneImuHint && this.phoneImuHint.live && Math.abs(nowSec * 1000 - this.phoneImuHint.tsMs) < 350);
 
     let rawModelX: number;
     let rawModelY: number;
@@ -2405,6 +2586,7 @@ export class BodyHipMapper {
     let outDir: THREE.Vector3;
     let coreBaseX: number;
     let coreBaseZ: number;
+    let regionalUnwrap: ReturnType<typeof unwrapRegionalLateralProjection> | null = null;
 
     if (est.region === 'head_face') {
       if (this.cachedHeadSkin !== skin || !this.cachedHeadEllipsoid) {
@@ -2415,7 +2597,6 @@ export class BodyHipMapper {
         x: est.sternalNotchPx.x + est.uCranPx.x * 0.18 * est.pxPerMeter,
         y: est.sternalNotchPx.y + est.uCranPx.y * 0.18 * est.pxPerMeter,
       };
-      const imuLive = !!(this.phoneImuHint && this.phoneImuHint.live && Math.abs(nowSec * 1000 - this.phoneImuHint.tsMs) < 350);
       const proj = projectHeadFaceToEllipsoid({
         probeTipPx: est.probeTipPx,
         headCenterPx,
@@ -2439,128 +2620,115 @@ export class BodyHipMapper {
       outDir = proj.outDir;
       coreBaseX = proj.corePoint.x;
       coreBaseZ = proj.corePoint.z;
-    } else if (est.region === 'neck_bp') {
-      const dxPx = est.probeTipPx.x - est.sternalNotchPx.x;
-      const dyPx = est.probeTipPx.y - est.sternalNotchPx.y;
-      const uLatActive = s < 0 ? est.uMedPx : { x: -est.uMedPx.x, y: -est.uMedPx.y };
-      const latDistM = (dxPx * uLatActive.x + dyPx * uLatActive.y) / est.pxPerMeter;
-      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
-
-      const rx = -clamp(latDistM + Math.abs(sinP) * 0.04, 0.015, 0.255);
-      rawModelY = clamp(MODEL_STERNAL_WORLD.y + yRelM + this.tareOffsetM.y, 0.22, 0.56);
-      rawModelX = rx * s + this.tareOffsetM.x;
-      rawModelZ = (rx < -0.11 ? -0.025 : 0.032) * cosP + latDistM * (-sinP * 0.45) + this.tareOffsetM.z;
-
-      outDir = rx < -0.115
-        ? new THREE.Vector3(s * (-0.42 + sinP * 0.55), 0.08, cosP >= 0 ? 0.85 : -0.85).normalize()
-        : new THREE.Vector3(s * (-0.36 + sinP * 0.65), 0.14, cosP >= 0 ? 0.88 : -0.88).normalize();
-      coreBaseX = s * -clamp(Math.abs(rx) * 0.65, 0.0, 0.165);
-      coreBaseZ = -0.015;
-    } else if (est.region === 'thorax_abd') {
-      const pelvisMid = lerpPt(est.hipCenterPx, est.leftHipPx, 0.5);
-      const refChestPx = lerpPt(pelvisMid, est.sternalNotchPx, 0.56);
-      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
-      const dxPx = est.probeTipPx.x - refChestPx.x;
-      const dyPx = est.probeTipPx.y - refChestPx.y;
-      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
-      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
-
-      const latCenterX = Math.abs(this.podWorldOffset.x) > 1e-6 ? this.podWorldOffset.x : REGION_LATERAL_CENTER_X.thorax_abd;
-      const rawLocalY = clamp(yRelM + this.tareOffsetM.y, -0.22, 0.25);
-      const rawLocalX = clamp(sMedM * Math.abs(cosP) + (-0.065) * Math.abs(sinP) + s * this.tareOffsetM.x, -0.13, 0.09);
-      const rawLocalZ = 0.09 * cosP + sMedM * (-sinP) + this.tareOffsetM.z;
-
-      rawModelX = s * (latCenterX + rawLocalX);
-      rawModelY = this.podWorldOffset.y + rawLocalY;
-      rawModelZ = this.podWorldOffset.z + rawLocalZ;
-      outDir = new THREE.Vector3(s * sinP * 0.94, 0, cosP).normalize();
-      coreBaseX = s * (latCenterX + 0.04);
-      coreBaseZ = this.podWorldOffset.z - 0.02;
-    } else if (est.region === 'spine_pain') {
-      const pelvisMid = lerpPt(est.hipCenterPx, est.leftHipPx, 0.5);
-      const refSpinePx = lerpPt(pelvisMid, est.sternalNotchPx, 0.16);
-      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
-      const dxPx = est.probeTipPx.x - refSpinePx.x;
-      const dyPx = est.probeTipPx.y - refSpinePx.y;
-      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
-      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
-
-      const rawLocalY = clamp(yRelM + this.tareOffsetM.y, -0.14, 0.16);
-      const rawLocalX = clamp(sMedM + s * this.tareOffsetM.x, -0.16, 0.16);
-      const postSign = cosP <= 0.15 ? -1 : 1;
-      rawModelX = s * (this.podWorldOffset.x + rawLocalX);
-      rawModelY = this.podWorldOffset.y + rawLocalY;
-      rawModelZ = this.podWorldOffset.z + postSign * 0.075 + this.tareOffsetM.z;
-      outDir = new THREE.Vector3(s * sinP * 0.85, 0, postSign).normalize();
-      coreBaseX = 0.0;
-      coreBaseZ = this.podWorldOffset.z + 0.02;
-    } else if (est.region === 'lower_limb') {
-      const activeHipPx = est.side === 'left' ? est.leftHipPx : est.hipCenterPx;
-      const rawKnee = (est.side === 'left' ? est.skeleton?.lKnee : est.skeleton?.rKnee) ?? est.calibratedKneePx;
-      const kneePx = rawKnee
-        ? rawKnee
-        : { x: activeHipPx.x - est.uCranPx.x * 0.438 * est.pxPerMeter, y: activeHipPx.y - est.uCranPx.y * 0.438 * est.pxPerMeter };
-      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
-      const dxPx = est.probeTipPx.x - kneePx.x;
-      const dyPx = est.probeTipPx.y - kneePx.y;
-      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
-      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
-
-      const latCenterX = Math.abs(this.podWorldOffset.x) > 1e-6 ? this.podWorldOffset.x : REGION_LATERAL_CENTER_X.lower_limb;
-      const rawLocalY = clamp(0.06 + yRelM + this.tareOffsetM.y, -0.34, 0.34);
-      const rawLocalX = clamp(sMedM + s * this.tareOffsetM.x, -0.09, 0.09);
-      rawModelX = s * (latCenterX + rawLocalX);
-      rawModelY = this.podWorldOffset.y + rawLocalY;
-      rawModelZ = this.podWorldOffset.z + 0.06 * cosP + this.tareOffsetM.z;
-      outDir = new THREE.Vector3(s * sinP * 0.94, 0, cosP).normalize();
-      coreBaseX = s * latCenterX;
-      coreBaseZ = this.podWorldOffset.z;
-    } else if (est.region === 'upper_limb') {
-      const shPx = est.acromionPx;
-      const rawElbow = est.side === 'left' ? est.skeleton?.lElbow : est.skeleton?.rElbow;
-      const elbowPx = rawElbow
-        ? rawElbow
-        : { x: shPx.x - est.uCranPx.x * 0.295 * est.pxPerMeter, y: shPx.y - est.uCranPx.y * 0.295 * est.pxPerMeter };
-      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
-      const dxPx = est.probeTipPx.x - elbowPx.x;
-      const dyPx = est.probeTipPx.y - elbowPx.y;
-      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
-      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
-
-      const latCenterX = REGION_LATERAL_CENTER_X.upper_limb;
-      const rawLocalY = clamp(0.14 + yRelM + this.tareOffsetM.y, -0.30, 0.42);
-      const rawLocalX = clamp(sMedM + s * this.tareOffsetM.x, -0.10, 0.10);
-      rawModelX = s * (latCenterX + rawLocalX);
-      rawModelY = this.podWorldOffset.y + rawLocalY;
-      rawModelZ = this.podWorldOffset.z + 0.045 * cosP + this.tareOffsetM.z;
-      outDir = new THREE.Vector3(s * sinP * 0.94, 0, cosP).normalize();
-      coreBaseX = s * latCenterX;
-      coreBaseZ = this.podWorldOffset.z;
     } else {
-      const activeHipPx = est.side === 'left' ? est.leftHipPx : est.hipCenterPx;
-      const uRightToMed = est.side === 'left' ? { x: -est.uMedPx.x, y: -est.uMedPx.y } : est.uMedPx;
-      const dxPx = est.probeTipPx.x - activeHipPx.x;
-      const dyPx = est.probeTipPx.y - activeHipPx.y;
-      const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / est.pxPerMeter;
-      const sMedM = (dxPx * uRightToMed.x + dyPx * uRightToMed.y) / est.pxPerMeter;
+      if (this.cachedSkinObj !== skin || !this.cachedSkinBox) {
+        this.cachedSkinObj = skin;
+        const prevVisBox = skin.visible;
+        skin.visible = true;
+        this.cachedSkinBox = new THREE.Box3().setFromObject(skin);
+        skin.visible = prevVisBox;
+      }
 
-      const latCenterX = Math.abs(this.podWorldOffset.x) > 1e-6 ? this.podWorldOffset.x : REGION_LATERAL_CENTER_X.hip;
-      const refHipY = est.calibratedLap ? MODEL_RH_CENTER.y : BLAZEPOSE_HIP_MODEL_Y;
-      const rawLocalY = clamp(refHipY + yRelM + this.tareOffsetM.y, -0.185, 0.165);
-      const rawLocalX = clamp(
-        MODEL_RH_CENTER.x + sMedM * Math.abs(cosP) + (-0.048) * Math.abs(sinP) + s * this.tareOffsetM.x,
-        -0.090,
-        0.072
-      );
-      const rawLocalZ = 0.012 * cosP + sMedM * (-sinP) + this.tareOffsetM.z;
+      const scale = Math.max(40, est.pxPerMeter);
+      const coreX =
+        Math.abs(this.podWorldOffset.x) > 1e-6 && Math.abs(REGION_ANATOMICAL_CORE_X_RIGHT[est.region]) > 1e-6
+          ? s * this.podWorldOffset.x
+          : s * REGION_ANATOMICAL_CORE_X_RIGHT[est.region];
 
-      rawModelX = s * (latCenterX + rawLocalX);
-      rawModelY = this.podWorldOffset.y + rawLocalY;
-      rawModelZ = this.podWorldOffset.z + rawLocalZ;
+      let xFromCoreM = 0;
+      let yModelM = this.podWorldOffset.y;
+      let phiArg = phiRad;
 
-      outDir = new THREE.Vector3(s * sinP * 0.96, 0, cosP).normalize();
-      coreBaseX = s * (latCenterX - 0.008);
-      coreBaseZ = this.podWorldOffset.z - 0.010;
+      if (est.region === 'neck_bp') {
+        const dxPx = est.probeTipPx.x - est.sternalNotchPx.x;
+        const dyPx = est.probeTipPx.y - est.sternalNotchPx.y;
+        const xFromMidM = (dxPx * est.uMedPx.x + dyPx * est.uMedPx.y) / scale + this.tareOffsetM.x;
+        const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / scale;
+        xFromCoreM = xFromMidM - coreX;
+        yModelM = clamp(MODEL_STERNAL_WORLD.y + yRelM + this.tareOffsetM.y, 0.22, 0.56);
+      } else if (est.region === 'thorax_abd') {
+        const pelvisMid = lerpPt(est.hipCenterPx, est.leftHipPx, 0.5);
+        const refChestPx = lerpPt(pelvisMid, est.sternalNotchPx, 0.56);
+        const dxPx = est.probeTipPx.x - refChestPx.x;
+        const dyPx = est.probeTipPx.y - refChestPx.y;
+        const xFromMidM = (dxPx * est.uMedPx.x + dyPx * est.uMedPx.y) / scale + this.tareOffsetM.x;
+        const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / scale;
+        xFromCoreM = xFromMidM - coreX;
+        yModelM = this.podWorldOffset.y + clamp(yRelM + this.tareOffsetM.y, -0.26, 0.30);
+      } else if (est.region === 'spine_pain') {
+        const pelvisMid = lerpPt(est.hipCenterPx, est.leftHipPx, 0.5);
+        const refSpinePx = lerpPt(pelvisMid, est.sternalNotchPx, 0.16);
+        const dxPx = est.probeTipPx.x - refSpinePx.x;
+        const dyPx = est.probeTipPx.y - refSpinePx.y;
+        xFromCoreM = (dxPx * est.uMedPx.x + dyPx * est.uMedPx.y) / scale + this.tareOffsetM.x;
+        const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / scale;
+        yModelM = this.podWorldOffset.y + clamp(yRelM + this.tareOffsetM.y, -0.18, 0.22);
+        phiArg = wrapAnglePi(phiRad - Math.PI);
+      } else if (est.region === 'lower_limb') {
+        const activeHipPx = est.side === 'left' ? est.leftHipPx : est.hipCenterPx;
+        const rawKnee = (est.side === 'left' ? est.skeleton?.lKnee : est.skeleton?.rKnee) ?? est.calibratedKneePx;
+        const kneePx = rawKnee
+          ? rawKnee
+          : { x: activeHipPx.x - est.uCranPx.x * 0.438 * scale, y: activeHipPx.y - est.uCranPx.y * 0.438 * scale };
+        const dxPx = est.probeTipPx.x - kneePx.x;
+        const dyPx = est.probeTipPx.y - kneePx.y;
+        xFromCoreM = (dxPx * est.uMedPx.x + dyPx * est.uMedPx.y) / scale + this.tareOffsetM.x;
+        const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / scale;
+        yModelM = this.podWorldOffset.y + clamp(0.06 + yRelM + this.tareOffsetM.y, -0.44, 0.44);
+      } else if (est.region === 'upper_limb') {
+        const shPx = est.acromionPx;
+        const rawElbow = est.side === 'left' ? est.skeleton?.lElbow : est.skeleton?.rElbow;
+        const elbowPx = rawElbow
+          ? rawElbow
+          : { x: shPx.x - est.uCranPx.x * 0.295 * scale, y: shPx.y - est.uCranPx.y * 0.295 * scale };
+        const dxPx = est.probeTipPx.x - elbowPx.x;
+        const dyPx = est.probeTipPx.y - elbowPx.y;
+        xFromCoreM = (dxPx * est.uMedPx.x + dyPx * est.uMedPx.y) / scale + this.tareOffsetM.x;
+        const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / scale;
+        yModelM = this.podWorldOffset.y + clamp(0.14 + yRelM + this.tareOffsetM.y, -0.36, 0.46);
+      } else {
+        // hip
+        const activeHipPx = est.side === 'left' ? est.leftHipPx : est.hipCenterPx;
+        const dxPx = est.probeTipPx.x - activeHipPx.x;
+        const dyPx = est.probeTipPx.y - activeHipPx.y;
+        xFromCoreM = (dxPx * est.uMedPx.x + dyPx * est.uMedPx.y) / scale + this.tareOffsetM.x;
+        const yRelM = (dxPx * est.uCranPx.x + dyPx * est.uCranPx.y) / scale;
+        const refHipY = est.calibratedLap ? MODEL_RH_CENTER.y : BLAZEPOSE_HIP_MODEL_Y;
+        yModelM = this.podWorldOffset.y + clamp(refHipY + yRelM + this.tareOffsetM.y, -0.22, 0.20);
+      }
+
+      const rawBeam = imuLive ? (this.phoneImuHint!.beamWorld ?? null) : null;
+      const rawAz = imuLive ? this.phoneImuHint!.beamAzimuthRad : null;
+      // Avoid rotating posterior spine scans anteriorly when phone body-grip IMU emits relative-to-tare [-sin(az), 0, -cos(az)].
+      const imuBeamWorldForRegion =
+        est.region === 'spine_pain' &&
+        est.aspect === 'POSTERIOR' &&
+        rawBeam &&
+        rawBeam.z <= 0 &&
+        Math.abs(rawAz ?? 0) < 1.35
+          ? null
+          : rawBeam;
+
+      regionalUnwrap = unwrapRegionalLateralProjection({
+        region: est.region,
+        side: est.side,
+        xFromCoreM,
+        yModelM,
+        phiRad: phiArg,
+        podWorldOffset: this.podWorldOffset,
+        skinBox: this.cachedSkinBox,
+        imuLive,
+        imuAzimuthRad: rawAz,
+        imuBeamWorld: imuBeamWorldForRegion,
+        tareOffsetZ: this.tareOffsetM.z,
+      });
+
+      rawModelX = regionalUnwrap.surfaceTarget.x;
+      rawModelY = regionalUnwrap.surfaceTarget.y;
+      rawModelZ = regionalUnwrap.surfaceTarget.z;
+      outDir = regionalUnwrap.outDir;
+      coreBaseX = regionalUnwrap.corePoint.x;
+      coreBaseZ = regionalUnwrap.corePoint.z;
     }
 
     // 3D Low-Jitter 1-Euro smoothing BEFORE raycasting
@@ -2568,17 +2736,18 @@ export class BodyHipMapper {
     const modelY = this.fModY.filter(rawModelY, nowSec);
     const modelZ = this.fModZ.filter(rawModelZ, nowSec);
 
-    const inDir = outDir.clone().negate();
-    const rayStart = new THREE.Vector3(modelX, modelY, modelZ).addScaledVector(outDir, 0.28);
-
     const prevVis = skin.visible;
     skin.visible = true;
-    this.ray.set(rayStart, inDir);
-    let hits = this.ray.intersectObject(skin, true);
+    let hits: THREE.Intersection[] = [];
+    let usedDir = outDir.clone().negate();
 
-    if (!hits.length) {
-      const core = new THREE.Vector3(coreBaseX, modelY, coreBaseZ);
-      if (est.region === 'head_face') {
+    if (est.region === 'head_face') {
+      const inDir = outDir.clone().negate();
+      const rayStart = new THREE.Vector3(modelX, modelY, modelZ).addScaledVector(outDir, 0.28);
+      this.ray.set(rayStart, inDir);
+      hits = this.ray.intersectObject(skin, true);
+      if (!hits.length) {
+        const core = new THREE.Vector3(coreBaseX, modelY, coreBaseZ);
         const radialStart = core.clone().addScaledVector(outDir, 0.34);
         this.ray.set(radialStart, outDir.clone().negate());
         hits = this.ray.intersectObject(skin, true);
@@ -2590,17 +2759,60 @@ export class BodyHipMapper {
             if (hits.length) break;
           }
         }
-      } else {
-        const radialStart = new THREE.Vector3(modelX, modelY, modelZ).addScaledVector(outDir, 0.25);
-        const radialDir = core.clone().sub(radialStart).normalize();
-        this.ray.set(radialStart, radialDir);
+      }
+      usedDir = this.ray.ray.direction.clone();
+    } else if (regionalUnwrap) {
+      // 5-ray inward fan around the unwrapped elliptic-cylinder core:
+      // primary theta, theta ± 0.26 rad, and y ± 0.02 m.
+      const { thetaRad, rLatM, rApM } = regionalUnwrap;
+      const rayDist = Math.max(rLatM, rApM) + 0.24;
+      const core = new THREE.Vector3(coreBaseX, modelY, coreBaseZ);
+      const fanDir = (dTheta: number): THREE.Vector3 => {
+        const t = thetaRad + dTheta;
+        return new THREE.Vector3(Math.sin(t) / rLatM, 0, Math.cos(t) / rApM).normalize();
+      };
+      const fanCandidates: { origin: THREE.Vector3; dir: THREE.Vector3 }[] = [
+        { origin: core.clone().addScaledVector(outDir, rayDist), dir: outDir.clone().negate() },
+        (() => {
+          const d = fanDir(0.26);
+          return { origin: core.clone().addScaledVector(d, rayDist), dir: d.negate() };
+        })(),
+        (() => {
+          const d = fanDir(-0.26);
+          return { origin: core.clone().addScaledVector(d, rayDist), dir: d.negate() };
+        })(),
+        (() => {
+          const c = new THREE.Vector3(coreBaseX, modelY + 0.02, coreBaseZ);
+          return { origin: c.addScaledVector(outDir, rayDist), dir: outDir.clone().negate() };
+        })(),
+        (() => {
+          const c = new THREE.Vector3(coreBaseX, modelY - 0.02, coreBaseZ);
+          return { origin: c.addScaledVector(outDir, rayDist), dir: outDir.clone().negate() };
+        })(),
+      ];
+      for (const rayCand of fanCandidates) {
+        this.ray.set(rayCand.origin, rayCand.dir);
         hits = this.ray.intersectObject(skin, true);
+        if (hits.length) {
+          usedDir = rayCand.dir.clone();
+          break;
+        }
       }
     }
     skin.visible = prevVis;
 
-    if (!hits.length) return null;
-    const hitPt = hits[0].point.clone();
+    let hitPt: THREE.Vector3;
+    let rawNormal: THREE.Vector3;
+    if (hits.length) {
+      hitPt = hits[0].point.clone();
+      rawNormal = smoothNormalFn(hits[0], usedDir);
+    } else if (regionalUnwrap) {
+      // Analytical elliptic-cylinder fallback when a pod boundary gap misses all 5 inward rays
+      hitPt = new THREE.Vector3(modelX, modelY, modelZ);
+      rawNormal = outDir.clone().normalize();
+    } else {
+      return null;
+    }
 
     // Physiological hand-scan slew-rate clamp (max 0.36 m/s) prevents sudden 1-frame spikes
     if (this.lastTarget3D) {
@@ -2617,8 +2829,6 @@ export class BodyHipMapper {
     }
     this.lastTarget3D = { pt: hitPt.clone(), ts: nowSec };
 
-    const usedDir = this.ray.ray.direction;
-    const rawNormal = smoothNormalFn(hits[0], usedDir);
     const outNormal = new THREE.Vector3(
       this.fNormX.filter(rawNormal.x, nowSec),
       this.fNormY.filter(rawNormal.y, nowSec),

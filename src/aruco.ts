@@ -402,9 +402,9 @@ function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] 
       }
 
       const bw = maxX - minX, bh = maxY - minY;
-      if (ptCount < 24 || bw < 7 || bh < 7) continue;
+      if (ptCount < 24 || bw < 5 || bh < 5) continue;
       if (bw > w * 0.96 && bh > h * 0.96) continue;
-      if (Math.max(bw, bh) > Math.min(bw, bh) * 6.5) continue;
+      if (Math.max(bw, bh) > Math.min(bw, bh) * 10.5) continue;
 
       // Signed area > 0 means clockwise outer boundary of a dark component (reject CCW white holes)
       let area2 = 0;
@@ -412,7 +412,7 @@ function traceOuterContours(bin: Uint8Array, w: number, h: number): Point2D[][] 
         const ni = i + 1 < ptCount ? i + 1 : 0;
         area2 += scratchPtsX[i] * scratchPtsY[ni] - scratchPtsX[ni] * scratchPtsY[i];
       }
-      if (area2 > 96) {
+      if (area2 > 60) {
         const pts = new Array<Point2D>(ptCount);
         for (let i = 0; i < ptCount; i++) {
           pts[i] = { x: scratchPtsX[i], y: scratchPtsY[i] };
@@ -572,7 +572,7 @@ function contourToQuad(pts: Point2D[]): [Point2D, Point2D, Point2D, Point2D] | n
   const quad = fitLineAndIntersect(pts, origIdxs);
   if (!quad) return null;
 
-  // Validate convexity, clockwise winding, and side lengths (down to 7x7 px at 1.2-1.8m distance)
+  // Validate convexity, clockwise winding, and side lengths (including steep 55-80 deg oblique lateral quads)
   let area2 = 0;
   let minSide = Infinity, maxSide = 0;
   for (let i = 0; i < 4; i++) {
@@ -584,7 +584,7 @@ function contourToQuad(pts: Point2D[]): [Point2D, Point2D, Point2D, Point2D] | n
     if (s > maxSide) maxSide = s;
     area2 += a.x * b.y - b.x * a.y;
   }
-  if (minSide < 6.5 || maxSide > minSide * 5.8 || area2 * 0.5 < 48) return null;
+  if (minSide < 4.8 || maxSide > minSide * 9.5 || area2 * 0.5 < 30) return null;
   return quad;
 }
 
@@ -788,11 +788,75 @@ function sampleBilinear(luma: Uint8Array, w: number, h: number, x: number, y: nu
   return (v00 * (1 - fx) + v10 * fx) * (1 - fy) + (v01 * (1 - fx) + v11 * fx) * fy;
 }
 
+export interface DetectMarkersOptions {
+  maxPasses?: number;
+  allowMirrored?: boolean;
+}
+
+function refineCornerSubpixel(
+  luma: Uint8Array,
+  w: number,
+  h: number,
+  corner: Point2D,
+  maxShiftPx: number,
+): Point2D {
+  const cx = corner.x;
+  const cy = corner.y;
+  if (!Number.isFinite(cx) || !Number.isFinite(cy)) return corner;
+  if (cx < 2 || cy < 2 || cx > w - 3 || cy > h - 3) return corner;
+
+  let a00 = 0;
+  let a01 = 0;
+  let a11 = 0;
+  let b0 = 0;
+  let b1 = 0;
+  const invTwoSigma2 = 1 / 2.65;
+
+  for (let dy = -2; dy <= 2; dy++) {
+    const py = cy + dy;
+    if (py < 1 || py >= h - 2) continue;
+    for (let dx = -2; dx <= 2; dx++) {
+      const px = cx + dx;
+      if (px < 1 || px >= w - 2) continue;
+      const gx =
+        (sampleBilinear(luma, w, h, px + 1, py) - sampleBilinear(luma, w, h, px - 1, py)) * 0.5;
+      const gy =
+        (sampleBilinear(luma, w, h, px, py + 1) - sampleBilinear(luma, w, h, px, py - 1)) * 0.5;
+      if (gx * gx + gy * gy < 4) continue;
+      const wt = Math.exp(-(dx * dx + dy * dy) * invTwoSigma2);
+      const dot = gx * dx + gy * dy;
+      a00 += wt * gx * gx;
+      a01 += wt * gx * gy;
+      a11 += wt * gy * gy;
+      b0 += wt * gx * dot;
+      b1 += wt * gy * dot;
+    }
+  }
+
+  const det = a00 * a11 - a01 * a01;
+  const trace = a00 + a11;
+  if (!Number.isFinite(det) || !Number.isFinite(trace) || trace < 1e-3 || det < 1e-3) {
+    return corner;
+  }
+  if (det < 0.008 * trace * trace) return corner;
+
+  const shiftX = (a11 * b0 - a01 * b1) / det;
+  const shiftY = (-a01 * b0 + a00 * b1) / det;
+  if (!Number.isFinite(shiftX) || !Number.isFinite(shiftY)) return corner;
+  const mag = Math.hypot(shiftX, shiftY);
+  if (!Number.isFinite(mag) || mag > maxShiftPx) return corner;
+
+  const rx = Math.max(0, Math.min(w - 1, cx + shiftX));
+  const ry = Math.max(0, Math.min(h - 1, cy + shiftY));
+  return Number.isFinite(rx) && Number.isFinite(ry) ? { x: rx, y: ry } : corner;
+}
+
 function decodeMarkerQuad(
   luma: Uint8Array,
   w: number,
   h: number,
-  quad: [Point2D, Point2D, Point2D, Point2D]
+  quad: [Point2D, Point2D, Point2D, Point2D],
+  allowMirrored = false,
 ): DetectedMarker | null {
   const H = fastQuadHomography(quad);
   if (!H) return null;
@@ -823,7 +887,7 @@ function decodeMarkerQuad(
   // Otsu threshold across all 36 cells
   const sorted = Float32Array.from(cells).sort();
   const minV = sorted[0], maxV = sorted[35];
-  if (maxV - minV < 13) return null;
+  if (maxV - minV < 9) return null;
 
   let bestThresh = 0.5 * (minV + maxV);
   let bestVar = -1;
@@ -843,6 +907,17 @@ function decodeMarkerQuad(
     }
   }
 
+  // Compute quad aspect ratio to relax border sampling strictly on steep oblique quads
+  let minSide = Infinity;
+  let maxSide = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = quad[i], b = quad[(i + 1) % 4];
+    const s = Math.hypot(b.x - a.x, b.y - a.y);
+    if (s < minSide) minSide = s;
+    if (s > maxSide) maxSide = s;
+  }
+  const quadAspect = minSide > 1e-6 ? maxSide / minSide : Infinity;
+
   // Verify black border (20 outer cells)
   let darkBorder = 0;
   for (let r = 0; r < 6; r++) {
@@ -852,7 +927,8 @@ function decodeMarkerQuad(
       }
     }
   }
-  if (darkBorder < 17) return null;
+  const minDarkBorder = quadAspect > 2.4 ? 15 : 17;
+  if (darkBorder < minDarkBorder) return null;
 
   // Read inner 4x4 bit matrix (1 = dark/black, 0 = bright/white; true markers have weight 8)
   const bits = new Array<number>(16);
@@ -877,14 +953,38 @@ function decodeMarkerQuad(
       bestEntry = { id: cand.id, rot: cand.rot, hamming: dist };
     }
   }
+
+  let mirrored = false;
+  if (!bestEntry && allowMirrored) {
+    const mirroredBits = new Array<number>(16);
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        mirroredBits[r * 4 + c] = bits[r * 4 + (3 - c)];
+      }
+    }
+    for (const cand of ROTATED_DICTIONARY) {
+      let dist = 0;
+      for (let i = 0; i < 16; i++) {
+        if (mirroredBits[i] !== cand.bits[i]) dist++;
+      }
+      if (dist <= maxHamming && (!bestEntry || dist < bestEntry.hamming)) {
+        bestEntry = { id: cand.id, rot: cand.rot, hamming: dist };
+        mirrored = true;
+      }
+    }
+  }
   if (!bestEntry) return null;
 
+  const orientedQuad: [Point2D, Point2D, Point2D, Point2D] = mirrored
+    ? [quad[1], quad[0], quad[3], quad[2]]
+    : quad;
   const sh = bestEntry.rot;
+  const maxShiftPx = Math.min(1.6, Math.max(0.65, minSide * 0.22));
   const canonical: [Point2D, Point2D, Point2D, Point2D] = [
-    quad[(0 + sh) % 4],
-    quad[(1 + sh) % 4],
-    quad[(2 + sh) % 4],
-    quad[(3 + sh) % 4],
+    refineCornerSubpixel(luma, w, h, orientedQuad[(0 + sh) % 4], maxShiftPx),
+    refineCornerSubpixel(luma, w, h, orientedQuad[(1 + sh) % 4], maxShiftPx),
+    refineCornerSubpixel(luma, w, h, orientedQuad[(2 + sh) % 4], maxShiftPx),
+    refineCornerSubpixel(luma, w, h, orientedQuad[(3 + sh) % 4], maxShiftPx),
   ];
 
   let area = 0;
@@ -911,7 +1011,21 @@ let scratchSat = new Uint32Array(0);
 let scratchBin = new Uint8Array(0);
 
 /** Detect upright/rotated ID 0 and ID 1 fiducial markers inside an RGBA ImageData frame. */
-export function detectMarkers(img: ImageData, maxPasses = 3): DetectedMarker[] {
+export function detectMarkers(
+  img: ImageData,
+  maxPassesOrOptions: number | DetectMarkersOptions = 3,
+  opts?: DetectMarkersOptions,
+): DetectedMarker[] {
+  const options: DetectMarkersOptions =
+    typeof maxPassesOrOptions === 'object' && maxPassesOrOptions !== null
+      ? maxPassesOrOptions
+      : (opts ?? {});
+  const maxPasses =
+    typeof maxPassesOrOptions === 'number'
+      ? maxPassesOrOptions
+      : (options.maxPasses ?? 3);
+  const allowMirrored = Boolean(options.allowMirrored);
+
   const { width: w, height: h, data } = img;
   const n = w * h;
   if (n > scratchCap) {
@@ -948,7 +1062,7 @@ export function detectMarkers(img: ImageData, maxPasses = 3): DetectedMarker[] {
     for (const pts of contours) {
       const quad = contourToQuad(pts);
       if (!quad) continue;
-      const det = decodeMarkerQuad(scratchLuma, w, h, quad);
+      const det = decodeMarkerQuad(scratchLuma, w, h, quad, allowMirrored);
       if (!det) continue;
       const prev = byId.get(det.id);
       if (!prev || det.hamming < prev.hamming || (det.hamming === prev.hamming && det.area > prev.area)) {

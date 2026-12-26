@@ -79,7 +79,9 @@ export class PhoneOnboardingMachine {
   private lastImuSampleMs = 0;
   private motionWaitStartMs = 0;
   private motionSampleCount = 0;
-  private xrLostSinceMs = 0;
+  private xrSessionLive = false;
+  private xrLostSinceMs: number | null = null;
+  private xrEmulatedSinceMs: number | null = null;
 
   constructor(initial?: Partial<PhoneOnboardingState>) {
     this.state = {
@@ -305,6 +307,9 @@ export class PhoneOnboardingMachine {
           : 'no_webxr_unsupported');
     this.state.showcaseMode = true;
     this.state.xrActive = false;
+    this.xrSessionLive = false;
+    this.xrLostSinceMs = null;
+    this.xrEmulatedSinceMs = null;
     this.state.trackingState = 'limited';
     this.state.calStep = 0;
     this.state.calValid = false;
@@ -321,6 +326,7 @@ export class PhoneOnboardingMachine {
   public onXrStarted(params?: { depthSource?: OnboardingDepthSource }): OnboardingStep {
     const depthSource = params?.depthSource ?? 'unavailable';
     this.state.xrActive = true;
+    this.xrSessionLive = true;
     this.state.showcaseMode = false;
     this.state.degraded = this.state.degraded.filter(
       (d) => d !== 'no_webxr_ios' && d !== 'no_webxr_unsupported' && d !== 'showcase_imu_webcam',
@@ -330,7 +336,8 @@ export class PhoneOnboardingMachine {
       available: depthSource !== 'unavailable',
       source: depthSource,
     };
-    this.xrLostSinceMs = 0;
+    this.xrLostSinceMs = null;
+    this.xrEmulatedSinceMs = null;
     this.clearError('XR_TRACKING_LOST');
     if (this.state.calValid && !this.state.recalRequired && STEP_RANK[this.state.step] >= STEP_RANK.S5_XR) {
       this.state.step = 'S7_READY';
@@ -345,24 +352,47 @@ export class PhoneOnboardingMachine {
   }
 
   public onXrPoseState(params: { hasPose: boolean; emulated?: boolean; nowMs?: number }): OnboardingStep {
-    if (!this.state.xrActive) return this.state.step;
     const nowMs = params.nowMs ?? 0;
+    if (!this.state.xrActive) {
+      if (this.xrSessionLive && params.hasPose && !params.emulated) {
+        this.state.xrActive = true;
+        this.xrLostSinceMs = null;
+        this.xrEmulatedSinceMs = null;
+        this.state.trackingState = 'tracking';
+        this.clearError('XR_TRACKING_LOST');
+        if (STEP_RANK[this.state.step] >= STEP_RANK.S5_XR) {
+          this.state.step = (this.state.calValid && !this.state.recalRequired) ? 'S7_READY' : 'S6_CAL';
+        }
+      }
+      return this.state.step;
+    }
+
     if (params.hasPose && !params.emulated) {
-      this.xrLostSinceMs = 0;
+      this.xrLostSinceMs = null;
+      this.xrEmulatedSinceMs = null;
       this.state.trackingState = 'tracking';
       this.clearError('XR_TRACKING_LOST');
       return this.state.step;
     }
 
-    if (params.emulated) {
+    if (params.hasPose && params.emulated) {
+      this.xrLostSinceMs = null;
       this.state.trackingState = 'limited';
-      this.xrLostSinceMs = this.xrLostSinceMs || (nowMs - 1001);
-    } else {
-      this.state.trackingState = 'lost';
-      if (this.xrLostSinceMs === 0) this.xrLostSinceMs = nowMs;
+      if (this.xrEmulatedSinceMs === null) this.xrEmulatedSinceMs = nowMs;
+      if (nowMs - this.xrEmulatedSinceMs > 4500) {
+        this.state.xrActive = false;
+        this.setError('XR_TRACKING_LOST', 'AR tracking lost — move phone away from face / improve light');
+        if (STEP_RANK[this.state.step] > STEP_RANK.S5_XR) {
+          this.state.step = 'S5_XR';
+        }
+      }
+      return this.state.step;
     }
 
-    if (params.emulated || (nowMs - this.xrLostSinceMs > 1000)) {
+    this.state.trackingState = 'lost';
+    if (this.xrLostSinceMs === null) this.xrLostSinceMs = nowMs;
+
+    if (nowMs - this.xrLostSinceMs > 1000) {
       this.state.xrActive = false;
       this.setError('XR_TRACKING_LOST', 'AR tracking lost — move phone away from face / improve light');
       if (STEP_RANK[this.state.step] > STEP_RANK.S5_XR) {
@@ -373,6 +403,9 @@ export class PhoneOnboardingMachine {
   }
 
   public onXrEnded(): OnboardingStep {
+    this.xrSessionLive = false;
+    this.xrLostSinceMs = null;
+    this.xrEmulatedSinceMs = null;
     if (this.state.xrActive) {
       this.state.xrActive = false;
       this.state.trackingState = 'none';
@@ -436,6 +469,9 @@ export class PhoneOnboardingMachine {
   }
 
   public onVisibilityHidden(): OnboardingStep {
+    this.xrSessionLive = false;
+    this.xrLostSinceMs = null;
+    this.xrEmulatedSinceMs = null;
     if (this.state.xrActive) {
       this.state.xrActive = false;
       this.state.trackingState = 'lost';
@@ -508,12 +544,16 @@ export class PhoneOnboardingMachine {
       }
     }
 
-    if (this.state.xrActive && this.xrLostSinceMs > 0 && nowMs - this.xrLostSinceMs > 1000) {
-      this.state.xrActive = false;
-      this.state.trackingState = 'lost';
-      this.setError('XR_TRACKING_LOST', 'AR tracking lost — move phone away from face / improve light');
-      if (STEP_RANK[this.state.step] > STEP_RANK.S5_XR) {
-        this.state.step = 'S5_XR';
+    if (this.state.xrActive) {
+      const poseLostExpired = this.xrLostSinceMs !== null && nowMs - this.xrLostSinceMs > 1000;
+      const emulatedExpired = this.xrEmulatedSinceMs !== null && nowMs - this.xrEmulatedSinceMs > 4500;
+      if (poseLostExpired || emulatedExpired) {
+        this.state.xrActive = false;
+        this.state.trackingState = 'lost';
+        this.setError('XR_TRACKING_LOST', 'AR tracking lost — move phone away from face / improve light');
+        if (STEP_RANK[this.state.step] > STEP_RANK.S5_XR) {
+          this.state.step = 'S5_XR';
+        }
       }
     }
 

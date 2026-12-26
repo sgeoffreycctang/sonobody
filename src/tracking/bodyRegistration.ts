@@ -100,6 +100,32 @@ export const REGION_POD_OFFSETS_RIGHT: Record<BodyRegionId, Vec3Tuple> = {
 };
 
 /**
+ * Post-v5.1 midline pod world offsets matching `src/regions.ts` (`x = 0` for all 7 pods).
+ */
+export const REGION_MIDLINE_POD_WORLD_OFFSETS: Record<BodyRegionId, Vec3Tuple> = {
+  head_face: [0.0, 0.565, 0.0],
+  neck_bp: [0.0, 0.410, -0.005],
+  thorax_abd: [0.0, 0.150, 0.020],
+  spine_pain: [0.0, -0.040, -0.040],
+  hip: [0.0, -0.135, -0.002],
+  lower_limb: [0.0, -0.620, -0.025],
+  upper_limb: [0.0, -0.040, -0.025],
+};
+
+/**
+ * Canonical Right-side WHOLE_BODY anatomical radial core X offset (metres; negate for Left side).
+ */
+export const REGION_ANATOMICAL_CORE_X_RIGHT: Record<BodyRegionId, number> = {
+  head_face: 0.0,
+  neck_bp: -0.055,
+  thorax_abd: -0.065,
+  spine_pain: 0.0,
+  hip: -0.088,
+  lower_limb: -0.088,
+  upper_limb: -0.235,
+};
+
+/**
  * Validated external palpable skin correspondences per region (Right side canonical WHOLE_BODY).
  * Every point includes its underlying internal bony reference so skin vs bone are never conflated.
  */

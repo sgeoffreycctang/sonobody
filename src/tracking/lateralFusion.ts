@@ -51,8 +51,9 @@ export function polygonAreaPx2(corners: readonly Point2D[]): number {
 
 /**
  * Assess ArUco fiducial geometric quality to detect edge-on grazing incidence before extrapolation breaks down.
- * When projected area drops < 35% of reference frontal area (or extreme edge foreshortening < 0.35),
- * classifies as `'edge_on'` so head_face tracking prefers IMU + last good marker pose.
+ * Ramps confidence linearly across `[0.14, 0.48]` so oblique `55°–77.5°` lateral detections stay usable
+ * instead of hitting a hard cut at `0.35`. Thresholds below `0.21` (`> ~78°`) remain classified as `'edge_on'`
+ * (preserving the `0.20` grazing carry-over contract).
  */
 export function assessMarkerEdgeQuality(
   markers: ReadonlyArray<{ id: number; corners: readonly Point2D[]; area?: number }>,
@@ -85,11 +86,22 @@ export function assessMarkerEdgeQuality(
   const areaRatio = expectedFrontalAreaPx2 && expectedFrontalAreaPx2 > 16
     ? clamp(bestArea / expectedFrontalAreaPx2, 0, 1.5)
     : clamp(bestAspect, 0, 1.0);
+  const metric = Math.min(areaRatio, bestAspect);
+  const rampConf = (m: number): number => clamp(0.14 + ((m - 0.14) / (0.48 - 0.14)) * (0.48 - 0.14), 0.14, 0.48);
 
-  if (areaRatio < 0.35 || bestAspect < 0.35) {
+  if (metric < 0.21) {
     return {
       state: 'edge_on',
-      confidence: clamp(Math.min(areaRatio, bestAspect), 0.08, 0.34),
+      confidence: metric < 0.14 ? clamp(metric, 0.05, 0.14) : rampConf(metric),
+      areaRatio,
+      minAspect: bestAspect,
+    };
+  }
+
+  if (metric < 0.35) {
+    return {
+      state: 'single',
+      confidence: rampConf(metric),
       areaRatio,
       minAspect: bestAspect,
     };
@@ -98,7 +110,7 @@ export function assessMarkerEdgeQuality(
   if (markers.length === 1) {
     return {
       state: 'single',
-      confidence: clamp(areaRatio * 0.5, 0.20, 0.48),
+      confidence: clamp(Math.max(areaRatio * 0.5, rampConf(Math.min(metric, 0.48))), 0.20, 0.48),
       areaRatio,
       minAspect: bestAspect,
     };
@@ -143,13 +155,26 @@ export interface ImuCarrySnapshot {
 export class ImuArucoCarryOver {
   private snap: ImuCarrySnapshot | null = null;
   private leverPx = 28;
+  private readonly maxHoldMs: number;
+  private readonly handCoupledMaxHoldMs: number;
+  private lastCarryConfidence = 0;
+
+  constructor(maxHoldMs = 2500, handCoupledMaxHoldMs = 30000) {
+    this.maxHoldMs = maxHoldMs;
+    this.handCoupledMaxHoldMs = handCoupledMaxHoldMs;
+  }
 
   reset(): void {
     this.snap = null;
+    this.lastCarryConfidence = 0;
   }
 
   hasSnapshot(): boolean {
     return this.snap !== null;
+  }
+
+  getLastCarryConfidence(): number {
+    return this.lastCarryConfidence;
   }
 
   updateFromFrontalMarker(params: {
@@ -173,6 +198,7 @@ export class ImuArucoCarryOver {
       handOffsetVec: off,
       tsMs: params.nowMs,
     };
+    this.lastCarryConfidence = 1.0;
   }
 
   carryTip(params: {
@@ -180,13 +206,49 @@ export class ImuArucoCarryOver {
     handAnchorPx?: Point2D | null;
     nowMs: number;
     maxHoldMs?: number;
+    selfieMirror?: boolean;
   }): Point2D | null {
-    if (!this.snap) return null;
-    const maxHold = params.maxHoldMs ?? 2500;
-    if (params.nowMs - this.snap.tsMs > maxHold) return null;
+    if (!this.snap) {
+      this.lastCarryConfidence = 0;
+      return null;
+    }
+    const dtMs = Math.max(0, params.nowMs - this.snap.tsMs);
+    const hasLiveHand = !!params.handAnchorPx;
+    const maxHold = params.maxHoldMs ?? (hasLiveHand ? this.handCoupledMaxHoldMs : this.maxHoldMs);
+    if (dtMs > maxHold) {
+      this.lastCarryConfidence = 0;
+      return null;
+    }
+
+    const frac = clamp(dtMs / Math.max(1, maxHold), 0, 1);
+    this.lastCarryConfidence = hasLiveHand
+      ? clamp(0.92 * (1 - 0.72 * frac), 0.20, 0.92)
+      : clamp(0.85 * (1 - 0.88 * frac), 0.10, 0.85);
 
     const qInv = this.snap.qImu.clone().invert();
     const qDelta = params.qNow.clone().normalize().multiply(qInv).normalize();
+
+    if (params.selfieMirror !== undefined) {
+      const s = params.selfieMirror ? -1 : 1;
+      if (params.handAnchorPx && this.snap.handOffsetVec) {
+        // Map screen offset (ox, oy) -> Earth ENU (s*ox, 0, -oy), rotate by qDelta, project back to (s*v.x, -v.z)
+        const vOff = new THREE.Vector3(
+          s * this.snap.handOffsetVec.x,
+          0,
+          -this.snap.handOffsetVec.y,
+        ).applyQuaternion(qDelta);
+        return {
+          x: params.handAnchorPx.x + s * vOff.x,
+          y: params.handAnchorPx.y - vOff.z,
+        };
+      }
+      const lever0 = new THREE.Vector3(0, 0, -this.leverPx);
+      const lever1 = lever0.clone().applyQuaternion(qDelta);
+      return {
+        x: this.snap.tipPx.x + (s * (lever1.x - lever0.x)) * 0.5,
+        y: this.snap.tipPx.y + (-(lever1.z - lever0.z)) * 0.5,
+      };
+    }
 
     if (params.handAnchorPx && this.snap.handOffsetVec) {
       const vOff = new THREE.Vector3(this.snap.handOffsetVec.x, this.snap.handOffsetVec.y, 0).applyQuaternion(qDelta);

@@ -1397,6 +1397,8 @@ HTML_TEMPLATE = """<!doctype html>
       latestTagTracked: false,
       latestCamPitch: null,
       xrRefPitch: null,
+      lastTrackedCamPos: null,
+      latestQCam: null,
       activePayload: null
     };
 
@@ -1729,35 +1731,45 @@ HTML_TEMPLATE = """<!doctype html>
       } else if (msg.type === "host_cal_guide" || msg.type === "cal_guide") {
         applyHostCalGuide(msg);
       } else if (msg.type === "pong") {
-        var tRecv = Date.now();
+        var tRecvEpoch = Date.now();
         var tSent = typeof msg.pingSentMs === "number"
           ? msg.pingSentMs
           : (typeof msg.t === "number" ? msg.t : pingSentAt[msg.pingId]);
-        var tServer = typeof msg.clockEpochMs === "number"
-          ? msg.clockEpochMs
-          : (typeof msg.pingEchoMs === "number" ? msg.pingEchoMs : msg.t);
-        if (typeof tSent === "number" && typeof tServer === "number" && PROTO.estimateClockOffsetFromRtt) {
-          var est = PROTO.estimateClockOffsetFromRtt(tSent, tServer, tRecv);
-          if (lastRttMs === null || est.rttMs <= lastRttMs * 1.35) {
-            clockOffsetMs = est.offsetMs;
-          } else {
-            clockOffsetMs = clockOffsetMs * 0.8 + est.offsetMs * 0.2;
+        var tServer = typeof msg.pongHostEpochMs === "number"
+          ? msg.pongHostEpochMs
+          : (typeof msg.clockEpochMs === "number" ? msg.clockEpochMs : undefined);
+        if (typeof tServer !== "number" && typeof msg.pingEchoMs === "number" && typeof tSent === "number" && Math.abs(msg.pingEchoMs - tSent) < 1e9) {
+          tServer = msg.pingEchoMs;
+        }
+        if (typeof tSent === "number" && typeof tServer === "number" && Number.isFinite(tSent) && Number.isFinite(tServer) && PROTO.estimateClockOffsetFromRtt) {
+          var est = PROTO.estimateClockOffsetFromRtt(tSent, tServer, tRecvEpoch);
+          if (Number.isFinite(est.offsetMs) && Math.abs(est.offsetMs) < 1e9) {
+            if (lastRttMs === null || est.rttMs <= lastRttMs * 1.35) {
+              clockOffsetMs = est.offsetMs;
+            } else {
+              clockOffsetMs = clockOffsetMs * 0.8 + est.offsetMs * 0.2;
+            }
+            lastRttMs = est.rttMs;
           }
-          lastRttMs = est.rttMs;
         }
       } else if (msg.type === "ping") {
         seq++;
+        var nowEpoch = Date.now();
+        var nowPerf = performance.now();
         var pongPkt = {
           v: PROTOCOL_VERSION,
           type: "pong",
           room: room || "LINK",
           sessionId: sessionId,
           seq: seq,
-          captureTimestampMs: performance.now(),
-          clockEpochMs: Date.now(),
+          captureTimestampMs: nowPerf,
+          clockEpochMs: nowEpoch,
           pingId: msg.pingId,
           pingSentMs: typeof msg.pingSentMs === "number" ? msg.pingSentMs : msg.t,
-          pingEchoMs: Date.now()
+          pingPerfMs: typeof msg.pingPerfMs === "number" ? msg.pingPerfMs : undefined,
+          pongHostEpochMs: nowEpoch,
+          pongEchoPerfMs: nowPerf,
+          pingEchoMs: nowEpoch
         };
         if (sessionToken) pongPkt.token = sessionToken;
         if (rtcConn && rtcConn.open && transport === "rtc") {
@@ -1962,19 +1974,21 @@ HTML_TEMPLATE = """<!doctype html>
       if (streamingStopped) return;
       if (rtcConn && rtcConn.open) {
         pingSeq++;
-        var tNow = Date.now();
-        pingSentAt[pingSeq] = tNow;
+        var tEpoch = Date.now();
+        var tPerf = performance.now();
+        pingSentAt[pingSeq] = tEpoch;
         var pingPkt = {
           v: PROTOCOL_VERSION,
           type: "ping",
           room: room || "LINK",
           sessionId: sessionId,
           seq: ++seq,
-          captureTimestampMs: performance.now(),
-          clockEpochMs: tNow,
+          captureTimestampMs: tPerf,
+          clockEpochMs: tEpoch,
           pingId: pingSeq,
-          pingSentMs: tNow,
-          t: tNow
+          pingSentMs: tEpoch,
+          pingPerfMs: tPerf,
+          t: tEpoch
         };
         if (sessionToken) pingPkt.token = sessionToken;
         try { rtcConn.send(pingPkt); } catch (e) {}
@@ -2465,6 +2479,8 @@ HTML_TEMPLATE = """<!doctype html>
       var s = xrState.session;
       xrState.session = null;
       xrState.refSpace = null;
+      xrState.lastTrackedCamPos = null;
+      xrState.latestQCam = null;
       updateXrUiState(false);
       if (s && typeof s.end === "function") {
         s.end().catch(function () {});
@@ -2518,11 +2534,12 @@ HTML_TEMPLATE = """<!doctype html>
         if (navigator.vibrate) navigator.vibrate([25, 35, 25]);
       }
       if (xrState.active) {
+        var qTap = xrState.latestQCam ? xrState.latestQCam.slice() : quat.slice();
         var depthProv = xrState.latestTagTracked ? "webxr_image_tracking" : "webxr_vio_pose";
         xrState.activePayload = {
           mode: xrState.latestTagTracked ? "waist_tag" : "asis_pubis",
           tip: xrState.latestTagTracked && xrState.latestTipInTag ? xrState.latestTipInTag : xrState.latestTipLocal,
-          q: quat.slice(),
+          q: qTap,
           asis: xrState.latestTagTracked ? xrState.asisInTag : xrState.tap1Asis,
           pubis: xrState.tap2Pubis,
           antHint: xrState.antHint,
@@ -2532,7 +2549,7 @@ HTML_TEMPLATE = """<!doctype html>
         var tapPayload = {
           step: tapStep,
           tip: xrState.latestTipLocal ? xrState.latestTipLocal.slice() : [0, 0, -0.35],
-          q: quat.slice(),
+          q: qTap,
           negBeam: xrState.latestNegBeamLocal ? xrState.latestNegBeamLocal.slice() : [0, 0, 1],
           calRev: calGuide.calRev || 1,
           depthProvenance: "webxr_vio_pose"
@@ -2554,17 +2571,21 @@ HTML_TEMPLATE = """<!doctype html>
 
       if (!xrState.refSpace) return;
       var vp = frame.getViewerPose(xrState.refSpace);
+      var prevXrStep = ob.state.step;
+      var prevTrkState = ob.state.trackingState;
       if (!vp || !vp.transform) {
-        var prevXrStep = ob.state.step;
         ob.onXrPoseState({ hasPose: false, emulated: false, nowMs: Date.now() });
-        if (prevXrStep !== ob.state.step) renderOnboardingWizard(true);
+        if (prevXrStep !== ob.state.step || prevTrkState !== ob.state.trackingState) renderOnboardingWizard(true);
         return;
       }
-      if (vp.emulatedPosition) {
+      var isEmulated = !!vp.emulatedPosition;
+      if (isEmulated) {
         ob.onXrPoseState({ hasPose: true, emulated: true, nowMs: Date.now() });
-        renderOnboardingWizard(true);
       } else {
         ob.onXrPoseState({ hasPose: true, emulated: false, nowMs: Date.now() });
+      }
+      if (prevXrStep !== ob.state.step || prevTrkState !== ob.state.trackingState) {
+        renderOnboardingWizard(true);
       }
 
       // Check real WebXR Depth Sensing API only if depth-sensing enabled AND frame returns non-null depthInfo
@@ -2584,8 +2605,15 @@ HTML_TEMPLATE = """<!doctype html>
 
       var pos = vp.transform.position;
       var ori = vp.transform.orientation;
-      var pCam = [pos.x, pos.y, pos.z];
       var qCam = [ori.x, ori.y, ori.z, ori.w];
+      xrState.latestQCam = qCam;
+      var pCam;
+      if (isEmulated && xrState.lastTrackedCamPos) {
+        pCam = xrState.lastTrackedCamPos.slice();
+      } else {
+        pCam = [pos.x, pos.y, pos.z];
+        if (!isEmulated) xrState.lastTrackedCamPos = pCam.slice();
+      }
 
       // Bottom charging-port contact point relative to camera rig (~11.8 cm down)
       var lever = rotateVecByQuat([0.012, -0.118, 0.004], qCam);
@@ -2639,13 +2667,13 @@ HTML_TEMPLATE = """<!doctype html>
         };
         var dsLabel = deviceCapabilities.depthSensing || "unavailable";
         if (xrState.calStep === 0) {
-          xrReticleBadge.textContent = "🚀 Local 6-DoF ARCore (depthSensing: " + dsLabel + ") · Touch " + calGuide.tap1Label;
+          xrReticleBadge.textContent = "🚀 WebXR VIO 6-DoF (depthSensing: " + dsLabel + ") · Touch " + calGuide.tap1Label;
           xrReticleCoords.textContent = "Tap 📍 Tap 1: " + calGuide.tap1Label + ", then Tap 2: " + calGuide.tap2Label;
         } else if (xrState.calStep === 1) {
           xrReticleBadge.textContent = "🚀 " + calGuide.tap1Label + " Set · Touch " + calGuide.tap2Label;
           xrReticleCoords.textContent = "Tap 📍 Tap 2: " + calGuide.tap2Label + " above (or aim rear cam at 3.5cm tag)";
         } else {
-          xrReticleBadge.textContent = "🚀 Mode A Local 6-DoF ARCore " + calGuide.presetShort + " (" + calGuide.side + ") ✓";
+          xrReticleBadge.textContent = (isEmulated ? "🚀 Coasting (VIO limited) " : "🚀 Mode A WebXR VIO 6-DoF ") + calGuide.presetShort + " (" + calGuide.side + ") ✓";
           xrReticleCoords.textContent = "Tip (" + (tipLocal[0] * 100).toFixed(1) + ", " + (tipLocal[1] * 100).toFixed(1) + ", " + (tipLocal[2] * 100).toFixed(1) + ") cm";
         }
       }
@@ -2659,7 +2687,7 @@ HTML_TEMPLATE = """<!doctype html>
       xrState.latestCamPitch = camPitchDeg;
       if (xrState.xrRefPitch === null) xrState.xrRefPitch = camPitchDeg;
       var xrRelTilt = wrap180(camPitchDeg - xrState.xrRefPitch);
-      imuReadout.textContent = (usedTag ? "AR Tag" : ("ARCore " + (xrState.calStep >= 2 ? "6-DoF" : "Cal " + xrState.calStep + "/2"))) + " · TILT " + xrRelTilt.toFixed(0) + "°";
+      imuReadout.textContent = (usedTag ? "AR Tag" : ("ARCore " + (xrState.calStep >= 2 ? (isEmulated ? "COAST" : "6-DoF") : "Cal " + xrState.calStep + "/2"))) + " · TILT " + xrRelTilt.toFixed(0) + "°";
       emitPacket(false);
     }
 
@@ -2738,6 +2766,8 @@ HTML_TEMPLATE = """<!doctype html>
         session.addEventListener("end", function () {
           xrState.session = null;
           xrState.refSpace = null;
+          xrState.lastTrackedCamPos = null;
+          xrState.latestQCam = null;
           deviceCapabilities.hasDepthApi = false;
           deviceCapabilities.depthSensing = "unavailable";
           updateXrUiState(false);
@@ -2772,7 +2802,7 @@ HTML_TEMPLATE = """<!doctype html>
     arTagCloseBtn.onclick = function () { arTagModal.hidden = true; };
 
     /* ---------------- Touch Gimbal Pad ---------------- */
-    var padRotDeg = 0, padTiltDeg = 0, padDragging = false;
+    var padRotDeg = 0, padTiltDeg = 0, padAzimuthDeg = 0, padDragging = false;
     function setPadVisible(vis) {
       padActive = vis;
       touchStage.hidden = !vis;
@@ -2790,10 +2820,11 @@ HTML_TEMPLATE = """<!doctype html>
       var ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / (rect.height || 1)) * 2 - 1));
       tpPuck.style.left = (50 + nx * 44) + "%";
       tpPuck.style.top = (50 + ny * 44) + "%";
+      padAzimuthDeg = nx * 95;
       padRotDeg = nx * 95;
       padTiltDeg = -ny * 42;
       sensorSource = "touchpad";
-      applyEulerOrientation(0, padTiltDeg, padRotDeg);
+      applyEulerOrientation(padAzimuthDeg, padTiltDeg, padRotDeg);
     }
     tpGrid.addEventListener("pointerdown", function (e) {
       if (touchLocked) return;
@@ -2811,6 +2842,7 @@ HTML_TEMPLATE = """<!doctype html>
     tpGrid.addEventListener("pointercancel", function () { padDragging = false; });
     tpGrid.addEventListener("dblclick", function () {
       if (touchLocked) return;
+      padAzimuthDeg = 0; padRotDeg = 0; padTiltDeg = 0;
       tpPuck.style.left = "50%"; tpPuck.style.top = "50%";
       applyEulerOrientation(0, 0, 0);
     });

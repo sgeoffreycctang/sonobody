@@ -232,25 +232,49 @@ export function isPrivateHostUrl(input: string): { isPrivate: boolean; hostname:
 }
 
 export class SequenceDeduplicator {
-  private lastSeq = new Map<string, number>();
+  private readonly windowSize: number;
+  private windows = new Map<string, { highest: number; seen: Set<number> }>();
+
+  constructor(windowSize = 1) {
+    this.windowSize = Number.isFinite(windowSize) && windowSize >= 1 ? Math.floor(windowSize) : 1;
+  }
 
   accept(sessionId: string, source: string, seq: number, activeSessionId?: string): boolean {
-    if (!sessionId || !Number.isFinite(seq)) return false;
+    if (!sessionId || !Number.isFinite(seq) || seq <= 0) return false;
     if (activeSessionId && sessionId !== activeSessionId) return false;
     const key = `${sessionId}::${source}`;
-    const prev = this.lastSeq.get(key);
-    if (prev !== undefined && seq <= prev) return false;
-    this.lastSeq.set(key, seq);
+    const state = this.windows.get(key);
+    if (!state) {
+      this.windows.set(key, { highest: seq, seen: new Set([seq]) });
+      return true;
+    }
+    if (this.windowSize <= 1) {
+      if (seq <= state.highest) return false;
+      state.highest = seq;
+      state.seen.clear();
+      state.seen.add(seq);
+      return true;
+    }
+    if (seq <= state.highest - this.windowSize) return false;
+    if (state.seen.has(seq)) return false;
+    state.seen.add(seq);
+    if (seq > state.highest) {
+      state.highest = seq;
+      const minKeep = state.highest - this.windowSize + 1;
+      for (const s of state.seen) {
+        if (s < minKeep) state.seen.delete(s);
+      }
+    }
     return true;
   }
 
   reset(sessionId?: string) {
     if (!sessionId) {
-      this.lastSeq.clear();
+      this.windows.clear();
       return;
     }
-    for (const k of [...this.lastSeq.keys()]) {
-      if (k.startsWith(`${sessionId}::`)) this.lastSeq.delete(k);
+    for (const k of [...this.windows.keys()]) {
+      if (k.startsWith(`${sessionId}::`)) this.windows.delete(k);
     }
   }
 }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { BodyLaterality } from '../core/contracts';
+import type { BodyLaterality, BodyRegionId } from '../core/contracts';
 
 export interface Point2D {
   x: number;
@@ -406,3 +406,207 @@ export function computeRawHeadOverlayPoints(params: {
     },
   };
 }
+
+/* ------------------------------------------------------------------ 7-Region Elliptic-Cylinder Lateral Unwrap (v6.1.0) */
+
+export interface RegionalCrossSectionSpec {
+  /** Lateral (X) semi-axis in metres. */
+  rLatM: number;
+  /** Anteroposterior (Z) semi-axis in metres. */
+  rApM: number;
+  /** Canonical Right-side WHOLE_BODY anatomical core X offset (metres; negate for Left). */
+  coreXRightM: number;
+  /** True when the region's primary scan face is posterior (-Z, e.g. spine_pain). */
+  posteriorPrimary?: boolean;
+  /** Optional bilateral segment pod whose full Box3 spans both sides and must not inflate single-limb radius. */
+  bilateralLimbOrNeck?: boolean;
+}
+
+export const REGIONAL_CROSS_SECTIONS: Record<BodyRegionId, RegionalCrossSectionSpec> = {
+  head_face: { rLatM: 0.078, rApM: 0.095, coreXRightM: 0.0 },
+  neck_bp: { rLatM: 0.068, rApM: 0.065, coreXRightM: -0.055, bilateralLimbOrNeck: true },
+  thorax_abd: { rLatM: 0.165, rApM: 0.118, coreXRightM: -0.065 },
+  spine_pain: { rLatM: 0.155, rApM: 0.110, coreXRightM: 0.0, posteriorPrimary: true },
+  hip: { rLatM: 0.178, rApM: 0.115, coreXRightM: -0.088 },
+  lower_limb: { rLatM: 0.082, rApM: 0.082, coreXRightM: -0.088, bilateralLimbOrNeck: true },
+  upper_limb: { rLatM: 0.052, rApM: 0.052, coreXRightM: -0.235, bilateralLimbOrNeck: true },
+};
+
+export interface RegionalLateralUnwrapParams {
+  region: BodyRegionId;
+  side: BodyLaterality;
+  /** Signed horizontal offset from the anatomical core along WHOLE_BODY +X (+ Left, - Right), metres. */
+  xFromCoreM: number;
+  /** Target cranial-caudal coordinate in WHOLE_BODY metres. */
+  yModelM: number;
+  /** Optional camera-to-body yaw offset (radians) relative to the region's primary axis (0 = anterior +Z, or posterior -Z for spine_pain). */
+  phiRad?: number;
+  /** Optional explicit core Z coordinate in WHOLE_BODY metres (overrides podWorldOffset.z). */
+  coreZ?: number;
+  /** Optional pod world offset (midline post-v5.1 x=0 or legacy offset). */
+  podWorldOffset?: THREE.Vector3 | null;
+  /** Optional skin mesh bounding box used to refine default cross-section semi-axes. */
+  skinBox?: THREE.Box3 | null;
+  /** Whether live phone IMU / 6-DoF orientation hint is fresh. */
+  imuLive?: boolean;
+  /** Optional inward-beam azimuth in radians (0 = primary axis; + rotates CCW from above around +Y). */
+  imuAzimuthRad?: number | null;
+  /** Optional inward-beam vector in WHOLE_BODY coords (`[-sin(az), 0, -cos(az)]`). Outward normal is `-beam`. */
+  imuBeamWorld?: THREE.Vector3 | null;
+  /** Optional Z tare offset in metres. */
+  tareOffsetZ?: number;
+}
+
+export interface RegionalLateralUnwrapResult {
+  surfaceTarget: THREE.Vector3;
+  outDir: THREE.Vector3;
+  corePoint: THREE.Vector3;
+  /** Wrapped world azimuth in `(-pi, pi]` (`0` = +Z anterior, `-pi/2` = -X right, `+pi/2` = +X left, `±pi` = -Z posterior). */
+  thetaRad: number;
+  /** Azimuth relative to the region's primary scan axis, clamped to `[-2.35, +2.35]` rad (±135°). */
+  relThetaRad: number;
+  /** Camera-derived world azimuth before IMU fusion. */
+  thetaCamRad: number;
+  /** IMU-derived world azimuth when `imuLive` and valid IMU vector/angle are provided, else `null`. */
+  thetaImuRad: number | null;
+  /** Fusion weight applied to IMU azimuth (0 when IMU unavailable, ramps smoothly 0.25 -> 0.85 laterally). */
+  wImu: number;
+  /** Effective lateral (X) semi-axis used for unwrapping, metres. */
+  rLatM: number;
+  /** Effective AP (Z) semi-axis used for unwrapping, metres. */
+  rApM: number;
+}
+
+/**
+ * Unified elliptic-cylinder lateral wraparound across all 7 regions (v6.1.0).
+ * - Preserves WHOLE_BODY sign convention: `right` => `X < 0` (`sign = +1`), `left` => `X > 0` (`sign = -1`).
+ * - Matches `projectHeadFaceToEllipsoid`: inward beam `[-sin(az), 0, -cos(az)]` => outward normal `[+sin(az), 0, +cos(az)]`.
+ * - Ramps IMU weight smoothly from `0.25` frontally to `0.85` when `|xFromCoreM / rLatM| > 0.60` or `|relImu| > 0.60 rad`.
+ * - Clamps relative wraparound to `[-2.35, +2.35]` rad (`±135°`) so `0° -> 45° -> 75° -> 95°` wraps smoothly without anterior clamping.
+ */
+export function unwrapRegionalLateralProjection(
+  params: RegionalLateralUnwrapParams,
+): RegionalLateralUnwrapResult {
+  const {
+    region,
+    side,
+    xFromCoreM,
+    yModelM,
+    phiRad = 0,
+    podWorldOffset = null,
+    skinBox = null,
+    imuLive = false,
+    imuAzimuthRad = null,
+    imuBeamWorld = null,
+    tareOffsetZ = 0,
+  } = params;
+
+  const spec = REGIONAL_CROSS_SECTIONS[region];
+  const sign = side === 'left' ? -1 : 1;
+  const posteriorPrimary = !!spec.posteriorPrimary;
+
+  let rLatM = spec.rLatM;
+  let rApM = spec.rApM;
+  let coreZ = params.coreZ ?? (podWorldOffset ? podWorldOffset.z : 0);
+
+  if (skinBox && !skinBox.isEmpty()) {
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    skinBox.getSize(size);
+    skinBox.getCenter(center);
+    if (Number.isFinite(size.x) && size.x > 0.04 && Number.isFinite(size.z) && size.z > 0.04) {
+      const halfX = size.x * 0.5;
+      const halfZ = size.z * 0.5;
+      if (spec.bilateralLimbOrNeck) {
+        if (halfX >= spec.rLatM * 0.75 && halfX <= spec.rLatM * 1.35) {
+          rLatM = halfX;
+        }
+        if (halfZ >= spec.rApM * 0.75 && halfZ <= spec.rApM * 1.35) {
+          rApM = halfZ;
+        }
+      } else {
+        rLatM = clamp(halfX, spec.rLatM * 0.78, spec.rLatM * 1.30);
+        rApM = clamp(halfZ, spec.rApM * 0.78, spec.rApM * 1.30);
+        if (params.coreZ === undefined) {
+          const baseZ = podWorldOffset ? podWorldOffset.z : center.z;
+          coreZ = clamp(center.z, baseZ - 0.03, baseZ + 0.03);
+        }
+      }
+    }
+  }
+
+  const coreX =
+    podWorldOffset && Math.abs(podWorldOffset.x) > 1e-6 && Math.abs(spec.coreXRightM) > 1e-6
+      ? sign * podWorldOffset.x
+      : sign * spec.coreXRightM;
+
+  const baseAngle = posteriorPrimary ? Math.PI : 0;
+  const u = clamp(xFromCoreM / Math.max(0.02, rLatM), -0.98, 0.98);
+  // Anterior (+Z): +X (left) => +sin(theta) => +asin(u).
+  // Posterior (-Z): +X (left) => sin(pi - asin(u)) = +u, cos(pi - asin(u)) = -sqrt(1 - u^2).
+  const relCamRaw = posteriorPrimary ? -Math.asin(u) + phiRad : Math.asin(u) + phiRad;
+  const thetaCamRad = wrapAnglePi(baseAngle + relCamRaw);
+  const relCam = wrapAnglePi(thetaCamRad - baseAngle);
+
+  let thetaImuRad: number | null = null;
+  if (imuLive) {
+    if (
+      imuBeamWorld &&
+      Number.isFinite(imuBeamWorld.x) &&
+      Number.isFinite(imuBeamWorld.z) &&
+      (Math.abs(imuBeamWorld.x) > 1e-4 || Math.abs(imuBeamWorld.z) > 1e-4)
+    ) {
+      thetaImuRad = Math.atan2(-imuBeamWorld.x, -imuBeamWorld.z);
+    } else if (imuAzimuthRad !== null && imuAzimuthRad !== undefined && Number.isFinite(imuAzimuthRad)) {
+      thetaImuRad = posteriorPrimary
+        ? wrapAnglePi(Math.PI + imuAzimuthRad)
+        : wrapAnglePi(imuAzimuthRad);
+    }
+  }
+
+  let wImu = 0;
+  let relThetaRad = relCam;
+  if (thetaImuRad !== null) {
+    const relImu = wrapAnglePi(thetaImuRad - baseAngle);
+    const latRatio = Math.abs(xFromCoreM / Math.max(0.02, rLatM));
+    const drive = Math.max(latRatio, Math.abs(relImu));
+    const tRamp = clamp((drive - 0.20) / (0.60 - 0.20), 0, 1);
+    const sRamp = tRamp * tRamp * (3 - 2 * tRamp);
+    wImu = 0.25 + 0.60 * sRamp;
+    const wCam = 1 - wImu;
+    const sx = wImu * Math.sin(relImu) + wCam * Math.sin(relCam);
+    const sz = wImu * Math.cos(relImu) + wCam * Math.cos(relCam);
+    if (sx * sx + sz * sz > 1e-6) {
+      relThetaRad = Math.atan2(sx, sz);
+    } else {
+      relThetaRad = relImu;
+    }
+  }
+
+  relThetaRad = clamp(relThetaRad, -2.35, 2.35);
+  const thetaRad = wrapAnglePi(baseAngle + relThetaRad);
+
+  const sinT = Math.sin(thetaRad);
+  const cosT = Math.cos(thetaRad);
+  const corePoint = new THREE.Vector3(coreX, yModelM, coreZ);
+  const surfaceTarget = new THREE.Vector3(
+    coreX + rLatM * sinT,
+    yModelM,
+    coreZ + rApM * cosT + tareOffsetZ,
+  );
+  const outDir = new THREE.Vector3(sinT / rLatM, 0, cosT / rApM).normalize();
+
+  return {
+    surfaceTarget,
+    outDir,
+    corePoint,
+    thetaRad,
+    relThetaRad,
+    thetaCamRad,
+    thetaImuRad,
+    wImu,
+    rLatM,
+    rApM,
+  };
+}
+

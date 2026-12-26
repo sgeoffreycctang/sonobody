@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { CompanionPacketV4, CompanionXrPayload } from '../companion/protocol';
-import type { TrackingMeasurement } from '../core/contracts';
+import type { BodyLaterality, BodyRegionId, TrackingMeasurement } from '../core/contracts';
 import type { QuatTuple, RigidTransform3D, Vec3Tuple } from '../core/coordinateFrames';
 
 /**
@@ -270,5 +270,231 @@ export class XrTracker {
       calibrationRevision: this.calibrationRevision,
       provenance: 'measured',
     };
+  }
+}
+
+/**
+ * Pure decoupled IMU beam azimuth in WHOLE_BODY coordinates (+X patient left, +Y cranial, +Z anterior).
+ *
+ * Phone body-grip convention: beam axis is `[0, -1, 0]` (charging port toward skin), screen normal is `[0, 0, 1]`.
+ * At tare (`qRel = identity`), beam points anterior-to-posterior `[0, 0, -1]` (`azimuthRad = 0`).
+ * Pure in-plane probe spin around `[0, -1, 0]` produces zero change in beam vector and zero azimuth drift,
+ * and continuous sweeps past `±55°` (`0° -> 65° -> 95° -> 120°`) never wrap-reset back to anterior.
+ */
+export function computeDecoupledImuBeamAzimuthRad(
+  qTare: THREE.Quaternion,
+  qCurrent: THREE.Quaternion,
+): { azimuthRad: number; beamWorld: THREE.Vector3 } {
+  const qT = qTare.clone().normalize();
+  const qC = qCurrent.clone().normalize();
+  const qRel = qT.clone().invert().multiply(qC).normalize();
+  const beamLocal = new THREE.Vector3(0, -1, 0);
+
+  // Measure horizontal beam rotation around Earth ENU +Z (patient cranial +Y) whenever the beam
+  // has sufficient horizontal projection so tilted tare grips don't mix roll/pitch into yaw.
+  const b0 = beamLocal.clone().applyQuaternion(qT);
+  const b1 = beamLocal.clone().applyQuaternion(qC);
+  const h0 = Math.hypot(b0.x, b0.y);
+  const h1 = Math.hypot(b1.x, b1.y);
+
+  let azimuthRad = 0;
+  let elevY = 0;
+  if (h0 >= 0.25 && h1 >= 0.25) {
+    // Signed CCW angle from h0 to h1 around Earth +Z -> matches WHOLE_BODY (-sin(az), 0, -cos(az)).
+    const cross = b0.x * b1.y - b0.y * b1.x;
+    const dot = b0.x * b1.x + b0.y * b1.y;
+    azimuthRad = Math.atan2(cross, dot);
+    elevY = THREE.MathUtils.clamp(b1.z - b0.z, -0.95, 0.95);
+  } else {
+    // Fallback for nearly vertical beams (e.g. supine anterior scan): use relative phone frame.
+    const bRel = beamLocal.clone().applyQuaternion(qRel);
+    const mapped = new THREE.Vector3(-bRel.x, bRel.z, bRel.y);
+    azimuthRad = Math.atan2(-mapped.x, -mapped.z);
+    elevY = THREE.MathUtils.clamp(mapped.y, -0.95, 0.95);
+  }
+
+  if (!Number.isFinite(azimuthRad)) azimuthRad = 0;
+  const horiz = Math.sqrt(Math.max(1e-6, 1 - elevY * elevY));
+  const beamWorld = new THREE.Vector3(
+    -Math.sin(azimuthRad) * horiz,
+    elevY,
+    -Math.cos(azimuthRad) * horiz,
+  ).normalize();
+  return { azimuthRad, beamWorld };
+}
+
+function canonicalTapOutwardNormal(region: BodyRegionId, side: BodyLaterality): THREE.Vector3 {
+  const sign = side === 'left' ? -1 : 1;
+  switch (region) {
+    case 'spine_pain':
+      return new THREE.Vector3(0, 0, -1).normalize();
+    case 'head_face':
+      return new THREE.Vector3(-sign * 0.42, 0.05, 0.90).normalize();
+    case 'neck_bp':
+      return new THREE.Vector3(-sign * 0.22, 0.16, 0.96).normalize();
+    case 'thorax_abd':
+      return new THREE.Vector3(-sign * 0.12, 0, 0.99).normalize();
+    case 'hip':
+      return new THREE.Vector3(-sign * 0.15, 0, 0.99).normalize();
+    case 'lower_limb':
+      return new THREE.Vector3(sign * 0.30, 0, 0.95).normalize();
+    case 'upper_limb':
+      return new THREE.Vector3(-sign * 0.35, 0, 0.94).normalize();
+    default:
+      return new THREE.Vector3(-sign * 0.15, 0, 0.99).normalize();
+  }
+}
+
+/**
+ * Posture-invariant WebXR 2-tap registration triad (`R_to_model`) + anisotropic axial/transverse scaling.
+ * Uses `antHintXr` (average `-beam` normal captured during Tap 1 & Tap 2) mapped to each region's
+ * canonical outward skin normal so upright and supine postures yield consistent model frames across
+ * both horizontal (`hip` PENG, `neck_bp` ISB) and vertical (`lower_limb` ACB, `upper_limb`, `spine_pain`) chords.
+ */
+export function computePostureInvariantXrToModel(
+  p1Model: THREE.Vector3,
+  p2Model: THREE.Vector3,
+  pTap1Xr: THREE.Vector3,
+  pTap2Xr: THREE.Vector3,
+  antHintXr: THREE.Vector3 | readonly [number, number, number] | null | undefined,
+  region: BodyRegionId,
+  side: BodyLaterality,
+): {
+  R_to_model: THREE.Matrix4;
+  axialScale: number;
+  transverseScale: number;
+  mapPoint: (ptXr: THREE.Vector3) => THREE.Vector3;
+} {
+  const vModel = p2Model.clone().sub(p1Model);
+  const distModel = Math.max(1e-6, vModel.length());
+  const e1m = vModel.clone().divideScalar(distModel);
+
+  const vXr = pTap2Xr.clone().sub(pTap1Xr);
+  const distXr = Math.max(1e-6, vXr.length());
+  const e1x = vXr.clone().divideScalar(distXr);
+
+  const nTap = canonicalTapOutwardNormal(region, side);
+  const antVec = antHintXr
+    ? (antHintXr instanceof THREE.Vector3
+        ? antHintXr.clone()
+        : new THREE.Vector3(antHintXr[0], antHintXr[1], antHintXr[2]))
+    : null;
+  const hasAnt = Boolean(antVec && Number.isFinite(antVec.lengthSq()) && antVec.lengthSq() > 1e-6);
+  if (hasAnt && antVec) antVec.normalize();
+
+  const useAntHint = Boolean(hasAnt && antVec && antVec.clone().cross(e1x).length() >= 0.28);
+
+  const e2m = new THREE.Vector3();
+  const e2x = new THREE.Vector3();
+
+  if (useAntHint && antVec) {
+    e2m.copy(nTap).addScaledVector(e1m, -nTap.dot(e1m));
+    if (e2m.lengthSq() < 0.25 * 0.25) {
+      e2m.set(0, 0, 1).addScaledVector(e1m, -e1m.z);
+      if (e2m.lengthSq() < 0.25 * 0.25) {
+        e2m.set(0, 1, 0).addScaledVector(e1m, -e1m.y);
+      }
+    }
+    e2m.normalize();
+    e2x.copy(antVec).addScaledVector(e1x, -antVec.dot(e1x)).normalize();
+  } else {
+    e2m.set(0, 1, 0).addScaledVector(e1m, -e1m.y);
+    if (e2m.lengthSq() < 0.25) {
+      e2m.copy(nTap).addScaledVector(e1m, -nTap.dot(e1m));
+      if (e2m.lengthSq() < 0.04) {
+        e2m.set(0, 0, 1).addScaledVector(e1m, -e1m.z);
+      }
+    }
+    e2m.normalize();
+
+    e2x.set(0, 1, 0).addScaledVector(e1x, -e1x.y);
+    if (e2x.lengthSq() < 0.25) {
+      if (hasAnt && antVec && antVec.clone().cross(e1x).lengthSq() > 1e-4) {
+        e2x.copy(antVec).addScaledVector(e1x, -antVec.dot(e1x));
+      } else {
+        e2x.set(0, 0, 1).addScaledVector(e1x, -e1x.z);
+      }
+    }
+    e2x.normalize();
+  }
+
+  const e3m = new THREE.Vector3().crossVectors(e1m, e2m).normalize();
+  const e3x = new THREE.Vector3().crossVectors(e1x, e2x).normalize();
+
+  const M_model = new THREE.Matrix4().makeBasis(e1m, e2m, e3m);
+  const M_xr = new THREE.Matrix4().makeBasis(e1x, e2x, e3x);
+  const R_to_model = M_model.clone().multiply(M_xr.clone().transpose());
+
+  const axialScale = THREE.MathUtils.clamp(distModel / distXr, 0.72, 1.38);
+  const transverseScale = THREE.MathUtils.clamp(Math.sqrt(axialScale), 0.88, 1.14);
+
+  const mapPoint = (ptXr: THREE.Vector3): THREE.Vector3 => {
+    const relModel = ptXr.clone().sub(pTap1Xr).applyMatrix4(R_to_model);
+    const axialComp = relModel.dot(e1m);
+    const axialVec = e1m.clone().multiplyScalar(axialComp);
+    const transVec = relModel.clone().sub(axialVec);
+    return p1Model
+      .clone()
+      .addScaledVector(axialVec, axialScale)
+      .addScaledVector(transVec, transverseScale);
+  };
+
+  return { R_to_model, axialScale, transverseScale, mapPoint };
+}
+
+/**
+ * Post-v5.1 anatomical cylinder core in WHOLE_BODY space (right side `X < 0`, left side `X > 0`).
+ */
+export function computeRegionalXrCore(
+  region: BodyRegionId,
+  side: BodyLaterality,
+  podCenter: THREE.Vector3,
+  tipModel: THREE.Vector3,
+): THREE.Vector3 {
+  const sign = side === 'left' ? -1 : 1;
+  switch (region) {
+    case 'head_face':
+      return new THREE.Vector3(
+        0,
+        THREE.MathUtils.clamp(tipModel.y, podCenter.y - 0.14, podCenter.y + 0.14),
+        podCenter.z - 0.01,
+      );
+    case 'neck_bp':
+      return new THREE.Vector3(
+        -sign * THREE.MathUtils.clamp(Math.abs(tipModel.x) * 0.55, 0.015, 0.155),
+        THREE.MathUtils.clamp(tipModel.y, 0.22, 0.56),
+        -0.015,
+      );
+    case 'thorax_abd':
+      return new THREE.Vector3(
+        -sign * 0.055,
+        THREE.MathUtils.clamp(tipModel.y, podCenter.y - 0.24, podCenter.y + 0.26),
+        podCenter.z - 0.02,
+      );
+    case 'spine_pain':
+      return new THREE.Vector3(
+        0,
+        THREE.MathUtils.clamp(tipModel.y, podCenter.y - 0.16, podCenter.y + 0.18),
+        podCenter.z + 0.02,
+      );
+    case 'lower_limb':
+      return new THREE.Vector3(
+        -sign * 0.088,
+        THREE.MathUtils.clamp(tipModel.y, podCenter.y - 0.50, podCenter.y + 0.36),
+        podCenter.z,
+      );
+    case 'upper_limb':
+      return new THREE.Vector3(
+        -sign * 0.235,
+        THREE.MathUtils.clamp(tipModel.y, podCenter.y - 0.32, podCenter.y + 0.42),
+        podCenter.z,
+      );
+    case 'hip':
+    default:
+      return new THREE.Vector3(
+        -sign * 0.085,
+        THREE.MathUtils.clamp(tipModel.y, podCenter.y - 0.16, podCenter.y + 0.18),
+        podCenter.z - 0.010,
+      );
   }
 }

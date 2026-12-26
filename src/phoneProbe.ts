@@ -48,6 +48,7 @@ import { probeCapabilities } from './core/capabilities';
 import {
   createDefaultUncalibratedIntrinsics,
   loadCameraIntrinsicsFromStorage,
+  transformIntrinsicsForCropResize,
   type CameraIntrinsics,
 } from './tracking/cameraCalibration';
 import {
@@ -59,8 +60,19 @@ import { generateMultiMarkerAccessorySVG } from './tracking/markerTracker';
 import { MultimodalPoseEstimator } from './tracking/sensorFusion';
 import { SessionRecorder } from './tracking/sessionRecorder';
 import { REGION_CAL_DISTANCE_BOUNDS, validateTwoPointCalibration } from './tracking/lateralFusion';
+import {
+  computeDecoupledImuBeamAzimuthRad,
+  computePostureInvariantXrToModel,
+  computeRegionalXrCore,
+} from './tracking/xrTracker';
 import serveHttpsPy from '../serve_https.py?raw';
 import phoneCompanionHtml from '../public/sonobody_phone_probe.html?raw';
+
+export {
+  computeDecoupledImuBeamAzimuthRad,
+  computePostureInvariantXrToModel,
+  computeRegionalXrCore,
+};
 
 const DEFAULT_HOSTED_COMPANION_URL = 'https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html';
 
@@ -961,8 +973,9 @@ export class HostPhoneTracker {
 
   // v4.0 Unified Calibration, Transport Deduplication, Sensor Fusion & Capability Honesty
   private cameraIntrinsics: CameraIntrinsics = createDefaultUncalibratedIntrinsics('webcam:default', CAP_W, CAP_H);
+  private baseCameraIntrinsics: CameraIntrinsics | null = null;
   private markerCalibration: MarkerPhysicalCalibration = createDefaultMarkerPhysicalCalibration();
-  private packetDedup = new SequenceDeduplicator();
+  private packetDedup = new SequenceDeduplicator(32);
   private fusionEstimator = new MultimodalPoseEstimator({
     trackedTimeoutMs: 1200,
     maxPredictionHorizonMs: 750,
@@ -1228,6 +1241,7 @@ export class HostPhoneTracker {
     this.cb = cb;
     this.room = getRoomCode();
     this.cameraIntrinsics = loadCameraIntrinsicsFromStorage('webcam:default') ?? this.cameraIntrinsics;
+    this.baseCameraIntrinsics = this.cameraIntrinsics.calibrated ? this.cameraIntrinsics : null;
     this.markerCalibration = loadMarkerCalibrationFromStorage('default') ?? this.markerCalibration;
     void probeCapabilities().then((rep) => {
       this.capabilities = rep;
@@ -1858,22 +1872,39 @@ export class HostPhoneTracker {
     }
     if (raw.type === 'ping') {
       this.phoneLinked = true;
-      this.lastOnboardingMs = performance.now();
+      const hostPerf = performance.now();
+      const hostEpoch = Date.now();
+      this.lastOnboardingMs = hostPerf;
       this.sendToPhone({
         v: ONBOARDING_PROTOCOL_VERSION,
         type: 'pong',
         t: raw.t,
         pingId: raw.pingId,
-        pingSentMs: raw.pingSentMs ?? raw.t,
-        pingEchoMs: performance.now(),
+        pingSentMs: typeof raw.pingSentMs === 'number' ? raw.pingSentMs : raw.t,
+        pingPerfMs: typeof raw.pingPerfMs === 'number' ? raw.pingPerfMs : undefined,
+        pongHostEpochMs: hostEpoch,
+        pongEchoPerfMs: hostPerf,
+        clockEpochMs: hostEpoch,
+        pingEchoMs: hostEpoch,
         room: this.room,
       });
       return;
     }
-    if (raw.type === 'pong' && typeof raw.pingSentMs === 'number' && typeof raw.pingEchoMs === 'number') {
-      const rtt = estimateClockOffsetFromRtt(raw.pingSentMs, raw.pingEchoMs, performance.now());
-      this.fusionEstimator.setClockOffset('phone_imu', rtt.offsetMs, raw.sessionId);
-      this.fusionEstimator.setClockOffset('phone_webxr', rtt.offsetMs, raw.sessionId);
+    if (raw.type === 'pong') {
+      const hasPerfPair = typeof raw.pingPerfMs === 'number' && typeof raw.pongEchoPerfMs === 'number';
+      const tSend = hasPerfPair ? raw.pingPerfMs : raw.pingSentMs;
+      const tEcho = hasPerfPair
+        ? raw.pongEchoPerfMs
+        : (typeof raw.pongHostEpochMs === 'number' ? raw.pongHostEpochMs : (typeof raw.clockEpochMs === 'number' ? raw.clockEpochMs : raw.pingEchoMs));
+      const tRecv = hasPerfPair ? performance.now() : Date.now();
+      if (typeof tSend === 'number' && typeof tEcho === 'number' && Number.isFinite(tSend) && Number.isFinite(tEcho) && Math.abs(tEcho - tSend) < 1e9) {
+        const rtt = estimateClockOffsetFromRtt(tSend, tEcho, tRecv);
+        if (Number.isFinite(rtt.offsetMs)) {
+          const refMs = performance.now();
+          this.fusionEstimator.setClockOffset('phone_imu', rtt.offsetMs, 0, refMs, raw.sessionId);
+          this.fusionEstimator.setClockOffset('phone_webxr', rtt.offsetMs, 0, refMs, raw.sessionId);
+        }
+      }
       return;
     }
     if (!Array.isArray(raw.q)) return;
@@ -1957,15 +1988,20 @@ export class HostPhoneTracker {
           conn.on('data', (pkt: any) => {
             this.rtcConnected = true;
             if (pkt && pkt.type === 'ping') {
-              const recvMs = performance.now();
+              const hostPerf = performance.now();
+              const hostEpoch = Date.now();
               try {
                 conn.send({
                   v: COMPANION_PROTOCOL_VERSION,
                   type: 'pong',
                   t: pkt.t,
                   pingId: pkt.pingId,
-                  pingSentMs: pkt.pingSentMs ?? pkt.t,
-                  pingEchoMs: recvMs,
+                  pingSentMs: typeof pkt.pingSentMs === 'number' ? pkt.pingSentMs : pkt.t,
+                  pingPerfMs: typeof pkt.pingPerfMs === 'number' ? pkt.pingPerfMs : undefined,
+                  pongHostEpochMs: hostEpoch,
+                  pongEchoPerfMs: hostPerf,
+                  clockEpochMs: hostEpoch,
+                  pingEchoMs: hostEpoch,
                   room: this.room,
                 });
               } catch {}
@@ -2425,16 +2461,15 @@ export class HostPhoneTracker {
     // Singularity-free full-circle decomposition in Earth ENU (+Z sky Up):
     //   bottom charging port (-Y_p) tilts through +-180 deg via atan2(vBeam.z, vScreen.z)
     //   so upright (~90 deg) phone grips never hit an asin dead-zone or fold backward.
+    //   Use pure beam horizontal projection when available so in-plane probe spin never twists yaw.
     const vNegX = this._vNegX.set(-1, 0, 0).applyQuaternion(q);
     const vScreen = this._vScreen.set(0, 0, 1).applyQuaternion(q);
     const vBeam = this._vBeam.set(0, -1, 0).applyQuaternion(q);
     const RAD2DEG = 180 / Math.PI;
-    const hx = vBeam.x + vScreen.x;
-    const hy = vBeam.y + vScreen.y;
-    if (Math.hypot(hx, hy) >= 0.15) {
-      this.lastValidBodyYaw = Math.atan2(hy, hx) * RAD2DEG;
-    } else if (Math.hypot(vBeam.x, vBeam.y) >= 0.15) {
+    if (Math.hypot(vBeam.x, vBeam.y) >= 0.25) {
       this.lastValidBodyYaw = Math.atan2(vBeam.y, vBeam.x) * RAD2DEG;
+    } else if (Math.hypot(vScreen.x, vScreen.y) >= 0.25) {
+      this.lastValidBodyYaw = Math.atan2(vScreen.y, vScreen.x) * RAD2DEG;
     }
     const sgn = (vScreen.z - vBeam.z) >= 0 ? 1 : -1;
     const signedDenom = sgn * Math.hypot(vScreen.z, vBeam.z);
@@ -2561,9 +2596,6 @@ export class HostPhoneTracker {
     if (this.grip === 'body') {
       const raw = this.computeRawBodyAngles(this.imuQuat);
       if (this.bodyBeamRefYaw === null) this.bodyBeamRefYaw = raw.yaw;
-      const dYaw = wrapDeg180(raw.yaw - this.bodyBeamRefYaw);
-      // If user turns whole body >55 deg horizontally around room, re-anchor yaw baseline cleanly
-      if (Math.abs(dYaw) > 55) this.bodyBeamRefYaw = raw.yaw;
       const rot = THREE.MathUtils.clamp(wrapDeg180(raw.rotate - this.bodyRotOffset), -180, 180);
       const tilt = THREE.MathUtils.clamp(wrapDeg180(raw.tilt - this.bodyTiltOffset), -55, 55);
       const rock = THREE.MathUtils.clamp(wrapDeg180(raw.yaw - this.bodyBeamRefYaw), -35, 35);
@@ -2699,18 +2731,26 @@ export class HostPhoneTracker {
     }
 
     if (pkt.xr) {
+      this.xrLastPktMs = now;
       this.handleXr6Dof(pkt.xr, now, isClutchNow);
       this.prevClutch = isClutchNow;
       return;
     } else if (this.xrActive) {
-      this.xrActive = false;
-      this.xrMode = null;
-      this.xrCalWebcamRef = null;
-      this.xrWebcamPelvisShiftModel.set(0, 0, 0);
-      this.xrWebcamFiducialOffsetModel.set(0, 0, 0);
-      this.xrHybridLastCamMs = 0;
-      this.xrLastRawTip = null;
-      this.xrLastRawQ = null;
+      // Keep xrActive alive across single non-XR keepalive packets for up to 1500ms unless onboarding explicitly ended XR.
+      const obExplicitlyOff = this.lastOnboardingState?.xrActive === false;
+      if (obExplicitlyOff || (now - this.xrLastPktMs) > 1500) {
+        this.xrActive = false;
+        this.xrMode = null;
+        this.xrCalWebcamRef = null;
+        this.xrWebcamPelvisShiftModel.set(0, 0, 0);
+        this.xrWebcamFiducialOffsetModel.set(0, 0, 0);
+        this.xrHybridLastCamMs = 0;
+        this.xrLastRawTip = null;
+        this.xrLastRawQ = null;
+      } else {
+        this.prevClutch = isClutchNow;
+        return;
+      }
     }
 
     // Seamless Clutch Release: adjust qTare / body offsets so pose stays identical -> 0 jump
@@ -2731,14 +2771,15 @@ export class HostPhoneTracker {
     this.frozenAngles = { rotate: r, tilt: tl, rock: rk };
 
     let azRad = 0;
+    let beamHintVec: THREE.Vector3;
     if (this.grip === 'body') {
-      const rawAngles = this.computeRawBodyAngles(this.imuQuat);
-      const refYaw = this.bodyBeamRefYaw ?? rawAngles.yaw;
-      azRad = THREE.MathUtils.degToRad(wrapDeg180(rawAngles.yaw - refYaw));
+      const dec = computeDecoupledImuBeamAzimuthRad(this.qTare, this.imuQuat);
+      azRad = dec.azimuthRad;
+      beamHintVec = dec.beamWorld;
     } else {
       azRad = THREE.MathUtils.degToRad(rk);
+      beamHintVec = new THREE.Vector3(-Math.sin(azRad), 0, -Math.cos(azRad)).normalize();
     }
-    const beamHintVec = new THREE.Vector3(-Math.sin(azRad), 0, -Math.cos(azRad)).normalize();
     this.bodyMapper.setPhoneImuHint({
       live: true,
       quat: this.imuQuat,
@@ -3014,12 +3055,45 @@ export class HostPhoneTracker {
     };
   }
 
+  private syncCameraIntrinsicsToFrame(vw: number, vh: number): void {
+    if (!Number.isFinite(vw) || !Number.isFinite(vh) || vw <= 0 || vh <= 0) return;
+    if (this.cameraIntrinsics.widthPx === vw && this.cameraIntrinsics.heightPx === vh) return;
+    if (this.baseCameraIntrinsics?.calibrated) {
+      this.cameraIntrinsics = transformIntrinsicsForCropResize(this.baseCameraIntrinsics, {
+        outputW: vw,
+        outputH: vh,
+      });
+    } else if (this.cameraIntrinsics.calibrated) {
+      this.baseCameraIntrinsics = this.cameraIntrinsics;
+      this.cameraIntrinsics = transformIntrinsicsForCropResize(this.baseCameraIntrinsics, {
+        outputW: vw,
+        outputH: vh,
+      });
+    } else {
+      this.cameraIntrinsics = createDefaultUncalibratedIntrinsics(
+        this.cameraIntrinsics.cameraKey || 'webcam:default',
+        vw,
+        vh,
+      );
+    }
+  }
+
+  private unmirrorMarkersForPnp(markers: DetectedMarker[], srcW: number): DetectedMarker[] {
+    if (!this.bodyMapper.getFlipLR()) return markers;
+    return markers.map((m) => ({
+      ...m,
+      corners: m.corners.map((p) => ({ x: srcW - p.x, y: p.y })) as DetectedMarker['corners'],
+      center: { x: srcW - m.center.x, y: m.center.y },
+    }));
+  }
+
   private detectMarkersRoiFirst(src: CanvasImageSource, srcW: number, srcH: number): DetectedMarker[] {
     const isLiveVideo = typeof HTMLVideoElement !== 'undefined' && src instanceof HTMLVideoElement;
     const isBodyMode = this.scanMode === 'body';
+    const allowMirrored = this.bodyMapper.getFlipLR();
     const nowMs = performance.now();
 
-    // 1. Live Body Scan fast paths (ROI lock at 30 Hz, throttled hand crop + full-frame when unlocked)
+    // 1. Live Body Scan fast paths (ROI lock at 30 Hz, tightened hand crop + full-frame when unlocked)
     if (isLiveVideo && isBodyMode) {
       if (this.lastMarkerCenterNative) {
         if ((nowMs - this.lastRoiArucoSearchMs) < 31) {
@@ -3036,7 +3110,7 @@ export class HostPhoneTracker {
           const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(this.lastMarkerCenterNative.x - cropW * 0.5)));
           const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(this.lastMarkerCenterNative.y - cropH * 0.5)));
           this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
-          const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH));
+          const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH), { allowMirrored });
           if (roiHits.length > 0) {
             const mapped = roiHits.map((rm) => this.mapRoiMarker(rm, sx0, sy0)).sort((a, b) => a.id - b.id);
             this.roiUsedLastFrame = true;
@@ -3056,9 +3130,9 @@ export class HostPhoneTracker {
         }
       }
 
-      // Unlocked body scan: alternate 320x320 1-pass hand crop (every 110ms) and 640x360 2-pass full-frame (every 420ms)
+      // Unlocked body scan: alternate 320x320 2-pass hand crop (every 65ms) and 640x360 2-pass full-frame (every 240ms)
       const hint = this.bodyMapper.getProbeSearchCenterPx();
-      if (hint && (nowMs - this.lastRoiArucoSearchMs) >= 110 && (srcW > 320 || srcH > 320)) {
+      if (hint && (nowMs - this.lastRoiArucoSearchMs) >= 65 && (srcW > 320 || srcH > 320)) {
         this.lastRoiArucoSearchMs = nowMs;
         const handCrop = 320;
         const cropW = Math.min(handCrop, srcW);
@@ -3070,7 +3144,7 @@ export class HostPhoneTracker {
         const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(hint.x - cropW * 0.5)));
         const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(hint.y - cropH * 0.5)));
         this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
-        const handHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH), 1);
+        const handHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH), { maxPasses: 2, allowMirrored });
         if (handHits.length > 0) {
           const mapped = handHits.map((rm) => this.mapRoiMarker(rm, sx0, sy0)).sort((a, b) => a.id - b.id);
           this.roiUsedLastFrame = true;
@@ -3083,7 +3157,7 @@ export class HostPhoneTracker {
         }
       }
 
-      if ((nowMs - this.lastFullArucoSearchMs) < 420) {
+      if ((nowMs - this.lastFullArucoSearchMs) < 240) {
         this.roiUsedLastFrame = false;
         return [];
       }
@@ -3098,7 +3172,7 @@ export class HostPhoneTracker {
       this.fullFrameCtx.drawImage(src, 0, 0, decW, decH);
       const scaleX = srcW / decW;
       const scaleY = srcH / decH;
-      let markers = detectMarkers(this.fullFrameCtx.getImageData(0, 0, decW, decH), 2).map((m) => ({
+      let markers = detectMarkers(this.fullFrameCtx.getImageData(0, 0, decW, decH), { maxPasses: 2, allowMirrored }).map((m) => ({
         id: m.id,
         corners: m.corners.map((p) => ({ x: p.x * scaleX, y: p.y * scaleY })) as DetectedMarker['corners'],
         center: { x: m.center.x * scaleX, y: m.center.y * scaleY },
@@ -3119,7 +3193,7 @@ export class HostPhoneTracker {
         const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(refCenter.x - cropW * 0.5)));
         const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(refCenter.y - cropH * 0.5)));
         this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
-        const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH)).map((rm) => this.mapRoiMarker(rm, sx0, sy0));
+        const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH), { allowMirrored }).map((rm) => this.mapRoiMarker(rm, sx0, sy0));
         if (roiHits.length >= markers.length) {
           markers = roiHits;
         } else if (roiHits.length > 0) {
@@ -3165,7 +3239,7 @@ export class HostPhoneTracker {
       const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(searchCenter.x - cropW * 0.5)));
       const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(searchCenter.y - cropH * 0.5)));
       this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
-      const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH));
+      const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH), { allowMirrored });
       if (roiHits.length > 0) {
         const mapped = roiHits
           .map((rm) => this.mapRoiMarker(rm, sx0, sy0))
@@ -3191,7 +3265,7 @@ export class HostPhoneTracker {
     this.fullFrameCtx.drawImage(src, 0, 0, decW, decH);
     const scaleX = srcW / decW;
     const scaleY = srcH / decH;
-    let markers = detectMarkers(this.fullFrameCtx.getImageData(0, 0, decW, decH)).map((m) => ({
+    let markers = detectMarkers(this.fullFrameCtx.getImageData(0, 0, decW, decH), { allowMirrored }).map((m) => ({
       id: m.id,
       corners: m.corners.map((p) => ({ x: p.x * scaleX, y: p.y * scaleY })) as DetectedMarker['corners'],
       center: { x: m.center.x * scaleX, y: m.center.y * scaleY },
@@ -3220,7 +3294,7 @@ export class HostPhoneTracker {
         const sx0 = Math.max(0, Math.min(srcW - cropW, Math.round(refCenter.x - cropW * 0.5)));
         const sy0 = Math.max(0, Math.min(srcH - cropH, Math.round(refCenter.y - cropH * 0.5)));
         this.roiCtx.drawImage(src, sx0, sy0, cropW, cropH, 0, 0, cropW, cropH);
-        const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH)).map((rm) => this.mapRoiMarker(rm, sx0, sy0));
+        const roiHits = detectMarkers(this.roiCtx.getImageData(0, 0, cropW, cropH), { allowMirrored }).map((rm) => this.mapRoiMarker(rm, sx0, sy0));
         if (roiHits.length >= markers.length && roiHits.length > 0) {
           markers = roiHits;
         } else if (roiHits.length > 0) {
@@ -3352,32 +3426,17 @@ export class HostPhoneTracker {
       const distXr = vAp.length();
       if (distXr < 0.025) return;
 
-      const e1m = p2Model.clone().sub(p1Model).normalize();
-      const e2m = new THREE.Vector3(0, 1, 0).addScaledVector(e1m, -e1m.y);
-      if (e2m.lengthSq() < 1e-4) e2m.set(0, 0, 1).addScaledVector(e1m, -e1m.z);
-      e2m.normalize();
-      const e3m = new THREE.Vector3().crossVectors(e1m, e2m).normalize();
-
-      const e1x = vAp.clone().divideScalar(distXr);
-      const e2x = new THREE.Vector3(0, 1, 0).addScaledVector(e1x, -e1x.y);
-      if (e2x.lengthSq() < 1e-4) {
-        const fb = xr.antHint ? new THREE.Vector3(xr.antHint[0], xr.antHint[1], xr.antHint[2]) : new THREE.Vector3(0, 0, 1);
-        e2x.copy(fb).addScaledVector(e1x, -fb.dot(e1x));
-      }
-      e2x.normalize();
-      const e3x = new THREE.Vector3().crossVectors(e1x, e2x).normalize();
-
-      const M_model = new THREE.Matrix4().makeBasis(e1m, e2m, e3m);
-      const M_xr = new THREE.Matrix4().makeBasis(e1x, e2x, e3x);
-      R_to_model = M_model.clone().multiply(M_xr.clone().transpose());
-
-      const scale = THREE.MathUtils.clamp(p1Model.distanceTo(p2Model) / distXr, 0.55, 1.85);
-      rawTipModel
-        .set(xr.tip[0], xr.tip[1], xr.tip[2])
-        .sub(pTap1)
-        .applyMatrix4(R_to_model)
-        .multiplyScalar(scale)
-        .add(p1Model);
+      const regMap = computePostureInvariantXrToModel(
+        p1Model,
+        p2Model,
+        pTap1,
+        pTap2,
+        xr.antHint,
+        this.regionCtx.region,
+        this.regionCtx.side,
+      );
+      R_to_model = regMap.R_to_model;
+      rawTipModel.copy(regMap.mapPoint(new THREE.Vector3(xr.tip[0], xr.tip[1], xr.tip[2])));
     } else {
       // Mode B: W3C WebXR imageSpace
       R_to_model = new THREE.Matrix4().makeBasis(
@@ -3490,66 +3549,69 @@ export class HostPhoneTracker {
       tsMs: nowMs,
     });
 
-    // Radial-first contact raycast anchored on active anatomical region core
+    // Post-v5.1 radial-first 5-ray fan anchored on side-correct anatomical region core
     const sign = this.regionCtx.side === 'left' ? -1 : 1;
-    const reg = this.regionCtx.region;
-    let core: THREE.Vector3;
-    if (reg === 'head_face') {
-      core = new THREE.Vector3(
-        0,
-        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.14, this.regionCtx.podCenter.y + 0.14),
-        this.regionCtx.podCenter.z - 0.01
-      );
-    } else if (reg === 'neck_bp') {
-      core = new THREE.Vector3(
-        sign * -THREE.MathUtils.clamp(Math.abs(tipModel.x) * 0.65, 0, 0.165),
-        THREE.MathUtils.clamp(tipModel.y, 0.22, 0.56),
-        -0.015
-      );
-    } else if (reg === 'thorax_abd') {
-      core = new THREE.Vector3(
-        this.regionCtx.podCenter.x + sign * 0.04,
-        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.24, this.regionCtx.podCenter.y + 0.26),
-        this.regionCtx.podCenter.z - 0.02
-      );
-    } else if (reg === 'spine_pain') {
-      core = new THREE.Vector3(
-        0,
-        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.16, this.regionCtx.podCenter.y + 0.18),
-        this.regionCtx.podCenter.z + 0.02
-      );
-    } else if (reg === 'lower_limb') {
-      core = new THREE.Vector3(
-        this.regionCtx.podCenter.x,
-        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.50, this.regionCtx.podCenter.y + 0.36),
-        this.regionCtx.podCenter.z
-      );
-    } else if (reg === 'upper_limb') {
-      core = new THREE.Vector3(
-        this.regionCtx.podCenter.x + sign * -0.235,
-        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.32, this.regionCtx.podCenter.y + 0.42),
-        this.regionCtx.podCenter.z
-      );
-    } else {
-      core = new THREE.Vector3(
-        this.regionCtx.podCenter.x - sign * 0.008,
-        THREE.MathUtils.clamp(tipModel.y, this.regionCtx.podCenter.y - 0.16, this.regionCtx.podCenter.y + 0.18),
-        this.regionCtx.podCenter.z - 0.010
-      );
-    }
+    const core = computeRegionalXrCore(this.regionCtx.region, this.regionCtx.side, this.regionCtx.podCenter, tipModel);
     const radialOut = tipModel.clone().sub(core);
     if (radialOut.lengthSq() < 1e-6) radialOut.set(0, 0, 1);
     radialOut.normalize();
-    let rayDir = radialOut.clone().negate();
-    let hit = this.raycastSkin(core.clone().addScaledVector(radialOut, 0.32), rayDir);
-    if (!hit) {
-      rayDir = beamRayModel.clone();
-      hit = this.raycastSkin(tipModel.clone().addScaledVector(rayDir, -0.12), rayDir);
-    }
-    if (!hit) return;
+    const rayLen = Math.max(0.38, tipModel.distanceTo(core) + 0.12);
+    const yAxis = new THREE.Vector3(0, 1, 0);
+    const radPlus18 = radialOut.clone().applyAxisAngle(yAxis, THREE.MathUtils.degToRad(18)).normalize();
+    const radMinus18 = radialOut.clone().applyAxisAngle(yAxis, THREE.MathUtils.degToRad(-18)).normalize();
+    const yShift = tipModel.y >= core.y ? 0.03 : -0.03;
+    const shiftedCore = new THREE.Vector3(core.x, core.y + yShift, core.z);
 
-    const hitPt = hit.point;
-    const outNormal = smoothSkinNormal(hit, rayDir);
+    const rayCandidates: Array<{ origin: THREE.Vector3; dir: THREE.Vector3 }> = [
+      { origin: core.clone().addScaledVector(radialOut, rayLen), dir: radialOut.clone().negate() },
+      { origin: tipModel.clone().addScaledVector(beamRayModel, -0.12), dir: beamRayModel.clone() },
+      { origin: core.clone().addScaledVector(radPlus18, rayLen), dir: radPlus18.clone().negate() },
+      { origin: core.clone().addScaledVector(radMinus18, rayLen), dir: radMinus18.clone().negate() },
+      { origin: shiftedCore.clone().addScaledVector(radialOut, rayLen), dir: radialOut.clone().negate() },
+    ];
+    let rayDir = rayCandidates[0].dir;
+    let hit = null;
+    for (const rc of rayCandidates) {
+      const h = this.raycastSkin(rc.origin, rc.dir);
+      if (h) {
+        hit = h;
+        rayDir = rc.dir;
+        break;
+      }
+    }
+
+    let hitPt: THREE.Vector3;
+    let outNormal: THREE.Vector3;
+    if (hit) {
+      hitPt = hit.point;
+      outNormal = smoothSkinNormal(hit, rayDir);
+    } else {
+      // Closest point on regional cylinder + tangential hold (never silently drop lateral XR frames)
+      const cylRadii: Record<BodyRegionId, number> = {
+        head_face: 0.095,
+        neck_bp: 0.068,
+        thorax_abd: 0.145,
+        spine_pain: 0.14,
+        hip: 0.135,
+        lower_limb: 0.075,
+        upper_limb: 0.052,
+      };
+      const rad = cylRadii[this.regionCtx.region] ?? 0.12;
+      const hx = tipModel.x - core.x;
+      const hz = tipModel.z - core.z;
+      const hLen = Math.hypot(hx, hz);
+      const cylNormal = hLen > 1e-4
+        ? new THREE.Vector3(hx / hLen, 0, hz / hLen)
+        : new THREE.Vector3(-sign * 0.15, 0, 0.99).normalize();
+      const cylPt = new THREE.Vector3(core.x + cylNormal.x * rad, core.y, core.z + cylNormal.z * rad);
+      if (this.hasTareSurface && this.currentNormal.lengthSq() > 0.5) {
+        hitPt = this.currentSurface.clone().lerp(cylPt, 0.35);
+        outNormal = this.currentNormal.clone().lerp(cylNormal, 0.35).normalize();
+      } else {
+        hitPt = cylPt;
+        outNormal = cylNormal;
+      }
+    }
     const inwardMm = tipModel.clone().sub(hitPt).dot(outNormal.clone().negate()) * 1000;
     const targetPress = THREE.MathUtils.clamp(8 + inwardMm, 2, 28);
     this.xrSmoothedPressMm += 0.55 * (targetPress - this.xrSmoothedPressMm);
@@ -3716,6 +3778,52 @@ export class HostPhoneTracker {
     }
   }
 
+  private computeWrappedOpticalRay(dHoriz: number, dVert: number): { origin: THREE.Vector3; dir: THREE.Vector3; hit: THREE.Intersection | null } {
+    const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(this.cb.camera.quaternion);
+    camRight.y = 0;
+    if (camRight.lengthSq() < 1e-4) camRight.set(1, 0, 0);
+    camRight.normalize();
+
+    const core = computeRegionalXrCore(
+      this.regionCtx.region,
+      this.regionCtx.side,
+      this.regionCtx.podCenter,
+      this.tareSurface,
+    );
+    const tareRad = new THREE.Vector3(this.tareSurface.x - core.x, 0, this.tareSurface.z - core.z);
+    const rEff = Math.max(0.06, tareRad.length());
+    const signWrap = Math.sign(tareRad.clone().cross(camRight).y) || 1;
+    const theta = signWrap * (dHoriz / rEff);
+    const wrappedRad = tareRad.lengthSq() > 1e-6
+      ? tareRad.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), theta)
+      : camRight.clone().multiplyScalar(rEff);
+    const wrappedOut = wrappedRad.clone().normalize();
+    const candY = this.tareSurface.y + dVert;
+    const origin = new THREE.Vector3(core.x, candY, core.z).addScaledVector(wrappedOut, rEff + 0.18);
+    const dir = wrappedOut.clone().negate();
+    let hit = this.raycastSkin(origin, dir, rEff + 0.24);
+    if (!hit && this.hasImu && this.grip === 'body') {
+      const dec = computeDecoupledImuBeamAzimuthRad(this.qTare, this.imuQuat);
+      const imuOut = dec.beamWorld.clone().negate();
+      imuOut.y = 0;
+      if (imuOut.lengthSq() > 1e-4) {
+        imuOut.normalize();
+        const imuOrig = new THREE.Vector3(core.x, candY, core.z).addScaledVector(imuOut, rEff + 0.18);
+        const imuDir = imuOut.clone().negate();
+        const h2 = this.raycastSkin(imuOrig, imuDir, rEff + 0.24);
+        if (h2) {
+          return { origin: imuOrig, dir: imuDir, hit: h2 };
+        }
+      }
+    }
+    if (!hit) {
+      const coreDir = new THREE.Vector3(core.x, candY, core.z).sub(origin).normalize();
+      hit = this.raycastSkin(origin, coreDir, rEff + 0.24);
+      if (hit) return { origin, dir: coreDir, hit };
+    }
+    return { origin, dir, hit };
+  }
+
   /** Detect Body Pose (off-thread worker) + 360x360 ROI ArUco markers, project probe onto Right Hip 3D skin, and draw AR skeleton. */
   public processBodyFrame(
     src: CanvasImageSource,
@@ -3723,6 +3831,7 @@ export class HostPhoneTracker {
     nowSec: number = performance.now() / 1000
   ): { aspect: BodyAspect | null; zone: string } {
     const { w: srcW, h: srcH } = this.getSourceDims(src);
+    this.syncCameraIntrinsicsToFrame(srcW, srcH);
     const epoch = this.bodyMapper.getResetEpoch();
     if (epoch !== this.lastMapperEpoch) {
       this.lastMapperEpoch = epoch;
@@ -3731,11 +3840,12 @@ export class HostPhoneTracker {
 
     const markers = this.detectMarkersRoiFirst(src, srcW, srcH);
     this.markersDetected = markers;
+    const pnpMarkers = this.unmirrorMarkersForPnp(markers, srcW);
 
     // Dual-marker 6-DoF yaw drift cancellation whenever both S25 markers are visible
-    const optDual = markers.length >= 2
+    const optDual = pnpMarkers.length >= 2
       ? estimatePhonePose(
-          markers,
+          pnpMarkers,
           srcW,
           srcH,
           this.markerCalibration.markerSpacingM,
@@ -3863,7 +3973,14 @@ export class HostPhoneTracker {
             this.xrHybridLastCamMs = performance.now();
           }
         }
-        if (est.probeSource === 'aruco' && target && this.xrHasLastTarget) {
+        const frontalDualOk =
+          est.probeSource === 'aruco' &&
+          markers.length >= 2 &&
+          target &&
+          Math.abs(target.outwardNormal.x) < 0.55 &&
+          (est.arucoConfidence ?? 0) >= 0.72 &&
+          this.xrHasLastTarget;
+        if (frontalDualOk && target) {
           const baseTip = this.xrLastTargetModel.clone().add(this.xrClutchOffsetModel);
           if (this.xrMode === 'asis_pubis') baseTip.sub(this.xrWebcamPelvisShiftModel);
           const resid = new THREE.Vector3(
@@ -3875,6 +3992,12 @@ export class HostPhoneTracker {
             this.xrWebcamFiducialOffsetModel.lerp(resid, 0.22);
             this.xrHybridCamUsed = true;
             this.xrHybridLastCamMs = performance.now();
+          }
+        } else if (this.xrWebcamFiducialOffsetModel.lengthSq() > 1e-8) {
+          // Decay frontal webcam fiducial offset during lateral views so it never fights WebXR 6-DoF.
+          this.xrWebcamFiducialOffsetModel.multiplyScalar(0.92);
+          if (this.xrWebcamFiducialOffsetModel.lengthSq() < 1e-8) {
+            this.xrWebcamFiducialOffsetModel.set(0, 0, 0);
           }
         }
       }
@@ -3922,7 +4045,7 @@ export class HostPhoneTracker {
     } else if (!xrLive && !target && markers.length > 0 && !isClutch && !this.frozen) {
       // Seamless Optical Fiducial 6-DoF fallback when phone markers are visible without body landmarks
       const optPose = optDual ?? estimatePhonePose(
-        markers,
+        pnpMarkers,
         srcW,
         srcH,
         this.markerCalibration.markerSpacingM,
@@ -3943,24 +4066,10 @@ export class HostPhoneTracker {
         } else {
           const dx = this.fx.filter(optPose.pos[0] - this.optOrigin[0], nowSec);
           const dy = this.fy.filter(optPose.pos[1] - this.optOrigin[1], nowSec);
-          const dHoriz = THREE.MathUtils.clamp((this.mount === 'facing' ? -dx : dx) * this.sensitivity * 0.85, -0.11, 0.11);
+          const dHoriz = THREE.MathUtils.clamp((this.mount === 'facing' ? -dx : dx) * this.sensitivity * 0.85, -0.22, 0.22);
           const dVert = THREE.MathUtils.clamp(-dy * this.sensitivity * 0.85, -0.14, 0.14);
 
-          const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(this.cb.camera.quaternion);
-          camRight.y = 0;
-          if (camRight.lengthSq() < 1e-4) camRight.set(1, 0, 0);
-          camRight.normalize();
-          const cand = this.tareSurface
-            .clone()
-            .addScaledVector(camRight, dHoriz)
-            .addScaledVector(new THREE.Vector3(0, 1, 0), dVert);
-          const rayOrigin = cand.clone().addScaledVector(this.tareNormal, 0.22);
-          const rayDir = this.tareNormal.clone().negate();
-          let hit = this.raycastSkin(rayOrigin, rayDir, 0.22);
-          if (!hit) {
-            const coreDir = new THREE.Vector3(-0.008, cand.y, -0.010).sub(rayOrigin).normalize();
-            hit = this.raycastSkin(rayOrigin, coreDir, 0.22);
-          }
+          const { dir: rayDir, hit } = this.computeWrappedOpticalRay(dHoriz, dVert);
           if (hit) {
             const hitPt = hit.point;
             const hitN = smoothSkinNormal(hit, rayDir);
@@ -4016,8 +4125,10 @@ export class HostPhoneTracker {
   /** Detect Dual-Marker ArUco targets in Desk Marker mode, update preview overlay, and fuse 6-DoF probe pose. */
   public processImageSource(src: CanvasImageSource, nowSec: number = performance.now() / 1000): OpticalPose | null {
     const { w: srcW, h: srcH } = this.getSourceDims(src);
+    this.syncCameraIntrinsicsToFrame(srcW, srcH);
     const markers = this.detectMarkersRoiFirst(src, srcW, srcH);
     this.markersDetected = markers;
+    const pnpMarkers = this.unmirrorMarkersForPnp(markers, srcW);
 
     // Draw scaled preview + overlay quads
     this.pCtx.drawImage(src, 0, 0, this.preview.width, this.preview.height);
@@ -4038,7 +4149,7 @@ export class HostPhoneTracker {
     }
 
     const optPose = estimatePhonePose(
-      markers,
+      pnpMarkers,
       srcW,
       srcH,
       this.markerCalibration.markerSpacingM,
@@ -4106,20 +4217,7 @@ export class HostPhoneTracker {
     const dHoriz = (this.mount === 'facing' ? -dx : dx) * sens * 0.95;
     const dVert = (this.mount === 'facing' ? -dz : -dy) * sens * 0.95;
 
-    const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(this.cb.camera.quaternion);
-    camRight.y = 0;
-    if (camRight.lengthSq() < 1e-4) camRight.set(1, 0, 0);
-    camRight.normalize();
-    const cranAxis = new THREE.Vector3(0, 1, 0);
-
-    const cand = this.tareSurface
-      .clone()
-      .addScaledVector(camRight, dHoriz)
-      .addScaledVector(cranAxis, dVert);
-
-    const rayOrigin = cand.clone().addScaledVector(this.tareNormal, 0.16);
-    const rayDir = this.tareNormal.clone().negate();
-    const hit = this.raycastSkin(rayOrigin, rayDir, 0.16);
+    const { dir: rayDir, hit } = this.computeWrappedOpticalRay(dHoriz, dVert);
     if (hit) {
       const hitPt = hit.point;
       const hitN = smoothSkinNormal(hit, rayDir);

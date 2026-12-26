@@ -219,7 +219,10 @@ export class MultimodalPoseEstimator {
     sessionId?: string,
   ): void {
     const key = sessionId ? `${sessionId}::${source}` : source;
-    this.clockEntries.set(key, { offsetMs, driftMsPerSec, refRemoteMs });
+    const safeOffset = Number.isFinite(offsetMs) ? offsetMs : 0;
+    const safeDrift = Number.isFinite(driftMsPerSec) ? driftMsPerSec : 0;
+    const safeRef = Number.isFinite(refRemoteMs) ? refRemoteMs : 0;
+    this.clockEntries.set(key, { offsetMs: safeOffset, driftMsPerSec: safeDrift, refRemoteMs: safeRef });
   }
 
   getClockOffset(source: TrackingSourceId, sessionId?: string): ClockEntry | null {
@@ -354,11 +357,12 @@ export class MultimodalPoseEstimator {
     const offsetMs =
       m.clockOffsetMs !== undefined && Number.isFinite(m.clockOffsetMs)
         ? m.clockOffsetMs
-        : (entry?.offsetMs ?? 0);
-    const driftCorr = entry
+        : (entry && Number.isFinite(entry.offsetMs) ? entry.offsetMs : 0);
+    const driftCorr = entry && Number.isFinite(entry.driftMsPerSec) && Number.isFinite(entry.refRemoteMs)
       ? entry.driftMsPerSec * ((m.captureTimestampMs - entry.refRemoteMs) / 1000)
       : 0;
-    return m.captureTimestampMs + offsetMs + driftCorr;
+    const aligned = m.captureTimestampMs + offsetMs + (Number.isFinite(driftCorr) ? driftCorr : 0);
+    return Number.isFinite(aligned) ? aligned : m.captureTimestampMs;
   }
 
   private checkSequenceWindow(sessionId: string, source: TrackingSourceId, seq: number): 'ok' | 'duplicate' | 'out_of_window' {
