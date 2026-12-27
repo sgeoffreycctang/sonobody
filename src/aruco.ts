@@ -77,7 +77,7 @@ export interface MultiMarkerAccessorySvgOptions {
 /**
  * Two 4x4 inner bit patterns (1 = dark/black cell, 0 = white cell).
  * Surrounded by a 1-cell black border (making a 6x6 marker) + white quiet zone.
- * Minimum Hamming distance across all 8 (id, rotation) states is >= 5.
+ * Minimum Hamming distance across all 8 (id, rotation) states is 4 (d_min = 4; equidistant ties are rejected during decoding).
  */
 export const MARKER_PATTERNS: Record<MarkerId, readonly number[]> = {
   0: [
@@ -1022,33 +1022,49 @@ function decodeMarkerQuad(
 
   const maxHamming = darkBorder >= 18 ? 2 : 1;
   let bestEntry: { id: MarkerId; rot: number; hamming: number } | null = null;
+  let secondBestDist = Infinity;
   for (const cand of ROTATED_DICTIONARY) {
     let dist = 0;
     for (let i = 0; i < 16; i++) {
       if (bits[i] !== cand.bits[i]) dist++;
     }
-    if (dist <= maxHamming && (!bestEntry || dist < bestEntry.hamming)) {
+    if (!bestEntry || dist < bestEntry.hamming) {
+      if (bestEntry) secondBestDist = Math.min(secondBestDist, bestEntry.hamming);
       bestEntry = { id: cand.id, rot: cand.rot, hamming: dist };
+    } else if (dist < secondBestDist) {
+      secondBestDist = dist;
     }
+  }
+  const unmirroredTie = bestEntry !== null && bestEntry.hamming <= maxHamming && bestEntry.hamming >= secondBestDist;
+  if (bestEntry && (bestEntry.hamming > maxHamming || bestEntry.hamming >= secondBestDist)) {
+    bestEntry = null;
   }
 
   let mirrored = false;
-  if (!bestEntry && allowMirrored) {
+  if (!bestEntry && !unmirroredTie && allowMirrored) {
     const mirroredBits = new Array<number>(16);
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 4; c++) {
         mirroredBits[r * 4 + c] = bits[r * 4 + (3 - c)];
       }
     }
+    let mirroredBest: { id: MarkerId; rot: number; hamming: number } | null = null;
+    let mirroredSecondBest = Infinity;
     for (const cand of ROTATED_DICTIONARY) {
       let dist = 0;
       for (let i = 0; i < 16; i++) {
         if (mirroredBits[i] !== cand.bits[i]) dist++;
       }
-      if (dist <= maxHamming && (!bestEntry || dist < bestEntry.hamming)) {
-        bestEntry = { id: cand.id, rot: cand.rot, hamming: dist };
-        mirrored = true;
+      if (!mirroredBest || dist < mirroredBest.hamming) {
+        if (mirroredBest) mirroredSecondBest = Math.min(mirroredSecondBest, mirroredBest.hamming);
+        mirroredBest = { id: cand.id, rot: cand.rot, hamming: dist };
+      } else if (dist < mirroredSecondBest) {
+        mirroredSecondBest = dist;
       }
+    }
+    if (mirroredBest && mirroredBest.hamming <= maxHamming && mirroredBest.hamming < mirroredSecondBest) {
+      bestEntry = mirroredBest;
+      mirrored = true;
     }
   }
   if (!bestEntry) return null;

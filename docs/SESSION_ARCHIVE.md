@@ -3,6 +3,9 @@
 > `PROJECT_LOG.md` keeps the **10 most recent** session entries (`< 250` lines / `~12 KB` startup budget).
 > When rolling over older sessions from `PROJECT_LOG.md` §7, append them verbatim below in reverse chronological order (newest archived session at top).
 
+### 2026-12-23 — Session 007: `v5.5.2` Cervical Curved-Line Sheet Artefact Fix (Geometry + Shader Physics)
+- **Root Cause & Release:** Conformal draped `ACOUSTIC_SHEET`s + 4 sheet shader fixes (`pow(cosS,3.8)`). Tagged **`v5.5.2` @ `498b715`**; deployed **`gh-pages` @ `5b25683`**.
+
 ### 2026-12-23 — Session 006: `v5.5.1` Mobile Portrait & Android Chrome "Desktop Site" (`980×2040`) 50/50 Split Fix
 - **Scope & Release:** Universal mobile/portrait split MQ, pinned 2-row header, `#ppHideBtn`, tall-portrait `1.85–1.95×` UI/HUD scaling. Tagged **`v5.5.1` @ `76c2570`**; deployed **`gh-pages` @ `9b1672e`**.
 

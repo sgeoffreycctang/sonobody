@@ -1132,7 +1132,7 @@ export function transformIntrinsicsForCropResize(
   if (rot === 90) {
     const nFx = fy, nFy = fx;
     const nCx = outH - cy, nCy = cx;
-    const nP1 = -p2, nP2 = p1;
+    const nP1 = p2, nP2 = -p1;
     fx = nFx; fy = nFy; cx = nCx; cy = nCy; p1 = nP1; p2 = nP2;
     [outW, outH] = [outH, outW];
   } else if (rot === 180) {
@@ -1143,7 +1143,7 @@ export function transformIntrinsicsForCropResize(
   } else if (rot === 270) {
     const nFx = fy, nFy = fx;
     const nCx = cy, nCy = outW - cx;
-    const nP1 = p2, nP2 = -p1;
+    const nP1 = -p2, nP2 = p1;
     fx = nFx; fy = nFy; cx = nCx; cy = nCy; p1 = nP1; p2 = nP2;
     [outW, outH] = [outH, outW];
   }
@@ -1221,8 +1221,19 @@ export function deserializeCameraIntrinsics(raw: string): CameraIntrinsics | nul
       typeof parsed.cameraKey !== 'string' ||
       !Number.isFinite(parsed.widthPx) ||
       !Number.isFinite(parsed.heightPx) ||
+      parsed.widthPx <= 0 ||
+      parsed.heightPx <= 0 ||
       !Number.isFinite(parsed.fx) ||
-      !Number.isFinite(parsed.fy)
+      !Number.isFinite(parsed.fy) ||
+      parsed.fx <= 0 ||
+      parsed.fy <= 0 ||
+      !Number.isFinite(parsed.cx) ||
+      !Number.isFinite(parsed.cy) ||
+      !Number.isFinite(parsed.k1) ||
+      !Number.isFinite(parsed.k2) ||
+      !Number.isFinite(parsed.p1) ||
+      !Number.isFinite(parsed.p2) ||
+      !Number.isFinite(parsed.k3)
     ) {
       return null;
     }

@@ -157,7 +157,9 @@ export class UltrasoundRenderer {
     if (typeof anySim.setRandomSeed === 'function') {
       anySim.setRandomSeed(seed);
     }
-    if (this.display.mat?.uniforms?.uSeed) {
+    if (typeof this.display.setSeed === 'function') {
+      this.display.setSeed(seed);
+    } else if (this.display.mat?.uniforms?.uSeed) {
       this.display.mat.uniforms.uSeed.value = seed;
     }
   }
@@ -185,6 +187,7 @@ export class UltrasoundRenderer {
     this.lastDeformUniforms = deform;
     if (!deform) return;
     const anySim = this.sim as any;
+    const common = this.sim.common as Record<string, { value: any }>;
     if (typeof anySim.setDeformation === 'function') {
       anySim.setDeformation({
         enabled: deform.uDeformOn > 0.5,
@@ -195,8 +198,9 @@ export class UltrasoundRenderer {
         veinCompress: deform.uVeinCompress,
         arteryPulse: deform.uArteryPulse,
       });
+      if (common.uRespPhase) common.uRespPhase.value = deform.uRespPhase;
+      return;
     }
-    const common = this.sim.common as Record<string, { value: any }>;
     if (common.uDeformOn) common.uDeformOn.value = deform.uDeformOn;
     if (common.uDeformIndent) common.uDeformIndent.value = deform.uDeformIndent;
     if (common.uDeformRadius) common.uDeformRadius.value = deform.uDeformRadius;

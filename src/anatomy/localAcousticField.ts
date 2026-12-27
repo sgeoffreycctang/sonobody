@@ -1,7 +1,7 @@
 import type { BodyLaterality, BodyRegionId, SonoPrimitiveType, VesselKind } from '../core/contracts';
 import { blenderToThree, type Vec3Tuple } from '../core/coordinateFrames';
 import { REGION_POD_SPECS } from './anatomyRegistry';
-import { resolveModelsUrl } from './anatomyLoader';
+import { getModelsBaseOverride, resolveModelsUrl } from './anatomyLoader';
 import { encodeHalfFloatId } from './tissueProperties';
 
 export type Vec3Like =
@@ -419,6 +419,23 @@ export async function loadNeurovascularCurves(
   modelsBase?: string | null,
   fetcher: typeof fetch = fetch,
 ): Promise<NeurovascularCurvesDataset> {
+  if (!modelsBase && !getModelsBaseOverride()) {
+    const gzB64 = (globalThis as { __SB_BUNDLE?: { neurovascularCurvesGzB64?: string } }).__SB_BUNDLE?.neurovascularCurvesGzB64;
+    if (typeof gzB64 === 'string' && gzB64.length > 0 && typeof DecompressionStream !== 'undefined') {
+      try {
+        const bin = atob(gzB64);
+        const buf = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+        const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+        const text = await new Response(stream).text();
+        const json = JSON.parse(text);
+        cachedDataset = parseNeurovascularCurvesPayload(json, 'bundle://neurovascular_curves_v5.json');
+        return cachedDataset;
+      } catch {
+        // Fall through to network fetch if bundle decode fails
+      }
+    }
+  }
   const url = resolveModelsUrl('models/neurovascular_curves_v5.json', modelsBase);
   try {
     const resp = await fetcher(url);
@@ -658,13 +675,47 @@ export function querySubResolutionBranches(
   const hits: SubResolutionBranchHit[] = [];
 
   for (const curve of curves) {
+    if (curve.pointsM.length < 2) continue;
+    let maxCurveRadiusMm = 0;
+    for (let ri = 0; ri < curve.radiiMm.length; ri++) {
+      if (curve.radiiMm[ri] > maxCurveRadiusMm) maxCurveRadiusMm = curve.radiiMm[ri];
+    }
+    const maxCurveRadiusM = maxCurveRadiusMm * 0.001;
+
+    // Fast world-space AABB slab reject before mapping pointsM
+    if (
+      curve.minM && curve.maxM &&
+      Number.isFinite(curve.minM[0]) && Number.isFinite(curve.minM[1]) && Number.isFinite(curve.minM[2]) &&
+      Number.isFinite(curve.maxM[0]) && Number.isFinite(curve.maxM[1]) && Number.isFinite(curve.maxM[2])
+    ) {
+      const wMin = toQueryPointM(curve.minM, regionId, curve.coordinateSpace, side, frameInPodLocal, bilateralNative);
+      const wMax = toQueryPointM(curve.maxM, regionId, curve.coordinateSpace, side, frameInPodLocal, bilateralNative);
+      const x0 = Math.min(wMin[0], wMax[0]), x1 = Math.max(wMin[0], wMax[0]);
+      const y0 = Math.min(wMin[1], wMax[1]), y1 = Math.max(wMin[1], wMax[1]);
+      const z0 = Math.min(wMin[2], wMax[2]), z1 = Math.max(wMin[2], wMax[2]);
+      const cx = 0.5 * (x0 + x1) - origin[0];
+      const cy = 0.5 * (y0 + y1) - origin[1];
+      const cz = 0.5 * (z0 + z1) - origin[2];
+      const hx = 0.5 * (x1 - x0);
+      const hy = 0.5 * (y1 - y0);
+      const hz = 0.5 * (z1 - z0);
+      const eC = cx * elev[0] + cy * elev[1] + cz * elev[2];
+      const eR = Math.abs(elev[0]) * hx + Math.abs(elev[1]) * hy + Math.abs(elev[2]) * hz + maxCurveRadiusM;
+      if (eC - eR > elevSlabM || eC + eR < -elevSlabM) continue;
+      const uC = cx * lat[0] + cy * lat[1] + cz * lat[2];
+      const uR = Math.abs(lat[0]) * hx + Math.abs(lat[1]) * hy + Math.abs(lat[2]) * hz + maxCurveRadiusM;
+      if (uC + uR < -maxLateralM || uC - uR > maxLateralM) continue;
+      const vC = cx * depth[0] + cy * depth[1] + cz * depth[2];
+      const vR = Math.abs(depth[0]) * hx + Math.abs(depth[1]) * hy + Math.abs(depth[2]) * hz + maxCurveRadiusM;
+      if (vC + vR < 0 || vC - vR > maxDepthM) continue;
+    }
+
     const worldPts = curve.pointsM.map((pt) =>
       toQueryPointM(pt, regionId, curve.coordinateSpace, side, frameInPodLocal, bilateralNative),
     );
     const n = worldPts.length;
-    if (n < 2) continue;
 
-    // Fast bounding sphere / AABB reject along plane axes
+    // Tight per-vertex elevation reject
     let minE = Infinity;
     let maxE = -Infinity;
     const eVals = new Array<number>(n);
@@ -674,7 +725,6 @@ export function querySubResolutionBranches(
       if (e < minE) minE = e;
       if (e > maxE) maxE = e;
     }
-    const maxCurveRadiusM = Math.max(...curve.radiiMm) * 0.001;
     if (minE > elevSlabM + maxCurveRadiusM || maxE < -(elevSlabM + maxCurveRadiusM)) {
       continue;
     }
@@ -811,7 +861,7 @@ export interface PackTubeFieldOptions {
   deform?: TubeDeformState;
   respExcursionM?: number;
   respWeightById?: ReadonlyMap<string, number>;
-  variantOffsetFn?: (structureId: string) => readonly [number, number, number];
+  variantOffsetFn?: (structureId: string, region: BodyRegionId, ptLocalM: Vec3Tuple) => Vec3Tuple;
 }
 
 /** Losslessly pack two segment indices (`segIdx+1` in `0..512`, `0`=empty) into one exact IEEE-754 float32 (10-bit each, max 1,048,575 < 2^24). */
@@ -926,14 +976,12 @@ export function evalEllipticalTubeSdf(
   let rMaj = Math.max(2e-5, rMaj0M + (rMaj1M - rMaj0M) * t);
   let rMin = Math.max(2e-5, rMaj * clamp(rMinRatio0 + (rMinRatio1 - rMinRatio0) * t, 0.1, 1.0));
   const vk = opts.vesselKindCode ?? 0;
-  if (opts.deformOn) {
-    if (vk === 1 && opts.arteryPulse) {
-      const s = Math.max(0.7, 1 + opts.arteryPulse);
-      rMaj *= s;
-      rMin *= s;
-    } else if (vk === 2 && opts.veinCompress) {
-      rMin *= Math.max(0.10, 1 - clamp(opts.veinCompress, 0, 0.90));
-    }
+  if (vk === 1 && opts.arteryPulse) {
+    const s = Math.max(0.7, 1 + opts.arteryPulse);
+    rMaj *= s;
+    rMin *= s;
+  } else if (opts.deformOn && vk === 2 && opts.veinCompress) {
+    rMin *= Math.max(0.10, 1 - clamp(opts.veinCompress, 0, 0.90));
   }
 
   const lx = dot3(dVec, n1);
@@ -963,6 +1011,9 @@ export class AnalyticTubeFieldPacker {
     { length: TUBE_TILE_GRID * TUBE_TILE_GRID },
     () => [],
   );
+  private initialized = false;
+  private prevSegCount = 0;
+  private prevMaxTileRow = 0;
 
   pack(
     curves: readonly NeurovascularCurveRecord[],
@@ -970,9 +1021,25 @@ export class AnalyticTubeFieldPacker {
     idByStructureId: ReadonlyMap<string, number>,
     opts: PackTubeFieldOptions = {},
   ): PackedTubeFieldResult {
-    this.segData.fill(0);
-    this.tileData.fill(0);
-    for (let i = 0; i < this.tileLists.length; i++) this.tileLists[i].length = 0;
+    const W = TUBE_MAX_SEGMENTS;
+    if (!this.initialized) {
+      this.segData.fill(0);
+      this.tileData.fill(0);
+      this.initialized = true;
+    } else {
+      if (this.prevSegCount > 0) {
+        const n = this.prevSegCount * 4;
+        this.segData.fill(0, 0, n);
+        this.segData.fill(0, W * 4, W * 4 + n);
+        this.segData.fill(0, 2 * W * 4, 2 * W * 4 + n);
+        this.segData.fill(0, 3 * W * 4, 3 * W * 4 + n);
+      }
+      if (this.prevMaxTileRow > 0) {
+        this.tileData.fill(0, 0, this.prevMaxTileRow * TUBE_TILE_GRID * TUBE_TILE_TEXELS_X * 4);
+      }
+    }
+    const clearTiles = this.prevMaxTileRow * TUBE_TILE_GRID;
+    for (let i = 0; i < clearTiles; i++) this.tileLists[i].length = 0;
 
     const activeStructureIds = new Set<string>();
     const origin = toVec3Tuple(frame.origin);
@@ -992,9 +1059,10 @@ export class AnalyticTubeFieldPacker {
     const bilateralNative = opts.bilateralNative ?? true;
     const respExcursionM = opts.respExcursionM ?? 0;
     const deform = opts.deform;
+    const vFn = opts.variantOffsetFn;
+    const variantPad = vFn ? 0.008 : 0;
     const uSpan = Math.max(1e-5, frame.uMax - frame.uMin);
     const vSpan = Math.max(1e-5, frame.vMax - frame.vMin);
-    const W = TUBE_MAX_SEGMENTS;
     let segCount = 0;
 
     for (const curve of curves) {
@@ -1010,11 +1078,6 @@ export class AnalyticTubeFieldPacker {
       const respW = opts.respWeightById?.get(curve.id)
         ?? (curve.masterId ? opts.respWeightById?.get(curve.masterId) : undefined)
         ?? 0;
-      const vOff = opts.variantOffsetFn?.(curve.id)
-        ?? (curve.masterId ? opts.variantOffsetFn?.(curve.masterId) : undefined);
-      const vx = vOff ? vOff[0] : 0;
-      const vy = vOff ? vOff[1] : 0;
-      const vz = vOff ? vOff[2] : 0;
       const respShiftY = (Math.abs(respExcursionM) > 1e-6 && respW > 0)
         ? (respExcursionM < 0 ? respExcursionM : -respExcursionM) * respW
         : 0;
@@ -1032,15 +1095,15 @@ export class AnalyticTubeFieldPacker {
           if (rM > maxRM) maxRM = rM;
         }
         const deformPad = (deform?.enabled && deform.indentM > 1e-6) ? (deform.indentM * 1.16 + 0.002) : 0;
-        const pad = maxRM + deformPad;
+        const pad = maxRM + deformPad + variantPad;
         const wMin = toQueryPointM(curve.minM, curve.region, curve.coordinateSpace, side, false, bilateralNative);
         const wMax = toQueryPointM(curve.maxM, curve.region, curve.coordinateSpace, side, false, bilateralNative);
-        const x0 = Math.min(wMin[0], wMax[0]) + vx;
-        const x1 = Math.max(wMin[0], wMax[0]) + vx;
-        const y0 = Math.min(wMin[1], wMax[1]) + vy + respShiftY;
-        const y1 = Math.max(wMin[1], wMax[1]) + vy + respShiftY;
-        const z0 = Math.min(wMin[2], wMax[2]) + vz;
-        const z1 = Math.max(wMin[2], wMax[2]) + vz;
+        const x0 = Math.min(wMin[0], wMax[0]);
+        const x1 = Math.max(wMin[0], wMax[0]);
+        const y0 = Math.min(wMin[1], wMax[1]) + respShiftY;
+        const y1 = Math.max(wMin[1], wMax[1]) + respShiftY;
+        const z0 = Math.min(wMin[2], wMax[2]);
+        const z1 = Math.max(wMin[2], wMax[2]);
         const cx = 0.5 * (x0 + x1) - origin[0];
         const cy = 0.5 * (y0 + y1) - origin[1];
         const cz = 0.5 * (z0 + z1) - origin[2];
@@ -1058,9 +1121,21 @@ export class AnalyticTubeFieldPacker {
         if (vC + vR < frame.vMin || vC - vR > frame.vMax) continue;
       }
 
+      const podOff = vFn && curve.coordinateSpace === 'whole_body_m'
+        ? REGION_POD_SPECS[curve.region].podWorldOffset
+        : null;
       const worldPts = curve.pointsM.map((pt) => {
-        const w = toQueryPointM(pt, curve.region, curve.coordinateSpace, side, false, bilateralNative);
-        return vOff ? [w[0] + vx, w[1] + vy, w[2] + vz] as Vec3Tuple : w;
+        let pLocal: Vec3Tuple = pt;
+        if (vFn) {
+          const qLocal: Vec3Tuple = podOff
+            ? [pt[0] - podOff[0], pt[1] - podOff[1], pt[2] - podOff[2]]
+            : pt;
+          const d = vFn(curve.id, curve.region, qLocal);
+          if (d[0] !== 0 || d[1] !== 0 || d[2] !== 0) {
+            pLocal = [pt[0] + d[0], pt[1] + d[1], pt[2] + d[2]];
+          }
+        }
+        return toQueryPointM(pLocal, curve.region, curve.coordinateSpace, side, false, bilateralNative);
       });
       const vkCode = resolveTubeVesselKindCode(curve);
       const encId = encodeHalfFloatId(runtimeId);
@@ -1150,13 +1225,16 @@ export class AnalyticTubeFieldPacker {
       }
     }
 
+    this.prevSegCount = segCount;
+    this.prevMaxTileRow = maxTileRow >= 0 ? maxTileRow + 1 : 0;
+
     return {
       segCount,
       segData: this.segData,
       tileData: this.tileData,
       activeStructureIds,
       activeSegRows: segCount > 0 ? 4 : 0,
-      activeTileRows: maxTileRow >= 0 ? maxTileRow + 1 : 0,
+      activeTileRows: this.prevMaxTileRow,
     };
   }
 }

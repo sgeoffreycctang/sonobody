@@ -36,6 +36,10 @@ export class AnatomicalRenderer {
   private structures: Structure[] = [];
   private layers: LayerVisibilitySpec | undefined = undefined;
   private deformUniforms: DeformUniformInput | null = null;
+  private readonly _planeCenter = new THREE.Vector3();
+  private readonly _planeNegD = new THREE.Vector3();
+  private readonly _planeMat = new THREE.Matrix4();
+  private readonly _scaleMat = new THREE.Matrix4();
 
   constructor(initialStyle: VisualStyle = 'atlas') {
     this.style = initialStyle;
@@ -108,13 +112,14 @@ export class AnatomicalRenderer {
       if (planeMesh.visible && frame) {
         const w = planeRect.uMax - planeRect.uMin;
         const h = planeRect.vBot - planeRect.vTop;
-        const center = frame.origin.clone()
+        this._planeCenter.copy(frame.origin)
           .addScaledVector(frame.lat, (planeRect.uMin + planeRect.uMax) * 0.5)
           .addScaledVector(frame.depth, (planeRect.vTop + planeRect.vBot) * 0.5);
-        const negD = frame.depth.clone().negate();
-        const m = new THREE.Matrix4().makeBasis(frame.lat, negD, frame.elev).setPosition(center);
-        m.multiply(new THREE.Matrix4().makeScale(w, h, 1));
-        planeMesh.matrix.copy(m);
+        this._planeNegD.copy(frame.depth).negate();
+        this._planeMat.makeBasis(frame.lat, this._planeNegD, frame.elev).setPosition(this._planeCenter);
+        this._scaleMat.makeScale(w, h, 1);
+        this._planeMat.multiply(this._scaleMat);
+        planeMesh.matrix.copy(this._planeMat);
         planeMesh.matrixAutoUpdate = false;
         planeMesh.matrixWorldNeedsUpdate = true;
       }

@@ -574,6 +574,91 @@ export class SkinTriangleGrid {
   }
 }
 
+function getSkinTriangleGrid(mesh: THREE.Mesh): SkinTriangleGrid {
+  const geom = mesh.geometry;
+  const curVer = posAttrVersion(geom.attributes?.position);
+  const uCached = mesh.userData?.__skinTriGrid as { geom?: THREE.BufferGeometry; grid?: SkinTriangleGrid } | undefined;
+  if (uCached?.geom === geom && uCached.grid && uCached.grid.posVersion === curVer) {
+    return uCached.grid;
+  }
+  const grid = SkinTriangleGrid.forGeometry(geom);
+  if (mesh.userData) {
+    mesh.userData.__skinTriGrid = { geom, grid };
+  }
+  return grid;
+}
+
+export interface SkinMeshRaycastHit {
+  distance: number;
+  point: THREE.Vector3;
+  normal: THREE.Vector3;
+}
+
+const _rcOriginL = new THREE.Vector3();
+const _rcInv = new THREE.Matrix4();
+const _rcNormMat = new THREE.Matrix3();
+const _rcOutN = new THREE.Vector3();
+const _rcHitBuf = { t: 0, nx: 0, ny: 0, nz: 0, hasSmoothNormal: false };
+
+/**
+ * Fast SkinTriangleGrid-backed raycast matching exact Möller–Trumbore hit and
+ * smooth barycentric normal parity with `THREE.Raycaster` (supports stride-4
+ * `KHR_mesh_quantization` `InterleavedBufferAttribute` via `getX/Y/Z`).
+ */
+export function raycastSkinMesh(
+  skin: THREE.Object3D,
+  origin: THREE.Vector3,
+  dir: THREE.Vector3,
+  maxDist: number,
+  targetT = 0,
+): SkinMeshRaycastHit | null {
+  let bestT = 0;
+  let bestDelta = Infinity;
+  let bestNx = 0, bestNy = 0, bestNz = 0;
+  let found = false;
+
+  const visit = (obj: THREE.Object3D) => {
+    const mesh = obj as THREE.Mesh;
+    if (mesh.isMesh && mesh.geometry?.attributes?.position) {
+      const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      const side: THREE.Side = mat?.side ?? THREE.FrontSide;
+      _rcInv.copy(mesh.matrixWorld).invert();
+      _rcNormMat.getNormalMatrix(mesh.matrixWorld);
+      _rcOriginL.copy(origin).applyMatrix4(_rcInv);
+      const ie = _rcInv.elements;
+      const dlx = ie[0] * dir.x + ie[4] * dir.y + ie[8] * dir.z;
+      const dly = ie[1] * dir.x + ie[5] * dir.y + ie[9] * dir.z;
+      const dlz = ie[2] * dir.x + ie[6] * dir.y + ie[10] * dir.z;
+      const grid = getSkinTriangleGrid(mesh);
+      if (grid.raycastClosestTo(_rcOriginL.x, _rcOriginL.y, _rcOriginL.z, dlx, dly, dlz, 0, maxDist, targetT, side, _rcHitBuf)) {
+        const delta = Math.abs(_rcHitBuf.t - targetT);
+        if (delta < bestDelta) {
+          bestDelta = delta;
+          bestT = _rcHitBuf.t;
+          _rcOutN.set(_rcHitBuf.nx, _rcHitBuf.ny, _rcHitBuf.nz).applyMatrix3(_rcNormMat).normalize();
+          bestNx = _rcOutN.x; bestNy = _rcOutN.y; bestNz = _rcOutN.z;
+          found = true;
+        }
+      }
+    }
+    for (let i = 0; i < obj.children.length; i++) {
+      visit(obj.children[i]);
+    }
+  };
+  visit(skin);
+  if (!found) return null;
+
+  const normal = new THREE.Vector3(bestNx, bestNy, bestNz);
+  if (normal.lengthSq() < 1e-6) normal.copy(dir).negate();
+  if (normal.dot(dir) > 0) normal.negate();
+  const point = new THREE.Vector3(
+    origin.x + dir.x * bestT,
+    origin.y + dir.y * bestT,
+    origin.z + dir.z * bestT,
+  );
+  return { distance: bestT, point, normal };
+}
+
 /** Create a fast SkinTriangleGrid-backed skin sampler with exact smooth barycentric normals. */
 export function createMeshSkinSampler(
   skinObject: THREE.Object3D,
@@ -586,6 +671,10 @@ export function createMeshSkinSampler(
     skinObject.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) meshes.push(obj as THREE.Mesh);
     });
+  }
+  for (let mi = 0; mi < meshes.length; mi++) {
+    const geom = meshes[mi].geometry;
+    if (geom?.attributes?.position) getSkinTriangleGrid(meshes[mi]);
   }
 
   const origin = new THREE.Vector3();
@@ -606,7 +695,8 @@ export function createMeshSkinSampler(
   }));
 
   return (samplePt, beamDir) => {
-    const b = normalize3(beamDir, [0, 0, -1]);
+    const bLen2 = beamDir[0] * beamDir[0] + beamDir[1] * beamDir[1] + beamDir[2] * beamDir[2];
+    const b = Math.abs(bLen2 - 1) < 1e-6 ? beamDir : normalize3(beamDir, [0, 0, -1]);
     dir.set(b[0], b[1], b[2]);
     origin.set(
       samplePt[0] - b[0] * rayBack,
@@ -649,7 +739,7 @@ export function createMeshSkinSampler(
       const dly = ie[1] * dir.x + ie[5] * dir.y + ie[9] * dir.z;
       const dlz = ie[2] * dir.x + ie[6] * dir.y + ie[10] * dir.z;
 
-      const grid = SkinTriangleGrid.forGeometry(geom);
+      const grid = getSkinTriangleGrid(mesh);
       if (grid.raycastClosestTo(originL.x, originL.y, originL.z, dlx, dly, dlz, 0, rayFar, rayBack, side, hitBuf)) {
         const d = Math.abs(hitBuf.t - rayBack);
         if (d < bestDelta) {
@@ -739,6 +829,8 @@ export function solveFootprintContact(input: ContactSolverInput): ExtendedContac
   const halfW = fp.apertureWidthM * 0.5;
   const halfElev = fp.elevationApertureM * 0.5;
 
+  const pt: Vec3Tuple = [0, 0, 0];
+  const fOrg = input.faceOriginM;
   for (let i = 0; i < nLat; i++) {
     // Symmetric midpoint quadrature in [-1, 1] so half are < 0 and half > 0 when nLat is even
     const uNorm = -1 + (2 * (i + 0.5)) / nLat;
@@ -752,16 +844,17 @@ export function solveFootprintContact(input: ContactSolverInput): ExtendedContac
       latOffset = uNorm * halfW;
     }
 
+    const bx0 = fOrg[0] + lat[0] * latOffset + beam[0] * beamOffset;
+    const by0 = fOrg[1] + lat[1] * latOffset + beam[1] * beamOffset;
+    const bz0 = fOrg[2] + lat[2] * latOffset + beam[2] * beamOffset;
     let lineContactAcc = 0;
     for (let k = 0; k < nElev; k++) {
       const wNorm = nElev === 1 ? 0 : (-1 + (2 * (k + 0.5)) / nElev);
       const elevOffset = wNorm * halfElev;
 
-      const pt: Vec3Tuple = [
-        input.faceOriginM[0] + lat[0] * latOffset + beam[0] * beamOffset + elev[0] * elevOffset,
-        input.faceOriginM[1] + lat[1] * latOffset + beam[1] * beamOffset + elev[1] * elevOffset,
-        input.faceOriginM[2] + lat[2] * latOffset + beam[2] * beamOffset + elev[2] * elevOffset,
-      ];
+      pt[0] = bx0 + elev[0] * elevOffset;
+      pt[1] = by0 + elev[1] * elevOffset;
+      pt[2] = bz0 + elev[2] * elevOffset;
 
       const sample = input.skinSampler(pt, beam);
       let cFrac = 0;

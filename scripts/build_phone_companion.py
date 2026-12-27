@@ -1166,6 +1166,9 @@ HTML_TEMPLATE = """<!doctype html>
     var keepaliveIntervalId = null;
     var watchdogIntervalId = null;
     var obHeartbeatIntervalId = null;
+    var lastOrientationEventMs = 0;
+    var lastS4RenderMs = 0;
+    var lastAwakeCheckMs = 0;
     var qrGen = 0;
 
     function postBcToHost(obj) {
@@ -1179,8 +1182,8 @@ HTML_TEMPLATE = """<!doctype html>
       }
     }
 
-    function postLanRelayPacket(pkt, force) {
-      if (!serverRelayAvailable || !room || streamingStopped) return;
+    function postLanRelayPacket(pkt, force, allowKeepalive) {
+      if (!serverRelayAvailable || !room || (streamingStopped && !allowKeepalive)) return;
       if (!force && lanPosting) return;
       if (!force) lanPosting = true;
       var postUrl = "/api/imu?room=" + encodeURIComponent(room) + (sessionToken ? ("&token=" + encodeURIComponent(sessionToken)) : "");
@@ -1190,7 +1193,7 @@ HTML_TEMPLATE = """<!doctype html>
         method: "POST",
         headers: hdrs,
         body: JSON.stringify(pkt),
-        keepalive: true
+        keepalive: !!allowKeepalive
       }).then(function (r) {
         return r && r.ok ? r.json() : null;
       }).then(function (resp) {
@@ -1209,7 +1212,7 @@ HTML_TEMPLATE = """<!doctype html>
       if (rtcConn && rtcConn.open) {
         try { rtcConn.send(obj); } catch (e) {}
       } else if (serverRelayAvailable) {
-        postLanRelayPacket(obj, true);
+        postLanRelayPacket(obj, true, false);
       }
     }
 
@@ -1587,30 +1590,44 @@ HTML_TEMPLATE = """<!doctype html>
     }
 
     function keepScreenAwakeGesture() {
+      if (streamingStopped) return;
+      var nowAwake = Date.now();
+      var wakeHeld = !!(wakeSentinel && !wakeSentinel.released);
+      var noSleepOk = !noSleepStreamStarted || (noSleepVideo && !noSleepVideo.paused);
+      if (wakeUserRequested && wakeHeld && noSleepOk && nowAwake - lastAwakeCheckMs < 1500) {
+        return;
+      }
+      lastAwakeCheckMs = nowAwake;
       wakeUserRequested = true;
       requestWakeLock();
       ensureNoSleepStream();
     }
 
-    document.addEventListener("pointerdown", keepScreenAwakeGesture, { passive: true });
-    document.addEventListener("touchstart", keepScreenAwakeGesture, { passive: true });
+    if (window.PointerEvent) {
+      document.addEventListener("pointerdown", keepScreenAwakeGesture, { passive: true });
+    } else {
+      document.addEventListener("touchstart", keepScreenAwakeGesture, { passive: true });
+    }
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible" && wakeUserRequested) keepScreenAwakeGesture();
     });
     window.addEventListener("focus", function () {
       if (wakeUserRequested) keepScreenAwakeGesture();
     });
-    wakeIntervalId = setInterval(function () {
-      if (streamingStopped) return;
-      if (wakeUserRequested && document.visibilityState === "visible") {
-        if (!wakeSentinel || wakeSentinel.released) requestWakeLock();
-        if (noSleepStreamStarted && noSleepVideo && noSleepVideo.paused) ensureNoSleepStream();
-        if (noSleepCtx) {
-          noSleepCtx.fillStyle = (seq & 1) ? "#ffffff" : "#fefefe";
-          noSleepCtx.fillRect(0, 0, 1, 1);
+    function startWakeIntervalIfNeeded() {
+      if (wakeIntervalId) return;
+      wakeIntervalId = setInterval(function () {
+        if (streamingStopped) return;
+        if (wakeUserRequested && document.visibilityState === "visible") {
+          if (!wakeSentinel || wakeSentinel.released) requestWakeLock();
+          if (noSleepStreamStarted && noSleepVideo && noSleepVideo.paused) ensureNoSleepStream();
+          if (noSleepCtx) {
+            noSleepCtx.fillStyle = (seq & 1) ? "#ffffff" : "#fefefe";
+            noSleepCtx.fillRect(0, 0, 1, 1);
+          }
         }
-      }
-    }, 4000);
+      }, 4000);
+    }
 
     awakeBtn.onclick = function () {
       keepScreenAwakeGesture();
@@ -1733,7 +1750,7 @@ HTML_TEMPLATE = """<!doctype html>
       if (rtcConn && rtcConn.open) {
         try { rtcConn.send(pkt); } catch (e) {}
       } else if (serverRelayAvailable) {
-        postLanRelayPacket(pkt, true);
+        postLanRelayPacket(pkt, true, false);
       }
     }
 
@@ -1833,6 +1850,8 @@ HTML_TEMPLATE = """<!doctype html>
           try { bc.postMessage(pongPkt); } catch (e) {}
         } else if (bcCompat && transport === "bc_compat") {
           try { bcCompat.postMessage(pongPkt); } catch (e) {}
+        } else if (transport === "lan_http" && serverRelayAvailable) {
+          postLanRelayPacket(pongPkt, true, false);
         }
       } else if (msg.type === "disconnect" || msg.type === "session_closed") {
         disconnectSession("host_closed");
@@ -1929,6 +1948,24 @@ HTML_TEMPLATE = """<!doctype html>
       if (bcCompat) { try { bcCompat.close(); } catch (e) {} bcCompat = null; }
     }
 
+    function sendRelayDisconnect(reason) {
+      if (!serverRelayAvailable || !room) return;
+      var discPkt = {
+        v: PROTOCOL_VERSION,
+        type: "freeze",
+        room: room,
+        sessionId: sessionId,
+        seq: ++seq,
+        captureTimestampMs: performance.now(),
+        clockEpochMs: Date.now(),
+        frozen: true,
+        freeze: true,
+        reason: reason || "disconnect"
+      };
+      if (sessionToken) discPkt.token = sessionToken;
+      postLanRelayPacket(discPkt, true, true);
+    }
+
     function disconnectSession(reason) {
       userIntendedLink = false;
       connectingRtc = false;
@@ -1937,6 +1974,7 @@ HTML_TEMPLATE = """<!doctype html>
       if (keepaliveIntervalId) { clearInterval(keepaliveIntervalId); keepaliveIntervalId = null; }
       if (watchdogIntervalId) { clearInterval(watchdogIntervalId); watchdogIntervalId = null; }
       if (obHeartbeatIntervalId) { clearInterval(obHeartbeatIntervalId); obHeartbeatIntervalId = null; }
+      sendRelayDisconnect(reason || "disconnect");
       if (rtcConn) {
         try {
           if (rtcConn.open) rtcConn.send({ v: PROTOCOL_VERSION, type: "freeze", room: room, sessionId: sessionId, seq: ++seq, captureTimestampMs: performance.now(), frozen: true, reason: reason || "disconnect" });
@@ -1960,11 +1998,18 @@ HTML_TEMPLATE = """<!doctype html>
         disconnectSession("user_disconnect");
       };
     }
-    window.addEventListener("pagehide", stopAllStreams);
-    window.addEventListener("beforeunload", stopAllStreams);
+    window.addEventListener("pagehide", function () {
+      sendRelayDisconnect("pagehide");
+      stopAllStreams();
+    });
+    window.addEventListener("beforeunload", function () {
+      sendRelayDisconnect("beforeunload");
+      stopAllStreams();
+    });
 
     function connectToHostPeer(targetRoom, targetPeerId, isAutoRetry, targetToken) {
       streamingStopped = false;
+      ensureSessionIntervals();
       if (typeof targetToken === "string" && targetToken) {
         sessionToken = targetToken.trim();
       }
@@ -1992,6 +2037,7 @@ HTML_TEMPLATE = """<!doctype html>
         conn.on("open", function () {
           connectingRtc = false;
           streamingStopped = false;
+          ensureSessionIntervals();
           rtcConn = conn;
           if (!isAutoRetry && navigator.vibrate) navigator.vibrate(40);
           ob.onPeerOpen(Date.now());
@@ -2032,37 +2078,68 @@ HTML_TEMPLATE = """<!doctype html>
       });
     }
 
-    pingIntervalId = setInterval(function () {
-      if (streamingStopped) return;
-      if (rtcConn && rtcConn.open) {
-        pingSeq++;
-        var tEpoch = Date.now();
-        var tPerf = performance.now();
-        pingSentAt[pingSeq] = tEpoch;
-        if (pingSeq > 64) delete pingSentAt[pingSeq - 64];
-        var pingPkt = {
-          v: PROTOCOL_VERSION,
-          type: "ping",
-          room: room || "LINK",
-          sessionId: sessionId,
-          seq: ++seq,
-          captureTimestampMs: tPerf,
-          clockEpochMs: tEpoch,
-          pingId: pingSeq,
-          pingSentMs: tEpoch,
-          pingPerfMs: tPerf,
-          t: tEpoch
-        };
-        if (sessionToken) pingPkt.token = sessionToken;
-        try { rtcConn.send(pingPkt); } catch (e) {}
-      } else if (userIntendedLink && room && hostPeerId && !connectingRtc && !bcPrimaryHostSeen && !bcCompatHostSeen && !serverRelayAvailable) {
-        if (peerClient && peerClient.disconnected && !peerClient.destroyed) {
-          try { peerClient.reconnect(); } catch (e) { connectToHostPeer(room, hostPeerId, true); }
-        } else {
-          connectToHostPeer(room, hostPeerId, true);
-        }
+    function ensureSessionIntervals() {
+      startWakeIntervalIfNeeded();
+      if (!pingIntervalId) {
+        pingIntervalId = setInterval(function () {
+          if (streamingStopped) return;
+          if (rtcConn && rtcConn.open) {
+            pingSeq++;
+            var tEpoch = Date.now();
+            var tPerf = performance.now();
+            pingSentAt[pingSeq] = tEpoch;
+            if (pingSeq > 64) delete pingSentAt[pingSeq - 64];
+            var pingPkt = {
+              v: PROTOCOL_VERSION,
+              type: "ping",
+              room: room || "LINK",
+              sessionId: sessionId,
+              seq: ++seq,
+              captureTimestampMs: tPerf,
+              clockEpochMs: tEpoch,
+              pingId: pingSeq,
+              pingSentMs: tEpoch,
+              pingPerfMs: tPerf,
+              t: tEpoch
+            };
+            if (sessionToken) pingPkt.token = sessionToken;
+            try { rtcConn.send(pingPkt); } catch (e) {}
+          } else if (userIntendedLink && room && hostPeerId && !connectingRtc && !bcPrimaryHostSeen && !bcCompatHostSeen && !serverRelayAvailable) {
+            if (peerClient && peerClient.disconnected && !peerClient.destroyed) {
+              try { peerClient.reconnect(); } catch (e) { connectToHostPeer(room, hostPeerId, true); }
+            } else {
+              connectToHostPeer(room, hostPeerId, true);
+            }
+          }
+        }, 3000);
       }
-    }, 3000);
+      if (!keepaliveIntervalId) {
+        keepaliveIntervalId = setInterval(function () {
+          if (streamingStopped) return;
+          var hasActiveLink = (rtcConn && rtcConn.open) || serverRelayAvailable || bcPrimaryHostSeen || bcCompatHostSeen;
+          if (hasActiveLink || (userIntendedLink && (gyroActive || padActive || xrState.active))) {
+            emitPacket(true);
+          }
+        }, 500);
+      }
+      if (!watchdogIntervalId) {
+        watchdogIntervalId = setInterval(function () {
+          if (streamingStopped) return;
+          if (ob.tickWatchdogs(Date.now())) {
+            renderOnboardingWizard(true);
+          }
+        }, 250);
+      }
+      if (!obHeartbeatIntervalId) {
+        obHeartbeatIntervalId = setInterval(function () {
+          if (streamingStopped) return;
+          var hasActiveLink = (rtcConn && rtcConn.open) || serverRelayAvailable || bcPrimaryHostSeen || bcCompatHostSeen;
+          if (hasActiveLink || userIntendedLink) {
+            emitOnboardingState(false);
+          }
+        }, 1000);
+      }
+    }
 
     linkRoomBtn.onclick = function () {
       if (touchLocked) return;
@@ -2296,9 +2373,10 @@ HTML_TEMPLATE = """<!doctype html>
         pkt.tap = extraTap;
       }
       postBcToHost(pkt);
-      if (rtcConn && rtcConn.open) { try { rtcConn.send(pkt); } catch (e) {} }
-      if (serverRelayAvailable && room) {
-        postLanRelayPacket(pkt, !!force);
+      if (rtcConn && rtcConn.open) {
+        try { rtcConn.send(pkt); } catch (e) {}
+      } else if (serverRelayAvailable && room) {
+        postLanRelayPacket(pkt, !!force, false);
       }
     }
 
@@ -2340,7 +2418,10 @@ HTML_TEMPLATE = """<!doctype html>
         var stabPct = Math.max(15, Math.min(100, Math.round(100 - currentOmegaMag * 90)));
         scStabilityFill.style.width = stabPct + "%";
       }
-      if (prevStep !== ob.state.step || ob.state.step === "S3_MOTION" || ob.state.step === "S4_TARE") {
+      if (prevStep !== ob.state.step || ob.state.step === "S3_MOTION") {
+        renderOnboardingWizard(false);
+      } else if (ob.state.step === "S4_TARE" && nowMs - lastS4RenderMs >= 83) {
+        lastS4RenderMs = nowMs;
         renderOnboardingWizard(false);
       }
     }
@@ -2355,6 +2436,9 @@ HTML_TEMPLATE = """<!doctype html>
         if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(g)) return;
         lastDevMotionMs = Date.now();
         currentOmegaMag = Math.hypot(a, b, g) * (Math.PI / 180);
+        if (gyroActive && !xrState.active && lastDevMotionMs - lastOrientationEventMs > 250) {
+          recordImuTelemetry(lastDevMotionMs, quat);
+        }
       });
     }
 
@@ -2398,6 +2482,7 @@ HTML_TEMPLATE = """<!doctype html>
     function onDeviceOrientation(ev) {
       if (relSensorGotReading || xrState.active) return;
       if (ev.alpha === null && ev.beta === null && ev.gamma === null) return;
+      lastOrientationEventMs = Date.now();
       gyroActive = true;
       sensorSource = "deviceorientation";
       gyroBtn.textContent = "✅ Gyro";
@@ -2426,6 +2511,7 @@ HTML_TEMPLATE = """<!doctype html>
             if (!q || q.length < 4) return;
             var len = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
             quat = [q[0] / len, q[1] / len, q[2] / len, q[3] / len];
+            lastOrientationEventMs = Date.now();
             relSensorGotReading = true;
             gyroActive = true;
             sensorSource = "rel-sensor";
@@ -2436,7 +2522,7 @@ HTML_TEMPLATE = """<!doctype html>
             gyroBtn.textContent = "✅ 60Hz IMU";
             gyroBtn.classList.add("active");
             updateReadoutFromQuat(quat);
-            recordImuTelemetry(Date.now(), quat);
+            recordImuTelemetry(lastOrientationEventMs, quat);
             emitPacket(false);
           });
           relSensor.addEventListener("error", function () {
@@ -2465,18 +2551,24 @@ HTML_TEMPLATE = """<!doctype html>
       }
       ob.startMotionCheck(Date.now());
       try {
-        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-          var res = await DeviceOrientationEvent.requestPermission();
-          if (res !== "granted") {
+        var reqOrient = (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")
+          ? DeviceOrientationEvent.requestPermission()
+          : null;
+        var reqMotion = (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function")
+          ? DeviceMotionEvent.requestPermission().catch(function () { return "denied"; })
+          : null;
+        if (reqOrient || reqMotion) {
+          var permResults = await Promise.all([
+            reqOrient || Promise.resolve("granted"),
+            reqMotion || Promise.resolve("granted")
+          ]);
+          if (permResults[0] !== "granted") {
             imuReadout.textContent = "Gyro denied · Gimbal On";
             setPadVisible(true);
             ob.tickWatchdogs(Date.now() + 2000);
             renderOnboardingWizard(true);
             return false;
           }
-        }
-        if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
-          try { await DeviceMotionEvent.requestPermission(); } catch (e) {}
         }
         gyroBtn.textContent = "✅ Gyro";
         gyroBtn.classList.add("active");
@@ -2972,14 +3064,6 @@ HTML_TEMPLATE = """<!doctype html>
     clutchBtn.addEventListener("pointercancel", function () { setClutchState(false); });
     clutchBtn.addEventListener("lostpointercapture", function () { setClutchState(false); });
 
-    keepaliveIntervalId = setInterval(function () {
-      if (streamingStopped) return;
-      var hasActiveLink = (rtcConn && rtcConn.open) || serverRelayAvailable || bcPrimaryHostSeen || bcCompatHostSeen;
-      if (hasActiveLink || (userIntendedLink && (gyroActive || padActive || xrState.active))) {
-        emitPacket(true);
-      }
-    }, 500);
-
     function setPressureMmValue(rawMm) {
       var n = Number(rawMm);
       if (!isFinite(n)) n = 8;
@@ -3093,6 +3177,19 @@ HTML_TEMPLATE = """<!doctype html>
           updateLinkBadge();
           if (obRoomInp) { obRoomInp.value = ""; obRoomInp.focus(); }
           renderOnboardingWizard(true);
+        } else if (st === "S3_MOTION") {
+          setPadVisible(true);
+          sensorSource = "touchpad";
+          var nowTouchMs = Date.now();
+          applyEulerOrientation(0, 0, 0);
+          ob.onImuSample({ hz: 30, nowMs: nowTouchMs });
+          tareSeq++;
+          imuRefAngles = computeAnglesFromQuat(quat);
+          ob.confirmShowcaseMode("motion_blocked_touch_gimbal");
+          ob.onTareCaptured();
+          emitPacket(true, "tare");
+          wizardPinnedOpen = false;
+          renderOnboardingWizard(true);
         } else if (st === "S5_XR") {
           pendingShowcaseConfirmReason = ob.state.platform === "ios"
             ? "no_webxr_ios"
@@ -3139,20 +3236,7 @@ HTML_TEMPLATE = """<!doctype html>
       }
     });
 
-    watchdogIntervalId = setInterval(function () {
-      if (streamingStopped) return;
-      if (ob.tickWatchdogs(Date.now())) {
-        renderOnboardingWizard(true);
-      }
-    }, 250);
-
-    obHeartbeatIntervalId = setInterval(function () {
-      if (streamingStopped) return;
-      var hasActiveLink = (rtcConn && rtcConn.open) || serverRelayAvailable || bcPrimaryHostSeen || bcCompatHostSeen;
-      if (hasActiveLink || userIntendedLink) {
-        emitOnboardingState(false);
-      }
-    }, 1000);
+    ensureSessionIntervals();
 
     if (hostPeerId && room) {
       connectToHostPeer(room, hostPeerId, false, sessionToken);

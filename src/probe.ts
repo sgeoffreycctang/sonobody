@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { PlaneFrame } from './labelmap';
 import type { ProbeSpec } from './usSim';
+import { raycastSkinMesh } from './biomechanics/contactSolver';
 import {
   PRESET_MANIFEST_VERSION,
   buildRuntimePresets,
@@ -14,6 +15,23 @@ import {
 
 export { PRESET_MANIFEST_VERSION, getPresetManifestEntry, validatePresetManifestCompleteness };
 export type { NeedleSpec, Preset, SweepStep };
+
+const _svA = new THREE.Vector3();
+const _svB = new THREE.Vector3();
+const _svC = new THREE.Vector3();
+const _svP = new THREE.Vector3();
+const _svBary = new THREE.Vector3();
+const _svD = new THREE.Vector3();
+const _svL = new THREE.Vector3();
+const _svE = new THREE.Vector3();
+const _svOutXZ = new THREE.Vector3();
+const _svInDir = new THREE.Vector3();
+const _svRayOrg = new THREE.Vector3();
+const _svSurf = new THREE.Vector3();
+const _sq0 = new THREE.Quaternion();
+const _sq1 = new THREE.Quaternion();
+const _sm4 = new THREE.Matrix4();
+const _sm3 = new THREE.Matrix3();
 
 // True anatomical AIIS anterior ridge peak relative to the Z-Anatomy AIIS pin (hip pod-local)
 export const aiisPeak = (lm: Record<string, THREE.Vector3>) =>
@@ -68,25 +86,24 @@ export function smoothSkinNormal(hit: THREE.Intersection, rayDir: THREE.Vector3)
   const geom = mesh.geometry;
   const pos = geom.attributes.position;
   const norm = geom.attributes.normal;
-  let out = new THREE.Vector3();
+  const out = new THREE.Vector3();
   if (hit.face && norm && pos) {
     const { a, b, c } = hit.face;
-    const va = new THREE.Vector3().fromBufferAttribute(pos, a);
-    const vb = new THREE.Vector3().fromBufferAttribute(pos, b);
-    const vc = new THREE.Vector3().fromBufferAttribute(pos, c);
-    const inv = new THREE.Matrix4().copy(mesh.matrixWorld).invert();
-    const lp = hit.point.clone().applyMatrix4(inv);
-    const bary = new THREE.Vector3();
-    THREE.Triangle.getBarycoord(lp, va, vb, vc, bary);
-    const na = new THREE.Vector3().fromBufferAttribute(norm, a);
-    const nb = new THREE.Vector3().fromBufferAttribute(norm, b);
-    const nc = new THREE.Vector3().fromBufferAttribute(norm, c);
-    out.addScaledVector(na, bary.x).addScaledVector(nb, bary.y).addScaledVector(nc, bary.z);
-    const nm = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
-    out.applyMatrix3(nm).normalize();
+    _svA.fromBufferAttribute(pos, a);
+    _svB.fromBufferAttribute(pos, b);
+    _svC.fromBufferAttribute(pos, c);
+    _sm4.copy(mesh.matrixWorld).invert();
+    _svP.copy(hit.point).applyMatrix4(_sm4);
+    THREE.Triangle.getBarycoord(_svP, _svA, _svB, _svC, _svBary);
+    _svA.fromBufferAttribute(norm, a);
+    _svB.fromBufferAttribute(norm, b);
+    _svC.fromBufferAttribute(norm, c);
+    out.addScaledVector(_svA, _svBary.x).addScaledVector(_svB, _svBary.y).addScaledVector(_svC, _svBary.z);
+    _sm3.getNormalMatrix(mesh.matrixWorld);
+    out.applyMatrix3(_sm3).normalize();
   } else if (hit.face) {
-    const nm = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld);
-    out.copy(hit.face.normal).applyMatrix3(nm).normalize();
+    _sm3.getNormalMatrix(mesh.matrixWorld);
+    out.copy(hit.face.normal).applyMatrix3(_sm3).normalize();
   } else {
     out.copy(rayDir).negate();
   }
@@ -133,52 +150,40 @@ export class ProbePose {
 
   /** Resolve the closest skin entry point and outward normal along the current base beam (prevents far-wall misses). */
   resolveAnchorSurface(skin: THREE.Object3D | null): { point: THREE.Vector3; normal: THREE.Vector3 } {
-    const usedDir = this.base.beam.clone().normalize();
+    _svD.copy(this.base.beam).normalize();
     if (this.base.hasSurface) {
-      let normal = usedDir.clone().negate();
+      let normal = _svD.clone().negate();
       if (skin) {
-        const rc = new THREE.Raycaster(this.base.surfacePoint.clone().addScaledVector(usedDir, -0.08), usedDir, 0, 0.25);
-        const hits = rc.intersectObject(skin, true);
-        if (hits.length) {
-          let best = hits[0];
-          let bestD = Math.abs(hits[0].distance - 0.08);
-          for (let i = 1; i < hits.length; i++) {
-            const d = Math.abs(hits[i].distance - 0.08);
-            if (d < bestD) { best = hits[i]; bestD = d; }
-          }
-          normal = smoothSkinNormal(best, usedDir);
+        _svRayOrg.copy(this.base.surfacePoint).addScaledVector(_svD, -0.08);
+        const hit = raycastSkinMesh(skin, _svRayOrg, _svD, 0.25, 0.08);
+        if (hit) {
+          normal = hit.normal;
         }
       }
       return { point: this.base.surfacePoint.clone(), normal };
     }
-    const p = this.base.anchor.clone();
+    const p = this.base.anchor;
     if (skin) {
       const rayBack = 0.22;
-      const rc = new THREE.Raycaster(p.clone().addScaledVector(usedDir, -rayBack), usedDir, 0, 0.55);
-      const hits = rc.intersectObject(skin, true);
-      if (hits.length) {
-        let best = hits[0];
-        let bestDist = Math.abs(hits[0].distance - rayBack);
-        for (let i = 1; i < hits.length; i++) {
-          const d = Math.abs(hits[i].distance - rayBack);
-          if (d < bestDist) { best = hits[i]; bestDist = d; }
-        }
-        return { point: best.point.clone(), normal: smoothSkinNormal(best, usedDir) };
+      _svRayOrg.copy(p).addScaledVector(_svD, -rayBack);
+      const hit = raycastSkinMesh(skin, _svRayOrg, _svD, 0.55, rayBack);
+      if (hit) {
+        return { point: hit.point, normal: hit.normal };
       }
-      const outXZ = new THREE.Vector3(p.x - this.podCenter.x, 0, p.z - this.podCenter.z);
-      if (outXZ.lengthSq() > 1e-6) {
-        outXZ.normalize();
-        const inDir = outXZ.clone().negate();
-        const rc2 = new THREE.Raycaster(p.clone().addScaledVector(outXZ, 0.25), inDir, 0, 0.5);
-        const hits2 = rc2.intersectObject(skin, true);
-        if (hits2.length) {
-          return { point: hits2[0].point.clone(), normal: smoothSkinNormal(hits2[0], inDir) };
+      _svOutXZ.set(p.x - this.podCenter.x, 0, p.z - this.podCenter.z);
+      if (_svOutXZ.lengthSq() > 1e-6) {
+        _svOutXZ.normalize();
+        _svInDir.copy(_svOutXZ).negate();
+        _svRayOrg.copy(p).addScaledVector(_svOutXZ, 0.25);
+        const hit2 = raycastSkinMesh(skin, _svRayOrg, _svInDir, 0.5, 0);
+        if (hit2) {
+          return { point: hit2.point, normal: hit2.normal };
         }
       }
     }
     return {
-      point: p.clone().addScaledVector(usedDir, -0.04),
-      normal: usedDir.clone().negate(),
+      point: p.clone().addScaledVector(_svD, -0.04),
+      normal: _svD.clone().negate(),
     };
   }
 
@@ -303,32 +308,32 @@ export class ProbePose {
   private applyAngles(baseLat: THREE.Vector3, baseBeam: THREE.Vector3) {
     const L = baseLat.clone().normalize();
     const D = baseBeam.clone().normalize();
-    const qRot = new THREE.Quaternion().setFromAxisAngle(D, THREE.MathUtils.degToRad(this.rotate));
-    L.applyQuaternion(qRot);
+    _sq0.setFromAxisAngle(D, THREE.MathUtils.degToRad(this.rotate));
+    L.applyQuaternion(_sq0);
     const E = new THREE.Vector3().crossVectors(L, D).normalize();
-    const qTilt = new THREE.Quaternion().setFromAxisAngle(L, THREE.MathUtils.degToRad(this.tilt));   // fan
-    D.applyQuaternion(qTilt); E.applyQuaternion(qTilt);
-    const qRock = new THREE.Quaternion().setFromAxisAngle(E, THREE.MathUtils.degToRad(this.rock));    // heel-toe
-    D.applyQuaternion(qRock); L.applyQuaternion(qRock);
+    _sq0.setFromAxisAngle(L, THREE.MathUtils.degToRad(this.tilt));   // fan
+    D.applyQuaternion(_sq0); E.applyQuaternion(_sq0);
+    _sq0.setFromAxisAngle(E, THREE.MathUtils.degToRad(this.rock));    // heel-toe
+    D.applyQuaternion(_sq0); L.applyQuaternion(_sq0);
     return {
       lat: L.normalize(),
       depth: D.normalize(),
-      elev: new THREE.Vector3().crossVectors(L, D).normalize(),
+      elev: E.crossVectors(L, D).normalize(),
     };
   }
 
   apply() {
     const { anchor, surfacePoint, hasSurface, lat, beam } = this.base;
-    const baseElev = new THREE.Vector3().crossVectors(lat, beam).normalize();
+    _svE.crossVectors(lat, beam).normalize();
     const ang = this.applyAngles(lat, beam);
     this.lat.copy(ang.lat);
     this.beam.copy(ang.depth);
     const ref = hasSurface ? surfacePoint : anchor;
-    this.anchor.copy(ref).addScaledVector(baseElev, this.slide / 1000).addScaledVector(lat, this.shift / 1000);
+    this.anchor.copy(ref).addScaledVector(_svE, this.slide / 1000).addScaledVector(lat, this.shift / 1000);
   }
 
   frame(skin: THREE.Object3D | null, ext: { uMin: number; uMax: number; vMin: number; vMax: number }): PlaneFrame {
-    const baseElev = new THREE.Vector3().crossVectors(this.base.lat, this.base.beam).normalize();
+    _svE.crossVectors(this.base.lat, this.base.beam).normalize();
     let ang = this.applyAngles(this.base.lat, this.base.beam);
 
     if (this.slide === 0 && this.shift === 0 && this.base.hasSurface) {
@@ -339,58 +344,53 @@ export class ProbePose {
     }
 
     const refPt = this.base.hasSurface ? this.base.surfacePoint : this.base.anchor;
-    const p = refPt.clone().addScaledVector(baseElev, this.slide / 1000).addScaledVector(this.base.lat, this.shift / 1000);
-    let hit: THREE.Intersection | null = null;
-    let usedDir = this.base.beam.clone().normalize();
+    _svP.copy(refPt).addScaledVector(_svE, this.slide / 1000).addScaledVector(this.base.lat, this.shift / 1000);
+    let hitPoint: THREE.Vector3 | null = null;
+    let hitNormal: THREE.Vector3 | null = null;
+    _svD.copy(this.base.beam).normalize();
 
     if (skin) {
       const rayBack = 0.22;
-      const rc = new THREE.Raycaster(p.clone().addScaledVector(usedDir, -rayBack), usedDir, 0, 0.55);
-      const hits = rc.intersectObject(skin, true);
-      if (hits.length) {
-        let best = hits[0];
-        let bestDist = Math.abs(hits[0].distance - rayBack);
-        for (let i = 1; i < hits.length; i++) {
-          const d = Math.abs(hits[i].distance - rayBack);
-          if (d < bestDist) {
-            best = hits[i];
-            bestDist = d;
-          }
-        }
-        hit = best;
+      _svRayOrg.copy(_svP).addScaledVector(_svD, -rayBack);
+      const hit = raycastSkinMesh(skin, _svRayOrg, _svD, 0.55, rayBack);
+      if (hit) {
+        hitPoint = hit.point;
+        hitNormal = hit.normal;
       } else {
-        const outXZ = new THREE.Vector3(p.x - this.podCenter.x, 0, p.z - this.podCenter.z);
-        if (outXZ.lengthSq() > 1e-6) {
-          outXZ.normalize();
-          const inDir = outXZ.clone().negate();
-          const rc2 = new THREE.Raycaster(p.clone().addScaledVector(outXZ, 0.25), inDir, 0, 0.5);
-          const hits2 = rc2.intersectObject(skin, true);
-          if (hits2.length) { hit = hits2[0]; usedDir = inDir; }
+        _svOutXZ.set(_svP.x - this.podCenter.x, 0, _svP.z - this.podCenter.z);
+        if (_svOutXZ.lengthSq() > 1e-6) {
+          _svOutXZ.normalize();
+          _svInDir.copy(_svOutXZ).negate();
+          _svRayOrg.copy(_svP).addScaledVector(_svOutXZ, 0.25);
+          const hit2 = raycastSkinMesh(skin, _svRayOrg, _svInDir, 0.5, 0);
+          if (hit2) {
+            hitPoint = hit2.point;
+            hitNormal = hit2.normal;
+          }
         }
       }
     }
 
     let origin: THREE.Vector3;
-    if (hit) {
+    if (hitPoint && hitNormal) {
       if (!this.base.hasSurface && this.slide === 0 && this.shift === 0) {
-        this.base.surfacePoint.copy(hit.point);
+        this.base.surfacePoint.copy(hitPoint);
         this.base.hasSurface = true;
       }
       const dist = Math.hypot(this.slide, this.shift);
       if (dist > 15) {
-        const nOut = smoothSkinNormal(hit, usedDir);
-        const surfBeam = nOut.clone().negate();
+        _svSurf.copy(hitNormal).negate();
         const t = THREE.MathUtils.clamp((dist - 15) / 30, 0, 1);
         const blend = t * t * (3 - 2 * t);
-        const adaptedBeam = this.base.beam.clone().lerp(surfBeam, blend).normalize();
-        const q = new THREE.Quaternion().setFromUnitVectors(this.base.beam, adaptedBeam);
-        const adaptedLat = this.base.lat.clone().applyQuaternion(q);
-        adaptedLat.addScaledVector(adaptedBeam, -adaptedLat.dot(adaptedBeam)).normalize();
-        ang = this.applyAngles(adaptedLat, adaptedBeam);
+        _svL.copy(this.base.beam).lerp(_svSurf, blend).normalize();
+        _sq1.setFromUnitVectors(this.base.beam, _svL);
+        _svA.copy(this.base.lat).applyQuaternion(_sq1);
+        _svA.addScaledVector(_svL, -_svA.dot(_svL)).normalize();
+        ang = this.applyAngles(_svA, _svL);
       }
-      origin = hit.point.clone().addScaledVector(ang.depth, this.press / 1000);
+      origin = hitPoint.addScaledVector(ang.depth, this.press / 1000);
     } else {
-      origin = p.clone().addScaledVector(ang.depth, this.base.hasSurface ? this.press / 1000 : -0.035);
+      origin = _svP.clone().addScaledVector(ang.depth, this.base.hasSurface ? this.press / 1000 : -0.035);
     }
     this.lat.copy(ang.lat);
     this.beam.copy(ang.depth);
@@ -467,9 +467,9 @@ export function buildProbe(spec: ProbeSpec): THREE.Group {
 
 /** Place probe group so its face sits on the skin contact with axes (lat, -beam, elev). */
 export function placeProbe(g: THREE.Group, f: PlaneFrame) {
-  const y = f.depth.clone().negate();
-  const m = new THREE.Matrix4().makeBasis(f.lat, y, f.elev).setPosition(f.origin);
-  g.matrix.copy(m);
+  _svD.copy(f.depth).negate();
+  _sm4.makeBasis(f.lat, _svD, f.elev).setPosition(f.origin);
+  g.matrix.copy(_sm4);
   g.matrixAutoUpdate = false;
   g.matrixWorldNeedsUpdate = true;
 }

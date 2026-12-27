@@ -369,6 +369,18 @@ export function classifySliceStructures(input: OverlayClassificationInput): Clas
   return out;
 }
 
+function isIntegerTypedArray(arr: ArrayLike<number>): boolean {
+  return (
+    arr instanceof Int8Array ||
+    arr instanceof Uint8Array ||
+    arr instanceof Uint8ClampedArray ||
+    arr instanceof Int16Array ||
+    arr instanceof Uint16Array ||
+    arr instanceof Int32Array ||
+    arr instanceof Uint32Array
+  );
+}
+
 /** Extract 4-connected boundary pixels and interior pixels for each target structure ID. */
 export function extractStructureContours(
   idGrid: ArrayLike<number>,
@@ -380,22 +392,25 @@ export function extractStructureContours(
   const allowed = targetIndices ? new Set(targetIndices) : null;
   const bMap = new Map<number, number[]>();
   const iMap = new Map<number, number[]>();
+  const isIntArr = isIntegerTypedArray(idGrid);
+  const maxId = structures.length;
 
   for (let j = 0; j < height; j++) {
+    const rowOff = j * width;
     for (let i = 0; i < width; i++) {
-      const k = j * width + i;
-      const id = Math.round(idGrid[k] ?? 0);
-      if (id <= 0 || id > structures.length) continue;
+      const k = rowOff + i;
+      const id = isIntArr ? (idGrid[k] | 0) : Math.round(idGrid[k] ?? 0);
+      if (id <= 0 || id > maxId) continue;
       if (allowed && !allowed.has(id)) continue;
 
       let iArr = iMap.get(id);
       if (!iArr) { iArr = []; iMap.set(id, iArr); }
       iArr.push(i, j);
 
-      const left = i > 0 ? Math.round(idGrid[k - 1] ?? 0) : 0;
-      const right = i + 1 < width ? Math.round(idGrid[k + 1] ?? 0) : 0;
-      const down = j > 0 ? Math.round(idGrid[k - width] ?? 0) : 0;
-      const up = j + 1 < height ? Math.round(idGrid[k + width] ?? 0) : 0;
+      const left = i > 0 ? (isIntArr ? (idGrid[k - 1] | 0) : Math.round(idGrid[k - 1] ?? 0)) : 0;
+      const right = i + 1 < width ? (isIntArr ? (idGrid[k + 1] | 0) : Math.round(idGrid[k + 1] ?? 0)) : 0;
+      const down = j > 0 ? (isIntArr ? (idGrid[k - width] | 0) : Math.round(idGrid[k - width] ?? 0)) : 0;
+      const up = j + 1 < height ? (isIntArr ? (idGrid[k + width] | 0) : Math.round(idGrid[k + width] ?? 0)) : 0;
 
       if (left !== id || right !== id || down !== id || up !== id) {
         let bArr = bMap.get(id);
@@ -422,6 +437,7 @@ export function extractStructureContours(
 export function shouldRenderStructureOverlay(
   item: Pick<ClassifiedSliceStructure, 'id' | 'visibilityClass'>,
   options: OverlayRenderOptions,
+  revealedSet?: ReadonlySet<string> | null,
 ): boolean {
   if (options.cleanImage) return false;
   if (options.examMode && !options.examRevealed) return false;
@@ -431,7 +447,9 @@ export function shouldRenderStructureOverlay(
   if (item.visibilityClass === 'acoustically_obscured' && options.showObscured === false) return false;
 
   if (options.revealOnDemand) {
-    const revealed = options.revealedIds ? new Set(options.revealedIds) : null;
+    const revealed = revealedSet !== undefined
+      ? revealedSet
+      : (options.revealedIds ? new Set(options.revealedIds) : null);
     const isRev = revealed?.has(item.id) ?? false;
     const isHover = options.hoveredStructureId === item.id;
     if (!isRev && !isHover) return false;
@@ -467,10 +485,11 @@ export function renderOverlayContours(
   const renderedIds: string[] = [];
   const cw = Math.max(1.25, cellSizeCss.w);
   const ch = Math.max(1.25, cellSizeCss.h);
+  const revealedSet = options.revealOnDemand && options.revealedIds ? new Set(options.revealedIds) : null;
 
   ctx.save();
   for (const item of classified) {
-    if (!shouldRenderStructureOverlay(item, options)) continue;
+    if (!shouldRenderStructureOverlay(item, options, revealedSet)) continue;
     const contour = contours.get(item.id);
     if (!contour) continue;
 

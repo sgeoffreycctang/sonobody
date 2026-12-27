@@ -776,6 +776,7 @@ export interface MergedActivePodResult<TMesh = any> {
   tupleKey: string;
   podRegions: BodyRegionId[];
   structs: StructureMeta[];
+  structPodRegions: BodyRegionId[];
   structIdxMap: Map<string, number>;
   solidEntries: MergedPodLabelEntry<TMesh>[];
   sheetEntries: MergedPodSheetEntry<TMesh>[];
@@ -855,6 +856,7 @@ export function mergeActivePodTables<TMesh = any>(
       tupleKey,
       podRegions,
       structs: primary.structs,
+      structPodRegions: primary.structs.map(() => primary.region),
       structIdxMap,
       solidEntries,
       sheetEntries,
@@ -904,6 +906,7 @@ export function mergeActivePodTables<TMesh = any>(
 
   const ordered = Array.from(chosenByKey.values()).sort((a, b) => a.orderAdded - b.orderAdded);
   const structs: StructureMeta[] = [];
+  const structPodRegions: BodyRegionId[] = [];
   const structIdxMap = new Map<string, number>();
   const solidEntries: MergedPodLabelEntry<TMesh>[] = [];
   const sheetEntries: MergedPodSheetEntry<TMesh>[] = [];
@@ -913,6 +916,7 @@ export function mergeActivePodTables<TMesh = any>(
     const item = ordered[i];
     const runtimeId = i + 1;
     structs.push(item.meta);
+    structPodRegions.push(podsInWindow[item.podOrder].region);
     structIdxMap.set(item.meta.id, runtimeId);
     const prim = resolvePrimitiveType(item.meta);
     const rank = rankFn(item.meta);
@@ -950,6 +954,7 @@ export function mergeActivePodTables<TMesh = any>(
     tupleKey,
     podRegions,
     structs,
+    structPodRegions,
     structIdxMap,
     solidEntries,
     sheetEntries,

@@ -360,6 +360,9 @@ let currentBranchEmphasisMm = DEFAULT_BRANCH_EMPHASIS_MM;
 const trackedMaterials = new Set<THREE.MeshPhysicalMaterial>();
 const branchEmphasisListeners = new Set<(mm: number) => void>();
 let autoDomBound = false;
+let boundBranchInput: HTMLInputElement | null = null;
+let boundBranchHandler: (() => void) | null = null;
+let branchDomRefCount = 0;
 
 function clampBranchEmphasisMm(mm: number): number {
   if (!Number.isFinite(mm)) return DEFAULT_BRANCH_EMPHASIS_MM;
@@ -421,19 +424,36 @@ export function bindBranchEmphasisControl(onChange?: (mm: number) => void): () =
   }
   const input = document.getElementById('ui-branch-emphasis') as HTMLInputElement | null;
   syncBranchEmphasisDom(currentBranchEmphasisMm);
-  const handleInput = () => {
-    if (!input) return;
-    setBranchEmphasisMm(Number(input.value));
-  };
   if (input) {
-    input.addEventListener('input', handleInput);
-    input.addEventListener('change', handleInput);
+    if (boundBranchInput !== input) {
+      if (boundBranchInput && boundBranchHandler) {
+        boundBranchInput.removeEventListener('input', boundBranchHandler);
+        boundBranchInput.removeEventListener('change', boundBranchHandler);
+      }
+      boundBranchInput = input;
+      boundBranchHandler = () => {
+        if (!boundBranchInput) return;
+        setBranchEmphasisMm(Number(boundBranchInput.value));
+      };
+      boundBranchInput.addEventListener('input', boundBranchHandler);
+      boundBranchInput.addEventListener('change', boundBranchHandler);
+      branchDomRefCount = 0;
+    }
+    branchDomRefCount++;
   }
+  let released = false;
   return () => {
+    if (released) return;
+    released = true;
     if (onChange) branchEmphasisListeners.delete(onChange);
-    if (input) {
-      input.removeEventListener('input', handleInput);
-      input.removeEventListener('change', handleInput);
+    if (input && input === boundBranchInput && branchDomRefCount > 0) {
+      branchDomRefCount--;
+      if (branchDomRefCount === 0 && boundBranchHandler) {
+        boundBranchInput.removeEventListener('input', boundBranchHandler);
+        boundBranchInput.removeEventListener('change', boundBranchHandler);
+        boundBranchInput = null;
+        boundBranchHandler = null;
+      }
     }
   };
 }
@@ -603,8 +623,6 @@ function makeMaterial(
           }
         }`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vFibW = normalize(mat3(modelMatrix) * vec3(uv.x, uv.y, uv1.x) + 1e-6);
-        vMask = color;
         vec3 c0 = modelMatrix[0].xyz;
         vec3 c1 = modelMatrix[1].xyz;
         vec3 c2 = modelMatrix[2].xyz;
@@ -614,6 +632,9 @@ function makeMaterial(
         vec3 u0 = c0 / l0;
         vec3 u1 = c1 / l1;
         vec3 u2 = c2 / l2;
+        vec3 fW = u0 * uv.x + u1 * uv.y + u2 * uv1.x;
+        vFibW = dot(fW, fW) > 1e-8 ? normalize(fW) : vec3(0.0, 1.0, 0.0);
+        vMask = color;
         vec3 wp0 = (modelMatrix * vec4(transformed, 1.0)).xyz;
         vec3 dispW = vec3(0.0);
         if (uBranchMask > 0.5 && uBranchEmphasisMm > 1e-5) {
@@ -678,7 +699,8 @@ function makeMaterial(
             aoV = 1.0;
           } else {
             vec3 pmm = vPosW * 1000.0;
-            vec3 f = normalize(vFibW);
+            float fLen = length(vFibW);
+            vec3 f = fLen > 1e-5 ? (vFibW / fLen) : vec3(0.0, 1.0, 0.0);
             float pxmm = length(fwidth(pmm));
             aoV = clamp(vMask.g, 0.0, 1.0);
             float fc = max(0.15, uFibContrast);
@@ -770,12 +792,23 @@ function makeMaterial(
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         #if (${pattern} >= 1 && ${pattern} <= 4) || ${pattern} == 7 || ${pattern} == 8
         {
-          vec3 sx = normalize(dFdx(-vViewPosition)), sy = normalize(dFdy(-vViewPosition));
-          vec2 dh = vec2(dFdx(hgt), dFdy(hgt)) * 0.55;
-          vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
-          float det = dot(sx, r1) * faceDirection;
-          vec3 grad = sign(det) * (dh.x * r1 + dh.y * r2);
-          normal = normalize(abs(det) * normal - grad);
+          vec3 dpdx = dFdx(-vViewPosition);
+          vec3 dpdy = dFdy(-vViewPosition);
+          float lx2 = dot(dpdx, dpdx);
+          float ly2 = dot(dpdy, dpdy);
+          if (lx2 > 1e-12 && ly2 > 1e-12) {
+            vec3 sx = dpdx * inversesqrt(lx2);
+            vec3 sy = dpdy * inversesqrt(ly2);
+            vec2 dh = vec2(dFdx(hgt), dFdy(hgt)) * 0.55;
+            vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+            float det = dot(sx, r1) * faceDirection;
+            if (abs(det) > 1e-5) {
+              vec3 grad = sign(det) * (dh.x * r1 + dh.y * r2);
+              vec3 nPert = abs(det) * normal - grad;
+              float nLen2 = dot(nPert, nPert);
+              if (nLen2 > 1e-12) normal = nPert * inversesqrt(nLen2);
+            }
+          }
         }
         #endif`);
   };
@@ -825,19 +858,35 @@ export async function loadAnatomy(source: string | ArrayBuffer, structs: Structu
   const byId = new Map(structs.map((s, i) => [s.id, { s, i }]));
   const list: Structure[] = [];
   const mats = new Map<string, THREE.MeshStandardMaterial>();
+  const replacedMats = new Set<THREE.Material>();
+  const keptMats = new Set<THREE.Material>();
   gltf.scene.traverse((o: THREE.Object3D) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     const id = (m.userData?.id as string) || m.name || (m.parent?.userData?.id as string);
     const hit = byId.get(id) ?? byId.get(m.parent?.name ?? '');
-    if (!hit) return;
+    if (!hit) {
+      if (Array.isArray(m.material)) {
+        for (const km of m.material) if (km) keptMats.add(km);
+      } else if (m.material) {
+        keptMats.add(m.material);
+      }
+      return;
+    }
+    if (Array.isArray(m.material)) {
+      for (const rm of m.material) if (rm) replacedMats.add(rm);
+    } else if (m.material) {
+      replacedMats.add(m.material);
+    }
     const cat = hit.s.category;
     const lookKey = resolveLookKey(cat, hit.s.id);
     const respWeight = getRespiratoryExcursionWeight(hit.s.id, cat);
     const baseMatKey = lookKey === cat ? cat : `${cat}:${lookKey}`;
     const matKey = respWeight > 0 ? `${baseMatKey}:r${Math.round(respWeight * 100)}` : baseMatKey;
     if (!mats.has(matKey)) mats.set(matKey, makeMaterial(lookKey, clip, cat, respWeight));
-    m.material = mats.get(matKey)!;
+    const assigned = mats.get(matKey)!;
+    m.material = assigned;
+    keptMats.add(assigned);
     const baseOpacity = LOOKS[lookKey]?.opacity ?? LOOKS[cat]?.opacity ?? 1;
     m.castShadow = !['fascia', 'pleura', 'meninges', 'skin', 'bursa', 'nerve', 'articular_nerve', 'fluid_viscus', 'eye'].includes(cat) && baseOpacity >= 0.95;
     m.receiveShadow = baseOpacity >= 1;
@@ -865,6 +914,11 @@ export async function loadAnatomy(source: string | ArrayBuffer, structs: Structu
     m.renderOrder = resolveRenderOrder(hit.s.id, cat, lookKey, mergedMeta.primitiveType, baseOpacity);
     list.push({ meta: mergedMeta, mesh: m, index: hit.i + 1 });
   });
+  for (const rm of replacedMats) {
+    if (!keptMats.has(rm) && typeof rm.dispose === 'function') {
+      rm.dispose();
+    }
+  }
   return { root: gltf.scene as THREE.Group, structures: list, materials: mats };
 }
 
@@ -874,7 +928,25 @@ export function setPodCutSide(structures: Structure[], cutOn: boolean) {
     const m = s.mesh.material as THREE.MeshStandardMaterial;
     if (!m || seen.has(m)) continue;
     seen.add(m);
-    const nextSide = (cutOn || !(m as any).userData?.isOpaque) ? THREE.DoubleSide : THREE.FrontSide;
+    const ud = (m as any).userData;
+    if (ud?.isHighlightClone && ud?.baseMaterial) {
+      const bm = ud.baseMaterial as THREE.MeshStandardMaterial;
+      const bmOpaque = Boolean((bm as any).userData?.isOpaque ?? bm.opacity >= 1);
+      const bmSide = (cutOn || !bmOpaque) ? THREE.DoubleSide : THREE.FrontSide;
+      if (!seen.has(bm)) {
+        seen.add(bm);
+        if (bm.side !== bmSide) {
+          bm.side = bmSide;
+          bm.needsUpdate = true;
+        }
+      }
+      if (m.side !== bmSide) {
+        m.side = bmSide;
+        m.needsUpdate = true;
+      }
+      continue;
+    }
+    const nextSide = (cutOn || !ud?.isOpaque) ? THREE.DoubleSide : THREE.FrontSide;
     if (m.side !== nextSide) {
       m.side = nextSide;
       m.needsUpdate = true;
@@ -887,6 +959,50 @@ export type LayerVisibilitySpec = ReadonlyArray<{
   ids?: string[];
   on: boolean;
 }>;
+
+const _highlightTintScratch = new THREE.Color();
+
+function updateBaseMaterialStyle(
+  m: THREE.MeshPhysicalMaterial,
+  structure: Structure,
+  style: VisualStyle,
+  styleIdx: number,
+  deformUniforms?: DeformUniformInput | null,
+) {
+  const cat = (m as any).userData?.category ?? structure.meta.category;
+  const lookKey = (m as any).userData?.lookKey ?? resolveLookKey(cat, structure.meta.id);
+  const look = resolveStyleLook(lookKey, style, structure.meta.id);
+  m.color.set(look.color);
+  m.roughness = look.rough;
+  if ('clearcoat' in m) m.clearcoat = look.clearcoat;
+  if ('sheen' in m) {
+    m.sheen = look.sheen;
+    m.sheenColor?.set(look.sheenColor);
+  }
+  if (!(m as any).userData?.isOpaque) {
+    m.opacity = look.opacity;
+  }
+
+  const u = (m as any).userData?.uniforms;
+  if (u) {
+    if (u.uCap) u.uCap.value.set(look.color);
+    if (u.uStyle) u.uStyle.value = styleIdx;
+    if (u.uSat) u.uSat.value = look.saturation;
+    if (u.uFibContrast) u.uFibContrast.value = look.fibreContrast;
+    if (deformUniforms) {
+      if (u.uDeformOn && deformUniforms.uDeformOn !== undefined) u.uDeformOn.value = deformUniforms.uDeformOn;
+      if (u.uDeformIndent && deformUniforms.uDeformIndent !== undefined) u.uDeformIndent.value = deformUniforms.uDeformIndent;
+      if (u.uDeformRadius && deformUniforms.uDeformRadius !== undefined) u.uDeformRadius.value = deformUniforms.uDeformRadius;
+      if (u.uVeinCompress && deformUniforms.uVeinCompress !== undefined) u.uVeinCompress.value = deformUniforms.uVeinCompress;
+      if (u.uArteryPulse && deformUniforms.uArteryPulse !== undefined) u.uArteryPulse.value = deformUniforms.uArteryPulse;
+      if (u.uRespPhase && deformUniforms.uRespPhase !== undefined) u.uRespPhase.value = deformUniforms.uRespPhase;
+      if (u.uRespExcursionM && deformUniforms.uRespExcursionM !== undefined) u.uRespExcursionM.value = deformUniforms.uRespExcursionM;
+      if (u.uDeformOrigin && deformUniforms.uDeformOrigin) u.uDeformOrigin.value.set(...deformUniforms.uDeformOrigin);
+      if (u.uDeformDir && deformUniforms.uDeformDir) u.uDeformDir.value.set(...deformUniforms.uDeformDir);
+    }
+  }
+  (m as any).userData.visualStyle = style;
+}
 
 /**
  * Apply one of the 3 visual styles ('atlas', 'dissection', 'clinical'), optional
@@ -920,39 +1036,40 @@ export function applyVisualStyle(
     if (!m || seenMats.has(m)) continue;
     seenMats.add(m);
 
-    const cat = (m as any).userData?.category ?? s.meta.category;
-    const lookKey = (m as any).userData?.lookKey ?? resolveLookKey(cat, s.meta.id);
-    const look = resolveStyleLook(lookKey, style, s.meta.id);
-    m.color.set(look.color);
-    m.roughness = look.rough;
-    if ('clearcoat' in m) m.clearcoat = look.clearcoat;
-    if ('sheen' in m) {
-      m.sheen = look.sheen;
-      m.sheenColor?.set(look.sheenColor);
-    }
-    if (!(m as any).userData?.isOpaque) {
-      m.opacity = look.opacity;
+    const ud = (m as any).userData;
+    if (ud?.isHighlightClone && ud?.baseMaterial) {
+      const bm = ud.baseMaterial as THREE.MeshPhysicalMaterial;
+      if (!seenMats.has(bm)) {
+        seenMats.add(bm);
+        updateBaseMaterialStyle(bm, s, style, styleIdx, deformUniforms);
+      }
+      const tintHex = typeof ud.highlightTintHex === 'string' ? ud.highlightTintHex : '#8cf4ff';
+      if (m.color && bm.color) {
+        m.color.copy(bm.color).lerp(_highlightTintScratch.set(tintHex), 0.38);
+      }
+      m.roughness = bm.roughness;
+      if ('clearcoat' in m && 'clearcoat' in bm) m.clearcoat = bm.clearcoat;
+      if ('sheen' in m && 'sheen' in bm) {
+        m.sheen = bm.sheen;
+        if (m.sheenColor && bm.sheenColor) m.sheenColor.copy(bm.sheenColor);
+      }
+      const baseOpacity = typeof bm.opacity === 'number' ? bm.opacity : 1;
+      const nextOpacity = baseOpacity < 0.9 ? Math.max(baseOpacity, 0.88) : baseOpacity;
+      const nextTransparent = baseOpacity < 0.9 ? nextOpacity < 1 : bm.transparent;
+      const bmOpaque = Boolean((bm as any).userData?.isOpaque ?? baseOpacity >= 1);
+      const nextSide = cutOn !== undefined
+        ? ((cutOn || !bmOpaque) ? THREE.DoubleSide : THREE.FrontSide)
+        : m.side;
+      const changed = m.transparent !== nextTransparent || m.side !== nextSide;
+      m.opacity = nextOpacity;
+      m.transparent = nextTransparent;
+      m.side = nextSide;
+      if (changed) m.needsUpdate = true;
+      ud.visualStyle = style;
+      continue;
     }
 
-    const u = (m as any).userData?.uniforms;
-    if (u) {
-      if (u.uCap) u.uCap.value.set(look.color);
-      if (u.uStyle) u.uStyle.value = styleIdx;
-      if (u.uSat) u.uSat.value = look.saturation;
-      if (u.uFibContrast) u.uFibContrast.value = look.fibreContrast;
-      if (deformUniforms) {
-        if (u.uDeformOn && deformUniforms.uDeformOn !== undefined) u.uDeformOn.value = deformUniforms.uDeformOn;
-        if (u.uDeformIndent && deformUniforms.uDeformIndent !== undefined) u.uDeformIndent.value = deformUniforms.uDeformIndent;
-        if (u.uDeformRadius && deformUniforms.uDeformRadius !== undefined) u.uDeformRadius.value = deformUniforms.uDeformRadius;
-        if (u.uVeinCompress && deformUniforms.uVeinCompress !== undefined) u.uVeinCompress.value = deformUniforms.uVeinCompress;
-        if (u.uArteryPulse && deformUniforms.uArteryPulse !== undefined) u.uArteryPulse.value = deformUniforms.uArteryPulse;
-        if (u.uRespPhase && deformUniforms.uRespPhase !== undefined) u.uRespPhase.value = deformUniforms.uRespPhase;
-        if (u.uRespExcursionM && deformUniforms.uRespExcursionM !== undefined) u.uRespExcursionM.value = deformUniforms.uRespExcursionM;
-        if (u.uDeformOrigin && deformUniforms.uDeformOrigin) u.uDeformOrigin.value.set(...deformUniforms.uDeformOrigin);
-        if (u.uDeformDir && deformUniforms.uDeformDir) u.uDeformDir.value.set(...deformUniforms.uDeformDir);
-      }
-    }
-    (m as any).userData.visualStyle = style;
+    updateBaseMaterialStyle(m, s, style, styleIdx, deformUniforms);
   }
 
   if (cutOn !== undefined) {

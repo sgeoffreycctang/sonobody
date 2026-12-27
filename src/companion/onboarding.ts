@@ -542,7 +542,13 @@ export class PhoneOnboardingMachine {
       }
     }
 
-    if (this.state.imuLive && this.lastImuSampleMs > 0 && nowMs - this.lastImuSampleMs > 1200 && STEP_RANK[this.state.step] > STEP_RANK.S3_MOTION) {
+    if (
+      this.state.imuLive &&
+      this.lastImuSampleMs > 0 &&
+      nowMs - this.lastImuSampleMs > 1200 &&
+      STEP_RANK[this.state.step] > STEP_RANK.S3_MOTION &&
+      !this.state.degraded.includes('motion_blocked_touch_gimbal')
+    ) {
       this.state.imuLive = false;
       this.state.imuHz = 0;
       this.setError('IMU_STALL', 'Motion sensor stalled > 1 s — re-enable IMU.');

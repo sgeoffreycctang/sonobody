@@ -112,6 +112,22 @@ def build_standalone_html(
         comp_gz = gzip.compress(comp_bytes, compresslevel=9, mtime=0)
         companion_gz_bytes = len(comp_gz)
         bundle["companionHtmlGzB64"] = base64.b64encode(comp_gz).decode("ascii")
+    curves_path = models_dir / "neurovascular_curves_v5.json"
+    curves_gz_bytes = 0
+    if curves_path.is_file():
+        curves_bytes = curves_path.read_bytes()
+        curves_gz = gzip.compress(curves_bytes, compresslevel=9, mtime=0)
+        curves_gz_bytes = len(curves_gz)
+        bundle["neurovascularCurvesGzB64"] = base64.b64encode(curves_gz).decode("ascii")
+    serve_py_path = models_dir.parent.parent / "serve_https.py"
+    if not serve_py_path.is_file():
+        serve_py_path = ROOT / "serve_https.py"
+    serve_py_gz_bytes = 0
+    if serve_py_path.is_file():
+        serve_bytes = serve_py_path.read_bytes()
+        serve_gz = gzip.compress(serve_bytes, compresslevel=9, mtime=0)
+        serve_py_gz_bytes = len(serve_gz)
+        bundle["serveHttpsPyGzB64"] = base64.b64encode(serve_gz).decode("ascii")
     safe_bundle = json.dumps(bundle, separators=(",", ":")).replace("</script", "<\\/script")
     data = f"<script>window.__SB_BUNDLE={safe_bundle};</script>"
     if "</head>\n<body>" in html:
@@ -139,9 +155,11 @@ def build_standalone_html(
     size_mb = size_bytes / 1e6
     assert size_mb < max_mb, f"Standalone HTML {size_mb:.2f} MB exceeds {max_mb:.2f} MB budget"
     comp_note = f", companion_gz={companion_gz_bytes / 1e6:.2f} MB" if companion_gz_bytes else ""
+    curves_note = f", curves_gz={curves_gz_bytes / 1e6:.2f} MB" if curves_gz_bytes else ""
+    py_note = f", serve_py_gz={serve_py_gz_bytes / 1e3:.1f} KB" if serve_py_gz_bytes else ""
     print(
         f"wrote {out_path} {size_mb:.2f} MB "
-        f"(raw_glb={raw_glb_total / 1e6:.2f} MB, glb_gz={gz_total / 1e6:.2f} MB{comp_note}, budget<{max_mb:.1f} MB)"
+        f"(raw_glb={raw_glb_total / 1e6:.2f} MB, glb_gz={gz_total / 1e6:.2f} MB{comp_note}{curves_note}{py_note}, budget<{max_mb:.1f} MB)"
     )
     return out_path
 

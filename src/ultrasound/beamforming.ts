@@ -29,16 +29,39 @@ const SCHEDULE_TABLE: Record<CompoundMode, { linear: [number, number][]; convex:
   },
 };
 
+function freezeSchedule(entries: readonly (readonly [number, number])[]): SteeredAngleStep[] {
+  return Object.freeze(
+    entries.map(([deg, weight]) =>
+      Object.freeze({
+        steerDeg: deg,
+        steerRad: deg * DEG_TO_RAD,
+        weight,
+      }),
+    ),
+  ) as SteeredAngleStep[];
+}
+
+const FROZEN_SCHEDULES: Readonly<Record<CompoundMode, Readonly<{ linear: SteeredAngleStep[]; convex: SteeredAngleStep[] }>>> = Object.freeze({
+  high: Object.freeze({
+    linear: freezeSchedule(SCHEDULE_TABLE.high.linear),
+    convex: freezeSchedule(SCHEDULE_TABLE.high.convex),
+  }),
+  medium: Object.freeze({
+    linear: freezeSchedule(SCHEDULE_TABLE.medium.linear),
+    convex: freezeSchedule(SCHEDULE_TABLE.medium.convex),
+  }),
+  off: Object.freeze({
+    linear: freezeSchedule(SCHEDULE_TABLE.off.linear),
+    convex: freezeSchedule(SCHEDULE_TABLE.off.convex),
+  }),
+});
+
 export function getCompoundingSchedule(
   kind: 'convex' | 'linear' | 'hockey',
   mode: CompoundMode,
 ): SteeredAngleStep[] {
   const family = kind === 'convex' ? 'convex' : 'linear';
-  return SCHEDULE_TABLE[mode][family].map(([deg, weight]) => ({
-    steerDeg: deg,
-    steerRad: deg * DEG_TO_RAD,
-    weight,
-  }));
+  return FROZEN_SCHEDULES[mode][family];
 }
 
 /**

@@ -59,8 +59,8 @@ export interface DeformationState {
   respirationExcursion01: number;
   pleuralSlideM: number;
   chestWallLiftM: number;
-  rigidBones: RigidBoneCollider[];
-  vessels: CompliantVesselFeature[];
+  rigidBones: readonly RigidBoneCollider[];
+  vessels: readonly CompliantVesselFeature[];
 }
 
 export interface DeformationUniforms {
@@ -97,8 +97,8 @@ export interface CreateDeformationStateParams {
   respirationExcursion01?: number;
   pleuralSlideM?: number;
   chestWallLiftM?: number;
-  rigidBones?: RigidBoneCollider[];
-  vessels?: CompliantVesselFeature[];
+  rigidBones?: readonly RigidBoneCollider[];
+  vessels?: readonly CompliantVesselFeature[];
 }
 
 const CATEGORIES = rawMaterials.categories as Record<string, {
@@ -254,6 +254,11 @@ function addOuterScaled(
   mat[8] += scale * u[2] * g[2];
 }
 
+const _bsW: number[] = [];
+const _bsGx: number[] = [];
+const _bsGy: number[] = [];
+const _bsGz: number[] = [];
+
 /**
  * Evaluate the C^2 bone shield weight w_soft(x) in [0, 1] and its exact spatial gradient.
  * Returns w = 0 identically on and inside every rigid bone collider.
@@ -264,7 +269,8 @@ export function evaluateBoneShieldWeight(
   cushionOverrideM?: number,
 ): { weight: number; grad: Vec3Tuple; distanceM: number } {
   const bones = state.rigidBones;
-  if (!bones.length) {
+  const nBones = bones.length;
+  if (!nBones) {
     return { weight: 1, grad: [0, 0, 0], distanceM: 1 };
   }
 
@@ -272,79 +278,89 @@ export function evaluateBoneShieldWeight(
   const deltaB = cushionOverrideM !== undefined
     ? Math.max(0.004, cushionOverrideM)
     : Math.max(0.012, 4.8 * indent);
+  const invDeltaB = 1 / deltaB;
   const epsCorner = 0.0012;
+  const epsCorner2 = epsCorner * epsCorner;
+  const px = pBodyM[0], py = pBodyM[1], pz = pBodyM[2];
 
-  const weights: number[] = new Array(bones.length);
-  const grads: Vec3Tuple[] = new Array(bones.length);
+  let activeCount = 0;
   let minDist = Infinity;
 
-  for (let i = 0; i < bones.length; i++) {
+  for (let i = 0; i < nBones; i++) {
     const b = bones[i];
     const pad = b.paddingM ?? 0.0005;
     let dist = 0;
-    let gradDist: Vec3Tuple = [0, 0, 0];
+    let gdx = 0, gdy = 0, gdz = 0;
 
     if (b.halfExtentsM) {
       const hx = b.halfExtentsM[0] + pad;
       const hy = b.halfExtentsM[1] + pad;
       const hz = b.halfExtentsM[2] + pad;
-      const dx = pBodyM[0] - b.centerM[0];
-      const dy = pBodyM[1] - b.centerM[1];
-      const dz = pBodyM[2] - b.centerM[2];
+      const dx = px - b.centerM[0];
+      const dy = py - b.centerM[1];
+      const dz = pz - b.centerM[2];
       const ex = Math.max(Math.abs(dx) - hx, 0);
       const ey = Math.max(Math.abs(dy) - hy, 0);
       const ez = Math.max(Math.abs(dz) - hz, 0);
       if (ex === 0 && ey === 0 && ez === 0) {
-        dist = 0;
-      } else {
-        const raw = Math.sqrt(ex * ex + ey * ey + ez * ez + epsCorner * epsCorner);
-        dist = Math.max(0, raw - epsCorner);
-        const invR = 1 / raw;
-        gradDist = [
-          (dx >= 0 ? 1 : -1) * ex * invR,
-          (dy >= 0 ? 1 : -1) * ey * invR,
-          (dz >= 0 ? 1 : -1) * ez * invR,
-        ];
+        return { weight: 0, grad: [0, 0, 0], distanceM: 0 };
       }
+      const raw = Math.sqrt(ex * ex + ey * ey + ez * ez + epsCorner2);
+      dist = Math.max(0, raw - epsCorner);
+      if (dist < minDist) minDist = dist;
+      if (dist >= deltaB) continue;
+      const invR = 1 / raw;
+      gdx = (dx >= 0 ? 1 : -1) * ex * invR;
+      gdy = (dy >= 0 ? 1 : -1) * ey * invR;
+      gdz = (dz >= 0 ? 1 : -1) * ez * invR;
     } else {
       const r = (b.radiusM ?? 0.01) + pad;
-      const dx = pBodyM[0] - b.centerM[0];
-      const dy = pBodyM[1] - b.centerM[1];
-      const dz = pBodyM[2] - b.centerM[2];
+      const dx = px - b.centerM[0];
+      const dy = py - b.centerM[1];
+      const dz = pz - b.centerM[2];
       const d = Math.hypot(dx, dy, dz);
       if (d <= r) {
-        dist = 0;
-      } else {
-        dist = d - r;
-        const invD = 1 / d;
-        gradDist = [dx * invD, dy * invD, dz * invD];
+        return { weight: 0, grad: [0, 0, 0], distanceM: 0 };
       }
+      dist = d - r;
+      if (dist < minDist) minDist = dist;
+      if (dist >= deltaB) continue;
+      const invD = 1 / d;
+      gdx = dx * invD;
+      gdy = dy * invD;
+      gdz = dz * invD;
     }
 
-    if (dist < minDist) minDist = dist;
-    const { h, dh } = quinticStep(dist / deltaB);
-    weights[i] = h;
-    const scale = dh / deltaB;
-    grads[i] = [gradDist[0] * scale, gradDist[1] * scale, gradDist[2] * scale];
+    const { h, dh } = quinticStep(dist * invDeltaB);
     if (h === 0) {
       return { weight: 0, grad: [0, 0, 0], distanceM: 0 };
     }
+    const scale = dh * invDeltaB;
+    _bsW[activeCount] = h;
+    _bsGx[activeCount] = gdx * scale;
+    _bsGy[activeCount] = gdy * scale;
+    _bsGz[activeCount] = gdz * scale;
+    activeCount++;
+  }
+
+  if (activeCount === 0) {
+    return { weight: 1, grad: [0, 0, 0], distanceM: minDist };
+  }
+  if (activeCount === 1) {
+    return { weight: _bsW[0], grad: [_bsGx[0], _bsGy[0], _bsGz[0]], distanceM: minDist };
   }
 
   let totalW = 1;
-  for (let i = 0; i < bones.length; i++) totalW *= weights[i];
+  for (let i = 0; i < activeCount; i++) totalW *= _bsW[i];
 
   let gx = 0;
   let gy = 0;
   let gz = 0;
-  for (let i = 0; i < bones.length; i++) {
-    let prodOther = 1;
-    for (let j = 0; j < bones.length; j++) {
-      if (j !== i) prodOther *= weights[j];
-    }
-    gx += prodOther * grads[i][0];
-    gy += prodOther * grads[i][1];
-    gz += prodOther * grads[i][2];
+  for (let i = 0; i < activeCount; i++) {
+    const prodOther = totalW / _bsW[i];
+    gx += prodOther * _bsGx[i];
+    gy += prodOther * _bsGy[i];
+    gz += prodOther * _bsGz[i];
   }
 
   return { weight: totalW, grad: [gx, gy, gz], distanceM: minDist };
@@ -643,8 +659,8 @@ export function createDeformationState(params: CreateDeformationStateParams): De
     respirationExcursion01: clamp(params.respirationExcursion01 ?? 0, 0, 1),
     pleuralSlideM: params.pleuralSlideM ?? 0,
     chestWallLiftM: params.chestWallLiftM ?? 0,
-    rigidBones: params.rigidBones ? params.rigidBones.map((b) => ({ ...b })) : [],
-    vessels: params.vessels ? params.vessels.map((v) => ({ ...v })) : [],
+    rigidBones: params.rigidBones ?? [],
+    vessels: params.vessels ?? [],
   };
 }
 

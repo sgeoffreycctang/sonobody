@@ -164,7 +164,7 @@ async function promoteLkgCache(sourceCacheName, coreUrls) {
   const keepSet = new Set();
   for (const url of coreUrls) {
     const resp = await src.match(url);
-    if (!resp || !resp.ok) {
+    if (!resp || resp.status !== 200) {
       throw new Error(`Cannot promote LKG; missing verified entry: ${url}`);
     }
     const req = new Request(url);
@@ -236,7 +236,24 @@ self.addEventListener('message', (event) => {
   if (data.type === 'SONOBODY_CHECK_OFFLINE' || data.type === 'CHECK_OFFLINE_STATUS') {
     event.waitUntil(
       (async () => {
-        const spec = await loadManifestSpec({ reloadIndex: false, forceReloadManifest: false });
+        let spec = await loadManifestSpec({ reloadIndex: false, forceReloadManifest: false });
+        if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+          try {
+            const resp = await fetch(new Request('./asset_manifest.json', { cache: 'no-store' }));
+            if (resp && resp.status === 200) {
+              const fresh = await resp.json();
+              const freshRev = (fresh && typeof fresh.manifestRevision === 'string' && fresh.manifestRevision)
+                || (fresh && typeof fresh.version === 'string' && fresh.version)
+                || FALLBACK_VERSION;
+              if (freshRev !== spec.revision) {
+                spec = await loadManifestSpec({ reloadIndex: true, forceReloadManifest: true });
+                cachedSpecPromise = Promise.resolve(spec);
+              }
+            }
+          } catch {
+            // Keep existing cached spec when offline or manifest fetch fails
+          }
+        }
         const status = await verifyCacheStorage(spec.cacheName, spec.coreUrls, spec.version);
         await broadcastOfflineStatus(status, event.source || null);
       })()
@@ -261,22 +278,23 @@ async function resolveActiveCacheName() {
   }
 }
 
-async function matchActiveOrLkg(request, cacheName) {
-  const active = await caches.open(cacheName);
-  const hit = await active.match(request);
+async function matchFromCache(cache, request) {
+  const hit = await cache.match(request);
   if (hit) return hit;
   if (request.mode === 'navigate' || request.url.includes('?')) {
-    const navHit = await active.match(request, { ignoreSearch: true });
-    if (navHit) return navHit;
+    return cache.match(request, { ignoreSearch: true });
   }
+  return undefined;
+}
+
+async function matchActiveOrLkg(request, cacheName) {
+  const active = await caches.open(cacheName);
+  const hit = await matchFromCache(active, request);
+  if (hit) return hit;
   if (await caches.has(LKG_NAME)) {
     const lkg = await caches.open(LKG_NAME);
-    const lkgHit = await lkg.match(request);
+    const lkgHit = await matchFromCache(lkg, request);
     if (lkgHit) return lkgHit;
-    if (request.mode === 'navigate' || request.url.includes('?')) {
-      const lkgNavHit = await lkg.match(request, { ignoreSearch: true });
-      if (lkgNavHit) return lkgNavHit;
-    }
   }
   return undefined;
 }
@@ -290,39 +308,45 @@ self.addEventListener('fetch', (event) => {
   // Network-only API / LAN relay endpoints must never be cached or intercepted.
   if (isNetworkOnlyPath(pathname)) return;
 
-  // Optional MediaPipe / WASM / Task models cached lazily in separate optional cache.
+  // Optional MediaPipe / WASM / Task models: cache-first in separate optional cache with network fallback.
   if (isOptionalMediaPipeRequest(pathname)) {
     event.respondWith(
-      fetch(event.request)
-        .then((resp) => {
-          if (resp && resp.ok && resp.type === 'basic') {
-            const copy = resp.clone();
-            caches.open(OPTIONAL_CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return resp;
-        })
-        .catch(async () => {
-          const optCache = await caches.open(OPTIONAL_CACHE_NAME);
-          return optCache.match(event.request);
-        })
+      (async () => {
+        const optCache = await caches.open(OPTIONAL_CACHE_NAME);
+        const cached = await optCache.match(event.request);
+        if (cached) return cached;
+        const resp = await fetch(event.request);
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          await optCache.put(event.request, resp.clone());
+        }
+        return resp;
+      })()
     );
     return;
   }
 
-  // Static 3D GLB binaries: cache-first across active + LKG fallback.
+  // Static 3D GLB binaries: active cache -> network fetch (caching only HTTP 200) -> LKG fallback only on fetch failure.
   if (pathname.endsWith('.glb')) {
     event.respondWith(
       (async () => {
         const cacheName = await resolveActiveCacheName();
-        const hit = await matchActiveOrLkg(event.request, cacheName);
+        const active = await caches.open(cacheName);
+        const hit = await matchFromCache(active, event.request);
         if (hit) return hit;
-        const resp = await fetch(event.request);
-        if (resp && resp.ok && resp.type === 'basic') {
-          const copy = resp.clone();
-          const cache = await caches.open(cacheName);
-          await cache.put(event.request, copy);
+        try {
+          const resp = await fetch(event.request);
+          if (resp && resp.status === 200 && resp.type === 'basic') {
+            await active.put(event.request, resp.clone());
+          }
+          return resp;
+        } catch (err) {
+          if (await caches.has(LKG_NAME)) {
+            const lkg = await caches.open(LKG_NAME);
+            const lkgHit = await matchFromCache(lkg, event.request);
+            if (lkgHit) return lkgHit;
+          }
+          throw err;
         }
-        return resp;
       })()
     );
     return;
@@ -334,7 +358,7 @@ self.addEventListener('fetch', (event) => {
       const cacheName = await resolveActiveCacheName();
       try {
         const resp = await fetch(event.request);
-        if (resp && resp.ok && resp.type === 'basic') {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
           const copy = resp.clone();
           const cache = await caches.open(cacheName);
           await cache.put(event.request, copy);

@@ -167,16 +167,18 @@ test('StructureHighlightController: isolates shared material, preserves shader h
   hiMat.addEventListener('dispose', () => { disposedCount++; });
   xray1.material.addEventListener('dispose', () => { xrayDisposedCount++; });
 
-  // Cut-plane sync toggles side on active opaque highlight clone
+  // Cut-plane sync toggles side on BOTH active opaque highlight clone and baseMaterial
   ctrl.syncCutSide(true);
   assert.equal(hiMat.side, THREE.DoubleSide);
+  assert.equal(sharedMat.side, THREE.DoubleSide);
   ctrl.syncCutSide(false);
   assert.equal(hiMat.side, THREE.FrontSide);
+  assert.equal(sharedMat.side, THREE.FrontSide);
 
-  // Switching selection restores & disposes previous clone + xray mesh, reveals hidden fascia, boosts opacity
+  // Switching selection restores mesh/material/visibility and removes xray overlay while keeping clones pooled
   const res2 = ctrl.applyToPods('prevertebral_fascia', [{ structures, mirroredX: false }], false);
-  assert.equal(disposedCount, 1, 'previous highlight clone must be disposed');
-  assert.equal(xrayDisposedCount, 1, 'previous xray clone must be disposed');
+  assert.equal(disposedCount, 0, 'pooled highlight clone must stay alive across switches');
+  assert.equal(xrayDisposedCount, 0, 'pooled xray clone must stay alive across switches');
   assert.equal(parentGroup.children.includes(xray1), false, 'previous xray mesh must be removed from parent');
   assert.equal(mSelected.material, sharedMat);
   assert.equal(mSelected.renderOrder, 0);
@@ -195,18 +197,34 @@ test('StructureHighlightController: isolates shared material, preserves shader h
   xray2.material.addEventListener('dispose', () => { fasciaXrayDisposed++; });
   // clearForMeshes restores visibility/material/renderOrder cleanly prior to pod eviction
   ctrl.clearForMeshes([mHiddenFascia]);
-  assert.equal(fasciaDisposed, 1);
-  assert.equal(fasciaXrayDisposed, 1);
+  assert.equal(fasciaDisposed, 0, 'fascia clone remains pooled until baseMat.dispose() or ctrl.dispose()');
+  assert.equal(fasciaXrayDisposed, 0);
   assert.equal(parentGroup.children.includes(xray2), false);
   assert.equal(mHiddenFascia.material, fasciaMat);
   assert.equal(mHiddenFascia.visible, false);
   assert.equal(mHiddenFascia.renderOrder, 4);
   assert.equal(ctrl.getActiveCount(), 0);
 
+  // Re-selecting anterior_scalene reuses exact pooled highlight/xray material instances
+  ctrl.applyToPods('anterior_scalene', [{ structures, mirroredX: false }], false);
+  assert.equal(mSelected.material, hiMat, 'pooled highlightMaterial must be reused');
+  const xray1Again = parentGroup.children.find((c) => c.userData?.isHighlightXray);
+  assert.equal(xray1Again?.material, xray1.material, 'pooled xrayMaterial must be reused');
+  ctrl.clearAll();
+
+  // Disposing baseMat (pod eviction) disposes and evicts its pooled clones immediately
+  sharedMat.dispose();
+  assert.equal(disposedCount, 1, 'sharedMat.dispose() must dispose pooled highlight clone');
+  assert.equal(xrayDisposedCount, 1, 'sharedMat.dispose() must dispose pooled xray clone');
+
+  // ctrl.dispose() disposes any remaining pooled clones
+  ctrl.dispose();
+  assert.equal(fasciaDisposed, 1, 'ctrl.dispose() must dispose remaining pooled highlight clone');
+  assert.equal(fasciaXrayDisposed, 1, 'ctrl.dispose() must dispose remaining pooled xray clone');
+
   // Clean up test geometries/materials
   mSelected.geometry.dispose();
   mSibling.geometry.dispose();
   mHiddenFascia.geometry.dispose();
-  sharedMat.dispose();
   fasciaMat.dispose();
 });

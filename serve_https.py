@@ -23,6 +23,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import hmac
 import http.server
@@ -43,7 +44,7 @@ import time
 import urllib.parse
 import webbrowser
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Deque, Dict, List, Optional
 
 
 ROOT = Path(__file__).resolve().parent
@@ -247,7 +248,7 @@ class RoomRelay:
     def __init__(self, default_ttl_sec: float = DEFAULT_TOKEN_TTL_SEC) -> None:
         self.lock = threading.Lock()
         self.conds: Dict[str, threading.Condition] = {}
-        self.latest: Dict[str, tuple[int, str, float]] = {}
+        self.queues: Dict[str, Deque[tuple[int, str, float]]] = {}
         self.room_tokens: Dict[str, Dict[str, float]] = {}
         self.token_protected_rooms: set[str] = set()
         self.host_cmds: Dict[str, List[tuple[int, dict, float]]] = {}
@@ -257,13 +258,12 @@ class RoomRelay:
         self.seq = 0
         self.default_ttl_sec = max(60.0, float(default_ttl_sec))
 
-    def _cond_for(self, room: str) -> threading.Condition:
-        with self.lock:
-            c = self.conds.get(room)
-            if c is None:
-                c = threading.Condition(self.lock)
-                self.conds[room] = c
-            return c
+    def _cond_for_locked(self, room: str) -> threading.Condition:
+        c = self.conds.get(room)
+        if c is None:
+            c = threading.Condition(self.lock)
+            self.conds[room] = c
+        return c
 
     def _prune_tokens_locked(self, room: str, now_mono: float) -> None:
         toks = self.room_tokens.get(room)
@@ -272,6 +272,29 @@ class RoomRelay:
         expired = [t for t, exp in toks.items() if exp <= now_mono]
         for t in expired:
             del toks[t]
+
+    def _validate_token_locked(
+        self,
+        clean_room: str,
+        provided_token: Optional[str],
+        require_token: bool,
+        now_mono: float,
+    ) -> tuple[bool, str]:
+        self._prune_tokens_locked(clean_room, now_mono)
+        toks = self.room_tokens.get(clean_room, {})
+        room_protected = require_token or (clean_room in self.token_protected_rooms)
+        if provided_token:
+            matched = False
+            for active_tok, exp in toks.items():
+                if exp > now_mono and hmac.compare_digest(provided_token, active_tok):
+                    matched = True
+                    break
+            if matched:
+                return True, "ok"
+            return False, "Invalid or expired session token"
+        if room_protected:
+            return False, "Missing session token for room"
+        return True, "ok"
 
     def _prune_host_cmds_locked(self, room: str, now_mono: float) -> None:
         cmds = self.host_cmds.get(room)
@@ -285,11 +308,11 @@ class RoomRelay:
             self.host_cmds.pop(room, None)
 
     def _prune_stale_rooms_locked(self, now_mono: float, keep_room: str) -> None:
-        if len(self.latest) <= 128 and len(self.conds) <= 128 and len(self.host_last_seen) <= 128:
+        if len(self.queues) <= 128 and len(self.conds) <= 128 and len(self.host_last_seen) <= 128:
             return
         cutoff = now_mono - 3600.0
         all_rooms = (
-            set(self.latest.keys())
+            set(self.queues.keys())
             | set(self.conds.keys())
             | set(self.room_tokens.keys())
             | set(self.token_protected_rooms)
@@ -299,10 +322,11 @@ class RoomRelay:
         for k in all_rooms:
             if k == keep_room:
                 continue
-            last_imu = self.latest[k][2] if k in self.latest else -1e9
+            q = self.queues.get(k)
+            last_imu = q[-1][2] if q else -1e9
             last_host = self.host_last_seen.get(k, -1e9)
             if max(last_imu, last_host) < cutoff:
-                self.latest.pop(k, None)
+                self.queues.pop(k, None)
                 self.conds.pop(k, None)
                 self.room_tokens.pop(k, None)
                 self.token_protected_rooms.discard(k)
@@ -335,21 +359,7 @@ class RoomRelay:
         clean_room = sanitize_room(room)
         now_mono = time.monotonic()
         with self.lock:
-            self._prune_tokens_locked(clean_room, now_mono)
-            toks = self.room_tokens.get(clean_room, {})
-            room_protected = require_token or (clean_room in self.token_protected_rooms)
-            if provided_token:
-                matched = False
-                for active_tok, exp in toks.items():
-                    if exp > now_mono and hmac.compare_digest(provided_token, active_tok):
-                        matched = True
-                        break
-                if matched:
-                    return True, "ok"
-                return False, "Invalid or expired session token"
-            if room_protected:
-                return False, "Missing session token for room"
-            return True, "ok"
+            return self._validate_token_locked(clean_room, provided_token, require_token, now_mono)
 
     def record_host_presence(self, room: str) -> None:
         clean_room = sanitize_room(room)
@@ -374,46 +384,137 @@ class RoomRelay:
             self._prune_stale_rooms_locked(now_mono, clean_room)
             return s
 
-    def drain_host_cmds(self, room: str) -> tuple[bool, List[dict]]:
+    def _drain_host_cmds_locked(
+        self,
+        clean_room: str,
+        now_mono: float,
+        last_cmd_seq: Optional[int] = None,
+    ) -> tuple[bool, List[dict]]:
+        self._prune_host_cmds_locked(clean_room, now_mono)
+        last_host = self.host_last_seen.get(clean_room)
+        host_present = last_host is not None and (now_mono - last_host) <= self.host_presence_ttl_sec
+        if last_cmd_seq is None:
+            raw_queue = self.host_cmds.pop(clean_room, [])
+            return host_present, [item[1] for item in raw_queue]
+        cur_queue = self.host_cmds.get(clean_room, [])
+        remaining = [item for item in cur_queue if item[0] > last_cmd_seq]
+        if remaining:
+            self.host_cmds[clean_room] = remaining
+        else:
+            self.host_cmds.pop(clean_room, None)
+        out: List[dict] = []
+        for s, cmd, _ in remaining:
+            if isinstance(cmd, dict) and "cmdSeq" not in cmd:
+                copied = dict(cmd)
+                copied["cmdSeq"] = s
+                out.append(copied)
+            else:
+                out.append(cmd)
+        return host_present, out
+
+    def drain_host_cmds(self, room: str, last_cmd_seq: Optional[int] = None) -> tuple[bool, List[dict]]:
         clean_room = sanitize_room(room)
         now_mono = time.monotonic()
         with self.lock:
-            self._prune_host_cmds_locked(clean_room, now_mono)
-            raw_queue = self.host_cmds.pop(clean_room, [])
-            last_host = self.host_last_seen.get(clean_room)
-            host_present = last_host is not None and (now_mono - last_host) <= self.host_presence_ttl_sec
-            return host_present, [item[1] for item in raw_queue]
+            return self._drain_host_cmds_locked(clean_room, now_mono, last_cmd_seq=last_cmd_seq)
 
     def publish(self, room: str, payload: str) -> int:
         clean_room = sanitize_room(room)
-        c = self._cond_for(clean_room)
         now_mono = time.monotonic()
-        with c:
+        with self.lock:
+            c = self._cond_for_locked(clean_room)
             self.seq += 1
             s = self.seq
-            self.latest[clean_room] = (s, payload, now_mono)
+            q = self.queues.get(clean_room)
+            if q is None:
+                q = collections.deque(maxlen=64)
+                self.queues[clean_room] = q
+            q.append((s, payload, now_mono))
             self._prune_stale_rooms_locked(now_mono, clean_room)
             c.notify_all()
             return s
 
+    def publish_and_drain(
+        self,
+        room: str,
+        payload: str,
+        provided_token: Optional[str],
+        require_token: bool,
+        last_cmd_seq: Optional[int] = None,
+    ) -> tuple[bool, str, int, bool, List[dict]]:
+        clean_room = sanitize_room(room)
+        now_mono = time.monotonic()
+        with self.lock:
+            ok, reason = self._validate_token_locked(clean_room, provided_token, require_token, now_mono)
+            if not ok:
+                return False, reason, 0, False, []
+            c = self._cond_for_locked(clean_room)
+            self.seq += 1
+            s = self.seq
+            q = self.queues.get(clean_room)
+            if q is None:
+                q = collections.deque(maxlen=64)
+                self.queues[clean_room] = q
+            q.append((s, payload, now_mono))
+            host_present, cmds = self._drain_host_cmds_locked(clean_room, now_mono, last_cmd_seq=last_cmd_seq)
+            self._prune_stale_rooms_locked(now_mono, clean_room)
+            c.notify_all()
+            return True, "ok", s, host_present, cmds
+
     def get_latest(self, room: str) -> Optional[str]:
         clean_room = sanitize_room(room)
         with self.lock:
-            item = self.latest.get(clean_room)
-            return item[1] if item else None
+            q = self.queues.get(clean_room)
+            return q[-1][1] if q else None
 
     def wait_next(self, room: str, last_seq: int, timeout: float = 15.0) -> tuple[int, Optional[str]]:
         clean_room = sanitize_room(room)
-        c = self._cond_for(clean_room)
-        with c:
-            cur = self.latest.get(clean_room)
-            if cur is not None and cur[0] > last_seq:
-                return cur[0], cur[1]
+        with self.lock:
+            c = self._cond_for_locked(clean_room)
+            q = self.queues.get(clean_room)
+            if q:
+                for item in q:
+                    if item[0] > last_seq:
+                        return item[0], item[1]
             c.wait(timeout=timeout)
-            cur = self.latest.get(clean_room)
-            if cur is not None and cur[0] > last_seq:
-                return cur[0], cur[1]
+            q = self.queues.get(clean_room)
+            if q:
+                for item in q:
+                    if item[0] > last_seq:
+                        return item[0], item[1]
             return last_seq, None
+
+    def wait_next_batch_checked(
+        self,
+        room: str,
+        provided_token: Optional[str],
+        require_token: bool,
+        last_seq: int,
+        timeout: float = 12.0,
+    ) -> tuple[bool, int, List[str]]:
+        clean_room = sanitize_room(room)
+        now_mono = time.monotonic()
+        with self.lock:
+            ok, _ = self._validate_token_locked(clean_room, provided_token, require_token, now_mono)
+            if not ok:
+                return False, last_seq, []
+            self.host_last_seen[clean_room] = now_mono
+            c = self._cond_for_locked(clean_room)
+            q = self.queues.get(clean_room)
+            if q and q[-1][0] > last_seq:
+                items = [item for item in q if item[0] > last_seq]
+                return True, items[-1][0], [item[1] for item in items]
+            c.wait(timeout=timeout)
+            after_mono = time.monotonic()
+            ok, _ = self._validate_token_locked(clean_room, provided_token, require_token, after_mono)
+            if not ok:
+                return False, last_seq, []
+            self.host_last_seen[clean_room] = after_mono
+            q = self.queues.get(clean_room)
+            if q and q[-1][0] > last_seq:
+                items = [item for item in q if item[0] > last_seq]
+                return True, items[-1][0], [item[1] for item in items]
+            return True, last_seq, []
 
 
 def resolve_web_root(override_root: Optional[Path] = None) -> tuple[Path, str]:
@@ -454,6 +555,7 @@ def make_handler(
 
     class SonoHandler(http.server.BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        timeout = 30.0
 
         def log_message(self, format: str, *args) -> None:  # noqa: A002
             pass
@@ -532,7 +634,15 @@ def make_handler(
                     self._send_json({"error": reason}, 403)
                     return
                 cmd_type = body_obj.get("type")
-                if cmd_type not in ("hello_ack", "cal_guide", "host_cal_guide", "recalibrate_required", "host_heartbeat"):
+                if cmd_type not in (
+                    "hello_ack",
+                    "cal_guide",
+                    "host_cal_guide",
+                    "recalibrate_required",
+                    "host_heartbeat",
+                    "ping",
+                    "pong",
+                ):
                     self._send_json({"error": "Unsupported host command type"}, 400)
                     return
                 seq = relay.enqueue_host_cmd(room, body_obj)
@@ -565,14 +675,23 @@ def make_handler(
                 self._send_json({"error": "Room mismatch"}, 403)
                 return
 
+            last_cmd_seq: Optional[int] = None
+            raw_ack = (qs.get("lastCmdSeq") or [""])[0].strip()
+            if raw_ack:
+                try:
+                    last_cmd_seq = int(raw_ack)
+                except ValueError:
+                    last_cmd_seq = None
+            elif isinstance(body_obj.get("lastCmdSeq"), int) and not isinstance(body_obj.get("lastCmdSeq"), bool):
+                last_cmd_seq = body_obj["lastCmdSeq"]
+
             token = self._extract_token(qs, body_obj)
-            ok, reason = relay.validate_token(room, token, require_token=require_token)
+            ok, reason, seq, host_present, cmds = relay.publish_and_drain(
+                room, raw, token, require_token=require_token, last_cmd_seq=last_cmd_seq
+            )
             if not ok:
                 self._send_json({"error": reason}, 403)
                 return
-
-            seq = relay.publish(room, raw)
-            host_present, cmds = relay.drain_host_cmds(room)
             self._send_json({"ok": True, "seq": seq, "room": room, "hostPresent": host_present, "cmds": cmds})
 
         def _serve_static(self, raw_path: str, head_only: bool) -> None:
@@ -594,10 +713,70 @@ def make_handler(
                     return
 
             ctype, _ = mimetypes.guess_type(str(target))
-            size = target.stat().st_size
+            st = target.stat()
+            size = st.st_size
+            etag = f'"{st.st_mtime_ns:x}-{size:x}"'
+            inm = (self.headers.get("If-None-Match") or "").strip()
+            if inm and (inm == etag or inm == "*" or etag in [p.strip() for p in inm.split(",")]):
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                return
+
+            range_hdr = (self.headers.get("Range") or "").strip()
+            if range_hdr.startswith("bytes=") and size > 0:
+                spec = range_hdr[6:].split(",", 1)[0].strip()
+                if "-" in spec:
+                    s_part, e_part = spec.split("-", 1)
+                    try:
+                        if s_part == "":
+                            suffix = int(e_part)
+                            if suffix <= 0:
+                                raise ValueError("invalid suffix")
+                            start = max(0, size - suffix)
+                            end = size - 1
+                        else:
+                            start = int(s_part)
+                            end = int(e_part) if e_part else size - 1
+                        if start < 0 or end < start or start >= size:
+                            self.send_response(416)
+                            self.send_header("Content-Range", f"bytes */{size}")
+                            self.send_header("Content-Length", "0")
+                            self.end_headers()
+                            return
+                        end = min(end, size - 1)
+                        length = end - start + 1
+                        self.send_response(206)
+                        self.send_header("Content-Type", ctype or "application/octet-stream")
+                        self.send_header("Accept-Ranges", "bytes")
+                        self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                        self.send_header("Content-Length", str(length))
+                        self.send_header("ETag", etag)
+                        self.send_header("Cache-Control", "no-cache")
+                        self.end_headers()
+                        if not head_only:
+                            try:
+                                with target.open("rb") as f:
+                                    f.seek(start)
+                                    remaining = length
+                                    while remaining > 0:
+                                        chunk = f.read(min(65536, remaining))
+                                        if not chunk:
+                                            break
+                                        self.wfile.write(chunk)
+                                        remaining -= len(chunk)
+                            except (BrokenPipeError, ConnectionResetError, OSError):
+                                pass
+                        return
+                    except ValueError:
+                        pass
+
             self.send_response(200)
             self.send_header("Content-Type", ctype or "application/octet-stream")
             self.send_header("Content-Length", str(size))
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("ETag", etag)
             self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             if not head_only:
@@ -662,27 +841,30 @@ def make_handler(
                 if not ok:
                     self._send_json({"error": reason}, 403)
                     return
+                self.close_connection = True
+                try:
+                    self.connection.settimeout(None)
+                except OSError:
+                    pass
                 relay.record_host_presence(room)
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                 self.send_header("Cache-Control", "no-cache")
-                self.send_header("Connection", "keep-alive")
+                self.send_header("Connection", "close")
                 self.send_header("X-Accel-Buffering", "no")
                 self.end_headers()
                 last_seq = 0
                 try:
                     while True:
-                        ok, _ = relay.validate_token(room, token, require_token=require_token)
+                        ok, seq, payloads = relay.wait_next_batch_checked(
+                            room, token, require_token=require_token, last_seq=last_seq, timeout=12.0
+                        )
                         if not ok:
                             return
-                        relay.record_host_presence(room)
-                        seq, payload = relay.wait_next(room, last_seq, timeout=12.0)
-                        ok, _ = relay.validate_token(room, token, require_token=require_token)
-                        if not ok:
-                            return
-                        if payload is not None:
+                        if payloads:
                             last_seq = seq
-                            msg = f"data: {payload}\n\n".encode("utf-8")
+                            chunks = [f"data: {p}\n\n" for p in payloads]
+                            msg = "".join(chunks).encode("utf-8")
                         else:
                             msg = b": keepalive\n\n"
                         self.wfile.write(msg)
@@ -698,9 +880,15 @@ def make_handler(
 class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    request_queue_size = 64
     ssl_ctx: Optional[ssl.SSLContext] = None
 
     def process_request_thread(self, request, client_address) -> None:
+        try:
+            request.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            request.settimeout(30.0)
+        except OSError:
+            pass
         if self.ssl_ctx is not None:
             try:
                 request = self.ssl_ctx.wrap_socket(request, server_side=True)

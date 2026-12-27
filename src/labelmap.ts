@@ -70,7 +70,9 @@ ${DEFORM_GLSL}
 void main(){
   vec4 wp = modelMatrix * vec4(position, 1.0);
   wp.xyz = applyDeformW(wp.xyz);
-  vFib = mat3(modelMatrix) * vec3(uv.x, uv.y, uv1.x);
+  vec3 c0 = modelMatrix[0].xyz, c1 = modelMatrix[1].xyz, c2 = modelMatrix[2].xyz;
+  vec3 u0 = c0 / max(length(c0), 1e-12), u1 = c1 / max(length(c1), 1e-12), u2 = c2 / max(length(c2), 1e-12);
+  vFib = u0 * uv.x + u1 * uv.y + u2 * uv1.x;
   vTen = color.r;
   gl_Position = projectionMatrix * (viewMatrix * wp);
 }`;
@@ -124,7 +126,10 @@ ${DEFORM_GLSL}
 void main(){
   vec4 wp = modelMatrix * vec4(position, 1.0);
   wp.xyz = applyDeformW(wp.xyz);
-  vNormalW = normalize(mat3(modelMatrix) * normal + vec3(1e-6));
+  vec3 c0 = modelMatrix[0].xyz, c1 = modelMatrix[1].xyz, c2 = modelMatrix[2].xyz;
+  vec3 u0 = c0 / max(length(c0), 1e-12), u1 = c1 / max(length(c1), 1e-12), u2 = c2 / max(length(c2), 1e-12);
+  vec3 nw = u0 * normal.x + u1 * normal.y + u2 * normal.z;
+  vNormalW = dot(nw, nw) > 1e-12 ? normalize(nw) : vec3(0.0, 0.0, 1.0);
   gl_Position = projectionMatrix * (viewMatrix * wp);
 }`;
 
@@ -137,7 +142,7 @@ layout(location = 1) out vec4 o1; // worldNormalXYZ, hitFlag(1.0)
 void main(){
   float zDistM = gl_FragCoord.z * 0.010;
   o0 = vec4(uId, zDistM, uThicknessMm, uAnisotropy);
-  vec3 n = normalize(vNormalW + vec3(1e-6));
+  vec3 n = dot(vNormalW, vNormalW) > 1e-12 ? normalize(vNormalW) : vec3(0.0, 0.0, 1.0);
   o1 = vec4(gl_FrontFacing ? n : -n, 1.0);
 }`;
 
@@ -261,13 +266,14 @@ export class LabelMap {
   readonly singleAttachment: boolean;
   readonly rtA: THREE.WebGLRenderTarget;
   readonly rtB: THREE.WebGLRenderTarget;
-  readonly rtSheetA: THREE.WebGLRenderTarget;
-  readonly rtSheetB: THREE.WebGLRenderTarget;
+  rtSheetA: THREE.WebGLRenderTarget | null = null;
+  rtSheetB: THREE.WebGLRenderTarget | null = null;
   private singleScene = new THREE.Scene();
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1.20);
   private sheetCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 0.010);
   private items: LabelItem[] = [];
   private sheetItems: SheetItem[] = [];
+  private registeredMeshes = new Set<THREE.Mesh>();
   private excludedSids = new Set<string>();
   private respExcursionM = 0;
   private respY = 0;
@@ -279,6 +285,7 @@ export class LabelMap {
     uDeformDir: { value: new THREE.Vector3(0, 0, -1) },
     uDeformIndent: { value: 0 },
     uDeformRadius: { value: 0.04 },
+    uArteryPulse: { value: 0 },
     uRigidMask: { value: 0 },
     uRespExcursionM: { value: 0 },
     uRespY: { value: 0 },
@@ -297,19 +304,8 @@ export class LabelMap {
       depthBuffer: true,
       stencilBuffer: true,
     } as const;
-    const sheetOpts = {
-      count: 2,
-      type: THREE.HalfFloatType,
-      format: THREE.RGBAFormat,
-      minFilter: THREE.NearestFilter,
-      magFilter: THREE.NearestFilter,
-      depthBuffer: true,
-      stencilBuffer: false,
-    } as const;
     this.rtA = new THREE.WebGLRenderTarget(size, size, opts);
     this.rtB = new THREE.WebGLRenderTarget(size, size, opts);
-    this.rtSheetA = new THREE.WebGLRenderTarget(size, size, sheetOpts);
-    this.rtSheetB = new THREE.WebGLRenderTarget(size, size, sheetOpts);
     this.singleScene.matrixWorldAutoUpdate = false;
     this.cam.matrixAutoUpdate = false;
     this.cam.matrixWorldAutoUpdate = false;
@@ -327,11 +323,13 @@ export class LabelMap {
     if (!u) {
       this.deformUniforms.uDeformOn.value = 0;
       this.deformUniforms.uDeformIndent.value = 0;
+      this.deformUniforms.uArteryPulse.value = 0;
       return;
     }
     if (u.uDeformOn !== undefined) this.deformUniforms.uDeformOn.value = u.uDeformOn;
     if (u.uDeformIndent !== undefined) this.deformUniforms.uDeformIndent.value = u.uDeformIndent;
     if (u.uDeformRadius !== undefined) this.deformUniforms.uDeformRadius.value = u.uDeformRadius;
+    if (u.uArteryPulse !== undefined) this.deformUniforms.uArteryPulse.value = u.uArteryPulse;
     if (u.uDeformOrigin) this.deformUniforms.uDeformOrigin.value.set(...u.uDeformOrigin);
     if (u.uDeformDir) this.deformUniforms.uDeformDir.value.set(...u.uDeformDir);
     if (u.uRespExcursionM !== undefined) this.setRespiratoryExcursionM(u.uRespExcursionM);
@@ -392,6 +390,12 @@ export class LabelMap {
     return signed * it.respWeight;
   }
 
+  private rebuildRegisteredMeshes() {
+    this.registeredMeshes.clear();
+    for (const it of this.items) this.registeredMeshes.add(it.src);
+    for (const st of this.sheetItems) this.registeredMeshes.add(st.src);
+  }
+
   getEntryCount(): number {
     return this.items.length;
   }
@@ -400,7 +404,7 @@ export class LabelMap {
     const sid = (mesh.userData?.sid as string) || mesh.name || '';
     if (sid && this.excludedSids.has(sid)) return false;
     if (!this.filterActive) {
-      return this.items.some((it) => it.src === mesh) || this.sheetItems.some((st) => st.src === mesh);
+      return this.registeredMeshes.has(mesh);
     }
     return this.enabled.has(mesh);
   }
@@ -468,11 +472,28 @@ export class LabelMap {
         wHalf: new THREE.Vector3(),
       });
     }
+    this.rebuildRegisteredMeshes();
   }
 
   setSheetEntries(entries: SheetEntry[]) {
     this.sheetItems = [];
-    if (entries.length === 0) return;
+    if (entries.length === 0) {
+      this.rebuildRegisteredMeshes();
+      return;
+    }
+    if (!this.singleAttachment && (!this.rtSheetA || !this.rtSheetB)) {
+      const sheetOpts = {
+        count: 2,
+        type: THREE.HalfFloatType,
+        format: THREE.RGBAFormat,
+        minFilter: THREE.NearestFilter,
+        magFilter: THREE.NearestFilter,
+        depthBuffer: true,
+        stencilBuffer: false,
+      } as const;
+      this.rtSheetA = new THREE.WebGLRenderTarget(this.size, this.size, sheetOpts);
+      this.rtSheetB = new THREE.WebGLRenderTarget(this.size, this.size, sheetOpts);
+    }
     if (!this.sheetMat) {
       this.sheetMat = new THREE.RawShaderMaterial({
         glslVersion: THREE.GLSL3,
@@ -524,6 +545,7 @@ export class LabelMap {
         wHalf: new THREE.Vector3(),
       });
     }
+    this.rebuildRegisteredMeshes();
   }
 
   hasActiveSheets(): boolean {
@@ -571,177 +593,229 @@ export class LabelMap {
   private _boxW = new THREE.Box3();
   private _c = new THREE.Vector3();
   private _prevClear = new THREE.Color();
+  private _prevViewport = new THREE.Vector4();
+  private _prevScissor = new THREE.Vector4();
   private _cx = new THREE.Vector3();
   private _cy = new THREE.Vector3();
   private _cz = new THREE.Vector3();
   private _pass0Items: LabelItem[] = [];
   private _pass1Items: LabelItem[] = [];
+  private _p0Bounds: number[] = [];
+  private _p1Bounds: number[] = [];
   private _sheetPass0: SheetItem[] = [];
   private _sheetPass1: SheetItem[] = [];
 
-  render(renderer: THREE.WebGLRenderer, f: PlaneFrame) {
+  render(renderer: THREE.WebGLRenderer, f: PlaneFrame, renderSheets = true) {
     this.frame = f;
     const prevRT = renderer.getRenderTarget();
     const prevClear = renderer.getClearColor(this._prevClear);
     const prevAlpha = renderer.getClearAlpha();
     const prevAuto = renderer.autoClear;
-    renderer.autoClear = false;
-    renderer.setScissorTest(false);
-    renderer.setClearColor(0x000000, 0);
-    const useAll = !this.filterActive;
-    const deformPad = this.deformUniforms.uDeformOn.value > 0.5 ? this.deformUniforms.uDeformIndent.value + 0.002 : 0;
-
-    // Lossless +-8 mm plane-slab + oriented slice-box culling eliminates off-plane draw calls
-    const p0 = this._pass0Items;
-    const p1 = this._pass1Items;
-    p0.length = 0;
-    p1.length = 0;
-    const fx = Math.abs(f.lat.x), fy = Math.abs(f.lat.y), fz = Math.abs(f.lat.z);
-    const dx = Math.abs(f.depth.x), dy = Math.abs(f.depth.y), dz = Math.abs(f.depth.z);
-    const ex = Math.abs(f.elev.x), ey = Math.abs(f.elev.y), ez = Math.abs(f.elev.z);
-    const c = this._c;
-
-    for (const it of this.items) {
-      if (!useAll && !this.enabled.has(it.src)) continue;
-      this.resolveItemMeta(it);
-      if (this.excludedSids.size > 0 && it.sid && this.excludedSids.has(it.sid)) continue;
-      const itemRespY = this.computeItemRespY(it);
-      c.copy(it.wCenter);
-      c.y += itemRespY;
-      c.sub(f.origin);
-      const he = it.wHalf;
-      const uC = c.dot(f.lat), uR = fx * he.x + fy * he.y + fz * he.z + deformPad;
-      if (uC + uR < f.uMin - 0.002 || uC - uR > f.uMax + 0.002) continue;
-      const vC = c.dot(f.depth), vR = dx * he.x + dy * he.y + dz * he.z + deformPad;
-      if (vC + vR < f.vMin - 0.002 || vC - vR > f.vMax + 0.002) continue;
-      const eC = c.dot(f.elev), eR = ex * he.x + ey * he.y + ez * he.z + deformPad;
-      if (eC - eR > 0.008 || eC + eR < -0.008) continue;
-      if (eC + eR >= -0.001) p0.push(it);
-      if (eC - eR <= 0.001) p1.push(it);
-    }
-
-    const colorUniforms = this.colorMat!.uniforms;
+    const prevScissorTest = renderer.getScissorTest();
+    const prevViewport = renderer.getViewport(this._prevViewport);
+    const prevScissor = renderer.getScissor(this._prevScissor);
     const colorState = renderer.state.buffers.color;
     const depthState = renderer.state.buffers.depth;
     const stencilState = renderer.state.buffers.stencil;
-    for (const pass of [0, 1]) {
-      // pass 0 looks along +E (camera axes x=-L, y=D, z=-E); pass 1 looks along -E (x=L, y=D, z=E)
-      const sx = pass === 0 ? -1 : 1;
-      const cx = this._cx.copy(f.lat).multiplyScalar(sx);
-      const cy = this._cy.copy(f.depth);
-      const cz = this._cz.crossVectors(cx, cy);
-      this.cam.matrixWorld.makeBasis(cx, cy, cz).setPosition(f.origin);
-      this.cam.matrixWorldInverse.copy(this.cam.matrixWorld).invert();
-      if (pass === 0) { this.cam.left = -f.uMax; this.cam.right = -f.uMin; }
-      else { this.cam.left = f.uMin; this.cam.right = f.uMax; }
-      this.cam.bottom = f.vMin; this.cam.top = f.vMax;
-      this.cam.near = 0.0; this.cam.far = 1.20;
-      this.cam.updateProjectionMatrix();
-      renderer.setRenderTarget(pass === 0 ? this.rtA : this.rtB);
-      colorState.setMask(true);
-      depthState.setMask(true);
-      stencilState.setMask(0xff);
-      stencilState.setClear(128);
-      renderer.clear(true, true, true);
-      const activeList = pass === 0 ? p0 : p1;
-      for (const it of activeList) {
-        depthState.setMask(true);
-        stencilState.setMask(0xff);
-        stencilState.setClear(128);
-        renderer.clear(false, true, true); // clears depth=1 and stencil=128 (color kept!)
-        this.deformUniforms.uRigidMask.value = it.rigidMask;
-        this.deformUniforms.uRespMask.value = it.respWeight;
-        this.deformUniforms.uRespY.value = this.computeItemRespY(it);
-        this.singleScene.children.length = 1;
-        this.singleScene.children[0] = it.stencilBack;
-        renderer.render(this.singleScene, this.cam);
-        this.singleScene.children[0] = it.stencilFront;
-        renderer.render(this.singleScene, this.cam);
-        colorUniforms.uId.value = encodeHalfFloatId(it.index);
-        colorUniforms.uRank.value = it.rank;
-        this.singleScene.children[0] = it.color;
-        renderer.render(this.singleScene, this.cam);
-      }
-    }
+    try {
+      renderer.autoClear = false;
+      renderer.setScissorTest(false);
+      renderer.setClearColor(0x000000, 0);
+      const useAll = !this.filterActive;
+      const deformPad =
+        (this.deformUniforms.uDeformOn.value > 0.5 ? Math.abs(this.deformUniforms.uDeformIndent.value) * 1.35 + 0.004 : 0.002)
+        + (Math.abs(this.deformUniforms.uArteryPulse.value) > 1e-4 ? 0.002 : 0);
 
-    // Dedicated ACOUSTIC_SHEET surface-crossing pass (skipped completely when empty!)
-    if (this.sheetItems.length > 0 && this.sheetMat) {
-      const sp0 = this._sheetPass0;
-      const sp1 = this._sheetPass1;
-      sp0.length = 0;
-      sp1.length = 0;
-      const sheetSlab = 0.002 + deformPad;
-      for (const st of this.sheetItems) {
-        if (!useAll && !this.enabled.has(st.src)) continue;
-        if (this.excludedSids.size > 0 && st.sid && this.excludedSids.has(st.sid)) continue;
-        const respY = st.respWeight <= 0
-          ? 0
-          : (this.respY !== 0 ? this.respY * st.respWeight : (this.respExcursionM < 0 ? this.respExcursionM : -this.respExcursionM) * st.respWeight);
-        c.copy(st.wCenter);
-        c.y += respY;
+      // Lossless +-8 mm plane-slab + oriented slice-box culling eliminates off-plane draw calls
+      const p0 = this._pass0Items;
+      const p1 = this._pass1Items;
+      const b0 = this._p0Bounds;
+      const b1 = this._p1Bounds;
+      p0.length = 0;
+      p1.length = 0;
+      b0.length = 0;
+      b1.length = 0;
+      const fx = Math.abs(f.lat.x), fy = Math.abs(f.lat.y), fz = Math.abs(f.lat.z);
+      const dx = Math.abs(f.depth.x), dy = Math.abs(f.depth.y), dz = Math.abs(f.depth.z);
+      const ex = Math.abs(f.elev.x), ey = Math.abs(f.elev.y), ez = Math.abs(f.elev.z);
+      const c = this._c;
+
+      for (const it of this.items) {
+        if (!useAll && !this.enabled.has(it.src)) continue;
+        this.resolveItemMeta(it);
+        if (this.excludedSids.size > 0 && it.sid && this.excludedSids.has(it.sid)) continue;
+        const itemRespY = this.computeItemRespY(it);
+        c.copy(it.wCenter);
+        c.y += itemRespY;
         c.sub(f.origin);
-        const he = st.wHalf;
+        const he = it.wHalf;
         const uC = c.dot(f.lat), uR = fx * he.x + fy * he.y + fz * he.z + deformPad;
-        if (uC + uR < f.uMin - 0.002 || uC - uR > f.uMax + 0.002) continue;
+        const uLo = uC - uR, uHi = uC + uR;
+        if (uHi < f.uMin - 0.002 || uLo > f.uMax + 0.002) continue;
         const vC = c.dot(f.depth), vR = dx * he.x + dy * he.y + dz * he.z + deformPad;
-        if (vC + vR < f.vMin - 0.002 || vC - vR > f.vMax + 0.002) continue;
+        const vLo = vC - vR, vHi = vC + vR;
+        if (vHi < f.vMin - 0.002 || vLo > f.vMax + 0.002) continue;
         const eC = c.dot(f.elev), eR = ex * he.x + ey * he.y + ez * he.z + deformPad;
-        if (eC - eR > sheetSlab || eC + eR < -sheetSlab) continue;
-        if (eC + eR >= -0.001) sp0.push(st);
-        if (eC - eR <= 0.001) sp1.push(st);
+        if (eC - eR > 0.008 || eC + eR < -0.008) continue;
+        if (eC + eR >= -0.001) {
+          p0.push(it);
+          b0.push(uLo, uHi, vLo, vHi);
+        }
+        if (eC - eR <= 0.001) {
+          p1.push(it);
+          b1.push(uLo, uHi, vLo, vHi);
+        }
       }
-      const sheetUniforms = this.sheetMat.uniforms;
+
+      const colorUniforms = this.colorMat!.uniforms;
+      const uSpan = Math.max(f.uMax - f.uMin, 1e-6);
+      const vSpan = Math.max(f.vMax - f.vMin, 1e-6);
       for (const pass of [0, 1]) {
+        // pass 0 looks along +E (camera axes x=-L, y=D, z=-E); pass 1 looks along -E (x=L, y=D, z=E)
         const sx = pass === 0 ? -1 : 1;
         const cx = this._cx.copy(f.lat).multiplyScalar(sx);
         const cy = this._cy.copy(f.depth);
         const cz = this._cz.crossVectors(cx, cy);
-        this.sheetCam.matrixWorld.makeBasis(cx, cy, cz).setPosition(f.origin);
-        this.sheetCam.matrixWorldInverse.copy(this.sheetCam.matrixWorld).invert();
-        if (pass === 0) { this.sheetCam.left = -f.uMax; this.sheetCam.right = -f.uMin; }
-        else { this.sheetCam.left = f.uMin; this.sheetCam.right = f.uMax; }
-        this.sheetCam.bottom = f.vMin; this.sheetCam.top = f.vMax;
-        this.sheetCam.near = 0.0; this.sheetCam.far = 0.010;
-        this.sheetCam.updateProjectionMatrix();
-        renderer.setRenderTarget(pass === 0 ? this.rtSheetA : this.rtSheetB);
+        this.cam.matrixWorld.makeBasis(cx, cy, cz).setPosition(f.origin);
+        this.cam.matrixWorldInverse.copy(this.cam.matrixWorld).invert();
+        if (pass === 0) { this.cam.left = -f.uMax; this.cam.right = -f.uMin; }
+        else { this.cam.left = f.uMin; this.cam.right = f.uMax; }
+        this.cam.bottom = f.vMin; this.cam.top = f.vMax;
+        this.cam.near = 0.0; this.cam.far = 1.20;
+        this.cam.updateProjectionMatrix();
+        renderer.setRenderTarget(pass === 0 ? this.rtA : this.rtB);
+        renderer.setScissorTest(false);
         colorState.setMask(true);
         depthState.setMask(true);
-        stencilState.setMask(0x00);
-        renderer.clear(true, true, false);
-        const list = pass === 0 ? sp0 : sp1;
-        for (const st of list) {
-          this.deformUniforms.uRigidMask.value = st.rigidMask;
-          this.deformUniforms.uRespMask.value = st.respWeight;
-          this.deformUniforms.uRespY.value = st.respWeight <= 0
-            ? 0
-            : (this.respY !== 0 ? this.respY * st.respWeight : (this.respExcursionM < 0 ? this.respExcursionM : -this.respExcursionM) * st.respWeight);
-          sheetUniforms.uId.value = encodeHalfFloatId(st.id);
-          sheetUniforms.uThicknessMm.value = st.thicknessMm;
-          sheetUniforms.uAnisotropy.value = st.anisotropy;
-          this.singleScene.children.length = 1;
-          this.singleScene.children[0] = st.mesh;
-          renderer.render(this.singleScene, this.sheetCam);
+        stencilState.setMask(0xff);
+        stencilState.setClear(128);
+        renderer.clear(true, true, true);
+        const activeList = pass === 0 ? p0 : p1;
+        const activeBounds = pass === 0 ? b0 : b1;
+        if (activeList.length > 0) {
+          renderer.setScissorTest(true);
+          for (let i = 0; i < activeList.length; i++) {
+            const bi = i * 4;
+            const uLo = activeBounds[bi];
+            const uHi = activeBounds[bi + 1];
+            const vLo = activeBounds[bi + 2];
+            const vHi = activeBounds[bi + 3];
+            const nx0 = pass === 0 ? (f.uMax - uHi) / uSpan : (uLo - f.uMin) / uSpan;
+            const nx1 = pass === 0 ? (f.uMax - uLo) / uSpan : (uHi - f.uMin) / uSpan;
+            const ny0 = (vLo - f.vMin) / vSpan;
+            const ny1 = (vHi - f.vMin) / vSpan;
+            const sx0 = Math.max(0, Math.floor(nx0 * this.size) - 4);
+            const sx1 = Math.min(this.size, Math.ceil(nx1 * this.size) + 4);
+            const sy0 = Math.max(0, Math.floor(ny0 * this.size) - 4);
+            const sy1 = Math.min(this.size, Math.ceil(ny1 * this.size) + 4);
+            const sw = sx1 - sx0;
+            const sh = sy1 - sy0;
+            if (sw <= 0 || sh <= 0) continue;
+            const it = activeList[i];
+            renderer.setScissor(sx0, sy0, sw, sh);
+            depthState.setMask(true);
+            stencilState.setMask(0xff);
+            stencilState.setClear(128);
+            renderer.clear(false, true, true); // clears depth=1 and stencil=128 (color kept!)
+            this.deformUniforms.uRigidMask.value = it.rigidMask;
+            this.deformUniforms.uRespMask.value = it.respWeight;
+            this.deformUniforms.uRespY.value = this.computeItemRespY(it);
+            this.singleScene.children.length = 1;
+            this.singleScene.children[0] = it.stencilBack;
+            renderer.render(this.singleScene, this.cam);
+            this.singleScene.children[0] = it.stencilFront;
+            renderer.render(this.singleScene, this.cam);
+            colorUniforms.uId.value = encodeHalfFloatId(it.index);
+            colorUniforms.uRank.value = it.rank;
+            this.singleScene.children[0] = it.color;
+            renderer.render(this.singleScene, this.cam);
+          }
+          renderer.setScissorTest(false);
         }
       }
-    }
 
-    this.deformUniforms.uRespY.value = this.respY;
-    this.deformUniforms.uRespMask.value = 0;
-    colorState.setMask(true);
-    depthState.setMask(true);
-    stencilState.setMask(0xff);
-    stencilState.setClear(0);
-    this.singleScene.children.length = 0;
-    renderer.autoClear = prevAuto;
-    renderer.setRenderTarget(prevRT);
-    renderer.setClearColor(prevClear, prevAlpha);
+      // Dedicated ACOUSTIC_SHEET surface-crossing pass (skipped on elevation slices & when empty)
+      if (renderSheets && this.sheetItems.length > 0 && this.sheetMat && this.rtSheetA && this.rtSheetB) {
+        const sp0 = this._sheetPass0;
+        const sp1 = this._sheetPass1;
+        sp0.length = 0;
+        sp1.length = 0;
+        const sheetSlab = 0.002 + deformPad;
+        for (const st of this.sheetItems) {
+          if (!useAll && !this.enabled.has(st.src)) continue;
+          if (this.excludedSids.size > 0 && st.sid && this.excludedSids.has(st.sid)) continue;
+          const respY = st.respWeight <= 0
+            ? 0
+            : (this.respY !== 0 ? this.respY * st.respWeight : (this.respExcursionM < 0 ? this.respExcursionM : -this.respExcursionM) * st.respWeight);
+          c.copy(st.wCenter);
+          c.y += respY;
+          c.sub(f.origin);
+          const he = st.wHalf;
+          const uC = c.dot(f.lat), uR = fx * he.x + fy * he.y + fz * he.z + deformPad;
+          if (uC + uR < f.uMin - 0.002 || uC - uR > f.uMax + 0.002) continue;
+          const vC = c.dot(f.depth), vR = dx * he.x + dy * he.y + dz * he.z + deformPad;
+          if (vC + vR < f.vMin - 0.002 || vC - vR > f.vMax + 0.002) continue;
+          const eC = c.dot(f.elev), eR = ex * he.x + ey * he.y + ez * he.z + deformPad;
+          if (eC - eR > sheetSlab || eC + eR < -sheetSlab) continue;
+          if (eC + eR >= -0.001) sp0.push(st);
+          if (eC - eR <= 0.001) sp1.push(st);
+        }
+        const sheetUniforms = this.sheetMat.uniforms;
+        for (const pass of [0, 1]) {
+          const sx = pass === 0 ? -1 : 1;
+          const cx = this._cx.copy(f.lat).multiplyScalar(sx);
+          const cy = this._cy.copy(f.depth);
+          const cz = this._cz.crossVectors(cx, cy);
+          this.sheetCam.matrixWorld.makeBasis(cx, cy, cz).setPosition(f.origin);
+          this.sheetCam.matrixWorldInverse.copy(this.sheetCam.matrixWorld).invert();
+          if (pass === 0) { this.sheetCam.left = -f.uMax; this.sheetCam.right = -f.uMin; }
+          else { this.sheetCam.left = f.uMin; this.sheetCam.right = f.uMax; }
+          this.sheetCam.bottom = f.vMin; this.sheetCam.top = f.vMax;
+          this.sheetCam.near = 0.0; this.sheetCam.far = 0.010;
+          this.sheetCam.updateProjectionMatrix();
+          renderer.setRenderTarget(pass === 0 ? this.rtSheetA : this.rtSheetB);
+          colorState.setMask(true);
+          depthState.setMask(true);
+          stencilState.setMask(0x00);
+          renderer.clear(true, true, false);
+          const list = pass === 0 ? sp0 : sp1;
+          for (const st of list) {
+            this.deformUniforms.uRigidMask.value = st.rigidMask;
+            this.deformUniforms.uRespMask.value = st.respWeight;
+            this.deformUniforms.uRespY.value = st.respWeight <= 0
+              ? 0
+              : (this.respY !== 0 ? this.respY * st.respWeight : (this.respExcursionM < 0 ? this.respExcursionM : -this.respExcursionM) * st.respWeight);
+            sheetUniforms.uId.value = encodeHalfFloatId(st.id);
+            sheetUniforms.uThicknessMm.value = st.thicknessMm;
+            sheetUniforms.uAnisotropy.value = st.anisotropy;
+            this.singleScene.children.length = 1;
+            this.singleScene.children[0] = st.mesh;
+            renderer.render(this.singleScene, this.sheetCam);
+          }
+        }
+      }
+    } finally {
+      this.deformUniforms.uRespY.value = this.respY;
+      this.deformUniforms.uRespMask.value = 0;
+      colorState.setMask(true);
+      depthState.setMask(true);
+      stencilState.setMask(0xff);
+      stencilState.setClear(0);
+      this.singleScene.children.length = 0;
+      renderer.autoClear = prevAuto;
+      renderer.setRenderTarget(prevRT);
+      renderer.setViewport(prevViewport);
+      renderer.setScissor(prevScissor);
+      renderer.setScissorTest(prevScissorTest);
+      renderer.setClearColor(prevClear, prevAlpha);
+    }
   }
 
   dispose() {
     this.rtA.dispose();
     this.rtB.dispose();
-    this.rtSheetA.dispose();
-    this.rtSheetB.dispose();
+    this.rtSheetA?.dispose();
+    this.rtSheetB?.dispose();
     this.stencilBackMat?.dispose();
     this.stencilFrontMat?.dispose();
     this.colorMat?.dispose();

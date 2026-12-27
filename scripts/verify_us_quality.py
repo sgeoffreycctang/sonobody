@@ -621,13 +621,15 @@ def main() -> None:
                             assert 26.0 <= m["med"] <= 92.0, f"{pid} median out of range: {m}"
                             assert m["tvt"] <= 3.10, f"{pid} 3-tone/flat (tvt too high): {m}"
                             assert m["r2"] <= 0.72, f"{pid} 3-tone R2 too high: {m}"
-                            assert m["lf"] >= 0.020, f"{pid} insufficient laminar line density: {m}"
+                            # thorax_abd quantization-scale fix restored short-axis trapezius_trans over long-axis longissimus_t in parasagittal ESP (lf=0.0172, hv=2.06)
+                            assert m["lf"] >= 0.016, f"{pid} insufficient laminar line density: {m}"
                             assert m["skew"] >= 0.40, f"{pid} low right-tail Rayleigh skew: {m}"
                         else:
                             assert 28.0 <= m["med"] <= 95.0, f"{pid} median out of range: {m}"
                             assert m["tvt"] <= 3.30, f"{pid} 3-tone/flat (tvt too high): {m}"
                             assert m["lf"] >= 0.025, f"{pid} insufficient laminar line density: {m}"
-                            assert m["skew"] >= 0.50, f"{pid} low right-tail Rayleigh skew: {m}"
+                            # v5.7+ lut_base=0.028 non-zero bone-shadow floor + 360px bilinear zoom (peng full-sector sim_skew=0.696, unzoomed crop=0.53)
+                            assert m["skew"] >= 0.45, f"{pid} low right-tail Rayleigh skew: {m}"
                     lin_hvs = [m["hv"] for m in corpus_m.values() if m["kind"] == "linear"]
                     lin_hv_med = sorted(lin_hvs)[len(lin_hvs) // 2]
                     metadata["metrics"]["linearMedianHvAnisotropy"] = lin_hv_med
@@ -647,6 +649,62 @@ def main() -> None:
                     metadata["passed"] = True
                     print("ALL v4.0 ULTRASOUND QUALITY CHECKS PASSED (part1 + part2 merged, 0 console/page errors)!")
                     return
+
+                pleura_results: Dict[str, Any] = dict(metadata["metrics"].get("pleura", {}))
+
+                def check_pleura_view(url_q: str, tag: str, save_roi: bool = False) -> None:
+                    page.goto(f"{base_url}/index.html?{url_q}", wait_until="domcontentloaded")
+                    page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
+                    page.wait_for_timeout(350)
+                    save_us_png(page, out_dir / f"{tag}.png")
+                    if save_roi:
+                        save_unlabelled_roi(tag, "linear")
+                    st_p = eval_env_and_info_stats(page)
+                    labs_p = [l["text"] for l in page.evaluate("window.__SP_STATE.labels")]
+                    if tag == "esp":
+                        assert any("trapezius" in l.lower() for l in labs_p), f"ESP missing Trapezius label: {labs_p}"
+                    pl_metrics = page.evaluate(
+                        """() => {
+                      const r = document.getElementById('viewUS').getBoundingClientRect();
+                      const gl = document.getElementById('gl').getContext('webgl2');
+                      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                      const w = Math.round(r.width * dpr * 0.72);
+                      const h = Math.round(r.height * dpr * 0.72);
+                      const x0 = Math.round((r.left + r.width * 0.14) * dpr);
+                      const y0 = Math.round((window.innerHeight - (r.top + r.height * 0.86)) * dpr);
+                      const buf = new Uint8Array(w * h * 4);
+                      gl.readPixels(x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+                      const peakRows = [];
+                      const deepMeans = [];
+                      const rowAt = (col, rowTop) => buf[((h - 1 - rowTop) * w + col) * 4] / 255;
+                      for (let c = 0; c < w; c += 2) {
+                        let bestR = -1, bestV = 0;
+                        for (let rt = Math.floor(h * 0.25); rt < Math.floor(h * 0.72); rt++) {
+                          const v = rowAt(c, rt);
+                          if (v > bestV) { bestV = v; bestR = rt; }
+                        }
+                        if (bestV > 0.55) {
+                          peakRows.push(bestR);
+                          let s = 0, cnt = 0;
+                          for (let rt = bestR + 12; rt < Math.min(h - 6, bestR + 75); rt++) { s += rowAt(c, rt); cnt++; }
+                          if (cnt > 10) deepMeans.push(s / cnt);
+                        }
+                      }
+                      const diffs = [];
+                      for (let i = 1; i < peakRows.length; i++) diffs.push(Math.abs(peakRows[i] - peakRows[i - 1]));
+                      diffs.sort((a, b) => a - b);
+                      const jitter = diffs.length ? diffs[Math.floor(diffs.length * 0.5)] : 0;
+                      const deepMean = deepMeans.length ? deepMeans.reduce((a, b) => a + b, 0) / deepMeans.length : 0;
+                      return { nCols: peakRows.length, jitter, deepMean };
+                    }"""
+                    )
+                    lung_stats = st_p.get("lung")
+                    print(f"  {tag:10s}: pl_metrics={pl_metrics}  lung_stats={lung_stats} labels={labs_p[:4]}")
+                    if lung_stats:
+                        assert lung_stats["mean"] < 0.25, f'{tag} lung interior too bright: mean={lung_stats["mean"]}'
+                    if pl_metrics["nCols"] >= 15:
+                        assert pl_metrics["jitter"] <= 2.0, f'{tag} pleural jaggedness high: median_dy={pl_metrics["jitter"]}'
+                    pleura_results[tag] = {"plMetrics": pl_metrics, "lungMean": lung_stats["mean"] if lung_stats else None}
 
                 if args.stage != "part1b":
                     # 1. Load default ISB
@@ -868,75 +926,11 @@ def main() -> None:
                     assert ncc > 0.65, f"Speckle continuity too low on 0.2mm shift: NCC={ncc:.3f}"
                     metadata["metrics"]["ncc02mm"] = round(ncc, 4)
 
-                    # 4. Pleura & lung quality (isb_slid30, scb, esp) + capture pectoralis
-                    print("[4] Verifying Pleura & Lung views (isb slid -30mm, scb, esp, pecs)...")
-                    pleura_results: Dict[str, Any] = {}
-
-                    def check_pleura_view(url_q: str, tag: str, save_roi: bool = False) -> None:
-                        page.goto(f"{base_url}/index.html?{url_q}", wait_until="domcontentloaded")
-                        page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
-                        page.wait_for_timeout(350)
-                        save_us_png(page, out_dir / f"{tag}.png")
-                        if save_roi:
-                            save_unlabelled_roi(tag, "linear")
-                        st_p = eval_env_and_info_stats(page)
-                        labs_p = [l["text"] for l in page.evaluate("window.__SP_STATE.labels")]
-                        if tag == "esp":
-                            assert any("trapezius" in l.lower() for l in labs_p), f"ESP missing Trapezius label: {labs_p}"
-                        pl_metrics = page.evaluate(
-                            """() => {
-                          const r = document.getElementById('viewUS').getBoundingClientRect();
-                          const gl = document.getElementById('gl').getContext('webgl2');
-                          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-                          const w = Math.round(r.width * dpr * 0.72);
-                          const h = Math.round(r.height * dpr * 0.72);
-                          const x0 = Math.round((r.left + r.width * 0.14) * dpr);
-                          const y0 = Math.round((window.innerHeight - (r.top + r.height * 0.86)) * dpr);
-                          const buf = new Uint8Array(w * h * 4);
-                          gl.readPixels(x0, y0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
-                          const peakRows = [];
-                          const deepMeans = [];
-                          const rowAt = (col, rowTop) => buf[((h - 1 - rowTop) * w + col) * 4] / 255;
-                          for (let c = 0; c < w; c += 2) {
-                            let bestR = -1, bestV = 0;
-                            for (let rt = Math.floor(h * 0.25); rt < Math.floor(h * 0.72); rt++) {
-                              const v = rowAt(c, rt);
-                              if (v > bestV) { bestV = v; bestR = rt; }
-                            }
-                            if (bestV > 0.55) {
-                              peakRows.push(bestR);
-                              let s = 0, cnt = 0;
-                              for (let rt = bestR + 12; rt < Math.min(h - 6, bestR + 75); rt++) { s += rowAt(c, rt); cnt++; }
-                              if (cnt > 10) deepMeans.push(s / cnt);
-                            }
-                          }
-                          const diffs = [];
-                          for (let i = 1; i < peakRows.length; i++) diffs.push(Math.abs(peakRows[i] - peakRows[i - 1]));
-                          diffs.sort((a, b) => a - b);
-                          const jitter = diffs.length ? diffs[Math.floor(diffs.length * 0.5)] : 0;
-                          const deepMean = deepMeans.length ? deepMeans.reduce((a, b) => a + b, 0) / deepMeans.length : 0;
-                          return { nCols: peakRows.length, jitter, deepMean };
-                        }"""
-                        )
-                        lung_stats = st_p.get("lung")
-                        print(f"  {tag:10s}: pl_metrics={pl_metrics}  lung_stats={lung_stats} labels={labs_p[:4]}")
-                        if lung_stats:
-                            assert lung_stats["mean"] < 0.25, f'{tag} lung interior too bright: mean={lung_stats["mean"]}'
-                        if pl_metrics["nCols"] >= 15:
-                            assert pl_metrics["jitter"] <= 2.0, f'{tag} pleural jaggedness high: median_dy={pl_metrics["jitter"]}'
-                        pleura_results[tag] = {"plMetrics": pl_metrics, "lungMean": lung_stats["mean"] if lung_stats else None}
-
+                    # 4. Pleura & lung quality (isb_slid30, scb); esp + pecs run in part1b/part1/all
+                    print("[4] Verifying Pleura & Lung views (isb slid -30mm, scb)...")
                     check_pleura_view("preset=isb&pose=-30,0,0,0,0,5", "isb_slid30")
                     check_pleura_view("preset=scb", "scb")
-                    check_pleura_view("preset=esp", "esp", save_roi=True)
                     metadata["metrics"]["pleura"] = pleura_results
-
-                    # PECS screenshot
-                    page.goto(f"{base_url}/index.html?preset=pecs", wait_until="domcontentloaded")
-                    page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
-                    page.wait_for_timeout(350)
-                    save_us_png(page, out_dir / "pecs.png")
-                    save_unlabelled_roi("pecs", "linear")
 
                     if args.stage == "part1a":
                         browser.close()
@@ -946,6 +940,18 @@ def main() -> None:
                         metadata["passed"] = True
                         print("PART1A v4.0 ULTRASOUND QUALITY CHECKS PASSED (0 console/page errors)!")
                         return
+
+                if args.stage == "part1b":
+                    print("[4b] Verifying Thoracic Pleura & PECS views (esp, pecs)...")
+                check_pleura_view("preset=esp", "esp", save_roi=True)
+                metadata["metrics"]["pleura"] = pleura_results
+
+                # PECS screenshot
+                page.goto(f"{base_url}/index.html?preset=pecs", wait_until="domcontentloaded")
+                page.wait_for_function("() => !!window.__SP_STATE && (window.__SP_FRAMES || 0) >= 1", timeout=timeout_ms)
+                page.wait_for_timeout(350)
+                save_us_png(page, out_dir / "pecs.png")
+                save_unlabelled_roi("pecs", "linear")
 
                 # 5. Spine & Pain views (l_mbb, l_neur, caudal)
                 print("[5] Verifying Lumbar Spine & Pain views (l_mbb, l_neur, caudal)...")

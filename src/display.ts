@@ -43,6 +43,7 @@ uniform vec4 uAnatRect; // uMin, uMax, vTop, vBot
 in vec2 vUv;
 out vec4 fragColor;
 
+float sq(float x){ return x * x; }
 float deformShiftAt(vec3 pw){
   if (uDeformOn < 0.5 || uDeformIndent <= 1e-6) return 0.0;
   vec3 dAxis = normalize(uDeformDir + vec3(1e-7));
@@ -141,7 +142,7 @@ void main(){
       vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / 14.0) / 0.42;
       vec3 wn = worley(qn);
       float sept = 1.0 - smoothstep(0.0, 0.18, wn.y - wn.x);
-      float epiRim = exp(-pow(dEdge / 0.22, 2.0));
+      float epiRim = exp(-sq(dEdge / 0.22));
       col = mix(vec3(0.92, 0.74, 0.26), vec3(0.98, 0.94, 0.80), clamp(max(sept * 0.75, epiRim * 0.85), 0.0, 1.0));
     } else {
       // Visible Human subcutis golden-amber adipose lobules + retinacula cutis septa vs deep areolar fat
@@ -161,7 +162,7 @@ void main(){
     float s1 = septumW(pw3, F, t0.z, t0.w, 0.085);
     float s2 = septumW(pw3 + 17.0, F, t0.z * 2.1, t0.w * 1.2, 0.055);
     float marb = smoothstep(0.62, 0.90, vnoise3s(pw3 * 0.85));
-    float epiRim = exp(-pow(dEdge / 0.24, 2.0));
+    float epiRim = exp(-sq(dEdge / 0.24));
     vec3 musCore = mix(vec3(0.56, 0.16, 0.14), vec3(0.72, 0.24, 0.21), 0.45 + 0.55 * hash3(local * 2.6).x);
     col = mix(musCore, vec3(0.86, 0.52, 0.46), s1 * 0.48);
     col = mix(col, vec3(0.94, 0.84, 0.76), clamp(s2 * 0.65 + marb * 0.32, 0.0, 0.88));
@@ -176,7 +177,7 @@ void main(){
     vec3 pw3 = warp3(local);
     float sf = septumW(pw3, fibreFrame(f), max(t0.z, 0.35), max(t0.w, 4.0), 0.2);
     float strata = 0.5 + 0.5 * cos(dEdge * 12.0 + 1.5 * vnoise3s(pw3 * 1.6));
-    float border = exp(-pow(dEdge / 0.24, 2.0));
+    float border = exp(-sq(dEdge / 0.24));
     col = mix(base * 0.88, vec3(0.97, 0.97, 0.94), clamp(0.45 * sf + 0.35 * strata + 0.40 * border, 0.0, 1.0));
   } else if (model == 3.0 || model == 13.0){
     // Per-fascicle yellow-cream nerve internal bundles vs pale buff interfascicular stroma & epineurium
@@ -186,7 +187,7 @@ void main(){
     vec3 qn = vec3(dot(lw, Fn[0]), dot(lw, Fn[1]), dot(lw, Fn[2]) / max(t0.w, 12.0)) / cSz;
     vec3 wn = worley(qn);
     float sept = 1.0 - smoothstep(0.0, model == 13.0 ? 0.11 : 0.19, wn.y - wn.x);
-    float epiRim = exp(-pow(dEdge / 0.26, 2.0));
+    float epiRim = exp(-sq(dEdge / 0.26));
     vec3 fascicleCore = model == 13.0
       ? mix(vec3(0.84, 0.73, 0.40), vec3(0.93, 0.84, 0.54), 0.4 + 0.6 * vnoise3s(local * 2.0))
       : mix(vec3(0.90, 0.69, 0.20), vec3(0.96, 0.81, 0.36), 0.4 + 0.6 * vnoise3s(local * 2.4));
@@ -208,7 +209,7 @@ void main(){
                    isExternalVesselWall(texture(tSlice0, clamp(uvLM - stepPerp, 0.0, 1.0)).x, idC, isArtery)) ? 1.0 : 0.0;
     float hitOut = (isExternalVesselWall(texture(tSlice0, clamp(uvLM + stepOut, 0.0, 1.0)).x, idC, isArtery) ||
                     isExternalVesselWall(texture(tSlice0, clamp(uvLM - stepOut, 0.0, 1.0)).x, idC, isArtery)) ? 1.0 : 0.0;
-    float ctxBand = exp(-pow(max(dEdge - 0.18, 0.0) / (isArtery ? 0.32 : 0.19), 2.0));
+    float ctxBand = exp(-sq(max(dEdge - 0.18, 0.0) / (isArtery ? 0.32 : 0.19)));
     float wallW = clamp(max(max(hitIn, 0.58 * hitOut), ctxBand * 0.65), 0.0, 1.0);
     vec3 lumenCol = isArtery
       ? mix(vec3(0.46, 0.07, 0.09), vec3(0.64, 0.11, 0.13), 0.4 + 0.6 * vnoise3s(local * 1.8))
@@ -232,25 +233,25 @@ void main(){
     col = mix(canc, vec3(0.97, 0.94, 0.86), edge);
   } else if (model == 6.0){
     float ch = vnoise3s(local * 2.2);
-    float rim = exp(-pow(dEdge / 0.25, 2.0));
+    float rim = exp(-sq(dEdge / 0.25));
     col = mix(mix(vec3(0.72, 0.86, 0.93), vec3(0.82, 0.92, 0.96), ch * 0.45), vec3(0.92, 0.96, 0.98), rim * 0.55);
   } else if (model == 7.0){
     float fc = septumW(warp3(local), fibreFrame(f), 0.6, 2.0, 0.18);
     col = mix(vec3(0.78, 0.87, 0.91), vec3(0.94, 0.96, 0.97), fc * 0.55);
   } else if (model == 8.0){
-    float rim = exp(-pow(dEdge / 0.24, 2.0));
+    float rim = exp(-sq(dEdge / 0.24));
     col = mix(vec3(0.42, 0.76, 0.90), vec3(0.86, 0.94, 0.97), rim * 0.65);
   } else if (model == 9.0){
     float dHil = length(local) / 2.8;
     float hil = exp(-2.0 * dHil * dHil);
-    float capRim = exp(-pow(dEdge / 0.24, 2.0));
+    float capRim = exp(-sq(dEdge / 0.24));
     col = mix(vec3(0.68, 0.48, 0.66), vec3(0.92, 0.82, 0.54), hil * 0.75);
     col = mix(col, vec3(0.92, 0.88, 0.90), capRim * 0.55);
   } else if (model == 10.0){
     float alv = septumW(warp3(local), mat3(1.0), 1.4, 1.0, 0.12);
     col = mix(base * 0.86, vec3(0.94, 0.74, 0.82), alv * 0.58);
   } else if (model == 11.0){
-    col = mix(vec3(0.14, 0.20, 0.28), vec3(0.75, 0.90, 0.98), 0.25 * exp(-pow(dEdge / 0.30, 2.0)));
+    col = mix(vec3(0.14, 0.20, 0.28), vec3(0.75, 0.90, 0.98), 0.25 * exp(-sq(dEdge / 0.30)));
   } else if (model == 12.0){
     float par = vnoise3s(local * 1.8);
     float lob = septumW(warp3(local), mat3(1.0), 1.6, 1.1, 0.10);
@@ -260,9 +261,9 @@ void main(){
     // Liver: mahogany hepatic lobules (~1.45 mm), portal triads, Glisson capsule rim
     vec3 pw3 = warp3(local * 0.85);
     float lob = septumW(pw3, mat3(1.0), 1.45, 1.0, 0.085);
-    float cent = exp(-pow(worley(pw3 / 1.45).x / 0.22, 2.0));
+    float cent = exp(-sq(worley(pw3 / 1.45).x / 0.22));
     float triad = smoothstep(0.72, 0.92, vnoise3s(local * 0.9 + 4.2)) * lob;
-    float cap = exp(-pow(dEdge / 0.24, 2.0));
+    float cap = exp(-sq(dEdge / 0.24));
     col = mix(vec3(0.49, 0.18, 0.16), vec3(0.60, 0.26, 0.22), 0.4 + 0.6 * vnoise3s(local * 1.4));
     col = mix(col, vec3(0.36, 0.11, 0.12), cent * 0.42);
     col = mix(col, vec3(0.74, 0.46, 0.40), clamp(lob * 0.38 + triad * 0.45, 0.0, 0.8));
@@ -272,7 +273,7 @@ void main(){
     vec3 pw3 = warp3(local * 0.95);
     float wp = smoothstep(0.66, 0.88, vnoise3s(local * 1.9 + 2.3));
     float trab = septumW(pw3, mat3(1.0), 2.6, 1.4, 0.075);
-    float cap = exp(-pow(dEdge / 0.24, 2.0));
+    float cap = exp(-sq(dEdge / 0.24));
     col = mix(vec3(0.38, 0.11, 0.19), vec3(0.51, 0.16, 0.26), 0.4 + 0.6 * vnoise3s(local * 1.3));
     col = mix(col, vec3(0.68, 0.38, 0.46), wp * 0.48);
     col = mix(col, vec3(0.84, 0.72, 0.76), trab * 0.40);
@@ -281,7 +282,7 @@ void main(){
     // Kidney: fibrous capsule -> reddish-brown cortex -> medullary pyramids -> golden fat renal sinus
     vec3 pw3 = warp3(local);
     float isSinusHint = smoothstep(0.55, 0.85, base.r - base.b * 0.35 + (base.g > 0.6 ? 0.35 : 0.0));
-    float cap = exp(-pow(dEdge / 0.26, 2.0));
+    float cap = exp(-sq(dEdge / 0.26));
     float medZone = smoothstep(4.2, 6.2, dEdge) * (1.0 - smoothstep(10.5, 13.5, dEdge));
     float ang = atan(local.y + 0.01, local.x + 0.01);
     float pyramid = smoothstep(0.20, 0.78, 0.5 + 0.5 * cos(ang * 7.0 + vnoise3s(pw3 * 0.15) * 2.2));
@@ -297,13 +298,13 @@ void main(){
     vec3 pw3 = warp3(local);
     float lob = septumW(pw3, mat3(1.0), 2.3, 1.2, 0.11);
     float acini = vnoise3s(local * 2.4);
-    float duct = exp(-pow(dEdge - 7.5, 2.0) / 1.4) * smoothstep(6.0, 9.0, dEdge);
+    float duct = exp(-sq(dEdge - 7.5) / 1.4) * smoothstep(6.0, 9.0, dEdge);
     col = mix(vec3(0.80, 0.63, 0.39), vec3(0.91, 0.78, 0.54), acini);
     col = mix(col, vec3(0.95, 0.90, 0.76), lob * 0.55);
     col = mix(col, vec3(0.68, 0.78, 0.82), duct * 0.45);
   } else if (model == 19.0){
     // Fluid viscus (gallbladder bile, urinary bladder urine, globe vitreous, CSF ventricles)
-    float wall = exp(-pow(dEdge / 0.65, 2.0));
+    float wall = exp(-sq(dEdge / 0.65));
     float swirl = 0.5 + 0.5 * vnoise3s(local * 0.35 + vec3(0.0, uRespPhase * 0.2, 0.0));
     vec3 lumenCol = mix(base * 0.42 + vec3(0.06, 0.12, 0.14), base * 0.58 + vec3(0.10, 0.16, 0.18), swirl);
     vec3 wallCol = mix(base * 0.92, vec3(0.88, 0.82, 0.74), 0.38);
@@ -312,19 +313,19 @@ void main(){
     // GI bowel/stomach: concentric muscularis + folded mucosa + dark aerated gas/chyme lumen
     vec3 pw3 = warp3(local);
     float fold = 0.5 + 0.5 * sin(dEdge * 2.2 + 2.4 * vnoise3s(pw3 * 0.45));
-    float wallW = exp(-pow(dEdge / 1.65, 2.0));
-    float submuc = exp(-pow((dEdge - 0.95) / 0.55, 2.0));
+    float wallW = exp(-sq(dEdge / 1.65));
+    float submuc = exp(-sq((dEdge - 0.95) / 0.55));
     vec3 lumenCol = mix(vec3(0.15, 0.13, 0.12), vec3(0.32, 0.25, 0.20), smoothstep(0.55, 0.88, vnoise3s(local * 1.1)));
     vec3 mucosa = mix(vec3(0.74, 0.41, 0.40), vec3(0.89, 0.62, 0.57), fold);
     col = mix(lumenCol, mucosa, clamp(wallW + 0.35 * submuc, 0.0, 1.0));
-    col = mix(col, vec3(0.92, 0.84, 0.80), exp(-pow(dEdge / 0.24, 2.0)) * 0.55);
+    col = mix(col, vec3(0.92, 0.84, 0.80), exp(-sq(dEdge / 0.24)) * 0.55);
   } else if (model == 21.0){
     // Myocardium: helical interlaced striated crimson bundles + glistening endocardial/pericardial rim
     vec3 pw3 = warp3(local);
     mat3 F = fibreFrame(f);
     float s1 = septumW(pw3, F, 0.75, 4.5, 0.10);
     float fib = vnoise3s(vec3(dot(local, F[0]), dot(local, F[1]), dot(local, F[2]) * 0.18) * 2.2);
-    float rim = exp(-pow(dEdge / 0.28, 2.0));
+    float rim = exp(-sq(dEdge / 0.28));
     col = mix(vec3(0.52, 0.12, 0.13), vec3(0.68, 0.19, 0.19), fib);
     col = mix(col, vec3(0.84, 0.52, 0.48), s1 * 0.38);
     col = mix(col, vec3(0.92, 0.86, 0.82), rim * 0.58);
@@ -334,7 +335,7 @@ void main(){
     float isWhite = smoothstep(0.75, 0.88, dot(base, vec3(0.333))) * smoothstep(2.4, 4.5, dEdge);
     float gyri = 0.5 + 0.5 * vnoise3s(pw3 * 0.32);
     float cortexBand = 1.0 - smoothstep(2.0, 3.6, dEdge);
-    float meninges = exp(-pow(dEdge / 0.30, 2.0));
+    float meninges = exp(-sq(dEdge / 0.30));
     vec3 greyM = mix(vec3(0.66, 0.50, 0.48), vec3(0.77, 0.61, 0.58), gyri);
     vec3 whiteM = mix(vec3(0.91, 0.86, 0.78), vec3(0.96, 0.93, 0.87), 0.5 + 0.5 * vnoise3s(local * 0.8));
     col = mix(whiteM, greyM, max(cortexBand * (1.0 - isWhite * 0.8), 1.0 - isWhite));
@@ -389,7 +390,7 @@ float sonoAt(vec3 b, vec2 px){
     : (-74.0 + min(2.0 * uFreq * 0.16 * rcm, 18.0));
   vec3 h = hash3(vec3(px, uSeed));
   float n = (uElecNoiseOn > 0.5)
-    ? (pow(10.0, nDb / 20.0) * sqrt(-2.0 * log(max(h.x, 1e-6))))
+    ? (pow(10.0, nDb / 20.0) * sqrt(max(-2.0 * log(clamp(h.x, 1e-6, 1.0)), 0.0)))
     : 0.0;
   env = sqrt(env * env + n * n);
   float v5Gain = (uAcousticsV5 > 0.5) ? 5.0 : 0.0;
@@ -530,9 +531,17 @@ export class USDisplay {
   private blitGeo: THREE.PlaneGeometry;
   private anatDirty = true;
   private lastSyncedSimVersion = -1;
+  private cacheDirty = true;
   private rtCache: THREE.WebGLRenderTarget;
   private blitScene = new THREE.Scene();
   private blitMat: THREE.RawShaderMaterial;
+  private _prevClear = new THREE.Color();
+  private _prevViewport = new THREE.Vector4();
+  private _prevScissor = new THREE.Vector4();
+  private _prevView = new THREE.Vector4();
+  private _prevClearEnsure = new THREE.Color();
+  private _prevViewportEnsure = new THREE.Vector4();
+  private _prevScissorEnsure = new THREE.Vector4();
   private seed = 1;
   mode = MODES.SONO as number;
   debugMode = 0;
@@ -651,6 +660,12 @@ export class USDisplay {
     this.anatDirty = true;
   }
 
+  invalidateGpuState(): void {
+    this.anatDirty = true;
+    this.lastSyncedSimVersion = -1;
+    this.cacheDirty = true;
+  }
+
   getAnatMaterial(): THREE.RawShaderMaterial {
     return this.anatMat;
   }
@@ -668,12 +683,24 @@ export class USDisplay {
     const r = this.planeRect();
     (this.anatMat.uniforms.uAnatRect.value as THREE.Vector4).set(r.uMin, r.uMax, r.vTop, r.vBot);
     const prev = renderer.getRenderTarget();
-    renderer.setScissorTest(false);
-    renderer.setRenderTarget(this.rtAnat);
-    renderer.render(this.anatScene, this.cam);
-    renderer.setRenderTarget(prev);
-    this.anatDirty = false;
-    this.lastSyncedSimVersion = simVer;
+    const prevClear = renderer.getClearColor(this._prevClearEnsure);
+    const prevAlpha = renderer.getClearAlpha();
+    const prevScissorTest = renderer.getScissorTest();
+    const prevViewport = renderer.getViewport(this._prevViewportEnsure);
+    const prevScissor = renderer.getScissor(this._prevScissorEnsure);
+    try {
+      renderer.setScissorTest(false);
+      renderer.setRenderTarget(this.rtAnat);
+      renderer.render(this.anatScene, this.cam);
+      this.anatDirty = false;
+      this.lastSyncedSimVersion = simVer;
+    } finally {
+      renderer.setRenderTarget(prev);
+      renderer.setViewport(prevViewport);
+      renderer.setScissor(prevScissor);
+      renderer.setScissorTest(prevScissorTest);
+      renderer.setClearColor(prevClear, prevAlpha);
+    }
   }
 
   /** Layout: fit the scan geometry inside w x h px. Returns geometry for HUD overlays. */
@@ -726,16 +753,42 @@ export class USDisplay {
       this.rtCache.setSize(pw, ph);
       redraw = true;
     }
-    if (redraw) {
-      renderer.setScissorTest(false);
-      this.render(renderer, this.rtCache, rect.w, rect.h, dpr);
+    if (this.cacheDirty) {
+      redraw = true;
     }
-    renderer.setRenderTarget(null);
-    renderer.setViewport(rect.x, rect.y, rect.w, rect.h);
-    renderer.setScissor(rect.x, rect.y, rect.w, rect.h);
-    renderer.setScissorTest(true);
-    renderer.render(this.blitScene, this.cam);
-    renderer.setScissorTest(false);
+    const prevRT = renderer.getRenderTarget();
+    const prevClear = renderer.getClearColor(this._prevClear);
+    const prevAlpha = renderer.getClearAlpha();
+    const prevScissorTest = renderer.getScissorTest();
+    const prevViewport = renderer.getViewport(this._prevViewport);
+    const prevScissor = renderer.getScissor(this._prevScissor);
+    const u = this.mat.uniforms;
+    const prevView = this._prevView.copy(u.uView.value);
+    const prevVTop = u.uVTop.value;
+    const prevMode = u.uMode.value;
+    const prevAlphaOut = u.uAlphaOut.value;
+    try {
+      if (redraw) {
+        renderer.setScissorTest(false);
+        this.render(renderer, this.rtCache, rect.w, rect.h, dpr);
+        this.cacheDirty = false;
+      }
+      renderer.setRenderTarget(null);
+      renderer.setViewport(rect.x, rect.y, rect.w, rect.h);
+      renderer.setScissor(rect.x, rect.y, rect.w, rect.h);
+      renderer.setScissorTest(true);
+      renderer.render(this.blitScene, this.cam);
+    } finally {
+      u.uView.value.copy(prevView);
+      u.uVTop.value = prevVTop;
+      u.uMode.value = prevMode;
+      u.uAlphaOut.value = prevAlphaOut;
+      renderer.setRenderTarget(prevRT);
+      renderer.setViewport(prevViewport);
+      renderer.setScissor(prevScissor);
+      renderer.setScissorTest(prevScissorTest);
+      renderer.setClearColor(prevClear, prevAlpha);
+    }
   }
 
   /** Physical plane extents of the image (u across, v down) in metres. */
@@ -752,21 +805,42 @@ export class USDisplay {
     const r = this.planeRect();
     const w = target.width, h = target.height;
     const u = this.mat.uniforms;
+    const prevRT = renderer.getRenderTarget();
+    const prevClear = renderer.getClearColor(this._prevClear);
+    const prevAlpha = renderer.getClearAlpha();
+    const prevScissorTest = renderer.getScissorTest();
+    const prevViewport = renderer.getViewport(this._prevViewport);
+    const prevScissor = renderer.getScissor(this._prevScissor);
+    const prevView = this._prevView.copy(u.uView.value);
+    const prevVTop = u.uVTop.value;
+    const prevMode = u.uMode.value;
+    const prevAlphaOut = u.uAlphaOut.value;
     const save = { pxPerM: this.pxPerM, vTop: this.vTop, padTop: this.padTop };
     const ppm = Math.min(w / (r.uMax - r.uMin), h / (r.vBot - r.vTop));
-    u.uView.value.set(w, h, ppm, h - (r.vBot - r.vTop) * ppm);
-    u.uVTop.value = r.vTop; u.uMode.value = this.mode === MODES.SPLIT ? MODES.OVERLAY : this.mode;
-    u.uDebugMode.value = this.debugMode;
-    u.uGain.value = this.gain; u.uDR.value = this.dr; u.uAlphaOut.value = 1;
-    u.uElecNoiseOn.value = this.elecNoiseOn ? 1 : 0;
-    u.uContourAlpha.value = this.contourOverlayAlpha;
-    const prev = renderer.getRenderTarget();
-    renderer.setScissorTest(false);
-    renderer.setRenderTarget(target);
-    renderer.setClearColor(0x000000, 0); renderer.clear();
-    renderer.render(this.scene, this.cam);
-    renderer.setRenderTarget(prev);
-    Object.assign(this, save);
+    try {
+      u.uView.value.set(w, h, ppm, h - (r.vBot - r.vTop) * ppm);
+      u.uVTop.value = r.vTop; u.uMode.value = this.mode === MODES.SPLIT ? MODES.OVERLAY : this.mode;
+      u.uDebugMode.value = this.debugMode;
+      u.uGain.value = this.gain; u.uDR.value = this.dr; u.uAlphaOut.value = 1;
+      u.uElecNoiseOn.value = this.elecNoiseOn ? 1 : 0;
+      u.uContourAlpha.value = this.contourOverlayAlpha;
+      renderer.setScissorTest(false);
+      renderer.setRenderTarget(target);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(this.scene, this.cam);
+    } finally {
+      u.uView.value.copy(prevView);
+      u.uVTop.value = prevVTop;
+      u.uMode.value = prevMode;
+      u.uAlphaOut.value = prevAlphaOut;
+      renderer.setRenderTarget(prevRT);
+      renderer.setViewport(prevViewport);
+      renderer.setScissor(prevScissor);
+      renderer.setScissorTest(prevScissorTest);
+      renderer.setClearColor(prevClear, prevAlpha);
+      Object.assign(this, save);
+    }
     return { ppm, r };
   }
 

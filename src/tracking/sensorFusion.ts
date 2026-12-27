@@ -157,6 +157,9 @@ export class MultimodalPoseEstimator {
   private reacquireLastStepMs = 0;
   private reacquireLastErrorPosM = 0;
   private reacquireLastErrorDeg = 0;
+  private _snapLat = new THREE.Vector3();
+  private _snapBeam = new THREE.Vector3();
+  private _snapElev = new THREE.Vector3();
 
   // Separate patient & camera-probe transforms for T_patient_probe = inv(T_camera_patient) * T_camera_probe
   private T_camera_patient: RigidTransform3D | null = null;
@@ -544,6 +547,39 @@ export class MultimodalPoseEstimator {
     const metric = this.getOrCreateMetric(m.source);
     metric.sampleCount++;
 
+    // 0. Reject non-finite timestamp/position/orientation inputs before mutating state
+    const badTs = !Number.isFinite(m.captureTimestampMs) || !Number.isFinite(m.receiveTimestampMs);
+    const badPos = m.positionM !== undefined && (
+      m.positionM.length < 3 ||
+      !Number.isFinite(m.positionM[0]) ||
+      !Number.isFinite(m.positionM[1]) ||
+      !Number.isFinite(m.positionM[2])
+    );
+    const badQuat = m.orientation !== undefined && (
+      m.orientation.length < 4 ||
+      !Number.isFinite(m.orientation[0]) ||
+      !Number.isFinite(m.orientation[1]) ||
+      !Number.isFinite(m.orientation[2]) ||
+      !Number.isFinite(m.orientation[3]) ||
+      (m.orientation[0] * m.orientation[0] +
+        m.orientation[1] * m.orientation[1] +
+        m.orientation[2] * m.orientation[2] +
+        m.orientation[3] * m.orientation[3]) < 1e-12
+    );
+    if (badTs || badPos || badQuat) {
+      metric.rejectedOutOfWindowCount++;
+      return {
+        accepted: false,
+        applied: false,
+        rejectReason: 'non_finite_input',
+        state: this.state,
+        alignedCaptureMs: Number.isFinite(m.captureTimestampMs) ? m.captureTimestampMs : this.lastTimestampMs,
+        latencyMs: 0,
+        mahalanobisSq: null,
+        pose: this.getPoseSnapshot(this.lastTimestampMs),
+      };
+    }
+
     // 1. Session isolation: reject obsolete sessions
     if (this.activeSessionId === null) {
       this.activeSessionId = m.sessionId;
@@ -646,6 +682,20 @@ export class MultimodalPoseEstimator {
 
     // 5. High-rate phone IMU orientation delta prediction (NEVER double-counted when WebXR VIO is live)
     if (m.source === 'phone_imu') {
+      if (this.lastImuAlignedMs !== null && alignedCaptureMs <= this.lastImuAlignedMs) {
+        metric.rejectedOutOfWindowCount++;
+        return {
+          accepted: false,
+          applied: false,
+          rejectReason: 'out_of_order_imu',
+          state: this.state,
+          alignedCaptureMs,
+          latencyMs,
+          mahalanobisSq: null,
+          pose: this.getPoseSnapshot(this.lastTimestampMs),
+        };
+      }
+
       const webxrLive =
         this.lastWebXrAlignedMs !== null &&
         alignedCaptureMs - this.lastWebXrAlignedMs <= this.webxrCorrelatedImuTimeoutMs;
@@ -729,7 +779,11 @@ export class MultimodalPoseEstimator {
       ? Math.max(0, Math.min(0.5, (alignedCaptureMs - this.lastTimestampMs) / 1000))
       : 0;
 
-    // Predict current pose forward to measurement timestamp before gating
+    // Predict current pose and prior variance forward to measurement timestamp before gating
+    const qPos = 0.002;
+    const qRot = 0.008;
+    const predPosVar = this.hasPose ? this.posVar + qPos * dtSec : this.posVar;
+    const predRotVar = this.hasPose ? this.rotVar + qRot * dtSec : this.rotVar;
     const predPos = this.hasPose && dtSec > 0 && this.state !== 'HELD' && this.state !== 'LOST'
       ? this.pos.clone().addScaledVector(this.vel, dtSec * Math.exp(-dtSec / 0.3))
       : this.pos.clone();
@@ -752,12 +806,12 @@ export class MultimodalPoseEstimator {
     if (this.hasPose) {
       if (m.axesObserved.position && m.positionM) {
         mahalSq +=
-          (rPosVec.x * rPosVec.x) / Math.max(1e-8, this.posVar + cov[0]) +
-          (rPosVec.y * rPosVec.y) / Math.max(1e-8, this.posVar + cov[1]) +
-          (rPosVec.z * rPosVec.z) / Math.max(1e-8, this.posVar + cov[2]);
+          (rPosVec.x * rPosVec.x) / Math.max(1e-8, predPosVar + cov[0]) +
+          (rPosVec.y * rPosVec.y) / Math.max(1e-8, predPosVar + cov[1]) +
+          (rPosVec.z * rPosVec.z) / Math.max(1e-8, predPosVar + cov[2]);
       }
       if (m.axesObserved.orientation && m.orientation) {
-        const rVar = Math.max(1e-6, this.rotVar + ((cov[3] + cov[4] + cov[5]) / 3));
+        const rVar = Math.max(1e-6, predRotVar + ((cov[3] + cov[4] + cov[5]) / 3));
         mahalSq += (rAngRad * rAngRad) / rVar;
       }
 
@@ -783,6 +837,8 @@ export class MultimodalPoseEstimator {
         }
         // Persistent valid target at new pose -> initiate bumpless reacquisition
         this.consecutiveOutliers = 0;
+        this.reacquireStartMs = alignedCaptureMs;
+        this.reacquireLastStepMs = alignedCaptureMs;
         this.transitionTo('REACQUIRING', alignedCaptureMs, 'persistent_relocation_reacquire');
       } else {
         this.consecutiveOutliers = 0;
@@ -853,8 +909,8 @@ export class MultimodalPoseEstimator {
       // Nominal Kalman-gain weighted update with velocity plausibility clamp
       const rPosAvg = (cov[0] + cov[1] + cov[2]) / 3;
       const rRotAvg = (cov[3] + cov[4] + cov[5]) / 3;
-      const kPos = Math.max(0.25, Math.min(0.95, this.posVar / Math.max(1e-9, this.posVar + rPosAvg)));
-      const kRot = Math.max(0.25, Math.min(0.95, this.rotVar / Math.max(1e-9, this.rotVar + rRotAvg)));
+      const kPos = Math.max(0.25, Math.min(0.95, predPosVar / Math.max(1e-9, predPosVar + rPosAvg)));
+      const kRot = Math.max(0.25, Math.min(0.95, predRotVar / Math.max(1e-9, predRotVar + rRotAvg)));
 
       const prevPos = this.pos.clone();
       const qDt = Math.max(0.001, Math.min(0.25, dtSec));
@@ -870,12 +926,12 @@ export class MultimodalPoseEstimator {
           const instVel = delta.clone().divideScalar(dtSec);
           this.vel.lerp(instVel, 0.45);
         }
-        this.posVar = Math.max(1e-6, (1 - kPos) * this.posVar + 0.002 * qDt);
+        this.posVar = Math.max(1e-6, (1 - kPos) * predPosVar + (dtSec === 0 ? qPos * qDt : 0));
       }
 
       if (m.axesObserved.orientation && m.orientation) {
         this.quat.copy(slerpShortest(predQuat, measQuat, kRot));
-        this.rotVar = Math.max(1e-6, (1 - kRot) * this.rotVar + 0.008 * qDt);
+        this.rotVar = Math.max(1e-6, (1 - kRot) * predRotVar + (dtSec === 0 ? qRot * qDt : 0));
       }
 
       this.inDropoutEpisode = false;
@@ -926,9 +982,9 @@ export class MultimodalPoseEstimator {
   /* ------------------------------------------------------------------ Snapshot & Quality Readouts */
 
   getPoseSnapshot(timestampMs = this.lastTimestampMs): ProbePoseSnapshot {
-    const lat = new THREE.Vector3(1, 0, 0).applyQuaternion(this.quat).normalize();
-    const beam = new THREE.Vector3(0, 1, 0).applyQuaternion(this.quat).normalize();
-    const elev = new THREE.Vector3(0, 0, 1).applyQuaternion(this.quat).normalize();
+    const lat = this._snapLat.set(1, 0, 0).applyQuaternion(this.quat).normalize();
+    const beam = this._snapBeam.set(0, 1, 0).applyQuaternion(this.quat).normalize();
+    const elev = this._snapElev.set(0, 0, 1).applyQuaternion(this.quat).normalize();
     return {
       timestampMs,
       frame: this.outputFrame,

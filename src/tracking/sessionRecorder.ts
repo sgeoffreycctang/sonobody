@@ -72,13 +72,43 @@ export interface RecorderStartMetadata {
   pivotCalibration?: PivotCalibrationResult;
 }
 
+const MAX_RECORDED_EVENTS = 100_000;
+
 function deepClone<T>(val: T): T {
   return JSON.parse(JSON.stringify(val)) as T;
+}
+
+function cloneMeasurement(m: TrackingMeasurement): TrackingMeasurement {
+  return {
+    schemaVersion: m.schemaVersion,
+    source: m.source,
+    sessionId: m.sessionId,
+    sequence: m.sequence,
+    captureTimestampMs: m.captureTimestampMs,
+    receiveTimestampMs: m.receiveTimestampMs,
+    ...(m.clockOffsetMs !== undefined ? { clockOffsetMs: m.clockOffsetMs } : {}),
+    frameId: m.frameId,
+    ...(m.positionM ? { positionM: [m.positionM[0], m.positionM[1], m.positionM[2]] } : {}),
+    ...(m.orientation ? { orientation: [m.orientation[0], m.orientation[1], m.orientation[2], m.orientation[3]] } : {}),
+    axesObserved: {
+      position: m.axesObserved.position,
+      orientation: m.axesObserved.orientation,
+      depth: m.axesObserved.depth,
+    },
+    ...(m.covariance ? { covariance: m.covariance.slice() } : {}),
+    quality: m.quality,
+    status: m.status,
+    calibrationRevision: m.calibrationRevision,
+    provenance: m.provenance,
+  };
 }
 
 export class SessionRecorder {
   private enabled = false;
   private recording: SessionRecording;
+  private ringHead = 0;
+  private ringCount = 0;
+  private nextSeqIndex = 0;
 
   constructor(initialMeta: RecorderStartMetadata = {}) {
     this.recording = {
@@ -95,6 +125,31 @@ export class SessionRecorder {
     };
   }
 
+  private pushEvent(ev: Omit<RecordedSessionEvent, 'seqIndex'>): void {
+    const entry: RecordedSessionEvent = {
+      seqIndex: this.nextSeqIndex++,
+      ...ev,
+    };
+    const arr = this.recording.events;
+    if (this.ringCount < MAX_RECORDED_EVENTS) {
+      arr.push(entry);
+      this.ringCount++;
+    } else {
+      arr[this.ringHead] = entry;
+      this.ringHead = (this.ringHead + 1) % MAX_RECORDED_EVENTS;
+    }
+  }
+
+  private materializeEvents(): RecordedSessionEvent[] {
+    const arr = this.recording.events;
+    if (this.ringHead === 0) return arr;
+    const ordered = new Array<RecordedSessionEvent>(this.ringCount);
+    for (let i = 0; i < this.ringCount; i++) {
+      ordered[i] = arr[(this.ringHead + i) % arr.length];
+    }
+    return ordered;
+  }
+
   isEnabled(): boolean {
     return this.enabled;
   }
@@ -104,6 +159,9 @@ export class SessionRecorder {
   }
 
   start(meta: RecorderStartMetadata = {}): void {
+    this.ringHead = 0;
+    this.ringCount = 0;
+    this.nextSeqIndex = 0;
     this.recording = {
       schemaVersion: '4.0.0',
       recordingId: meta.recordingId ?? this.recording.recordingId,
@@ -126,18 +184,16 @@ export class SessionRecorder {
 
   recordMeasurement(measurement: TrackingMeasurement): void {
     if (!this.enabled) return;
-    this.recording.events.push({
-      seqIndex: this.recording.events.length,
+    this.pushEvent({
       kind: 'measurement',
       timestampMs: measurement.captureTimestampMs,
-      measurement: deepClone(measurement),
+      measurement: cloneMeasurement(measurement),
     });
   }
 
   recordStep(timestampMs: number): void {
     if (!this.enabled) return;
-    this.recording.events.push({
-      seqIndex: this.recording.events.length,
+    this.pushEvent({
       kind: 'step',
       timestampMs,
     });
@@ -145,8 +201,7 @@ export class SessionRecorder {
 
   recordBeginCalibration(timestampMs: number): void {
     if (!this.enabled) return;
-    this.recording.events.push({
-      seqIndex: this.recording.events.length,
+    this.pushEvent({
       kind: 'begin_calibration',
       timestampMs,
     });
@@ -154,8 +209,7 @@ export class SessionRecorder {
 
   recordFinishCalibration(timestampMs: number): void {
     if (!this.enabled) return;
-    this.recording.events.push({
-      seqIndex: this.recording.events.length,
+    this.pushEvent({
       kind: 'finish_calibration',
       timestampMs,
     });
@@ -166,8 +220,7 @@ export class SessionRecorder {
     resetReason: 'mode' | 'region' | 'side' | 'recenter' | 'disconnect' | 'manual' = 'manual',
   ): void {
     if (!this.enabled) return;
-    this.recording.events.push({
-      seqIndex: this.recording.events.length,
+    this.pushEvent({
       kind: 'reset',
       timestampMs,
       resetReason,
@@ -175,11 +228,17 @@ export class SessionRecorder {
   }
 
   getRecording(): SessionRecording {
-    return deepClone(this.recording);
+    return deepClone({
+      ...this.recording,
+      events: this.materializeEvents(),
+    });
   }
 
   toJSON(pretty = false): string {
-    return JSON.stringify(this.recording, null, pretty ? 2 : undefined);
+    const out = this.ringHead === 0
+      ? this.recording
+      : { ...this.recording, events: this.materializeEvents() };
+    return JSON.stringify(out, null, pretty ? 2 : undefined);
   }
 
   static parseJSON(json: string): SessionRecording {

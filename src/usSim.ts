@@ -226,6 +226,7 @@ uniform vec3 uDeformOrigin, uDeformDir;
 uniform float uCouplingLeft, uCouplingRight, uCouplingQuality;
 uniform float uAcousticsV5;
 vec3 beamElev(){ return normalize(cross(uL, uD) + vec3(1e-6)); }
+float sq(float x){ return x * x; }
 float modelRespWeight(float md){
   if (abs(md - 10.0) < 0.5) return 1.0;
   if (abs(md - 15.0) < 0.5) return 0.95;
@@ -277,7 +278,7 @@ float couplingWeightAt(float s){
 }
 float rayMaxDepth(){
   if (uConvex > 0.5){
-    return sqrt(max(pow(uR0 + uDepth, 2.0) - pow(uR0 * sin(uSteer), 2.0), 1e-8)) - uR0 * cos(uSteer);
+    return sqrt(max(sq(uR0 + uDepth) - sq(uR0 * sin(uSteer)), 1e-8)) - uR0 * cos(uSteer);
   }
   return uDepth / max(cos(uSteer), 0.5);
 }
@@ -310,8 +311,8 @@ vec3 beamFromPlaneSteered(vec2 uv, float steer){
     float th = atan(uv.x, uv.y + uR0);
     float psi = th + asin(clamp((uR0 / max(rho, 1e-5)) * sin(steer), -0.999, 0.999));
     float th0 = psi - steer;
-    rA = sqrt(max(rho * rho - pow(uR0 * sin(steer), 2.0), 0.0)) - uR0 * cos(steer);
-    rMaxA = sqrt(max(pow(uR0 + uDepth, 2.0) - pow(uR0 * sin(steer), 2.0), 1e-8)) - uR0 * cos(steer);
+    rA = sqrt(max(rho * rho - sq(uR0 * sin(steer)), 0.0)) - uR0 * cos(steer);
+    rMaxA = sqrt(max(sq(uR0 + uDepth) - sq(uR0 * sin(steer)), 1e-8)) - uR0 * cos(steer);
     sA = th0 / (2.0 * uTheta) + 0.5;
     tA = rA / max(rMaxA, 1e-5);
   } else {
@@ -951,7 +952,7 @@ void evalFat(vec3 local, vec3 pw3, vec3 beam, vec4 ctx, out float m, out float l
 
     float cosEdge = abs(dot(nEdge3, beam));
     float rimMod = smoothstep(0.22, 0.85, vnoise3s(pw3 * 0.46 + 8.3)) * (0.45 + 0.55 * vnoise3s(pw3 * 1.25 + 1.7));
-    float edgeRim = exp(-pow(dEdge / mix(0.22, 0.52, vnoise3s(pw3 * 0.5 + 3.0)), 2.0)) * rimMod * pow(cosEdge, 2.0);
+    float edgeRim = exp(-sq(dEdge / mix(0.22, 0.52, vnoise3s(pw3 * 0.5 + 3.0)))) * rimMod * sq(cosEdge);
 
     m = mix(deepM, subM, subW);
     float lamSub = 0.13 * retWall * (0.65 + 0.35 * vnoise3s(pw3 * 0.9));
@@ -981,7 +982,7 @@ void evalFat(vec3 local, vec3 pw3, vec3 beam, vec4 ctx, out float m, out float l
   vec3 gW;
   float spDeep = septumRW(pw3, Ffat, 2.4, 1.8, 0.11, 0.42, gW);
   float deepM = (0.68 + 0.36 * spDeep) * (0.80 + 0.40 * vnoise3s(pw3 * 0.14 + 5.3));
-  float edgeRim = exp(-pow(dEdge / 0.45, 2.0));
+  float edgeRim = exp(-sq(dEdge / 0.45));
 
   m = mix(deepM, subM, subW);
   float lamSub = 0.15 * retWall;
@@ -1025,7 +1026,7 @@ void evalMuscle(vec3 local, vec3 pw3, vec3 f, vec4 ctx, float cell, float elong,
   float mDark = (0.50 + (0.62 * s1 + 0.50 * s2 + 0.38 * star) * an) * macroM;
 
   // 3. Subtle specular epimysium rim along muscle boundaries
-  float epiRim = exp(-pow(dEdge / 0.24, 2.0));
+  float epiRim = exp(-sq(dEdge / 0.24));
   lamAmp = mix(lamLong, lamTrans, transW);
   vec2 nTrans = proj2(mix(gW1, gW2, 0.35));
   lamN = normalize(mix(nF2, nTrans, transW) + vec2(1e-5));
@@ -1107,7 +1108,7 @@ void evalMuscleV5(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell,
   float cosEpi = abs(dot(nEdge3, beam));
   float epiWidth = mix(0.18, 0.54, vnoise3s(pw3 * 0.55 + 2.3));
   float epiNoise = smoothstep(0.18, 0.86, vnoise3s(pw3 * 0.48 + 7.1)) * (0.45 + 0.55 * vnoise3s(pw3 * 1.35 + 1.4));
-  float epiRim = exp(-pow(dEdge / epiWidth, 2.0)) * epiNoise * pow(cosEpi, 2.2);
+  float epiRim = exp(-sq(dEdge / epiWidth)) * epiNoise * pow(cosEpi, 2.2);
   lamAmp = mix(lamLong, lamTrans, transW);
   vec2 nTrans = proj2(mix(gW1, gB2, 0.35));
   lamN = normalize(mix(nF2, nTrans, transW) + vec2(1e-5));
@@ -1162,7 +1163,7 @@ void evalFibrous(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, 
   float sf = septumRW(warp3(local), fibreFrame(f), cell, min(elong, 8.0), 0.20, 0.75, gF);
   float fWave = 0.5 + 0.5 * vnoise3s(pw3 * 2.4);
   m = (0.70 + 0.65 * sf + 0.25 * fWave) * mix(0.26, 1.25, pow(perp, 2.4));
-  lamAmp = (0.22 + 0.12 * sf) * (0.20 + 0.80 * pow(abs(nEdge.y), 2.0));
+  lamAmp = (0.22 + 0.12 * sf) * (0.20 + 0.80 * sq(abs(nEdge.y)));
   lamN = nEdge;
   cohW = 0.86;
 }
@@ -1188,7 +1189,7 @@ void evalNerve(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, fl
   vec3 gw;
   vec3 w2n = worleyGrad(qn, gw);
 
-  float epiRim = exp(-pow(dEdge / (isSmallSensory ? 0.22 : 0.26), 2.0));
+  float epiRim = exp(-sq(dEdge / (isSmallSensory ? 0.22 : 0.26)));
   float epiSpecW = (uAcousticsV5 > 0.5) ? (0.48 + 0.52 * pow(cosEpi, 1.6)) : 1.0;
   vec2 nW = proj2(gw.x * Fn[0] + gw.y * Fn[1] + (gw.z / max(elong, 12.0)) * Fn[2]);
   float anis = 0.74 + 0.26 * perp;
@@ -1197,7 +1198,7 @@ void evalNerve(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, fl
     if (uAcousticsV5 > 0.5){
       // Textbook SCB "bunch of grapes": deep dark hypoechoic circular core + crisp bright speckled perineurial rim
       // (optional thin sub-fascicle septa only deep inside wider trunks so small ~2.5-3.2 mm trunks stay crisp dark grapes)
-      float trunkRim = exp(-pow(max(dEdge - 0.08, 0.0) / 0.22, 2.0));
+      float trunkRim = exp(-sq(max(dEdge - 0.08, 0.0) / 0.22));
       float innerSept = (1.0 - smoothstep(0.0, 0.10, w2n.y - w2n.x)) * smoothstep(0.62, 0.98, dEdge);
       float spk = 0.62 + 0.38 * vnoise3s(pw3 * 2.4 + 3.1);
       float core = 0.13 + 0.07 * vnoise3s(local * 2.5);
@@ -1235,7 +1236,7 @@ void evalNerve(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, fl
       float fib2 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qLong2) - 1.0), 0.0, 1.0), 11.0) * smoothstep(0.36, 0.85, vnoise3s(pw3 * 1.15 + 8.3));
       float trackLong = clamp(0.75 * fib1 + 0.45 * fib2, 0.0, 1.0);
       float sept = mix(trackLong, septShort, transN);
-      float periphRim = exp(-pow(max(dEdge - 0.06, 0.0) / 0.22, 2.0));
+      float periphRim = exp(-sq(max(dEdge - 0.06, 0.0) / 0.22));
       float spk = 0.60 + 0.40 * vnoise3s(pw3 * 2.4 + 7.4);
       float core = 0.11 + 0.07 * vnoise3s(local * 2.8);
       m = (core + 0.96 * sept * spk + 0.72 * periphRim * spk * epiSpecW) * anis;
@@ -1273,7 +1274,7 @@ void evalRoot(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, flo
   float sept = 1.0 - smoothstep(0.0, 0.09, w2r.y - w2r.x);
   if (uAcousticsV5 > 0.5){
     // Deep dark monofascicular C5-C7 root core (>=10 dB below fat, low variance) + crisp thin speckled epineurial rim (0.28-0.42 mm)
-    float epiRim = exp(-pow(max(dEdge - 0.10, 0.0) / 0.24, 2.0));
+    float epiRim = exp(-sq(max(dEdge - 0.10, 0.0) / 0.24));
     float spk = 0.62 + 0.38 * vnoise3s(pw3 * 2.1 + 1.9);
     float inc = 0.42 + 0.58 * pow(cosEpi, 1.6);
     m = 0.22 + 0.10 * vnoise3s(pw3 * 2.2) + 0.26 * sept * spk + 0.65 * epiRim * spk * inc;
@@ -1287,7 +1288,7 @@ void evalRoot(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, flo
     return;
   }
   // Dark hypoechoic core ("stoplight" C5-C7 root) + thin 0.35 mm crisp specular epineurial rim
-  float epiRim = exp(-pow(dEdge / 0.24, 2.0));
+  float epiRim = exp(-sq(dEdge / 0.24));
   m = 0.55 + 0.20 * vnoise3s(pw3 * 2.0) + 0.45 * sept;
   lamAmp = 0.18 * epiRim * (0.65 + 0.35 * vnoise3s(pw3 * 1.1));
   lamN = nEdge;
@@ -1320,7 +1321,7 @@ void evalFasciaV5(vec3 local, vec3 pw3, vec3 beam, vec4 ctx, out float m, out fl
   float f2 = vnoise3s(local * 2.2 + 5.3);
   float strataPhase = dot(pw3, nEdge3) * 14.0 + 1.8 * f1;
   float lamStrata = 0.5 + 0.5 * cos(strataPhase);
-  float faceRim = exp(-pow(max(dEdge - 0.16, 0.0) / 0.30, 2.0));
+  float faceRim = exp(-sq(max(dEdge - 0.16, 0.0) / 0.30));
 
   // Separate crisp specular laminar interface from lower-level stratified fibrous bulk
   float bulk = (0.40 + 0.24 * f1 + 0.14 * f2) * (0.48 + 0.52 * lamStrata);
@@ -1362,7 +1363,7 @@ void evalVessel(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, vec2 vUv, vec
                  isExternalVesselWall(texture(tSlice0, clamp(vUv - stepPerp, 0.0, 1.0)).x, idC, isArtery)) ? 1.0 : 0.0;
   float hitOut = (isExternalVesselWall(texture(tSlice0, clamp(vUv + stepOut, 0.0, 1.0)).x, idC, isArtery) ||
                   isExternalVesselWall(texture(tSlice0, clamp(vUv - stepOut, 0.0, 1.0)).x, idC, isArtery)) ? 1.0 : 0.0;
-  float ctxBand = exp(-pow(max(dEdge - 0.14, 0.0) / (isArtery ? 0.22 : 0.14), 2.0));
+  float ctxBand = exp(-sq(max(dEdge - 0.14, 0.0) / (isArtery ? 0.22 : 0.14)));
   float wallBand = clamp(max(max(hitIn, 0.48 * hitOut), ctxBand * 0.58), 0.0, 1.0);
 
   // Dark anechoic lumen on receiver noise floor + faint dynamic erythrocyte Rouleaux backscatter along flow tangent f
@@ -1390,7 +1391,7 @@ void evalNode(vec3 local, vec3 beam, vec4 ctx, out float m, out float lamAmp, ou
   float cosC = abs(dot(nEdge3, beam));
   float dHil = length(local) / 2.8;
   float hil = exp(-2.0 * dHil * dHil);
-  float capRim = exp(-pow(dEdge / 0.24, 2.0)) * ((uAcousticsV5 > 0.5) ? (pow(cosC, 2.0) * (0.45 + 0.55 * vnoise3s(local * 1.7))) : 1.0);
+  float capRim = exp(-sq(dEdge / 0.24)) * ((uAcousticsV5 > 0.5) ? (sq(cosC) * (0.45 + 0.55 * vnoise3s(local * 1.7))) : 1.0);
   m = 0.55 + 2.4 * hil * (0.65 + 0.50 * vnoise3s(local * 1.9));
   lamAmp = ((uAcousticsV5 > 0.5) ? 0.10 : 0.16) * capRim + 0.10 * hil;
   lamN = nEdge;
@@ -1403,7 +1404,7 @@ void evalGland(vec3 local, vec3 beam, vec4 ctx, out float m, out float lamAmp, o
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosC = abs(dot(nEdge3, beam));
   float capMod = (uAcousticsV5 > 0.5) ? (pow(cosC, 2.2) * (0.38 + 0.62 * vnoise3s(local * 1.2 + 3.7))) : 1.0;
-  float capRim = exp(-pow(dEdge / mix(0.24, 0.42, step(0.5, uAcousticsV5)), 2.0)) * capMod;
+  float capRim = exp(-sq(dEdge / mix(0.24, 0.42, step(0.5, uAcousticsV5)))) * capMod;
   m = (uAcousticsV5 > 0.5)
     ? (0.76 + 0.34 * vnoise3s(local * 2.4) + 0.22 * vnoise3s(local * 5.8 + 7.4))
     : (0.82 + 0.32 * vnoise3s(local * 2.2) + 0.18 * vnoise3s(local * 5.2 + 7.4));
@@ -1428,7 +1429,7 @@ void evalLiver(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosCap = abs(dot(nEdge3, beam));
-  float capRim = exp(-pow(dEdge / 0.24, 2.0));
+  float capRim = exp(-sq(dEdge / 0.24));
 
   // Uniform fine granular hepatic echotexture + subtle micro-lobular portal triad stippling & wall glint
   float fine = 0.88 + 0.20 * (vnoise3s(local * 3.6) - 0.5) + 0.14 * (vnoise3s(local * 7.2 + 4.3) - 0.5);
@@ -1452,7 +1453,7 @@ void evalSpleen(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosCap = abs(dot(nEdge3, beam));
-  float capRim = exp(-pow(dEdge / 0.22, 2.0));
+  float capRim = exp(-sq(dEdge / 0.22));
 
   // Tighter homogeneous red-pulp granular backscatter, smoother than liver and brighter than renal cortex
   float pulp = 0.90 + 0.16 * (vnoise3s(local * 4.6) - 0.5) + 0.10 * (vnoise3s(local * 8.8 + 3.7) - 0.5);
@@ -1469,14 +1470,14 @@ void evalKidney(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosCap = abs(dot(nEdge3, beam));
-  float capRim = exp(-pow(dEdge / 0.28, 2.0));
+  float capRim = exp(-sq(dEdge / 0.28));
 
   // Capsular rim -> darker fine-grained cortex -> regularly spaced hypoechoic ovoid medullary pyramids -> bright coarse renal sinus
   vec3 kCoord = vec3(local.x * 1.0, local.y * 0.52, local.z * 1.25);
   float rRad = length(kCoord);
   vec3 uDir = normalize(kCoord + vec3(1e-5));
   vec3 wPyr = worley(uDir * 2.35 + vec3(0.4, 0.7, 0.2));
-  float pyramidShell = exp(-pow((rRad - 17.5) / 5.4, 2.0)) * smoothstep(2.0, 3.6, dEdge);
+  float pyramidShell = exp(-sq((rRad - 17.5) / 5.4)) * smoothstep(2.0, 3.6, dEdge);
   float pyramidCore = (1.0 - smoothstep(0.14, 0.44, wPyr.x)) * pyramidShell;
   float sinusW = (1.0 - smoothstep(8.0, 14.2, rRad)) * smoothstep(2.1, 3.6, dEdge);
 
@@ -1511,7 +1512,7 @@ void evalPancreas(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosCap = abs(dot(nEdge3, beam));
-  float capRim = exp(-pow(dEdge / 0.28, 2.0));
+  float capRim = exp(-sq(dEdge / 0.28));
 
   // Coarse granular hyperechoic lobular texture (brighter than liver) + central pancreatic duct suggestion
   vec3 gPan;
@@ -1522,7 +1523,7 @@ void evalPancreas(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
   float rDuct = length(vec2(local.y, local.z)) + 0.35 * (vnoise3s(pw3 * 0.22) - 0.5);
   float ductIn = smoothstep(2.0, 3.4, dEdge);
   float ductLumen = (1.0 - smoothstep(0.65, 1.05, rDuct)) * ductIn;
-  float ductWall = exp(-pow((rDuct - 1.25) / 0.32, 2.0)) * ductIn;
+  float ductWall = exp(-sq((rDuct - 1.25) / 0.32)) * ductIn;
 
   echo = mix(echo, 0.002, ductLumen);
   m = mix(m, 0.30, ductLumen);
@@ -1541,7 +1542,7 @@ void evalFluidViscus(vec3 local, vec3 beam, vec4 ctx, bool isPureNestedLumen,
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosWall = abs(dot(nEdge3, beam));
   float wallSpec = pow(cosWall, 2.2);
-  float wallBand = isPureNestedLumen ? 0.0 : exp(-pow(max(dEdge - 0.14, 0.0) / 0.24, 2.0));
+  float wallBand = isPureNestedLumen ? 0.0 : exp(-sq(max(dEdge - 0.14, 0.0) / 0.24));
 
   // Clean anechoic fluid lumen with negligible internal noise + crisp specular thin-wall echo
   float fluidM = 0.45 + 0.25 * vnoise3s(local * 1.6);
@@ -1559,15 +1560,15 @@ void evalBowelGas(vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosWall = abs(dot(nEdge3, beam));
-  float wallSpec = pow(cosWall, 2.0);
+  float wallSpec = sq(cosWall);
 
   // Undulating layered gut wall (serosa -> hypoechoic muscularis -> echogenic submucosa -> luminal air interface)
   float fold = 0.5 + 0.5 * cos(dot(pw3, vec3(0.45, 0.55, 0.35)) * 1.15 + 2.4 * vnoise3s(pw3 * 0.24));
   float dMod = max(0.0, dEdge + 0.22 * (fold - 0.5));
-  float serosa = exp(-pow(dMod / 0.24, 2.0));
-  float muscularis = exp(-pow((dMod - 0.72) / 0.32, 2.0));
-  float submucosa = exp(-pow((dMod - 1.48) / 0.34, 2.0));
-  float gasIf = exp(-pow((dMod - 2.12) / 0.34, 2.0));
+  float serosa = exp(-sq(dMod / 0.24));
+  float muscularis = exp(-sq((dMod - 0.72) / 0.32));
+  float submucosa = exp(-sq((dMod - 1.48) / 0.34));
+  float gasIf = exp(-sq((dMod - 2.12) / 0.34));
   float gasCore = smoothstep(2.05, 2.65, dMod);
 
   float wallEcho = 0.16 * serosa + 0.022 * muscularis + 0.18 * submucosa + 0.29 * gasIf;
@@ -1590,7 +1591,7 @@ void evalMyocardium(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx,
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosWall = abs(dot(nEdge3, beam));
   float wallSpec = pow(cosWall, 2.2);
-  float wallRim = exp(-pow(dEdge / 0.28, 2.0));
+  float wallRim = exp(-sq(dEdge / 0.28));
 
   // Helical striated cardiac myofibre anisotropy + specular endocardial/pericardial boundaries
   float helixAng = 1.05 * clamp(dEdge / 4.0, 0.0, 1.0) - 0.52;
@@ -1598,7 +1599,7 @@ void evalMyocardium(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx,
   vec3 fHelix = normalize(cos(helixAng) * f + sin(helixAng) * tHelix + vec3(1e-5));
   float cosFibBeam = abs(dot(fHelix, beam));
   float sinFibBeam = sqrt(max(1.0 - cosFibBeam * cosFibBeam, 0.0));
-  float fibAnis = mix(0.42, 1.28, pow(sinFibBeam, 2.0));
+  float fibAnis = mix(0.42, 1.28, sq(sinFibBeam));
 
   vec3 gM;
   float myofib = septumRW(pw3, fibreFrame(fHelix), 0.78, 4.2, 0.11, 0.55, gM);
@@ -1616,16 +1617,16 @@ void evalBrain(vec3 pmm, vec3 local, vec3 pw3, vec3 beam, vec4 ctx,
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosPia = abs(dot(nEdge3, beam));
-  float piaRim = exp(-pow(dEdge / 0.28, 2.0));
+  float piaRim = exp(-sq(dEdge / 0.28));
 
   // Folded gyral cortical-grey / subcortical-white differentiation + bright midline falx/tentorium reflections
   vec3 qGyr = pmm * 0.085 + 1.35 * (vnoise3v(pmm * 0.045) - 0.5);
   float gFold = abs(2.0 * vnoise3s(qGyr) - 1.0);
   float sulcusEcho = pow(clamp(1.0 - gFold, 0.0, 1.0), 6.5);
-  float cortexBand = clamp(1.0 - smoothstep(0.25, 0.72, gFold) + exp(-pow(dEdge / 2.8, 2.0)) * 0.65, 0.0, 1.0);
+  float cortexBand = clamp(1.0 - smoothstep(0.25, 0.72, gFold) + exp(-sq(dEdge / 2.8)) * 0.65, 0.0, 1.0);
   float whiteMatter = 1.0 - cortexBand;
 
-  float midlineW = exp(-pow(pmm.x / 1.15, 2.0));
+  float midlineW = exp(-sq(pmm.x / 1.15));
   float parench = mix(0.68 + 0.16 * vnoise3s(local * 3.0), 0.98 + 0.20 * vnoise3s(local * 2.4 + 4.1), whiteMatter);
   m = parench + 0.65 * sulcusEcho + 0.85 * midlineW;
   echo = mix(echo, 0.20, clamp(max(sulcusEcho * 0.55, midlineW * 0.75), 0.0, 1.0));
@@ -1648,7 +1649,7 @@ void evalSkin(float dMm, vec3 pmm, inout float echo, inout float m, inout float 
     float wDerm = 1.0 - smoothstep(1.0, 1.6, dEff);
     float wSub = (1.0 - wDerm) * (1.0 - smoothstep(1.6, 2.5, dEff));
     float dermTex = 0.64 + 0.48 * vnoise3s(pmm * 2.4) + 0.24 * vnoise3s(pmm * 5.2 + 4.1);
-    float epiLine = exp(-pow(dEff / 0.38, 2.0)) * (0.55 + 0.45 * vnoise3s(pmm * 1.4 + 1.9));
+    float epiLine = exp(-sq(dEff / 0.38)) * (0.55 + 0.45 * vnoise3s(pmm * 1.4 + 1.9));
     echo = mix(echo, 0.110 + 0.055 * epiLine, wDerm);
     echo = mix(echo, 0.050 + 0.025 * vnoise3s(pmm * 1.4), wSub * 0.65);
     m = mix(m, dermTex, wDerm);
@@ -1669,7 +1670,7 @@ void evalSkin(float dMm, vec3 pmm, inout float echo, inout float m, inout float 
   echo = mix(echo, 0.055 + 0.045 * lam, wSub * 0.75);
   m = mix(m, 0.86 + 0.32 * vnoise3s(pmm * 2.8), wDerm);
   atten = mix(atten, 0.88, wDerm);
-  float skinRim = exp(-pow((dMm - 0.55) / 0.35, 2.0));
+  float skinRim = exp(-sq((dMm - 0.55) / 0.35));
   lamAmp = max(lamAmp, 0.22 * (0.4 * wDerm + 0.6 * skinRim));
   lamN = normalize(mix(lamN, vec2(0.0, 1.0), wDerm + 0.6 * wSub) + vec2(1e-5));
   cohW = max(cohW, 0.78 * (wDerm + wSub));
@@ -1705,7 +1706,7 @@ void main(){
 
   bool isArtNerve = (hasId(id) && model == 0.0 && t1.z == 0.0);
   vec3 local = isArtNerve ? pmm : (pmm - t3.xyz * 1000.0);
-  float perp = 1.0 - abs(dot(beam, f));
+  float perp = max(1.0 - abs(dot(beam, f)), 0.0);
 
   float tw = (model == 1.0) ? smoothstep(0.35, 0.7, tendon) : 0.0;
   float epiW = (nCode > 0.5) ? clamp(1.0 - smoothstep(0.42, 0.92, sm0.y), 0.0, 1.0) : 0.0;
@@ -1750,7 +1751,7 @@ void main(){
       vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
       float cosC = abs(dot(nEdge3, beam));
       float capBand = 1.0 - smoothstep(0.8, 2.2, ctx.x);
-      float perichond = exp(-pow(ctx.x / 0.28, 2.0)) * pow(cosC, 2.8);
+      float perichond = exp(-sq(ctx.x / 0.28)) * pow(cosC, 2.8);
       m = mix(0.22 + 0.08 * vnoise3s(local * 2.4), 0.34 + 0.10 * vnoise3s(local * 2.0), capBand);
       lamAmp = 0.14 * perichond;
       lamN = nEdge;
@@ -1887,17 +1888,49 @@ void main(){
 const PLEURA_FS = COMMON + /* glsl */ `
 uniform sampler2D tSmooth0, tSmooth1, tSlice1, tPlaneField0;
 uniform vec4 uLM;
+uniform float uAngleSteers[7];
+uniform int uAngleCount;
 in vec2 vUv; out vec4 oc;
+float steerForRow(int row){
+  if (row == 0) return uAngleSteers[0];
+  if (row == 1) return uAngleSteers[1];
+  if (row == 2) return uAngleSteers[2];
+  if (row == 3) return uAngleSteers[3];
+  if (row == 4) return uAngleSteers[4];
+  if (row == 5) return uAngleSteers[5];
+  return uAngleSteers[6];
+}
 void main(){
   int line = int(gl_FragCoord.x);
+  int row = int(gl_FragCoord.y);
+  if (row < 0 || row >= uAngleCount || row >= 7){
+    oc = vec4(0.0, 0.0, 0.0, 0.0);
+    return;
+  }
+  float steer = steerForRow(row);
   float s = (float(line) + 0.5) / float(${NL});
-  float rMax = rayMaxDepth();
-  vec2 b2 = beamDir2(s);
+  float rMax = (uConvex > 0.5)
+    ? (sqrt(max(sq(uR0 + uDepth) - sq(uR0 * sin(steer)), 1e-8)) - uR0 * cos(steer))
+    : (uDepth / max(cos(steer), 0.5));
+  vec2 b2;
+  if (uConvex > 0.5){
+    float psi = (s - 0.5) * 2.0 * uTheta + steer;
+    b2 = vec2(sin(psi), cos(psi));
+  } else {
+    b2 = vec2(sin(steer), cos(steer));
+  }
   int boneSteps = 0;
   float prevAir = 0.0, prevR = 0.0;
   for (int j = 0; j < ${NS}; j++){
     float r = (float(j) + 0.5) / float(${NS}) * rMax;
-    vec2 uv = planeFromBeam(s, r);
+    vec2 uv;
+    if (uConvex > 0.5){
+      float th0 = (s - 0.5) * 2.0 * uTheta;
+      float psi = th0 + steer;
+      uv = vec2(uR0 * sin(th0) + r * sin(psi), uR0 * cos(th0) - uR0 + r * cos(psi));
+    } else {
+      uv = vec2((s - 0.5) * uWidth + r * sin(steer), r * cos(steer));
+    }
     vec2 uvLM = (uv - uLM.xz) / (uLM.yw - uLM.xz);
     bool inLM = uvLM.x >= 0.0 && uvLM.x <= 1.0 && uvLM.y >= 0.0 && uvLM.y <= 1.0;
     float bone = inLM ? texture(tSmooth1, uvLM).z : 0.0;
@@ -1909,11 +1942,28 @@ void main(){
     if (prevAir < 0.50 && air >= 0.50 && inLM){
       float frac = clamp((0.50 - prevAir) / max(air - prevAir, 1e-4), 0.0, 1.0);
       float d_p = mix(prevR, r, frac);
-      vec2 uvCross = (planeFromBeam(s, d_p) - uLM.xz) / (uLM.yw - uLM.xz);
+      vec2 uvDp;
+      if (uConvex > 0.5){
+        float th0 = (s - 0.5) * 2.0 * uTheta;
+        float psi = th0 + steer;
+        uvDp = vec2(uR0 * sin(th0) + d_p * sin(psi), uR0 * cos(th0) - uR0 + d_p * cos(psi));
+      } else {
+        uvDp = vec2((s - 0.5) * uWidth + d_p * sin(steer), d_p * cos(steer));
+      }
+      vec2 uvCross = (uvDp - uLM.xz) / (uLM.yw - uLM.xz);
       vec2 g = texture(tPlaneField0, uvCross).zw;
       float gMag = length(g);
       float cosP = gMag > 1e-4 ? abs(dot(g / gMag, b2)) : 0.70;
-      vec2 uvIn = (planeFromBeam(s, d_p + 0.0008) - uLM.xz) / (uLM.yw - uLM.xz);
+      float rIn = d_p + 0.0008;
+      vec2 uvInP;
+      if (uConvex > 0.5){
+        float th0 = (s - 0.5) * 2.0 * uTheta;
+        float psi = th0 + steer;
+        uvInP = vec2(uR0 * sin(th0) + rIn * sin(psi), uR0 * cos(th0) - uR0 + rIn * cos(psi));
+      } else {
+        uvInP = vec2((s - 0.5) * uWidth + rIn * sin(steer), rIn * cos(steer));
+      }
+      vec2 uvIn = (uvInP - uLM.xz) / (uLM.yw - uLM.xz);
       float mdIn = (uvIn.x >= 0.0 && uvIn.x <= 1.0 && uvIn.y >= 0.0 && uvIn.y <= 1.0)
         ? texture(tSlice1, uvIn).w : texture(tSlice1, uvCross).w;
       float isTrach = abs(mdIn - 11.0) < 0.5 ? 1.0 : 0.0;
@@ -1930,6 +1980,7 @@ const SCATTER_FS = COMMON + NOISE_GLSL + /* glsl */ `
 uniform sampler2D tSlice0, tSlice1, tSmooth0, tContext, tPlaneField0, tPlaneField1, tPlaneField2, tPleura, tTissue;
 uniform sampler2D tSheetA0, tSheetA1, tSheetB0, tSheetB1;
 uniform float uHasSheets;
+uniform int uAngleIdx;
 uniform vec4 uLM;
 uniform float uNeedleOn, uIfGain, uTime, uScatCell, uRandomSeed;
 uniform vec2 uNeedleA, uNeedleB;
@@ -1985,13 +2036,13 @@ void main(){
                  : ((abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5 || abs(md - 14.0) < 0.5) ? 0.34 : 0.18);
     float kTex = vnoise3s(pmm / max(uScatCell * 2.2, 0.28) + seedShift * 0.37 + vec3(19.3, 7.1, 11.7));
     float uSpk = hash3(floor(pmm / max(uScatCell * 1.85, 0.22)) + seedShift + vec3(31.0, 17.0, 5.0)).x;
-    float spkImp = clamp(0.62 + 0.55 * pow(-log(max(uSpk, 1e-4)), 0.70), 0.52, 2.25);
+    float spkImp = clamp(0.62 + 0.55 * pow(-log(clamp(uSpk, 1e-4, 0.999999)), 0.70), 0.52, 2.25);
     float kGain = mix(1.0, mix(0.66, 1.88, pow(kTex, 2.05)) * (0.86 + 0.14 * spkImp), kAlpha);
     // Steered-angle true fibre anisotropy during compounding angles
     if (abs(uSteer) > 1e-4 && (abs(md - 1.0) < 0.5 || abs(md - 2.0) < 0.5)){
       vec3 fSteer = normalize(sl1.xyz + vec3(1e-6));
       vec3 beam3S = normalize(b2.x * uL + b2.y * uD);
-      float sinS = sqrt(max(1.0 - pow(abs(dot(fSteer, beam3S)), 2.0), 0.0));
+      float sinS = sqrt(max(1.0 - sq(abs(dot(fSteer, beam3S))), 0.0));
       kGain *= mix(0.68, 1.08, pow(sinS, 1.8));
     }
     sc = cn * (baseAmp * kGain);
@@ -2007,7 +2058,7 @@ void main(){
   }
 
   // Analytic pleura / aerated lung / trachea handling
-  vec4 pl = texelFetch(tPleura, ivec2(line, 0), 0);
+  vec4 pl = texelFetch(tPleura, ivec2(line, uAngleIdx), 0);
   bool hasPleura = pl.w > 0.5;
   float d_p = pl.x;
 
@@ -2101,7 +2152,7 @@ void main(){
     if (abs(r - d_p) < 0.0014){
       float sigPl = 0.00024;
       float R_pl = 0.96 * mix(0.18, 1.0, pow(pl.y, 1.4)) * (0.90 + 0.14 * shimmer);
-      sc_spec += R_pl * (dr / (2.5066283 * sigPl)) * exp(-0.5 * pow((r - d_p) / sigPl, 2.0)) * uIfGain * 1.35;
+      sc_spec += R_pl * (dr / (2.5066283 * sigPl)) * exp(-0.5 * sq((r - d_p) / sigPl)) * uIfGain * 1.35;
     }
     if (r > d_p + 0.0007){
       atten = pl.z > 0.5 ? 2.2 : 0.60;
@@ -2125,7 +2176,7 @@ void main(){
           float rk = pl.z > 0.5 ? (d_p + float(k - 1) * 0.0042) : (float(k) * d_p);
           float sigA = 0.00032 + 0.00008 * float(k - 2);
           float ampA = (pl.z > 0.5 ? 0.24 : 0.36) * pow(0.46, float(k - 2)) * pow(pl.y, 1.2);
-          sc_spec += ampA * (dr / (2.5066283 * sigA)) * exp(-0.5 * pow((r - rk) / sigA, 2.0)) * uIfGain;
+          sc_spec += ampA * (dr / (2.5066283 * sigA)) * exp(-0.5 * sq((r - rk) / sigA)) * uIfGain;
         }
       }
     }
@@ -2139,7 +2190,8 @@ void main(){
     vec2 proj = uNeedleA + ab * tSeg;
     float dN = length(uv - proj);
     if (dN < 0.00045){
-      vec2 nPerp = normalize(vec2(-ab.y, ab.x));
+      float abLen2 = dot(ab, ab);
+      vec2 nPerp = abLen2 > 1e-10 ? vec2(-ab.y, ab.x) * inversesqrt(abLen2) : b2;
       float cosN = abs(dot(nPerp, b2));
       float nEcho = (0.18 + 0.82 * pow(cosN, 2.5)) * uIfGain * 0.95 * (1.0 - smoothstep(0.00018, 0.00045, dN));
       sc_spec += nEcho;
@@ -2461,7 +2513,7 @@ in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), j = int(gl_FragCoord.y);
   float r = (float(j) + 0.5) / float(${NS}) * rayMaxDepth();
-  float sigTx = 0.65 * uSigF * sqrt(1.0 + pow((r - uFocus) / uZR, 2.0));
+  float sigTx = 0.65 * uSigF * sqrt(1.0 + sq((r - uFocus) / uZR));
   float spacing = (uConvex > 0.5) ? (uR0 + r) * 2.0 * uTheta / float(${NL}) : uWidth * max(cos(uSteer), 0.5) / float(${NL});
   float sl = max(sigTx / spacing, 0.35);
   int taps = int(min(ceil(2.5 * sl), 10.0));
@@ -2501,9 +2553,9 @@ void main(){
   float sig;
   if (uAcousticsV5 > 0.5 && r < uFocus){
     // Stage 3: aperture-growing near-field lateral PSF clamp (constant f-number near probe face)
-    sig = max(uSigF * 0.88, uSigF * sqrt(1.0 + pow((r - uFocus) / max(uZR * 1.45, 0.006), 2.0)));
+    sig = max(uSigF * 0.88, uSigF * sqrt(1.0 + sq((r - uFocus) / max(uZR * 1.45, 0.006))));
   } else {
-    sig = uSigF * sqrt(1.0 + pow((r - uFocus) / uZR, 2.0));
+    sig = uSigF * sqrt(1.0 + sq((r - uFocus) / uZR));
   }
   float spacing = (uConvex > 0.5) ? (uR0 + r) * 2.0 * uTheta / float(${NL}) : uWidth * max(cos(uSteer), 0.5) / float(${NL});
   float sl = max(sig / spacing, 0.35);
@@ -2668,7 +2720,7 @@ void main(){
     vec2 uvS = clamp((p + 0.5) / vec2(float(${NL}), float(${NS})), 0.0, 1.0);
     float ek = texture(tEnvRaw, uvS).x;
     float lk = log(max(ek, 1e-4));
-    float wRange = exp(-0.5 * pow((lk - l0) / sigRange, 2.0));
+    float wRange = exp(-0.5 * sq((lk - l0) / sigRange));
     float wSpat = exp(-0.18 * fk * fk);
     float w = wRange * wSpat;
     acc += ek * w;
@@ -2765,12 +2817,17 @@ export class USSim {
   private visualSyncVersion = 0;
   private lastSlicePhysSig = '';
   private lastDeformSig = '';
+  private lastFrameGeomSig = '';
+  private lastPleuraSig = '';
+  private pleuraDirty = true;
   private lastLabelRespExcM = 0;
   private excludedDirty = false;
   private excludedVersion = 0;
   private hasThoracicAir = true;
   private pleuraCleared = false;
   private _prevClear = new THREE.Color();
+  private _prevViewport = new THREE.Vector4();
+  private _prevScissor = new THREE.Vector4();
   private _fMinus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
   private _fPlus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
 
@@ -2791,7 +2848,7 @@ export class USSim {
     this.rtContext = new THREE.WebGLRenderTarget(SLICE_SIZE, SLICE_SIZE, hfLin);
     this.rtPlaneField = new THREE.WebGLRenderTarget(SLICE_SIZE, SLICE_SIZE, { ...hfLin, count: 3 });
 
-    this.rtPleura = new THREE.WebGLRenderTarget(NL, 1, hf);
+    this.rtPleura = new THREE.WebGLRenderTarget(NL, 7, hf);
     this.rtScat = new THREE.WebGLRenderTarget(NL, NS, { ...hf, count: 2 });
     this.rtLabel = new THREE.WebGLRenderTarget(LABEL_W, LABEL_H, u8);
     this.rtBlock = new THREE.WebGLRenderTarget(NL, NB, hf);
@@ -2912,6 +2969,8 @@ export class USSim {
       tSmooth1: { value: this.rtSmooth.textures[1] },
       tSlice1: { value: this.rtSlice.textures[1] },
       tPlaneField0: { value: this.rtPlaneField.textures[0] },
+      uAngleSteers: { value: [0, 0, 0, 0, 0, 0, 0] },
+      uAngleCount: { value: 1 },
     });
     this.pScat = quadPass(SCATTER_FS, {
       ...this.common,
@@ -2923,6 +2982,7 @@ export class USSim {
       tPlaneField1: { value: this.rtPlaneField.textures[1] },
       tPlaneField2: { value: this.rtPlaneField.textures[2] },
       tPleura: { value: this.rtPleura.texture },
+      uAngleIdx: { value: 0 },
       uIfGain: { value: this.ifGain },
       uTime: { value: 0 },
       uScatCell: { value: 0.14 },
@@ -3052,8 +3112,27 @@ export class USSim {
     const next = Boolean(hasAir);
     if (this.hasThoracicAir && !next) {
       this.pleuraCleared = false;
+    } else if (!this.hasThoracicAir && next) {
+      this.pleuraDirty = true;
     }
     this.hasThoracicAir = next;
+  }
+
+  public invalidateGpuState(): void {
+    this.lastSlicePhysSig = '';
+    this.lastDeformSig = '';
+    this.lastFrameGeomSig = '';
+    this.lastPleuraSig = '';
+    this.pleuraDirty = true;
+    this.pleuraCleared = false;
+    this.excludedDirty = true;
+    this.tubeSegSubDirty = false;
+    this.tubeTileSubDirty = false;
+    this.tissueTex.needsUpdate = true;
+    this.tubeSegTex.needsUpdate = true;
+    this.tubeTileTex.needsUpdate = true;
+    this.emptySheetTex.needsUpdate = true;
+    this.visualSyncVersion++;
   }
 
   setDeformation(opts: {
@@ -3187,18 +3266,26 @@ export class USSim {
     const gl = renderer.getContext() as WebGL2RenderingContext;
     const canSub = typeof gl?.texSubImage2D === 'function' && typeof gl?.UNPACK_ROW_LENGTH === 'number';
     const props = (renderer as any).properties;
+    const bindTex2D = (tex: WebGLTexture) => {
+      if (typeof (renderer.state as any)?.bindTexture === 'function') {
+        renderer.state.bindTexture(gl.TEXTURE_2D, tex);
+      } else {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+      }
+    };
+    const resetUnpack = () => {
+      gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+      gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
+      gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    };
     if (this.tubeSegSubDirty) {
       const segTex = props?.get?.(this.tubeSegTex)?.__webglTexture as WebGLTexture | undefined;
       const uploadCols = Math.min(TUBE_MAX_SEGMENTS, Math.max(0, this.pendingTubeSegCols));
       if (canSub && segTex && uploadCols > 0) {
-        const prevTex = gl.getParameter(gl.TEXTURE_BINDING_2D);
-        const prevRowLen = gl.getParameter(gl.UNPACK_ROW_LENGTH);
-        const prevSkipPix = gl.getParameter(gl.UNPACK_SKIP_PIXELS);
-        const prevSkipRows = gl.getParameter(gl.UNPACK_SKIP_ROWS);
-        const prevAlign = gl.getParameter(gl.UNPACK_ALIGNMENT);
-        const prevFlipY = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
-        const prevPremul = gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL);
-        gl.bindTexture(gl.TEXTURE_2D, segTex);
+        bindTex2D(segTex);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
@@ -3206,13 +3293,7 @@ export class USSim {
         gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
         gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, uploadCols, 4, gl.RGBA, gl.FLOAT, this.tubeSegBuf);
-        gl.pixelStorei(gl.UNPACK_ROW_LENGTH, prevRowLen);
-        gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, prevSkipPix);
-        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, prevSkipRows);
-        gl.pixelStorei(gl.UNPACK_ALIGNMENT, prevAlign);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, prevFlipY);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, prevPremul);
-        gl.bindTexture(gl.TEXTURE_2D, prevTex);
+        resetUnpack();
       } else {
         this.tubeSegTex.needsUpdate = true;
       }
@@ -3225,14 +3306,7 @@ export class USSim {
         Math.max(0, Math.max(this.pendingTubeTileRows, this.prevUploadedTileRows)),
       );
       if (canSub && tileTex && uploadRows > 0) {
-        const prevTex = gl.getParameter(gl.TEXTURE_BINDING_2D);
-        const prevRowLen = gl.getParameter(gl.UNPACK_ROW_LENGTH);
-        const prevSkipPix = gl.getParameter(gl.UNPACK_SKIP_PIXELS);
-        const prevSkipRows = gl.getParameter(gl.UNPACK_SKIP_ROWS);
-        const prevAlign = gl.getParameter(gl.UNPACK_ALIGNMENT);
-        const prevFlipY = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
-        const prevPremul = gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL);
-        gl.bindTexture(gl.TEXTURE_2D, tileTex);
+        bindTex2D(tileTex);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
@@ -3250,13 +3324,7 @@ export class USSim {
           gl.FLOAT,
           this.tubeTileBuf,
         );
-        gl.pixelStorei(gl.UNPACK_ROW_LENGTH, prevRowLen);
-        gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, prevSkipPix);
-        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, prevSkipRows);
-        gl.pixelStorei(gl.UNPACK_ALIGNMENT, prevAlign);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, prevFlipY);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, prevPremul);
-        gl.bindTexture(gl.TEXTURE_2D, prevTex);
+        resetUnpack();
       } else {
         this.tubeTileTex.needsUpdate = true;
       }
@@ -3288,6 +3356,9 @@ export class USSim {
     this.lastLabelRespExcM = curRespExc;
     this.lastSlicePhysSig = '';
     this.lastDeformSig = '';
+    this.lastFrameGeomSig = '';
+    this.lastPleuraSig = '';
+    this.pleuraDirty = true;
     this.pleuraCleared = false;
     this.visualSyncVersion++;
   }
@@ -3343,117 +3414,157 @@ export class USSim {
     this.pLat.mat.uniforms.uZR.value = zR;
     this.pAx.mat.uniforms.uSigZ.value = axialSigmaM(profile);
 
-    const prev = renderer.getRenderTarget();
+    const prevRT = renderer.getRenderTarget();
+    const prevClear = renderer.getClearColor(this._prevClear);
+    const prevAlpha = renderer.getClearAlpha();
+    const prevScissorTest = renderer.getScissorTest();
+    const prevViewport = renderer.getViewport(this._prevViewport);
+    const prevScissor = renderer.getScissor(this._prevScissor);
     const runPass = (pass: ReturnType<typeof quadPass>, rt: THREE.WebGLRenderTarget) => {
       renderer.setScissorTest(false);
       renderer.setRenderTarget(rt);
       renderer.render(pass.scene, this.cam);
     };
 
-    this.uploadPendingTubeTextures(renderer);
+    try {
+      this.uploadPendingTubeTextures(renderer);
 
-    const curRespExc = Number(c.uRespExcursionM.value) || 0;
-    const labelApi = this.label as unknown as {
-      setRespiratoryExcursionM?: (m: number) => void;
-      hasActiveSheets?: () => boolean;
-    };
-    const hasSheets = labelApi.hasActiveSheets?.() ? 1 : 0;
-    c.uHasSheets.value = hasSheets;
-    const boneLabelApi = this.boneLabel as unknown as {
-      setRespiratoryExcursionM?: (m: number) => void;
-    };
-    const dOrig = c.uDeformOrigin.value as THREE.Vector3;
-    const dDir = c.uDeformDir.value as THREE.Vector3;
-    const injC = c.uInjC.value as THREE.Vector2;
-    const injR = c.uInjR.value as THREE.Vector2;
-    const deformSig = `${Number(c.uDeformOn.value)}|${Number(c.uDeformIndent.value).toFixed(4)}|${Number(c.uDeformRadius.value).toFixed(4)}|${dOrig.x.toFixed(4)},${dOrig.y.toFixed(4)},${dOrig.z.toFixed(4)}|${dDir.x.toFixed(3)},${dDir.y.toFixed(3)},${dDir.z.toFixed(3)}`;
-    const injSig = `${Number(c.uInjOn.value)}|${injC.x.toFixed(4)},${injC.y.toFixed(4)}|${injR.x.toFixed(4)},${injR.y.toFixed(4)}`;
-    const physSig = `${deformSig}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${curRespExc.toFixed(5)}|e${this.excludedVersion}|${injSig}|el${this.elevSlices}|${this.acousticsMode}|s${hasSheets}|t${Number(c.uTubeSegCount.value)}`;
-    const physSliceDirty = physSig !== this.lastSlicePhysSig;
-    const respExcChanged = Math.abs(curRespExc - this.lastLabelRespExcM) > 1e-5;
-    const deformChanged = deformSig !== this.lastDeformSig;
-    const needLabelRender = sliceChanged || respExcChanged || deformChanged || this.excludedDirty;
-
-    if (sliceChanged || physSliceDirty || needLabelRender) {
-      if (needLabelRender) {
-        labelApi.setRespiratoryExcursionM?.(curRespExc);
-        boneLabelApi.setRespiratoryExcursionM?.(curRespExc);
-        if (this.elevSlices === 3) {
-          const dE = elevationSliceOffsetM(profile);
-          this.fillOffsetFrame(this._fMinus, f, -dE);
-          this.label.render(renderer, this._fMinus);
-          this.boneLabel.render(renderer, this._fMinus);
-          c.uO.value.copy(this._fMinus.origin);
-          runPass(this.pSlice, this.rtElevA);
-
-          this.fillOffsetFrame(this._fPlus, f, dE);
-          this.label.render(renderer, this._fPlus);
-          this.boneLabel.render(renderer, this._fPlus);
-          c.uO.value.copy(this._fPlus.origin);
-          runPass(this.pSlice, this.rtElevB);
-          c.uO.value.copy(f.origin);
-        }
-        this.label.render(renderer, f);
-        this.boneLabel.render(renderer, f);
-        this.lastLabelRespExcM = curRespExc;
-        this.lastDeformSig = deformSig;
-        this.excludedDirty = false;
+      const curRespExc = Number(c.uRespExcursionM.value) || 0;
+      const lblAny = this.label as unknown as {
+        setRespiratoryExcursionM?: (m: number) => void;
+        hasActiveSheets?: () => boolean;
+        rtSheetA?: THREE.WebGLRenderTarget | null;
+        rtSheetB?: THREE.WebGLRenderTarget | null;
+      };
+      const hasSheets = lblAny.hasActiveSheets?.() ? 1 : 0;
+      c.uHasSheets.value = hasSheets;
+      if (hasSheets) {
+        c.tSheetA0.value = lblAny.rtSheetA?.textures?.[0] ?? this.emptySheetTex;
+        c.tSheetA1.value = lblAny.rtSheetA?.textures?.[1] ?? this.emptySheetTex;
+        c.tSheetB0.value = lblAny.rtSheetB?.textures?.[0] ?? this.emptySheetTex;
+        c.tSheetB1.value = lblAny.rtSheetB?.textures?.[1] ?? this.emptySheetTex;
+      } else {
+        c.tSheetA0.value = this.emptySheetTex;
+        c.tSheetA1.value = this.emptySheetTex;
+        c.tSheetB0.value = this.emptySheetTex;
+        c.tSheetB1.value = this.emptySheetTex;
       }
-      runPass(this.pSlice, this.rtSlice);
+      const boneLabelApi = this.boneLabel as unknown as {
+        setRespiratoryExcursionM?: (m: number) => void;
+      };
+      const dOrig = c.uDeformOrigin.value as THREE.Vector3;
+      const dDir = c.uDeformDir.value as THREE.Vector3;
+      const injC = c.uInjC.value as THREE.Vector2;
+      const injR = c.uInjR.value as THREE.Vector2;
+      const frameGeomSig = `${p.kind}|${p.depth.toFixed(5)}|${p.width.toFixed(5)}|${p.radius.toFixed(5)}|${p.thetaMax.toFixed(5)}|${f.uMin.toFixed(5)},${f.uMax.toFixed(5)},${f.vMin.toFixed(5)},${f.vMax.toFixed(5)}`;
+      const deformSig = `${Number(c.uDeformOn.value)}|${Number(c.uDeformIndent.value).toFixed(4)}|${Number(c.uDeformRadius.value).toFixed(4)}|${dOrig.x.toFixed(4)},${dOrig.y.toFixed(4)},${dOrig.z.toFixed(4)}|${dDir.x.toFixed(3)},${dDir.y.toFixed(3)},${dDir.z.toFixed(3)}`;
+      const injSig = `${Number(c.uInjOn.value)}|${injC.x.toFixed(4)},${injC.y.toFixed(4)}|${injR.x.toFixed(4)},${injR.y.toFixed(4)}`;
+      const physSig = `${deformSig}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${curRespExc.toFixed(5)}|e${this.excludedVersion}|${injSig}|el${this.elevSlices}|${this.acousticsMode}|s${hasSheets}|t${Number(c.uTubeSegCount.value)}`;
+      const physSliceDirty = physSig !== this.lastSlicePhysSig;
+      const geomChanged = frameGeomSig !== this.lastFrameGeomSig;
+      const respExcChanged = Math.abs(curRespExc - this.lastLabelRespExcM) > 1e-5;
+      const deformChanged = deformSig !== this.lastDeformSig;
+      const needLabelRender = sliceChanged || geomChanged || respExcChanged || deformChanged || this.excludedDirty;
 
-      this.pSmoothH.mat.uniforms.uElevMix.value = this.elevSlices === 3 ? 1 : 0;
-      runPass(this.pSmoothH, this.rtSmoothTmp);
-      runPass(this.pSmoothV, this.rtSmooth);
-      runPass(this.pContext, this.rtContext);
-      runPass(this.pTissueField, this.rtPlaneField);
-      this.lastSlicePhysSig = physSig;
-      this.visualSyncVersion++;
-    }
+      if (sliceChanged || physSliceDirty || needLabelRender) {
+        if (needLabelRender) {
+          lblAny.setRespiratoryExcursionM?.(curRespExc);
+          boneLabelApi.setRespiratoryExcursionM?.(curRespExc);
+          if (this.elevSlices === 3) {
+            const dE = elevationSliceOffsetM(profile);
+            this.fillOffsetFrame(this._fMinus, f, -dE);
+            this.label.render(renderer, this._fMinus, false);
+            this.boneLabel.render(renderer, this._fMinus, false);
+            c.uO.value.copy(this._fMinus.origin);
+            runPass(this.pSlice, this.rtElevA);
 
-    const sched = getCompoundingSchedule(p.kind, this.compoundMode);
-    const N = sched.length;
+            this.fillOffsetFrame(this._fPlus, f, dE);
+            this.label.render(renderer, this._fPlus, false);
+            this.boneLabel.render(renderer, this._fPlus, false);
+            c.uO.value.copy(this._fPlus.origin);
+            runPass(this.pSlice, this.rtElevB);
+            c.uO.value.copy(f.origin);
+          }
+          this.label.render(renderer, f, true);
+          this.boneLabel.render(renderer, f, true);
+          this.lastLabelRespExcM = curRespExc;
+          this.lastDeformSig = deformSig;
+          this.lastFrameGeomSig = frameGeomSig;
+          this.excludedDirty = false;
+        }
+        runPass(this.pSlice, this.rtSlice);
 
-    for (let i = 0; i < N; i++) {
-      const { steerRad, weight } = sched[i];
-      c.uSteer.value = steerRad;
+        this.pSmoothH.mat.uniforms.uElevMix.value = this.elevSlices === 3 ? 1 : 0;
+        runPass(this.pSmoothH, this.rtSmoothTmp);
+        runPass(this.pSmoothV, this.rtSmooth);
+        runPass(this.pContext, this.rtContext);
+        runPass(this.pTissueField, this.rtPlaneField);
+        this.lastSlicePhysSig = physSig;
+        this.visualSyncVersion++;
+      }
+
+      const sched = getCompoundingSchedule(p.kind, this.compoundMode);
+      const N = Math.min(7, sched.length);
+      const pleuraSig = `${frameGeomSig}|${this.compoundMode}|N${N}`;
+      const needPleuraUpdate = this.pleuraDirty || needLabelRender || sliceChanged || physSliceDirty || pleuraSig !== this.lastPleuraSig;
       if (this.hasThoracicAir) {
-        runPass(this.pPleura, this.rtPleura);
-        this.pleuraCleared = false;
+        if (needPleuraUpdate) {
+          const pu = this.pPleura.mat.uniforms;
+          const steerArr = pu.uAngleSteers.value as number[];
+          for (let k = 0; k < 7; k++) {
+            steerArr[k] = k < N ? sched[k].steerRad : 0;
+          }
+          pu.uAngleCount.value = N;
+          runPass(this.pPleura, this.rtPleura);
+          this.lastPleuraSig = pleuraSig;
+          this.pleuraDirty = false;
+          this.pleuraCleared = false;
+        }
       } else if (!this.pleuraCleared) {
-        const prevClear = renderer.getClearColor(this._prevClear);
-        const prevAlpha = renderer.getClearAlpha();
         renderer.setScissorTest(false);
         renderer.setRenderTarget(this.rtPleura);
         renderer.setClearColor(0x000000, 0);
         renderer.clear(true, false, false);
         renderer.setClearColor(prevClear, prevAlpha);
         this.pleuraCleared = true;
+        this.pleuraDirty = false;
       }
-      runPass(this.pScat, this.rtScat);
-      runPass(this.pBlock, this.rtBlock);
-      runPass(this.pBlockGroup, this.rtBlockGroup);
-      runPass(this.pBlockPrefix, this.rtBlockPrefix);
-      runPass(this.pTrans, this.rtTrans);
-      runPass(this.pShadow, this.rtShadow);
-      runPass(this.pLat, this.rtLat);
 
-      if (N === 1) {
-        runPass(this.pAx, this.rtEnvRaw);
-      } else {
-        runPass(this.pAx, this.rtEnvTmp);
-        const cu = this.pCompAccum.mat.uniforms;
-        cu.tAccum.value = (i % 2 === 0) ? this.rtCompA.texture : this.rtCompB.texture;
-        cu.uCompFirst.value = i === 0 ? 1 : 0;
-        cu.uCompFinal.value = i === N - 1 ? 1 : 0;
-        cu.uCompWeight.value = weight;
-        const dst = (i === N - 1) ? this.rtEnvRaw : ((i % 2 === 0) ? this.rtCompB : this.rtCompA);
-        runPass(this.pCompAccum, dst);
+      for (let i = 0; i < N; i++) {
+        const { steerRad, weight } = sched[i];
+        c.uSteer.value = steerRad;
+        this.pScat.mat.uniforms.uAngleIdx.value = i;
+        runPass(this.pScat, this.rtScat);
+        runPass(this.pBlock, this.rtBlock);
+        runPass(this.pBlockGroup, this.rtBlockGroup);
+        runPass(this.pBlockPrefix, this.rtBlockPrefix);
+        runPass(this.pTrans, this.rtTrans);
+        runPass(this.pShadow, this.rtShadow);
+        runPass(this.pLat, this.rtLat);
+
+        if (N === 1) {
+          runPass(this.pAx, this.rtEnvRaw);
+        } else {
+          runPass(this.pAx, this.rtEnvTmp);
+          const cu = this.pCompAccum.mat.uniforms;
+          cu.tAccum.value = (i % 2 === 0) ? this.rtCompA.texture : this.rtCompB.texture;
+          cu.uCompFirst.value = i === 0 ? 1 : 0;
+          cu.uCompFinal.value = i === N - 1 ? 1 : 0;
+          cu.uCompWeight.value = weight;
+          const dst = (i === N - 1) ? this.rtEnvRaw : ((i % 2 === 0) ? this.rtCompB : this.rtCompA);
+          runPass(this.pCompAccum, dst);
+        }
       }
+
+      runPass(this.pSri, this.rtEnv);
+      if (sliceChanged || physSliceDirty || needLabelRender) runPass(this.pLabel, this.rtLabel);
+    } finally {
+      renderer.setRenderTarget(prevRT);
+      renderer.setViewport(prevViewport);
+      renderer.setScissor(prevScissor);
+      renderer.setScissorTest(prevScissorTest);
+      renderer.setClearColor(prevClear, prevAlpha);
     }
-
-    runPass(this.pSri, this.rtEnv);
-    if (sliceChanged || physSliceDirty || needLabelRender) runPass(this.pLabel, this.rtLabel);
-    renderer.setRenderTarget(prev);
   }
 
   dispose() {

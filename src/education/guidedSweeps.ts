@@ -213,6 +213,58 @@ function evalPchipSegment(
   return h00 * v0 + h10 * dt * m0 + h01 * v1 + h11 * dt * m1;
 }
 
+interface CachedPresetSweepData {
+  len: number;
+  sorted: SweepStep[];
+  ts: number[];
+  slides: number[];
+  shifts: number[];
+  rotsUnwrapped: number[];
+  tilts: number[];
+  rocks: number[];
+  mSlide: number[];
+  mShift: number[];
+  mRot: number[];
+  mTilt: number[];
+  mRock: number[];
+}
+
+const _presetSweepCache = new WeakMap<ReadonlyArray<SweepStep>, CachedPresetSweepData>();
+
+function getCachedPresetSweepData(steps: ReadonlyArray<SweepStep>): CachedPresetSweepData {
+  const existing = _presetSweepCache.get(steps);
+  if (existing && existing.len === steps.length) return existing;
+  const sorted = [...steps].sort((a, b) => a.t - b.t);
+  const ts = sorted.map((k) => k.t);
+  const slides = sorted.map((k) => k.slide);
+  const shifts = sorted.map((k) => k.shift);
+  const tilts = sorted.map((k) => k.tilt);
+  const rocks = sorted.map((k) => k.rock);
+  const rotsUnwrapped = new Array<number>(sorted.length);
+  rotsUnwrapped[0] = wrapAngleDeg(sorted[0].rotate);
+  for (let i = 1; i < sorted.length; i++) {
+    const delta = wrapAngleDeg(sorted[i].rotate - rotsUnwrapped[i - 1]);
+    rotsUnwrapped[i] = rotsUnwrapped[i - 1] + delta;
+  }
+  const built: CachedPresetSweepData = {
+    len: steps.length,
+    sorted,
+    ts,
+    slides,
+    shifts,
+    rotsUnwrapped,
+    tilts,
+    rocks,
+    mSlide: computePchipTangents(ts, slides),
+    mShift: computePchipTangents(ts, shifts),
+    mRot: computePchipTangents(ts, rotsUnwrapped),
+    mTilt: computePchipTangents(ts, tilts),
+    mRock: computePchipTangents(ts, rocks),
+  };
+  _presetSweepCache.set(steps, built);
+  return built;
+}
+
 /**
  * Evaluate a single preset's SweepStep keyframes continuously at normalized t in [0, 1].
  * NEVER applies Math.round; uses shortest-arc yaw unwrapping and smooth fractional interpolation.
@@ -236,8 +288,9 @@ export function evaluatePresetSweep(
     };
   }
 
-  const sorted = [...steps].sort((a, b) => a.t - b.t);
-  const t = clamp(tRaw, sorted[0].t, sorted[sorted.length - 1].t);
+  const cached = getCachedPresetSweepData(steps);
+  const { sorted, ts, slides, shifts, rotsUnwrapped, tilts, rocks } = cached;
+  const t = clamp(tRaw, ts[0], ts[ts.length - 1]);
   const s = side === 'left' ? -1 : 1;
 
   if (sorted.length === 1) {
@@ -252,19 +305,6 @@ export function evaluatePresetSweep(
       note: k.note,
       activeStepIndex: 0,
     };
-  }
-
-  // Shortest-arc yaw unwrapping across keyframes
-  const ts = sorted.map((k) => k.t);
-  const slides = sorted.map((k) => k.slide);
-  const shifts = sorted.map((k) => k.shift);
-  const tilts = sorted.map((k) => k.tilt);
-  const rocks = sorted.map((k) => k.rock);
-  const rotsUnwrapped = new Array<number>(sorted.length);
-  rotsUnwrapped[0] = wrapAngleDeg(sorted[0].rotate);
-  for (let i = 1; i < sorted.length; i++) {
-    const delta = wrapAngleDeg(sorted[i].rotate - rotsUnwrapped[i - 1]);
-    rotsUnwrapped[i] = rotsUnwrapped[i - 1] + delta;
   }
 
   let segIdx = sorted.length - 2;
@@ -283,17 +323,12 @@ export function evaluatePresetSweep(
   let rockVal: number;
 
   if (useHermite) {
-    const mSlide = computePchipTangents(ts, slides);
-    const mShift = computePchipTangents(ts, shifts);
-    const mRot = computePchipTangents(ts, rotsUnwrapped);
-    const mTilt = computePchipTangents(ts, tilts);
-    const mRock = computePchipTangents(ts, rocks);
     const t0 = ts[segIdx], t1 = ts[segIdx + 1];
-    slideVal = evalPchipSegment(t0, t1, slides[segIdx], slides[segIdx + 1], mSlide[segIdx], mSlide[segIdx + 1], t);
-    shiftVal = evalPchipSegment(t0, t1, shifts[segIdx], shifts[segIdx + 1], mShift[segIdx], mShift[segIdx + 1], t);
-    rotVal = evalPchipSegment(t0, t1, rotsUnwrapped[segIdx], rotsUnwrapped[segIdx + 1], mRot[segIdx], mRot[segIdx + 1], t);
-    tiltVal = evalPchipSegment(t0, t1, tilts[segIdx], tilts[segIdx + 1], mTilt[segIdx], mTilt[segIdx + 1], t);
-    rockVal = evalPchipSegment(t0, t1, rocks[segIdx], rocks[segIdx + 1], mRock[segIdx], mRock[segIdx + 1], t);
+    slideVal = evalPchipSegment(t0, t1, slides[segIdx], slides[segIdx + 1], cached.mSlide[segIdx], cached.mSlide[segIdx + 1], t);
+    shiftVal = evalPchipSegment(t0, t1, shifts[segIdx], shifts[segIdx + 1], cached.mShift[segIdx], cached.mShift[segIdx + 1], t);
+    rotVal = evalPchipSegment(t0, t1, rotsUnwrapped[segIdx], rotsUnwrapped[segIdx + 1], cached.mRot[segIdx], cached.mRot[segIdx + 1], t);
+    tiltVal = evalPchipSegment(t0, t1, tilts[segIdx], tilts[segIdx + 1], cached.mTilt[segIdx], cached.mTilt[segIdx + 1], t);
+    rockVal = evalPchipSegment(t0, t1, rocks[segIdx], rocks[segIdx + 1], cached.mRock[segIdx], cached.mRock[segIdx + 1], t);
   } else {
     const dt = Math.max(1e-12, ts[segIdx + 1] - ts[segIdx]);
     const f = clamp((t - ts[segIdx]) / dt, 0, 1);
@@ -335,21 +370,16 @@ export function evaluateClavicleAcousticWindow(
 ): ClavicleAcousticWindow {
   const sx = side === 'left' ? -1 : 1;
   // Two-segment curved clavicle shaft in bilateral midline neck_bp pod-local space (metres; shifted by -0.085 from v4 origin)
-  const pMed: Vec3Tuple = [-0.017 * sx, -0.008, 0.045];
-  const pMid: Vec3Tuple = [-0.083 * sx, -0.002, 0.004];
-  const pLat: Vec3Tuple = [-0.147 * sx, 0.006, -0.038];
+  const pMedX = -0.017 * sx, pMedY = -0.008, pMedZ = 0.045;
+  const pMidX = -0.083 * sx, pMidY = -0.002, pMidZ = 0.004;
+  const pLatX = -0.147 * sx, pLatY = 0.006, pLatZ = -0.038;
+  const ab1x = pMidX - pMedX, ab1y = pMidY - pMedY, ab1z = pMidZ - pMedZ;
+  const ab1Sq = ab1x * ab1x + ab1y * ab1y + ab1z * ab1z;
+  const invAb1Sq = ab1Sq > 1e-12 ? 1 / ab1Sq : 0;
+  const ab2x = pLatX - pMidX, ab2y = pLatY - pMidY, ab2z = pLatZ - pMidZ;
+  const ab2Sq = ab2x * ab2x + ab2y * ab2y + ab2z * ab2z;
+  const invAb2Sq = ab2Sq > 1e-12 ? 1 / ab2Sq : 0;
   const shaftRadius = 0.0095;
-
-  const distPointToSeg = (p: Vec3Tuple, a: Vec3Tuple, b: Vec3Tuple): number => {
-    const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
-    const ab2 = abx * abx + aby * aby + abz * abz;
-    const apx = p[0] - a[0], apy = p[1] - a[1], apz = p[2] - a[2];
-    const tSeg = ab2 > 1e-12 ? clamp((apx * abx + apy * aby + apz * abz) / ab2, 0, 1) : 0;
-    const cx = a[0] + abx * tSeg - p[0];
-    const cy = a[1] + aby * tSeg - p[1];
-    const cz = a[2] + abz * tSeg - p[2];
-    return Math.hypot(cx, cy, cz);
-  };
 
   const nBeams = 15;
   const nSteps = 20;
@@ -365,12 +395,25 @@ export function evaluateClavicleAcousticWindow(
     let beamHit = false;
     for (let s = 0; s <= nSteps; s++) {
       const r = (s / nSteps) * maxCheckDepth;
-      const pt: Vec3Tuple = [
-        bx + beamDir[0] * r,
-        by + beamDir[1] * r,
-        bz + beamDir[2] * r,
-      ];
-      const d = Math.min(distPointToSeg(pt, pMed, pMid), distPointToSeg(pt, pMid, pLat)) - shaftRadius;
+      const px = bx + beamDir[0] * r;
+      const py = by + beamDir[1] * r;
+      const pz = bz + beamDir[2] * r;
+
+      let t1 = ((px - pMedX) * ab1x + (py - pMedY) * ab1y + (pz - pMedZ) * ab1z) * invAb1Sq;
+      if (t1 < 0) t1 = 0; else if (t1 > 1) t1 = 1;
+      const c1x = pMedX + ab1x * t1 - px;
+      const c1y = pMedY + ab1y * t1 - py;
+      const c1z = pMedZ + ab1z * t1 - pz;
+      const d1Sq = c1x * c1x + c1y * c1y + c1z * c1z;
+
+      let t2 = ((px - pMidX) * ab2x + (py - pMidY) * ab2y + (pz - pMidZ) * ab2z) * invAb2Sq;
+      if (t2 < 0) t2 = 0; else if (t2 > 1) t2 = 1;
+      const c2x = pMidX + ab2x * t2 - px;
+      const c2y = pMidY + ab2y * t2 - py;
+      const c2z = pMidZ + ab2z * t2 - pz;
+      const d2Sq = c2x * c2x + c2y * c2y + c2z * c2z;
+
+      const d = Math.sqrt(d1Sq < d2Sq ? d1Sq : d2Sq) - shaftRadius;
       if (d < minClearanceM) minClearanceM = d;
       if (d <= 0) {
         beamHit = true;
@@ -474,6 +517,79 @@ export function getBrachialPlexusTrajectory(): MultiPresetTrajectory {
   return cachedBpTrajectory;
 }
 
+interface CachedTrajectoryData {
+  len: number;
+  ts: number[];
+  xs: number[];
+  ys: number[];
+  zs: number[];
+  depths: number[];
+  presses: number[];
+  gains: number[];
+  bxs: number[];
+  bys: number[];
+  bzs: number[];
+  mx: number[];
+  my: number[];
+  mz: number[];
+  mDepth: number[];
+  mPress: number[];
+  mGain: number[];
+  mbx: number[];
+  mby: number[];
+  mbz: number[];
+}
+
+const _trajCache = new WeakMap<MultiPresetTrajectory, CachedTrajectoryData>();
+const _tv0 = new THREE.Vector3();
+const _tv1 = new THREE.Vector3();
+const _tv2 = new THREE.Vector3();
+const _tv3 = new THREE.Vector3();
+const _tv4 = new THREE.Vector3();
+const _tv5 = new THREE.Vector3();
+const _tq0 = new THREE.Quaternion();
+const _tq1 = new THREE.Quaternion();
+
+function getCachedTrajectoryData(trajectory: MultiPresetTrajectory): CachedTrajectoryData {
+  const wps = trajectory.waypoints;
+  const existing = _trajCache.get(trajectory);
+  if (existing && existing.len === wps.length) return existing;
+  const ts = wps.map((w) => w.t);
+  const xs = wps.map((w) => w.anchorLocalM[0]);
+  const ys = wps.map((w) => w.anchorLocalM[1]);
+  const zs = wps.map((w) => w.anchorLocalM[2]);
+  const depths = wps.map((w) => w.depthM);
+  const presses = wps.map((w) => w.pressMm);
+  const gains = wps.map((w) => w.gainDb);
+  const bxs = wps.map((w) => w.beam[0]);
+  const bys = wps.map((w) => w.beam[1]);
+  const bzs = wps.map((w) => w.beam[2]);
+  const built: CachedTrajectoryData = {
+    len: wps.length,
+    ts,
+    xs,
+    ys,
+    zs,
+    depths,
+    presses,
+    gains,
+    bxs,
+    bys,
+    bzs,
+    mx: computePchipTangents(ts, xs),
+    my: computePchipTangents(ts, ys),
+    mz: computePchipTangents(ts, zs),
+    mDepth: computePchipTangents(ts, depths),
+    mPress: computePchipTangents(ts, presses),
+    mGain: computePchipTangents(ts, gains),
+    mbx: computePchipTangents(ts, bxs),
+    mby: computePchipTangents(ts, bys),
+    mbz: computePchipTangents(ts, bzs),
+  };
+  _trajCache.set(trajectory, built);
+  return built;
+}
+
 /**
  * Evaluate a continuous multi-preset trajectory at any t in [0, 1].
  * Guaranteed deterministic & reversible: returning to any timestamp t produces
@@ -533,63 +649,43 @@ export function evaluateMultiPresetTrajectory(
   const segSpan = Math.max(1e-12, w1.t - w0.t);
   const segFrac = clamp((t - w0.t) / segSpan, 0, 1);
 
-  const ts = wps.map((w) => w.t);
-  const xs = wps.map((w) => w.anchorLocalM[0]);
-  const ys = wps.map((w) => w.anchorLocalM[1]);
-  const zs = wps.map((w) => w.anchorLocalM[2]);
-  const depths = wps.map((w) => w.depthM);
-  const presses = wps.map((w) => w.pressMm);
-  const gains = wps.map((w) => w.gainDb);
-
-  const mx = computePchipTangents(ts, xs);
-  const my = computePchipTangents(ts, ys);
-  const mz = computePchipTangents(ts, zs);
-  const mDepth = computePchipTangents(ts, depths);
-  const mPress = computePchipTangents(ts, presses);
-  const mGain = computePchipTangents(ts, gains);
-
-  const ax = evalPchipSegment(w0.t, w1.t, xs[segIdx], xs[segIdx + 1], mx[segIdx], mx[segIdx + 1], t);
-  const ay = evalPchipSegment(w0.t, w1.t, ys[segIdx], ys[segIdx + 1], my[segIdx], my[segIdx + 1], t);
-  const az = evalPchipSegment(w0.t, w1.t, zs[segIdx], zs[segIdx + 1], mz[segIdx], mz[segIdx + 1], t);
-  const depthM = evalPchipSegment(w0.t, w1.t, depths[segIdx], depths[segIdx + 1], mDepth[segIdx], mDepth[segIdx + 1], t);
-  const pressMm = evalPchipSegment(w0.t, w1.t, presses[segIdx], presses[segIdx + 1], mPress[segIdx], mPress[segIdx + 1], t);
-  const gainDb = evalPchipSegment(w0.t, w1.t, gains[segIdx], gains[segIdx + 1], mGain[segIdx], mGain[segIdx + 1], t);
+  const c = getCachedTrajectoryData(trajectory);
+  const ax = evalPchipSegment(w0.t, w1.t, c.xs[segIdx], c.xs[segIdx + 1], c.mx[segIdx], c.mx[segIdx + 1], t);
+  const ay = evalPchipSegment(w0.t, w1.t, c.ys[segIdx], c.ys[segIdx + 1], c.my[segIdx], c.my[segIdx + 1], t);
+  const az = evalPchipSegment(w0.t, w1.t, c.zs[segIdx], c.zs[segIdx + 1], c.mz[segIdx], c.mz[segIdx + 1], t);
+  const depthM = evalPchipSegment(w0.t, w1.t, c.depths[segIdx], c.depths[segIdx + 1], c.mDepth[segIdx], c.mDepth[segIdx + 1], t);
+  const pressMm = evalPchipSegment(w0.t, w1.t, c.presses[segIdx], c.presses[segIdx + 1], c.mPress[segIdx], c.mPress[segIdx + 1], t);
+  const gainDb = evalPchipSegment(w0.t, w1.t, c.gains[segIdx], c.gains[segIdx + 1], c.mGain[segIdx], c.mGain[segIdx + 1], t);
 
   // Regularized orientation interpolation: C^1 PCHIP-smoothed beam direction +
   // minimal-twist parallel-transported shortest-arc yaw around beam(t)
-  const bxs = wps.map((w) => w.beam[0]);
-  const bys = wps.map((w) => w.beam[1]);
-  const bzs = wps.map((w) => w.beam[2]);
-  const mbx = computePchipTangents(ts, bxs);
-  const mby = computePchipTangents(ts, bys);
-  const mbz = computePchipTangents(ts, bzs);
-  const bx = evalPchipSegment(w0.t, w1.t, bxs[segIdx], bxs[segIdx + 1], mbx[segIdx], mbx[segIdx + 1], t);
-  const by = evalPchipSegment(w0.t, w1.t, bys[segIdx], bys[segIdx + 1], mby[segIdx], mby[segIdx + 1], t);
-  const bz = evalPchipSegment(w0.t, w1.t, bzs[segIdx], bzs[segIdx + 1], mbz[segIdx], mbz[segIdx + 1], t);
+  const bx = evalPchipSegment(w0.t, w1.t, c.bxs[segIdx], c.bxs[segIdx + 1], c.mbx[segIdx], c.mbx[segIdx + 1], t);
+  const by = evalPchipSegment(w0.t, w1.t, c.bys[segIdx], c.bys[segIdx + 1], c.mby[segIdx], c.mby[segIdx + 1], t);
+  const bz = evalPchipSegment(w0.t, w1.t, c.bzs[segIdx], c.bzs[segIdx + 1], c.mbz[segIdx], c.mbz[segIdx + 1], t);
   const beamCanon = normalize3([bx, by, bz], w0.beam);
 
-  const vBeam0 = new THREE.Vector3(...w0.beam);
-  const vBeam1 = new THREE.Vector3(...w1.beam);
-  const vBeamT = new THREE.Vector3(...beamCanon);
+  _tv0.set(w0.beam[0], w0.beam[1], w0.beam[2]);
+  _tv1.set(w1.beam[0], w1.beam[1], w1.beam[2]);
+  _tv2.set(beamCanon[0], beamCanon[1], beamCanon[2]);
 
-  const qEndAlign = new THREE.Quaternion().setFromUnitVectors(vBeam0, vBeam1);
-  const lat0AtEnd = new THREE.Vector3(...w0.lat).applyQuaternion(qEndAlign);
-  lat0AtEnd.addScaledVector(vBeam1, -lat0AtEnd.dot(vBeam1)).normalize();
-  const lat1Vec = new THREE.Vector3(...w1.lat).normalize();
-  const sinYaw = new THREE.Vector3().crossVectors(lat0AtEnd, lat1Vec).dot(vBeam1);
-  const cosYaw = clamp(lat0AtEnd.dot(lat1Vec), -1, 1);
+  _tq0.setFromUnitVectors(_tv0, _tv1);
+  _tv3.set(w0.lat[0], w0.lat[1], w0.lat[2]).applyQuaternion(_tq0);
+  _tv3.addScaledVector(_tv1, -_tv3.dot(_tv1)).normalize();
+  _tv4.set(w1.lat[0], w1.lat[1], w1.lat[2]).normalize();
+  const sinYaw = _tv5.crossVectors(_tv3, _tv4).dot(_tv1);
+  const cosYaw = clamp(_tv3.dot(_tv4), -1, 1);
   const totalYawRad = Math.atan2(sinYaw, cosYaw);
 
-  const qCurAlign = new THREE.Quaternion().setFromUnitVectors(vBeam0, vBeamT);
+  _tq1.setFromUnitVectors(_tv0, _tv2);
   const smoothYawFrac = segFrac * segFrac * (3 - 2 * segFrac);
-  const latCurVec = new THREE.Vector3(...w0.lat)
-    .applyQuaternion(qCurAlign)
-    .applyAxisAngle(vBeamT, totalYawRad * smoothYawFrac);
+  _tv3.set(w0.lat[0], w0.lat[1], w0.lat[2])
+    .applyQuaternion(_tq1)
+    .applyAxisAngle(_tv2, totalYawRad * smoothYawFrac);
 
   // Mirror cleanly across sagittal plane X=0 if Left side
   const anchorLocalM: Vec3Tuple = [ax * sx, ay, az];
   const mirrored = buildOrthonormalBasis(
-    [latCurVec.x * sx, latCurVec.y, latCurVec.z],
+    [_tv3.x * sx, _tv3.y, _tv3.z],
     [beamCanon[0] * sx, beamCanon[1], beamCanon[2]],
   );
 

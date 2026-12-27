@@ -288,34 +288,17 @@ export class PoseWorkerClient {
     if (this.initPromise) return this.initPromise;
 
     this.initPromise = (async () => {
-      let useLocalFull = false;
-      let useLocalFace = false;
-      let useLocalHand = false;
-      if (location.protocol.startsWith('http')) {
-        try {
-          const rFull = await fetch('./mediapipe/pose_landmarker_full.task', { method: 'HEAD', cache: 'no-store' });
-          useLocalFull = rFull.ok;
-        } catch {}
-        try {
-          const rFace = await fetch('./mediapipe/face_landmarker.task', { method: 'HEAD', cache: 'no-store' });
-          useLocalFace = rFace.ok;
-        } catch {}
-        try {
-          const rHand = await fetch('./mediapipe/hand_landmarker.task', { method: 'HEAD', cache: 'no-store' });
-          useLocalHand = rHand.ok;
-        } catch {}
-      }
-
       const wasmBase = new URL('./mediapipe', location.href).href.replace(/\/$/, '');
-
-      const modelUrls: string[] = [];
-      if (useLocalFull) modelUrls.push(new URL('./mediapipe/pose_landmarker_full.task', location.href).href);
-
-      const faceModelUrls: string[] = [];
-      if (useLocalFace) faceModelUrls.push(new URL('./mediapipe/face_landmarker.task', location.href).href);
-
-      const handModelUrls: string[] = [];
-      if (useLocalHand) handModelUrls.push(new URL('./mediapipe/hand_landmarker.task', location.href).href);
+      const hasHttp = location.protocol.startsWith('http');
+      const modelUrls: string[] = hasHttp
+        ? [new URL('./mediapipe/pose_landmarker_full.task', location.href).href]
+        : [];
+      const faceModelUrls: string[] = hasHttp
+        ? [new URL('./mediapipe/face_landmarker.task', location.href).href]
+        : [];
+      const handModelUrls: string[] = hasHttp
+        ? [new URL('./mediapipe/hand_landmarker.task', location.href).href]
+        : [];
 
       const ua = navigator.userAgent || '';
       const isSafariWebKit =
@@ -335,6 +318,9 @@ export class PoseWorkerClient {
             if (d.type === 'ready') {
               this.ready = true;
               this.auxReady = { face: !!d.faceReady, hand: !!d.handReady };
+              if (this.pendingRegion) {
+                try { w.postMessage({ type: 'setRegion', region: this.pendingRegion }); } catch {}
+              }
               resolve();
             } else if (d.type === 'error' && !this.ready) {
               reject(new Error(d.message || 'Pose worker init failed'));
@@ -370,14 +356,18 @@ export class PoseWorkerClient {
               if (this.pendingAfterClear && this.worker) {
                 const p = this.pendingAfterClear;
                 this.pendingAfterClear = null;
-                this.awaitingFreshAfterClear = false;
-                this.busy = true;
-                this.lastSubmitMs = performance.now();
-                this.submittedCaptureBySeq.set(p.seq, p.tsMs);
-                this.worker.postMessage(
-                  { type: 'frame', bitmap: p.bitmap, tsMs: p.tsMs, captureTimestampMs: p.tsMs, hintTorsoX: p.hintTorsoX, seq: p.seq },
-                  [p.bitmap]
-                );
+                if (p.seq < this.minAcceptedSeq) {
+                  try { p.bitmap.close(); } catch {}
+                } else {
+                  this.awaitingFreshAfterClear = false;
+                  this.busy = true;
+                  this.lastSubmitMs = performance.now();
+                  this.submittedCaptureBySeq.set(p.seq, p.tsMs);
+                  this.worker.postMessage(
+                    { type: 'frame', bitmap: p.bitmap, tsMs: p.tsMs, captureTimestampMs: p.tsMs, hintTorsoX: p.hintTorsoX, seq: p.seq },
+                    [p.bitmap]
+                  );
+                }
               }
             }
           };
@@ -385,7 +375,7 @@ export class PoseWorkerClient {
             this.busy = false;
             if (!this.ready) reject(new Error(err.message || 'Pose worker runtime error'));
           };
-          w.postMessage({ type: 'init', wasmBase, modelUrls, preferCpu, faceModelUrls, handModelUrls });
+          w.postMessage({ type: 'init', wasmBase, modelUrls, preferCpu, faceModelUrls, handModelUrls, region: this.pendingRegion ?? 'hip' });
         });
       } catch (workerErr) {
         if (this.worker) {
@@ -428,6 +418,14 @@ export class PoseWorkerClient {
   private minAcceptedSeq = 0;
   private awaitingFreshAfterClear = false;
   private pendingAfterClear: { bitmap: ImageBitmap; tsMs: number; hintTorsoX: number | null; seq: number } | null = null;
+  private pendingRegion: BodyRegionId | null = null;
+
+  setRegion(region: BodyRegionId): void {
+    this.pendingRegion = region;
+    if (this.worker) {
+      try { this.worker.postMessage({ type: 'setRegion', region }); } catch {}
+    }
+  }
 
   isReady(): boolean {
     return this.ready;
@@ -481,7 +479,7 @@ export class PoseWorkerClient {
         const seq = ++this.seq;
         createImageBitmap(canvas)
           .then((bitmap) => {
-            if (!this.worker) {
+            if (!this.worker || seq < this.minAcceptedSeq) {
               try { bitmap.close(); } catch {}
               return;
             }
@@ -516,9 +514,12 @@ export class PoseWorkerClient {
     this.submittedCaptureBySeq.set(seq, captureTimestampMs);
     createImageBitmap(canvas)
       .then((bitmap) => {
-        if (!this.worker) {
+        if (!this.worker || seq < this.minAcceptedSeq) {
           try { bitmap.close(); } catch {}
-          this.busy = false;
+          if (this.submittedCaptureBySeq.size === 0 || !this.worker) {
+            this.busy = false;
+            this.awaitingFreshAfterClear = false;
+          }
           this.submittedCaptureBySeq.delete(seq);
           return;
         }
@@ -568,6 +569,7 @@ export class PoseWorkerClient {
     this.ready = false;
     this.busy = false;
     this.awaitingFreshAfterClear = false;
+    this.initPromise = null;
     this.latest = null;
     this.lastSubmitMs = 0;
   }
@@ -1178,6 +1180,10 @@ export class BodyHipMapper {
       }
       this.lastValidProbePx = null;
       this.lastTarget3D = null;
+      this.cachedHeadSkin = null;
+      this.cachedHeadEllipsoid = null;
+      this.cachedSkinObj = null;
+      this.cachedSkinBox = null;
       this.tareOffsetM.set(0, 0, 0);
       if (regionOrSideChanged) {
         this.learnedHandOffset = null;
@@ -1247,6 +1253,11 @@ export class BodyHipMapper {
   private cachedHeadEllipsoid: HeadEllipsoid | null = null;
   private cachedSkinObj: THREE.Object3D | null = null;
   private cachedSkinBox: THREE.Box3 | null = null;
+  private _rayCore = new THREE.Vector3();
+  private _rayDir = new THREE.Vector3();
+  private _rayOrigin = new THREE.Vector3();
+  private _rayAlt = new THREE.Vector3();
+  private _yAxis = new THREE.Vector3(0, 1, 0);
 
   private fScale = new OneEuroFilter(0.75, 0.012);
   private fCosPhi = new OneEuroFilter(0.90, 0.018);
@@ -2757,19 +2768,21 @@ export class BodyHipMapper {
     let usedDir = outDir.clone().negate();
 
     if (est.region === 'head_face') {
-      const inDir = outDir.clone().negate();
-      const rayStart = new THREE.Vector3(modelX, modelY, modelZ).addScaledVector(outDir, 0.28);
-      this.ray.set(rayStart, inDir);
+      this._rayDir.copy(outDir).negate();
+      this._rayOrigin.set(modelX, modelY, modelZ).addScaledVector(outDir, 0.28);
+      this.ray.set(this._rayOrigin, this._rayDir);
       hits = this.ray.intersectObject(skin, true);
       if (!hits.length) {
-        const core = new THREE.Vector3(coreBaseX, modelY, coreBaseZ);
-        const radialStart = core.clone().addScaledVector(outDir, 0.34);
-        this.ray.set(radialStart, outDir.clone().negate());
+        this._rayCore.set(coreBaseX, modelY, coreBaseZ);
+        this._rayOrigin.copy(this._rayCore).addScaledVector(outDir, 0.34);
+        this.ray.set(this._rayOrigin, this._rayDir);
         hits = this.ray.intersectObject(skin, true);
         if (!hits.length) {
           for (const dYaw of [-0.22, 0.22]) {
-            const altOut = outDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), dYaw).normalize();
-            this.ray.set(core.clone().addScaledVector(altOut, 0.34), altOut.clone().negate());
+            this._rayAlt.copy(outDir).applyAxisAngle(this._yAxis, dYaw).normalize();
+            this._rayOrigin.copy(this._rayCore).addScaledVector(this._rayAlt, 0.34);
+            this._rayDir.copy(this._rayAlt).negate();
+            this.ray.set(this._rayOrigin, this._rayDir);
             hits = this.ray.intersectObject(skin, true);
             if (hits.length) break;
           }
@@ -2777,39 +2790,29 @@ export class BodyHipMapper {
       }
       usedDir = this.ray.ray.direction.clone();
     } else if (regionalUnwrap) {
-      // 5-ray inward fan around the unwrapped elliptic-cylinder core:
+      // Lazy 5-ray inward fan around the unwrapped elliptic-cylinder core:
       // primary theta, theta ± 0.26 rad, and y ± 0.02 m.
       const { thetaRad, rLatM, rApM } = regionalUnwrap;
       const rayDist = Math.max(rLatM, rApM) + 0.24;
-      const core = new THREE.Vector3(coreBaseX, modelY, coreBaseZ);
-      const fanDir = (dTheta: number): THREE.Vector3 => {
-        const t = thetaRad + dTheta;
-        return new THREE.Vector3(Math.sin(t) / rLatM, 0, Math.cos(t) / rApM).normalize();
-      };
-      const fanCandidates: { origin: THREE.Vector3; dir: THREE.Vector3 }[] = [
-        { origin: core.clone().addScaledVector(outDir, rayDist), dir: outDir.clone().negate() },
-        (() => {
-          const d = fanDir(0.26);
-          return { origin: core.clone().addScaledVector(d, rayDist), dir: d.negate() };
-        })(),
-        (() => {
-          const d = fanDir(-0.26);
-          return { origin: core.clone().addScaledVector(d, rayDist), dir: d.negate() };
-        })(),
-        (() => {
-          const c = new THREE.Vector3(coreBaseX, modelY + 0.02, coreBaseZ);
-          return { origin: c.addScaledVector(outDir, rayDist), dir: outDir.clone().negate() };
-        })(),
-        (() => {
-          const c = new THREE.Vector3(coreBaseX, modelY - 0.02, coreBaseZ);
-          return { origin: c.addScaledVector(outDir, rayDist), dir: outDir.clone().negate() };
-        })(),
-      ];
-      for (const rayCand of fanCandidates) {
-        this.ray.set(rayCand.origin, rayCand.dir);
+      this._rayCore.set(coreBaseX, modelY, coreBaseZ);
+      for (let i = 0; i < 5; i++) {
+        if (i === 0) {
+          this._rayAlt.copy(outDir);
+          this._rayOrigin.copy(this._rayCore).addScaledVector(this._rayAlt, rayDist);
+        } else if (i === 1 || i === 2) {
+          const t = thetaRad + (i === 1 ? 0.26 : -0.26);
+          this._rayAlt.set(Math.sin(t) / rLatM, 0, Math.cos(t) / rApM).normalize();
+          this._rayOrigin.copy(this._rayCore).addScaledVector(this._rayAlt, rayDist);
+        } else {
+          const dy = i === 3 ? 0.02 : -0.02;
+          this._rayAlt.copy(outDir);
+          this._rayOrigin.set(coreBaseX, modelY + dy, coreBaseZ).addScaledVector(this._rayAlt, rayDist);
+        }
+        this._rayDir.copy(this._rayAlt).negate();
+        this.ray.set(this._rayOrigin, this._rayDir);
         hits = this.ray.intersectObject(skin, true);
         if (hits.length) {
-          usedDir = rayCand.dir.clone();
+          usedDir = this._rayDir.clone();
           break;
         }
       }

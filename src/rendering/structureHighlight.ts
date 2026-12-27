@@ -169,52 +169,134 @@ export function getHighlightAccentColors(category: string): { emissive: string; 
   return { emissive: '#2ee6ff', tint: '#8cf4ff' };
 }
 
-function createHighlightMaterialClone(
+interface PooledHighlightMaterials {
+  highlight: THREE.MeshPhysicalMaterial;
+  xray: THREE.MeshPhysicalMaterial;
+  onDispose: () => void;
+}
+
+const _tintColorScratch = new THREE.Color();
+
+function syncHighlightMaterialClone(
+  clone: THREE.MeshPhysicalMaterial,
   baseMat: THREE.MeshPhysicalMaterial,
   category: string,
   cutOn: boolean,
-): THREE.MeshPhysicalMaterial {
-  const clone = baseMat.clone();
+  isXray: boolean,
+  isInitial: boolean,
+): void {
   // MeshPhysicalMaterial.clone() does not copy onBeforeCompile, customProgramCacheKey, or userData refs.
   clone.onBeforeCompile = baseMat.onBeforeCompile;
   clone.customProgramCacheKey = baseMat.customProgramCacheKey;
   clone.clippingPlanes = baseMat.clippingPlanes;
   const baseUserData = (baseMat as unknown as { userData?: Record<string, unknown> }).userData;
+  const { emissive, tint } = getHighlightAccentColors(category);
   (clone as unknown as { userData: Record<string, unknown> }).userData = {
     ...(baseUserData ?? {}),
     isHighlightClone: true,
+    baseMaterial: baseMat,
+    highlightTintHex: tint,
+    highlightCategory: category,
   };
 
-  const { emissive, tint } = getHighlightAccentColors(category);
-  if (clone.color) {
-    clone.color.lerp(new THREE.Color(tint), 0.38);
+  if (clone.color && baseMat.color) {
+    clone.color.copy(baseMat.color).lerp(_tintColorScratch.set(tint), 0.38);
   }
   if (clone.emissive) {
     clone.emissive.set(emissive);
   }
-  clone.emissiveIntensity = WARM_ACCENT_CATEGORIES.has(category) ? 0.72 : 0.74;
-
-  const baseOpacity = typeof baseMat.opacity === 'number' ? baseMat.opacity : 1;
-  if (baseOpacity < 0.9) {
-    clone.opacity = Math.max(baseOpacity, 0.88);
-    clone.transparent = clone.opacity < 1;
-  } else {
-    clone.opacity = baseOpacity;
-    clone.transparent = baseMat.transparent;
+  if ('roughness' in clone && 'roughness' in baseMat) {
+    clone.roughness = baseMat.roughness;
+  }
+  if ('clearcoat' in clone && 'clearcoat' in baseMat) {
+    clone.clearcoat = baseMat.clearcoat;
+  }
+  if ('sheen' in clone && 'sheen' in baseMat) {
+    clone.sheen = baseMat.sheen;
+    if (clone.sheenColor && baseMat.sheenColor) {
+      clone.sheenColor.copy(baseMat.sheenColor);
+    }
   }
 
-  const isOpaque = Boolean(baseUserData?.isOpaque ?? baseOpacity >= 1);
-  clone.side = (cutOn || !isOpaque) ? THREE.DoubleSide : THREE.FrontSide;
-  clone.needsUpdate = true;
-  return clone;
+  let nextSide: THREE.Side;
+  let nextTransparent: boolean;
+  let nextDepthTest: boolean;
+  let nextDepthWrite: boolean;
+  if (isXray) {
+    clone.emissiveIntensity = 0.9;
+    clone.opacity = 0.34;
+    nextTransparent = true;
+    nextDepthTest = false;
+    nextDepthWrite = false;
+    nextSide = THREE.FrontSide;
+  } else {
+    clone.emissiveIntensity = WARM_ACCENT_CATEGORIES.has(category) ? 0.72 : 0.74;
+    const baseOpacity = typeof baseMat.opacity === 'number' ? baseMat.opacity : 1;
+    if (baseOpacity < 0.9) {
+      clone.opacity = Math.max(baseOpacity, 0.88);
+      nextTransparent = clone.opacity < 1;
+    } else {
+      clone.opacity = baseOpacity;
+      nextTransparent = baseMat.transparent;
+    }
+    nextDepthTest = baseMat.depthTest;
+    nextDepthWrite = baseMat.depthWrite;
+    const isOpaque = Boolean(baseUserData?.isOpaque ?? baseOpacity >= 1);
+    nextSide = (cutOn || !isOpaque) ? THREE.DoubleSide : THREE.FrontSide;
+  }
+
+  const changedProgramState =
+    isInitial ||
+    clone.side !== nextSide ||
+    clone.transparent !== nextTransparent ||
+    clone.depthTest !== nextDepthTest ||
+    clone.depthWrite !== nextDepthWrite;
+  clone.side = nextSide;
+  clone.transparent = nextTransparent;
+  clone.depthTest = nextDepthTest;
+  clone.depthWrite = nextDepthWrite;
+  if (changedProgramState) {
+    clone.needsUpdate = true;
+  }
 }
 
 /**
- * Manages temporary per-mesh cloned highlight materials in the 3D scene so shared
- * pod materials (anatomy.ts:mats) and the WebGL2 B-mode LabelMap are never mutated.
+ * Manages pooled per-base-material highlight/xray clones in the 3D scene so shared
+ * pod materials (anatomy.ts:mats) and the WebGL2 B-mode LabelMap are never mutated,
+ * and shader programs are reused across selection switches without churn.
  */
 export class StructureHighlightController {
   private readonly saved = new Map<THREE.Mesh, SavedMeshHighlight>();
+  private readonly materialPool = new Map<THREE.MeshPhysicalMaterial, PooledHighlightMaterials>();
+
+  private acquirePooledMaterials(
+    baseMat: THREE.MeshPhysicalMaterial,
+    category: string,
+    cutOn: boolean,
+  ): PooledHighlightMaterials {
+    let pooled = this.materialPool.get(baseMat);
+    if (!pooled) {
+      const highlight = baseMat.clone();
+      const xray = baseMat.clone();
+      syncHighlightMaterialClone(highlight, baseMat, category, cutOn, false, true);
+      syncHighlightMaterialClone(xray, baseMat, category, cutOn, true, true);
+      const onDispose = () => {
+        const entry = this.materialPool.get(baseMat);
+        if (!entry) return;
+        this.materialPool.delete(baseMat);
+        baseMat.removeEventListener('dispose', entry.onDispose);
+        entry.highlight.dispose();
+        entry.xray.dispose();
+      };
+      baseMat.addEventListener('dispose', onDispose);
+      pooled = { highlight, xray, onDispose };
+      this.materialPool.set(baseMat, pooled);
+      return pooled;
+    }
+    syncHighlightMaterialClone(pooled.highlight, baseMat, category, cutOn, false, false);
+    syncHighlightMaterialClone(pooled.xray, baseMat, category, cutOn, true, false);
+    return pooled;
+  }
 
   applyToPods(
     selectedId: string | null,
@@ -240,18 +322,12 @@ export class StructureHighlightController {
         const baseMat = (Array.isArray(rawMat) ? rawMat[0] : rawMat) as THREE.MeshPhysicalMaterial | undefined;
         if (!baseMat || typeof baseMat.clone !== 'function') continue;
 
-        const highlightMaterial = createHighlightMaterialClone(baseMat, s.meta.category, cutOn);
+        const pooled = this.acquirePooledMaterials(baseMat, s.meta.category, cutOn);
+        const highlightMaterial = pooled.highlight;
         let xrayMesh: THREE.Mesh | null = null;
         let xrayMaterial: THREE.MeshPhysicalMaterial | null = null;
         if (mesh.parent) {
-          xrayMaterial = createHighlightMaterialClone(baseMat, s.meta.category, cutOn);
-          xrayMaterial.depthTest = false;
-          xrayMaterial.depthWrite = false;
-          xrayMaterial.transparent = true;
-          xrayMaterial.opacity = 0.34;
-          xrayMaterial.side = THREE.FrontSide;
-          xrayMaterial.emissiveIntensity = 0.9;
-          xrayMaterial.needsUpdate = true;
+          xrayMaterial = pooled.xray;
           xrayMesh = new THREE.Mesh(mesh.geometry, xrayMaterial);
           xrayMesh.position.copy(mesh.position);
           xrayMesh.quaternion.copy(mesh.quaternion);
@@ -296,22 +372,18 @@ export class StructureHighlightController {
     };
   }
 
-  private disposeEntry(entry: SavedMeshHighlight): void {
+  private restoreEntry(entry: SavedMeshHighlight): void {
     entry.mesh.material = entry.baseMaterial;
     entry.mesh.visible = entry.wasVisible;
     entry.mesh.renderOrder = entry.baseRenderOrder;
-    entry.highlightMaterial.dispose();
     if (entry.xrayMesh) {
       entry.xrayMesh.parent?.remove(entry.xrayMesh);
-    }
-    if (entry.xrayMaterial) {
-      entry.xrayMaterial.dispose();
     }
   }
 
   clearAll(): void {
     for (const entry of this.saved.values()) {
-      this.disposeEntry(entry);
+      this.restoreEntry(entry);
     }
     this.saved.clear();
   }
@@ -320,13 +392,29 @@ export class StructureHighlightController {
     for (const mesh of meshes) {
       const entry = this.saved.get(mesh);
       if (!entry) continue;
-      this.disposeEntry(entry);
+      this.restoreEntry(entry);
       this.saved.delete(mesh);
     }
   }
 
   syncCutSide(cutOn: boolean): void {
+    const syncedBase = new Set<THREE.Material>();
     for (const entry of this.saved.values()) {
+      const baseList = Array.isArray(entry.baseMaterial) ? entry.baseMaterial : [entry.baseMaterial];
+      for (const bm of baseList) {
+        if (!bm || syncedBase.has(bm)) continue;
+        syncedBase.add(bm);
+        const bmUd = (bm as unknown as { userData?: Record<string, unknown> }).userData;
+        const bmOpacity = typeof (bm as THREE.MeshPhysicalMaterial).opacity === 'number'
+          ? (bm as THREE.MeshPhysicalMaterial).opacity
+          : 1;
+        const bmOpaque = Boolean(bmUd?.isOpaque ?? bmOpacity >= 1);
+        const bmSide = (cutOn || !bmOpaque) ? THREE.DoubleSide : THREE.FrontSide;
+        if (bm.side !== bmSide) {
+          bm.side = bmSide;
+          bm.needsUpdate = true;
+        }
+      }
       const ud = (entry.highlightMaterial as unknown as { userData?: Record<string, unknown> }).userData;
       const isOpaque = Boolean(ud?.isOpaque ?? entry.highlightMaterial.opacity >= 1);
       const nextSide = (cutOn || !isOpaque) ? THREE.DoubleSide : THREE.FrontSide;
@@ -335,6 +423,16 @@ export class StructureHighlightController {
         entry.highlightMaterial.needsUpdate = true;
       }
     }
+  }
+
+  dispose(): void {
+    this.clearAll();
+    for (const [baseMat, pooled] of this.materialPool) {
+      baseMat.removeEventListener('dispose', pooled.onDispose);
+      pooled.highlight.dispose();
+      pooled.xray.dispose();
+    }
+    this.materialPool.clear();
   }
 
   getActiveCount(): number {

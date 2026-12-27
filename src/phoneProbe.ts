@@ -58,6 +58,7 @@ import {
 import { generateMultiMarkerAccessorySVG } from './tracking/markerTracker';
 import { MultimodalPoseEstimator } from './tracking/sensorFusion';
 import { SessionRecorder } from './tracking/sessionRecorder';
+import serveHttpsRaw from '../serve_https.py?raw';
 import { REGION_CAL_DISTANCE_BOUNDS, validateTwoPointCalibration } from './tracking/lateralFusion';
 import {
   computeDecoupledImuBeamAzimuthRad,
@@ -86,12 +87,12 @@ async function gunzipBase64Text(b64: string): Promise<string> {
 }
 
 async function loadCompanionHtmlText(): Promise<string> {
-  if (location.protocol === 'file:') {
-    const gzB64 = (window as any).__SB_BUNDLE?.companionHtmlGzB64;
-    if (!gzB64 || typeof gzB64 !== 'string') {
-      throw new Error('Embedded companion bundle is missing in this standalone file.');
-    }
+  const gzB64 = (window as any).__SB_BUNDLE?.companionHtmlGzB64;
+  if (typeof gzB64 === 'string' && gzB64.length > 0) {
     return await gunzipBase64Text(gzB64);
+  }
+  if (location.protocol === 'file:') {
+    throw new Error('Embedded companion bundle is missing in this standalone file.');
   }
   const res = await fetch('./sonobody_phone_probe.html', { cache: 'no-store' });
   if (!res.ok) throw new Error(`Failed to fetch sonobody_phone_probe.html (${res.status}).`);
@@ -99,6 +100,13 @@ async function loadCompanionHtmlText(): Promise<string> {
 }
 
 async function loadServeHttpsPyText(): Promise<string> {
+  const gzB64 = (window as any).__SB_BUNDLE?.serveHttpsPyGzB64;
+  if (typeof gzB64 === 'string' && gzB64.length > 0) {
+    return await gunzipBase64Text(gzB64);
+  }
+  if (typeof serveHttpsRaw === 'string' && serveHttpsRaw.length > 0) {
+    return serveHttpsRaw;
+  }
   const res = await fetch('./serve_https.py', { cache: 'no-store' });
   if (!res.ok) throw new Error(`Failed to fetch serve_https.py (${res.status}).`);
   return await res.text();
@@ -373,6 +381,12 @@ export class HostPhoneTracker {
 
   // Connectivity state
   private lanBaseUrl: string | null = null;
+  private lanToken: string | null = getQueryParam('token');
+  private lanTokenRequired = false;
+  private hostPingTimer: number | null = null;
+  private hostPingSeq = 0;
+  private rttSyncedSessions = new Set<string>();
+  private provisionalOffsetSessions = new Set<string>();
   private cloudPeerId: string | null = null;
   private hostPeer: any = null;
   private rtcConnected = false;
@@ -552,33 +566,43 @@ export class HostPhoneTracker {
     this.telemetryEl.textContent = text;
   }
 
+  private setMemoText(el: HTMLElement | null, text: string): void {
+    if (!el || el.textContent === text) return;
+    el.textContent = text;
+  }
+
+  private setMemoClass(el: HTMLElement | null, cls: string): void {
+    if (!el || el.className === cls) return;
+    el.className = cls;
+  }
+
   private refreshFusionStatusBadge(): void {
     const st = this.fusionEstimator.getState();
     if (!this.fusionBadgeEl) return;
     if (st !== 'UNINITIALISED') {
-      this.fusionBadgeEl.textContent = `STATE: ${st}`;
-      this.fusionBadgeEl.className = `pp-fusion-badge st-${st.toLowerCase()}`;
+      this.setMemoText(this.fusionBadgeEl, `STATE: ${st}`);
+      this.setMemoClass(this.fusionBadgeEl, `pp-fusion-badge st-${st.toLowerCase()}`);
       return;
     }
     const ob = this.lastOnboardingState;
     const staleMs = this.phoneLinked ? performance.now() - Math.max(this.lastOnboardingMs, this.lastImuMs) : 0;
     if (this.phoneLinked && staleMs > 2300) {
-      this.fusionBadgeEl.textContent = 'PHONE: LINK LOST';
-      this.fusionBadgeEl.className = 'pp-fusion-badge st-lost';
+      this.setMemoText(this.fusionBadgeEl, 'PHONE: LINK LOST');
+      this.setMemoClass(this.fusionBadgeEl, 'pp-fusion-badge st-lost');
     } else if (this.xrRecalPending) {
-      this.fusionBadgeEl.textContent = 'PHONE: RECAL REQ';
-      this.fusionBadgeEl.className = 'pp-fusion-badge st-degraded';
+      this.setMemoText(this.fusionBadgeEl, 'PHONE: RECAL REQ');
+      this.setMemoClass(this.fusionBadgeEl, 'pp-fusion-badge st-degraded');
     } else if (this.phoneLinked && ob?.step === 'S7_READY') {
       const modeTag = ob.showcaseMode ? 'SHOWCASE' : '6-DoF';
-      this.fusionBadgeEl.textContent = `PHONE: READY (${modeTag})`;
-      this.fusionBadgeEl.className = 'pp-fusion-badge st-tracked';
+      this.setMemoText(this.fusionBadgeEl, `PHONE: READY (${modeTag})`);
+      this.setMemoClass(this.fusionBadgeEl, 'pp-fusion-badge st-tracked');
     } else if (this.phoneLinked) {
       const stepLabel = ob?.step ?? (this.phoneLegacyOutdated ? 'LEGACY_V1' : 'LINKED');
-      this.fusionBadgeEl.textContent = `PHONE: SETUP (${stepLabel})`;
-      this.fusionBadgeEl.className = 'pp-fusion-badge st-degraded';
+      this.setMemoText(this.fusionBadgeEl, `PHONE: SETUP (${stepLabel})`);
+      this.setMemoClass(this.fusionBadgeEl, 'pp-fusion-badge st-degraded');
     } else {
-      this.fusionBadgeEl.textContent = 'PHONE: NOT LINKED';
-      this.fusionBadgeEl.className = 'pp-fusion-badge st-uninitialised';
+      this.setMemoText(this.fusionBadgeEl, 'PHONE: NOT LINKED');
+      this.setMemoClass(this.fusionBadgeEl, 'pp-fusion-badge st-uninitialised');
     }
   }
 
@@ -588,8 +612,8 @@ export class HostPhoneTracker {
     const ob = this.lastOnboardingState;
     const setChip = (el: HTMLElement | null, label: string, tone: 'ok' | 'warn' | 'err' | 'off') => {
       if (!el) return;
-      el.textContent = label;
-      el.className = `pp-ob-chip ${tone}`;
+      this.setMemoText(el, label);
+      this.setMemoClass(el, `pp-ob-chip ${tone}`);
     };
 
     const staleMs = this.phoneLinked ? performance.now() - Math.max(this.lastOnboardingMs, this.lastImuMs) : 0;
@@ -644,29 +668,31 @@ export class HostPhoneTracker {
     }
 
     if (els.next) {
+      let nextText: string;
       if (linkLost) {
-        els.next.textContent = 'Next: Restore phone tab focus or re-scan QR code.';
+        nextText = 'Next: Restore phone tab focus or re-scan QR code.';
       } else if (!this.phoneLinked) {
-        els.next.textContent = 'Next: Open phone QR on mobile and allow Motion sensors.';
+        nextText = 'Next: Open phone QR on mobile and allow Motion sensors.';
       } else if (this.phoneLegacyOutdated) {
-        els.next.textContent = 'Next: Reload phone companion page to Protocol v2.';
+        nextText = 'Next: Reload phone companion page to Protocol v2.';
       } else if (ob?.step === 'S7_READY') {
-        els.next.textContent = ob.showcaseMode
+        nextText = ob.showcaseMode
           ? 'Ready: Showcase IMU + Compression Slider + Webcam Fusion active.'
           : 'Ready: WebXR 6-DoF AR + Webcam + IMU active.';
       } else if (ob?.step === 'S6_CAL') {
-        els.next.textContent = `Next: Tap ${this.regionCtx.tap1Label} → ${this.regionCtx.tap2Label} on phone.`;
+        nextText = `Next: Tap ${this.regionCtx.tap1Label} → ${this.regionCtx.tap2Label} on phone.`;
       } else if (ob?.step === 'S5_XR') {
-        els.next.textContent = ob.platform === 'ios'
+        nextText = ob.platform === 'ios'
           ? 'Next: Confirm iOS Showcase mode on phone.'
           : 'Next: Enable Local 6-DoF AR or confirm Showcase mode on phone.';
       } else if (ob?.step === 'S4_TARE') {
-        els.next.textContent = 'Next: Hold phone steady 1 s and tap Tare on phone.';
+        nextText = 'Next: Hold phone steady 1 s and tap Tare on phone.';
       } else if (ob?.step === 'S3_MOTION') {
-        els.next.textContent = 'Next: Tap Enable Motion Sensors on phone.';
+        nextText = 'Next: Tap Enable Motion Sensors on phone.';
       } else {
-        els.next.textContent = `Onboarding step: ${ob?.step ?? 'Handshake'}`;
+        nextText = `Onboarding step: ${ob?.step ?? 'Handshake'}`;
       }
+      this.setMemoText(els.next, nextText);
     }
 
     if (els.alert) {
@@ -681,11 +707,11 @@ export class HostPhoneTracker {
         alertMsg = ob.errors.map((e) => e.msg).join(' · ');
       }
       if (alertMsg) {
-        els.alert.hidden = false;
-        els.alert.textContent = `⚠️ ${alertMsg}`;
+        if (els.alert.hidden) els.alert.hidden = false;
+        this.setMemoText(els.alert, `⚠️ ${alertMsg}`);
       } else {
-        els.alert.hidden = true;
-        els.alert.textContent = '';
+        if (!els.alert.hidden) els.alert.hidden = true;
+        this.setMemoText(els.alert, '');
       }
     }
   }
@@ -694,8 +720,8 @@ export class HostPhoneTracker {
     const els = this.visionBadgeEls;
     const setBadge = (el: HTMLElement | null, label: string, tone: 'ok' | 'warn' | 'off') => {
       if (!el) return;
-      el.textContent = label;
-      el.className = `pp-vbadge ${tone}`;
+      this.setMemoText(el, label);
+      this.setMemoClass(el, `pp-vbadge ${tone}`);
     };
 
     if (est?.headPose || est?.nasionPx) {
@@ -741,11 +767,11 @@ export class HostPhoneTracker {
     if (els.fallback) {
       const reason = est?.fallbackReason ?? (est?.visionBudgetDegraded ? 'Frame budget > 45ms → degraded to Pose-only' : null);
       if (reason) {
-        els.fallback.hidden = false;
-        els.fallback.textContent = `ℹ ${reason}`;
+        if (els.fallback.hidden) els.fallback.hidden = false;
+        this.setMemoText(els.fallback, `ℹ ${reason}`);
       } else {
-        els.fallback.hidden = true;
-        els.fallback.textContent = '';
+        if (!els.fallback.hidden) els.fallback.hidden = true;
+        this.setMemoText(els.fallback, '');
       }
     }
   }
@@ -1330,24 +1356,72 @@ export class HostPhoneTracker {
     this.updateModeUI();
   }
 
+  private seedProvisionalClockOffset(sessionId: string, captureTimestampMs: unknown, hostReceivePerfMs: number): void {
+    if (this.rttSyncedSessions.has(sessionId) || this.provisionalOffsetSessions.has(sessionId)) return;
+    if (typeof captureTimestampMs !== 'number' || !Number.isFinite(captureTimestampMs)) return;
+    const provisionalOffsetMs = hostReceivePerfMs - captureTimestampMs;
+    if (!Number.isFinite(provisionalOffsetMs)) return;
+    this.provisionalOffsetSessions.add(sessionId);
+    this.fusionEstimator.setClockOffset('phone_imu', provisionalOffsetMs, 0, hostReceivePerfMs, sessionId);
+    this.fusionEstimator.setClockOffset('phone_webxr', provisionalOffsetMs, 0, hostReceivePerfMs, sessionId);
+  }
+
+  private sendHostPing(): void {
+    const pingEpochMs = Date.now();
+    const pingPerfMs = performance.now();
+    this.sendToPhone({
+      v: ONBOARDING_PROTOCOL_VERSION,
+      type: 'ping',
+      room: this.room,
+      pingId: ++this.hostPingSeq,
+      pingSentMs: pingEpochMs,
+      pingEpochMs,
+      pingPerfMs,
+      t: pingEpochMs,
+    });
+  }
+
+  private startHostPingTimer(): void {
+    this.sendHostPing();
+    if (this.hostPingTimer !== null) return;
+    this.hostPingTimer = window.setInterval(() => {
+      if (!this.phoneLinked && this.rtcConns.size === 0) {
+        this.stopHostPingTimer();
+        return;
+      }
+      this.sendHostPing();
+    }, 3000);
+  }
+
+  private stopHostPingTimer(): void {
+    if (this.hostPingTimer !== null) {
+      window.clearInterval(this.hostPingTimer);
+      this.hostPingTimer = null;
+    }
+  }
+
   private dispatchIncomingPacket(raw: any): void {
     if (!raw || typeof raw !== 'object') return;
     if (raw.type === 'hello') {
+      const hostPerfNow = performance.now();
+      const sess = typeof raw.sessionId === 'string' && raw.sessionId ? raw.sessionId : (this.activeSessionId ?? `legacy_${this.room}`);
       if (typeof raw.sessionId === 'string' && raw.sessionId) {
         this.activeSessionId = raw.sessionId;
         this.fusionEstimator.setActiveSessionId(raw.sessionId);
       }
+      this.seedProvisionalClockOffset(sess, raw.captureTimestampMs, hostPerfNow);
       const parsed = parseOnboardingPacket(raw);
       this.phoneLinked = true;
-      this.lastOnboardingMs = performance.now();
+      this.lastOnboardingMs = hostPerfNow;
       this.phoneLegacyOutdated = parsed.legacyOutdated;
       if (raw.capabilities && typeof raw.capabilities === 'object') {
         if (this.depthCapabilityBadgeEl) {
           const depthTag = raw.capabilities.hasDepthApi ? 'measured (native Depth API)' : 'unavailable (WebXR VIO pose only)';
-          this.depthCapabilityBadgeEl.textContent = `Phone Depth: ${depthTag}`;
+          this.setMemoText(this.depthCapabilityBadgeEl, `Phone Depth: ${depthTag}`);
         }
       }
       this.sendHelloAck();
+      this.startHostPingTimer();
       this.broadcastCalGuide();
       this.renderOnboardingCard();
       this.refreshFusionStatusBadge();
@@ -1382,9 +1456,12 @@ export class HostPhoneTracker {
         }
         if (this.depthCapabilityBadgeEl && parsed.state.depth) {
           const src = parsed.state.depth.source || 'unavailable';
-          this.depthCapabilityBadgeEl.textContent = parsed.state.depth.available
-            ? `Phone Depth: measured (${src})`
-            : `Phone Depth: unavailable (WebXR VIO pose only)`;
+          this.setMemoText(
+            this.depthCapabilityBadgeEl,
+            parsed.state.depth.available
+              ? `Phone Depth: measured (${src})`
+              : `Phone Depth: unavailable (WebXR VIO pose only)`,
+          );
         }
         this.renderOnboardingCard();
         this.refreshFusionStatusBadge();
@@ -1413,17 +1490,22 @@ export class HostPhoneTracker {
     }
     if (raw.type === 'pong') {
       const hasPerfPair = typeof raw.pingPerfMs === 'number' && typeof raw.pongEchoPerfMs === 'number';
-      const tSend = hasPerfPair ? raw.pingPerfMs : raw.pingSentMs;
-      const tEcho = hasPerfPair
-        ? raw.pongEchoPerfMs
-        : (typeof raw.pongHostEpochMs === 'number' ? raw.pongHostEpochMs : (typeof raw.clockEpochMs === 'number' ? raw.clockEpochMs : raw.pingEchoMs));
-      const tRecv = hasPerfPair ? performance.now() : Date.now();
-      if (typeof tSend === 'number' && typeof tEcho === 'number' && Number.isFinite(tSend) && Number.isFinite(tEcho) && Math.abs(tEcho - tSend) < 1e9) {
-        const rtt = estimateClockOffsetFromRtt(tSend, tEcho, tRecv);
-        if (Number.isFinite(rtt.offsetMs)) {
-          const refMs = performance.now();
-          this.fusionEstimator.setClockOffset('phone_imu', rtt.offsetMs, 0, refMs, raw.sessionId);
-          this.fusionEstimator.setClockOffset('phone_webxr', rtt.offsetMs, 0, refMs, raw.sessionId);
+      if (hasPerfPair) {
+        const tSend = raw.pingPerfMs;
+        const tEcho = raw.pongEchoPerfMs;
+        const tRecv = performance.now();
+        if (Number.isFinite(tSend) && Number.isFinite(tEcho) && Math.abs(tEcho - tSend) < 1e9) {
+          // estimateClockOffsetFromRtt returns (phonePerf - hostMidPerf); negate so phonePerf + offsetMs == hostPerf.
+          const rtt = estimateClockOffsetFromRtt(tSend, tEcho, tRecv);
+          const hostFromPhoneOffsetMs = -rtt.offsetMs;
+          if (Number.isFinite(hostFromPhoneOffsetMs)) {
+            const sess = typeof raw.sessionId === 'string' && raw.sessionId
+              ? raw.sessionId
+              : (this.activeSessionId ?? `legacy_${this.room}`);
+            this.rttSyncedSessions.add(sess);
+            this.fusionEstimator.setClockOffset('phone_imu', hostFromPhoneOffsetMs, 0, tRecv, sess);
+            this.fusionEstimator.setClockOffset('phone_webxr', hostFromPhoneOffsetMs, 0, tRecv, sess);
+          }
         }
       }
       return;
@@ -1438,6 +1520,42 @@ export class HostPhoneTracker {
     this.handleImuPacket(raw as ImuPacket & { v?: number; sessionId?: string; source?: string; captureTimestampMs?: number });
   }
 
+  private async ensureLanToken(): Promise<void> {
+    if (!this.lanBaseUrl || !this.lanTokenRequired) return;
+    try {
+      const r = await fetch(`/api/info?room=${encodeURIComponent(this.room)}&issue_token=1`, { cache: 'no-store' });
+      if (r.ok && r.headers.get('content-type')?.includes('json')) {
+        const info = await r.json();
+        if (info?.ok && typeof info.token === 'string' && info.token) {
+          this.lanToken = info.token;
+        }
+      }
+    } catch {}
+  }
+
+  private rebindLocalChannels(): void {
+    if (this.bc) { try { this.bc.close(); } catch {} this.bc = null; }
+    if (this.sse) { this.sse.close(); this.sse = null; }
+    if (typeof BroadcastChannel !== 'undefined') {
+      this.bc = new BroadcastChannel('sonopelvis-probe-' + this.room);
+      this.bc.onmessage = (ev) => {
+        this.dispatchIncomingPacket(ev.data);
+      };
+    }
+    if (this.lanBaseUrl) {
+      if (this.lanTokenRequired) {
+        this.lanToken = null;
+        void this.ensureLanToken().then(() => {
+          this.connectSSE();
+          this.refreshQR();
+        });
+      } else {
+        this.connectSSE();
+        this.refreshQR();
+      }
+    }
+  }
+
   private setupLocalChannels(): void {
     if (typeof BroadcastChannel !== 'undefined') {
       this.bc = new BroadcastChannel('sonopelvis-probe-' + this.room);
@@ -1449,10 +1567,14 @@ export class HostPhoneTracker {
     if (location.protocol === 'https:' && isPrivateHost) {
       fetch('/api/info', { cache: 'no-store' })
         .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null))
-        .then((info) => {
+        .then(async (info) => {
           if (info?.ok) {
             const url = Array.isArray(info.lanUrls) && info.lanUrls.length ? info.lanUrls[0] : location.origin;
             this.lanBaseUrl = String(url).replace(/\/$/, '');
+            this.lanTokenRequired = Boolean(info.tokenRequired);
+            if (this.lanTokenRequired && !this.lanToken) {
+              await this.ensureLanToken();
+            }
             this.connectSSE();
             this.refreshQR();
           }
@@ -1463,7 +1585,8 @@ export class HostPhoneTracker {
 
   private connectSSE(): void {
     if (this.sse) { this.sse.close(); this.sse = null; }
-    this.sse = new EventSource(`/api/stream?room=${encodeURIComponent(this.room)}`);
+    const tokQ = this.lanToken ? `&token=${encodeURIComponent(this.lanToken)}` : '';
+    this.sse = new EventSource(`/api/stream?room=${encodeURIComponent(this.room)}${tokQ}`);
     this.sse.onmessage = (ev) => {
       try {
         const pkt = JSON.parse(ev.data);
@@ -1501,6 +1624,7 @@ export class HostPhoneTracker {
             this.phoneLinked = true;
             this.lastOnboardingMs = performance.now();
             this.sendHelloAck(conn);
+            this.startHostPingTimer();
             this.broadcastCalGuide();
             this.renderOnboardingCard();
             this.refreshFusionStatusBadge();
@@ -1534,6 +1658,8 @@ export class HostPhoneTracker {
             this.rtcConns.delete(conn);
             this.rtcConnected = this.rtcConns.size > 0;
             if (!this.rtcConnected && performance.now() - Math.max(this.lastOnboardingMs, this.lastImuMs) > 2500) {
+              this.phoneLinked = false;
+              this.stopHostPingTimer();
               this.renderOnboardingCard();
               this.refreshFusionStatusBadge();
             }
@@ -1549,6 +1675,7 @@ export class HostPhoneTracker {
           let next = '';
           for (let i = 0; i < 4; i++) next += chars[Math.floor(Math.random() * chars.length)];
           this.room = next;
+          this.rebindLocalChannels();
           const badge = this.drawer.querySelector('.pp-room');
           if (badge) badge.textContent = `ROOM ${this.room}`;
           return tryRegister(attempt + 1);
@@ -1570,8 +1697,9 @@ export class HostPhoneTracker {
   private getPairingUrl(): string {
     const rm = encodeURIComponent(this.room);
     const pr = this.cloudPeerId ? `&peer=${encodeURIComponent(this.cloudPeerId)}` : '';
+    const tk = this.lanBaseUrl && this.lanToken ? `&token=${encodeURIComponent(this.lanToken)}` : '';
     if (this.lanBaseUrl) {
-      return `${this.lanBaseUrl}/sonobody_phone_probe.html?room=${rm}${pr}`;
+      return `${this.lanBaseUrl}/sonobody_phone_probe.html?room=${rm}${pr}${tk}`;
     }
     const hosted = this.companionUrl.trim();
     if (hosted && /^https?:\/\//i.test(hosted)) {
@@ -1766,7 +1894,10 @@ export class HostPhoneTracker {
     if (!this.poseLoading) {
       this.poseError = null;
       this.poseLoading = ensurePoseWorkerClient()
-        .then((client) => { this.poseWorker = client; })
+        .then((client) => {
+          this.poseWorker = client;
+          if (this.regionCtx) client.setRegion(this.regionCtx.region);
+        })
         .catch((err: any) => { this.poseError = err?.message || 'Pose worker load failed'; })
         .finally(() => { this.poseLoading = null; });
     }
@@ -1842,6 +1973,7 @@ export class HostPhoneTracker {
     this.fusionEstimator.setRegionAndSide(ctx.region, ctx.side);
     this.fusionEstimator.reset('region');
     this.bodyMapper.setActiveRegion(ctx.region, ctx.podWorldOffset, ctx.side);
+    this.poseWorker?.setRegion(ctx.region);
     this.lastBodyAspect = null;
     this.hasGoalSurface = false;
     if (regionOrSideChanged && (this.xrActive || this.lastOnboardingState?.xrActive || this.phoneLinked)) {
@@ -1907,13 +2039,21 @@ export class HostPhoneTracker {
         msg.type === 'cal_guide' ||
         msg.type === 'host_cal_guide' ||
         msg.type === 'recalibrate_required' ||
-        msg.type === 'host_heartbeat')
+        msg.type === 'host_heartbeat' ||
+        msg.type === 'ping' ||
+        msg.type === 'pong')
     ) {
-      const url = `${this.lanBaseUrl}/api/host_cmd?room=${encodeURIComponent(this.room)}`;
+      const tokQ = this.lanToken ? `&token=${encodeURIComponent(this.lanToken)}` : '';
+      const url = `/api/host_cmd?room=${encodeURIComponent(this.room)}${tokQ}`;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (this.lanToken) headers['X-SonoBody-Token'] = this.lanToken;
+      const bodyPayload = this.lanToken
+        ? { ...msg, room: this.room, token: this.lanToken }
+        : { ...msg, room: this.room };
       fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...msg, room: this.room }),
+        headers,
+        body: JSON.stringify(bodyPayload),
       }).catch(() => {});
     }
   }
@@ -2157,15 +2297,40 @@ export class HostPhoneTracker {
   }
 
   private handleImuPacket(pkt: ImuPacket & { v?: number; sessionId?: string; source?: string; captureTimestampMs?: number }): void {
+    if (
+      !Array.isArray(pkt.q) ||
+      pkt.q.length < 4 ||
+      !Number.isFinite(pkt.q[0]) ||
+      !Number.isFinite(pkt.q[1]) ||
+      !Number.isFinite(pkt.q[2]) ||
+      !Number.isFinite(pkt.q[3]) ||
+      (pkt.q[0] * pkt.q[0] + pkt.q[1] * pkt.q[1] + pkt.q[2] * pkt.q[2] + pkt.q[3] * pkt.q[3]) < 1e-12
+    ) {
+      return;
+    }
+    if (
+      pkt.xr &&
+      (
+        !Array.isArray(pkt.xr.tip) ||
+        pkt.xr.tip.length < 3 ||
+        !Number.isFinite(pkt.xr.tip[0]) ||
+        !Number.isFinite(pkt.xr.tip[1]) ||
+        !Number.isFinite(pkt.xr.tip[2])
+      )
+    ) {
+      return;
+    }
     const now = performance.now();
     const tSec = now / 1000;
     const isClutchNow = !!pkt.clutch || this.spaceClutch;
     if (pkt.sensor) this.sensorSource = pkt.sensor;
 
+    const sess = typeof pkt.sessionId === 'string' && pkt.sessionId ? pkt.sessionId : (this.activeSessionId ?? `legacy_${this.room}`);
+    this.seedProvisionalClockOffset(sess, pkt.captureTimestampMs, now);
     const meas: TrackingMeasurement = {
       schemaVersion: SCHEMA_VERSION,
       source: pkt.xr ? 'phone_webxr' : 'phone_imu',
-      sessionId: typeof pkt.sessionId === 'string' && pkt.sessionId ? pkt.sessionId : (this.activeSessionId ?? `legacy_${this.room}`),
+      sessionId: sess,
       sequence: typeof pkt.seq === 'number' ? pkt.seq : 0,
       captureTimestampMs: typeof pkt.captureTimestampMs === 'number' && Number.isFinite(pkt.captureTimestampMs) ? pkt.captureTimestampMs : now,
       receiveTimestampMs: now,
@@ -3548,21 +3713,23 @@ export class HostPhoneTracker {
       this.lapCalStep === 1 ? `TAP 1/2: Click ${this.regionCtx.tap1Label}` :
       this.lapCalStep === 2 ? `TAP 2/2: Click ${this.regionCtx.tap2Label}` : null;
 
-    drawBodyAROverlay(
-      this.pCtx,
-      src,
-      srcW,
-      srcH,
-      this.preview.width,
-      this.preview.height,
-      this.mount === 'facing',
-      est,
-      target,
-      markers,
-      this.lapClick1,
-      lapPrompt,
-      xrLive ? '🚀6DoF+CAM' : null
-    );
+    if (!this.drawer.hidden && this.drawer.offsetParent !== null) {
+      drawBodyAROverlay(
+        this.pCtx,
+        src,
+        srcW,
+        srcH,
+        this.preview.width,
+        this.preview.height,
+        this.mount === 'facing',
+        est,
+        target,
+        markers,
+        this.lapClick1,
+        lapPrompt,
+        xrLive ? '🚀6DoF+CAM' : null
+      );
+    }
 
     const isClutch = this.prevClutch || this.spaceClutch;
     const nowMs = nowSec * 1000;
@@ -3671,22 +3838,25 @@ export class HostPhoneTracker {
     this.markersDetected = markers;
     const pnpMarkers = this.unmirrorMarkersForPnp(markers, srcW);
 
-    // Draw scaled preview + overlay quads
-    this.pCtx.drawImage(src, 0, 0, this.preview.width, this.preview.height);
-    const sx = this.preview.width / srcW, sy = this.preview.height / srcH;
-    for (const m of markers) {
-      this.pCtx.strokeStyle = '#3ef095';
-      this.pCtx.lineWidth = 2;
-      this.pCtx.beginPath();
-      this.pCtx.moveTo(m.corners[0].x * sx, m.corners[0].y * sy);
-      for (let i = 1; i < 4; i++) this.pCtx.lineTo(m.corners[i].x * sx, m.corners[i].y * sy);
-      this.pCtx.closePath();
-      this.pCtx.stroke();
-      this.pCtx.fillStyle = '#ff8a3d';
-      this.pCtx.fillRect(m.corners[0].x * sx - 3, m.corners[0].y * sy - 3, 6, 6);
-      this.pCtx.font = '700 10px monospace';
-      this.pCtx.fillStyle = '#3ef095';
-      this.pCtx.fillText(`ID${m.id}`, m.center.x * sx - 10, m.center.y * sy + 3);
+    // Draw scaled preview + overlay quads only when drawer is visible
+    const drawerVisible = !this.drawer.hidden && this.drawer.offsetParent !== null;
+    if (drawerVisible) {
+      this.pCtx.drawImage(src, 0, 0, this.preview.width, this.preview.height);
+      const sx = this.preview.width / srcW, sy = this.preview.height / srcH;
+      for (const m of markers) {
+        this.pCtx.strokeStyle = '#3ef095';
+        this.pCtx.lineWidth = 2;
+        this.pCtx.beginPath();
+        this.pCtx.moveTo(m.corners[0].x * sx, m.corners[0].y * sy);
+        for (let i = 1; i < 4; i++) this.pCtx.lineTo(m.corners[i].x * sx, m.corners[i].y * sy);
+        this.pCtx.closePath();
+        this.pCtx.stroke();
+        this.pCtx.fillStyle = '#ff8a3d';
+        this.pCtx.fillRect(m.corners[0].x * sx - 3, m.corners[0].y * sy - 3, 6, 6);
+        this.pCtx.font = '700 10px monospace';
+        this.pCtx.fillStyle = '#3ef095';
+        this.pCtx.fillText(`ID${m.id}`, m.center.x * sx - 10, m.center.y * sy + 3);
+      }
     }
 
     const optPose = estimatePhonePose(
@@ -3725,7 +3895,7 @@ export class HostPhoneTracker {
       this.refreshFusionStatusBadge();
     }
     if (!optPose) {
-      if (markers.length === 0) {
+      if (drawerVisible && markers.length === 0) {
         this.pCtx.fillStyle = 'rgba(9,13,18,0.80)';
         this.pCtx.fillRect(0, this.preview.height - 22, this.preview.width, 22);
         this.pCtx.fillStyle = '#ffd07a';
@@ -3950,6 +4120,7 @@ export class HostPhoneTracker {
   }
 
   dispose(): void {
+    this.stopHostPingTimer();
     if (this.linkWatchdogTimer !== null) {
       window.clearInterval(this.linkWatchdogTimer);
       this.linkWatchdogTimer = null;
