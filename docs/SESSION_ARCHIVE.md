@@ -3,6 +3,9 @@
 > `PROJECT_LOG.md` keeps the **10 most recent** session entries (`< 250` lines / `~12 KB` startup budget).
 > When rolling over older sessions from `PROJECT_LOG.md` §7, append them verbatim below in reverse chronological order (newest archived session at top).
 
+### 2026-12-24 — Session 009: `v5.6.0` Whole-Body High-Fidelity 7-Pod + `body_shell` Upgrade, 182 Draped Fascial Sheets & `7/7` Seams
+- **Scope & Release:** Unified lossless extraction + PN-Hermite bones + `182` draped `ACOUSTIC_SHEET`s + `+33` Phase 3 IDs + 7th seam `thorax_abd ↔ hip`. Tagged **`v5.6.0` @ `cc0b6a1`**; deployed **`gh-pages` @ `7269596`**.
+
 ### 2026-12-23 — Session 008: `v5.5.3` Deeper Cervical Strap Muscles, Conformal Pretracheal Fascia & Whole-Body Restoration
 - **Scope & Release:** Carved `thyroid_gland` posterior to straps, conformal `pretracheal_fascia`, 3-belly `longus_colli`, `stellate_ganglion`/`symp_trunk`, `+61` structs (`2,588` meshes). Tagged **`v5.5.3` @ `9d5cfd0`**; deployed **`gh-pages` @ `8736235`**.
 

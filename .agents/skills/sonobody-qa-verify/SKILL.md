@@ -43,7 +43,7 @@ npm run test:meshes
 /home/antigravity/.venv-sp/bin/python pipeline/calibrate_presets.py --all
 ```
 
-Expected v6.2.0 baseline: `87/87` unit, `6/6` asymmetry/cranial, `3,049` pod + `12` shell = `3,061` decoded meshes (`0` failures), `7/7` pod topology PASS, `7/7` seams PASS, `38/38` bilateral presets (`76/76`) PASS, `286/286` `verify_anatomical_precision.py` (`v2.0.0`).
+Expected v6.3.0 baseline: `97/97` unit (`R01 changed_floats=0/81920`), `6/6` asymmetry/cranial, `3,049` pod + `12` shell = `3,061` decoded meshes (`0` failures), `7/7` pod topology PASS, `7/7` seams PASS, `38/38` bilateral presets (`76/76`) PASS, `286/286` `verify_anatomical_precision.py` (`v2.0.0`), `Mean EMD = 5.67` (`+71.38%`), `0.0` B-mode highlight leak.
 
 ## 3. Staged Playwright Browser Suites
 

@@ -2063,7 +2063,7 @@ export class HostPhoneTracker {
       v: ONBOARDING_PROTOCOL_VERSION,
       type: 'hello_ack' as const,
       room: this.room,
-      hostVersion: '6.2.0',
+      hostVersion: '6.3.0',
       region: this.regionCtx.region,
       side: this.regionCtx.side,
       t: Date.now(),
