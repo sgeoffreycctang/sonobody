@@ -1,21 +1,21 @@
 {
   "schemaVersion": "4.0.0",
-  "version": "6.2.0",
-  "manifestRevision": "a88bfcf081d1",
-  "gitCommit": "5c4754493faa95109a48a1464b55a272e120e0d5",
+  "version": "6.3.0",
+  "manifestRevision": "b1d2a99f8c1a",
+  "gitCommit": "0b4ffc37a8fac99fe897ac17ea79ec485e20ada9",
   "gitDirty": false,
-  "generatedAt": "2026-12-26T10:21:50Z",
+  "generatedAt": "2026-12-28T08:38:45Z",
   "distBuilt": true,
-  "totalBytes": 126724046,
-  "precacheBytes": 73133622,
+  "totalBytes": 126808745,
+  "precacheBytes": 73218317,
   "files": [
     {
       "path": "public/sonobody_phone_probe.html",
       "category": "companion",
       "precache": true,
       "optional": false,
-      "sha256": "a54a3cd3b8dc7e67896b38123b8288ebec09227257b6a514aff3e45ba73b2638",
-      "size": 374624,
+      "sha256": "e782f25cf7ea3a33e26d37022cc656755f55fdfa4226a7d34a23f032b35bb480",
+      "size": 377949,
       "url": "./sonobody_phone_probe.html"
     },
     {
@@ -23,8 +23,8 @@
       "category": "core",
       "precache": true,
       "optional": false,
-      "sha256": "45fd92fcbfc94c9ef889be60447233c442b247d1b994122cfd0ac574faf5e3fa",
-      "size": 11768,
+      "sha256": "21d7a5af9d41036f70c022507be3d8420e1b6b1b57d22ec769edc0a57a96ab93",
+      "size": 12419,
       "url": "./index.html"
     },
     {
@@ -37,22 +37,22 @@
       "url": "./models/neurovascular_curves_v5.json"
     },
     {
-      "path": "dist/assets/index-DjDT70D2.js",
+      "path": "dist/assets/index-PXjdrD_F.js",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "40992b3e696af626cbef87830bb72eaa73e44a2ad8b01b56f9e0caf87914b076",
-      "size": 1760772,
-      "url": "./assets/index-DjDT70D2.js"
+      "sha256": "3178b2b553e0341baaa5fef209ed6aadd4e0b58f44f7ed278098baad7b4e405e",
+      "size": 1838904,
+      "url": "./assets/index-PXjdrD_F.js"
     },
     {
-      "path": "dist/assets/index-VnCbr9tv.css",
+      "path": "dist/assets/index-aIYzKlUY.css",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "0cdcb99a197d9124da776e43087eb9b136bc64bfb46b87e9561409e0652ae1bd",
-      "size": 26065,
-      "url": "./assets/index-VnCbr9tv.css"
+      "sha256": "b9fcfdb8ddd6b109868bc091aa3ddbfb4b6ec4a6cdfa2b7b4dd89a1b1a904157",
+      "size": 28652,
+      "url": "./assets/index-aIYzKlUY.css"
     },
     {
       "path": "dist/assets/vision_bundle-CnWbrpHF.js",
@@ -149,8 +149,8 @@
       "category": "manifest",
       "precache": false,
       "optional": false,
-      "sha256": "9424375cfae1dfbfde9803e62e592aeb45a8f42a1f3e0948f247b32f041d8283",
-      "size": 141109
+      "sha256": "4de3a2a0fba8727a9755859fd006a621a46933d166d8ae0f07d991e991aa43b0",
+      "size": 141113
     },
     {
       "path": "public/mediapipe/face_landmarker.task",

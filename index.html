@@ -4,16 +4,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
-  <title>SonoBody v6.2.0 — whole-body regional sonoanatomy simulator</title>
-  <script type="module" crossorigin src="./assets/index-DjDT70D2.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-VnCbr9tv.css">
+  <title>SonoBody v6.3.0 — whole-body regional sonoanatomy simulator</title>
+  <script type="module" crossorigin src="./assets/index-PXjdrD_F.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-aIYzKlUY.css">
 </head>
 <body>
   <canvas id="gl"></canvas>
   <header id="top">
     <div class="brand">
       <b>SonoBody</b>
-      <a id="verBadge" class="ver-badge" href="https://github.com/sgeoffreycctang/sonobody/tree/v6.2.0" target="_blank" rel="noopener" title="SonoBody v6.2.0 — View Release &amp; Changelog on GitHub">v6.2.0</a>
+      <a id="verBadge" class="ver-badge" href="https://github.com/sgeoffreycctang/sonobody/tree/v6.3.0" target="_blank" rel="noopener" title="SonoBody v6.3.0 — View Release &amp; Changelog on GitHub">v6.3.0</a>
       <span class="brand-sub">whole-body sonoanatomy</span>
     </div>
     <button id="sideBtn" type="button" class="chip side-btn" title="Switch probe side (Right / Left) over shared asymmetric anatomy">⇄ Right Side</button>
@@ -39,6 +39,17 @@
         <button id="resetCam" title="Reset camera">⟲ View</button>
       </div>
       <div id="probeHint" class="probe-hint">Drag probe on body · Right-drag or wheel on probe to rotate · [P] Move Probe mode</div>
+      <div id="structIdOverlay3d" class="struct-id-overlay" hidden>
+        <div id="structIdBeacon3d" class="struct-id-beacon" aria-hidden="true"></div>
+        <div id="structIdCard3d" class="struct-id-card" role="status" aria-live="polite">
+          <span id="structIdDot3d" class="struct-id-dot"></span>
+          <div class="struct-id-meta">
+            <b id="structIdTitle3d"></b>
+            <small id="structIdSub3d"></small>
+          </div>
+          <button id="structIdClearBtn" type="button" class="struct-id-clear" title="Clear structure highlight (Esc)" aria-label="Clear structure highlight">✕</button>
+        </div>
+      </div>
       <div id="layers" class="layers"></div>
     </section>
     <section id="viewUS" class="panel">
