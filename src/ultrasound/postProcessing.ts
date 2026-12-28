@@ -10,22 +10,31 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /** Depth-dependent receiver thermal noise floor (dB relative to full-scale 0 dB). */
-export function receiverThermalNoiseDb(freqMHz: number, depthCm: number): number {
-  return -74.0 + Math.min(2.0 * Math.max(0.5, freqMHz) * 0.16 * Math.max(0, depthCm), 18.0);
+export function receiverThermalNoiseDb(freqMHz: number, depthCm: number, acousticsV5 = false): number {
+  const f = Math.max(0.5, freqMHz);
+  const d = Math.max(0, depthCm);
+  return acousticsV5
+    ? -55.5 + Math.min(2.0 * f * 0.13 * d, 9.5)
+    : -74.0 + Math.min(2.0 * f * 0.16 * d, 18.0);
 }
 
-/** Clinical grayscale S-curve LUT matching `sonoAt()` in `src/display.ts`. */
+/**
+ * Strictly monotonic (df/dg > 0 on [0, 1]) clinical B-mode grayscale LUT
+ * matching `sonoAt()` in `src/display.ts` and `__spStats()` in `src/main.ts`.
+ * Eliminates the old v5.7 `loToe` inversion plateau at g≈0.14–0.22 while
+ * matching clinical 46 dB dynamic-range contrast (0.016 → 0.992).
+ */
 export function clinicalGrayscaleLut(gNorm: number): number {
   const g = Math.min(1, Math.max(0, gNorm));
-  const lutBase = 0.028;
-  const loToe = lutBase + smoothstep(0.0, 0.20, g) * 0.068;
-  const sCurve = g * g * (3.0 - 2.0 * g);
-  const lut = lutBase + (Math.pow(g, 1.88) * 0.92 + sCurve * 0.08) * (0.965 - lutBase);
-  const out = loToe + (lut - loToe) * smoothstep(0.06, 0.28, g);
-  return Math.min(0.965, Math.max(0, out));
+  const lutBase = 0.016;
+  const lutMax = 0.992;
+  const uPow = Math.pow(g, 1.85);
+  const uS = g * g * (3.0 - 2.0 * g);
+  const shaped = uPow * 0.54 + uS * 0.46;
+  return Math.min(lutMax, Math.max(0, lutBase + shaped * (lutMax - lutBase)));
 }
 
-/** Convert linear envelope amplitude to normalized display gray [0, 0.965]. */
+/** Convert linear envelope amplitude to normalized display gray [0, 0.992]. */
 export function envelopeToDisplayGray(params: {
   envelope: number;
   freqMHz: number;
@@ -34,6 +43,7 @@ export function envelopeToDisplayGray(params: {
   dynamicRangeDb: number;
   elecNoiseOn?: boolean;
   uniformNoise01?: number;
+  acousticsV5?: boolean;
 }): number {
   const {
     envelope,
@@ -43,23 +53,25 @@ export function envelopeToDisplayGray(params: {
     dynamicRangeDb,
     elecNoiseOn = false,
     uniformNoise01 = 0.5,
+    acousticsV5 = false,
   } = params;
 
   let env = Math.max(0, envelope);
   if (elecNoiseOn) {
-    const nDb = receiverThermalNoiseDb(freqMHz, depthCm);
+    const nDb = receiverThermalNoiseDb(freqMHz, depthCm, acousticsV5);
     const u = Math.max(uniformNoise01, 1e-6);
     const n = Math.pow(10, nDb / 20) * Math.sqrt(-2 * Math.log(u));
     env = Math.hypot(env, n);
   }
-  const db = 20 * Math.log10(Math.max(env, 1e-7)) + gainDb;
+  const v5Gain = acousticsV5 ? 10.5 : 0.0;
+  const db = 20 * Math.log10(Math.max(env, 1e-7)) + gainDb + v5Gain;
   const g = Math.min(1, Math.max(0, (db + dynamicRangeDb) / Math.max(dynamicRangeDb, 1)));
   return clinicalGrayscaleLut(g);
 }
 
-/** Invert normalized display gray [0, 0.965] back to pre-gain dB matching `verify_us_quality.py`. */
+/** Invert normalized display gray [0, 0.992] back to pre-gain dB matching `verify_us_quality.py`. */
 export function inverseGrayToDb(gray: number, gainDb: number, dynamicRangeDb: number): number {
-  const y = Math.min(0.965, Math.max(0, gray));
+  const y = Math.min(0.992, Math.max(0, gray));
   let lo = 0;
   let hi = 1;
   for (let i = 0; i < 32; i++) {
@@ -143,8 +155,8 @@ export function sriStructureTensorStep(
       let acc = e0;
       let wSum = 1;
       for (const k of [-2, -1, 1, 2]) {
-        const px = i + k * tx * 1.15;
-        const py = j + k * ty * aspect * 1.15;
+        const px = i + k * tx * 0.85;
+        const py = j + k * ty * aspect * 0.85;
         const ek = bilerp(px, py);
         const lk = Math.log(Math.max(ek, 1e-4));
         const wRange = Math.exp(-0.5 * Math.pow((lk - l0) / 0.48, 2));

@@ -47,7 +47,7 @@ export const TRANSDUCER_PROFILES: Readonly<Record<ProbeKind, TransducerProfile>>
     radiusOfCurvatureM: 0,
     sectorHalfAngleRad: 0,
     transmitFocusM: 0.022,
-    receiveFNumber: 3.25,
+    receiveFNumber: 2.0,
     elevationFocusM: 0.024,
     elevationApertureM: 0.006,
     pulseCycles: 2.0,
@@ -67,7 +67,7 @@ export const TRANSDUCER_PROFILES: Readonly<Record<ProbeKind, TransducerProfile>>
     radiusOfCurvatureM: 0,
     sectorHalfAngleRad: 0,
     transmitFocusM: 0.016,
-    receiveFNumber: 2.90,
+    receiveFNumber: 1.75,
     elevationFocusM: 0.018,
     elevationApertureM: 0.0045,
     pulseCycles: 2.0,
@@ -130,13 +130,13 @@ export function axialFwhmM(profile: TransducerProfile, speedOfSoundM_s = DEFAULT
 
 /**
  * Diffraction-limited focal lateral Gaussian sigma (m) combining Rayleigh/Airy
- * diffraction (`1.02 * lambda * F#`) with finite array element pitch sampling (`elementPitchM`).
+ * diffraction (`1.02 * lambda * F#`) with interpolated array element pitch sampling.
  */
 export function focalLateralSigmaM(profile: TransducerProfile, speedOfSoundM_s = DEFAULT_SOUND_SPEED_M_S): Metres {
   const lam = wavelengthM(profile.centreFrequencyMHz, speedOfSoundM_s);
   const fwhmDiff = 1.02 * lam * profile.receiveFNumber;
   const sigDiff = fwhmDiff / FWHM_PER_SIGMA;
-  const pitchFactor = profile.radiusOfCurvatureM > 0 ? 0.90 : 1.10;
+  const pitchFactor = profile.radiusOfCurvatureM > 0 ? 0.72 : 0.65;
   const sigPitch = pitchFactor * profile.elementPitchM;
   return Math.hypot(sigDiff, sigPitch);
 }
@@ -152,7 +152,7 @@ export function rayleighRangeM(
 ): Metres {
   const focus = Math.max(0.004, focusOverrideM ?? profile.transmitFocusM);
   const lam = wavelengthM(profile.centreFrequencyMHz, speedOfSoundM_s);
-  const scaleFactor = profile.radiusOfCurvatureM > 0 ? 22.0 : 10.8;
+  const scaleFactor = profile.radiusOfCurvatureM > 0 ? 22.0 : 24.0;
   const baseRayleigh = scaleFactor * lam * profile.receiveFNumber * profile.receiveFNumber;
   const focusRatio = focus / Math.max(profile.transmitFocusM, 0.004);
   return Math.max(0.004, baseRayleigh * focusRatio);

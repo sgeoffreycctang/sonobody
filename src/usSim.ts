@@ -929,39 +929,43 @@ void evalFat(vec3 local, vec3 pw3, vec3 beam, vec4 ctx, out float m, out float l
   mat3 Ffat = fibreFrame(fFatN);
 
   if (uAcousticsV5 > 0.5){
-    // Stage 3 Pass 2: 3D anisotropic Voronoi oval fat lobules (less extreme horizontal flattening so hv ~ 1.9-2.9)
-    vec3 pwLob = pw3 + 0.95 * (vnoise3v(pw3 * 0.30 + 2.7) - 0.5);
-    vec3 qLob1 = vec3(dot(pwLob, Ffat[0]) / 4.2, dot(pwLob, Ffat[1]) / 3.8, dot(pwLob, Ffat[2]) / 2.25);
-    vec3 qLob2 = vec3(dot(pwLob, Ffat[0]) / 2.7, dot(pwLob, Ffat[1]) / 2.5, dot(pwLob, Ffat[2]) / 1.50) + vec3(7.3, 13.1, 4.7);
+    // Multi-scale 3D Voronoi adipose lobules with softer aspect ratio (crisp subcutis, lower hv combing)
+    vec3 pwLob = pw3 + 0.90 * (vnoise3v(pw3 * 0.34 + 2.7) - 0.5);
+    vec3 qLob1 = vec3(dot(pwLob, Ffat[0]) / 3.9, dot(pwLob, Ffat[1]) / 3.5, dot(pwLob, Ffat[2]) / 2.65);
+    vec3 qLob2 = vec3(dot(pwLob, Ffat[0]) / 2.3, dot(pwLob, Ffat[1]) / 2.1, dot(pwLob, Ffat[2]) / 1.75) + vec3(7.3, 13.1, 4.7);
     vec3 gL1, gL2;
     vec3 wL1 = worleyGrad(qLob1, gL1);
     vec3 wL2 = worleyGrad(qLob2, gL2);
-    vec3 gLWorld = normalize(gL1.x * Ffat[0] / 4.2 + gL1.y * Ffat[1] / 3.8 + gL1.z * Ffat[2] / 2.25 + vec3(1e-6));
+    vec3 gLWorld = normalize(gL1.x * Ffat[0] / 3.9 + gL1.y * Ffat[1] / 3.5 + gL1.z * Ffat[2] / 2.65 + vec3(1e-6));
 
-    float sept1 = (1.0 - smoothstep(0.0, 0.14, wL1.y - wL1.x)) * smoothstep(0.24, 0.74, vnoise3s(pw3 * 0.36 + 4.1));
-    float sept2 = (1.0 - smoothstep(0.0, 0.12, wL2.y - wL2.x)) * smoothstep(0.34, 0.80, vnoise3s(pw3 * 0.44 + 11.7)) * 0.58;
+    float sept1 = (1.0 - smoothstep(0.0, 0.16, wL1.y - wL1.x)) * smoothstep(0.20, 0.72, vnoise3s(pw3 * 0.42 + 4.1));
+    float sept2 = (1.0 - smoothstep(0.0, 0.14, wL2.y - wL2.x)) * smoothstep(0.30, 0.78, vnoise3s(pw3 * 0.58 + 11.7)) * 0.62;
     float retWall = clamp(sept1 + sept2, 0.0, 1.0);
-    float lobDot = smoothstep(0.76, 0.94, vnoise3s(pw3 * 1.15 + 6.3)) * 0.30;
-    float subM = (0.38 + 0.18 * vnoise3s(pw3 * 0.55) + 1.28 * retWall + lobDot) * (0.80 + 0.40 * vnoise3s(pw3 * 0.16 + 2.1));
+    float lobDot = smoothstep(0.70, 0.92, vnoise3s(pw3 * 1.45 + 6.3)) * 0.36;
+    float subFine = 0.24 * vnoise3s(pw3 * 1.15) + 0.20 * vnoise3s(pw3 * 2.85 + 4.4);
+    float subM = (0.33 + subFine + 1.28 * retWall + lobDot) * (0.80 + 0.44 * vnoise3s(pw3 * 0.20 + 2.1));
 
-    // Organic deep interstitial fibrofatty matrix (lifted in Pass 3 to restore >=4.5 dB fat-vs-muscle contrast)
-    vec3 gW;
-    float spDeep = septumRW(pw3, Ffat, 2.6, 1.45, 0.10, 0.28, gW);
-    float deepWisp = smoothstep(0.68, 0.92, vnoise3s(pw3 * 0.72 + 13.4)) * 0.22;
-    float deepM = (0.58 + 0.24 * vnoise3s(pw3 * 0.48 + 1.9) + 0.52 * spDeep + deepWisp) * (0.80 + 0.40 * vnoise3s(pw3 * 0.18 + 5.3));
+    // Heterogeneous deep fibrofatty/areolar interstitial matrix (eliminates flat gray concrete slab in QLB/L-MBB/POP/TAP/FICB)
+    vec3 gW, gW2;
+    float spDeep1 = septumRW(pw3, Ffat, 2.35, 1.45, 0.13, 0.36, gW);
+    float spDeep2 = septumRW(pw3 + vec3(9.1, 4.3, 13.7), Ffat, 4.10, 1.35, 0.14, 0.32, gW2);
+    float deepWisp = smoothstep(0.58, 0.88, vnoise3s(pw3 * 0.85 + 13.4)) * 0.34;
+    float deepFine = 0.22 * vnoise3s(pw3 * 0.95 + 1.9) + 0.18 * vnoise3s(pw3 * 2.55 + 8.1);
+    float deepPatch = 0.68 + 0.60 * vnoise3s(pw3 * 0.24 + 5.3);
+    float deepM = (0.34 + deepFine + 0.76 * spDeep1 + 0.50 * spDeep2 + deepWisp) * deepPatch;
 
     float cosEdge = abs(dot(nEdge3, beam));
-    float rimMod = smoothstep(0.22, 0.85, vnoise3s(pw3 * 0.46 + 8.3)) * (0.45 + 0.55 * vnoise3s(pw3 * 1.25 + 1.7));
-    float edgeRim = exp(-sq(dEdge / mix(0.22, 0.52, vnoise3s(pw3 * 0.5 + 3.0)))) * rimMod * sq(cosEdge);
+    float rimMod = smoothstep(0.20, 0.84, vnoise3s(pw3 * 0.52 + 8.3)) * (0.42 + 0.58 * vnoise3s(pw3 * 1.55 + 1.7));
+    float edgeRim = exp(-sq(dEdge / mix(0.20, 0.48, vnoise3s(pw3 * 0.55 + 3.0)))) * rimMod * pow(cosEdge, 1.8);
 
     m = mix(deepM, subM, subW);
-    float lamSub = 0.13 * retWall * (0.65 + 0.35 * vnoise3s(pw3 * 0.9));
-    float lamDeep = 0.07 * spDeep + 0.045 * edgeRim;
-    lamAmp = mix(lamDeep, max(lamSub, 0.055 * edgeRim), subW);
+    float lamSub = 0.115 * retWall * (0.58 + 0.42 * vnoise3s(pw3 * 1.25));
+    float lamDeep = 0.085 * spDeep1 + 0.050 * spDeep2 + 0.042 * edgeRim;
+    lamAmp = mix(lamDeep, max(lamSub, 0.050 * edgeRim), subW);
     vec2 nSub = proj2(gLWorld);
-    vec2 nDeep = mix(proj2(gW), nEdge, smoothstep(0.20, 0.85, edgeRim));
-    lamN = normalize(mix(nDeep, nSub, subW * (1.0 - 0.55 * edgeRim)) + vec2(1e-5));
-    cohW = mix(0.45, 0.74, max(subW * retWall, edgeRim));
+    vec2 nDeep = mix(proj2(mix(gW, gW2, 0.42)), nEdge, smoothstep(0.22, 0.86, edgeRim));
+    lamN = normalize(mix(nDeep, nSub, subW * (1.0 - 0.50 * edgeRim)) + vec2(1e-5));
+    cohW = mix(0.36, 0.64, max(subW * retWall, edgeRim));
     return;
   }
 
@@ -1081,58 +1085,60 @@ void evalMuscleV5(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell,
     dot(pwRidge, Fm[0]) / max(cell * 0.80, 0.50),
     dot(pwRidge, Fm[2]) / max(elong * cell * 0.52, 1.9)
   ) + vec3(11.3, 5.7, 2.9);
-  float ridge1 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qPenn1) - 1.0), 0.0, 1.0), 10.0)
-               * smoothstep(0.30, 0.80, vnoise3s(pw3 * 0.36 + 3.2));
-  float ridge2 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qPenn2) - 1.0), 0.0, 1.0), 12.0)
-               * smoothstep(0.36, 0.84, vnoise3s(pw3 * 0.32 + 17.5));
-  float lamLong = (0.135 * ridge1 + 0.090 * ridge2) * (0.24 + 0.76 * fibPerpPow);
+  float ridge1 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qPenn1) - 1.0), 0.0, 1.0), 8.0)
+               * smoothstep(0.28, 0.78, vnoise3s(pw3 * 0.42 + 3.2));
+  float ridge2 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qPenn2) - 1.0), 0.0, 1.0), 9.5)
+               * smoothstep(0.32, 0.82, vnoise3s(pw3 * 0.38 + 17.5));
+  float lamLong = (0.11 * ridge1 + 0.075 * ridge2) * (0.28 + 0.72 * fibPerpPow);
 
-  // 2. Short-axis bold "starry night": 3D Voronoi dark myofibril bundles (2.2-3.8 mm) + sparkly perimysial corners/dots
-  float cellB = clamp(cell * 2.1, 2.2, 3.8);
+  // 2. Short-axis organic "starry night": fine-to-medium Voronoi myofibrils + crisp perimysial specks (no black Swiss-cheese voids)
+  float cellB = clamp(cell * 1.95, 2.0, 3.4);
   vec3 qB1 = vec3(dot(pw3, Fm[0]), dot(pw3, Fm[1]), dot(pw3, Fm[2]) / max(elong, 3.0)) / cellB;
   vec3 gB1, gB2;
   vec3 wB1 = worleyGrad(qB1, gB1);
   vec3 gW1 = normalize(gB1.x * Fm[0] + gB1.y * Fm[1] + (gB1.z / max(elong, 3.0)) * Fm[2] + vec3(1e-6));
-  float s1 = (1.0 - smoothstep(0.0, 0.11, wB1.y - wB1.x)) * smoothstep(0.28, 0.80, vnoise3s(pw3 * 0.52 + 5.7));
-  float s2 = septumRW(pw3 + 17.0, Fm, cellB * 0.52, min(elong * 0.9, 3.8), 0.085, 0.36, gB2);
-  float starJ = pow(1.0 - smoothstep(0.0, 0.24, wB1.y - wB1.x), 1.6) * smoothstep(0.56, 0.86, vnoise3s(pw3 * 1.25 + 13.7));
-  float dotS = smoothstep(0.76, 0.94, vnoise3s(pw3 * 1.55 + 2.9));
-  float lamTrans = (0.117 * s1 + 0.081 * s2 + 0.090 * starJ + 0.063 * dotS) * (0.24 + 0.76 * fibPerpPow);
+  float s1 = (1.0 - smoothstep(0.0, 0.13, wB1.y - wB1.x)) * smoothstep(0.24, 0.78, vnoise3s(pw3 * 0.58 + 5.7));
+  float s2 = septumRW(pw3 + 17.0, Fm, cellB * 0.54, min(elong * 0.9, 3.5), 0.10, 0.38, gB2);
+  float starJ = pow(1.0 - smoothstep(0.0, 0.25, wB1.y - wB1.x), 1.4) * smoothstep(0.50, 0.84, vnoise3s(pw3 * 1.45 + 13.7));
+  float dotS = smoothstep(0.70, 0.92, vnoise3s(pw3 * 1.85 + 2.9));
+  float lamTrans = (0.092 * s1 + 0.068 * s2 + 0.078 * starJ + 0.056 * dotS) * (0.28 + 0.72 * fibPerpPow);
 
-  float an = mix(0.32, 1.26, fibPerpPow);
-  float macroM = 0.64 + 0.42 * vnoise3s(pw3 * 0.15 + 7.1);
-  float mLong = (0.15 + 0.08 * vnoise3s(pw3 * 1.35 + 1.1) + (0.76 * ridge1 + 0.44 * ridge2 + 0.32 * dotS) * an) * macroM;
-  float mTrans = (0.14 + 0.08 * vnoise3s(pw3 * 1.15) + (0.62 * s1 + 0.38 * s2 + 0.94 * starJ + 0.62 * dotS) * an) * macroM;
+  float an = mix(0.42, 1.18, fibPerpPow);
+  float macroM = 0.78 + 0.28 * vnoise3s(pw3 * 0.17 + 7.1);
+  float fineLong = 0.13 * vnoise3s(pw3 * 1.75 + 1.1) + 0.10 * vnoise3s(pw3 * 3.8 + 6.4);
+  float fineTrans = 0.13 * vnoise3s(pw3 * 1.55) + 0.11 * vnoise3s(pw3 * 3.6 + 9.2);
+  float mLong = (0.20 + fineLong + (0.58 * ridge1 + 0.34 * ridge2 + 0.26 * dotS) * an) * macroM;
+  float mTrans = (0.19 + fineTrans + (0.48 * s1 + 0.30 * s2 + 0.68 * starJ + 0.48 * dotS) * an) * macroM;
 
   // 3. Organic, patchy, incidence-weighted fibroadipose epimysium (no crisp CAD outline around muscles)
   float cosEpi = abs(dot(nEdge3, beam));
-  float epiWidth = mix(0.18, 0.54, vnoise3s(pw3 * 0.55 + 2.3));
+  float epiWidth = mix(0.18, 0.52, vnoise3s(pw3 * 0.55 + 2.3));
   float epiNoise = smoothstep(0.18, 0.86, vnoise3s(pw3 * 0.48 + 7.1)) * (0.45 + 0.55 * vnoise3s(pw3 * 1.35 + 1.4));
-  float epiRim = exp(-sq(dEdge / epiWidth)) * epiNoise * pow(cosEpi, 2.2);
+  float epiRim = exp(-sq(dEdge / epiWidth)) * epiNoise * sq(cosEpi);
   lamAmp = mix(lamLong, lamTrans, transW);
-  vec2 nTrans = proj2(mix(gW1, gB2, 0.35));
+  vec2 nTrans = proj2(mix(gW1, gB2, 0.38));
   lamN = normalize(mix(nF2, nTrans, transW) + vec2(1e-5));
 
   if (epiRim > 0.04){
-    lamAmp = max(lamAmp, 0.085 * epiRim);
+    lamAmp = max(lamAmp, 0.080 * epiRim);
     lamN = normalize(mix(lamN, nEdge, smoothstep(0.20, 0.80, epiRim)) + vec2(1e-5));
   }
-  cohW = mix(0.50, 0.70, epiRim);
+  cohW = mix(0.42, 0.64, epiRim);
   // Softly compress peak diffuse muscle so superficial muscles never glow brighter than adjacent fat lobules
   float mRaw = mix(mLong, mTrans, transW);
-  m = min(mRaw, 1.35) + 0.22 * max(mRaw - 1.35, 0.0);
+  m = min(mRaw, 1.38) + 0.24 * max(mRaw - 1.38, 0.0);
 
   if (tw > 0.0){
     vec3 gT;
     float sf = septumRW(pw3, Fm, 0.62, 7.5, 0.14, 0.48, gT);
     float fibFine = vnoise3s(pw3 * 3.8 + 4.2);
-    float mt = (0.30 + 0.52 * sf + 0.26 * fibFine) * mix(0.22, 0.86, pow(sinFibBeam, 2.6));
-    echo = mix(echo, 0.145, tw);
+    float mt = (0.34 + 0.54 * sf + 0.28 * fibFine) * mix(0.24, 0.90, pow(sinFibBeam, 2.4));
+    echo = mix(echo, 0.165, tw);
     m = mix(m, mt, tw);
     atten = mix(atten, 1.40, tw);
     lamAmp = mix(lamAmp, max(0.16 * sf, 0.10 * epiRim), tw);
     lamN = normalize(mix(lamN, proj2(gT), tw * 0.7) + vec2(1e-5));
-    cohW = mix(cohW, 0.66, tw);
+    cohW = mix(cohW, 0.64, tw);
   }
 }
 
@@ -1142,7 +1148,7 @@ void evalFibrous(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, 
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosEdge = abs(dot(nEdge3, beam));
   if (uAcousticsV5 > 0.5){
-    // Multi-scale irregular wavy fibrillar tendon/ligament (no zebra stripes, no solid bright egg)
+    // Multi-scale irregular wavy fibrillar tendon/ligament (unclamped bright fibrillar echo above bone cortex)
     mat3 Ff = fibreFrame(f);
     vec3 pwFib = pw3 + 0.50 * (vnoise3v(pw3 * 0.65 + 3.7) - 0.5);
     vec3 gF1, gF2;
@@ -1150,13 +1156,13 @@ void evalFibrous(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, 
     float sf2 = septumRW(pwFib + 9.3, Ff, max(cell * 2.5, 1.20), min(elong * 0.7, 4.5), 0.13, 0.36, gF2);
     float fibrilFine = 0.45 * vnoise3s(pwFib * 3.8) + 0.35 * vnoise3s(pwFib * 7.2 + 5.1) + 0.20 * vnoise3s(local * 1.9 + 2.3);
     float softEdge = smoothstep(0.0, 0.65, ctx.x);
-    float eToneScale = (echo > 0.17) ? (0.118 / max(echo, 0.118)) : 1.0;
-    float fibM = (0.19 + 0.34 * sf1 + 0.22 * sf2 + 0.30 * fibrilFine) * mix(0.24, 0.88, pow(perp, 2.2));
-    m = fibM * mix(0.74, 1.0, softEdge) * eToneScale;
+    float eToneScale = (echo > 0.20) ? (0.185 / max(echo, 0.185)) : 1.0;
+    float fibM = (0.24 + 0.36 * sf1 + 0.24 * sf2 + 0.32 * fibrilFine) * mix(0.28, 0.94, sq(perp));
+    m = fibM * mix(0.76, 1.0, softEdge) * eToneScale;
     float nBreak = 0.45 + 0.55 * vnoise3s(pwFib * 1.45 + 3.1);
-    lamAmp = (0.07 + 0.09 * sf1) * (0.10 + 0.90 * pow(cosEdge, 2.4)) * nBreak;
+    lamAmp = (0.075 + 0.10 * sf1) * (0.14 + 0.86 * pow(cosEdge, 2.2)) * nBreak;
     lamN = normalize(mix(proj2(gF1), nEdge, 0.48) + vec2(1e-5));
-    cohW = 0.62;
+    cohW = 0.60;
     return;
   }
   vec3 gF;
@@ -1196,16 +1202,16 @@ void evalNerve(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, fl
 
   if (isTrunkTransitional){
     if (uAcousticsV5 > 0.5){
-      // Textbook SCB "bunch of grapes": deep dark hypoechoic circular core + crisp bright speckled perineurial rim
-      // (optional thin sub-fascicle septa only deep inside wider trunks so small ~2.5-3.2 mm trunks stay crisp dark grapes)
-      float trunkRim = exp(-sq(max(dEdge - 0.08, 0.0) / 0.22));
-      float innerSept = (1.0 - smoothstep(0.0, 0.10, w2n.y - w2n.x)) * smoothstep(0.62, 0.98, dEdge);
-      float spk = 0.62 + 0.38 * vnoise3s(pw3 * 2.4 + 3.1);
-      float core = 0.13 + 0.07 * vnoise3s(local * 2.5);
-      m = (core + 0.52 * innerSept * spk + 0.92 * trunkRim * spk * epiSpecW) * anis;
-      lamAmp = max(0.11 * innerSept * spk, 0.24 * trunkRim * spk * epiSpecW);
-      lamN = normalize(mix(nW, nEdge, smoothstep(0.08, 0.55, trunkRim)) + vec2(1e-5));
-      cohW = 0.80;
+      // Textbook SCB "bunch of grapes": hypoechoic speckled core + soft patchy perineurial rim (no crisp cartoon circles)
+      float trunkRim = exp(-sq(max(dEdge - 0.10, 0.0) / 0.30));
+      float rimPatch = 0.38 + 0.62 * vnoise3s(pw3 * 1.15 + 4.3);
+      float innerSept = (1.0 - smoothstep(0.0, 0.12, w2n.y - w2n.x)) * smoothstep(0.55, 0.96, dEdge);
+      float spk = 0.56 + 0.44 * vnoise3s(pw3 * 2.4 + 3.1);
+      float core = 0.19 + 0.11 * vnoise3s(local * 2.8) + 0.08 * vnoise3s(pw3 * 4.5 + 1.2);
+      m = (core + 0.46 * innerSept * spk + 0.66 * trunkRim * rimPatch * spk * epiSpecW) * anis;
+      lamAmp = max(0.095 * innerSept * spk, 0.125 * trunkRim * rimPatch * spk * epiSpecW);
+      lamN = normalize(mix(nW, nEdge, smoothstep(0.10, 0.60, trunkRim)) + vec2(1e-5));
+      cohW = 0.72;
     } else {
       // Oligofascicular transitional trunks/divisions: larger dark fascicle cores + moderate interfascicular stroma
       float sept = 1.0 - smoothstep(0.0, 0.15, w2n.y - w2n.x);
@@ -1226,8 +1232,8 @@ void evalNerve(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, fl
   } else {
     // Peripheral multi-fascicular nerve: honeycomb short-axis & irregular wavy collagen fibrils long-axis
     if (uAcousticsV5 > 0.5){
-      // Voronoi cell interiors stay dark (~65% area) inside thin bright speckled honeycomb septa
-      float septShort = 1.0 - smoothstep(0.03, 0.14, w2n.y - w2n.x);
+      // Voronoi cell interiors stay textured hypoechoic inside organic speckled honeycomb septa
+      float septShort = 1.0 - smoothstep(0.03, 0.15, w2n.y - w2n.x);
       // Irregular multi-scale wavy longitudinal fibrils (eliminates periodic cos zebra stripes on lfcn/long-axis nerves)
       vec3 lwFib = lw + 0.55 * (vnoise3v(pw3 * 0.62 + 3.4) - 0.5);
       vec3 qLong1 = vec3(dot(lwFib, Fn[0]) / max(cell * 1.35, 0.58), dot(lwFib, Fn[1]) / max(cell * 1.55, 0.68), dot(lwFib, Fn[2]) / max(elong * 0.75, 4.5));
@@ -1236,11 +1242,12 @@ void evalNerve(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, fl
       float fib2 = pow(clamp(1.0 - abs(2.0 * vnoise3s(qLong2) - 1.0), 0.0, 1.0), 11.0) * smoothstep(0.36, 0.85, vnoise3s(pw3 * 1.15 + 8.3));
       float trackLong = clamp(0.75 * fib1 + 0.45 * fib2, 0.0, 1.0);
       float sept = mix(trackLong, septShort, transN);
-      float periphRim = exp(-sq(max(dEdge - 0.06, 0.0) / 0.22));
-      float spk = 0.60 + 0.40 * vnoise3s(pw3 * 2.4 + 7.4);
-      float core = 0.11 + 0.07 * vnoise3s(local * 2.8);
-      m = (core + 0.96 * sept * spk + 0.72 * periphRim * spk * epiSpecW) * anis;
-      lamAmp = max(0.13 * sept * spk, 0.21 * periphRim * spk * epiSpecW);
+      float periphRim = exp(-sq(max(dEdge - 0.08, 0.0) / 0.28));
+      float rimPatch = 0.42 + 0.58 * vnoise3s(pw3 * 1.2 + 5.1);
+      float spk = 0.56 + 0.44 * vnoise3s(pw3 * 2.4 + 7.4);
+      float core = 0.16 + 0.10 * vnoise3s(local * 2.8) + 0.06 * vnoise3s(pw3 * 4.8 + 2.1);
+      m = (core + 0.88 * sept * spk + 0.56 * periphRim * rimPatch * spk * epiSpecW) * anis;
+      lamAmp = max(0.11 * sept * spk, 0.135 * periphRim * rimPatch * spk * epiSpecW);
     } else {
       float septShort = 1.0 - smoothstep(0.0, 0.21, w2n.y - w2n.x);
       float longCoord = dot(lw, Fn[0]) * 0.80 + dot(lw, Fn[1]) * 0.60;
@@ -1254,7 +1261,7 @@ void evalNerve(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, fl
     vec2 f2 = length(fPlaneRaw) > 1e-3 ? normalize(fPlaneRaw) : vec2(1.0, 0.0);
     vec2 nLong = vec2(-f2.y, f2.x);
     lamN = normalize(mix(mix(nLong, nW, transN), nEdge, smoothstep(0.10, 0.65, epiRim)) + vec2(1e-5));
-    cohW = 0.80;
+    cohW = 0.72;
   }
   if (epiW > 0.02){
     m = mix(m, max(m, 0.92), epiW * 0.25);
@@ -1273,17 +1280,18 @@ void evalRoot(vec3 local, vec3 pw3, vec3 f, vec3 beam, vec4 ctx, float cell, flo
   vec3 w2r = worley(qr);
   float sept = 1.0 - smoothstep(0.0, 0.09, w2r.y - w2r.x);
   if (uAcousticsV5 > 0.5){
-    // Deep dark monofascicular C5-C7 root core (>=10 dB below fat, low variance) + crisp thin speckled epineurial rim (0.28-0.42 mm)
-    float epiRim = exp(-sq(max(dEdge - 0.10, 0.0) / 0.24));
-    float spk = 0.62 + 0.38 * vnoise3s(pw3 * 2.1 + 1.9);
-    float inc = 0.42 + 0.58 * pow(cosEpi, 1.6);
-    m = 0.22 + 0.10 * vnoise3s(pw3 * 2.2) + 0.26 * sept * spk + 0.65 * epiRim * spk * inc;
-    lamAmp = 0.20 * epiRim * spk * inc;
+    // Textured hypoechoic monofascicular C5-C7 root core + organic patchy hazy epineurial rim (no crisp black donut ring)
+    float epiRim = exp(-sq(max(dEdge - 0.12, 0.0) / 0.34));
+    float rimPatch = 0.36 + 0.64 * vnoise3s(pw3 * 1.15 + 2.7);
+    float spk = 0.55 + 0.45 * vnoise3s(pw3 * 2.2 + 1.9);
+    float inc = 0.38 + 0.62 * pow(cosEpi, 1.6);
+    m = 0.22 + 0.12 * vnoise3s(pw3 * 2.8) + 0.08 * vnoise3s(local * 5.2 + 3.4) + 0.22 * sept * spk + 0.48 * epiRim * rimPatch * spk * inc;
+    lamAmp = 0.115 * epiRim * rimPatch * spk * inc;
     lamN = nEdge;
-    cohW = 0.80;
+    cohW = 0.68;
     if (epiW > 0.02){
-      echo = mix(echo, 0.18, epiW * 0.40);
-      m = mix(m, 0.85 * spk, epiW * 0.40);
+      echo = mix(echo, 0.165, epiW * 0.35);
+      m = mix(m, 0.78 * spk, epiW * 0.35);
     }
     return;
   }
@@ -1315,21 +1323,23 @@ void evalFasciaV5(vec3 local, vec3 pw3, vec3 beam, vec4 ctx, out float m, out fl
   vec2 nEdge = normalize(ctx.yz + vec2(1e-5));
   vec3 nEdge3 = normalize(nEdge.x * uL + nEdge.y * uD + vec3(1e-5));
   float cosF = abs(dot(nEdge3, beam));
-  float specFace = pow(cosF, 2.2);
+  float specFace = pow(cosF, 1.85);
 
-  float f1 = vnoise3s(pw3 * 0.85);
-  float f2 = vnoise3s(local * 2.2 + 5.3);
-  float strataPhase = dot(pw3, nEdge3) * 14.0 + 1.8 * f1;
+  float f1 = vnoise3s(pw3 * 0.95);
+  float f2 = vnoise3s(local * 2.6 + 5.3);
+  float fMicro = vnoise3s(pw3 * 3.4 + 2.1);
+  float rimBreak = 0.42 + 0.58 * vnoise3s(pw3 * 1.35 + 4.1);
+  float strataPhase = dot(pw3, nEdge3) * 12.5 + 2.1 * f1;
   float lamStrata = 0.5 + 0.5 * cos(strataPhase);
-  float faceRim = exp(-sq(max(dEdge - 0.16, 0.0) / 0.30));
+  float faceRim = exp(-sq(max(dEdge - 0.14, 0.0) / mix(0.28, 0.48, f2)));
 
-  // Separate crisp specular laminar interface from lower-level stratified fibrous bulk
-  float bulk = (0.40 + 0.24 * f1 + 0.14 * f2) * (0.48 + 0.52 * lamStrata);
-  float interfaceBoost = faceRim * (0.24 + 0.55 * specFace) * (0.78 + 0.22 * f1);
-  m = bulk * (0.38 + 0.62 * cosF) + interfaceBoost;
-  lamAmp = (0.08 + 0.12 * faceRim) * (0.10 + 0.90 * specFace) * (0.78 + 0.22 * f1);
-  lamN = nEdge;
-  cohW = mix(0.76, 0.94, faceRim);
+  // Organic fibrous fascia: soft speckled lamellar reflectivity (no glowing double-outlined CAD border)
+  float bulk = (0.34 + 0.24 * f1 + 0.22 * fMicro) * (0.50 + 0.50 * lamStrata);
+  float interfaceBoost = faceRim * rimBreak * (0.14 + 0.34 * specFace) * (0.58 + 0.42 * fMicro);
+  m = bulk * (0.42 + 0.58 * cosF) + interfaceBoost;
+  lamAmp = (0.045 + 0.072 * faceRim) * rimBreak * (0.14 + 0.86 * specFace) * (0.62 + 0.38 * f1);
+  lamN = normalize(nEdge + 0.16 * (vnoise3v(pw3 * 1.4 + 3.1).xy - 0.5) + vec2(1e-5));
+  cohW = mix(0.55, 0.74, faceRim);
 }
 
 bool isExternalVesselWall(float idN, float idC, bool isArtery){
@@ -1405,19 +1415,27 @@ void evalGland(vec3 local, vec3 beam, vec4 ctx, out float m, out float lamAmp, o
   float cosC = abs(dot(nEdge3, beam));
   float capMod = (uAcousticsV5 > 0.5) ? (pow(cosC, 2.2) * (0.38 + 0.62 * vnoise3s(local * 1.2 + 3.7))) : 1.0;
   float capRim = exp(-sq(dEdge / mix(0.24, 0.42, step(0.5, uAcousticsV5)))) * capMod;
-  m = (uAcousticsV5 > 0.5)
-    ? (0.76 + 0.34 * vnoise3s(local * 2.4) + 0.22 * vnoise3s(local * 5.8 + 7.4))
-    : (0.82 + 0.32 * vnoise3s(local * 2.2) + 0.18 * vnoise3s(local * 5.2 + 7.4));
-  lamAmp = ((uAcousticsV5 > 0.5) ? 0.09 : 0.18) * capRim;
+  if (uAcousticsV5 > 0.5){
+    float softIn = mix(0.80, 1.0, smoothstep(0.0, 0.85, dEdge));
+    float gFine = 0.52 + 0.42 * vnoise3s(local * 1.15 + 2.1) + 0.34 * vnoise3s(local * 3.1) + 0.24 * vnoise3s(local * 6.4 + 7.4);
+    m = gFine * softIn;
+    lamAmp = 0.065 * capRim;
+    lamN = nEdge;
+    cohW = 0.46;
+    return;
+  }
+  m = 0.82 + 0.32 * vnoise3s(local * 2.2) + 0.18 * vnoise3s(local * 5.2 + 7.4);
+  lamAmp = 0.18 * capRim;
   lamN = nEdge;
-  cohW = (uAcousticsV5 > 0.5) ? 0.52 : 0.72;
+  cohW = 0.72;
 }
 
 void evalBone(vec3 pmm, vec4 ctx, out float m){
   if (uAcousticsV5 > 0.5){
-    // Smooth crisp 1.3-2.0 mm specular cortical band (~1.28x peak), cleanly extinguishing internal marrow backscatter
-    float cortBand = 1.0 - smoothstep(1.3, 2.0, ctx.x);
-    m = mix(0.08, 0.92 + 0.18 * vnoise3s(pmm * 1.4), cortBand);
+    // Crisp 1.1-1.8 mm specular cortical band with organic periosteal micro-roughness
+    float cortBand = 1.0 - smoothstep(1.1, 1.8, ctx.x);
+    float rough = 0.78 + 0.42 * vnoise3s(pmm * 2.2) + 0.22 * vnoise3s(pmm * 5.1 + 3.2);
+    m = mix(0.08, rough, cortBand);
     return;
   }
   m = 0.85 + 0.30 * vnoise3s(pmm * 2.5);
@@ -1648,15 +1666,15 @@ void evalSkin(float dMm, vec3 pmm, inout float echo, inout float m, inout float 
     float dEff = max(0.0, dMm + und);
     float wDerm = 1.0 - smoothstep(1.0, 1.6, dEff);
     float wSub = (1.0 - wDerm) * (1.0 - smoothstep(1.6, 2.5, dEff));
-    float dermTex = 0.64 + 0.48 * vnoise3s(pmm * 2.4) + 0.24 * vnoise3s(pmm * 5.2 + 4.1);
-    float epiLine = exp(-sq(dEff / 0.38)) * (0.55 + 0.45 * vnoise3s(pmm * 1.4 + 1.9));
-    echo = mix(echo, 0.110 + 0.055 * epiLine, wDerm);
-    echo = mix(echo, 0.050 + 0.025 * vnoise3s(pmm * 1.4), wSub * 0.65);
+    float dermTex = 0.48 + 0.48 * vnoise3s(pmm * 2.6) + 0.30 * vnoise3s(pmm * 5.6 + 4.1);
+    float epiLine = exp(-sq(dEff / 0.36)) * (0.38 + 0.62 * vnoise3s(pmm * 1.6 + 1.9));
+    echo = mix(echo, 0.072 + 0.032 * epiLine, wDerm);
+    echo = mix(echo, 0.044 + 0.022 * vnoise3s(pmm * 1.6), wSub * 0.65);
     m = mix(m, dermTex, wDerm);
     atten = mix(atten, 0.92, wDerm);
     float slopeX = 0.62 * (vnoise3s(pmm * 0.48 + 3.1) - 0.5);
     vec2 skinN = normalize(vec2(slopeX, 1.0));
-    float rim = (0.09 * wDerm + 0.14 * epiLine) * (0.56 + 0.44 * vnoise3s(pmm * 1.4));
+    float rim = (0.045 * wDerm + 0.075 * epiLine) * (0.48 + 0.52 * vnoise3s(pmm * 1.6));
     lamAmp = max(lamAmp, rim);
     lamN = normalize(mix(lamN, skinN, wDerm + 0.45 * wSub) + vec2(1e-5));
     cohW = max(cohW, 0.62 * wDerm);
@@ -2031,13 +2049,15 @@ void main(){
   vec2 cn = cnoise3(pmm / uScatCell + seedShift, uSteer) / corrNorm;
   vec2 sc;
   if (uAcousticsV5 > 0.5){
-    // Stage 3: K-distributed heavy-tail micro-scatterer modulation (sparkly crisp grain, not Gaussian fog)
-    float kAlpha = (abs(md - 1.0) < 0.5 || abs(md - 0.0) < 0.5 || abs(md - 2.0) < 0.5) ? 0.42
-                 : ((abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5 || abs(md - 14.0) < 0.5) ? 0.34 : 0.18);
-    float kTex = vnoise3s(pmm / max(uScatCell * 2.2, 0.28) + seedShift * 0.37 + vec3(19.3, 7.1, 11.7));
-    float uSpk = hash3(floor(pmm / max(uScatCell * 1.85, 0.22)) + seedShift + vec3(31.0, 17.0, 5.0)).x;
-    float spkImp = clamp(0.62 + 0.55 * pow(-log(clamp(uSpk, 1e-4, 0.999999)), 0.70), 0.52, 2.25);
-    float kGain = mix(1.0, mix(0.66, 1.88, pow(kTex, 2.05)) * (0.86 + 0.14 * spkImp), kAlpha);
+    // K-distributed 2-scale micro/meso scatterer modulation for authentic clinical grain (higher hf_ratio, lower tvt)
+    float kAlpha = (abs(md - 1.0) < 0.5 || abs(md - 0.0) < 0.5 || abs(md - 2.0) < 0.5) ? 0.78
+                 : ((abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5 || abs(md - 14.0) < 0.5) ? 0.60 : 0.46);
+    float kFine = vnoise3s(pmm / max(uScatCell * 1.12, 0.15) + seedShift * 0.53 + vec3(7.3, 19.1, 4.7));
+    float kMeso = vnoise3s(pmm / max(uScatCell * 2.45, 0.34) + seedShift * 0.37 + vec3(19.3, 7.1, 11.7));
+    float kMix = 0.56 * kFine + 0.44 * kMeso;
+    float uSpk = hash3(floor(pmm / max(uScatCell * 1.10, 0.15)) + seedShift + vec3(31.0, 17.0, 5.0)).x;
+    float spkImp = clamp(0.52 + 0.72 * pow(-log(clamp(uSpk, 1e-4, 0.999999)), 0.74), 0.42, 2.55);
+    float kGain = mix(1.0, mix(0.48, 2.15, pow(kMix, 1.85)) * (0.68 + 0.34 * spkImp), kAlpha);
     // Steered-angle true fibre anisotropy during compounding angles
     if (abs(uSteer) > 1e-4 && (abs(md - 1.0) < 0.5 || abs(md - 2.0) < 0.5)){
       vec3 fSteer = normalize(sl1.xyz + vec3(1e-6));
@@ -2069,11 +2089,12 @@ void main(){
   float sc_spec = 0.0;
   float ifLoss_dB = 0.0;
 
-  // Stage 3: subtle 0-2.5 mm near-field transducer ring-down reverberation haze
+  // Stage 3: subtle 0-2.5 mm near-field transducer ring-down reverberation haze (laterally mottled)
   if (uAcousticsV5 > 0.5 && r < 0.0026){
     float rMm = r * 1000.0;
-    float rd = exp(-rMm / 1.05) * (0.50 + 0.50 * cos(6.2831853 * rMm / 0.72));
-    sc_spec += 0.032 * rd * uIfGain;
+    float rd = exp(-rMm / 0.95) * (0.45 + 0.55 * cos(6.2831853 * rMm / 0.72));
+    float rdTex = 0.45 + 0.55 * vnoise3s(pmm * 1.45 + vec3(2.3, 6.1, 1.7));
+    sc_spec += 0.014 * rd * rdTex * uIfGain;
   }
 
   if (inLM && !(hasPleura && r >= d_p - 3.5 * sigM)){
@@ -2094,8 +2115,8 @@ void main(){
       if (uAcousticsV5 > 0.5 && !isHardIfMd){
         // Break up soft-tissue borders via speckle interference instead of crisp white vector lines
         float ifRough = 0.35 + 0.65 * vnoise3s(pmm * 1.45 + 6.7);
-        sc_spec = ifEcho * ifRough * 0.42;
-        sc += cn * (ifEcho * ifRough * 0.58);
+        sc_spec = ifEcho * ifRough * 0.28;
+        sc += cn * (ifEcho * ifRough * 0.72);
       } else {
         sc_spec += ifEcho;
       }
@@ -2323,7 +2344,7 @@ void main(){
         float zNorm = (zEff * 1000.0) / elevSigmaMm;
         float elevEnv = exp(-0.5 * zNorm * zNorm);
         float sigMm = (uAcousticsV5 > 0.5)
-          ? clamp(0.52 * thickMm, 0.095, 0.185)
+          ? clamp(0.66 * thickMm, 0.115, 0.21)
           : clamp(0.46 * thickMm, 0.08, 0.155);
         float dNorm = dPerpMm / sigMm;
         float prof = exp(-0.5 * dNorm * dNorm) * elevEnv;
@@ -2347,15 +2368,15 @@ void main(){
             float sTone = clamp(sEcho / 0.22, 0.68, 1.18);
             vec2 nSheet2D = n2Len > 1e-4 ? (n2Raw / n2Len) : vec2(0.0, 1.0);
             float cosS = max(abs(dot(nSheet2D, b2)), 0.0);
-            float specAng = pow(cosS, 3.8);
+            float specAng = pow(cosS, 2.5);
             float fibTex = (uAcousticsV5 > 0.5)
-              ? (0.68 + 0.32 * vnoise3s(pmm * 0.70 + vec3(3.7, 1.3, 5.1)))
+              ? (0.34 + 0.38 * vnoise3s(pmm * 0.65 + vec3(3.7, 1.3, 5.1)) + 0.28 * vnoise3s(pmm * 2.1 + vec3(9.1, 2.7, 1.4)))
               : (0.42 + 0.58 * vnoise3s(pmm * 1.9 + vec3(3.7, 1.3, 5.1)));
             float wS = prof * sheetMask;
-            float sheetEcho = (0.125 * sTone * specAng * fibTex) * wS * uIfGain;
-            float sCeil = clamp(0.285 * sTone, 0.19, 0.33);
-            sc_spec = sc_spec + (sCeil - min(sc_spec, sCeil)) * tanh(sheetEcho / 0.38);
-            sc += cn * (0.011 * mix(0.18 * (1.0 - aniso), 1.0, pow(cosS, 1.6)) * fibTex * wS);
+            float sheetEcho = (0.088 * sTone * specAng * fibTex) * wS * uIfGain;
+            float sCeil = clamp(0.225 * sTone, 0.16, 0.28);
+            sc_spec = sc_spec + (sCeil - min(sc_spec, sCeil)) * tanh(sheetEcho / 0.36);
+            sc += cn * (0.024 * mix(0.24 * (1.0 - aniso), 1.0, pow(cosS, 1.5)) * fibTex * wS);
             ifLoss_dB = clamp(ifLoss_dB + 0.22 * wS, 0.0, 28.0);
             if (wS >= 0.32 && dPerpMm <= max(0.18, 0.48 * thickMm) && (!hasId(sl0.x) || abs(md - 3.0) < 0.5 || dEdgeMm <= 0.30 || isInternalAponeurosis)){
               outId = bestS0.x;
@@ -2510,9 +2531,21 @@ const SHADOW_BLUR_FS = COMMON + HASH_GLSL + /* glsl */ `
 uniform sampler2D tTrans;
 uniform float uSigF, uFocus, uZR;
 in vec2 vUv; out vec4 oc;
+float shNoise2(vec2 p){
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash3(vec3(i.x, i.y, 23.0)).x;
+  float b = hash3(vec3(i.x + 1.0, i.y, 23.0)).x;
+  float c = hash3(vec3(i.x, i.y + 1.0, 23.0)).x;
+  float d = hash3(vec3(i.x + 1.0, i.y + 1.0, 23.0)).x;
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
 void main(){
   int line = int(gl_FragCoord.x), j = int(gl_FragCoord.y);
-  float r = (float(j) + 0.5) / float(${NS}) * rayMaxDepth();
+  float rMax = rayMaxDepth();
+  float dr = rMax / float(${NS});
+  float r = (float(j) + 0.5) * dr;
   float sigTx = 0.65 * uSigF * sqrt(1.0 + sq((r - uFocus) / uZR));
   float spacing = (uConvex > 0.5) ? (uR0 + r) * 2.0 * uTheta / float(${NL}) : uWidth * max(cos(uSteer), 0.5) / float(${NL});
   float sl = max(sigTx / spacing, 0.35);
@@ -2530,14 +2563,28 @@ void main(){
   float ampBlur = wsum > 0.0 ? accA / wsum : c.w;
   vec2 outSc = c.xy * ampBlur;
   if (uAcousticsV5 > 0.5){
-    // Stage 3: textured dark-charcoal multiple-scattering/reverb haze inside true acoustic shadows (zero border halo, zero lumen leak)
+    // Stage 3: smooth 16-tap dithered exponential sub-cortical multipath reverberation (zero step bands) + correlated charcoal shadow floor
     float shW = 1.0 - smoothstep(0.015, 0.075, ampBlur);
     if (shW > 0.001){
+      float jit = (hash3(vec3(float(line), float(j), 41.0)).x - 0.5) * 0.0014;
+      float nearAcc = 0.0;
+      float nearW = 0.0;
+      for (int m = 0; m < 16; m++){
+        float dm = max(0.0005, 0.0008 + float(m) * 0.0014 + jit);
+        int km = clamp(int(round(dm / max(dr, 1e-5))), 1, ${NS - 1});
+        float am = texelFetch(tTrans, ivec2(line, max(0, j - km)), 0).w;
+        float wm = exp(-dm / 0.0085);
+        nearAcc += smoothstep(0.03, 0.45, am) * wm;
+        nearW += wm;
+      }
+      float nearCortex = nearW > 0.0 ? (nearAcc / nearW) : 0.0;
+      float nFine = shNoise2(vec2(float(line) * 0.95 + 1.9, float(j) * 0.38 + 3.4));
+      float nMid = shNoise2(vec2(float(line) * 0.42, float(j) * 0.16));
+      float nCoarse = shNoise2(vec2(float(line) * 0.14 + 4.7, float(j) * 0.055 + 9.2));
+      float patchMod = 0.32 + 1.12 * (0.42 * nFine + 0.36 * nMid + 0.22 * nCoarse);
       vec2 rv = (hash3(vec3(float(line), float(j), 17.0)).xy - 0.5) * 2.0;
-      float streakSeed = hash3(vec3(float(line), 3.0, 5.0)).x;
-      float streak = 0.78 + 0.22 * sin(float(j) * 0.28 + streakSeed * 6.2831853);
-      float depthFade = 0.72 + 0.28 * exp(-r / 0.065);
-      outSc += rv * (0.015 * shW * depthFade * streak);
+      float clutterAmp = (0.0145 + 0.024 * nearCortex) * patchMod * shW;
+      outSc += rv * clutterAmp;
     }
   }
   oc = vec4(outSc, c.z * ampBlur, ampBlur);
@@ -2597,7 +2644,7 @@ void main(){
     // Stage 3: depth-dependent frequency downshift broadening axial pulse with cumulative attenuation
     int blk = clamp(j / 8, 0, ${NB - 1});
     float cumAttenDb = min(2.0 * uFreq * texelFetch(tBlockPrefix, ivec2(line, blk), 0).x, 60.0);
-    float downshift = clamp(0.70 * cumAttenDb / max(uFreq * 10.0, 1.0), 0.0, 0.65);
+    float downshift = clamp(0.45 * cumAttenDb / max(uFreq * 10.0, 1.0), 0.0, 0.42);
     sigZEff = uSigZ * (1.0 + downshift);
   }
   float sz = max(1.05 * sigZEff / dz, 0.45);
@@ -2633,8 +2680,8 @@ void main(){
   vec2 a2n = a2 * spkScale;
   vec2 specV;
   if (uAcousticsV5 > 0.5){
-    // Stage 3: phase-coherent specular interference with local RF carrier phase (replaces flat zero-phase 1.48x outline)
-    float rfPh = float(j) * 0.5 * dph;
+    // Stage 3: phase-coherent specular interference with laterally varied RF carrier phase (prevents horizontal combing)
+    float rfPh = float(j) * 0.5 * dph + 1.35 * sin(float(line) * 0.41) + 0.85 * cos(float(line) * 1.17);
     specV = (sAx * 1.24) * vec2(cos(rfPh), sin(rfPh));
   } else {
     specV = vec2(sAx * 1.48, 0.0);
@@ -2716,7 +2763,7 @@ void main(){
   for (int k = -2; k <= 2; k++){
     if (k == 0) continue;
     float fk = float(k);
-    vec2 p = vec2(float(line) + fk * tDir.x * 1.15, float(j) + fk * tDir.y * aspect * 1.15);
+    vec2 p = vec2(float(line) + fk * tDir.x * 0.85, float(j) + fk * tDir.y * aspect * 0.85);
     vec2 uvS = clamp((p + 0.5) / vec2(float(${NL}), float(${NS})), 0.0, 1.0);
     float ek = texture(tEnvRaw, uvS).x;
     float lk = log(max(ek, 1e-4));
@@ -2728,7 +2775,7 @@ void main(){
   }
   float eFilt = acc / max(wSum, 1e-5);
   float sriBase = (uAcousticsV5 > 0.5)
-    ? (uConvex > 0.5 ? (0.02 + 0.10 * coh) : (0.03 + 0.16 * coh))
+    ? (uConvex > 0.5 ? (0.015 + 0.08 * coh) : (0.02 + 0.12 * coh))
     : (uConvex > 0.5 ? (0.04 + 0.20 * coh) : (0.08 + 0.32 * coh));
   float sriW = clamp(sriBase * uSriStrength, 0.0, 0.85);
   oc = vec4(mix(e0, eFilt, sriW), 0.0, 0.0, 1.0);

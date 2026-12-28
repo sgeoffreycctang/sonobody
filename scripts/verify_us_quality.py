@@ -749,17 +749,15 @@ def main() -> None:
                     fas_p95 = stats_isb["fascia"]["p95"] if "fascia" in stats_isb else 0.0
 
                     def sono_lut(g0: float) -> float:
-                        def ss(a: float, b: float, x: float) -> float:
-                            t = min(1.0, max(0.0, (x - a) / (b - a)))
-                            return t * t * (3.0 - 2.0 * t)
-
-                        lut_base = 0.028
-                        lo_toe = lut_base + ss(0.0, 0.20, g0) * 0.068
-                        lut = lut_base + ((g0 ** 1.88) * 0.92 + g0 * g0 * (3.0 - 2.0 * g0) * 0.08) * (0.965 - lut_base)
-                        return min(0.965, max(0.0, lo_toe + (lut - lo_toe) * ss(0.06, 0.28, g0)))
+                        lut_base = 0.016
+                        lut_max = 0.992
+                        u_pow = g0 ** 1.85
+                        u_s = g0 * g0 * (3.0 - 2.0 * g0)
+                        shaped = u_pow * 0.54 + u_s * 0.46
+                        return min(lut_max, max(0.0, lut_base + shaped * (lut_max - lut_base)))
 
                     def gray_to_db(g: float, gain=disp_cfg["gain"], dr=disp_cfg["dr"]) -> float:
-                        y = min(0.965, max(0.0, g))
+                        y = min(0.992, max(0.0, g))
                         lo, hi = 0.0, 1.0
                         for _ in range(32):
                             mid = 0.5 * (lo + hi)
@@ -768,7 +766,7 @@ def main() -> None:
                             else:
                                 hi = mid
                         g0 = 0.5 * (lo + hi)
-                        return (g0 - 1.0) * dr - gain
+                        return (g0 - 1.0) * dr - gain - 10.5
 
                     fat_db = gray_to_db(fat_m)
                     mus_db = gray_to_db(mus_m)

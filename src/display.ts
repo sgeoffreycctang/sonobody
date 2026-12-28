@@ -386,21 +386,22 @@ float sonoAt(vec3 b, vec2 px){
   float env = texture(tEnv, b.xy).x;
   float rcm = b.y * uDepth * 100.0;
   float nDb = (uAcousticsV5 > 0.5)
-    ? (-67.5 + min(2.0 * uFreq * 0.14 * rcm, 11.0))
+    ? (-55.5 + min(2.0 * uFreq * 0.13 * rcm, 9.5))
     : (-74.0 + min(2.0 * uFreq * 0.16 * rcm, 18.0));
   vec3 h = hash3(vec3(px, uSeed));
   float n = (uElecNoiseOn > 0.5)
     ? (pow(10.0, nDb / 20.0) * sqrt(max(-2.0 * log(clamp(h.x, 1e-6, 1.0)), 0.0)))
     : 0.0;
   env = sqrt(env * env + n * n);
-  float v5Gain = (uAcousticsV5 > 0.5) ? 5.0 : 0.0;
+  float v5Gain = (uAcousticsV5 > 0.5) ? 10.5 : 0.0;
   float db = 20.0 * log(max(env, 1e-7)) / log(10.0) + uGain + v5Gain;
   float g = clamp((db + uDR) / uDR, 0.0, 1.0);
-  float lutBase = 0.028;
-  float loToe = lutBase + smoothstep(0.0, 0.20, g) * 0.068;
-  float sCurve = g * g * (3.0 - 2.0 * g);
-  float lut = lutBase + (pow(g, 1.88) * 0.92 + sCurve * 0.08) * (0.965 - lutBase);
-  return clamp(mix(loToe, lut, smoothstep(0.06, 0.28, g)), 0.0, 0.965);
+  float lutBase = 0.016;
+  float lutMax = 0.992;
+  float uPow = pow(g, 1.85);
+  float uS = g * g * (3.0 - 2.0 * g);
+  float shaped = uPow * 0.54 + uS * 0.46;
+  return clamp(lutBase + shaped * (lutMax - lutBase), 0.0, lutMax);
 }
 
 vec3 debugColor(vec3 b, vec2 uv){
@@ -547,7 +548,7 @@ export class USDisplay {
   debugMode = 0;
   split = 0.5;
   gain = -6;
-  dr = 60;
+  dr = 46;
   elecNoiseOn = true;
   alphaOut = 0;
   contourOverlayAlpha = 0;
@@ -602,7 +603,7 @@ export class USDisplay {
         tPlaneField2: { value: sim.rtPlaneField.textures[2] }, tContext: { value: sim.rtContext.texture },
         uAnatRect: { value: anatRect },
         uView: { value: new THREE.Vector4() }, uVTop: { value: 0 }, uMode: { value: 0 }, uDebugMode: { value: 0 },
-        uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uSeed: { value: 1 },
+        uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 46 }, uSeed: { value: 1 },
         uAlphaOut: { value: 0 }, uElecNoiseOn: { value: 1 }, uContourAlpha: { value: 0 },
         uAcousticsV5: sim.common.uAcousticsV5,
       },

@@ -1500,6 +1500,23 @@ async function boot() {
       }
     },
     setProbeMode: (m: 'orbit' | 'probe') => setProbeMode(m),
+    setTransducer: (kind: ProbeKind, depthCm?: number, gainDb?: number) => {
+      ui.kind = kind;
+      if (depthCm !== undefined) ui.depthCm = depthCm;
+      if (gainDb !== undefined) { ui.gain = gainDb; display.gain = gainDb; }
+      ui.focusCm = Number((Math.min((ui.depthCm / 100) * 0.68, PROBES[ui.kind].focus * 1.4) * 100).toFixed(1));
+      const fEl = document.getElementById('focusCm') as HTMLInputElement | null;
+      const fOut = document.getElementById('focusCmOut');
+      if (fEl) fEl.value = String(ui.focusCm);
+      if (fOut) fOut.textContent = `${ui.focusCm.toFixed(1)}cm`;
+      document.querySelectorAll('#probeKind button').forEach((btn) => {
+        btn.classList.toggle('on', (btn as HTMLElement).dataset.v === ui.kind);
+      });
+      syncSliders();
+      setProbe();
+      dirtySim = true;
+      dirtyUS = true;
+    },
     setNeedle: (on: boolean, adv = 95, injMl = 0) => {
       needleState.on = on; needleState.adv = adv; needleState.injMl = injMl;
       ($('needleOn') as HTMLInputElement).checked = on;
@@ -4843,14 +4860,14 @@ function computeLabels(readGpu = true) {
     for (let i = 0; i < NL; i += 2) {
       const o = (j * NL + i) * 4;
       const e = THREE.DataUtils.fromHalfFloat(env[o]);
-      const v5Gain = (Number(sim.common.uAcousticsV5.value) > 0.5) ? 5.0 : 0.0;
+      const v5Gain = (Number(sim.common.uAcousticsV5.value) > 0.5) ? 10.5 : 0.0;
       const db = 20 * Math.log10(Math.max(e, 1e-7)) + display.gain + v5Gain;
       const g0 = Math.min(1, Math.max(0, (db + display.dr) / display.dr));
-      const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-      const lutBase = 0.028;
-      const loToe = lutBase + ss(0, 0.20, g0) * 0.068;
-      const lut = lutBase + (Math.pow(g0, 1.88) * 0.92 + g0 * g0 * (3 - 2 * g0) * 0.08) * (0.965 - lutBase);
-      const g = Math.min(0.965, Math.max(0, loToe + (lut - loToe) * ss(0.06, 0.28, g0)));
+      const lutBase = 0.016;
+      const lutMax = 0.992;
+      const uPow = Math.pow(g0, 1.85);
+      const uS = g0 * g0 * (3 - 2 * g0);
+      const g = Math.min(lutMax, Math.max(0, lutBase + (uPow * 0.54 + uS * 0.46) * (lutMax - lutBase)));
       const id = decodeHalfFloatId(THREE.DataUtils.fromHalfFloat(fullInfo[o]));
       const ten = THREE.DataUtils.fromHalfFloat(fullInfo[o + 1]);
       const st = id > 0 ? structs[id - 1] : undefined;

@@ -91,10 +91,11 @@ CASES: list[dict[str, Any]] = [
         "ref_file": "peng_lin_1.png",
         "region": "hip",
         "kind": "preset",
-        "preset": "fem",
+        "preset": "peng",
         "probe": "linear",
-        "depth_mm": 42.0,
+        "depth_mm": 55.0,
         "side": "right",
+        "transducer_override": {"kind": "linear", "depth_cm": 5.5, "gain_db": -4.5},
     },
     {
         "id": "ficb_lin",
@@ -317,6 +318,22 @@ def _capture_with_playwright(
                             }"""
                         )
                         _wait_next_frame(page, int(prev_after_preset), timeout_ms)
+
+                if case.get("transducer_override"):
+                    ov = case["transducer_override"]
+                    prev_after_ov = page.evaluate(
+                        """(ov) => {
+                          const prev = window.__SP_FRAMES || 0;
+                          if (typeof window.__SP_APP.setTransducer !== 'function') {
+                            throw new Error('window.__SP_APP.setTransducer unavailable');
+                          }
+                          window.__SP_APP.setTransducer(ov.kind, ov.depth_cm, ov.gain_db);
+                          window.__SP_APP.debug.setMode('off');
+                          return prev;
+                        }""",
+                        ov,
+                    )
+                    _wait_next_frame(page, int(prev_after_ov), timeout_ms)
 
                 # Snapshot classified bone structures BEFORE enabling cleanImage=true
                 # (shouldReadLabels() returns false when cleanImage is active).
@@ -1006,15 +1023,30 @@ def main() -> int:
         print(f"WARN: {len(meta['errors'])} console/page errors captured")
     if args.enforce_gates:
         ok = True
-        if rep["max_chord_sagitta_mm"] > 0.20:
-            print(f"FAIL: max_chord_sagitta_mm={rep['max_chord_sagitta_mm']:.4f} > 0.20")
+        if rep["mean_emd_hist32"] > 6.0:
+            print(f"FAIL: mean_emd_hist32={rep['mean_emd_hist32']:.2f} > 6.0")
             ok = False
-        if "emd_improvement_pct" in rep and rep["emd_improvement_pct"] < 40.0:
-            print(f"FAIL: emd_improvement_pct={rep['emd_improvement_pct']:.1f}% < 40.0%")
+        if rep["max_chord_sagitta_mm"] > 0.15:
+            print(f"FAIL: max_chord_sagitta_mm={rep['max_chord_sagitta_mm']:.4f} > 0.15")
+            ok = False
+        if "emd_improvement_pct" in rep and rep["emd_improvement_pct"] < 65.0:
+            print(f"FAIL: emd_improvement_pct={rep['emd_improvement_pct']:.1f}% < 65.0%")
             ok = False
         for cid, r in rep["cases"].items():
+            if r["emd_hist32"] > 8.0:
+                print(f"FAIL: {cid} emd_hist32={r['emd_hist32']:.2f} > 8.0")
+                ok = False
             if r["sim_eq0_pct"] > 2.0:
                 print(f"FAIL: {cid} eq0_pct={r['sim_eq0_pct']:.2f}% > 2.0%")
+                ok = False
+            if r["sim_tvt"] > 2.35:
+                print(f"FAIL: {cid} tvt={r['sim_tvt']:.3f} > 2.35")
+                ok = False
+            if r["sim_hf_ratio"] < 0.19:
+                print(f"FAIL: {cid} hf_ratio={r['sim_hf_ratio']:.3f} < 0.19")
+                ok = False
+            if r["probe"] == "linear" and not (1.60 <= r["sim_hv"] <= 3.15):
+                print(f"FAIL: {cid} linear hv={r['sim_hv']:.3f} outside [1.60, 3.15]")
                 ok = False
         return 0 if ok else 1
     return 0

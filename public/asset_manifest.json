@@ -1,13 +1,13 @@
 {
   "schemaVersion": "4.0.0",
   "version": "6.2.0",
-  "manifestRevision": "d37319b74704",
-  "gitCommit": "48583280b1cbe21b75c095b226c685d01f526871",
-  "gitDirty": false,
-  "generatedAt": "2026-12-27T12:43:46Z",
+  "manifestRevision": "de159ee078c2",
+  "gitCommit": "51eb07e9aaafa4154a0209a4ba1906d13b7673c9",
+  "gitDirty": true,
+  "generatedAt": "2026-12-28T05:11:41Z",
   "distBuilt": true,
-  "totalBytes": 126805804,
-  "precacheBytes": 73215380,
+  "totalBytes": 126808745,
+  "precacheBytes": 73218317,
   "files": [
     {
       "path": "public/sonobody_phone_probe.html",
@@ -23,7 +23,7 @@
       "category": "core",
       "precache": true,
       "optional": false,
-      "sha256": "e29a405fc35d1ed14ac47ae325c0683aa8ed61f0d296e8c2aa1c6a4eacca0d9f",
+      "sha256": "f8bbab9eae853196fcd868a1458f7e9a1566934ba038557408604665a14c21de",
       "size": 12419,
       "url": "./index.html"
     },
@@ -37,13 +37,13 @@
       "url": "./models/neurovascular_curves_v5.json"
     },
     {
-      "path": "dist/assets/index-C8WBG-KP.js",
+      "path": "dist/assets/index-BMLf7ofB.js",
       "category": "dist_asset",
       "precache": true,
       "optional": false,
-      "sha256": "32c7c91a264eeebb7f848dd26f4df90e65190f8b4dca4ffb3eb156698858e02c",
-      "size": 1835967,
-      "url": "./assets/index-C8WBG-KP.js"
+      "sha256": "39b602939597d72eb4e9de58ad58dee5a558d2c668de5ecb7a399baef0648e35",
+      "size": 1838904,
+      "url": "./assets/index-BMLf7ofB.js"
     },
     {
       "path": "dist/assets/index-aIYzKlUY.css",
@@ -149,8 +149,8 @@
       "category": "manifest",
       "precache": false,
       "optional": false,
-      "sha256": "9424375cfae1dfbfde9803e62e592aeb45a8f42a1f3e0948f247b32f041d8283",
-      "size": 141109
+      "sha256": "4de3a2a0fba8727a9755859fd006a621a46933d166d8ae0f07d991e991aa43b0",
+      "size": 141113
     },
     {
       "path": "public/mediapipe/face_landmarker.task",

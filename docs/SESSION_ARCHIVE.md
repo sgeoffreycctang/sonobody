@@ -3,6 +3,9 @@
 > `PROJECT_LOG.md` keeps the **10 most recent** session entries (`< 250` lines / `~12 KB` startup budget).
 > When rolling over older sessions from `PROJECT_LOG.md` §7, append them verbatim below in reverse chronological order (newest archived session at top).
 
+### 2026-12-23 — Session 008: `v5.5.3` Deeper Cervical Strap Muscles, Conformal Pretracheal Fascia & Whole-Body Restoration
+- **Scope & Release:** Carved `thyroid_gland` posterior to straps, conformal `pretracheal_fascia`, 3-belly `longus_colli`, `stellate_ganglion`/`symp_trunk`, `+61` structs (`2,588` meshes). Tagged **`v5.5.3` @ `9d5cfd0`**; deployed **`gh-pages` @ `8736235`**.
+
 ### 2026-12-23 — Session 007: `v5.5.2` Cervical Curved-Line Sheet Artefact Fix (Geometry + Shader Physics)
 - **Root Cause & Release:** Conformal draped `ACOUSTIC_SHEET`s + 4 sheet shader fixes (`pow(cosS,3.8)`). Tagged **`v5.5.2` @ `498b715`**; deployed **`gh-pages` @ `5b25683`**.
 

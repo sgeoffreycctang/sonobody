@@ -440,7 +440,27 @@ test('Bone Shadow, Pleural A-Lines, Compounding, Scan Conversion & Physiology/Co
   const gFromEnv = envelopeToDisplayGray({ envelope: 0.08, freqMHz: 10, depthCm: 2.0, gainDb: -6, dynamicRangeDb: 60 });
   const invDb = inverseGrayToDb(gFromEnv, -6, 60);
   assert.ok(Math.abs(invDb - 20 * Math.log10(0.08)) < 1e-5);
-  assert.ok(gray > 0.1 && gray < 0.965);
+  assert.ok(gray > 0.1 && gray < 0.992);
+  const N = 200;
+  let prevLut = clinicalGrayscaleLut(0);
+  for (let i = 1; i <= N; i++) {
+    const gCurr = i / N;
+    const gPrev = (i - 1) / N;
+    const curLut = clinicalGrayscaleLut(gCurr);
+    assert.ok(curLut > prevLut, `LUT not strictly monotonic at g=${gCurr}`);
+    if (gPrev >= 0.05 && gCurr <= 0.95) {
+      const slope = (curLut - prevLut) / (1 / N);
+      assert.ok(slope > 0.20, `LUT slope floor violation at g=${gCurr}: slope=${slope}`);
+    }
+    if (gPrev >= 0.12 && gCurr <= 0.88) {
+      const slope = (curLut - prevLut) / (1 / N);
+      assert.ok(slope > 0.45, `LUT mid-toe plateau at g=${gCurr}: slope=${slope}`);
+    }
+    prevLut = curLut;
+  }
+  const gV5 = envelopeToDisplayGray({ envelope: 0.08, freqMHz: 10, depthCm: 2.0, gainDb: -6, dynamicRangeDb: 46, acousticsV5: true });
+  const invDbV5 = inverseGrayToDb(gV5, -6 + 10.5, 46);
+  assert.ok(Math.abs(invDbV5 - 20 * Math.log10(0.08)) < 1e-5);
 
   const sriIn = new Float64Array(32 * 32).fill(0.5);
   sriIn[16 * 32 + 16] = 1.2;
