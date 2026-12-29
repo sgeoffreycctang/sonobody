@@ -31,6 +31,7 @@ import {
 } from './anatomy/anatomicalVariants';
 import { LabelMap, type PlaneFrame } from './labelmap';
 import { USSim, PROBES, LABEL_W, LABEL_H, NL, NS, type AcousticsMode, type ProbeSpec } from './usSim';
+import { buildPhysicalMediumTable, createPhysicalMediumTexture } from './ultrasound/physicalMedium';
 import { USDisplay, MODES, HEAD_FACE_V3_LABEL_OVERRIDES, type DebugModeName } from './display';
 import { PRESETS, ProbePose, buildProbe, placeProbe, smoothSkinNormal, type Preset } from './probe';
 import { isControllerMode, HostPhoneTracker } from './phoneProbe';
@@ -659,6 +660,9 @@ injMesh.renderOrder = 6;
 scene.add(injMesh);
 
 let dirty3D = true, dirtySim = true, dirtyUS = true, dirtyAnim = false;
+let activePhysTex: THREE.DataTexture | null = null;
+let lastPhysStatsMs = 0;
+let physFpsEma = 60;
 let orbitActive = false, lastLabelReadMs = 0;
 let labelTimer: number | null = null;
 let showLabels = true, cutOn = false, camAuto = true;
@@ -898,7 +902,12 @@ function bindActivePodWindow(windowIds: BodyRegionId[], force = false): boolean 
   label.syncTransforms();
   boneLabel.setEntries(merged.boneEntries);
   boneLabel.syncTransforms();
-  sim.updatePod(merged.tissueTex, label, boneLabel);
+  const physTable = buildPhysicalMediumTable(merged.structs);
+  const nextPhysTex = createPhysicalMediumTexture(THREE, physTable);
+  const prevPhysTex = activePhysTex;
+  activePhysTex = nextPhysTex;
+  sim.updatePod(merged.tissueTex, label, boneLabel, nextPhysTex);
+  prevPhysTex?.dispose();
   let hasThoracicAir = false;
   for (let i = 0; i < merged.structs.length; i++) {
     const mdl = tissueFor(merged.structs[i]).model;
@@ -1337,6 +1346,7 @@ async function boot() {
   buildUI();
   initProbeDrag();
   initSplitDrag();
+  initPhysicsBar();
   initUSInspector();
 
   const validTiers: QualityTier[] = ['compat', 'standard', 'high', 'research'];
@@ -1367,6 +1377,7 @@ async function boot() {
         syncSliders();
       },
       onPoseChanged: () => {
+        if (frozen) return;
         dirtySim = true;
         dirty3D = true;
         dirtyUS = true;
@@ -1634,11 +1645,14 @@ async function boot() {
       },
     },
     setAcousticsMode: (mode: AcousticsMode) => {
-      sim.setAcousticsMode(mode);
-      dirtySim = true;
-      dirtyUS = true;
+      applyAcousticsModeUI(mode);
     },
     getAcousticsMode: () => sim.getAcousticsMode(),
+    setCompareSplit: (on: boolean, rightMode?: AcousticsMode, splitX?: number) => {
+      applyCompareSplitUI(on, rightMode, splitX);
+    },
+    getCompareSplit: () => display.getCompareSplit(),
+    getPhysTableHash: () => sim.getPhysTableHash(),
     setBranchEmphasisMm: (mm: number) => {
       const val = setBranchEmphasisMm(mm);
       dirty3D = true;
@@ -1785,8 +1799,11 @@ function syncDrawerUI(relayout = true) {
     phoneBtn?.classList.toggle('on', (!desktopDrawerCollapsed && rightTab === 'phone') || isTracking);
   }
   if (relayout) {
+    const prevW3 = cachedR3.w, prevH3 = cachedR3.h, prevWU = cachedRU.w, prevHU = cachedRU.h;
     layoutUS();
-    dirty3D = dirtyUS = true;
+    if (!mobile || cachedR3.w !== prevW3 || cachedR3.h !== prevH3 || cachedRU.w !== prevWU || cachedRU.h !== prevHU) {
+      dirty3D = dirtyUS = true;
+    }
   }
 }
 
@@ -2145,6 +2162,7 @@ function setExamModeActive(on: boolean, reveal = false) {
   }
   const panel = document.getElementById('examPanel');
   const btn = document.getElementById('examModeBtn');
+  document.body.classList.toggle('exam', on);
   if (panel) panel.hidden = !on;
   if (btn) btn.classList.toggle('on', on);
   if (examController.areLabelsAndCaptionsHidden()) {
@@ -3265,7 +3283,7 @@ function buildUI() {
   let labelTapDown: { id: number; x: number; y: number; type: string } | null = null;
   $('viewUS').addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if ((e.target as HTMLElement).closest('.panel-tools, .sweep-bar')) return;
+    if ((e.target as HTMLElement).closest('.panel-tools, .sweep-bar, .us-physics-bar, .us-phys-curtain')) return;
     if ($('viewUS').classList.contains('ref-placing')) return;
     if (examController.isActive() && !examController.isRevealed()) return;
     if (display.mode === MODES.SPLIT) {
@@ -3282,7 +3300,7 @@ function buildUI() {
     labelTapDown = null;
     if (dist >= 8) return;
     if (cleanImage || wholeBodyOverview || (examController.isActive() && !examController.isRevealed())) return;
-    if ((e.target as HTMLElement).closest('.panel-tools, .sweep-bar')) return;
+    if ((e.target as HTMLElement).closest('.panel-tools, .sweep-bar, .us-physics-bar, .us-phys-curtain')) return;
     const ru = cachedRU;
     const px = e.clientX - ru.left;
     const py = e.clientY - ru.top;
@@ -3675,7 +3693,7 @@ function initSplitDrag() {
     dirtyUS = true;
   };
   viewUS.addEventListener('pointerdown', (e) => {
-    if (display.mode !== MODES.SPLIT || examController.isActive() || (e.target as HTMLElement).closest('.panel-tools, .sweep-bar')) return;
+    if (display.mode !== MODES.SPLIT || examController.isActive() || (e.target as HTMLElement).closest('.panel-tools, .sweep-bar, .us-physics-bar, .us-phys-curtain')) return;
     const r = viewUS.getBoundingClientRect();
     const splitX = r.left + display.split * r.width;
     if (Math.abs(e.clientX - splitX) >= 18) return;
@@ -3687,6 +3705,156 @@ function initSplitDrag() {
   const stop = (e: PointerEvent) => { if (!down) return; down = false; try { viewUS.releasePointerCapture(e.pointerId); } catch {} };
   viewUS.addEventListener('pointerup', stop);
   viewUS.addEventListener('pointercancel', stop);
+}
+
+function physicsModeLabel(mode: AcousticsMode): string {
+  if (mode === 'iq') return 'IQ Physics';
+  if (mode === 'hybrid') return 'Hybrid';
+  if (mode === 'v5') return 'v5';
+  return 'v4';
+}
+
+function pickDefaultCompareRight(left: AcousticsMode): AcousticsMode {
+  if (left === 'iq') return 'v5';
+  if (left === 'hybrid') return 'v5';
+  if (left === 'v5') return 'iq';
+  return 'iq';
+}
+
+function syncPhysicsBarUI() {
+  const bar = document.getElementById('usPhysicsBar');
+  if (!bar || !sim || !display) return;
+  const activeMode = sim.getAcousticsMode();
+  bar.querySelectorAll<HTMLButtonElement>('button[data-phys-mode]').forEach((btn) => {
+    btn.classList.toggle('on', btn.dataset.physMode === activeMode);
+  });
+  const cmp = display.getCompareSplit();
+  const splitBtn = document.getElementById('usPhysicsSplitBtn') as HTMLButtonElement | null;
+  if (splitBtn) {
+    splitBtn.classList.toggle('on', cmp.on);
+    splitBtn.setAttribute('aria-pressed', cmp.on ? 'true' : 'false');
+  }
+  const rightSel = document.getElementById('usPhysicsRightSel') as HTMLSelectElement | null;
+  if (rightSel) {
+    rightSel.hidden = !cmp.on;
+    rightSel.value = cmp.rightMode;
+  }
+  const curtain = document.getElementById('usPhysicsCurtain');
+  if (curtain) {
+    curtain.hidden = !cmp.on;
+    curtain.style.left = `${(cmp.splitX * 100).toFixed(2)}%`;
+  }
+  const leftTag = document.getElementById('usPhysicsLeftTag');
+  const rightTag = document.getElementById('usPhysicsRightTag');
+  if (leftTag) leftTag.textContent = physicsModeLabel(activeMode);
+  if (rightTag) rightTag.textContent = physicsModeLabel(cmp.rightMode);
+}
+
+function applyAcousticsModeUI(mode: AcousticsMode) {
+  if (!sim || !display) return;
+  const next: AcousticsMode = (mode === 'v4' || mode === 'v5' || mode === 'hybrid' || mode === 'iq') ? mode : 'iq';
+  sim.setAcousticsMode(next);
+  const cmp = display.getCompareSplit();
+  if (cmp.on) {
+    const right = cmp.rightMode === next ? pickDefaultCompareRight(next) : cmp.rightMode;
+    sim.setCompareAcousticsMode(right);
+    display.setCompareSplit(true, cmp.splitX, right);
+  }
+  syncPhysicsBarUI();
+  dirtySim = true;
+  dirtyUS = true;
+}
+
+function applyCompareSplitUI(on: boolean, rightMode?: AcousticsMode, splitX?: number) {
+  if (!sim || !display) return;
+  const primary = sim.getAcousticsMode();
+  const cur = display.getCompareSplit();
+  let nextRight: AcousticsMode = rightMode ?? cur.rightMode;
+  if (on && nextRight === primary) {
+    nextRight = pickDefaultCompareRight(primary);
+  }
+  const nextX = splitX !== undefined && Number.isFinite(splitX)
+    ? THREE.MathUtils.clamp(splitX, 0.08, 0.92)
+    : cur.splitX;
+  sim.setCompareAcousticsMode(on ? nextRight : null);
+  display.setCompareSplit(on, nextX, nextRight);
+  syncPhysicsBarUI();
+  dirtySim = true;
+  dirtyUS = true;
+}
+
+function initPhysicsBar() {
+  const bar = document.getElementById('usPhysicsBar');
+  const splitBtn = document.getElementById('usPhysicsSplitBtn') as HTMLButtonElement | null;
+  const rightSel = document.getElementById('usPhysicsRightSel') as HTMLSelectElement | null;
+  const curtainGrip = document.getElementById('usPhysicsCurtainGrip');
+  const viewUS = $('viewUS');
+
+  if (bar) {
+    bar.addEventListener('pointerdown', (e) => e.stopPropagation());
+    bar.addEventListener('pointerup', (e) => e.stopPropagation());
+    bar.addEventListener('click', (e) => e.stopPropagation());
+    bar.querySelectorAll<HTMLButtonElement>('button[data-phys-mode]').forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const m = btn.dataset.physMode as AcousticsMode | undefined;
+        if (m) applyAcousticsModeUI(m);
+      };
+    });
+  }
+  if (splitBtn) {
+    splitBtn.onclick = (e) => {
+      e.stopPropagation();
+      const cur = display.getCompareSplit();
+      applyCompareSplitUI(!cur.on);
+    };
+  }
+  if (rightSel) {
+    rightSel.onchange = (e) => {
+      e.stopPropagation();
+      const rm = rightSel.value as AcousticsMode;
+      applyCompareSplitUI(true, rm);
+    };
+  }
+  if (curtainGrip) {
+    let dragging = false;
+    const updX = (clientX: number) => {
+      const r = viewUS.getBoundingClientRect();
+      const frac = THREE.MathUtils.clamp((clientX - r.left) / Math.max(r.width, 1), 0.08, 0.92);
+      const cur = display.getCompareSplit();
+      display.setCompareSplit(cur.on, frac, cur.rightMode);
+      const curtain = document.getElementById('usPhysicsCurtain');
+      if (curtain) curtain.style.left = `${(frac * 100).toFixed(2)}%`;
+      dirtyUS = true;
+    };
+    curtainGrip.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      dragging = true;
+      try { curtainGrip.setPointerCapture(e.pointerId); } catch {}
+      updX(e.clientX);
+    });
+    curtainGrip.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      e.stopPropagation();
+      updX(e.clientX);
+    });
+    const stop = (e: PointerEvent) => {
+      if (!dragging) return;
+      e.stopPropagation();
+      dragging = false;
+      try { curtainGrip.releasePointerCapture(e.pointerId); } catch {}
+    };
+    curtainGrip.addEventListener('pointerup', stop);
+    curtainGrip.addEventListener('pointercancel', stop);
+  }
+
+  const cmpParam = INIT_QP.get('compare')?.trim().toLowerCase();
+  if (cmpParam === 'v4' || cmpParam === 'v5' || cmpParam === 'hybrid' || cmpParam === 'iq') {
+    applyCompareSplitUI(true, cmpParam as AcousticsMode, 0.5);
+  } else {
+    syncPhysicsBarUI();
+  }
 }
 
 function lookupSliceHitAtPlane(uM: number, vM: number) {
@@ -4181,7 +4349,6 @@ function runSim(sliceChanged = true, forceEvenIfFrozen = false) {
   if (frozen && !forceEvenIfFrozen) {
     dirtySim = false;
     dirtyAnim = false;
-    dirtyUS = true;
     return;
   }
   const pod = pods.get(activeRegion);
@@ -4861,8 +5028,8 @@ function computeLabels(readGpu = true) {
   const out: Record<string, string> = {};
   for (const [k, v] of groups) {
     v.sort((a, b) => a - b);
-    const q = (f: number) => v[Math.min(v.length - 1, Math.floor(f * v.length))].toFixed(2);
-    out[k] = `n=${v.length} mean=${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(2)} p50=${q(0.5)} p95=${q(0.95)} p99=${q(0.99)}`;
+    const q = (f: number) => v[Math.min(v.length - 1, Math.floor(f * v.length))].toFixed(4);
+    out[k] = `n=${v.length} mean=${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(4)} p50=${q(0.5)} p95=${q(0.95)} p99=${q(0.99)}`;
   }
   return out;
 };
@@ -5302,6 +5469,38 @@ function loop() {
   const frameCpuMs = performance.now() - t1;
   (window as any).__SP_T_FRAME = frameCpuMs;
   (window as any).__SP_FRAMES = ((window as any).__SP_FRAMES ?? 0) + 1;
+  if (dt > 0.001) {
+    const instFps = Math.min(120, 1 / dt);
+    physFpsEma = physFpsEma * 0.85 + instFps * 0.15;
+  }
+  const snrThrottleMs = 1500;
+  if (now - lastPhysStatsMs >= 500 && !overlaysHidden && !document.body.classList.contains('exam')) {
+    const snrEl = display as unknown as { __cachedSnr?: number | null; __lastSnrAt?: number; __snrDirty?: boolean };
+    if (needUSRedraw) snrEl.__snrDirty = true;
+    const drawerOpen = document.body.classList.contains('mobile-drawer-open');
+    if (
+      display && !drawerOpen &&
+      (snrEl.__cachedSnr === undefined || (snrEl.__snrDirty && now - (snrEl.__lastSnrAt ?? -Infinity) >= snrThrottleMs))
+    ) {
+      snrEl.__lastSnrAt = now;
+      snrEl.__snrDirty = false;
+      snrEl.__cachedSnr = display.requestCachedRoiSnrAsync(renderer, (s) => {
+        snrEl.__cachedSnr = s;
+        const el = document.getElementById('usPhysicsStats');
+        if (el) {
+          const fpsTxt = `${Math.round(physFpsEma)} fps`;
+          el.textContent = s !== null ? `${fpsTxt} · SNR ${s.toFixed(1)}` : fpsTxt;
+        }
+      });
+    }
+    lastPhysStatsMs = now;
+    const statsEl = document.getElementById('usPhysicsStats');
+    if (statsEl && display) {
+      const snr = snrEl.__cachedSnr ?? null;
+      const fpsTxt = `${Math.round(physFpsEma)} fps`;
+      statsEl.textContent = snr !== null ? `${fpsTxt} · SNR ${snr.toFixed(1)}` : fpsTxt;
+    }
+  }
   profiler.recordPassTimings({ simCpuMs, frameCpuMs, frameDeltaMs: dt * 1000 });
 }
 

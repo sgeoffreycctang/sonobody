@@ -109,6 +109,38 @@ CASES: list[dict[str, Any]] = [
     },
 ]
 
+# All 9 deduplicated clinical scans scored against the 6 unique live browser captures.
+# `primary_6case` marks the 6 individual scans corresponding to the legacy 6-case suite.
+SCAN_PAIRS: list[dict[str, Any]] = [
+    {"scan_id": "isb_1", "capture_id": "isb", "group": "isb", "ref_file": "isb_1.png", "primary_6case": True, "multi_panel": False},
+    {"scan_id": "isb_2", "capture_id": "isb", "group": "isb", "ref_file": "isb_2.png", "primary_6case": False, "multi_panel": True},
+    {"scan_id": "isb_3", "capture_id": "isb", "group": "isb", "ref_file": "isb_3.png", "primary_6case": False, "multi_panel": False},
+    {"scan_id": "scb_1", "capture_id": "scb", "group": "scb", "ref_file": "scb_1.png", "primary_6case": True, "multi_panel": False},
+    {"scan_id": "ijv_cca_1", "capture_id": "neck_ijv_cca", "group": "neck_ijv_cca", "ref_file": "ijv_cca_1.png", "primary_6case": True, "multi_panel": False},
+    {"scan_id": "peng_conv_1", "capture_id": "peng_conv", "group": "peng_conv", "ref_file": "peng_conv_1.png", "primary_6case": True, "multi_panel": False},
+    {"scan_id": "peng_conv_2", "capture_id": "peng_conv", "group": "peng_conv", "ref_file": "peng_conv_2.png", "primary_6case": False, "multi_panel": True},
+    {"scan_id": "peng_lin_1", "capture_id": "peng_lin", "group": "peng_lin", "ref_file": "peng_lin_1.png", "primary_6case": True, "multi_panel": False},
+    {"scan_id": "ficb_lin_1", "capture_id": "ficb_lin", "group": "ficb_lin", "ref_file": "ficb_lin_1.png", "primary_6case": True, "multi_panel": False},
+]
+
+
+def _ensure_us_references() -> None:
+    """Auto-invoke scripts/fetch_us_references.py if any of the 9 PNGs or manifest is missing."""
+    required = [p["ref_file"] for p in SCAN_PAIRS] + ["manifest.json"]
+    missing = [name for name in required if not (REF_DIR / name).is_file()]
+    if not missing:
+        return
+    fetch_script = ROOT / "scripts" / "fetch_us_references.py"
+    if not fetch_script.is_file():
+        raise FileNotFoundError(f"Missing reference files {missing} and {fetch_script} not found.")
+    print(f"[refs] Missing {missing}; invoking {fetch_script.name}...")
+    res = subprocess.run([sys.executable, str(fetch_script)], check=False)
+    if res.returncode != 0:
+        raise RuntimeError(f"fetch_us_references.py failed with exit code {res.returncode}")
+    still_missing = [name for name in required if not (REF_DIR / name).is_file()]
+    if still_missing:
+        raise FileNotFoundError(f"Reference files still missing after fetch: {still_missing}")
+
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
@@ -804,14 +836,33 @@ def measure_bone_cortex_sagitta(sim_arr, sector_mask, mm_per_px, cap):
     }
 
 results = {}
-emds = []
+emds_group = []
+scan_results = {}
+emds_9scan = []
+emds_6case = []
 max_sag_overall = 0.0
+max_eq0_overall = 0.0
+capture_metrics = {}
+active_modes = set()
 
+manifest_path = ref_dir / "manifest.json"
+if not manifest_path.is_file():
+    raise FileNotFoundError(f"Missing manifest.json in {ref_dir}")
+manifest = json.loads(manifest_path.read_text())
+manifest_by_file = {entry["file"]: entry for entry in manifest.get("scans", [])}
+
+if scripts_dir_str not in sys.path:
+    sys.path.insert(0, scripts_dir_str)
+from extract_us_reference_targets import SCAN_SPECS, extract_scan_stats  # noqa: E402
+
+# 1) Measure each of the 6 unique live WebGL2 captures once
 for case in cases:
     cid = case["id"]
-    grp = case["group"]
-    gt = targets["groupTargets"][grp]
     cap = meta["captures"][cid]
+    ac_mode = (cap.get("pre_clean_info") or {}).get("acousticsMode")
+    if ac_mode:
+        active_modes.add(str(ac_mode))
+
     sim_arr = np.asarray(Image.open(cap["sim_png"]).convert("L"), dtype=np.float32)
     h, w = sim_arr.shape
 
@@ -822,11 +873,6 @@ for case in cases:
 
     hist, _ = np.histogram(vals, bins=32, range=(0.0, 256.0), density=False)
     hist_n = hist.astype(np.float64) / max(float(hist.sum()), 1.0)
-    ref_hist = np.array(gt["hist32"], dtype=np.float64)
-    centers = np.linspace(4.0, 252.0, 32)
-    emd = float(wasserstein_distance(centers, centers, u_weights=hist_n, v_weights=ref_hist))
-    emds.append(emd)
-
     patch = extract_interior_patch(sim_arr, mask, is_convex, s_grid, t_grid)
     g9 = gaussian_filter(patch, 9.0)
     tvt = float(np.var(g9) / (np.var(patch - g9) + 1e-6))
@@ -837,6 +883,7 @@ for case in cases:
     hv = float(gy / (gx + 1e-6))
     m_v = float(vals.mean())
     s_v = float(vals.std()) + 1e-6
+    snr = float(m_v / s_v)
     skew = float(np.mean(((vals - m_v) / s_v) ** 3))
     eq0_pct = float(np.mean(vals <= 2.0) * 100.0)
     qs = np.percentile(vals, [5, 10, 25, 50, 75, 90, 95, 99])
@@ -846,15 +893,51 @@ for case in cases:
 
     sag = measure_bone_cortex_sagitta(sim_arr, raw_sector, mm_per_px, cap)
     max_sag_overall = max(max_sag_overall, float(sag["max_chord_sagitta_mm"]))
-
+    max_eq0_overall = max(max_eq0_overall, eq0_pct)
     probe_label = "convex" if is_convex else str((cap.get("probe_meta") or {}).get("kind") or case["probe"])
-    results[cid] = {
-        "group": grp,
+
+    capture_metrics[cid] = {
+        "cap": cap,
+        "raw_sector": raw_sector,
+        "hist_n": hist_n,
         "probe": probe_label,
         "depth_mm": round(depth_mm, 1),
         "freq_mhz": round(float((cap.get("probe_meta") or {}).get("freq") or 0.0), 2),
         "sector_px": int(mask.sum()),
         "mm_per_px": round(mm_per_px, 5),
+        "sim_quantiles": qdict,
+        "sim_mean": round(m_v, 2),
+        "sim_std": round(float(vals.std()), 2),
+        "sim_snr": round(snr, 3),
+        "sim_eq0_pct": round(eq0_pct, 3),
+        "sim_skew": round(skew, 3),
+        "sim_tvt": round(tvt, 3),
+        "sim_hf_ratio": round(hf_ratio, 3),
+        "sim_hv": round(hv, 3),
+        "sim_acf_axial_mm": acf_ax_mm,
+        "sim_acf_lateral_mm": acf_lat_mm,
+        "cortical_sagitta": sag,
+    }
+
+centers = np.linspace(4.0, 252.0, 32)
+
+# 2) Legacy 6-group comparison (exact continuity with baseline=19.81 and v62=11.05)
+for case in cases:
+    cid = case["id"]
+    grp = case["group"]
+    gt = targets["groupTargets"][grp]
+    cm = capture_metrics[cid]
+    ref_hist = np.array(gt["hist32"], dtype=np.float64)
+    emd = float(wasserstein_distance(centers, centers, u_weights=cm["hist_n"], v_weights=ref_hist))
+    emds_group.append(emd)
+    qdict = cm["sim_quantiles"]
+    results[cid] = {
+        "group": grp,
+        "probe": cm["probe"],
+        "depth_mm": cm["depth_mm"],
+        "freq_mhz": cm["freq_mhz"],
+        "sector_px": cm["sector_px"],
+        "mm_per_px": cm["mm_per_px"],
         "emd_hist32": round(emd, 2),
         "sim_quantiles": qdict,
         "ref_quantiles": gt["quantiles"],
@@ -862,92 +945,195 @@ for case in cases:
         "delta_p50": round(qdict["p50"] - gt["quantiles"]["p50"], 2),
         "delta_p95": round(qdict["p95"] - gt["quantiles"]["p95"], 2),
         "delta_p99": round(qdict["p99"] - gt["quantiles"]["p99"], 2),
-        "sim_eq0_pct": round(eq0_pct, 3),
+        "sim_snr": cm["sim_snr"],
+        "ref_snr": gt["snr"],
+        "sim_eq0_pct": cm["sim_eq0_pct"],
         "ref_eq0_pct": gt["eq0_pct"],
-        "sim_skew": round(skew, 3),
+        "sim_skew": cm["sim_skew"],
         "ref_skew": gt["skew"],
-        "sim_tvt": round(tvt, 3),
+        "sim_tvt": cm["sim_tvt"],
         "ref_tvt": gt["tvt"],
-        "sim_hf_ratio": round(hf_ratio, 3),
+        "sim_hf_ratio": cm["sim_hf_ratio"],
         "ref_hf_ratio": gt["hf_ratio"],
-        "sim_hv": round(hv, 3),
+        "sim_hv": cm["sim_hv"],
         "ref_hv": gt["hv"],
-        "sim_acf_axial_mm": acf_ax_mm,
+        "sim_acf_axial_mm": cm["sim_acf_axial_mm"],
         "ref_acf_axial_mm": gt["acf_axial_fwhm_mm_est"],
-        "sim_acf_lateral_mm": acf_lat_mm,
+        "sim_acf_lateral_mm": cm["sim_acf_lateral_mm"],
         "ref_acf_lateral_mm": gt["acf_lateral_fwhm_mm_est"],
-        "cortical_sagitta": sag,
+        "cortical_sagitta": cm["cortical_sagitta"],
+    }
+
+# 3) All 9 individual clinical PNG comparisons computed directly from .cache/us_reference/*.png
+for pair in scan_pairs:
+    sid = pair["scan_id"]
+    cid = pair["capture_id"]
+    grp = pair["group"]
+    ref_file = pair["ref_file"]
+    ref_img_p = ref_dir / ref_file
+    if not ref_img_p.is_file():
+        raise FileNotFoundError(f"Missing reference scan PNG: {ref_img_p}")
+    mentry = manifest_by_file.get(ref_file)
+    if mentry is None:
+        raise KeyError(f"{ref_file} missing from {manifest_path}")
+    ref_raw_im = Image.open(ref_img_p)
+    rw, rh = ref_raw_im.size
+    if rw != int(mentry["width"]) or rh != int(mentry["height"]):
+        raise RuntimeError(
+            f"{ref_file} dimensions {rw}x{rh} != manifest {mentry['width']}x{mentry['height']}"
+        )
+
+    spec = dict(SCAN_SPECS[ref_file])
+    spec["probe_kind"] = str(mentry["probe_kind"])
+    ref_stats = extract_scan_stats(ref_img_p, spec)
+
+    cm = capture_metrics[cid]
+    ref_hist = np.array(ref_stats["hist32"], dtype=np.float64)
+    emd = float(wasserstein_distance(centers, centers, u_weights=cm["hist_n"], v_weights=ref_hist))
+    emds_9scan.append(emd)
+    if pair["primary_6case"]:
+        emds_6case.append(emd)
+
+    qdict = cm["sim_quantiles"]
+    rq = ref_stats["quantiles"]
+    scan_results[sid] = {
+        "ref_file": ref_file,
+        "capture_id": cid,
+        "group": grp,
+        "primary_6case": bool(pair["primary_6case"]),
+        "multi_panel": bool(pair["multi_panel"]),
+        "ref_image_size": [rw, rh],
+        "ref_crop_px": ref_stats["crop_px"],
+        "ref_probe_kind": str(mentry["probe_kind"]),
+        "probe": cm["probe"],
+        "depth_mm": cm["depth_mm"],
+        "freq_mhz": cm["freq_mhz"],
+        "sector_px": cm["sector_px"],
+        "mm_per_px": cm["mm_per_px"],
+        "emd_hist32": round(emd, 2),
+        "sim_quantiles": qdict,
+        "ref_quantiles": rq,
+        "delta_p05": round(qdict["p05"] - rq["p05"], 2),
+        "delta_p50": round(qdict["p50"] - rq["p50"], 2),
+        "delta_p95": round(qdict["p95"] - rq["p95"], 2),
+        "delta_p99": round(qdict["p99"] - rq["p99"], 2),
+        "sim_snr": cm["sim_snr"],
+        "ref_snr": ref_stats["snr"],
+        "sim_eq0_pct": cm["sim_eq0_pct"],
+        "ref_eq0_pct": ref_stats["eq0_pct"],
+        "sim_skew": cm["sim_skew"],
+        "ref_skew": ref_stats["skew"],
+        "sim_tvt": cm["sim_tvt"],
+        "ref_tvt": ref_stats["tvt"],
+        "sim_hf_ratio": cm["sim_hf_ratio"],
+        "ref_hf_ratio": ref_stats["hf_ratio"],
+        "sim_hv": cm["sim_hv"],
+        "ref_hv": ref_stats["hv"],
+        "sim_acf_axial_mm": cm["sim_acf_axial_mm"],
+        "ref_acf_axial_mm": ref_stats["acf_axial_fwhm_mm_est"],
+        "sim_acf_lateral_mm": cm["sim_acf_lateral_mm"],
+        "ref_acf_lateral_mm": ref_stats["acf_lateral_fwhm_mm_est"],
+        "cortical_sagitta": cm["cortical_sagitta"],
     }
 
     # Side-by-side contact sheet (Real Reference Left | Simulated SonoBody Right)
-    ref_img_p = ref_dir / case["ref_file"]
-    if ref_img_p.exists():
-        ref_im = Image.open(ref_img_p).convert("RGB")
-        sim_im = Image.open(cap["sim_png"]).convert("RGB")
-        ys_box, xs_box = np.where(raw_sector)
-        if ys_box.size >= 16 and xs_box.size >= 16:
-            cx0 = max(0, int(xs_box.min()) - 8)
-            cy0 = max(0, int(ys_box.min()) - 8)
-            cx1 = min(sim_im.width, int(xs_box.max()) + 9)
-            cy1 = min(sim_im.height, int(ys_box.max()) + 9)
-            sim_im = sim_im.crop((cx0, cy0, cx1, cy1))
-        target_h = 460
-        ref_w = int(ref_im.width * (target_h / max(ref_im.height, 1)))
-        sim_w = int(sim_im.width * (target_h / max(sim_im.height, 1)))
-        ref_rs = ref_im.resize((ref_w, target_h), Image.Resampling.LANCZOS)
-        sim_rs = sim_im.resize((sim_w, target_h), Image.Resampling.LANCZOS)
-        pad = 12
-        hdr = 42
-        sheet = Image.new("RGB", (ref_w + sim_w + pad * 3, target_h + hdr + pad), (18, 20, 26))
-        sheet.paste(ref_rs, (pad, hdr))
-        sheet.paste(sim_rs, (pad * 2 + ref_w, hdr))
-        dr = ImageDraw.Draw(sheet)
-        dr.text(
-            (pad, 10),
-            f"REAL REF: {case['ref_file']}  (p50={gt['quantiles']['p50']:.0f}, eq0={gt['eq0_pct']:.1f}%, skew={gt['skew']:.2f}, hv={gt['hv']:.2f})",
-            fill=(220, 230, 245),
-        )
-        dr.text(
-            (pad * 2 + ref_w, 10),
-            f"SIM ({meta['mode']}): {cid}  (EMD={emd:.1f}, p50={qdict['p50']:.0f}, eq0={eq0_pct:.1f}%, skew={skew:.2f}, hv={hv:.2f}, sag={sag['max_chord_sagitta_mm']:.3f}mm)",
-            fill=(255, 208, 130),
-        )
-        sheet.save(out_dir / f"sheet_{cid}.png")
+    ref_im = ref_raw_im.convert("RGB")
+    if pair["multi_panel"]:
+        rx0, ry0, rx1, ry1 = ref_stats["crop_px"]
+        ref_im = ref_im.crop((rx0, ry0, rx1, ry1))
+    sim_im = Image.open(cm["cap"]["sim_png"]).convert("RGB")
+    ys_box, xs_box = np.where(cm["raw_sector"])
+    if ys_box.size >= 16 and xs_box.size >= 16:
+        cx0 = max(0, int(xs_box.min()) - 8)
+        cy0 = max(0, int(ys_box.min()) - 8)
+        cx1 = min(sim_im.width, int(xs_box.max()) + 9)
+        cy1 = min(sim_im.height, int(ys_box.max()) + 9)
+        sim_im = sim_im.crop((cx0, cy0, cx1, cy1))
+    target_h = 460
+    ref_w = int(ref_im.width * (target_h / max(ref_im.height, 1)))
+    sim_w = int(sim_im.width * (target_h / max(sim_im.height, 1)))
+    ref_rs = ref_im.resize((ref_w, target_h), Image.Resampling.LANCZOS)
+    sim_rs = sim_im.resize((sim_w, target_h), Image.Resampling.LANCZOS)
+    pad = 12
+    hdr = 42
+    sheet = Image.new("RGB", (ref_w + sim_w + pad * 3, target_h + hdr + pad), (18, 20, 26))
+    sheet.paste(ref_rs, (pad, hdr))
+    sheet.paste(sim_rs, (pad * 2 + ref_w, hdr))
+    dr = ImageDraw.Draw(sheet)
+    crop_tag = " [Panel A]" if pair["multi_panel"] else ""
+    dr.text(
+        (pad, 10),
+        f"REAL REF: {ref_file}{crop_tag}  (p50={rq['p50']:.0f}, eq0={ref_stats['eq0_pct']:.1f}%, skew={ref_stats['skew']:.2f}, hv={ref_stats['hv']:.2f})",
+        fill=(220, 230, 245),
+    )
+    dr.text(
+        (pad * 2 + ref_w, 10),
+        f"SIM ({meta['acoustics'] or sorted(active_modes)[0] if active_modes else meta['mode']}): {cid}  (EMD={emd:.1f}, p50={qdict['p50']:.0f}, eq0={cm['sim_eq0_pct']:.1f}%, skew={cm['sim_skew']:.2f}, hv={cm['sim_hv']:.2f}, sag={cm['cortical_sagitta']['max_chord_sagitta_mm']:.3f}mm)",
+        fill=(255, 208, 130),
+    )
+    sheet.save(out_dir / f"sheet_{sid}.png")
 
 prev = json.loads(report_path.read_text()) if report_path.exists() else {}
+if "baseline" not in prev and default_report_path.exists():
+    def_prev = json.loads(default_report_path.read_text())
+    if "baseline" in def_prev:
+        prev = def_prev
+
+mean_group = round(float(np.mean(emds_group)), 2)
+mean_6case = round(float(np.mean(emds_6case)), 2)
+mean_9scan = round(float(np.mean(emds_9scan)), 2)
+
 payload = {
-    "schemaVersion": "1.0.0",
+    "schemaVersion": "1.1.0",
     "mode": meta["mode"],
-    "mean_emd_hist32": round(float(np.mean(emds)), 2),
+    "acoustics_requested": meta["acoustics"],
+    "acoustics_active": sorted(active_modes),
+    "mean_emd_hist32": mean_group,
+    "mean_emd_hist32_6group": mean_group,
+    "mean_emd_hist32_6case": mean_6case,
+    "mean_emd_hist32_9scan": mean_9scan,
     "max_chord_sagitta_mm": round(float(max_sag_overall), 4),
+    "max_eq0_pct": round(float(max_eq0_overall), 3),
     "console_errors": meta["errors"],
     "cases": results,
+    "scans": scan_results,
 }
 if is_baseline:
     payload["baseline"] = {
-        "mean_emd_hist32": payload["mean_emd_hist32"],
+        "mean_emd_hist32": mean_group,
         "case_emds": {k: v["emd_hist32"] for k, v in results.items()},
     }
 elif "baseline" in prev:
     payload["baseline"] = prev["baseline"]
     base_emd = max(float(prev["baseline"]["mean_emd_hist32"]), 1e-6)
-    payload["emd_improvement_pct"] = round((base_emd - payload["mean_emd_hist32"]) / base_emd * 100.0, 2)
+    payload["emd_improvement_pct"] = round((base_emd - mean_group) / base_emd * 100.0, 2)
+    payload["emd_6case_improvement_pct"] = round((base_emd - mean_6case) / base_emd * 100.0, 2)
+    payload["emd_9scan_improvement_pct"] = round((base_emd - mean_9scan) / base_emd * 100.0, 2)
 
+report_path.parent.mkdir(parents=True, exist_ok=True)
 report_path.write_text(json.dumps(payload, indent=2) + "\n")
-print(f"=== Fidelity Report ({meta['mode']}) ===")
-print(f"Mean EMD(hist32): {payload['mean_emd_hist32']:.2f} | Max chord sagitta: {payload['max_chord_sagitta_mm']:.4f} mm | Errors: {len(meta['errors'])}")
+print(f"=== Fidelity Report ({meta['mode']} | acoustics={payload['acoustics_active']}) ===")
+print(
+    f"EMD 6-group={mean_group:.2f} | 6-case={mean_6case:.2f} | 9-scan={mean_9scan:.2f} | "
+    f"Max sag={payload['max_chord_sagitta_mm']:.4f} mm | Max eq0={payload['max_eq0_pct']:.3f}% | Errors={len(meta['errors'])}"
+)
 if "emd_improvement_pct" in payload:
-    print(f"EMD improvement vs baseline ({payload['baseline']['mean_emd_hist32']:.2f}): {payload['emd_improvement_pct']:+.1f}%")
-for cid, r in results.items():
-    sag = r["cortical_sagitta"]
     print(
-        f"  {cid:14s} EMD={r['emd_hist32']:5.2f} "
+        f"EMD improvement vs baseline ({payload['baseline']['mean_emd_hist32']:.2f}): "
+        f"6-group={payload['emd_improvement_pct']:+.2f}% | 6-case={payload['emd_6case_improvement_pct']:+.2f}% | 9-scan={payload['emd_9scan_improvement_pct']:+.2f}%"
+    )
+print("-- 9 Individual Clinical Scans --")
+for sid, r in scan_results.items():
+    sag = r["cortical_sagitta"]
+    pflag = "*" if r["primary_6case"] else " "
+    print(
+        f" {pflag}{sid:12s} EMD={r['emd_hist32']:5.2f} "
         f"p05={r['sim_quantiles']['p05']:4.1f}({r['ref_quantiles']['p05']:4.1f}) "
         f"p50={r['sim_quantiles']['p50']:4.1f}({r['ref_quantiles']['p50']:4.1f}) "
         f"p95={r['sim_quantiles']['p95']:5.1f}({r['ref_quantiles']['p95']:5.1f}) "
-        f"eq0={r['sim_eq0_pct']:4.1f}%({r['ref_eq0_pct']:4.1f}%) "
-        f"skew={r['sim_skew']:4.2f} hv={r['sim_hv']:4.2f} hf={r['sim_hf_ratio']:5.3f} "
-        f"sag={sag['max_chord_sagitta_mm']:.3f}mm ({sag['method']})"
+        f"eq0={r['sim_eq0_pct']:4.2f}%({r['ref_eq0_pct']:4.1f}%) "
+        f"snr={r['sim_snr']:4.2f}({r['ref_snr']:4.2f}) skew={r['sim_skew']:4.2f}({r['ref_skew']:4.2f}) "
+        f"hv={r['sim_hv']:4.2f}({r['ref_hv']:4.2f}) sag={sag['max_chord_sagitta_mm']:.3f}mm"
     )
 """
 
@@ -957,19 +1143,23 @@ def main() -> int:
     ap.add_argument("--analysis-python", default="/home/antigravity/.venv-sp/bin/python")
     ap.add_argument("--dist-dir", default=str(DIST_DIR), help="Built dist directory (default: <repo>/dist)")
     ap.add_argument("--out-dir", required=True, help="Directory for PNG captures, contact sheets, and capture_meta.json")
+    ap.add_argument("--report-path", default=str(REPORT_PATH), help="Output JSON report path (default: pipeline/fidelity_report.json)")
     ap.add_argument("--seed", type=int, default=1337, help="Deterministic render seed (default: 1337)")
     ap.add_argument("--timeout-ms", type=int, default=90000, help="Playwright navigation/frame timeout in ms")
     ap.add_argument("--compound", choices=["off", "medium", "high"], default=None, help="Optional compounding override")
-    ap.add_argument("--acoustics", choices=["v4", "v5"], default=None, help="Optional acoustics mode override")
+    ap.add_argument("--acoustics", choices=["v4", "v5", "hybrid", "iq"], default=None, help="Optional acoustics mode override")
     ap.add_argument("--skip-label-debug", action="store_true", help="Skip debugMode='label' bone-mask capture")
     ap.add_argument("--baseline", action="store_true")
     ap.add_argument("--enforce-gates", action="store_true")
     args = ap.parse_args()
 
+    _ensure_us_references()
+
     out_dir = pathlib.Path(args.out_dir).resolve()
     dist_dir = pathlib.Path(args.dist_dir).resolve()
+    report_path = pathlib.Path(args.report_path).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    mode_label = "baseline" if args.baseline else "current"
+    mode_label = "baseline" if args.baseline else (args.acoustics or "current")
     meta = _capture_with_playwright(
         dist_dir=dist_dir,
         out_dir=out_dir,
@@ -987,25 +1177,34 @@ def main() -> int:
         [
             args.analysis_python,
             "-c",
-            _ANALYSIS_CODE,
+            _ANALYSIS_CODE.replace(
+                "cases = json.loads(sys.argv[7])",
+                "cases = json.loads(sys.argv[7])\nscan_pairs = json.loads(sys.argv[8])\nscripts_dir_str = sys.argv[9]\ndefault_report_path = pathlib.Path(sys.argv[10])",
+            ),
             str(meta_path),
             str(TARGETS_PATH),
             str(REF_DIR),
             str(out_dir),
-            str(REPORT_PATH),
+            str(report_path),
             "1" if args.baseline else "0",
             json.dumps(CASES),
+            json.dumps(SCAN_PAIRS),
+            str(ROOT / "scripts"),
+            str(REPORT_PATH),
         ],
         check=False,
     )
     if res.returncode != 0:
         return res.returncode
 
-    rep = json.loads(REPORT_PATH.read_text())
+    rep = json.loads(report_path.read_text())
     if meta["errors"]:
         print(f"WARN: {len(meta['errors'])} console/page errors captured")
     if args.enforce_gates:
         ok = True
+        if meta["errors"]:
+            print(f"FAIL: {len(meta['errors'])} console/page errors captured")
+            ok = False
         if rep["max_chord_sagitta_mm"] > 0.20:
             print(f"FAIL: max_chord_sagitta_mm={rep['max_chord_sagitta_mm']:.4f} > 0.20")
             ok = False
@@ -1015,6 +1214,10 @@ def main() -> int:
         for cid, r in rep["cases"].items():
             if r["sim_eq0_pct"] > 2.0:
                 print(f"FAIL: {cid} eq0_pct={r['sim_eq0_pct']:.2f}% > 2.0%")
+                ok = False
+        for sid, r in rep.get("scans", {}).items():
+            if r["sim_eq0_pct"] > 2.0:
+                print(f"FAIL: scan {sid} eq0_pct={r['sim_eq0_pct']:.2f}% > 2.0%")
                 ok = False
         return 0 if ok else 1
     return 0

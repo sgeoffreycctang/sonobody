@@ -108,7 +108,34 @@ html, body { margin: 0; height: 100%; color: var(--text); overflow: hidden;
 body.drawer-collapsed #controls { transform: translateX(104%); pointer-events: none; }
 body.drawer-collapsed #layout { right: 0; }
 body.overlays-hidden #view3d .panel-tools, body.overlays-hidden #view3d .layers, body.overlays-hidden #view3d .probe-hint,
-body.overlays-hidden #viewUS .panel-tools, body.overlays-hidden #viewUS .sweep-bar { opacity: 0; visibility: hidden; pointer-events: none; }
+body.overlays-hidden #viewUS .panel-tools, body.overlays-hidden #viewUS .sweep-bar,
+body.overlays-hidden #usPhysicsBar, body.overlays-hidden #usPhysicsCurtain { opacity: 0; visibility: hidden; pointer-events: none; }
+body.exam #usPhysicsBar, body.exam #usPhysicsCurtain { display: none !important; }
+.us-physics-bar { position: absolute; top: 36px; left: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 5px; border-radius: 10px; background: rgba(12, 18, 26, 0.84); border: 1px solid rgba(73, 182, 255, 0.28);
+  backdrop-filter: blur(6px); max-width: calc(100% - 20px); overflow-x: auto; scrollbar-width: none; }
+.us-physics-bar::-webkit-scrollbar { display: none; }
+.us-physics-bar > * { flex-shrink: 0; white-space: nowrap; }
+.us-physics-bar .seg { border-color: rgba(110, 145, 175, 0.35); }
+.us-physics-bar .seg button { padding: 2px 6.5px; font-size: 10px; background: transparent; color: #9eb4c8; }
+.us-physics-bar .seg button.on { background: rgba(73, 182, 255, 0.24); color: #e8f6ff; }
+.us-physics-bar .chip { padding: 2px 7px; font-size: 10px; border-radius: 8px; background: rgba(24, 34, 46, 0.9); border-color: #31485e; color: #c4dcf0; }
+.us-physics-bar .chip.on { background: #1e6c88; border-color: #5cd0f5; color: #fff; font-weight: 600; }
+.us-phys-right-sel { background: #131c26; color: #d6e9f8; border: 1px solid #355068; border-radius: 6px; padding: 1.5px 4px; font-size: 10px; cursor: pointer; }
+.us-phys-right-sel[hidden] { display: none !important; }
+.us-phys-stats { font: 600 9.5px/1.2 ui-monospace, SFMono-Regular, monospace; color: #8ad0ff; padding: 1px 5px;
+  border-radius: 6px; background: rgba(16, 26, 36, 0.85); border: 1px solid rgba(73, 182, 255, 0.2); }
+.us-phys-curtain { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; z-index: 2; pointer-events: none; }
+.us-phys-curtain[hidden] { display: none !important; }
+.us-phys-curtain-grip { position: absolute; top: 0; bottom: 0; left: -12px; width: 24px; pointer-events: auto; cursor: ew-resize; touch-action: none;
+  display: flex; align-items: center; justify-content: center; }
+.us-phys-curtain-handle { width: 14px; height: 34px; border-radius: 7px; background: rgba(14, 24, 34, 0.92);
+  border: 1.5px solid #48d6fa; color: #aef0ff; font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); user-select: none; }
+.phys-pane-tag { position: absolute; top: 68px; font: 700 9.5px/1.2 ui-monospace, monospace; padding: 2px 6px; border-radius: 6px;
+  background: rgba(10, 16, 24, 0.82); border: 1px solid rgba(72, 214, 250, 0.45); color: #bfefff; white-space: nowrap; pointer-events: none; }
+.phys-pane-tag.left { right: 8px; }
+.phys-pane-tag.right { left: 8px; border-color: rgba(250, 184, 56, 0.55); color: #ffe0a3; }
 .restore-overlays-fab { position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 18;
   font-size: 11px; padding: 5px 10px; background: rgba(20, 28, 38, 0.9); border-color: var(--acc2); color: #bce6ff;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
@@ -131,7 +158,8 @@ body.overlays-hidden #viewUS .panel-tools, body.overlays-hidden #viewUS .sweep-b
 
 /* studio plate mode (?studio=...) */
 body.studio #top, body.studio #controls, body.studio #viewUS, body.studio .panel-tools, body.studio .layers,
-body.studio .probe-hint, body.studio .sweep-bar, body.studio .restore-overlays-fab, body.studio .drawer-backdrop { display: none !important; }
+body.studio .probe-hint, body.studio .sweep-bar, body.studio #usPhysicsBar, body.studio #usPhysicsCurtain,
+body.studio .restore-overlays-fab, body.studio .drawer-backdrop { display: none !important; }
 body.studio #layout { top: 0 !important; right: 0 !important; grid-template-columns: 1fr !important; grid-template-rows: 1fr !important; }
 body.studio { background: radial-gradient(ellipse 70% 80% at 50% 50%, #f4f1ec 0%, #dcd6cc 60%, #bfb7aa 100%); }
 
@@ -352,6 +380,10 @@ body.studio .struct-id-overlay { display: none !important; }
   #viewUS > .panel-tools .seg button, #viewUS > .panel-tools .chip { padding: 2.5px 4.5px; font-size: 9.5px; }
   #viewUS > .panel-tools .status-pill { font-size: 8.5px; padding: 1.5px 4.5px; }
   #viewUS > .panel-tools label { font-size: 9.5px; gap: 3px; }
+  #usPhysicsBar { top: auto; bottom: 38px; left: 8px; max-width: calc(100% - 16px); padding: 1.5px 4px; gap: 3px; }
+  #usPhysicsBar .seg button, #usPhysicsBar .chip, .us-phys-right-sel { font-size: 9px; padding: 1.5px 4.5px; }
+  .us-phys-stats { font-size: 8.5px; padding: 1px 4px; }
+  .phys-pane-tag { top: 48px; font-size: 8.5px; padding: 1px 4.5px; }
   #layers label { padding: 2px 7px 2px 5px; font-size: 10px; }
   .sweep-bar { height: 28px; left: 8px; right: 8px; bottom: 6px; padding: 0 7px; gap: 6px; }
   .sweep-bar button { width: 22px; height: 20px; font-size: 11px; }
@@ -403,6 +435,11 @@ body.studio .struct-id-overlay { display: none !important; }
   #view3d > .panel-tools label.tool-pill, #view3d > .panel-tools button, #view3d > .panel-tools .seg button,
   #viewUS > .panel-tools .seg button, #viewUS > .panel-tools .chip, #viewUS > .panel-tools label,
   .status-pill { font-size: 19px; padding: 6px 13px; }
+  #usPhysicsBar { top: auto; bottom: 68px; left: 12px; padding: 4px 8px; gap: 8px; border-radius: 14px; }
+  #usPhysicsBar .seg button, #usPhysicsBar .chip, .us-phys-right-sel { font-size: 17px; padding: 5px 11px; }
+  .us-phys-stats { font-size: 16px; padding: 3px 8px; }
+  .us-phys-curtain-handle { width: 24px; height: 58px; font-size: 20px; border-radius: 12px; }
+  .phys-pane-tag { top: 90px; font-size: 16px; padding: 3px 8px; }
   #layers { left: 10px; right: 10px; bottom: 10px; }
   #layers label { font-size: 18px; padding: 5px 13px; }
   .struct-id-card { left: 12px; top: 66px; bottom: auto; padding: 8px 14px; gap: 12px; border-radius: 12px; max-width: calc(100% - 24px); }

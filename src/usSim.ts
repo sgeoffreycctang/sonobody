@@ -16,6 +16,13 @@ import {
 } from './ultrasound/transducers';
 import { getCompoundingSchedule, type CompoundMode } from './ultrasound/beamforming';
 import { arterialPulseStrain } from './ultrasound/artefacts';
+import {
+  PHYS_TABLE_FLOATS,
+  PHYS_TABLE_ROWS,
+  PHYS_TABLE_W,
+  buildDefaultPhysicalMediumTable,
+  hashPhysicalMediumTable,
+} from './ultrasound/physicalMedium';
 
 /**
  * Physically based B-mode ultrasound simulator v4.0.0 (context-aware microstructure + directional lamellae + SRI).
@@ -49,7 +56,14 @@ export interface ProbeSpec {
 }
 
 export type { CompoundMode };
-export type AcousticsMode = 'v4' | 'v5';
+export type AcousticsMode = 'v4' | 'v5' | 'hybrid' | 'iq';
+
+export function acousticsModeIndex(mode: AcousticsMode): number {
+  if (mode === 'v4') return 0;
+  if (mode === 'v5') return 1;
+  if (mode === 'hybrid') return 2;
+  return 3;
+}
 
 export function resolveAcousticsMode(search?: string): AcousticsMode {
   const rawSearch =
@@ -58,9 +72,10 @@ export function resolveAcousticsMode(search?: string): AcousticsMode {
       : (typeof window !== 'undefined' && typeof window.location?.search === 'string'
           ? window.location.search
           : '');
-  if (!rawSearch) return 'v5';
+  if (!rawSearch) return 'iq';
   const val = new URLSearchParams(rawSearch).get('acoustics')?.trim().toLowerCase();
-  return val === 'v4' ? 'v4' : 'v5';
+  if (val === 'v4' || val === 'v5' || val === 'hybrid' || val === 'iq') return val;
+  return 'iq';
 }
 
 export function evalVesselAcousticModel(params: {
@@ -225,8 +240,51 @@ uniform float uDeformOn, uDeformIndent, uDeformRadius, uVeinCompress, uArteryPul
 uniform vec3 uDeformOrigin, uDeformDir;
 uniform float uCouplingLeft, uCouplingRight, uCouplingQuality;
 uniform float uAcousticsV5;
+uniform float uAcousticsMode;
+uniform float uBandwidthFrac;
+uniform sampler2D tPhys;
+vec4 tphys(float rawId, int row){
+  int id = clamp(decodeIdInt(rawId), 0, 4095);
+  return texelFetch(tPhys, ivec2(id & 1023, row * 4 + (id >> 10)), 0);
+}
 vec3 beamElev(){ return normalize(cross(uL, uD) + vec3(1e-6)); }
 float sq(float x){ return x * x; }
+float evalDownshiftFc(float f0, float bwFrac, float cumAlpha0Cm){
+  float bw = clamp(bwFrac, 0.15, 1.2);
+  float sigmaB = (bw * f0) / 2.354820045;
+  float shift = 2.0 * sq(sigmaB) * max(cumAlpha0Cm, 0.0) * 0.115129255;
+  return max(0.55 * f0, f0 - shift);
+}
+float evalFatAberrSigmaM(float fatPathCm, float fcMHz){
+  if (fatPathCm <= 1e-4) return 0.0;
+  return 0.00018 * sqrt(max(fatPathCm, 0.0)) * (fcMHz / 10.0);
+}
+float evalReverbEcho(float r1, float r2, float alphaDbCmMhz, float fcMHz, float roundTripCm){
+  float att = max(alphaDbCmMhz, 0.0) * max(fcMHz, 0.5) * max(roundTripCm, 0.0);
+  return clamp(abs(r1), 0.0, 1.0) * clamp(abs(r2), 0.0, 1.0) * pow(10.0, -min(att, 80.0) / 20.0);
+}
+// Returns vec4(rpSigned, tp, sinThetaT, criticalShadowDb)
+vec4 evalFresnelSnell(float z1, float z2, float c1, float c2, float cosThetaI){
+  float cosI = clamp(abs(cosThetaI), 0.0, 1.0);
+  float sinI = sqrt(max(1.0 - sq(cosI), 0.0));
+  float sinT = (max(c2, 1.0) / max(c1, 1.0)) * sinI;
+  bool tir = sinT >= 1.0;
+  float rp = 1.0;
+  float tp = 0.0;
+  if (!tir){
+    float cosT = sqrt(max(1.0 - sq(sinT), 0.0));
+    float num = max(z2, 1e-5) * cosI - max(z1, 1e-5) * cosT;
+    float den = max(max(z2, 1e-5) * cosI + max(z1, 1e-5) * cosT, 1e-5);
+    rp = num / den;
+    tp = (2.0 * max(z2, 1e-5) * cosI) / den;
+  }
+  float critDb = 0.0;
+  if (sinT >= 0.92){
+    float ramp = clamp((sinT - 0.92) / 0.08, 0.0, 1.0);
+    critDb = tir ? 10.5 : (6.5 * pow(max(ramp, 0.0), 1.5));
+  }
+  return vec4(rp, tp, sinT, critDb);
+}
 float modelRespWeight(float md){
   if (abs(md - 10.0) < 0.5) return 1.0;
   if (abs(md - 15.0) < 0.5) return 0.95;
@@ -2024,13 +2082,107 @@ void main(){
   }
   vec3 pmm = pw * 1000.0;
 
+  bool isHybrid = (uAcousticsMode > 1.5 && uAcousticsMode < 2.5);
+  bool isIQ = (uAcousticsMode > 2.5);
+  bool isPhys = (uAcousticsMode > 1.5);
+
+  vec4 phys0 = tphys(sl0.x, 0); // rho, c, z, alpha0
+  vec4 phys1 = tphys(sl0.x, 1); // attenN, eta, neff, gamma
+  float cLocal = isPhys ? clamp(phys0.y, 1300.0, 3500.0) : 1540.0;
+  float fatEstCm = 0.0;
+  float fatPhase = 0.0;
+  float fcLocal = uFreq;
+
+  // Coherent-IQ Snell lateral beam deflection & fat phase-aberration screen
+  if (isIQ && inLM){
+    vec2 lat2 = vec2(b2.y, -b2.x);
+    vec2 uvL = clamp((uv + lat2 * 0.0012 - uLM.xz) / max(uLM.yw - uLM.xz, vec2(1e-5)), 0.0, 1.0);
+    vec2 uvR = clamp((uv - lat2 * 0.0012 - uLM.xz) / max(uLM.yw - uLM.xz, vec2(1e-5)), 0.0, 1.0);
+    float cL = clamp(tphys(texture(tSlice0, uvL).x, 0).y, 1350.0, 1900.0);
+    float cR = clamp(tphys(texture(tSlice0, uvR).x, 0).y, 1350.0, 1900.0);
+    float cGrad = clamp((cL - cR) / max(0.5 * (cL + cR), 100.0), -0.35, 0.35);
+    float duSnell = cGrad * r * 0.085;
+    if (abs(duSnell) > 1e-6){
+      vec2 uvSnell = clamp((uv + lat2 * duSnell - uLM.xz) / max(uLM.yw - uLM.xz, vec2(1e-5)), 0.0, 1.0);
+      vec4 slSn = texture(tSlice0, uvSnell);
+      vec4 sl1Sn = texture(tSlice1, uvSnell);
+      if (abs(sl1Sn.w - 5.0) > 0.5 && abs(sl1Sn.w - 10.0) > 0.5 && abs(sl1Sn.w - 11.0) > 0.5){
+        sl0 = slSn;
+        sl1 = sl1Sn;
+        md = sl1.w;
+        pf0 = texture(tPlaneField0, uvSnell);
+        pf1 = texture(tPlaneField1, uvSnell);
+        pf2 = texture(tPlaneField2, uvSnell);
+        baseAmp = pf0.x;
+        atten = pf0.y;
+        phys0 = tphys(sl0.x, 0);
+        phys1 = tphys(sl0.x, 1);
+        cLocal = clamp(phys0.y, 1300.0, 3500.0);
+      }
+    }
+    // Cheap 3-tap subcutaneous fat path estimate for coherent phase screen
+    float fHits = 0.0;
+    for (int fi = 0; fi < 3; fi++){
+      float frac = (fi == 0) ? 0.15 : ((fi == 1) ? 0.40 : 0.70);
+      vec2 uvF = (planeFromBeam(s, r * frac) - uLM.xz) / max(uLM.yw - uLM.xz, vec2(1e-5));
+      if (uvF.x >= 0.0 && uvF.x <= 1.0 && uvF.y >= 0.0 && uvF.y <= 1.0){
+        if (abs(texture(tSlice1, uvF).w - 0.0) < 0.5) fHits += 1.0;
+      }
+    }
+    fatEstCm = (fHits / 3.0) * r * 100.0;
+    fatPhase = fatEstCm * (uFreq / 10.0) * (vnoise3s(vec3(s * 28.0, 0.3, floor(uRandomSeed + 0.5) * 0.17 + 1.1)) - 0.5) * 1.45;
+    fcLocal = evalDownshiftFc(uFreq, uBandwidthFrac, 0.55 * r * 100.0);
+  } else if (isHybrid){
+    fcLocal = evalDownshiftFc(uFreq, uBandwidthFrac, 0.55 * r * 100.0);
+  }
+  // Chirp-free nominal f0 @ 1540 m/s baseband carrier reference (matches AXIAL_FS demodulator
+  // identically at all depths; fcLocal still drives physical reverb attenuation and downshift broadening).
+  float kc = 12.5663706 * (uFreq * 1.0e6) / 1540.0;
+  float carrierPh = kc * r + fatPhase;
+  vec2 iqCarrier = vec2(cos(carrierPh), sin(carrierPh));
+
   // Continuous 3D complex scatterer field correlated across sub-resolution lattice
   float dx_mm = ((uConvex > 0.5) ? (uR0 + r) * 2.0 * uTheta / float(${NL}) : uWidth * max(cos(uSteer), 0.5) / float(${NL})) * 1000.0;
   float corrNorm = sqrt(max(1.0, 0.67 * uScatCell / max(dx_mm, 1e-3)) * max(1.0, 0.67 * uScatCell / max(dr_mm, 1e-3)));
   vec3 seedShift = floor(uRandomSeed + 0.5) * vec3(13.0, 7.0, 3.0);
   vec2 cn = cnoise3(pmm / uScatCell + seedShift, uSteer) / corrNorm;
   vec2 sc;
-  if (uAcousticsV5 > 0.5){
+  if (isIQ){
+    // Deterministic M=4 jittered 3D sub-cell phasor summation (calibrated RMS == cnoise3)
+    vec3 cellCoord = pmm / uScatCell + seedShift;
+    ivec3 ic = ivec3(floor(cellCoord)) + ivec3(1 << 20);
+    vec2 sumIQ = vec2(0.0);
+    float neff = max(phys1.z, 2.5);
+    float kVar = clamp(1.0 / sqrt(neff), 0.12, 0.62);
+    float kcDelta = 12.5663706 * (fcLocal * 1.0e6) * (1.0 / max(cLocal, 100.0) - 1.0 / 1540.0);
+    for (int m = 0; m < 4; m++){
+      vec3 rnd = vec3(pcg3d(uvec3(ic + ivec3(m * 17, m * 31, m * 13)))) * (1.0 / 4294967295.0);
+      float dzMm = (rnd.z - 0.5) * uScatCell;
+      float dzM = dzMm * 0.001;
+      float phM = carrierPh + kc * dzM + kcDelta * dzM + (rnd.x - 0.5) * 6.2831853 + (rnd.y - 0.5) * 32.0 * uSteer;
+      float expU = clamp(-log(clamp(rnd.y, 1e-4, 0.999999)), 0.0, 4.0);
+      float ampM = clamp(1.0 + kVar * (expU - 0.92), 0.42, 2.15) * (0.75 + 0.50 * rnd.x);
+      sumIQ += ampM * vec2(cos(phM), sin(phM));
+    }
+    vec2 iqNoise = (sumIQ * (0.70710678 / corrNorm));
+    // Anchor amplitude in TISSUE_FIELD microanatomy coupled to tPhys backscatterEta vs nominal R01 echo
+    float etaRef = max(phys1.y, 0.00025);
+    float echoR01 = trow(sl0.x, 0).x;
+    float etaFactor = (echoR01 > 0.001 && etaRef > 0.001) ? clamp(mix(1.0, etaRef / echoR01, 0.78), 0.70, 1.40) : 1.0;
+    float anisoW = 1.0;
+    bool isAnisoMd = (abs(md - 1.0) < 0.5 || abs(md - 2.0) < 0.5 || abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5 || abs(md - 14.0) < 0.5 || abs(md - 21.0) < 0.5);
+    if (isAnisoMd){
+      vec3 fVec = normalize(sl1.xyz + vec3(1e-6));
+      vec3 b3 = normalize(b2.x * uL + b2.y * uD);
+      float sinFB = sqrt(max(1.0 - sq(abs(dot(fVec, b3))), 0.0));
+      float gam = clamp(phys1.w * 0.58, 0.6, 2.8);
+      anisoW = mix(abs(uSteer) > 1e-4 ? 0.68 : 0.88, 1.03, pow(max(sinFB, 0.0), gam));
+    }
+    // Modulate cnoise3 onto the matched carrier and normalize variance (1 / sqrt(0.75^2 + 0.25^2))
+    vec2 cnMod = vec2(cn.x * iqCarrier.x - cn.y * iqCarrier.y, cn.x * iqCarrier.y + cn.y * iqCarrier.x);
+    vec2 iqBase = (0.75 * iqNoise + 0.25 * cnMod) * 1.2649111;
+    sc = iqBase * (baseAmp * etaFactor * anisoW);
+  } else if (uAcousticsV5 > 0.5){
     // Stage 3: K-distributed heavy-tail micro-scatterer modulation (sparkly crisp grain, not Gaussian fog)
     float kAlpha = (abs(md - 1.0) < 0.5 || abs(md - 0.0) < 0.5 || abs(md - 2.0) < 0.5) ? 0.42
                  : ((abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5 || abs(md - 14.0) < 0.5) ? 0.34 : 0.18);
@@ -2068,12 +2220,34 @@ void main(){
 
   float sc_spec = 0.0;
   float ifLoss_dB = 0.0;
+  const float IQ_SPEC_SCALE = 1.62;
 
   // Stage 3: subtle 0-2.5 mm near-field transducer ring-down reverberation haze
   if (uAcousticsV5 > 0.5 && r < 0.0026){
     float rMm = r * 1000.0;
     float rd = exp(-rMm / 1.05) * (0.50 + 0.50 * cos(6.2831853 * rMm / 0.72));
-    sc_spec += 0.032 * rd * uIfGain;
+    float rdAmp = 0.032 * rd * uIfGain;
+    if (isIQ) sc += iqCarrier * (rdAmp * IQ_SPEC_SCALE * 0.75);
+    else sc_spec += rdAmp;
+  }
+
+  // Physical 2-bounce parallel-fascia / dermis reverberation tail (hybrid & iq)
+  if (isPhys && inLM && r >= 0.0020 && r <= 0.028 && !(hasPleura && r >= d_p - 3.5 * sigM)){
+    vec2 uvHalf = (planeFromBeam(s, 0.5 * r) - uLM.xz) / max(uLM.yw - uLM.xz, vec2(1e-5));
+    if (uvHalf.x >= 0.0 && uvHalf.x <= 1.0 && uvHalf.y >= 0.0 && uvHalf.y <= 1.0){
+      float mdHalf = texture(tSlice1, uvHalf).w;
+      vec2 gHalf = texture(tPlaneField0, uvHalf).zw;
+      float gMagH = length(gHalf);
+      if ((abs(mdHalf - 14.0) < 0.5 || abs(mdHalf - 2.0) < 0.5) && gMagH > 0.22){
+        float cosH = abs(dot(gHalf / gMagH, b2));
+        if (cosH > 0.72){
+          float r1 = clamp(tanh(0.45 * gMagH * wIf_mm), 0.05, 0.45);
+          float revAmp = evalReverbEcho(r1, 0.35, 0.62, fcLocal, r * 100.0) * 0.45 * sq(cosH) * uIfGain;
+          if (isIQ) sc += vec2(cos(carrierPh * 1.0), sin(carrierPh * 1.0)) * (revAmp * IQ_SPEC_SCALE * 0.65);
+          else sc_spec += revAmp;
+        }
+      }
+    }
   }
 
   if (inLM && !(hasPleura && r >= d_p - 3.5 * sigM)){
@@ -2081,17 +2255,47 @@ void main(){
     vec2 g = pf0.zw;
     float gMag = length(g);
     if (gMag > 1e-4){
-      float cosI = abs(dot(g / gMag, b2));
+      vec2 gHat = g / gMag;
+      float cosI = abs(dot(gHat, b2));
       float R_loc = tanh(0.5 * gMag * wIf_mm);
+      float rpSigned = R_loc;
+      float critShadowDb = 0.0;
+      if (isPhys){
+        vec2 stepLM = (gHat * 1.6) / float(${SLICE_SIZE});
+        float id1 = texture(tSlice0, clamp(uvLM - stepLM, 0.0, 1.0)).x;
+        float id2 = texture(tSlice0, clamp(uvLM + stepLM, 0.0, 1.0)).x;
+        if (!sameId(id1, id2)){
+          vec4 pa = tphys(id1, 0);
+          vec4 pb = tphys(id2, 0);
+          vec4 fs = evalFresnelSnell(pa.z, pb.z, pa.y, pb.y, cosI);
+          rpSigned = fs.x;
+          float R_phys = abs(fs.x);
+          bool isHardBoneAir = (abs(md - 5.0) < 0.5 || abs(md - 10.0) < 0.5 || abs(md - 11.0) < 0.5);
+          if (!isHardBoneAir){
+            // Finite-beamwidth diffraction softens infinite-plane grazing TIR spikes on curved soft tissue
+            float rNorm = abs((pb.z - pa.z) / max(pb.z + pa.z, 1e-5));
+            R_phys = mix(rNorm, R_phys, smoothstep(0.18, 0.55, cosI));
+          }
+          R_loc = max(R_phys, 0.35 * R_loc);
+          critShadowDb = fs.w;
+        }
+      }
       if (abs(md - 20.0) < 0.5 && gMag > 0.45){
         R_loc = max(R_loc, 0.86);
+        rpSigned = -max(abs(rpSigned), 0.86);
       }
       float dProf = dr_mm * max(cosI, 0.025) / max(wIf_mm, 1e-4);
       bool isHardIfMd = (abs(md - 4.0) < 0.5 || abs(md - 5.0) < 0.5 || abs(md - 10.0) < 0.5 ||
                          abs(md - 11.0) < 0.5 || abs(md - 14.0) < 0.5 || abs(md - 20.0) < 0.5);
-      float ang = mix(pf1.y, 1.0, pow(cosI, pf1.z));
-      float ifEcho = R_loc * dProf * ang * pf1.x * uIfGain;
-      if (uAcousticsV5 > 0.5 && !isHardIfMd){
+      float angExp = isPhys ? clamp(mix(pf1.z, phys1.w, 0.35), 1.0, 4.5) : pf1.z;
+      float ang = mix(pf1.y, 1.0, pow(max(cosI, 0.0), angExp));
+      float ifEcho = R_loc * dProf * ang * pf1.x * uIfGain * (isPhys ? 1.32 : 1.0);
+      if (isIQ){
+        float phaseSign = rpSigned < 0.0 ? -1.0 : 1.0;
+        float ifRough = isHardIfMd ? 1.0 : (0.45 + 0.55 * vnoise3s(pmm * 1.45 + 6.7));
+        sc += iqCarrier * (phaseSign * ifEcho * ifRough * IQ_SPEC_SCALE * (isHardIfMd ? 1.0 : 0.72));
+        if (!isHardIfMd) sc += cn * (ifEcho * ifRough * 0.42);
+      } else if (uAcousticsV5 > 0.5 && !isHardIfMd){
         // Break up soft-tissue borders via speckle interference instead of crisp white vector lines
         float ifRough = 0.35 + 0.65 * vnoise3s(pmm * 1.45 + 6.7);
         sc_spec = ifEcho * ifRough * 0.42;
@@ -2100,13 +2304,28 @@ void main(){
         sc_spec += ifEcho;
       }
       if (sm0.w < 0.15){
-        ifLoss_dB = clamp(-20.0 * log(max(1.0 - R_loc * R_loc, 1e-4)) / log(10.0) * dProf * 1.6, 0.0, 28.0);
+        if (isPhys){
+          float rpCl = clamp(R_loc, 0.0, 0.995);
+          ifLoss_dB = clamp(-20.0 * log(max(1.0 - sq(rpCl), 0.01)) / log(10.0) * dProf * 1.4, 0.0, 28.0);
+        } else {
+          ifLoss_dB = clamp(-20.0 * log(max(1.0 - R_loc * R_loc, 1e-4)) / log(10.0) * dProf * 1.6, 0.0, 28.0);
+        }
         if (abs(md - 20.0) < 0.5){
           // Bowel gas-fluid interface scatters/reverberates into dirty shadow rather than clean bone blackout
           ifLoss_dB = min(ifLoss_dB, 8.5);
         }
-        // Refractive lateral-edge acoustic dropout shadows on vessel, cyst, fluid viscus, and rounded nerve/root walls
-        if (uAcousticsV5 > 0.5){
+        if (isPhys){
+          // Physical Snell critical-angle / TIR grazing shadow (replaces heuristic edgeShadow;
+          // step-normalized so curved walls match FDTD -12.9 dB edge dip rather than blackout curtains).
+          float stepW = clamp(dr_mm / 0.35, 0.05, 0.40);
+          if (critShadowDb > 0.01 && (abs(md - 4.0) < 0.5 || abs(md - 8.0) < 0.5 || abs(md - 19.0) < 0.5)){
+            ifLoss_dB = min(28.0, ifLoss_dB + critShadowDb * stepW * min(gMag * 2.4, 1.0));
+          } else if (critShadowDb > 0.01 && abs(md - 2.0) < 0.5 && cosI < 0.25){
+            ifLoss_dB = min(28.0, ifLoss_dB + 0.18 * critShadowDb * stepW * min(gMag * 2.4, 1.0));
+          } else if ((abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5) && cosI < 0.32){
+            ifLoss_dB = min(28.0, ifLoss_dB + 0.38 * (1.0 - cosI / 0.32) * min(gMag * 2.5, 1.0));
+          }
+        } else if (uAcousticsV5 > 0.5){
           // Stage 3: sharper narrow grazing 3 & 9 o'clock refraction edge shadows
           if ((abs(md - 4.0) < 0.5 || abs(md - 8.0) < 0.5 || abs(md - 19.0) < 0.5) && cosI < 0.35){
             float edgeShadow = pow(clamp(1.0 - cosI / 0.35, 0.0, 1.0), 1.65) * min(gMag * 2.8, 1.0);
@@ -2129,18 +2348,25 @@ void main(){
       vec2 lamN = normalize(pf2.yz + vec2(1e-5));
       float cohW = pf2.w;
       float cosL = abs(dot(lamN, b2));
-      float angL = (abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5) ? mix(0.22, 1.0, pow(cosL, 2.2)) : mix(0.03, 1.0, pow(cosL, 3.6));
+      float angL = (abs(md - 3.0) < 0.5 || abs(md - 13.0) < 0.5) ? mix(0.22, 1.0, pow(max(cosL, 0.0), 2.2)) : mix(0.03, 1.0, pow(max(cosL, 0.0), 3.6));
       float modN = 0.62 + 0.38 * vnoise3s(pmm * 1.55 + 4.3);
-      float lamProj = lamAmp * angL * modN * uIfGain;
-      sc_spec += lamProj * (0.22 + 0.62 * cohW) * pow(cosL, 1.0);
-      sc += cn * lamProj * 0.62;
+      float lamProj = lamAmp * angL * modN * uIfGain * (isPhys ? 1.38 : 1.0);
+      if (isIQ){
+        sc += iqCarrier * (lamProj * (0.22 + 0.62 * cohW) * cosL * IQ_SPEC_SCALE * 0.72);
+        sc += cn * (lamProj * 0.55);
+      } else {
+        sc_spec += lamProj * (0.22 + 0.62 * cohW) * pow(max(cosL, 0.0), 1.0);
+        sc += cn * lamProj * 0.62;
+      }
     }
     // Subtle luminal gas ring-down / microbubble reverberation inside bowel lumen
     if (abs(md - 20.0) < 0.5 && ctx.x > 1.7){
       float dGas = max(ctx.x - 1.7, 0.0);
       float ring = exp(-dGas / 5.5) * cos(6.2831853 * r / 0.0011 + 2.0 * vnoise3s(pmm * 0.4));
       sc += cn * (0.042 * exp(-dGas / 6.0));
-      sc_spec += max(0.0, ring) * 0.035 * uIfGain;
+      float gasSp = max(0.0, ring) * 0.035 * uIfGain;
+      if (isIQ) sc += iqCarrier * (gasSp * IQ_SPEC_SCALE);
+      else sc_spec += gasSp;
     }
   }
 
@@ -2151,8 +2377,10 @@ void main(){
     float shimmer = 0.5 + 0.5 * sin(respAng + uv.x * 280.0 + hash3(floor(pPleura * 0.8)).x * 6.2831853);
     if (abs(r - d_p) < 0.0014){
       float sigPl = 0.00024;
-      float R_pl = 0.96 * mix(0.18, 1.0, pow(pl.y, 1.4)) * (0.90 + 0.14 * shimmer);
-      sc_spec += R_pl * (dr / (2.5066283 * sigPl)) * exp(-0.5 * sq((r - d_p) / sigPl)) * uIfGain * 1.35;
+      float R_pl = 0.96 * mix(0.18, 1.0, pow(max(pl.y, 0.0), 1.4)) * (0.90 + 0.14 * shimmer);
+      float plAmp = R_pl * (dr / (2.5066283 * sigPl)) * exp(-0.5 * sq((r - d_p) / sigPl)) * uIfGain * 1.35;
+      if (isIQ) sc += iqCarrier * (-plAmp * IQ_SPEC_SCALE); // phase inversion entering air (Z2 < Z1)
+      else sc_spec += plAmp;
     }
     if (r > d_p + 0.0007){
       atten = pl.z > 0.5 ? 2.2 : 0.60;
@@ -2175,8 +2403,10 @@ void main(){
         for (int k = 2; k <= 4; k++){
           float rk = pl.z > 0.5 ? (d_p + float(k - 1) * 0.0042) : (float(k) * d_p);
           float sigA = 0.00032 + 0.00008 * float(k - 2);
-          float ampA = (pl.z > 0.5 ? 0.24 : 0.36) * pow(0.46, float(k - 2)) * pow(pl.y, 1.2);
-          sc_spec += ampA * (dr / (2.5066283 * sigA)) * exp(-0.5 * sq((r - rk) / sigA)) * uIfGain;
+          float ampA = (pl.z > 0.5 ? 0.24 : 0.36) * pow(0.46, float(k - 2)) * pow(max(pl.y, 0.0), 1.2);
+          float aVal = ampA * (dr / (2.5066283 * sigA)) * exp(-0.5 * sq((r - rk) / sigA)) * uIfGain;
+          if (isIQ) sc += iqCarrier * (aVal * IQ_SPEC_SCALE);
+          else sc_spec += aVal;
         }
       }
     }
@@ -2193,8 +2423,9 @@ void main(){
       float abLen2 = dot(ab, ab);
       vec2 nPerp = abLen2 > 1e-10 ? vec2(-ab.y, ab.x) * inversesqrt(abLen2) : b2;
       float cosN = abs(dot(nPerp, b2));
-      float nEcho = (0.18 + 0.82 * pow(cosN, 2.5)) * uIfGain * 0.95 * (1.0 - smoothstep(0.00018, 0.00045, dN));
-      sc_spec += nEcho;
+      float nEcho = (0.18 + 0.82 * pow(max(cosN, 0.0), 2.5)) * uIfGain * 0.95 * (1.0 - smoothstep(0.00018, 0.00045, dN));
+      if (isIQ) sc += iqCarrier * (nEcho * IQ_SPEC_SCALE);
+      else sc_spec += nEcho;
       if (dN < 0.00032) atten = max(atten, 6.0);
     } else {
       float along = dot(uv - proj, b2);
@@ -2209,11 +2440,12 @@ void main(){
   // Acoustic gel coupling / partial probe lift-off dropout
   float contactW = couplingWeightAt(s);
   if (contactW < 0.999){
-    float airDrop = pow(contactW, 1.6);
+    float airDrop = pow(max(contactW, 0.0), 1.6);
     sc *= airDrop;
     sc_spec *= airDrop;
     float airReverb = (1.0 - contactW) * exp(-r / 0.0018) * (0.04 + 0.06 * cos(r * 4500.0));
-    sc_spec += max(airReverb, 0.0);
+    if (isIQ) sc += iqCarrier * max(airReverb, 0.0);
+    else sc_spec += max(airReverb, 0.0);
   }
 
   float outId = sl0.x;
@@ -2347,16 +2579,30 @@ void main(){
             float sTone = clamp(sEcho / 0.22, 0.68, 1.18);
             vec2 nSheet2D = n2Len > 1e-4 ? (n2Raw / n2Len) : vec2(0.0, 1.0);
             float cosS = max(abs(dot(nSheet2D, b2)), 0.0);
-            float specAng = pow(cosS, 3.8);
+            float specAng = pow(max(cosS, 0.0), 3.8);
             float fibTex = (uAcousticsV5 > 0.5)
               ? (0.68 + 0.32 * vnoise3s(pmm * 0.70 + vec3(3.7, 1.3, 5.1)))
               : (0.42 + 0.58 * vnoise3s(pmm * 1.9 + vec3(3.7, 1.3, 5.1)));
             float wS = prof * sheetMask;
             float sheetEcho = (0.125 * sTone * specAng * fibTex) * wS * uIfGain;
-            float sCeil = clamp(0.285 * sTone, 0.19, 0.33);
-            sc_spec = sc_spec + (sCeil - min(sc_spec, sCeil)) * tanh(sheetEcho / 0.38);
-            sc += cn * (0.011 * mix(0.18 * (1.0 - aniso), 1.0, pow(cosS, 1.6)) * fibTex * wS);
-            ifLoss_dB = clamp(ifLoss_dB + 0.22 * wS, 0.0, 28.0);
+            float sLoss = 0.22 * wS;
+            if (isPhys){
+              vec4 pSh = tphys(bestS0.x, 0);
+              vec4 fsSh = evalFresnelSnell(phys0.z, pSh.z, phys0.y, pSh.y, cosS);
+              float shRp = clamp(abs(fsSh.x), 0.04, 0.45);
+              sheetEcho *= mix(1.0, shRp / 0.08, 0.35) * 1.45;
+              sLoss = clamp(-20.0 * log(max(1.0 - sq(shRp), 0.01)) / log(10.0) * wS * 0.65, 0.08 * wS, 2.5 * wS);
+            }
+            float sCeil = isPhys ? clamp(0.40 * sTone, 0.26, 0.46) : clamp(0.285 * sTone, 0.19, 0.33);
+            if (isIQ){
+              float shCap = sCeil * tanh(sheetEcho / 0.38);
+              sc += iqCarrier * (shCap * IQ_SPEC_SCALE);
+              sc += cn * (0.011 * mix(0.18 * (1.0 - aniso), 1.0, pow(max(cosS, 0.0), 1.6)) * fibTex * wS);
+            } else {
+              sc_spec = sc_spec + (sCeil - min(sc_spec, sCeil)) * tanh(sheetEcho / 0.38);
+              sc += cn * (0.011 * mix(0.18 * (1.0 - aniso), 1.0, pow(max(cosS, 0.0), 1.6)) * fibTex * wS);
+            }
+            ifLoss_dB = clamp(ifLoss_dB + sLoss, 0.0, 28.0);
             if (wS >= 0.32 && dPerpMm <= max(0.18, 0.48 * thickMm) && (!hasId(sl0.x) || abs(md - 3.0) < 0.5 || dEdgeMm <= 0.30 || isInternalAponeurosis)){
               outId = bestS0.x;
               outMd = 14.0;
@@ -2367,7 +2613,7 @@ void main(){
     }
   }
 
-  o0 = vec4(sc.x, sc.y, atten, sc_spec);
+  o0 = vec4(sc.x, sc.y, atten, isIQ ? 0.0 : sc_spec);
   o1 = vec4(outId, sl0.w, ifLoss_dB, outMd);
 } `;
 
@@ -2428,8 +2674,65 @@ void main(){
   oc = min(acc, vec4(200.0, 120.0, 20.0, 20.0));
 }`;
 
+const BLOCK2_FS = COMMON + /* glsl */ `
+uniform sampler2D tScat0, tScat1;
+in vec2 vUv; out vec4 oc;
+void main(){
+  int line = int(gl_FragCoord.x), blk = int(gl_FragCoord.y);
+  float dzcm = rayMaxDepth() * 100.0 / float(${NS});
+  float sumAlpha0Cm = 0.0, sumFatCm = 0.0, sumPowAtt0Cm = 0.0, sumWeightedN = 0.0;
+  for (int k = 0; k < 8; k++){
+    int j = blk * 8 + k;
+    vec4 s1 = texelFetch(tScat1, ivec2(line, j), 0);
+    vec4 p0 = tphys(s1.x, 0);
+    vec4 p1 = tphys(s1.x, 1);
+    float a0 = min(max(p0.w, 0.0), 14.0);
+    float nExp = clamp(p1.x, 1.0, 2.0);
+    sumAlpha0Cm += a0 * dzcm;
+    if (abs(s1.w - 0.0) < 0.5) sumFatCm += dzcm;
+    sumPowAtt0Cm += a0 * pow(max(uFreq, 0.5), nExp) * dzcm;
+    sumWeightedN += a0 * nExp * dzcm;
+  }
+  oc = vec4(sumAlpha0Cm, sumFatCm, min(sumPowAtt0Cm, 800.0), sumWeightedN);
+}`;
+
+const BLOCK_GROUP2_FS = /* glsl */ `
+precision highp float; precision highp sampler2D;
+uniform sampler2D tBlock2;
+in vec2 vUv; out vec4 oc;
+void main(){
+  int line = int(gl_FragCoord.x), grp = int(gl_FragCoord.y);
+  int base = grp * 16;
+  vec4 sum = vec4(0.0);
+  for (int k = 0; k < 16; k++){
+    sum += texelFetch(tBlock2, ivec2(line, base + k), 0);
+  }
+  oc = min(sum, vec4(200.0, 30.0, 800.0, 400.0));
+}`;
+
+const BLOCK_PREFIX2_FS = /* glsl */ `
+precision highp float; precision highp sampler2D;
+uniform sampler2D tBlock2, tBlockGroup2;
+in vec2 vUv; out vec4 oc;
+void main(){
+  int line = int(gl_FragCoord.x), blk = int(gl_FragCoord.y);
+  int grp = blk / 16;
+  int base = grp * 16;
+  vec4 acc = vec4(0.0);
+  for (int g = 0; g < 8; g++){
+    if (g >= grp) break;
+    acc += texelFetch(tBlockGroup2, ivec2(line, g), 0);
+  }
+  for (int k = 0; k < 16; k++){
+    int b = base + k;
+    if (b >= blk) break;
+    acc += texelFetch(tBlock2, ivec2(line, b), 0);
+  }
+  oc = min(acc, vec4(200.0, 30.0, 800.0, 400.0));
+}`;
+
 const TRANSMIT_FS = COMMON + HASH_GLSL + /* glsl */ `
-uniform sampler2D tScat0, tScat1, tBlockPrefix;
+uniform sampler2D tScat0, tScat1, tBlockPrefix, tBlockPrefix2;
 uniform vec4 uLM;
 uniform float uTGC, uTgcNear, uTgcMid, uTgcFar, uTime;
 in vec2 vUv; out vec4 oc;
@@ -2440,18 +2743,36 @@ void main(){
   float dr = rMax / float(${NS});
   float dzcm = rMax * 100.0 / float(${NS});
   int blk = j / 8;
+  bool isPhys = (uAcousticsMode > 1.5);
   vec4 pfx = texelFetch(tBlockPrefix, ivec2(line, blk), 0);
   float sumAtt = pfx.x;
   float sumFluidCm = pfx.z;
   float sumGasCm = pfx.w;
+  float sumAtt2 = 0.0, sumPowAtt0Cm = 0.0, sumWeightedN = 0.0;
+  if (isPhys){
+    vec4 pfx2 = texelFetch(tBlockPrefix2, ivec2(line, blk), 0);
+    sumAtt2 = pfx2.x;
+    sumPowAtt0Cm = pfx2.z;
+    sumWeightedN = pfx2.w;
+  }
   for (int k = blk * 8; k < j; k++){
     sumAtt += texelFetch(tScat0, ivec2(line, k), 0).z * dzcm;
-    float mdk = texelFetch(tScat1, ivec2(line, k), 0).w;
+    vec4 s1k = texelFetch(tScat1, ivec2(line, k), 0);
+    float mdk = s1k.w;
     if (uAcousticsV5 > 0.5 && (abs(mdk - 4.0) < 0.5 || abs(mdk - 8.0) < 0.5 || abs(mdk - 19.0) < 0.5)){
       sumFluidCm += dzcm;
     }
     if (abs(mdk - 20.0) < 0.5 || abs(mdk - 10.0) < 0.5 || abs(mdk - 11.0) < 0.5){
       sumGasCm += dzcm;
+    }
+    if (isPhys){
+      vec4 pa0 = tphys(s1k.x, 0);
+      vec4 pa1 = tphys(s1k.x, 1);
+      float a0 = min(max(pa0.w, 0.0), 14.0);
+      float nExp = clamp(pa1.x, 1.0, 2.0);
+      sumAtt2 += a0 * dzcm;
+      sumPowAtt0Cm += a0 * pow(max(uFreq, 0.5), nExp) * dzcm;
+      sumWeightedN += a0 * nExp * dzcm;
     }
   }
 
@@ -2486,18 +2807,35 @@ void main(){
     float ringDecay = exp(-sumGasCm / 1.6) * smoothstep(0.015, 0.12, sumGasCm) * boneGate;
     float ringWave = 0.5 + 0.5 * cos(6.2831853 * rM / 0.0012 + lineSeed * 6.2831853);
     scOut += (hash3(vec3(float(line), float(j), 11.0)).xy - 0.5) * (0.065 * ringDecay * (0.45 + 0.55 * segSeed));
-    specOut += 0.032 * ringDecay * ringWave * (0.40 + 0.60 * lineSeed);
+    if (uAcousticsMode > 2.5){
+      float kcG = 12.5663706 * (uFreq * 1.0e6) / 1540.0;
+      scOut += vec2(cos(kcG * rM), sin(kcG * rM)) * (0.055 * ringDecay * ringWave * (0.40 + 0.60 * lineSeed));
+    } else {
+      specOut += 0.032 * ringDecay * ringWave * (0.40 + 0.60 * lineSeed);
+    }
   }
 
   float enhFloor;
-  if (uAcousticsV5 > 0.5){
+  float attTermDb;
+  if (isPhys){
+    float fc = evalDownshiftFc(uFreq, uBandwidthFrac, sumAtt2);
+    float nAvg = clamp(sumWeightedN / max(sumAtt2, 1e-4), 1.0, 2.0);
+    float powAttDb = 2.0 * sumPowAtt0Cm * pow(clamp(fc / max(uFreq, 0.5), 0.55, 1.0), nAvg);
+    float tgcExp = clamp(nAvg - 0.025, 1.0, 1.055);
+    float tgcDb = 2.0 * uTGC * pow(max(fc, 0.5), tgcExp) * rcm;
+    attTermDb = powAttDb - tgcDb;
+    float enhDb = clamp(2.0 * fc * max(0.62 - 0.05, 0.0) * sumFluidCm, 0.0, 9.5);
+    enhFloor = -3.0 - enhDb;
+  } else if (uAcousticsV5 > 0.5){
     // Stage 3: true differential-attenuation posterior enhancement (soft-ref 0.62 - fluid 0.05 dB/cm/MHz)
     float enhDb = clamp(2.0 * uFreq * max(0.62 - 0.05, 0.0) * sumFluidCm, 0.0, 9.5);
     enhFloor = -3.0 - enhDb;
+    attTermDb = 2.0 * uFreq * (sumAtt - uTGC * rcm);
   } else {
     enhFloor = -3.0;
+    attTermDb = 2.0 * uFreq * (sumAtt - uTGC * rcm);
   }
-  float netLoss = max(2.0 * uFreq * (sumAtt - uTGC * rcm) + sumIf + gasShadowDb - bandTgcDb, enhFloor - max(bandTgcDb, 0.0));
+  float netLoss = max(attTermDb + sumIf + gasShadowDb - bandTgcDb, enhFloor - max(bandTgcDb, 0.0));
   if (inDirtyGasShadow && sumIf < 14.0 && sumAtt < 7.0){
     float lineSeed2 = hash3(vec3(float(line), 13.0, 5.0)).x;
     netLoss = min(netLoss, 22.0 + 7.0 * lineSeed2);
@@ -2537,25 +2875,36 @@ void main(){
       float streakSeed = hash3(vec3(float(line), 3.0, 5.0)).x;
       float streak = 0.78 + 0.22 * sin(float(j) * 0.28 + streakSeed * 6.2831853);
       float depthFade = 0.72 + 0.28 * exp(-r / 0.065);
-      outSc += rv * (0.015 * shW * depthFade * streak);
+      float shHaze = (uAcousticsMode > 1.5) ? 0.0145 : 0.015;
+      outSc += rv * (shHaze * shW * depthFade * streak);
     }
   }
   oc = vec4(outSc, c.z * ampBlur, ampBlur);
 }`;
 
 const LATERAL_FS = COMMON + /* glsl */ `
-uniform sampler2D tShadow;
+uniform sampler2D tShadow, tBlockPrefix2;
 uniform float uSigF, uFocus, uZR;
 in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), j = int(gl_FragCoord.y);
   float r = (float(j) + 0.5) / float(${NS}) * rayMaxDepth();
+  bool isPhys = (uAcousticsMode > 1.5);
+  bool isIQ = (uAcousticsMode > 2.5);
   float sig;
+  float fc = uFreq;
   if (uAcousticsV5 > 0.5 && r < uFocus){
     // Stage 3: aperture-growing near-field lateral PSF clamp (constant f-number near probe face)
     sig = max(uSigF * 0.88, uSigF * sqrt(1.0 + sq((r - uFocus) / max(uZR * 1.45, 0.006))));
   } else {
     sig = uSigF * sqrt(1.0 + sq((r - uFocus) / uZR));
+  }
+  if (isPhys){
+    int blk = clamp(j / 8, 0, ${NB - 1});
+    vec4 pfx2 = texelFetch(tBlockPrefix2, ivec2(line, blk), 0);
+    fc = evalDownshiftFc(uFreq, uBandwidthFrac, pfx2.x);
+    float sigAberr = evalFatAberrSigmaM(pfx2.y, fc);
+    sig = sqrt(sq(sig * (uFreq / max(fc, 0.5))) + sq(sigAberr));
   }
   float spacing = (uConvex > 0.5) ? (uR0 + r) * 2.0 * uTheta / float(${NL}) : uWidth * max(cos(uSteer), 0.5) / float(${NL});
   float sl = max(sig / spacing, 0.35);
@@ -2566,40 +2915,65 @@ void main(){
   float slWing = max(0.55 * sl, 0.6);
   vec2 accSpk = vec2(0.0); float w2sum = 0.0;
   float accSpec = 0.0; float w1sum = 0.0;
+  float lamEff = 1540.0 / (max(fc, 0.5) * 1.0e6);
+  float defocCoeff = 3.14159265 * (1.0 / max(r, 0.004) - 1.0 / max(uFocus, 0.004)) / max(lamEff, 1e-5);
   for (int k = k0; k <= k1; k++){
     float fk = float(k);
     float w = exp(fk * fk * inv2s2);
     vec3 c = texelFetch(tShadow, ivec2(line + k, j), 0).xyz;
-    accSpk += c.xy * w;
-    w2sum += w * w;
-    float wSpec = w;
-    if (uAcousticsV5 > 0.5){
-      // Subtle -26 dB (0.050) lateral sidelobe wing for authentic bright-reflector bleed
+    if (isIQ){
+      float uAp = clamp(abs(fk) / max(2.8 * sl, 1.0), 0.0, 1.0);
+      float wHann = 0.5 + 0.5 * cos(3.14159265 * uAp);
       float dWing = (abs(fk) - 2.6 * sl) / slWing;
-      wSpec += 0.050 * exp(-0.5 * dWing * dWing);
+      float wIq = w * mix(1.0, wHann, 0.35) + 0.040 * exp(-0.5 * dWing * dWing);
+      float dxM = fk * spacing;
+      // Residual dynamic-receive-focused phase error across lateral aperture
+      float defocPh = clamp(dxM * dxM * defocCoeff * 0.12, -0.6, 0.6);
+      float cp = cos(defocPh), sp = sin(defocPh);
+      vec2 cRot = vec2(c.x * cp - c.y * sp, c.x * sp + c.y * cp);
+      accSpk += cRot * wIq;
+      w2sum += wIq * wIq;
+    } else {
+      accSpk += c.xy * w;
+      w2sum += w * w;
+      float wSpec = w;
+      if (uAcousticsV5 > 0.5){
+        // Subtle -26 dB (0.050) / -28 dB (0.040) lateral sidelobe wing for authentic bright-reflector bleed
+        float dWing = (abs(fk) - 2.6 * sl) / slWing;
+        float wingAmp = isPhys ? 0.040 : 0.050;
+        wSpec += wingAmp * exp(-0.5 * dWing * dWing);
+      }
+      accSpec += c.z * wSpec;
+      w1sum += wSpec;
     }
-    accSpec += c.z * wSpec;
-    w1sum += wSpec;
   }
-  oc = vec4(accSpk / sqrt(max(w2sum, 1e-6)), accSpec / max(w1sum, 1e-6), 1.0);
+  oc = vec4(accSpk / sqrt(max(w2sum, 1e-6)), isIQ ? 0.0 : (accSpec / max(w1sum, 1e-6)), 1.0);
 }`;
 
 const AXIAL_FS = COMMON + /* glsl */ `
-uniform sampler2D tLat, tBlockPrefix;
+uniform sampler2D tLat, tBlockPrefix, tBlockPrefix2;
 uniform float uSigZ;
 in vec2 vUv; out vec4 oc;
 void main(){
   int line = int(gl_FragCoord.x), j = int(gl_FragCoord.y);
   float dz = rayMaxDepth() / float(${NS});
-  float lam = 1540.0 / (uFreq * 1.0e6);
+  bool isPhys = (uAcousticsMode > 1.5);
+  bool isIQ = (uAcousticsMode > 2.5);
+  float fc = uFreq;
   float sigZEff = uSigZ;
-  if (uAcousticsV5 > 0.5){
+  if (isPhys){
+    int blk = clamp(j / 8, 0, ${NB - 1});
+    float cumAlpha0 = texelFetch(tBlockPrefix2, ivec2(line, blk), 0).x;
+    fc = evalDownshiftFc(uFreq, uBandwidthFrac, cumAlpha0);
+    sigZEff = uSigZ * (uFreq / max(fc, 0.5));
+  } else if (uAcousticsV5 > 0.5){
     // Stage 3: depth-dependent frequency downshift broadening axial pulse with cumulative attenuation
     int blk = clamp(j / 8, 0, ${NB - 1});
     float cumAttenDb = min(2.0 * uFreq * texelFetch(tBlockPrefix, ivec2(line, blk), 0).x, 60.0);
     float downshift = clamp(0.70 * cumAttenDb / max(uFreq * 10.0, 1.0), 0.0, 0.65);
     sigZEff = uSigZ * (1.0 + downshift);
   }
+  float lam = 1540.0 / (max(fc, 0.5) * 1.0e6);
   float sz = max(1.05 * sigZEff / dz, 0.45);
   float szSpec = max(((uAcousticsV5 > 0.5) ? 0.94 : 0.78) * sigZEff / dz, 0.40);
   int taps = int(min(ceil(3.0 * max(sz, szSpec)), 40.0));
@@ -2608,6 +2982,29 @@ void main(){
   float inv2sz2 = -0.5 / (sz * sz);
   float inv2ss2 = -0.5 / (szSpec * szSpec);
   float dph = 6.2831853 * dz * 2.0 / lam;
+  if (isIQ){
+    // Matched baseband complex (I, Q) pulse demodulation at chirp-free nominal f0/1540 carrier
+    // (axial pulse width sigZEff still broadens with cumulative downshifted fc from tBlockPrefix2).
+    float lam0 = 1540.0 / (max(uFreq, 0.5) * 1.0e6);
+    float dphIq = 6.2831853 * dz * 2.0 / lam0;
+    float ph0 = -float(k0) * dphIq;
+    vec2 stepD = vec2(cos(-dphIq), sin(-dphIq));
+    vec2 pD = vec2(cos(ph0), sin(ph0));
+    vec2 aIq = vec2(0.0);
+    float w2sum = 0.0;
+    for (int k = k0; k <= k1; k++){
+      float fk = float(k);
+      float e = exp(fk * fk * inv2sz2);
+      vec2 c = texelFetch(tLat, ivec2(line, j + k), 0).xy;
+      vec2 sp = c * e;
+      aIq += vec2(sp.x * pD.x - sp.y * pD.y, sp.x * pD.y + sp.y * pD.x);
+      w2sum += e * e;
+      pD = vec2(pD.x * stepD.x - pD.y * stepD.y, pD.x * stepD.y + pD.y * stepD.x);
+    }
+    float env = length(aIq * (0.42 / sqrt(max(w2sum, 1e-6))));
+    oc = vec4(env, 0.0, 0.0, 1.0);
+    return;
+  }
   float ph0 = float(k0) * dph;
   vec2 step1 = vec2(cos(-0.18 * dph), sin(-0.18 * dph));
   vec2 step2 = vec2(cos( 0.18 * dph), sin( 0.18 * dph));
@@ -2783,6 +3180,9 @@ export class USSim {
   readonly rtBlock: THREE.WebGLRenderTarget;
   readonly rtBlockGroup: THREE.WebGLRenderTarget;
   readonly rtBlockPrefix: THREE.WebGLRenderTarget;
+  readonly rtBlock2: THREE.WebGLRenderTarget;
+  readonly rtBlockGroup2: THREE.WebGLRenderTarget;
+  readonly rtBlockPrefix2: THREE.WebGLRenderTarget;
   readonly rtTrans: THREE.WebGLRenderTarget;
   readonly rtShadow: THREE.WebGLRenderTarget;
   readonly rtLat: THREE.WebGLRenderTarget;
@@ -2791,11 +3191,14 @@ export class USSim {
   readonly rtCompB: THREE.WebGLRenderTarget;
   readonly rtEnvRaw: THREE.WebGLRenderTarget;
   readonly rtEnv: THREE.WebGLRenderTarget;
+  readonly rtEnvCompare: THREE.WebGLRenderTarget;
 
   private label: LabelMap;
   private boneLabel: LabelMap;
   private tissueWorkingBuf = new Float32Array(TISSUE_TABLE_FLOATS);
   private tissueTableHash = '';
+  private physWorkingBuf = new Float32Array(PHYS_TABLE_FLOATS);
+  private physTableHash = '';
   private tubeSegBuf = new Float32Array(TUBE_MAX_SEGMENTS * 4 * 4);
   private tubeTileBuf = new Float32Array(TUBE_TILE_GRID * TUBE_TILE_TEXELS_X * TUBE_TILE_GRID * 4);
   readonly tubeSegTex: THREE.DataTexture;
@@ -2809,11 +3212,14 @@ export class USSim {
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private pSlice; private pSmoothH; private pSmoothV; private pContext; private pTissueField;
   private pPleura; private pScat; private pLabel; private pBlock; private pBlockGroup; private pBlockPrefix;
+  private pBlock2; private pBlockGroup2; private pBlockPrefix2;
   private pTrans; private pShadow; private pLat; private pAx; private pCompAccum; private pSri;
   readonly common: Record<string, THREE.IUniform>;
   readonly tissueTex: THREE.DataTexture;
+  readonly physTex: THREE.DataTexture;
 
   acousticsMode: AcousticsMode;
+  compareAcousticsMode: AcousticsMode | null = null;
   private visualSyncVersion = 0;
   private lastSlicePhysSig = '';
   private lastDeformSig = '';
@@ -2831,7 +3237,12 @@ export class USSim {
   private _fMinus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
   private _fPlus: PlaneFrame = { origin: new THREE.Vector3(), lat: new THREE.Vector3(), depth: new THREE.Vector3(), elev: new THREE.Vector3(), uMin: 0, uMax: 0, vMin: 0, vMax: 0 };
 
-  constructor(tissueTable: Float32Array, label: LabelMap, boneLabel: LabelMap) {
+  constructor(
+    tissueTable: Float32Array,
+    label: LabelMap,
+    boneLabel: LabelMap,
+    physTableOrTex?: Float32Array | THREE.DataTexture,
+  ) {
     this.label = label;
     this.boneLabel = boneLabel;
     this.acousticsMode = resolveAcousticsMode();
@@ -2854,6 +3265,9 @@ export class USSim {
     this.rtBlock = new THREE.WebGLRenderTarget(NL, NB, hf);
     this.rtBlockGroup = new THREE.WebGLRenderTarget(NL, NB / 16, hf);
     this.rtBlockPrefix = new THREE.WebGLRenderTarget(NL, NB, hf);
+    this.rtBlock2 = new THREE.WebGLRenderTarget(NL, NB, hf);
+    this.rtBlockGroup2 = new THREE.WebGLRenderTarget(NL, NB / 16, hf);
+    this.rtBlockPrefix2 = new THREE.WebGLRenderTarget(NL, NB, hf);
     this.rtTrans = new THREE.WebGLRenderTarget(NL, NS, hf);
     this.rtShadow = new THREE.WebGLRenderTarget(NL, NS, hf);
     this.rtLat = new THREE.WebGLRenderTarget(NL, NS, hf);
@@ -2862,6 +3276,7 @@ export class USSim {
     this.rtCompB = new THREE.WebGLRenderTarget(NL, NS, hfLin);
     this.rtEnvRaw = new THREE.WebGLRenderTarget(NL, NS, hfLin);
     this.rtEnv = new THREE.WebGLRenderTarget(NL, NS, hfLin);
+    this.rtEnvCompare = new THREE.WebGLRenderTarget(NL, NS, hfLin);
 
     // R01 fix: never pass caller's cached Float32Array directly to DataTexture; copy into private working buffer.
     // Tiled 1024 x (TISSUE_TABLE_ROWS * 4) layout guarantees MAX_TEXTURE_SIZE safety with zero buffer repacking:
@@ -2872,6 +3287,14 @@ export class USSim {
     this.tissueTex.magFilter = THREE.NearestFilter;
     this.tissueTex.generateMipmaps = false;
     this.tissueTex.needsUpdate = true;
+
+    // R02 physical medium table (strictly separate from R01; 1024 x 8 RGBA32F)
+    this.copyPhysTableIntoWorkingBuf(physTableOrTex ?? buildDefaultPhysicalMediumTable());
+    this.physTex = new THREE.DataTexture(this.physWorkingBuf, PHYS_TABLE_W, PHYS_TABLE_ROWS, THREE.RGBAFormat, THREE.FloatType);
+    this.physTex.minFilter = THREE.NearestFilter;
+    this.physTex.magFilter = THREE.NearestFilter;
+    this.physTex.generateMipmaps = false;
+    this.physTex.needsUpdate = true;
 
     this.tubeSegTex = new THREE.DataTexture(this.tubeSegBuf, TUBE_MAX_SEGMENTS, 4, THREE.RGBAFormat, THREE.FloatType);
     this.tubeSegTex.minFilter = THREE.NearestFilter;
@@ -2916,7 +3339,9 @@ export class USSim {
       uCouplingLeft: { value: 1 },
       uCouplingRight: { value: 1 },
       uCouplingQuality: { value: 1 },
-      uAcousticsV5: { value: this.acousticsMode === 'v5' ? 1 : 0 },
+      uAcousticsV5: { value: this.acousticsMode === 'v4' ? 0 : 1 },
+      uAcousticsMode: { value: acousticsModeIndex(this.acousticsMode) },
+      uBandwidthFrac: { value: 0.62 },
       uHasSheets: { value: lblAny.hasActiveSheets?.() ? 1 : 0 },
       uTubeSegCount: { value: 0 },
       tA0: { value: label.rtA.textures[0] }, tA1: { value: label.rtA.textures[1] },
@@ -2926,6 +3351,7 @@ export class USSim {
       tSheetB0: { value: sheetB0 }, tSheetB1: { value: sheetB1 },
       tTubeSegs: { value: this.tubeSegTex }, tTubeTiles: { value: this.tubeTileTex },
       tTissue: { value: this.tissueTex },
+      tPhys: { value: this.physTex },
     };
 
     if (typeof window !== 'undefined') {
@@ -2934,6 +3360,8 @@ export class USSim {
         ...(w.__sonobodyV5 ?? {}),
         setAcousticsMode: (mode: AcousticsMode) => this.setAcousticsMode(mode),
         getAcousticsMode: () => this.getAcousticsMode(),
+        setCompareAcousticsMode: (mode: AcousticsMode | null) => this.setCompareAcousticsMode(mode),
+        getCompareAcousticsMode: () => this.getCompareAcousticsMode(),
         sim: this,
       };
     }
@@ -2999,11 +3427,22 @@ export class USSim {
       tBlock: { value: this.rtBlock.texture },
       tBlockGroup: { value: this.rtBlockGroup.texture },
     });
+    this.pBlock2 = quadPass(BLOCK2_FS, {
+      ...this.common,
+      tScat0: { value: this.rtScat.textures[0] },
+      tScat1: { value: this.rtScat.textures[1] },
+    });
+    this.pBlockGroup2 = quadPass(BLOCK_GROUP2_FS, { tBlock2: { value: this.rtBlock2.texture } });
+    this.pBlockPrefix2 = quadPass(BLOCK_PREFIX2_FS, {
+      tBlock2: { value: this.rtBlock2.texture },
+      tBlockGroup2: { value: this.rtBlockGroup2.texture },
+    });
     this.pTrans = quadPass(TRANSMIT_FS, {
       ...this.common,
       tScat0: { value: this.rtScat.textures[0] },
       tScat1: { value: this.rtScat.textures[1] },
       tBlockPrefix: { value: this.rtBlockPrefix.texture },
+      tBlockPrefix2: { value: this.rtBlockPrefix2.texture },
       uTime: { value: 0 },
       uTGC: { value: this.tgc },
       uTgcNear: { value: this.tgcNear },
@@ -3018,12 +3457,14 @@ export class USSim {
     this.pLat = quadPass(LATERAL_FS, {
       ...this.common,
       tShadow: { value: this.rtShadow.texture },
+      tBlockPrefix2: { value: this.rtBlockPrefix2.texture },
       uSigF: { value: 0.0005 }, uFocus: { value: 0.04 }, uZR: { value: 0.02 },
     });
     this.pAx = quadPass(AXIAL_FS, {
       ...this.common,
       tLat: { value: this.rtLat.texture },
       tBlockPrefix: { value: this.rtBlockPrefix.texture },
+      tBlockPrefix2: { value: this.rtBlockPrefix2.texture },
       uSigZ: { value: 0.0002 },
     });
     this.pCompAccum = quadPass(COMPOUND_ACCUM_FS, {
@@ -3048,12 +3489,37 @@ export class USSim {
     this.tissueTableHash = hashTissueTable(this.tissueWorkingBuf);
   }
 
+  private copyPhysTableIntoWorkingBuf(physTableOrTex: Float32Array | THREE.DataTexture) {
+    this.physWorkingBuf.fill(0);
+    const src = physTableOrTex instanceof Float32Array
+      ? physTableOrTex
+      : (physTableOrTex?.image?.data instanceof Float32Array ? physTableOrTex.image.data : buildDefaultPhysicalMediumTable());
+    const n = Math.min(src.length, this.physWorkingBuf.length);
+    for (let i = 0; i < n; i++) {
+      this.physWorkingBuf[i] = src[i];
+    }
+    this.physTableHash = hashPhysicalMediumTable(this.physWorkingBuf);
+  }
+
+  private applyModeUniforms(mode: AcousticsMode) {
+    this.common.uAcousticsV5.value = mode === 'v4' ? 0 : 1;
+    this.common.uAcousticsMode.value = acousticsModeIndex(mode);
+  }
+
   getTissueTableHash(): string {
     return this.tissueTableHash;
   }
 
   getTissueWorkingBufferCopy(): Float32Array {
     return new Float32Array(this.tissueWorkingBuf);
+  }
+
+  getPhysTableHash(): string {
+    return this.physTableHash;
+  }
+
+  getPhysWorkingBufferCopy(): Float32Array {
+    return new Float32Array(this.physWorkingBuf);
   }
 
   getTransducerProfile(): TransducerProfile {
@@ -3082,14 +3548,27 @@ export class USSim {
   }
 
   setAcousticsMode(mode: AcousticsMode) {
-    const next: AcousticsMode = mode === 'v4' ? 'v4' : 'v5';
+    const next: AcousticsMode = (mode === 'v4' || mode === 'v5' || mode === 'hybrid' || mode === 'iq') ? mode : 'iq';
     this.acousticsMode = next;
-    this.common.uAcousticsV5.value = next === 'v5' ? 1 : 0;
+    this.applyModeUniforms(next);
     this.visualSyncVersion++;
   }
 
   getAcousticsMode(): AcousticsMode {
     return this.acousticsMode;
+  }
+
+  setCompareAcousticsMode(mode: AcousticsMode | null) {
+    if (mode === null) {
+      this.compareAcousticsMode = null;
+    } else if (mode === 'v4' || mode === 'v5' || mode === 'hybrid' || mode === 'iq') {
+      this.compareAcousticsMode = mode;
+    }
+    this.visualSyncVersion++;
+  }
+
+  getCompareAcousticsMode(): AcousticsMode | null {
+    return this.compareAcousticsMode;
   }
 
   getVisualSyncVersion(): number {
@@ -3104,7 +3583,12 @@ export class USSim {
       block: BLOCK_FS,
       blockGroup: BLOCK_GROUP_FS,
       blockPrefix: BLOCK_PREFIX_FS,
+      block2: BLOCK2_FS,
+      blockGroup2: BLOCK_GROUP2_FS,
+      blockPrefix2: BLOCK_PREFIX2_FS,
       transmit: TRANSMIT_FS,
+      lateral: LATERAL_FS,
+      axial: AXIAL_FS,
     };
   }
 
@@ -3129,6 +3613,7 @@ export class USSim {
     this.tubeSegSubDirty = false;
     this.tubeTileSubDirty = false;
     this.tissueTex.needsUpdate = true;
+    this.physTex.needsUpdate = true;
     this.tubeSegTex.needsUpdate = true;
     this.tubeTileTex.needsUpdate = true;
     this.emptySheetTex.needsUpdate = true;
@@ -3333,9 +3818,16 @@ export class USSim {
     }
   }
 
-  updatePod(tissueTable: Float32Array, label: LabelMap, boneLabel: LabelMap) {
+  updatePod(
+    tissueTable: Float32Array,
+    label: LabelMap,
+    boneLabel: LabelMap,
+    physTableOrTex?: Float32Array | THREE.DataTexture,
+  ) {
     this.copyTissueTableIntoWorkingBuf(tissueTable);
     this.tissueTex.needsUpdate = true;
+    this.copyPhysTableIntoWorkingBuf(physTableOrTex ?? buildDefaultPhysicalMediumTable());
+    this.physTex.needsUpdate = true;
     this.label = label;
     this.boneLabel = boneLabel;
     this.common.tA0.value = label.rtA.textures[0];
@@ -3389,6 +3881,7 @@ export class USSim {
     c.uConvex.value = p.kind === 'convex' ? 1 : 0;
     c.uR0.value = p.radius; c.uTheta.value = p.thetaMax; c.uWidth.value = p.width;
     c.uDepth.value = p.depth; c.uFreq.value = p.freq;
+    c.uBandwidthFrac.value = profile.fractionalBandwidth;
     c.uLM.value.set(f.uMin, f.uMax, f.vMin, f.vMax);
 
     this.pTissueField.mat.uniforms.uTime.value = timeSec;
@@ -3459,7 +3952,7 @@ export class USSim {
       const frameGeomSig = `${p.kind}|${p.depth.toFixed(5)}|${p.width.toFixed(5)}|${p.radius.toFixed(5)}|${p.thetaMax.toFixed(5)}|${f.uMin.toFixed(5)},${f.uMax.toFixed(5)},${f.vMin.toFixed(5)},${f.vMax.toFixed(5)}`;
       const deformSig = `${Number(c.uDeformOn.value)}|${Number(c.uDeformIndent.value).toFixed(4)}|${Number(c.uDeformRadius.value).toFixed(4)}|${dOrig.x.toFixed(4)},${dOrig.y.toFixed(4)},${dOrig.z.toFixed(4)}|${dDir.x.toFixed(3)},${dDir.y.toFixed(3)},${dDir.z.toFixed(3)}`;
       const injSig = `${Number(c.uInjOn.value)}|${injC.x.toFixed(4)},${injC.y.toFixed(4)}|${injR.x.toFixed(4)},${injR.y.toFixed(4)}`;
-      const physSig = `${deformSig}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${curRespExc.toFixed(5)}|e${this.excludedVersion}|${injSig}|el${this.elevSlices}|${this.acousticsMode}|s${hasSheets}|t${Number(c.uTubeSegCount.value)}`;
+      const physSig = `${deformSig}|${Number(c.uVeinCompress.value).toFixed(3)}|${Number(c.uArteryPulse.value).toFixed(3)}|${curRespExc.toFixed(5)}|e${this.excludedVersion}|${injSig}|el${this.elevSlices}|v5:${this.acousticsMode === 'v4' ? 0 : 1}|s${hasSheets}|t${Number(c.uTubeSegCount.value)}`;
       const physSliceDirty = physSig !== this.lastSlicePhysSig;
       const geomChanged = frameGeomSig !== this.lastFrameGeomSig;
       const respExcChanged = Math.abs(curRespExc - this.lastLabelRespExcM) > 1e-5;
@@ -3530,34 +4023,55 @@ export class USSim {
         this.pleuraDirty = false;
       }
 
-      for (let i = 0; i < N; i++) {
-        const { steerRad, weight } = sched[i];
-        c.uSteer.value = steerRad;
-        this.pScat.mat.uniforms.uAngleIdx.value = i;
-        runPass(this.pScat, this.rtScat);
-        runPass(this.pBlock, this.rtBlock);
-        runPass(this.pBlockGroup, this.rtBlockGroup);
-        runPass(this.pBlockPrefix, this.rtBlockPrefix);
-        runPass(this.pTrans, this.rtTrans);
-        runPass(this.pShadow, this.rtShadow);
-        runPass(this.pLat, this.rtLat);
+      const runStage2 = (mode: AcousticsMode, targetEnv: THREE.WebGLRenderTarget, runLabel: boolean) => {
+        const modeIdx = acousticsModeIndex(mode);
+        const runBlock2 = modeIdx >= 2;
+        this.applyModeUniforms(mode);
+        for (let i = 0; i < N; i++) {
+          const { steerRad, weight } = sched[i];
+          c.uSteer.value = steerRad;
+          this.pScat.mat.uniforms.uAngleIdx.value = i;
+          runPass(this.pScat, this.rtScat);
+          runPass(this.pBlock, this.rtBlock);
+          runPass(this.pBlockGroup, this.rtBlockGroup);
+          runPass(this.pBlockPrefix, this.rtBlockPrefix);
+          if (runBlock2) {
+            runPass(this.pBlock2, this.rtBlock2);
+            runPass(this.pBlockGroup2, this.rtBlockGroup2);
+            runPass(this.pBlockPrefix2, this.rtBlockPrefix2);
+          }
+          runPass(this.pTrans, this.rtTrans);
+          runPass(this.pShadow, this.rtShadow);
+          runPass(this.pLat, this.rtLat);
 
-        if (N === 1) {
-          runPass(this.pAx, this.rtEnvRaw);
-        } else {
-          runPass(this.pAx, this.rtEnvTmp);
-          const cu = this.pCompAccum.mat.uniforms;
-          cu.tAccum.value = (i % 2 === 0) ? this.rtCompA.texture : this.rtCompB.texture;
-          cu.uCompFirst.value = i === 0 ? 1 : 0;
-          cu.uCompFinal.value = i === N - 1 ? 1 : 0;
-          cu.uCompWeight.value = weight;
-          const dst = (i === N - 1) ? this.rtEnvRaw : ((i % 2 === 0) ? this.rtCompB : this.rtCompA);
-          runPass(this.pCompAccum, dst);
+          if (N === 1) {
+            runPass(this.pAx, this.rtEnvRaw);
+          } else {
+            runPass(this.pAx, this.rtEnvTmp);
+            const cu = this.pCompAccum.mat.uniforms;
+            cu.tAccum.value = (i % 2 === 0) ? this.rtCompA.texture : this.rtCompB.texture;
+            cu.uCompFirst.value = i === 0 ? 1 : 0;
+            cu.uCompFinal.value = i === N - 1 ? 1 : 0;
+            cu.uCompWeight.value = weight;
+            const dst = (i === N - 1) ? this.rtEnvRaw : ((i % 2 === 0) ? this.rtCompB : this.rtCompA);
+            runPass(this.pCompAccum, dst);
+          }
+        }
+        runPass(this.pSri, targetEnv);
+        if (runLabel && (sliceChanged || physSliceDirty || needLabelRender)) runPass(this.pLabel, this.rtLabel);
+      };
+
+      const primaryMode = this.acousticsMode;
+      const compareMode = this.compareAcousticsMode;
+      // Dual-engine shared-slicer compare: Stage 1 stays shared; pLabel runs only for the primary engine.
+      runStage2(primaryMode, this.rtEnv, true);
+      if (compareMode && compareMode !== primaryMode) {
+        try {
+          runStage2(compareMode, this.rtEnvCompare, false);
+        } finally {
+          this.applyModeUniforms(primaryMode);
         }
       }
-
-      runPass(this.pSri, this.rtEnv);
-      if (sliceChanged || physSliceDirty || needLabelRender) runPass(this.pLabel, this.rtLabel);
     } finally {
       renderer.setRenderTarget(prevRT);
       renderer.setViewport(prevViewport);
@@ -3571,13 +4085,16 @@ export class USSim {
     const rts = [
       this.rtElevA, this.rtElevB, this.rtSlice, this.rtSmoothTmp, this.rtSmooth,
       this.rtContext, this.rtPlaneField, this.rtPleura, this.rtScat, this.rtLabel,
-      this.rtBlock, this.rtBlockGroup, this.rtBlockPrefix, this.rtTrans, this.rtShadow, this.rtLat,
-      this.rtEnvTmp, this.rtCompA, this.rtCompB, this.rtEnvRaw, this.rtEnv,
+      this.rtBlock, this.rtBlockGroup, this.rtBlockPrefix,
+      this.rtBlock2, this.rtBlockGroup2, this.rtBlockPrefix2,
+      this.rtTrans, this.rtShadow, this.rtLat,
+      this.rtEnvTmp, this.rtCompA, this.rtCompB, this.rtEnvRaw, this.rtEnv, this.rtEnvCompare,
     ];
     for (const rt of rts) rt.dispose();
     const passes = [
       this.pSlice, this.pSmoothH, this.pSmoothV, this.pContext, this.pTissueField,
       this.pPleura, this.pScat, this.pLabel, this.pBlock, this.pBlockGroup, this.pBlockPrefix,
+      this.pBlock2, this.pBlockGroup2, this.pBlockPrefix2,
       this.pTrans, this.pShadow, this.pLat, this.pAx, this.pCompAccum, this.pSri,
     ];
     for (const pass of passes) {
@@ -3586,6 +4103,8 @@ export class USSim {
     }
     this.tissueTex.dispose();
     this.tissueWorkingBuf.fill(0);
+    this.physTex.dispose();
+    this.physWorkingBuf.fill(0);
     this.tubeSegTex.dispose();
     this.tubeTileTex.dispose();
     this.emptySheetTex.dispose();

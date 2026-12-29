@@ -497,18 +497,20 @@ test('v5 Acoustics: ?acoustics=v4|v5 switch, evalVessel wall/lumen/shadow/enhanc
     } = await import('../../src/usSim.ts');
     const { USDisplay } = await import('../../src/display.ts');
 
-    assert.equal(resolveAcousticsMode(''), 'v5');
-    assert.equal(resolveAcousticsMode('?preset=isb'), 'v5');
+    assert.equal(resolveAcousticsMode(''), 'iq');
+    assert.equal(resolveAcousticsMode('?preset=isb'), 'iq');
     assert.equal(resolveAcousticsMode('?acoustics=v4'), 'v4');
     assert.equal(resolveAcousticsMode('?preset=fem&acoustics=V4'), 'v4');
     assert.equal(resolveAcousticsMode('?acoustics=v5'), 'v5');
+    assert.equal(resolveAcousticsMode('?acoustics=hybrid'), 'hybrid');
+    assert.equal(resolveAcousticsMode('?acoustics=iq'), 'iq');
 
     const neckManifest = loadManifest('public/models/neck_bp_v1_manifest.json');
     const neckBuf = buildTissueTable(neckManifest.structures);
     const mockLabel = { rtA: { textures: [null, null] }, rtB: { textures: [null, null] } };
     const sim = new USSim(neckBuf, mockLabel, mockLabel);
 
-    assert.equal(sim.getAcousticsMode(), 'v5');
+    assert.equal(sim.getAcousticsMode(), 'iq');
     assert.equal(sim.common.uAcousticsV5.value, 1);
     sim.setAcousticsMode('v4');
     assert.equal(sim.getAcousticsMode(), 'v4');

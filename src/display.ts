@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HASH_GLSL, ID_TISSUE_GLSL, NOISE_GLSL, type USSim } from './usSim';
+import { HASH_GLSL, ID_TISSUE_GLSL, NOISE_GLSL, type AcousticsMode, type USSim } from './usSim';
 import { HEAD_FACE_V3_LABEL_OVERRIDES, resolveStructureDisplayLabel } from './education/presets';
 
 export { HEAD_FACE_V3_LABEL_OVERRIDES, resolveStructureDisplayLabel };
@@ -350,13 +350,14 @@ ${ID_TISSUE_GLSL}
 uniform float uConvex, uR0, uTheta, uWidth, uDepth, uFreq;
 uniform float uInjOn, uNeedleOn;
 uniform vec2 uInjC, uInjR, uNeedleA, uNeedleB;
-uniform sampler2D tEnv, tInfo, tAnat, tSmooth0, tShadow, tScat0, tSlice1, tPlaneField0, tPlaneField2, tContext;
+uniform sampler2D tEnv, tEnvCompare, tInfo, tAnat, tSmooth0, tShadow, tScat0, tSlice1, tPlaneField0, tPlaneField2, tContext;
 uniform vec4 uLM;
 uniform vec4 uAnatRect; // uMin, uMax, vTop, vBot
 uniform vec4 uView;     // viewport w, h (px), pxPerM, top padding px
 uniform float uVTop;    // plane v at top of image (m)
 uniform int uMode, uDebugMode;
 uniform float uSplit, uGain, uDR, uSeed, uAlphaOut, uElecNoiseOn, uContourAlpha, uAcousticsV5;
+uniform float uCompareSplitOn, uCompareSplitX, uCompareV5;
 ` + HASH_GLSL + /* glsl */ `
 in vec2 vUv;
 out vec4 fragColor;
@@ -382,25 +383,27 @@ float idAtPx(vec2 px){
   if (b.z < 0.5) return -1.0;
   return decodeIdFloat(texture(tInfo, b.xy).x);
 }
-float sonoAt(vec3 b, vec2 px){
-  float env = texture(tEnv, b.xy).x;
+float sonoFromEnv(float env, vec3 b, vec2 px, float isV5){
   float rcm = b.y * uDepth * 100.0;
-  float nDb = (uAcousticsV5 > 0.5)
+  float nDb = (isV5 > 0.5)
     ? (-67.5 + min(2.0 * uFreq * 0.14 * rcm, 11.0))
     : (-74.0 + min(2.0 * uFreq * 0.16 * rcm, 18.0));
   vec3 h = hash3(vec3(px, uSeed));
   float n = (uElecNoiseOn > 0.5)
     ? (pow(10.0, nDb / 20.0) * sqrt(max(-2.0 * log(clamp(h.x, 1e-6, 1.0)), 0.0)))
     : 0.0;
-  env = sqrt(env * env + n * n);
-  float v5Gain = (uAcousticsV5 > 0.5) ? 5.0 : 0.0;
-  float db = 20.0 * log(max(env, 1e-7)) / log(10.0) + uGain + v5Gain;
+  float envN = sqrt(env * env + n * n);
+  float v5Gain = (isV5 > 0.5) ? 5.0 : 0.0;
+  float db = 20.0 * log(max(envN, 1e-7)) / log(10.0) + uGain + v5Gain;
   float g = clamp((db + uDR) / uDR, 0.0, 1.0);
   float lutBase = 0.028;
   float loToe = lutBase + smoothstep(0.0, 0.20, g) * 0.068;
   float sCurve = g * g * (3.0 - 2.0 * g);
   float lut = lutBase + (pow(g, 1.88) * 0.92 + sCurve * 0.08) * (0.965 - lutBase);
   return clamp(mix(loToe, lut, smoothstep(0.06, 0.28, g)), 0.0, 0.965);
+}
+float sonoAt(vec3 b, vec2 px){
+  return sonoFromEnv(texture(tEnv, b.xy).x, b, px, uAcousticsV5);
 }
 
 vec3 debugColor(vec3 b, vec2 uv){
@@ -492,7 +495,14 @@ void main(){
     fragColor = vec4(debugColor(b, uv), 1.0);
     return;
   }
-  float g = sonoAt(b, px);
+  bool useCompare = (uCompareSplitOn > 0.5 && uMode != 1);
+  float cxs = uCompareSplitX * uView.x;
+  float g;
+  if (useCompare && px.x >= cxs){
+    g = sonoFromEnv(texture(tEnvCompare, b.xy).x, b, px, uCompareV5);
+  } else {
+    g = sonoAt(b, px);
+  }
   vec3 sono = vec3(g);
   vec3 col;
   if (uMode == 0) col = sono;
@@ -504,6 +514,9 @@ void main(){
     float xs = uSplit * uView.x;
     col = px.x < xs ? anatomyAt(b, px, uv) : sono;
     if (abs(px.x - xs) < 1.2) col = vec3(0.95, 0.55, 0.2);
+  }
+  if (useCompare && abs(px.x - cxs) < 1.5){
+    col = mix(vec3(0.28, 0.86, 0.98), vec3(0.98, 0.72, 0.22), smoothstep(0.45, 0.55, abs(vUv.y - 0.5)));
   }
   if (uContourAlpha > 0.001 && uMode != 1){
     float id = decodeIdFloat(texture(tInfo, b.xy).x);
@@ -551,6 +564,13 @@ export class USDisplay {
   elecNoiseOn = true;
   alphaOut = 0;
   contourOverlayAlpha = 0;
+  compareSplitOn = false;
+  compareSplitX = 0.5;
+  compareRightMode: AcousticsMode = 'v5';
+  compareV5 = 1;
+  private roiBuf = new Uint8Array(32 * 32 * 4);
+  private cachedRoiSnr: number | null = null;
+  private snrReadInFlight = false;
   pxPerM = 1;
   vTop = 0;
   padTop = 0;
@@ -596,7 +616,8 @@ export class USDisplay {
         uInjOn: sim.common.uInjOn, uInjC: sim.common.uInjC, uInjR: sim.common.uInjR,
         uNeedleOn: sim.common.uNeedleOn, uNeedleA: sim.common.uNeedleA, uNeedleB: sim.common.uNeedleB,
         uLM: sim.common.uLM,
-        tEnv: { value: sim.rtEnv.texture }, tInfo: { value: sim.rtScat.textures[1] }, tAnat: { value: this.rtAnat.texture },
+        tEnv: { value: sim.rtEnv.texture }, tEnvCompare: { value: sim.rtEnvCompare.texture },
+        tInfo: { value: sim.rtScat.textures[1] }, tAnat: { value: this.rtAnat.texture },
         tSmooth0: { value: sim.rtSmooth.textures[0] }, tShadow: { value: sim.rtShadow.texture }, tScat0: { value: sim.rtScat.textures[0] },
         tSlice1: { value: sim.rtSlice.textures[1] }, tPlaneField0: { value: sim.rtPlaneField.textures[0] },
         tPlaneField2: { value: sim.rtPlaneField.textures[2] }, tContext: { value: sim.rtContext.texture },
@@ -605,6 +626,9 @@ export class USDisplay {
         uSplit: { value: 0.5 }, uGain: { value: -6 }, uDR: { value: 60 }, uSeed: { value: 1 },
         uAlphaOut: { value: 0 }, uElecNoiseOn: { value: 1 }, uContourAlpha: { value: 0 },
         uAcousticsV5: sim.common.uAcousticsV5,
+        uCompareSplitOn: { value: 0 },
+        uCompareSplitX: { value: 0.5 },
+        uCompareV5: { value: 1 },
       },
     });
     this.mainGeo = new THREE.PlaneGeometry(2, 2);
@@ -654,6 +678,107 @@ export class USDisplay {
   setContourOverlayAlpha(alpha: number) {
     this.contourOverlayAlpha = Math.max(0, Math.min(1, alpha));
     this.mat.uniforms.uContourAlpha.value = this.contourOverlayAlpha;
+  }
+
+  setCompareSplit(on: boolean, splitX?: number, rightMode?: AcousticsMode) {
+    this.compareSplitOn = Boolean(on);
+    if (splitX !== undefined && Number.isFinite(splitX)) {
+      this.compareSplitX = Math.max(0.08, Math.min(0.92, splitX));
+    }
+    if (rightMode !== undefined) {
+      this.compareRightMode = rightMode;
+      this.compareV5 = rightMode === 'v4' ? 0 : 1;
+    }
+    this.mat.uniforms.uCompareSplitOn.value = this.compareSplitOn ? 1 : 0;
+    this.mat.uniforms.uCompareSplitX.value = this.compareSplitX;
+    this.mat.uniforms.uCompareV5.value = this.compareV5;
+    this.cacheDirty = true;
+  }
+
+  getCompareSplit() {
+    return {
+      on: this.compareSplitOn,
+      splitX: this.compareSplitX,
+      rightMode: this.compareRightMode,
+    };
+  }
+
+  private computeRoiSnrFromBuf(): number | null {
+    let sum = 0;
+    let sum2 = 0;
+    let cnt = 0;
+    for (let i = 0; i < 32 * 32; i++) {
+      const o = i * 4;
+      const v = this.roiBuf[o];
+      if (v <= 8) continue;
+      sum += v;
+      sum2 += v * v;
+      cnt++;
+    }
+    if (cnt < 64) return null;
+    const mean = sum / cnt;
+    const varV = Math.max(0, sum2 / cnt - mean * mean);
+    const std = Math.sqrt(varV);
+    if (std < 1e-3) return null;
+    return mean / std;
+  }
+
+  /** Lightweight ROI speckle SNR from cached RGBA8 US output (intended to be throttled >=500 ms). */
+  readCachedRoiSnr(renderer: THREE.WebGLRenderer): number | null {
+    const rw = this.rtCache.width;
+    const rh = this.rtCache.height;
+    if (rw < 48 || rh < 48) return null;
+    const x0 = Math.max(0, Math.floor(rw * 0.42) - 16);
+    const y0 = Math.max(0, Math.floor(rh * 0.48) - 16);
+    if (x0 + 32 > rw || y0 + 32 > rh) return null;
+    const prev = renderer.getRenderTarget();
+    try {
+      renderer.readRenderTargetPixels(this.rtCache, x0, y0, 32, 32, this.roiBuf);
+    } catch {
+      return null;
+    } finally {
+      renderer.setRenderTarget(prev);
+    }
+    const snr = this.computeRoiSnrFromBuf();
+    this.cachedRoiSnr = snr;
+    return snr;
+  }
+
+  /** Non-blocking WebGL2 PBO + fenceSync ROI speckle SNR readback (zero main-thread glFinish stall). */
+  requestCachedRoiSnrAsync(renderer: THREE.WebGLRenderer, onReady?: (snr: number | null) => void): number | null {
+    const rw = this.rtCache.width;
+    const rh = this.rtCache.height;
+    if (this.snrReadInFlight || rw < 48 || rh < 48) return this.cachedRoiSnr;
+    const x0 = Math.max(0, Math.floor(rw * 0.42) - 16);
+    const y0 = Math.max(0, Math.floor(rh * 0.48) - 16);
+    if (x0 + 32 > rw || y0 + 32 > rh) return this.cachedRoiSnr;
+    const asyncFn = (renderer as unknown as {
+      readRenderTargetPixelsAsync?: (
+        rt: THREE.WebGLRenderTarget,
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        buf: Uint8Array
+      ) => Promise<Uint8Array>;
+    }).readRenderTargetPixelsAsync;
+    if (typeof asyncFn !== 'function') {
+      const snr = this.readCachedRoiSnr(renderer);
+      onReady?.(snr);
+      return snr;
+    }
+    this.snrReadInFlight = true;
+    asyncFn.call(renderer, this.rtCache, x0, y0, 32, 32, this.roiBuf)
+      .then(() => {
+        const s = this.computeRoiSnrFromBuf();
+        this.cachedRoiSnr = s;
+        onReady?.(s);
+      })
+      .catch(() => {})
+      .finally(() => {
+        this.snrReadInFlight = false;
+      });
+    return this.cachedRoiSnr;
   }
 
   invalidateAnatomy() {
@@ -736,6 +861,9 @@ export class USDisplay {
     u.uAlphaOut.value = this.alphaOut;
     u.uElecNoiseOn.value = this.elecNoiseOn ? 1 : 0;
     u.uContourAlpha.value = this.contourOverlayAlpha;
+    u.uCompareSplitOn.value = this.compareSplitOn ? 1 : 0;
+    u.uCompareSplitX.value = this.compareSplitX;
+    u.uCompareV5.value = this.compareV5;
     renderer.setRenderTarget(target);
     renderer.render(this.scene, this.cam);
   }
@@ -815,6 +943,7 @@ export class USDisplay {
     const prevVTop = u.uVTop.value;
     const prevMode = u.uMode.value;
     const prevAlphaOut = u.uAlphaOut.value;
+    const prevCompareOn = u.uCompareSplitOn.value;
     const save = { pxPerM: this.pxPerM, vTop: this.vTop, padTop: this.padTop };
     const ppm = Math.min(w / (r.uMax - r.uMin), h / (r.vBot - r.vTop));
     try {
@@ -824,6 +953,7 @@ export class USDisplay {
       u.uGain.value = this.gain; u.uDR.value = this.dr; u.uAlphaOut.value = 1;
       u.uElecNoiseOn.value = this.elecNoiseOn ? 1 : 0;
       u.uContourAlpha.value = this.contourOverlayAlpha;
+      u.uCompareSplitOn.value = 0;
       renderer.setScissorTest(false);
       renderer.setRenderTarget(target);
       renderer.setClearColor(0x000000, 0);
@@ -834,6 +964,7 @@ export class USDisplay {
       u.uVTop.value = prevVTop;
       u.uMode.value = prevMode;
       u.uAlphaOut.value = prevAlphaOut;
+      u.uCompareSplitOn.value = prevCompareOn;
       renderer.setRenderTarget(prevRT);
       renderer.setViewport(prevViewport);
       renderer.setScissor(prevScissor);

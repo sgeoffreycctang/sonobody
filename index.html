@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
-  <title>SonoBody v6.2.0 — whole-body regional sonoanatomy simulator</title>
+  <title>SonoBody Physics Lab v6.2.0 — whole-body regional sonoanatomy simulator</title>
 </head>
 <body>
   <canvas id="gl"></canvas>
   <header id="top">
     <div class="brand">
       <b>SonoBody</b>
-      <a id="verBadge" class="ver-badge" href="https://github.com/sgeoffreycctang/sonobody/tree/v6.2.0" target="_blank" rel="noopener" title="SonoBody v6.2.0 — View Release &amp; Changelog on GitHub">v6.2.0</a>
-      <span class="brand-sub">whole-body sonoanatomy</span>
+      <a id="verBadge" class="ver-badge" href="https://github.com/sgeoffreycctang/sonobody-physics" target="_blank" rel="noopener" title="SonoBody Physics Lab (v6.2.0) — Acoustic Physics Engine Lab">v6.2.0</a>
+      <span class="brand-sub">physics lab</span>
     </div>
     <button id="sideBtn" type="button" class="chip side-btn" title="Switch probe side (Right / Left) over shared asymmetric anatomy">⇄ Right Side</button>
     <div id="topNavStrip" class="top-nav-strip">
@@ -60,6 +60,26 @@
           <label><input type="checkbox" id="cleanImgToggle" /> Clean</label>
           <button id="examModeBtn" type="button" class="chip" title="Hide labels/contours and test structure identification">🎓 Exam</button>
         </div>
+      </div>
+      <div id="usPhysicsBar" class="us-physics-bar" role="toolbar" aria-label="Ultrasound physics engine">
+        <div class="seg">
+          <button type="button" data-phys-mode="iq" title="Coherent Complex-IQ multi-scatterer wave engine">IQ Physics</button>
+          <button type="button" data-phys-mode="hybrid" title="Hybrid Physical Fresnel/Snell + tissue field priors">Hybrid</button>
+          <button type="button" data-phys-mode="v5" title="SonoBody v5.x reference acoustics">v5</button>
+        </div>
+        <button id="usPhysicsSplitBtn" type="button" class="chip" aria-pressed="false" title="Shared-slicer side-by-side physics split compare">Split</button>
+        <select id="usPhysicsRightSel" class="us-phys-right-sel" hidden aria-label="Right compare physics engine">
+          <option value="v5">vs v5</option>
+          <option value="hybrid">vs Hybrid</option>
+          <option value="iq">vs IQ</option>
+          <option value="v4">vs v4</option>
+        </select>
+        <span id="usPhysicsStats" class="us-phys-stats" title="Render FPS &amp; live ROI speckle SNR">-- fps</span>
+      </div>
+      <div id="usPhysicsCurtain" class="us-phys-curtain" hidden>
+        <div id="usPhysicsCurtainGrip" class="us-phys-curtain-grip" title="Drag to compare left/right physics engines"><div class="us-phys-curtain-handle">⋮</div></div>
+        <span id="usPhysicsLeftTag" class="phys-pane-tag left"></span>
+        <span id="usPhysicsRightTag" class="phys-pane-tag right"></span>
       </div>
       <canvas id="hud"></canvas>
       <div id="usHoverTip" class="us-hover-tip" hidden></div>

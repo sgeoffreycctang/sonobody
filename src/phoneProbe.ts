@@ -72,7 +72,7 @@ export {
   computeRegionalXrCore,
 };
 
-const DEFAULT_HOSTED_COMPANION_URL = 'https://sgeoffreycctang.github.io/sonobody/sonobody_phone_probe.html';
+const DEFAULT_HOSTED_COMPANION_URL = 'https://sgeoffreycctang.github.io/sonobody-physics/sonobody_phone_probe.html';
 
 async function gunzipBase64Text(b64: string): Promise<string> {
   const bin = atob(b64);
