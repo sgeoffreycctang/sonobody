@@ -3,6 +3,9 @@
 > `PROJECT_LOG.md` keeps the **10 most recent** session entries (`< 250` lines / `~12 KB` startup budget).
 > When rolling over older sessions from `PROJECT_LOG.md` §7, append them verbatim below in reverse chronological order (newest archived session at top).
 
+### 2026-12-24 — Session 010: Fidelity & Anatomical-Precision Review → `v5.7–v5.9` Plan
+- **Review & Decision:** Diagnosed 5 root causes of sim-vs-real gap; adopted [`docs/briefs/BRIEF_FIDELITY_V57_V59.md`](docs/briefs/BRIEF_FIDELITY_V57_V59.md).
+
 ### 2026-12-24 — Session 009: `v5.6.0` Whole-Body High-Fidelity 7-Pod + `body_shell` Upgrade, 182 Draped Fascial Sheets & `7/7` Seams
 - **Scope & Release:** Unified lossless extraction + PN-Hermite bones + `182` draped `ACOUSTIC_SHEET`s + `+33` Phase 3 IDs + 7th seam `thorax_abd ↔ hip`. Tagged **`v5.6.0` @ `cc0b6a1`**; deployed **`gh-pages` @ `7269596`**.
 
